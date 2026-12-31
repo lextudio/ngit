@@ -14,12 +14,10 @@ using JGitText = NGit.Internal.JGitText;
 using RefSpec = NGit.Transport.RefSpec;
 using StringUtils = NGit.Util.StringUtils;
 
-/*
- * An {@link org.eclipse.jgit.lib.TypedConfigGetter} that throws
- * {@link java.lang.IllegalArgumentException} on invalid values.
- *
- * @since 4.9
- */
+/// <summary>
+/// An <see cref="TypedConfigGetter"/> that throws
+/// <see cref="System.ArgumentException"/> on invalid values.
+/// </summary>
 public class DefaultTypedConfigGetter : TypedConfigGetter {
 	public virtual bool GetBoolean(Config config, string section, string subsection, string name, bool defaultValue) {
 		return NeverNull<bool?>(GetBoolean(config, section, subsection, name, Boolean.ValueOf(defaultValue))).Value;

@@ -22,6 +22,7 @@ using Constants = NGit.Constants;
 using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using DepthWalk = NGit.Revwalk.DepthWalk;
 using FilterSpec = NGit.Transport.FilterSpec;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
@@ -48,50 +49,51 @@ using SearchForReuseTimeout = NGit.Errors.SearchForReuseTimeout;
 using StoredObjectRepresentationNotAvailableException = NGit.Errors.StoredObjectRepresentationNotAvailableException;
 using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 using ThreadSafeProgressMonitor = NGit.ThreadSafeProgressMonitor;
+using WriteAbortedException = NGit.Transport.WriteAbortedException;
 
-/*
- * <p>
- * PackWriter class is responsible for generating pack files from specified set
- * of objects from repository. This implementation produce pack files in format
- * version 2.
- * </p>
- * <p>
- * Source of objects may be specified in two ways:
- * <ul>
- * <li>(usually) by providing sets of interesting and uninteresting objects in
- * repository - all interesting objects and their ancestors except uninteresting
- * objects and their ancestors will be included in pack, or</li>
- * <li>by providing iterator of {@link org.eclipse.jgit.revwalk.RevObject}
- * specifying exact list and order of objects in pack</li>
- * </ul>
- * <p>
- * Typical usage consists of creating an instance, configuring options,
- * preparing the list of objects by calling {@link #preparePack(Iterator)} or
- * {@link #preparePack(ProgressMonitor, Set, Set)}, and streaming with
- * {@link #writePack(ProgressMonitor, ProgressMonitor, OutputStream)}. If the
- * pack is being stored as a file the matching index can be written out after
- * writing the pack by {@link #writeIndex(PackIndexWriter)}. An optional bitmap
- * index can be made by calling {@link #prepareBitmapIndex(ProgressMonitor)}
- * followed by {@link #writeBitmapIndex(PackBitmapIndexWriter)}.
- * </p>
- * <p>
- * Class provide set of configurable options and
- * {@link org.eclipse.jgit.lib.ProgressMonitor} support, as operations may take
- * a long time for big repositories. Deltas searching algorithm is <b>NOT
- * IMPLEMENTED</b> yet - this implementation relies only on deltas and objects
- * reuse.
- * </p>
- * <p>
- * This class is not thread safe. It is intended to be used in one thread as a
- * single pass to produce one pack. Invoking methods multiple times or out of
- * order is not supported as internal data structures are destroyed during
- * certain phases to save memory when packing large repositories.
- * </p>
- */
+/// <summary>
+/// PackWriter class is responsible for generating pack files from specified set
+/// of objects from repository. This implementation produce pack files in format
+/// version 2.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Source of objects may be specified in two ways:
+/// </para><list type="bullet">
+/// <item><description>(usually) by providing sets of interesting and uninteresting objects in
+/// repository - all interesting objects and their ancestors except uninteresting
+/// objects and their ancestors will be included in pack, or</description></item>
+/// <item><description>by providing iterator of <see cref="RevObject"/>
+/// specifying exact list and order of objects in pack</description></item>
+/// </list>
+/// <para>
+/// Typical usage consists of creating an instance, configuring options,
+/// preparing the list of objects by calling <see cref="PackWriter.PreparePack"/> or
+/// <see cref="PackWriter.PreparePack"/>, and streaming with
+/// <see cref="PackWriter.WritePack"/>. If the
+/// pack is being stored as a file the matching index can be written out after
+/// writing the pack by <see cref="PackWriter.WriteIndex"/>. An optional bitmap
+/// index can be made by calling <see cref="PackWriter.PrepareBitmapIndex"/>
+/// followed by <see cref="PackWriter.WriteBitmapIndex"/>.
+/// </para>
+/// <para>
+/// Class provide set of configurable options and
+/// <see cref="ProgressMonitor"/> support, as operations may take
+/// a long time for big repositories. Deltas searching algorithm is NOT
+/// IMPLEMENTED yet - this implementation relies only on deltas and objects
+/// reuse.
+/// </para>
+/// <para>
+/// This class is not thread safe. It is intended to be used in one thread as a
+/// single pass to produce one pack. Invoking methods multiple times or out of
+/// order is not supported as internal data structures are destroyed during
+/// certain phases to save memory when packing large repositories.
+/// </para>
+/// </remarks>
 public class PackWriter : AutoCloseable {
 	private const int PACK_VERSION_GENERATED = 2;
 
-	/* Empty set of objects for {@code preparePack()}. */
+	/// <summary>Empty set of objects for <c>preparePack()</c>.</summary>
 	public static readonly Set<ObjectId> NONE = Collections.EmptySet<ObjectId>();
 
 	private static readonly Map<WeakReference<PackWriter>, bool?> instances = new ConcurrentHashMap<WeakReference<PackWriter>, bool?>();
@@ -137,11 +139,8 @@ public class PackWriter : AutoCloseable {
 		return new Iterator_1();
 	}
 
-	/*
-	 * Get all allocated, non-released PackWriters instances.
-	 *
-	 * @return all allocated, non-released PackWriters instances.
-	 */
+	/// <summary>Get all allocated, non-released PackWriters instances.</summary>
+	/// <returns>all allocated, non-released PackWriters instances.</returns>
 	public static Iterable<PackWriter> GetInstances() {
 		return new IterableLambda<PackWriter>(() => InstancesIterable());
 	}
@@ -170,7 +169,7 @@ public class PackWriter : AutoCloseable {
 
 	private readonly ObjectReader reader;
 
-	/* {@link #reader} recast to the reuse interface, if it supports it. */
+	/// <summary><c>reader</c> recast to the reuse interface, if it supports it.</summary>
 	private readonly ObjectReuseAsIs reuseSupport;
 
 	internal readonly PackConfig config;
@@ -233,59 +232,43 @@ public class PackWriter : AutoCloseable {
 
 	private PackWriter.PackfileUriConfig packfileUriConfig;
 
-	/*
-	 * Create writer for specified repository.
-	 * <p>
-	 * Objects for packing are specified in {@link #preparePack(Iterator)} or
-	 * {@link #preparePack(ProgressMonitor, Set, Set)}.
-	 *
-	 * @param repo
-	 *            repository where objects are stored.
-	 */
+	/// <summary>Create writer for specified repository.</summary>
+	/// <param name="repo">repository where objects are stored.</param>
+	/// <remarks>
+	/// Objects for packing are specified in <see cref="PackWriter.PreparePack"/> or
+	/// <see cref="PackWriter.PreparePack"/>.
+	/// </remarks>
 	public PackWriter(Repository repo) : this(repo, repo.NewObjectReader()) {
 	}
 
-	/*
-	 * Create writer for specified repository.
-	 * <p>
-	 * Objects for packing are specified in {@link #preparePack(Iterator)} or
-	 * {@link #preparePack(ProgressMonitor, Set, Set)}.
-	 *
-	 * @param repo
-	 *            repository where objects are stored.
-	 * @param reader
-	 *            reader to read from the repository with.
-	 */
+	/// <summary>Create writer for specified repository.</summary>
+	/// <param name="repo">repository where objects are stored.</param>
+	/// <param name="reader">reader to read from the repository with.</param>
+	/// <remarks>
+	/// Objects for packing are specified in <see cref="PackWriter.PreparePack"/> or
+	/// <see cref="PackWriter.PreparePack"/>.
+	/// </remarks>
 	public PackWriter(Repository repo, ObjectReader reader) : this(new PackConfig(repo), reader) {
 	}
 
-	/*
-	 * Create writer with a specified configuration.
-	 * <p>
-	 * Objects for packing are specified in {@link #preparePack(Iterator)} or
-	 * {@link #preparePack(ProgressMonitor, Set, Set)}.
-	 *
-	 * @param config
-	 *            configuration for the pack writer.
-	 * @param reader
-	 *            reader to read from the repository with.
-	 */
+	/// <summary>Create writer with a specified configuration.</summary>
+	/// <param name="config">configuration for the pack writer.</param>
+	/// <param name="reader">reader to read from the repository with.</param>
+	/// <remarks>
+	/// Objects for packing are specified in <see cref="PackWriter.PreparePack"/> or
+	/// <see cref="PackWriter.PreparePack"/>.
+	/// </remarks>
 	public PackWriter(PackConfig config, ObjectReader reader) : this(config, reader, null) {
 	}
 
-	/*
-	 * Create writer with a specified configuration.
-	 * <p>
-	 * Objects for packing are specified in {@link #preparePack(Iterator)} or
-	 * {@link #preparePack(ProgressMonitor, Set, Set)}.
-	 *
-	 * @param config
-	 *            configuration for the pack writer.
-	 * @param reader
-	 *            reader to read from the repository with.
-	 * @param statsAccumulator
-	 *            accumulator for statics
-	 */
+	/// <summary>Create writer with a specified configuration.</summary>
+	/// <param name="config">configuration for the pack writer.</param>
+	/// <param name="reader">reader to read from the repository with.</param>
+	/// <param name="statsAccumulator">accumulator for statics</param>
+	/// <remarks>
+	/// Objects for packing are specified in <see cref="PackWriter.PreparePack"/> or
+	/// <see cref="PackWriter.PreparePack"/>.
+	/// </remarks>
 	public PackWriter(PackConfig config, ObjectReader reader, PackStatistics.Accumulator statsAccumulator) {
 		Init_();
 		this.config = config;
@@ -307,339 +290,230 @@ public class PackWriter : AutoCloseable {
 		instances.Put(selfRef, Boolean.TRUE);
 	}
 
-	/*
-	 * Set the {@code ObjectCountCallback}.
-	 * <p>
-	 * It should be set before calling
-	 * {@link #writePack(ProgressMonitor, ProgressMonitor, OutputStream)}.
-	 *
-	 * @param callback
-	 *            the callback to set
-	 * @return this object for chaining.
-	 */
+	/// <summary>Set the <c>ObjectCountCallback</c>.</summary>
+	/// <param name="callback">the callback to set</param>
+	/// <returns>this object for chaining.</returns>
+	/// <remarks>
+	/// It should be set before calling
+	/// <see cref="PackWriter.WritePack"/>.
+	/// </remarks>
 	public virtual PackWriter SetObjectCountCallback(ObjectCountCallback callback) {
 		this.callback = callback;
 		return this;
 	}
 
-	/*
-	 * Records the set of shallow commits in the client.
-	 *
-	 * @param clientShallowCommits
-	 *            the shallow commits in the client
-	 */
+	/// <summary>Records the set of shallow commits in the client.</summary>
+	/// <param name="clientShallowCommits">the shallow commits in the client</param>
 	public virtual void SetClientShallowCommits(Set<ObjectId> clientShallowCommits) {
 		stats.clientShallowCommits = Collections.UnmodifiableSet<ObjectId>(new HashSet<ObjectId>(clientShallowCommits));
 	}
 
-	/*
-	 * Check whether writer can store delta base as an offset (new style
-	 * reducing pack size) or should store it as an object id (legacy style,
-	 * compatible with old readers).
-	 *
-	 * Default setting: {@value PackConfig#DEFAULT_DELTA_BASE_AS_OFFSET}
-	 *
-	 * @return true if delta base is stored as an offset; false if it is stored
-	 *         as an object id.
-	 */
+	/// <summary>
+	/// Check whether writer can store delta base as an offset (new style
+	/// reducing pack size) or should store it as an object id (legacy style,
+	/// compatible with old readers).
+	///
+	/// Default setting: <c>PackConfig#DEFAULT_DELTA_BASE_AS_OFFSET</c>
+	/// </summary>
+	/// <value>
+	/// true if delta base is stored as an offset; false if it is stored
+	///         as an object id.
+	/// </value>
 	public virtual bool IsDeltaBaseAsOffset {
 		get {
 			return deltaBaseAsOffset;
 		}
-		/*
-		 * Set writer delta base format. Delta base can be written as an offset in a
-		 * pack file (new approach reducing file size) or as an object id (legacy
-		 * approach, compatible with old readers).
-		 *
-		 * Default setting: {@value PackConfig#DEFAULT_DELTA_BASE_AS_OFFSET}
-		 *
-		 * @param deltaBaseAsOffset
-		 *            boolean indicating whether delta base can be stored as an
-		 *            offset.
-		 */
 		set {
 			this.deltaBaseAsOffset = value;
 		}
 	}
 
-	/*
-	 * Check whether the search for reuse phase is taking too long. This could
-	 * be the case when the number of objects and pack files is high and the
-	 * system is under pressure. If that's the case and
-	 * checkSearchForReuseTimeout is true abort the search.
-	 *
-	 * @throws SearchForReuseTimeout
-	 *             if the search for reuse is taking too long.
-	 */
+	/// <summary>
+	/// Check whether the search for reuse phase is taking too long. This could
+	/// be the case when the number of objects and pack files is high and the
+	/// system is under pressure. If that's the case and
+	/// checkSearchForReuseTimeout is true abort the search.
+	/// </summary>
+	/// <exception cref="SearchForReuseTimeout">if the search for reuse is taking too long.</exception>
 	public virtual void CheckSearchForReuseTimeout() {
 		if (checkSearchForReuseTimeout && Duration.OfMillis(JavaSystem.CurrentTimeMillis() - searchForReuseStartTimeEpoc).CompareTo(searchForReuseTimeout) > 0) {
 			throw new SearchForReuseTimeout(searchForReuseTimeout);
 		}
 	}
 
-	/*
-	 * Set the writer to check for long search for reuse, exceeding the timeout.
-	 * Selecting an object representation can be an expensive operation. It is
-	 * possible to set a max search for reuse time (see
-	 * PackConfig#CONFIG_KEY_SEARCH_FOR_REUSE_TIMEOUT for more details).
-	 *
-	 * However some operations, i.e.: GC, need to find the best candidate
-	 * regardless how much time the operation will need to finish.
-	 *
-	 * This method enables the search for reuse timeout check, otherwise
-	 * disabled.
-	 */
+	/// <summary>
+	/// Set the writer to check for long search for reuse, exceeding the timeout.
+	/// Selecting an object representation can be an expensive operation. It is
+	/// possible to set a max search for reuse time (see
+	/// PackConfig#CONFIG_KEY_SEARCH_FOR_REUSE_TIMEOUT for more details).
+	///
+	/// However some operations, i.e.: GC, need to find the best candidate
+	/// regardless how much time the operation will need to finish.
+	///
+	/// This method enables the search for reuse timeout check, otherwise
+	/// disabled.
+	/// </summary>
 	public virtual void EnableSearchForReuseTimeout() {
 		this.checkSearchForReuseTimeout = true;
 	}
 
-	/*
-	 * Check if the writer will reuse commits that are already stored as deltas.
-	 *
-	 * @return true if the writer would reuse commits stored as deltas, assuming
-	 *         delta reuse is already enabled.
-	 */
+	/// <summary>Check if the writer will reuse commits that are already stored as deltas.</summary>
+	/// <value>
+	/// true if the writer would reuse commits stored as deltas, assuming
+	///         delta reuse is already enabled.
+	/// </value>
 	public virtual bool IsReuseDeltaCommits {
 		get {
 			return reuseDeltaCommits;
 		}
-		/*
-		 * Set the writer to reuse existing delta versions of commits.
-		 *
-		 * @param reuse
-		 *            if true, the writer will reuse any commits stored as deltas.
-		 *            By default the writer does not reuse delta commits.
-		 */
 		set {
 			reuseDeltaCommits = value;
 		}
 	}
 
-	/*
-	 * Check if the writer validates objects before copying them.
-	 *
-	 * @return true if validation is enabled; false if the reader will handle
-	 *         object validation as a side-effect of it consuming the output.
-	 */
+	/// <summary>Check if the writer validates objects before copying them.</summary>
+	/// <value>
+	/// true if validation is enabled; false if the reader will handle
+	///         object validation as a side-effect of it consuming the output.
+	/// </value>
 	public virtual bool IsReuseValidatingObjects {
 		get {
 			return reuseValidate;
 		}
-		/*
-		 * Enable (or disable) object validation during packing.
-		 *
-		 * @param validate
-		 *            if true the pack writer will validate an object before it is
-		 *            put into the output. This additional validation work may be
-		 *            necessary to avoid propagating corruption from one local pack
-		 *            file to another local pack file.
-		 */
 		set {
 			reuseValidate = value;
 		}
 	}
 
-	/*
-	 * Whether this writer is producing a thin pack.
-	 *
-	 * @return true if this writer is producing a thin pack.
-	 */
+	/// <summary>Whether this writer is producing a thin pack.</summary>
+	/// <value>true if this writer is producing a thin pack.</value>
 	public virtual bool IsThin {
 		get {
 			return thin;
 		}
-		/*
-		 * Whether writer may pack objects with delta base object not within set of
-		 * objects to pack
-		 *
-		 * @param packthin
-		 *            a boolean indicating whether writer may pack objects with
-		 *            delta base object not within set of objects to pack, but
-		 *            belonging to party repository (uninteresting/boundary) as
-		 *            determined by set; this kind of pack is used only for
-		 *            transport; true - to produce thin pack, false - otherwise.
-		 */
 		set {
 			thin = value;
 		}
 	}
 
-	/*
-	 * Whether to reuse cached packs.
-	 *
-	 * @return {@code true} to reuse cached packs. If true index creation isn't
-	 *         available.
-	 */
+	/// <summary>Whether to reuse cached packs.</summary>
+	/// <value>
+	/// <c>true</c> to reuse cached packs. If true index creation isn't
+	///         available.
+	/// </value>
 	public virtual bool UseCachedPacks {
 		get {
 			return useCachedPacks;
 		}
-		/*
-		 * Whether to use cached packs
-		 *
-		 * @param useCached
-		 *            if set to {@code true} and a cached pack is present, it will
-		 *            be appended onto the end of a thin-pack, reducing the amount
-		 *            of working set space and CPU used by PackWriter. Enabling this
-		 *            feature prevents PackWriter from creating an index for the
-		 *            newly created pack, so its only suitable for writing to a
-		 *            network client, where the client will make the index.
-		 */
 		set {
 			useCachedPacks = value;
 		}
 	}
 
-	/*
-	 * Whether to use bitmaps
-	 *
-	 * @return {@code true} to use bitmaps for ObjectWalks, if available.
-	 */
+	/// <summary>Whether to use bitmaps</summary>
+	/// <value><c>true</c> to use bitmaps for ObjectWalks, if available.</value>
 	public virtual bool UseBitmaps {
 		get {
 			return useBitmaps;
 		}
-		/*
-		 * Whether to use bitmaps
-		 *
-		 * @param useBitmaps
-		 *            if set to true, bitmaps will be used when preparing a pack.
-		 */
 		set {
 			this.useBitmaps = value;
 		}
 	}
 
-	/*
-	 * Whether the bitmap file is to be created by this PackWriter.
-	 *
-	 * @return {@code true} if the bitmap file is to be created by this
-	 *         PackWriter.
-	 */
+	/// <summary>Whether the bitmap file is to be created by this PackWriter.</summary>
+	/// <value>
+	/// <c>true</c> if the bitmap file is to be created by this
+	///         PackWriter.
+	/// </value>
 	public virtual bool CreateBitmaps {
 		get {
 			return createBitmaps;
 		}
-		/*
-		 * Whether to generate bitmaps.
-		 *
-		 * @param createBitmaps
-		 *            if set to true, bitmaps will be generated when creating a pack.
-		 */
 		set {
 			this.createBitmaps = value;
 		}
 	}
 
-	/*
-	 * Whether the index file cannot be created by this PackWriter.
-	 *
-	 * @return {@code true} if the index file cannot be created by this
-	 *         PackWriter.
-	 */
+	/// <summary>Whether the index file cannot be created by this PackWriter.</summary>
+	/// <returns>
+	/// <c>true</c> if the index file cannot be created by this
+	///         PackWriter.
+	/// </returns>
 	public virtual bool IsIndexDisabled() {
 		return indexDisabled || !cachedPacks.IsEmpty();
 	}
 
-	/*
-	 * Whether to disable creation of the index file.
-	 *
-	 * @param noIndex
-	 *            {@code true} to disable creation of the index file.
-	 */
+	/// <summary>Whether to disable creation of the index file.</summary>
+	/// <param name="noIndex"><c>true</c> to disable creation of the index file.</param>
 	public virtual void SetIndexDisabled(bool noIndex) {
 		this.indexDisabled = noIndex;
 	}
 
-	/*
-	 * Whether to ignore missing uninteresting objects
-	 *
-	 * @return {@code true} to ignore objects that are uninteresting and also
-	 *         not found on local disk; false to throw a
-	 *         {@link org.eclipse.jgit.errors.MissingObjectException} out of
-	 *         {@link #preparePack(ProgressMonitor, Set, Set)} if an
-	 *         uninteresting object is not in the source repository. By default,
-	 *         true, permitting gracefully ignoring of uninteresting objects.
-	 */
+	/// <summary>Whether to ignore missing uninteresting objects</summary>
+	/// <value>
+	/// <c>true</c> to ignore objects that are uninteresting and also
+	///         not found on local disk; false to throw a
+	///         <see cref="MissingObjectException"/> out of
+	///         <see cref="PackWriter.PreparePack"/> if an
+	///         uninteresting object is not in the source repository. By default,
+	///         true, permitting gracefully ignoring of uninteresting objects.
+	/// </value>
 	public virtual bool IgnoreMissingUninteresting {
 		get {
 			return ignoreMissingUninteresting;
 		}
-		/*
-		 * Whether writer should ignore non existing uninteresting objects
-		 *
-		 * @param ignore
-		 *            {@code true} if writer should ignore non existing
-		 *            uninteresting objects during construction set of objects to
-		 *            pack; false otherwise - non existing uninteresting objects may
-		 *            cause {@link org.eclipse.jgit.errors.MissingObjectException}
-		 */
 		set {
 			ignoreMissingUninteresting = value;
 		}
 	}
 
-	/*
-	 * Set the tag targets that should be hoisted earlier during packing.
-	 * <p>
-	 * Callers may put objects into this set before invoking any of the
-	 * preparePack methods to influence where an annotated tag's target is
-	 * stored within the resulting pack. Typically these will be clustered
-	 * together, and hoisted earlier in the file even if they are ancient
-	 * revisions, allowing readers to find tag targets with better locality.
-	 *
-	 * @param objects
-	 *            objects that annotated tags point at.
-	 */
+	/// <summary>Set the tag targets that should be hoisted earlier during packing.</summary>
+	/// <param name="objects">objects that annotated tags point at.</param>
+	/// <remarks>
+	/// Callers may put objects into this set before invoking any of the
+	/// preparePack methods to influence where an annotated tag's target is
+	/// stored within the resulting pack. Typically these will be clustered
+	/// together, and hoisted earlier in the file even if they are ancient
+	/// revisions, allowing readers to find tag targets with better locality.
+	/// </remarks>
 	public virtual void SetTagTargets(Set<ObjectId> objects) {
 		tagTargets = objects;
 	}
 
-	/*
-	 * Configure this pack for a shallow clone.
-	 *
-	 * @param depth
-	 *            maximum depth of history to return. 1 means return only the
-	 *            "wants".
-	 * @param unshallow
-	 *            objects which used to be shallow on the client, but are being
-	 *            extended as part of this fetch
-	 */
+	/// <summary>Configure this pack for a shallow clone.</summary>
+	/// <param name="depth">
+	/// maximum depth of history to return. 1 means return only the
+	///            "wants".
+	/// </param>
+	/// <param name="unshallow">
+	/// objects which used to be shallow on the client, but are being
+	///            extended as part of this fetch
+	/// </param>
 	public virtual void SetShallowPack<T0_>(int depth, Collection<T0_> unshallow) where T0_ : ObjectId {
 		this.shallowPack = true;
 		this.depth = depth;
 		this.unshallowObjects = Collections.ListOf<ObjectId>(unshallow);
 	}
 
-	/*
-	 * Set filter spec
-	 *
-	 * @param filter
-	 *            the filter which indicates what and what not this writer
-	 *            should include
-	 */
+	/// <summary>Set filter spec</summary>
+	/// <param name="filter">
+	/// the filter which indicates what and what not this writer
+	///            should include
+	/// </param>
 	public virtual void SetFilterSpec(FilterSpec filter) {
 		filterSpec = Objects.RequireNonNull<FilterSpec>(filter);
 	}
 
-	/*
-	 * Set packfile URI config
-	 *
-	 * @param config
-	 *            configuration related to packfile URIs
-	 * @since 5.5
-	 */
+	/// <summary>Set packfile URI config</summary>
+	/// <param name="config">configuration related to packfile URIs</param>
 	public virtual void SetPackfileUriConfig(PackWriter.PackfileUriConfig config) {
 		packfileUriConfig = config;
 	}
 
-	/*
-	 * Returns objects number in a pack file that was created by this writer.
-	 *
-	 * @return number of objects in pack.
-	 * @throws java.io.IOException
-	 *             a cached pack cannot supply its object count.
-	 */
+	/// <summary>Returns objects number in a pack file that was created by this writer.</summary>
+	/// <value>number of objects in pack.</value>
+	/// <exception cref="System.IO.IOException">a cached pack cannot supply its object count.</exception>
 	public virtual long ObjectCount {
 		get {
 			if (stats.totalObjects == 0) {
@@ -682,17 +556,14 @@ public class PackWriter : AutoCloseable {
 		internal readonly PackWriter outer_;
 	}
 
-	/*
-	 * Returns the object ids in the pack file that was created by this writer.
-	 * <p>
-	 * This method can only be invoked after
-	 * {@link #writePack(ProgressMonitor, ProgressMonitor, OutputStream)} has
-	 * been invoked and completed successfully.
-	 *
-	 * @return set of objects in pack.
-	 * @throws java.io.IOException
-	 *             a cached pack cannot supply its object ids.
-	 */
+	/// <summary>Returns the object ids in the pack file that was created by this writer.</summary>
+	/// <returns>set of objects in pack.</returns>
+	/// <exception cref="System.IO.IOException">a cached pack cannot supply its object ids.</exception>
+	/// <remarks>
+	/// This method can only be invoked after
+	/// <see cref="PackWriter.WritePack"/> has
+	/// been invoked and completed successfully.
+	/// </remarks>
 	public virtual global::NGit.ObjectIdOwnerMap<global::NGit.ObjectIdOwnerMap.Entry> GetObjectSet() {
 		if (!cachedPacks.IsEmpty()) {
 			throw new System.IO.IOException(JGitText.Get().cachedPacksPreventsListingObjects);
@@ -711,12 +582,8 @@ public class PackWriter : AutoCloseable {
 		return r;
 	}
 
-	/*
-	 * Add a pack index whose contents should be excluded from the result.
-	 *
-	 * @param idx
-	 *            objects in this index will not be in the output pack.
-	 */
+	/// <summary>Add a pack index whose contents should be excluded from the result.</summary>
+	/// <param name="idx">objects in this index will not be in the output pack.</param>
 	public virtual void ExcludeObjects(ObjectIdSet idx) {
 		if (excludeInPacks == null) {
 			excludeInPacks = new ObjectIdSet[] { idx };
@@ -731,144 +598,131 @@ public class PackWriter : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Prepare the list of objects to be written to the pack stream.
-	 * <p>
-	 * Iterator <b>exactly</b> determines which objects are included in a pack
-	 * and order they appear in pack (except that objects order by type is not
-	 * needed at input). This order should conform general rules of ordering
-	 * objects in git - by recency and path (type and delta-base first is
-	 * internally secured) and responsibility for guaranteeing this order is on
-	 * a caller side. Iterator must return each id of object to write exactly
-	 * once.
-	 * </p>
-	 *
-	 * @param objectsSource
-	 *            iterator of object to store in a pack; order of objects within
-	 *            each type is important, ordering by type is not needed;
-	 *            allowed types for objects are
-	 *            {@link org.eclipse.jgit.lib.Constants#OBJ_COMMIT},
-	 *            {@link org.eclipse.jgit.lib.Constants#OBJ_TREE},
-	 *            {@link org.eclipse.jgit.lib.Constants#OBJ_BLOB} and
-	 *            {@link org.eclipse.jgit.lib.Constants#OBJ_TAG}; objects
-	 *            returned by iterator may be later reused by caller as object
-	 *            id and type are internally copied in each iteration.
-	 * @throws java.io.IOException
-	 *             when some I/O problem occur during reading objects.
-	 */
+	/// <summary>Prepare the list of objects to be written to the pack stream.</summary>
+	/// <param name="objectsSource">
+	/// iterator of object to store in a pack; order of objects within
+	///            each type is important, ordering by type is not needed;
+	///            allowed types for objects are
+	///            <see cref="Constants.OBJ_COMMIT"/>,
+	///            <see cref="Constants.OBJ_TREE"/>,
+	///            <see cref="Constants.OBJ_BLOB"/> and
+	///            <see cref="Constants.OBJ_TAG"/>; objects
+	///            returned by iterator may be later reused by caller as object
+	///            id and type are internally copied in each iteration.
+	/// </param>
+	/// <exception cref="System.IO.IOException">when some I/O problem occur during reading objects.</exception>
+	/// <remarks>
+	/// Iterator exactly determines which objects are included in a pack
+	/// and order they appear in pack (except that objects order by type is not
+	/// needed at input). This order should conform general rules of ordering
+	/// objects in git - by recency and path (type and delta-base first is
+	/// internally secured) and responsibility for guaranteeing this order is on
+	/// a caller side. Iterator must return each id of object to write exactly
+	/// once.
+	/// </remarks>
 	public virtual void PreparePack(Iterator<RevObject> objectsSource) {
 		while (objectsSource.HasNext()) {
 			AddObject(objectsSource.Next());
 		}
 	}
 
-	/*
-	 * Prepare the list of objects to be written to the pack stream.
-	 *
-	 * <p>
-	 * PackWriter will concat and write out the specified packs as-is.
-	 *
-	 * @param c
-	 *            cached packs to be written.
-	 */
+	/// <summary>Prepare the list of objects to be written to the pack stream.</summary>
+	/// <param name="c">cached packs to be written.</param>
+	/// <remarks>PackWriter will concat and write out the specified packs as-is.</remarks>
 	public virtual void PreparePack<T0_>(Collection<T0_> c) where T0_ : CachedPack {
 		cachedPacks.AddAll(c);
 	}
 
-	/*
-	 * Prepare the list of objects to be written to the pack stream.
-	 * <p>
-	 * Basing on these 2 sets, another set of objects to put in a pack file is
-	 * created: this set consists of all objects reachable (ancestors) from
-	 * interesting objects, except uninteresting objects and their ancestors.
-	 * This method uses class {@link org.eclipse.jgit.revwalk.ObjectWalk}
-	 * extensively to find out that appropriate set of output objects and their
-	 * optimal order in output pack. Order is consistent with general git
-	 * in-pack rules: sort by object type, recency, path and delta-base first.
-	 * </p>
-	 *
-	 * @param countingMonitor
-	 *            progress during object enumeration.
-	 * @param want
-	 *            collection of objects to be marked as interesting (start
-	 *            points of graph traversal). Must not be {@code null}.
-	 * @param have
-	 *            collection of objects to be marked as uninteresting (end
-	 *            points of graph traversal). Pass {@link #NONE} if all objects
-	 *            reachable from {@code want} are desired, such as when serving
-	 *            a clone.
-	 * @throws java.io.IOException
-	 *             when some I/O problem occur during reading objects.
-	 */
+	/// <summary>Prepare the list of objects to be written to the pack stream.</summary>
+	/// <param name="countingMonitor">progress during object enumeration.</param>
+	/// <param name="want">
+	/// collection of objects to be marked as interesting (start
+	///            points of graph traversal). Must not be <c>null</c>.
+	/// </param>
+	/// <param name="have">
+	/// collection of objects to be marked as uninteresting (end
+	///            points of graph traversal). Pass <see cref="PackWriter.NONE"/> if all objects
+	///            reachable from <c>want</c> are desired, such as when serving
+	///            a clone.
+	/// </param>
+	/// <exception cref="System.IO.IOException">when some I/O problem occur during reading objects.</exception>
+	/// <remarks>
+	/// Basing on these 2 sets, another set of objects to put in a pack file is
+	/// created: this set consists of all objects reachable (ancestors) from
+	/// interesting objects, except uninteresting objects and their ancestors.
+	/// This method uses class <see cref="global::NGit.Revwalk.ObjectWalk"/>
+	/// extensively to find out that appropriate set of output objects and their
+	/// optimal order in output pack. Order is consistent with general git
+	/// in-pack rules: sort by object type, recency, path and delta-base first.
+	/// </remarks>
 	public virtual void PreparePack<T0_, T1_>(ProgressMonitor countingMonitor, Set<T0_> want, Set<T1_> have) where T0_ : ObjectId where T1_ : ObjectId {
 		PreparePack(countingMonitor, want, have, NONE, NONE);
 	}
 
-	/*
-	 * Prepare the list of objects to be written to the pack stream.
-	 * <p>
-	 * Like {@link #preparePack(ProgressMonitor, Set, Set)} but also allows
-	 * specifying commits that should not be walked past ("shallow" commits).
-	 * The caller is responsible for filtering out commits that should not be
-	 * shallow any more ("unshallow" commits as in {@link #setShallowPack}) from
-	 * the shallow set.
-	 *
-	 * @param countingMonitor
-	 *            progress during object enumeration.
-	 * @param want
-	 *            objects of interest, ancestors of which will be included in
-	 *            the pack. Must not be {@code null}.
-	 * @param have
-	 *            objects whose ancestors (up to and including {@code shallow}
-	 *            commits) do not need to be included in the pack because they
-	 *            are already available from elsewhere. Must not be
-	 *            {@code null}.
-	 * @param shallow
-	 *            commits indicating the boundary of the history marked with
-	 *            {@code have}. Shallow commits have parents but those parents
-	 *            are considered not to be already available. Parents of
-	 *            {@code shallow} commits and earlier generations will be
-	 *            included in the pack if requested by {@code want}. Must not be
-	 *            {@code null}.
-	 * @throws java.io.IOException
-	 *             an I/O problem occurred while reading objects.
-	 */
+	/// <summary>Prepare the list of objects to be written to the pack stream.</summary>
+	/// <param name="countingMonitor">progress during object enumeration.</param>
+	/// <param name="want">
+	/// objects of interest, ancestors of which will be included in
+	///            the pack. Must not be <c>null</c>.
+	/// </param>
+	/// <param name="have">
+	/// objects whose ancestors (up to and including <c>shallow</c>
+	///            commits) do not need to be included in the pack because they
+	///            are already available from elsewhere. Must not be
+	///            <c>null</c>.
+	/// </param>
+	/// <param name="shallow">
+	/// commits indicating the boundary of the history marked with
+	///            <c>have</c>. Shallow commits have parents but those parents
+	///            are considered not to be already available. Parents of
+	///            <c>shallow</c> commits and earlier generations will be
+	///            included in the pack if requested by <c>want</c>. Must not be
+	///            <c>null</c>.
+	/// </param>
+	/// <exception cref="System.IO.IOException">an I/O problem occurred while reading objects.</exception>
+	/// <remarks>
+	/// Like <see cref="PackWriter.PreparePack"/> but also allows
+	/// specifying commits that should not be walked past ("shallow" commits).
+	/// The caller is responsible for filtering out commits that should not be
+	/// shallow any more ("unshallow" commits as in <see cref="PackWriter.SetShallowPack"/>) from
+	/// the shallow set.
+	/// </remarks>
 	public virtual void PreparePack<T0_, T1_, T2_>(ProgressMonitor countingMonitor, Set<T0_> want, Set<T1_> have, Set<T2_> shallow) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId {
 		PreparePack(countingMonitor, want, have, shallow, NONE);
 	}
 
-	/*
-	 * Prepare the list of objects to be written to the pack stream.
-	 * <p>
-	 * Like {@link #preparePack(ProgressMonitor, Set, Set)} but also allows
-	 * specifying commits that should not be walked past ("shallow" commits).
-	 * The caller is responsible for filtering out commits that should not be
-	 * shallow any more ("unshallow" commits as in {@link #setShallowPack}) from
-	 * the shallow set.
-	 *
-	 * @param countingMonitor
-	 *            progress during object enumeration.
-	 * @param want
-	 *            objects of interest, ancestors of which will be included in
-	 *            the pack. Must not be {@code null}.
-	 * @param have
-	 *            objects whose ancestors (up to and including {@code shallow}
-	 *            commits) do not need to be included in the pack because they
-	 *            are already available from elsewhere. Must not be
-	 *            {@code null}.
-	 * @param shallow
-	 *            commits indicating the boundary of the history marked with
-	 *            {@code have}. Shallow commits have parents but those parents
-	 *            are considered not to be already available. Parents of
-	 *            {@code shallow} commits and earlier generations will be
-	 *            included in the pack if requested by {@code want}. Must not be
-	 *            {@code null}.
-	 * @param noBitmaps
-	 *            collection of objects to be excluded from bitmap commit
-	 *            selection.
-	 * @throws java.io.IOException
-	 *             an I/O problem occurred while reading objects.
-	 */
+	/// <summary>Prepare the list of objects to be written to the pack stream.</summary>
+	/// <param name="countingMonitor">progress during object enumeration.</param>
+	/// <param name="want">
+	/// objects of interest, ancestors of which will be included in
+	///            the pack. Must not be <c>null</c>.
+	/// </param>
+	/// <param name="have">
+	/// objects whose ancestors (up to and including <c>shallow</c>
+	///            commits) do not need to be included in the pack because they
+	///            are already available from elsewhere. Must not be
+	///            <c>null</c>.
+	/// </param>
+	/// <param name="shallow">
+	/// commits indicating the boundary of the history marked with
+	///            <c>have</c>. Shallow commits have parents but those parents
+	///            are considered not to be already available. Parents of
+	///            <c>shallow</c> commits and earlier generations will be
+	///            included in the pack if requested by <c>want</c>. Must not be
+	///            <c>null</c>.
+	/// </param>
+	/// <param name="noBitmaps">
+	/// collection of objects to be excluded from bitmap commit
+	///            selection.
+	/// </param>
+	/// <exception cref="System.IO.IOException">an I/O problem occurred while reading objects.</exception>
+	/// <remarks>
+	/// Like <see cref="PackWriter.PreparePack"/> but also allows
+	/// specifying commits that should not be walked past ("shallow" commits).
+	/// The caller is responsible for filtering out commits that should not be
+	/// shallow any more ("unshallow" commits as in <see cref="PackWriter.SetShallowPack"/>) from
+	/// the shallow set.
+	/// </remarks>
 	public virtual void PreparePack<T0_, T1_, T2_, T3_>(ProgressMonitor countingMonitor, Set<T0_> want, Set<T1_> have, Set<T2_> shallow, Set<T3_> noBitmaps) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId where T3_ : ObjectId {
 		using (global::NGit.Revwalk.ObjectWalk ow = ObjectWalk)
 		{
@@ -879,12 +733,12 @@ public class PackWriter : AutoCloseable {
 
 	private global::NGit.Revwalk.ObjectWalk ObjectWalk => shallowPack ? new DepthWalk.ObjectWalk(reader, depth - 1) : new global::NGit.Revwalk.ObjectWalk(reader);
 
-	/*
-	 * A visitation policy which uses the depth at which the object is seen to
-	 * decide if re-traversal is necessary. In particular, if the object has
-	 * already been visited at this depth or shallower, it is not necessary to
-	 * re-visit at this depth.
-	 */
+	/// <summary>
+	/// A visitation policy which uses the depth at which the object is seen to
+	/// decide if re-traversal is necessary. In particular, if the object has
+	/// already been visited at this depth or shallower, it is not necessary to
+	/// re-visit at this depth.
+	/// </summary>
 	internal class DepthAwareVisitationPolicy : global::NGit.Revwalk.ObjectWalk.VisitationPolicy {
 		internal readonly Map<ObjectId, int?> lowestDepthVisited = new HashMap<ObjectId, int?>();
 
@@ -907,36 +761,33 @@ public class PackWriter : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Prepare the list of objects to be written to the pack stream.
-	 * <p>
-	 * Basing on these 2 sets, another set of objects to put in a pack file is
-	 * created: this set consists of all objects reachable (ancestors) from
-	 * interesting objects, except uninteresting objects and their ancestors.
-	 * This method uses class {@link org.eclipse.jgit.revwalk.ObjectWalk}
-	 * extensively to find out that appropriate set of output objects and their
-	 * optimal order in output pack. Order is consistent with general git
-	 * in-pack rules: sort by object type, recency, path and delta-base first.
-	 * </p>
-	 *
-	 * @param countingMonitor
-	 *            progress during object enumeration.
-	 * @param walk
-	 *            ObjectWalk to perform enumeration.
-	 * @param interestingObjects
-	 *            collection of objects to be marked as interesting (start
-	 *            points of graph traversal). Must not be {@code null}.
-	 * @param uninterestingObjects
-	 *            collection of objects to be marked as uninteresting (end
-	 *            points of graph traversal). Pass {@link #NONE} if all objects
-	 *            reachable from {@code want} are desired, such as when serving
-	 *            a clone.
-	 * @param noBitmaps
-	 *            collection of objects to be excluded from bitmap commit
-	 *            selection.
-	 * @throws java.io.IOException
-	 *             when some I/O problem occur during reading objects.
-	 */
+	/// <summary>Prepare the list of objects to be written to the pack stream.</summary>
+	/// <param name="countingMonitor">progress during object enumeration.</param>
+	/// <param name="walk">ObjectWalk to perform enumeration.</param>
+	/// <param name="interestingObjects">
+	/// collection of objects to be marked as interesting (start
+	///            points of graph traversal). Must not be <c>null</c>.
+	/// </param>
+	/// <param name="uninterestingObjects">
+	/// collection of objects to be marked as uninteresting (end
+	///            points of graph traversal). Pass <see cref="PackWriter.NONE"/> if all objects
+	///            reachable from <c>want</c> are desired, such as when serving
+	///            a clone.
+	/// </param>
+	/// <param name="noBitmaps">
+	/// collection of objects to be excluded from bitmap commit
+	///            selection.
+	/// </param>
+	/// <exception cref="System.IO.IOException">when some I/O problem occur during reading objects.</exception>
+	/// <remarks>
+	/// Basing on these 2 sets, another set of objects to put in a pack file is
+	/// created: this set consists of all objects reachable (ancestors) from
+	/// interesting objects, except uninteresting objects and their ancestors.
+	/// This method uses class <see cref="global::NGit.Revwalk.ObjectWalk"/>
+	/// extensively to find out that appropriate set of output objects and their
+	/// optimal order in output pack. Order is consistent with general git
+	/// in-pack rules: sort by object type, recency, path and delta-base first.
+	/// </remarks>
 	public virtual void PreparePack<T0_, T1_, T2_>(ProgressMonitor countingMonitor, global::NGit.Revwalk.ObjectWalk walk, Set<T0_> interestingObjects, Set<T1_> uninterestingObjects, Set<T2_> noBitmaps) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId {
 		if (countingMonitor == null) {
 			countingMonitor = NullProgressMonitor.INSTANCE;
@@ -950,38 +801,28 @@ public class PackWriter : AutoCloseable {
 		FindObjectsToPack(countingMonitor, walk, interestingObjects, uninterestingObjects, noBitmaps);
 	}
 
-	/*
-	 * Determine if the pack file will contain the requested object.
-	 *
-	 * @param id
-	 *            the object to test the existence of.
-	 * @return true if the object will appear in the output pack file.
-	 * @throws java.io.IOException
-	 *             a cached pack cannot be examined.
-	 */
+	/// <summary>Determine if the pack file will contain the requested object.</summary>
+	/// <param name="id">the object to test the existence of.</param>
+	/// <returns>true if the object will appear in the output pack file.</returns>
+	/// <exception cref="System.IO.IOException">a cached pack cannot be examined.</exception>
 	public virtual bool WillInclude(AnyObjectId id) {
 		ObjectToPack obj = objectsMap.Get(id);
 		return obj != null && !obj.IsEdge;
 	}
 
-	/*
-	 * Lookup the ObjectToPack object for a given ObjectId.
-	 *
-	 * @param id
-	 *            the object to find in the pack.
-	 * @return the object we are packing, or null.
-	 */
+	/// <summary>Lookup the ObjectToPack object for a given ObjectId.</summary>
+	/// <param name="id">the object to find in the pack.</param>
+	/// <returns>the object we are packing, or null.</returns>
 	public virtual ObjectToPack Get(AnyObjectId id) {
 		ObjectToPack obj = objectsMap.Get(id);
 		return obj != null && !obj.IsEdge ? obj : null;
 	}
 
-	/*
-	 * Computes SHA-1 of lexicographically sorted objects ids written in this
-	 * pack, as used to name a pack file in repository.
-	 *
-	 * @return ObjectId representing SHA-1 name of a pack that was created.
-	 */
+	/// <summary>
+	/// Computes SHA-1 of lexicographically sorted objects ids written in this
+	/// pack, as used to name a pack file in repository.
+	/// </summary>
+	/// <returns>ObjectId representing SHA-1 name of a pack that was created.</returns>
 	public virtual ObjectId ComputeName() {
 		byte[] buf = new byte[Constants.OBJECT_ID_LENGTH];
 		MessageDigest md = Constants.NewMessageDigest();
@@ -992,15 +833,13 @@ public class PackWriter : AutoCloseable {
 		return ObjectId.FromRaw(md.Digest());
 	}
 
-	/*
-	 * Returns the index format version that will be written.
-	 * <p>
-	 * This method can only be invoked after
-	 * {@link #writePack(ProgressMonitor, ProgressMonitor, OutputStream)} has
-	 * been invoked and completed successfully.
-	 *
-	 * @return the index format version.
-	 */
+	/// <summary>Returns the index format version that will be written.</summary>
+	/// <value>the index format version.</value>
+	/// <remarks>
+	/// This method can only be invoked after
+	/// <see cref="PackWriter.WritePack"/> has
+	/// been invoked and completed successfully.
+	/// </remarks>
 	public virtual int IndexVersion {
 		get {
 			int indexVersion = config.IndexVersion;
@@ -1013,39 +852,35 @@ public class PackWriter : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Create an index file to match the pack file just written.
-	 * <p>
-	 * Called after
-	 * {@link #writePack(ProgressMonitor, ProgressMonitor, OutputStream)}.
-	 * <p>
-	 * Writing an index is only required for local pack storage. Packs sent on
-	 * the network do not need to create an index.
-	 *
-	 * @param indexStream
-	 *            output for the index data. Caller is responsible for closing
-	 *            this stream.
-	 * @throws java.io.IOException
-	 *             the index data could not be written to the supplied stream.
-	 */
+	/// <summary>Create an index file to match the pack file just written.</summary>
+	/// <param name="indexStream">
+	/// output for the index data. Caller is responsible for closing
+	///            this stream.
+	/// </param>
+	/// <exception cref="System.IO.IOException">the index data could not be written to the supplied stream.</exception>
+	/// <remarks>
+	/// <para>
+	/// Called after
+	/// <see cref="PackWriter.WritePack"/>.
+	/// </para><para>
+	/// Writing an index is only required for local pack storage. Packs sent on
+	/// the network do not need to create an index.</para>
+	/// </remarks>
 	public virtual void WriteIndex(OutputStream indexStream) {
 		WriteIndex(BasePackIndexWriter.CreateVersion(indexStream, IndexVersion));
 	}
 
-	/*
-	 * Create an index file to match the pack file just written.
-	 * <p>
-	 * Called after
-	 * {@link #writePack(ProgressMonitor, ProgressMonitor, OutputStream)}.
-	 * <p>
-	 * Writing an index is only required for local pack storage. Packs sent on
-	 * the network do not need to create an index.
-	 *
-	 * @param iw
-	 *            an {@link PackIndexWriter} instance to write the index
-	 * @throws java.io.IOException
-	 *             the index data could not be written to the supplied stream.
-	 */
+	/// <summary>Create an index file to match the pack file just written.</summary>
+	/// <param name="iw">an <see cref="PackIndexWriter"/> instance to write the index</param>
+	/// <exception cref="System.IO.IOException">the index data could not be written to the supplied stream.</exception>
+	/// <remarks>
+	/// <para>
+	/// Called after
+	/// <see cref="PackWriter.WritePack"/>.
+	/// </para><para>
+	/// Writing an index is only required for local pack storage. Packs sent on
+	/// the network do not need to create an index.</para>
+	/// </remarks>
 	public virtual void WriteIndex(PackIndexWriter iw) {
 		if (IsIndexDisabled()) {
 			throw new System.IO.IOException(JGitText.Get().cachedPacksPreventsIndexCreation);
@@ -1055,24 +890,25 @@ public class PackWriter : AutoCloseable {
 		stats.timeWriting += JavaSystem.CurrentTimeMillis() - writeStart;
 	}
 
-	/*
-	 * Create an object size index file for the contents of the pack file just
-	 * written.
-	 * <p>
-	 * Called after
-	 * {@link #writePack(ProgressMonitor, ProgressMonitor, OutputStream)} that
-	 * populates the list of objects to pack and before
-	 * {@link #writeBitmapIndex(PackBitmapIndexWriter)} that destroys it.
-	 * <p>
-	 * Writing this index is only required for local pack storage. Packs sent on
-	 * the network do not need to create an object size index.
-	 *
-	 * @param objIdxStream
-	 *            output for the object size index data. Caller is responsible
-	 *            for closing this stream.
-	 * @throws IOException
-	 *             errors while writing
-	 */
+	/// <summary>
+	/// Create an object size index file for the contents of the pack file just
+	/// written.
+	/// </summary>
+	/// <param name="objIdxStream">
+	/// output for the object size index data. Caller is responsible
+	///            for closing this stream.
+	/// </param>
+	/// <exception cref="System.IO.IOException">errors while writing</exception>
+	/// <remarks>
+	/// <para>
+	/// Called after
+	/// <see cref="PackWriter.WritePack"/> that
+	/// populates the list of objects to pack and before
+	/// <see cref="PackWriter.WriteBitmapIndex"/> that destroys it.
+	/// </para><para>
+	/// Writing this index is only required for local pack storage. Packs sent on
+	/// the network do not need to create an object size index.</para>
+	/// </remarks>
 	public virtual void WriteObjectSizeIndex(OutputStream objIdxStream) {
 		if (config.MinBytesForObjSizeIndex < 0) {
 			return;
@@ -1096,27 +932,21 @@ public class PackWriter : AutoCloseable {
 		stats.timeWriting += JavaSystem.CurrentTimeMillis() - writeStart;
 	}
 
-	/*
-	 * Whether the writer will write a reverse index file. The configuration
-	 * flag must be on and the writer must be able to write corresponding
-	 * forward index.
-	 *
-	 * @return whether the writer will write a reverse index file
-	 */
+	/// <summary>
+	/// Whether the writer will write a reverse index file. The configuration
+	/// flag must be on and the writer must be able to write corresponding
+	/// forward index.
+	/// </summary>
+	/// <returns>whether the writer will write a reverse index file</returns>
 	public virtual bool IsReverseIndexEnabled() {
 		// Only write the reverse index if the writer is configured to and the
 		// forward index that it would correspond to will be written.
 		return config.WriteReverseIndex && !IsIndexDisabled();
 	}
 
-	/*
-	 * Write the pack's reverse index file to the output stream.
-	 *
-	 * @param stream
-	 *            where to write the file contents to
-	 * @throws IOException
-	 *             if writing to the stream fails
-	 */
+	/// <summary>Write the pack's reverse index file to the output stream.</summary>
+	/// <param name="stream">where to write the file contents to</param>
+	/// <exception cref="System.IO.IOException">if writing to the stream fails</exception>
 	public virtual void WriteReverseIndex(OutputStream stream) {
 		if (!IsReverseIndexEnabled()) {
 			return;
@@ -1127,16 +957,10 @@ public class PackWriter : AutoCloseable {
 		stats.timeWriting += JavaSystem.CurrentTimeMillis() - writeStart;
 	}
 
-	/*
-	 * Create a bitmap index file to match the pack file just written.
-	 * <p>
-	 * Called after {@link #prepareBitmapIndex(ProgressMonitor)}.
-	 *
-	 * @param bitmapIndexWriter
-	 *            a writer to store the bitmap index in this object database
-	 * @throws java.io.IOException
-	 *             the index data could not be written using the supplied writer
-	 */
+	/// <summary>Create a bitmap index file to match the pack file just written.</summary>
+	/// <param name="bitmapIndexWriter">a writer to store the bitmap index in this object database</param>
+	/// <exception cref="System.IO.IOException">the index data could not be written using the supplied writer</exception>
+	/// <remarks>Called after <see cref="PackWriter.PrepareBitmapIndex"/>.</remarks>
 	public virtual void WriteBitmapIndex(PackBitmapIndexWriter bitmapIndexWriter) {
 		if (writeBitmaps == null) {
 			throw new System.IO.IOException(JGitText.Get().bitmapsMustBePrepared);
@@ -1195,33 +1019,33 @@ public class PackWriter : AutoCloseable {
 		monitor.EndTask();
 	}
 
-	/*
-	 * Write the prepared pack to the supplied stream.
-	 * <p>
-	 * Called after
-	 * {@link #preparePack(ProgressMonitor, ObjectWalk, Set, Set, Set)} or
-	 * {@link #preparePack(ProgressMonitor, Set, Set)}.
-	 * <p>
-	 * Performs delta search if enabled and writes the pack stream.
-	 * <p>
-	 * All reused objects data checksum (Adler32/CRC32) is computed and
-	 * validated against existing checksum.
-	 *
-	 * @param compressMonitor
-	 *            progress monitor to report object compression work.
-	 * @param writeMonitor
-	 *            progress monitor to report the number of objects written.
-	 * @param packStream
-	 *            output stream of pack data. The stream should be buffered by
-	 *            the caller. The caller is responsible for closing the stream.
-	 * @throws java.io.IOException
-	 *             an error occurred reading a local object's data to include in
-	 *             the pack, or writing compressed object data to the output
-	 *             stream.
-	 * @throws WriteAbortedException
-	 *             the write operation is aborted by
-	 *             {@link org.eclipse.jgit.transport.ObjectCountCallback} .
-	 */
+	/// <summary>Write the prepared pack to the supplied stream.</summary>
+	/// <param name="compressMonitor">progress monitor to report object compression work.</param>
+	/// <param name="writeMonitor">progress monitor to report the number of objects written.</param>
+	/// <param name="packStream">
+	/// output stream of pack data. The stream should be buffered by
+	///            the caller. The caller is responsible for closing the stream.
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// an error occurred reading a local object's data to include in
+	///             the pack, or writing compressed object data to the output
+	///             stream.
+	/// </exception>
+	/// <exception cref="WriteAbortedException">
+	/// the write operation is aborted by
+	///             <see cref="ObjectCountCallback"/> .
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// Called after
+	/// <see cref="PackWriter.PreparePack"/> or
+	/// <see cref="PackWriter.PreparePack"/>.
+	/// </para><para>
+	/// Performs delta search if enabled and writes the pack stream.
+	/// </para><para>
+	/// All reused objects data checksum (Adler32/CRC32) is computed and
+	/// validated against existing checksum.</para>
+	/// </remarks>
 	public virtual void WritePack(ProgressMonitor compressMonitor, ProgressMonitor writeMonitor, OutputStream packStream) {
 		if (compressMonitor == null) {
 			compressMonitor = NullProgressMonitor.INSTANCE;
@@ -1320,30 +1144,24 @@ public class PackWriter : AutoCloseable {
 		EndPhase(writeMonitor);
 	}
 
-	/*
-	 * Get statistics of what this PackWriter did in order to create the final
-	 * pack stream.
-	 *
-	 * @return description of what this PackWriter did in order to create the
-	 *         final pack stream. This should only be invoked after the calls to
-	 *         create the pack/index/bitmap have completed.
-	 */
+	/// <summary>
+	/// Get statistics of what this PackWriter did in order to create the final
+	/// pack stream.
+	/// </summary>
+	/// <value>
+	/// description of what this PackWriter did in order to create the
+	///         final pack stream. This should only be invoked after the calls to
+	///         create the pack/index/bitmap have completed.
+	/// </value>
 	public virtual PackStatistics Statistics => new PackStatistics(stats);
 
-	/*
-	 * Get snapshot of the current state of this PackWriter.
-	 *
-	 * @return snapshot of the current state of this PackWriter.
-	 */
+	/// <summary>Get snapshot of the current state of this PackWriter.</summary>
+	/// <returns>snapshot of the current state of this PackWriter.</returns>
 	public virtual PackWriter.State GetState() {
 		return state.Snapshot();
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Release all resources used by this writer.
-	 */
+	/// <summary>Release all resources used by this writer.</summary>
 	public virtual void Close() {
 		reader.Close();
 		if (myDeflater != null) {
@@ -2144,18 +1962,14 @@ public class PackWriter : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Include one object to the output file.
-	 * <p>
-	 * Objects are written in the order they are added. If the same object is
-	 * added twice, it may be written twice, creating a larger than necessary
-	 * file.
-	 *
-	 * @param object
-	 *            the object to add.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             the object is an unsupported type.
-	 */
+	/// <summary>Include one object to the output file.</summary>
+	/// <param name="object">the object to add.</param>
+	/// <exception cref="IncorrectObjectTypeException">the object is an unsupported type.</exception>
+	/// <remarks>
+	/// Objects are written in the order they are added. If the same object is
+	/// added twice, it may be written twice, creating a larger than necessary
+	/// file.
+	/// </remarks>
 	public virtual void AddObject(RevObject @object) {
 		if (!Exclude(@object)) {
 			AddObject(@object, 0);
@@ -2179,22 +1993,21 @@ public class PackWriter : AutoCloseable {
 		objectsMap.Add<ObjectToPack>(otp);
 	}
 
-	/*
-	 * Determines if the object should be omitted from the pack as a result of
-	 * its depth (probably because of the tree:&lt;depth&gt; filter).
-	 * <p>
-	 * Causes {@code walker} to skip traversing the current tree, which ought to
-	 * have just started traversal, assuming this method is called as soon as a
-	 * new depth is reached.
-	 * <p>
-	 * This method increments the {@code treesTraversed} statistic.
-	 *
-	 * @param obj
-	 *            the object to check whether it should be omitted.
-	 * @param walker
-	 *            the walker being used for traveresal.
-	 * @return whether the given object should be skipped.
-	 */
+	/// <summary>
+	/// Determines if the object should be omitted from the pack as a result of
+	/// its depth (probably because of the tree:&lt;depth&gt; filter).
+	/// </summary>
+	/// <param name="obj">the object to check whether it should be omitted.</param>
+	/// <param name="walker">the walker being used for traveresal.</param>
+	/// <returns>whether the given object should be skipped.</returns>
+	/// <remarks>
+	/// <para>
+	/// Causes <c>walker</c> to skip traversing the current tree, which ought to
+	/// have just started traversal, assuming this method is called as soon as a
+	/// new depth is reached.
+	/// </para><para>
+	/// This method increments the <c>treesTraversed</c> statistic.</para>
+	/// </remarks>
 	private bool DepthSkip(RevObject obj, global::NGit.Revwalk.ObjectWalk walker) {
 		long treeDepth = walker.TreeDepth;
 		// Check if this object needs to be rejected because it is a tree or
@@ -2243,46 +2056,44 @@ public class PackWriter : AutoCloseable {
 		return false;
 	}
 
-	/*
-	 * Select an object representation for this writer.
-	 * <p>
-	 * An {@link org.eclipse.jgit.lib.ObjectReader} implementation should invoke
-	 * this method once for each representation available for an object, to
-	 * allow the writer to find the most suitable one for the output.
-	 *
-	 * This method tries to take a very simple approach to avoiding delta chains
-	 * during object reuse by selecting from the oldest pack that contains them.
-	 * This helps select many objects from the same pack which helps make good
-	 * use of any WindowCache caching, and it helps prevent cycles because a
-	 * pack must not have a cycle in the delta chain. If both objects A and B
-	 * are chosen out of the same source pack then there cannot be an A->B->A
-	 * cycle.
-	 *
-	 * The oldest pack is also the most likely to have the smallest deltas. It
-	 * generally is the biggest pack in the system and probably came from the
-	 * clone (or last GC) of this repository, where all objects were previously
-	 * considered and packed tightly together. If an object appears again (for
-	 * example due to a revert and a push into this repository) the newer copy
-	 * won't be nearly as small as the older delta version of it, even if the
-	 * newer one is also itself a delta.
-	 *
-	 * Thus this method is optimized for being called in an order that presumes
-	 * that earlier representations are better than later ones, and it expects
-	 * representations from older pack files to be tested first, and it will
-	 * shortcut any searching once it is satisfied with the selected
-	 * representation. Perhaps ideally representation testing ordering should be
-	 * based on packfile object count instead of age since file age can be
-	 * altered, and be deceiving for other reasons. Perhaps the presence of a
-	 * bitmap file for a pack file should prioritize it to be tested even
-	 * earlier than object count?
-	 *
-	 * @param otp
-	 *            the object being packed.
-	 * @param next
-	 *            the next available representation from the repository.
-	 * @return whether the search should continue in the hopes of finding a
-	 *         better representation
-	 */
+	/// <summary>Select an object representation for this writer.</summary>
+	/// <param name="otp">the object being packed.</param>
+	/// <param name="next">the next available representation from the repository.</param>
+	/// <returns>
+	/// whether the search should continue in the hopes of finding a
+	///         better representation
+	/// </returns>
+	/// <remarks>
+	/// An <see cref="ObjectReader"/> implementation should invoke
+	/// this method once for each representation available for an object, to
+	/// allow the writer to find the most suitable one for the output.
+	///
+	/// This method tries to take a very simple approach to avoiding delta chains
+	/// during object reuse by selecting from the oldest pack that contains them.
+	/// This helps select many objects from the same pack which helps make good
+	/// use of any WindowCache caching, and it helps prevent cycles because a
+	/// pack must not have a cycle in the delta chain. If both objects A and B
+	/// are chosen out of the same source pack then there cannot be an A-&gt;B-&gt;A
+	/// cycle.
+	///
+	/// The oldest pack is also the most likely to have the smallest deltas. It
+	/// generally is the biggest pack in the system and probably came from the
+	/// clone (or last GC) of this repository, where all objects were previously
+	/// considered and packed tightly together. If an object appears again (for
+	/// example due to a revert and a push into this repository) the newer copy
+	/// won't be nearly as small as the older delta version of it, even if the
+	/// newer one is also itself a delta.
+	///
+	/// Thus this method is optimized for being called in an order that presumes
+	/// that earlier representations are better than later ones, and it expects
+	/// representations from older pack files to be tested first, and it will
+	/// shortcut any searching once it is satisfied with the selected
+	/// representation. Perhaps ideally representation testing ordering should be
+	/// based on packfile object count instead of age since file age can be
+	/// altered, and be deceiving for other reasons. Perhaps the presence of a
+	/// bitmap file for a pack file should prioritize it to be tested even
+	/// earlier than object count?
+	/// </remarks>
 	public virtual bool Select(ObjectToPack otp, StoredObjectRepresentation next) {
 		int nFmt = next.Format;
 		if (!cachedPacks.IsEmpty()) {
@@ -2348,26 +2159,23 @@ public class PackWriter : AutoCloseable {
 		return (ptr != null && ptr.IsEdge) || (haveObjects != null && haveObjects.Contains(objectId));
 	}
 
-	/*
-	 * Prepares the bitmaps to be written to the bitmap index file.
-	 * <p>
-	 * Bitmaps can be used to speed up fetches and clones by storing the entire
-	 * object graph at selected commits. Writing a bitmap index is an optional
-	 * feature that not all pack users may require.
-	 * <p>
-	 * Called after {@link #writeIndex(PackIndexWriter)}.
-	 * <p>
-	 * To reduce memory internal state is cleared during this method, rendering
-	 * the PackWriter instance useless for anything further than a call to write
-	 * out the new bitmaps with
-	 * {@link #writeBitmapIndex(PackBitmapIndexWriter)}.
-	 *
-	 * @param pm
-	 *            progress monitor to report bitmap building work.
-	 * @return whether a bitmap index may be written.
-	 * @throws java.io.IOException
-	 *             when some I/O problem occur during reading objects.
-	 */
+	/// <summary>Prepares the bitmaps to be written to the bitmap index file.</summary>
+	/// <param name="pm">progress monitor to report bitmap building work.</param>
+	/// <returns>whether a bitmap index may be written.</returns>
+	/// <exception cref="System.IO.IOException">when some I/O problem occur during reading objects.</exception>
+	/// <remarks>
+	/// <para>
+	/// Bitmaps can be used to speed up fetches and clones by storing the entire
+	/// object graph at selected commits. Writing a bitmap index is an optional
+	/// feature that not all pack users may require.
+	/// </para><para>
+	/// Called after <see cref="PackWriter.WriteIndex"/>.
+	/// </para><para>
+	/// To reduce memory internal state is cleared during this method, rendering
+	/// the PackWriter instance useless for anything further than a call to write
+	/// out the new bitmaps with
+	/// <see cref="PackWriter.WriteBitmapIndex"/>.</para>
+	/// </remarks>
 	public virtual bool PrepareBitmapIndex(ProgressMonitor pm) {
 		if (!canBuildBitmaps || ObjectCount > Integer.MAX_VALUE || !cachedPacks.IsEmpty()) {
 			return false;
@@ -2406,7 +2214,7 @@ public class PackWriter : AutoCloseable {
 	}
 
 	internal class MutableState {
-		/* Estimated size of a single ObjectToPack instance. */
+		/// <summary>Estimated size of a single ObjectToPack instance.</summary>
 		// Assume 64-bit pointers, since this is just an estimate.
 		internal const long OBJECT_TO_PACK_SIZE = (2 * 8) + (2 * 8) + (2 * 8) + (8 + 8) + 8 + 40 + 8;
 
@@ -2451,24 +2259,24 @@ public class PackWriter : AutoCloseable {
 		internal readonly PackWriter outer_;
 	}
 
-	/* Possible states that a PackWriter can be in. */
+	/// <summary>Possible states that a PackWriter can be in.</summary>
 	public class PackingPhase : Sharpen.Enum {
-		/* Counting objects phase. */
+		/// <summary>Counting objects phase.</summary>
 		public static readonly PackingPhase COUNTING = (PackingPhase)new PackingPhase().Init("COUNTING", 0);
 
-		/* Getting sizes phase. */
+		/// <summary>Getting sizes phase.</summary>
 		public static readonly PackingPhase GETTING_SIZES = (PackingPhase)new PackingPhase().Init("GETTING_SIZES", 1);
 
-		/* Finding sources phase. */
+		/// <summary>Finding sources phase.</summary>
 		public static readonly PackingPhase FINDING_SOURCES = (PackingPhase)new PackingPhase().Init("FINDING_SOURCES", 2);
 
-		/* Compressing objects phase. */
+		/// <summary>Compressing objects phase.</summary>
 		public static readonly PackingPhase COMPRESSING = (PackingPhase)new PackingPhase().Init("COMPRESSING", 3);
 
-		/* Writing objects phase. */
+		/// <summary>Writing objects phase.</summary>
 		public static readonly PackingPhase WRITING = (PackingPhase)new PackingPhase().Init("WRITING", 4);
 
-		/* Building bitmaps phase. */
+		/// <summary>Building bitmaps phase.</summary>
 		public static readonly PackingPhase BUILDING_BITMAPS = (PackingPhase)new PackingPhase().Init("BUILDING_BITMAPS", 5);
 
 		private static readonly PackingPhase[] values_ = { COUNTING, GETTING_SIZES, FINDING_SOURCES, COMPRESSING, WRITING, BUILDING_BITMAPS };
@@ -2482,7 +2290,7 @@ public class PackWriter : AutoCloseable {
 		}
 	}
 
-	/* Summary of the current state of a PackWriter. */
+	/// <summary>Summary of the current state of a PackWriter.</summary>
 	public class State {
 		internal readonly PackWriter.PackingPhase phase;
 
@@ -2494,25 +2302,16 @@ public class PackWriter : AutoCloseable {
 			this.bytesUsed = bytesUsed;
 		}
 
-		/*
-		 * Get pack config
-		 *
-		 * @return the PackConfig used to build the writer.
-		 */
+		/// <summary>Get pack config</summary>
+		/// <value>the PackConfig used to build the writer.</value>
 		public virtual PackConfig Config => outer_.config;
 
-		/*
-		 * Get packing phase
-		 *
-		 * @return the current phase of the writer.
-		 */
+		/// <summary>Get packing phase</summary>
+		/// <value>the current phase of the writer.</value>
 		public virtual PackWriter.PackingPhase Phase => phase;
 
-		/*
-		 * Get estimate of memory by the writer
-		 *
-		 * @return an estimate of the total memory used by the writer.
-		 */
+		/// <summary>Get estimate of memory by the writer</summary>
+		/// <returns>an estimate of the total memory used by the writer.</returns>
 		public virtual long EstimateBytesUsed() {
 			return bytesUsed;
 		}
@@ -2524,11 +2323,7 @@ public class PackWriter : AutoCloseable {
 		internal readonly PackWriter outer_;
 	}
 
-	/*
-	 * Configuration related to the packfile URI feature.
-	 *
-	 * @since 5.5
-	 */
+	/// <summary>Configuration related to the packfile URI feature.</summary>
 	public class PackfileUriConfig {
 		internal readonly PacketLineOut pckOut;
 
@@ -2536,15 +2331,16 @@ public class PackWriter : AutoCloseable {
 
 		internal readonly CachedPackUriProvider cachedPackUriProvider;
 
-		/*
-		 * @param pckOut where to write "packfile-uri" lines to (should
-		 *     output to the same stream as the one passed to
-		 *     PackWriter#writePack)
-		 * @param protocolsSupported list of protocols supported (e.g. "https")
-		 * @param cachedPackUriProvider provider of URIs corresponding
-		 *     to cached packs
-		 * @since 5.5
-		 */
+		/// <param name="pckOut">
+		/// where to write "packfile-uri" lines to (should
+		///     output to the same stream as the one passed to
+		///     PackWriter#writePack)
+		/// </param>
+		/// <param name="protocolsSupported">list of protocols supported (e.g. "https")</param>
+		/// <param name="cachedPackUriProvider">
+		/// provider of URIs corresponding
+		///     to cached packs
+		/// </param>
 		public PackfileUriConfig(PacketLineOut pckOut, Collection<string> protocolsSupported, CachedPackUriProvider cachedPackUriProvider) {
 			this.pckOut = pckOut;
 			this.protocolsSupported = protocolsSupported;

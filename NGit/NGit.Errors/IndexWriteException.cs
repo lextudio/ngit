@@ -40,31 +40,23 @@ namespace NGit.Errors;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Cannot write a modified index. This is a serious error that users need to be
- * made aware of.
- */
+/// <summary>
+/// Cannot write a modified index. This is a serious error that users need to be
+/// made aware of.
+/// </summary>
 public class IndexWriteException : System.IO.IOException {
-	/*
-	 * Constructs an IndexWriteException with the default message.
-	 */
+	/// <summary>Constructs an IndexWriteException with the default message.</summary>
 	public IndexWriteException() : base(JGitText.Get().indexWriteException) {
 	}
 
-	/*
-	 * Constructs an IndexWriteException with the specified detail message.
-	 *
-	 * @param s message
-	 */
+	/// <summary>Constructs an IndexWriteException with the specified detail message.</summary>
+	/// <param name="s">message</param>
 	public IndexWriteException(string s) : base(s) {
 	}
 
-	/*
-	 * Constructs an IndexWriteException with the specified detail message.
-	 *
-	 * @param s message
-	 * @param cause root cause exception
-	 */
+	/// <summary>Constructs an IndexWriteException with the specified detail message.</summary>
+	/// <param name="s">message</param>
+	/// <param name="cause">root cause exception</param>
 	public IndexWriteException(string s, System.Exception cause) : base(s) {
 		this.InitCause(cause);
 	}

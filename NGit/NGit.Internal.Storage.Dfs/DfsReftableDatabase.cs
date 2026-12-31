@@ -14,6 +14,7 @@ using BatchRefUpdate = NGit.BatchRefUpdate;
 using MergedReftable = NGit.Internal.Storage.Reftable.MergedReftable;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
+using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
 using Ref = NGit.Ref;
 using RefMap = NGit.Util.RefMap;
@@ -22,19 +23,21 @@ using ReftableDatabase = NGit.Internal.Storage.Reftable.ReftableDatabase;
 using ReftableReader = NGit.Internal.Storage.Reftable.ReftableReader;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * A {@link org.eclipse.jgit.internal.storage.dfs.DfsRefDatabase} that uses
- * reftable for storage.
- * <p>
- * A {@code DfsRefDatabase} instance is thread-safe.
- * <p>
- * Implementors may wish to use
- * {@link org.eclipse.jgit.internal.storage.dfs.DfsPackDescription#getMaxUpdateIndex()}
- * as the primary key identifier for a
- * {@link org.eclipse.jgit.internal.storage.pack.PackExt#REFTABLE} only pack
- * description, ensuring that when there are competing transactions one wins,
- * and one will fail.
- */
+/// <summary>
+/// A <see cref="DfsRefDatabase"/> that uses
+/// reftable for storage.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A <c>DfsRefDatabase</c> instance is thread-safe.
+/// </para><para>
+/// Implementors may wish to use
+/// <see cref="DfsPackDescription.MaxUpdateIndex"/>
+/// as the primary key identifier for a
+/// <see cref="PackExt.REFTABLE"/> only pack
+/// description, ensuring that when there are competing transactions one wins,
+/// and one will fail.</para>
+/// </remarks>
 public class DfsReftableDatabase : DfsRefDatabase {
 	internal readonly ReftableDatabase reftableDatabase;
 
@@ -42,12 +45,8 @@ public class DfsReftableDatabase : DfsRefDatabase {
 
 	private DfsReftableStack stack;
 
-	/*
-	 * Initialize the reference database for a repository.
-	 *
-	 * @param repo
-	 *            the repository this database instance manages references for.
-	 */
+	/// <summary>Initialize the reference database for a repository.</summary>
+	/// <param name="repo">the repository this database instance manages references for.</param>
 	protected internal DfsReftableDatabase(DfsRepository repo) : base(repo) {
 		reftableDatabase = new ReftableDatabase_1(this);
 		stack = null;
@@ -66,38 +65,27 @@ public class DfsReftableDatabase : DfsRefDatabase {
 		return new DfsReftableBatchRefUpdate(this, odb);
 	}
 
-	/*
-	 * Get configuration to write new reftables with.
-	 *
-	 * @return configuration to write new reftables with.
-	 */
+	/// <summary>Get configuration to write new reftables with.</summary>
+	/// <value>configuration to write new reftables with.</value>
 	public virtual global::NGit.Internal.Storage.Reftable.ReftableConfig ReftableConfig => new global::NGit.Internal.Storage.Reftable.ReftableConfig(Repository);
 
-	/*
-	 * Get the lock protecting this instance's state.
-	 *
-	 * @return the lock protecting this instance's state.
-	 */
+	/// <summary>Get the lock protecting this instance's state.</summary>
+	/// <value>the lock protecting this instance's state.</value>
 	protected internal virtual ReentrantLock Lock => reftableDatabase.Lock;
 
-	/*
-	 * Whether to compact reftable instead of extending the stack depth.
-	 *
-	 * @return {@code true} if commit of a new small reftable should try to
-	 *         replace a prior small reftable by performing a compaction,
-	 *         instead of extending the stack depth.
-	 */
+	/// <summary>Whether to compact reftable instead of extending the stack depth.</summary>
+	/// <returns>
+	/// <c>true</c> if commit of a new small reftable should try to
+	///         replace a prior small reftable by performing a compaction,
+	///         instead of extending the stack depth.
+	/// </returns>
 	protected internal virtual bool CompactDuringCommit() {
 		return true;
 	}
 
-	/*
-	 * Obtain a handle to the stack of reftables. Must hold lock.
-	 *
-	 * @return (possibly cached) handle to the stack.
-	 * @throws java.io.IOException
-	 *             if tables cannot be opened.
-	 */
+	/// <summary>Obtain a handle to the stack of reftables. Must hold lock.</summary>
+	/// <returns>(possibly cached) handle to the stack.</returns>
+	/// <exception cref="System.IO.IOException">if tables cannot be opened.</exception>
 	protected internal virtual DfsReftableStack Stack() {
 		if (!Lock.IsLocked()) {
 			throw new System.InvalidOperationException("most hold lock to access stack");

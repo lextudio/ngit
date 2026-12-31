@@ -16,24 +16,21 @@ using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * Pure Java implementation of SHA-1 from FIPS 180-1 / RFC 3174.
- *
- * <p>
- * See <a href="https://tools.ietf.org/html/rfc3174">RFC 3174</a>.
- * <p>
- * Unlike MessageDigest, this implementation includes the algorithm used by
- * {@code sha1dc} to detect cryptanalytic collision attacks against SHA-1, such
- * as the one used by <a href="https://shattered.it/">SHAttered</a>. See
- * <a href="https://github.com/cr-marcstevens/sha1collisiondetection">
- * sha1collisiondetection</a> for more information.
- * <p>
- * When detectCollision is true (default), this implementation throws
- * {@link org.eclipse.jgit.util.sha1.Sha1CollisionException} from any digest
- * method if a potential collision was detected.
- *
- * @since 4.7
- */
+/// <summary>Pure Java implementation of SHA-1 from FIPS 180-1 / RFC 3174.</summary>
+/// <remarks>
+/// <para>
+/// See <see href="https://tools.ietf.org/html/rfc3174">RFC 3174</see>.
+/// </para><para>
+/// Unlike MessageDigest, this implementation includes the algorithm used by
+/// <c>sha1dc</c> to detect cryptanalytic collision attacks against SHA-1, such
+/// as the one used by <see href="https://shattered.it/">SHAttered</see>. See
+/// <see href="https://github.com/cr-marcstevens/sha1collisiondetection">
+/// sha1collisiondetection</see> for more information.
+/// </para><para>
+/// When detectCollision is true (default), this implementation throws
+/// <see cref="Sha1CollisionException"/> from any digest
+/// method if a potential collision was detected.</para>
+/// </remarks>
 internal class SHA1Java : SHA1 {
 	private static readonly Logger LOG;
 
@@ -43,10 +40,10 @@ internal class SHA1Java : SHA1 {
 
 	private readonly int[] w = new int[80];
 
-	/* Buffer to accumulate partial blocks to 64 byte alignment. */
+	/// <summary>Buffer to accumulate partial blocks to 64 byte alignment.</summary>
 	private readonly byte[] buffer = new byte[64];
 
-	/* Total number of bytes in the message. */
+	/// <summary>Total number of bytes in the message.</summary>
 	private long length;
 
 	private bool detectCollision = DETECT_COLLISIONS;
@@ -67,28 +64,23 @@ internal class SHA1Java : SHA1 {
 		h.Init();
 	}
 
-	/*
-	 * Enable likely collision detection.
-	 * <p>
-	 * Default is {@code true}.
-	 * <p>
-	 * May also be set by system property:
-	 * {@code -Dorg.eclipse.jgit.util.sha1.detectCollision=true}.
-	 *
-	 * @param detect
-	 *            a boolean.
-	 * @return {@code this}
-	 */
+	/// <summary>Enable likely collision detection.</summary>
+	/// <param name="detect">a boolean.</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// <para>
+	/// Default is <c>true</c>.
+	/// </para><para>
+	/// May also be set by system property:
+	/// <c>-Dorg.eclipse.jgit.util.sha1.detectCollision=true</c>.</para>
+	/// </remarks>
 	public override SHA1 SetDetectCollision(bool detect) {
 		detectCollision = detect;
 		return this;
 	}
 
-	/*
-	 * Update the digest computation by adding a byte.
-	 *
-	 * @param b a byte.
-	 */
+	/// <summary>Update the digest computation by adding a byte.</summary>
+	/// <param name="b">a byte.</param>
 	public override void Update(byte b) {
 		int bufferLen = (int)(length & 63);
 		length++;
@@ -98,26 +90,16 @@ internal class SHA1Java : SHA1 {
 		}
 	}
 
-	/*
-	 * Update the digest computation by adding bytes to the message.
-	 *
-	 * @param in
-	 *            input array of bytes.
-	 */
+	/// <summary>Update the digest computation by adding bytes to the message.</summary>
+	/// <param name="in">input array of bytes.</param>
 	public override void Update(byte[] @in) {
 		Update(@in, 0, @in.Length);
 	}
 
-	/*
-	 * Update the digest computation by adding bytes to the message.
-	 *
-	 * @param in
-	 *            input array of bytes.
-	 * @param p
-	 *            offset to start at from {@code in}.
-	 * @param len
-	 *            number of bytes to hash.
-	 */
+	/// <summary>Update the digest computation by adding bytes to the message.</summary>
+	/// <param name="in">input array of bytes.</param>
+	/// <param name="p">offset to start at from <c>in</c>.</param>
+	/// <param name="len">number of bytes to hash.</param>
 	public override void Update(byte[] @in, int p, int len) {
 		// SHA-1 compress can only process whole 64 byte blocks.
 		// Hold partial updates in buffer, whose length is the low bits.
@@ -777,15 +759,10 @@ internal class SHA1Java : SHA1 {
 		}
 	}
 
-	/*
-	 * Finish the digest and return the resulting hash.
-	 * <p>
-	 * Once {@code digest()} is called, this instance should be discarded.
-	 *
-	 * @return the bytes for the resulting hash.
-	 * @throws org.eclipse.jgit.util.sha1.Sha1CollisionException
-	 *             if a collision was detected and safeHash is false.
-	 */
+	/// <summary>Finish the digest and return the resulting hash.</summary>
+	/// <returns>the bytes for the resulting hash.</returns>
+	/// <exception cref="Sha1CollisionException">if a collision was detected and safeHash is false.</exception>
+	/// <remarks>Once <c>digest()</c> is called, this instance should be discarded.</remarks>
 	public override byte[] Digest() {
 		Finish();
 		byte[] b = new byte[20];
@@ -797,55 +774,38 @@ internal class SHA1Java : SHA1 {
 		return b;
 	}
 
-	/*
-	 * Finish the digest and return the resulting hash.
-	 * <p>
-	 * Once {@code digest()} is called, this instance should be discarded.
-	 *
-	 * @return the ObjectId for the resulting hash.
-	 * @throws org.eclipse.jgit.util.sha1.Sha1CollisionException
-	 *             if a collision was detected and safeHash is false.
-	 */
+	/// <summary>Finish the digest and return the resulting hash.</summary>
+	/// <returns>the ObjectId for the resulting hash.</returns>
+	/// <exception cref="Sha1CollisionException">if a collision was detected and safeHash is false.</exception>
+	/// <remarks>Once <c>digest()</c> is called, this instance should be discarded.</remarks>
 	public override ObjectId ToObjectId() {
 		Finish();
 		return h.ToObjectId();
 	}
 
-	/*
-	 * Finish the digest and return the resulting hash.
-	 * <p>
-	 * Once {@code digest()} is called, this instance should be discarded.
-	 *
-	 * @param id
-	 *            destination to copy the digest to.
-	 * @throws org.eclipse.jgit.util.sha1.Sha1CollisionException
-	 *             if a collision was detected and safeHash is false.
-	 */
+	/// <summary>Finish the digest and return the resulting hash.</summary>
+	/// <param name="id">destination to copy the digest to.</param>
+	/// <exception cref="Sha1CollisionException">if a collision was detected and safeHash is false.</exception>
+	/// <remarks>Once <c>digest()</c> is called, this instance should be discarded.</remarks>
 	public override void Digest(MutableObjectId id) {
 		Finish();
 		id.Set(h.a, h.b, h.c, h.d, h.e);
 	}
 
-	/*
-	 * Check if a collision was detected.
-	 *
-	 * <p>
-	 * This method only returns an accurate result after the digest was obtained
-	 * through {@link #digest()}, {@link #digest(MutableObjectId)} or
-	 * {@link #toObjectId()}, as the hashing function must finish processing to
-	 * know the final state.
-	 *
-	 * @return {@code true} if a likely collision was detected.
-	 */
+	/// <summary>Check if a collision was detected.</summary>
+	/// <returns><c>true</c> if a likely collision was detected.</returns>
+	/// <remarks>
+	/// This method only returns an accurate result after the digest was obtained
+	/// through <see cref="SHA1Java.Digest"/>, <see cref="SHA1Java.Digest"/> or
+	/// <see cref="SHA1Java.ToObjectId"/>, as the hashing function must finish processing to
+	/// know the final state.
+	/// </remarks>
 	public override bool HasCollision() {
 		return foundCollision;
 	}
 
-	/*
-	 * Reset this instance to compute another hash.
-	 *
-	 * @return {@code this}.
-	 */
+	/// <summary>Reset this instance to compute another hash.</summary>
+	/// <returns><c>this</c>.</returns>
 	public override SHA1 Reset() {
 		h.Init();
 		length = 0;

@@ -11,36 +11,27 @@ namespace NGit.Transport.Http;
 
 using Sharpen;
 
-/*
- * The interface of a factory returning
- * {@link org.eclipse.jgit.transport.http.HttpConnection}
- *
- * @since 3.3
- */
+/// <summary>
+/// The interface of a factory returning
+/// <see cref="HttpConnection"/>
+/// </summary>
 public interface HttpConnectionFactory {
-	/*
-	 * Creates a new connection to a destination defined by a
-	 * {@link java.net.URL}
-	 *
-	 * @param url
-	 *            a {@link java.net.URL} object.
-	 * @return a {@link org.eclipse.jgit.transport.http.HttpConnection}
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Creates a new connection to a destination defined by a
+	/// <c>java.net.URL</c>
+	/// </summary>
+	/// <param name="url">a <c>java.net.URL</c> object.</param>
+	/// <returns>a <see cref="HttpConnection"/></returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	HttpConnection Create(URL url);
 
-	/*
-	 * Creates a new connection to a destination defined by a
-	 * {@link java.net.URL} using a proxy
-	 *
-	 * @param url
-	 *            a {@link java.net.URL} object.
-	 * @param proxy
-	 *            the proxy to be used
-	 * @return a {@link org.eclipse.jgit.transport.http.HttpConnection}
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Creates a new connection to a destination defined by a
+	/// <c>java.net.URL</c> using a proxy
+	/// </summary>
+	/// <param name="url">a <c>java.net.URL</c> object.</param>
+	/// <param name="proxy">the proxy to be used</param>
+	/// <returns>a <see cref="HttpConnection"/></returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	HttpConnection Create(URL url, Proxy proxy);
 }

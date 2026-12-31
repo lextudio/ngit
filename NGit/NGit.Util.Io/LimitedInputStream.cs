@@ -13,31 +13,26 @@ namespace NGit.Util.Io;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Wraps a {@link java.io.InputStream}, limiting the number of bytes which can
- * be read.
- *
- * This class was copied and modifed from the Google Guava 16.0. Differently
- * from the original Guava code, when a caller tries to read from this stream
- * past the given limit and the wrapped stream hasn't yet reached its EOF this
- * class will call the limitExceeded method instead of returning EOF.
- *
- * @since 3.3
- */
+/// <summary>
+/// Wraps a <c>java.io.InputStream</c>, limiting the number of bytes which can
+/// be read.
+///
+/// This class was copied and modifed from the Google Guava 16.0. Differently
+/// from the original Guava code, when a caller tries to read from this stream
+/// past the given limit and the wrapped stream hasn't yet reached its EOF this
+/// class will call the limitExceeded method instead of returning EOF.
+/// </summary>
 public abstract class LimitedInputStream : FilterInputStream {
 	private long left;
 
-	/* Max number of bytes to be read from the wrapped stream */
+	/// <summary>Max number of bytes to be read from the wrapped stream</summary>
 	protected internal readonly long limit;
 
 	private long mark = -1;
 
-	/*
-	 * Create a new LimitedInputStream
-	 *
-	 * @param in an InputStream
-	 * @param limit max number of bytes to read from the InputStream
-	 */
+	/// <summary>Create a new LimitedInputStream</summary>
+	/// <param name="in">an InputStream</param>
+	/// <param name="limit">max number of bytes to read from the InputStream</param>
 	protected internal LimitedInputStream(InputStream @in, long limit) : base(@in) {
 		left = limit;
 		this.limit = limit;
@@ -104,15 +99,15 @@ public abstract class LimitedInputStream : FilterInputStream {
 		return skipped;
 	}
 
-	/*
-	 * Called when trying to read past the given {@link #limit} and the wrapped
-	 * InputStream {@link #in} hasn't yet reached its EOF
-	 *
-	 * @throws java.io.IOException
-	 *             subclasses can throw an {@link java.io.IOException} when the
-	 *             limit is exceeded. The throws java.io.IOException will be
-	 *             forwarded back to the caller of the read method which read
-	 *             the stream past the limit.
-	 */
+	/// <summary>
+	/// Called when trying to read past the given <see cref="LimitedInputStream.limit"/> and the wrapped
+	/// InputStream <c>in</c> hasn't yet reached its EOF
+	/// </summary>
+	/// <exception cref="System.IO.IOException">
+	/// subclasses can throw an <see cref="System.IO.IOException"/> when the
+	///             limit is exceeded. The throws java.io.IOException will be
+	///             forwarded back to the caller of the read method which read
+	///             the stream past the limit.
+	/// </exception>
 	protected internal abstract void LimitExceeded();
 }

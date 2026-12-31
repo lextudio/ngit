@@ -19,33 +19,20 @@ using SubmoduleStatus = NGit.Submodule.SubmoduleStatus;
 using SubmoduleStatusType = NGit.Submodule.SubmoduleStatusType;
 using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
 
-/*
- * A class used to execute a submodule status command.
- *
- * @see <a href=
- *      "http://www.kernel.org/pub/software/scm/git/docs/git-submodule.html"
- *      >Git documentation about submodules</a>
- */
+/// <summary>A class used to execute a submodule status command.</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-submodule.html"/>
 public class SubmoduleStatusCommand : GitCommand<Map<string, SubmoduleStatus>> {
 	private readonly Collection<string> paths;
 
-	/*
-	 * Constructor for SubmoduleStatusCommand.
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Constructor for SubmoduleStatusCommand.</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	public SubmoduleStatusCommand(global::NGit.Repository repo) : base(repo) {
 		paths = new ArrayList<string>();
 	}
 
-	/*
-	 * Add repository-relative submodule path to limit status reporting to
-	 *
-	 * @param path
-	 *            (with <code>/</code> as separator)
-	 * @return this command
-	 */
+	/// <summary>Add repository-relative submodule path to limit status reporting to</summary>
+	/// <param name="path">(with <c>/</c> as separator)</param>
+	/// <returns>this command</returns>
 	public virtual SubmoduleStatusCommand AddPath(string path) {
 		paths.Add(path);
 		return this;

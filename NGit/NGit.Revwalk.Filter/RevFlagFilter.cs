@@ -15,67 +15,45 @@ using RevFlag = NGit.Revwalk.RevFlag;
 using RevFlagSet = NGit.Revwalk.RevFlagSet;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Matches only commits with some/all RevFlags already set.
- */
+/// <summary>Matches only commits with some/all RevFlags already set.</summary>
 public abstract class RevFlagFilter : RevFilter {
-	/*
-	 * Create a new filter that tests for a single flag.
-	 *
-	 * @param a
-	 *            the flag to test.
-	 * @return filter that selects only commits with flag <code>a</code>.
-	 */
+	/// <summary>Create a new filter that tests for a single flag.</summary>
+	/// <param name="a">the flag to test.</param>
+	/// <returns>filter that selects only commits with flag <c>a</c>.</returns>
 	public static RevFilter Has(RevFlag a) {
 		RevFlagSet s = new RevFlagSet();
 		s.Add(a);
 		return new RevFlagFilter.HasAll(s);
 	}
 
-	/*
-	 * Create a new filter that tests all flags in a set.
-	 *
-	 * @param a
-	 *            set of flags to test.
-	 * @return filter that selects only commits with all flags in <code>a</code>.
-	 */
+	/// <summary>Create a new filter that tests all flags in a set.</summary>
+	/// <param name="a">set of flags to test.</param>
+	/// <returns>filter that selects only commits with all flags in <c>a</c>.</returns>
 	public static RevFilter DoHasAll(params RevFlag[] a) {
 		RevFlagSet set = new RevFlagSet();
 		set.AddAll(Arrays.AsList<RevFlag>(a));
 		return new RevFlagFilter.HasAll(set);
 	}
 
-	/*
-	 * Create a new filter that tests all flags in a set.
-	 *
-	 * @param a
-	 *            set of flags to test.
-	 * @return filter that selects only commits with all flags in <code>a</code>.
-	 */
+	/// <summary>Create a new filter that tests all flags in a set.</summary>
+	/// <param name="a">set of flags to test.</param>
+	/// <returns>filter that selects only commits with all flags in <c>a</c>.</returns>
 	public static RevFilter DoHasAll(RevFlagSet a) {
 		return new RevFlagFilter.HasAll(new RevFlagSet(a));
 	}
 
-	/*
-	 * Create a new filter that tests for any flag in a set.
-	 *
-	 * @param a
-	 *            set of flags to test.
-	 * @return filter that selects only commits with any flag in <code>a</code>.
-	 */
+	/// <summary>Create a new filter that tests for any flag in a set.</summary>
+	/// <param name="a">set of flags to test.</param>
+	/// <returns>filter that selects only commits with any flag in <c>a</c>.</returns>
 	public static RevFilter DoHasAny(params RevFlag[] a) {
 		RevFlagSet set = new RevFlagSet();
 		set.AddAll(Arrays.AsList<RevFlag>(a));
 		return new RevFlagFilter.HasAny(set);
 	}
 
-	/*
-	 * Create a new filter that tests for any flag in a set.
-	 *
-	 * @param a
-	 *            set of flags to test.
-	 * @return filter that selects only commits with any flag in <code>a</code>.
-	 */
+	/// <summary>Create a new filter that tests for any flag in a set.</summary>
+	/// <param name="a">set of flags to test.</param>
+	/// <returns>filter that selects only commits with any flag in <c>a</c>.</returns>
 	public static RevFilter DoHasAny(RevFlagSet a) {
 		return new RevFlagFilter.HasAny(new RevFlagSet(a));
 	}

@@ -12,30 +12,24 @@ namespace NGit.Util;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Encodes and decodes to and from hexadecimal notation.
- *
- * @since 5.7
- */
+/// <summary>Encodes and decodes to and from hexadecimal notation.</summary>
 public sealed class Hex {
 	private static readonly char[] HEX = "0123456789abcdef".ToCharArray();
 
 	//$NON-NLS-1$
-	/* Defeats instantiation. */
+	/// <summary>Defeats instantiation.</summary>
 	private Hex() {
 		// empty
 	}
 
-	/*
-	 * Decode a hexadecimal string to a byte array.
-	 *
-	 * Note this method validates that characters in the given string are valid
-	 * as digits in a hex string.
-	 *
-	 * @param s
-	 *            hexadecimal string
-	 * @return decoded array
-	 */
+	/// <summary>
+	/// Decode a hexadecimal string to a byte array.
+	///
+	/// Note this method validates that characters in the given string are valid
+	/// as digits in a hex string.
+	/// </summary>
+	/// <param name="s">hexadecimal string</param>
+	/// <returns>decoded array</returns>
 	public static byte[] Decode(string s) {
 		int len = s.Length;
 		byte[] b = new byte[len / 2];
@@ -50,12 +44,9 @@ public sealed class Hex {
 		return b;
 	}
 
-	/*
-	 * Encode a byte array to a hexadecimal string.
-	 *
-	 * @param b byte array
-	 * @return hexadecimal string
-	 */
+	/// <summary>Encode a byte array to a hexadecimal string.</summary>
+	/// <param name="b">byte array</param>
+	/// <returns>hexadecimal string</returns>
 	public static string ToHexString(byte[] b) {
 		char[] c = new char[b.Length * 2];
 		for (int i = 0; i < b.Length; i++) {

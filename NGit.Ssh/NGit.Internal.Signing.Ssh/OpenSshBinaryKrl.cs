@@ -18,16 +18,10 @@ using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 using StringUtils = NGit.Util.StringUtils;
 
-/*
- * An implementation of OpenSSH binary format key revocation lists (KRLs).
- *
- * @see <a href=
- *      "https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.krl">PROTOCOL.krl</a>
- */
+/// <summary>An implementation of OpenSSH binary format key revocation lists (KRLs).</summary>
+/// <seealso href="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.krl"/>
 internal class OpenSshBinaryKrl {
-	/*
-	 * The "magic" bytes at the start of an OpenSSH binary KRL.
-	 */
+	/// <summary>The "magic" bytes at the start of an OpenSSH binary KRL.</summary>
 	internal static readonly byte[] MAGIC = new byte[] { unchecked((byte)('S')), unchecked((byte)('S')), unchecked((byte)('H')), unchecked((byte)('K')), unchecked((byte)('R')), unchecked((byte)('L')), unchecked((byte)('\n')), 0 };
 
 	private const int FORMAT_VERSION = 1;
@@ -67,13 +61,10 @@ internal class OpenSshBinaryKrl {
 	}
 
 	// Plain keys
-	/*
-	 * A byte array that can be used as a key in a {@link Map} or {@link Set}.
-	 * {@link #equals(Object)} and {@link #hashCode()} are based on the content.
-	 *
-	 * @param blob
-	 *            the array to wrap
-	 */
+	/// <summary>
+	/// A byte array that can be used as a key in a <c>Map</c> or <c>Set</c>.
+	/// <c>equals(Object)</c> and <c>hashCode()</c> are based on the content.
+	/// </summary>
 	internal sealed class Blob {
 		internal readonly byte[] blob;
 
@@ -96,7 +87,7 @@ internal class OpenSshBinaryKrl {
 			return Arrays.HashCode(blob);
 		}
 
-		/* @return blob */
+		/// <returns>blob</returns>
 		public byte[] DoBlob() {
 			return blob;
 		}
@@ -116,13 +107,9 @@ internal class OpenSshBinaryKrl {
 		// No public instantiation, use load(InputStream, boolean) instead.
 	}
 
-	/*
-	 * Tells whether the given key has been revoked.
-	 *
-	 * @param key
-	 *            {@link PublicKey} to check
-	 * @return {@code true} if the key was revoked, {@code false} otherwise
-	 */
+	/// <summary>Tells whether the given key has been revoked.</summary>
+	/// <param name="key"><c>PublicKey</c> to check</param>
+	/// <returns><c>true</c> if the key was revoked, <c>false</c> otherwise</returns>
 	internal virtual bool IsRevoked(PublicKey key) {
 		if (key is OpenSshCertificate certificate) {
 			if (certificates.IsEmpty()) {
@@ -184,18 +171,14 @@ internal class OpenSshBinaryKrl {
 		}
 	}
 
-	/*
-	 * Loads a binary KRL from the given stream.
-	 *
-	 * @param in
-	 *            {@link InputStream} to read from
-	 * @param magicSkipped
-	 *            whether the {@link #MAGIC} bytes at the beginning have already
-	 *            been skipped
-	 * @return a new {@link OpenSshBinaryKrl}.
-	 * @throws IOException
-	 *             if the stream cannot be read as an OpenSSH binary KRL
-	 */
+	/// <summary>Loads a binary KRL from the given stream.</summary>
+	/// <param name="in"><c>InputStream</c> to read from</param>
+	/// <param name="magicSkipped">
+	/// whether the <c>MAGIC</c> bytes at the beginning have already
+	///            been skipped
+	/// </param>
+	/// <returns>a new <see cref="OpenSshBinaryKrl"/>.</returns>
+	/// <exception cref="System.IO.IOException">if the stream cannot be read as an OpenSSH binary KRL</exception>
 	internal static OpenSshBinaryKrl Load(InputStream @in, bool magicSkipped) {
 		if (!magicSkipped) {
 			byte[] magic = new byte[MAGIC.Length];

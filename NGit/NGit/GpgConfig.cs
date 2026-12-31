@@ -11,29 +11,19 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * Typed access to GPG related configuration options.
- *
- * @since 5.2
- */
+/// <summary>Typed access to GPG related configuration options.</summary>
 public class GpgConfig {
-	/*
-	 * Config values for gpg.format.
-	 */
+	/// <summary>Config values for gpg.format.</summary>
 	public class GpgFormat : Sharpen.Enum, Config.ConfigEnum {
-		/* Value for openpgp */
+		/// <summary>Value for openpgp</summary>
 		public static readonly GpgFormat OPENPGP = (GpgFormat)new GpgFormat("openpgp").Init("OPENPGP", 0);
 
 		//$NON-NLS-1$
-		/* Value for x509 */
+		/// <summary>Value for x509</summary>
 		public static readonly GpgFormat X509 = (GpgFormat)new GpgFormat("x509").Init("X509", 1);
 
 		//$NON-NLS-1$
-		/*
-		 * Value for ssh.
-		 *
-		 * @since 7.0
-		 */
+		/// <summary>Value for ssh.</summary>
 		public static readonly GpgFormat SSH = (GpgFormat)new GpgFormat("ssh").Init("SSH", 2);
 
 		private static readonly GpgFormat[] values_ = { OPENPGP, X509, SSH };
@@ -80,12 +70,8 @@ public class GpgConfig {
 
 	private readonly string sshRevocationFile;
 
-	/*
-	 * Create a new GPG config that reads the configuration from config.
-	 *
-	 * @param config
-	 *            the config to read from
-	 */
+	/// <summary>Create a new GPG config that reads the configuration from config.</summary>
+	/// <param name="config">the config to read from</param>
 	public GpgConfig(Config config) {
 		keyFormat = config.GetEnum<GpgConfig.GpgFormat>(ConfigConstants.CONFIG_GPG_SECTION, null, ConfigConstants.CONFIG_KEY_FORMAT, GpgConfig.GpgFormat.OPENPGP);
 		signingKey = config.GetString(ConfigConstants.CONFIG_USER_SECTION, null, ConfigConstants.CONFIG_KEY_SIGNINGKEY);
@@ -102,80 +88,46 @@ public class GpgConfig {
 		sshRevocationFile = config.GetString(ConfigConstants.CONFIG_GPG_SECTION, ConfigConstants.CONFIG_SSH_SUBSECTION, ConfigConstants.CONFIG_KEY_SSH_REVOCATION_FILE);
 	}
 
-	/*
-	 * Retrieves the config value of gpg.format.
-	 *
-	 * @return the {@link org.eclipse.jgit.lib.GpgConfig.GpgFormat}
-	 */
+	/// <summary>Retrieves the config value of gpg.format.</summary>
+	/// <value>the <see cref="GpgConfig.GpgFormat"/></value>
 	public virtual GpgConfig.GpgFormat KeyFormat => keyFormat;
 
-	/*
-	 * Retrieves the value of the configured GPG program to use, as defined by
-	 * gpg.openpgp.program, gpg.x509.program (depending on the defined
-	 * {@link #getKeyFormat() format}), or gpg.program.
-	 *
-	 * @return the program string configured, or {@code null} if none
-	 * @since 5.11
-	 */
+	/// <summary>
+	/// Retrieves the value of the configured GPG program to use, as defined by
+	/// gpg.openpgp.program, gpg.x509.program (depending on the defined
+	/// <see cref="GpgConfig.KeyFormat">format</see>), or gpg.program.
+	/// </summary>
+	/// <value>the program string configured, or <c>null</c> if none</value>
 	public virtual string Program => program;
 
-	/*
-	 * Retrieves the config value of user.signingKey.
-	 *
-	 * @return the value of user.signingKey (may be <code>null</code>)
-	 */
+	/// <summary>Retrieves the config value of user.signingKey.</summary>
+	/// <value>the value of user.signingKey (may be <c>null</c>)</value>
 	public virtual string SigningKey => signingKey;
 
-	/*
-	 * Retrieves the config value of commit.gpgSign.
-	 *
-	 * @return the value of commit.gpgSign (defaults to <code>false</code>)
-	 */
+	/// <summary>Retrieves the config value of commit.gpgSign.</summary>
+	/// <value>the value of commit.gpgSign (defaults to <c>false</c>)</value>
 	public virtual bool IsSignCommits => signCommits;
 
-	/*
-	 * Retrieves the value of git config {@code tag.gpgSign}.
-	 *
-	 * @return the value of {@code tag.gpgSign}; by default {@code false}
-	 *
-	 * @since 5.11
-	 */
+	/// <summary>Retrieves the value of git config <c>tag.gpgSign</c>.</summary>
+	/// <value>the value of <c>tag.gpgSign</c>; by default <c>false</c></value>
 	public virtual bool IsSignAllTags => signAllTags;
 
-	/*
-	 * Retrieves the value of git config {@code tag.forceSignAnnotated}.
-	 *
-	 * @return the value of {@code tag.forceSignAnnotated}; by default
-	 *         {@code false}
-	 *
-	 * @since 5.11
-	 */
+	/// <summary>Retrieves the value of git config <c>tag.forceSignAnnotated</c>.</summary>
+	/// <value>
+	/// the value of <c>tag.forceSignAnnotated</c>; by default
+	///         <c>false</c>
+	/// </value>
 	public virtual bool IsSignAnnotated => forceAnnotated;
 
-	/*
-	 * Retrieves the value of git config {@code gpg.ssh.defaultKeyCommand}.
-	 *
-	 * @return the value of {@code gpg.ssh.defaultKeyCommand}
-	 *
-	 * @since 7.1
-	 */
+	/// <summary>Retrieves the value of git config <c>gpg.ssh.defaultKeyCommand</c>.</summary>
+	/// <value>the value of <c>gpg.ssh.defaultKeyCommand</c></value>
 	public virtual string SshDefaultKeyCommand => sshDefaultKeyCommand;
 
-	/*
-	 * Retrieves the value of git config {@code gpg.ssh.allowedSignersFile}.
-	 *
-	 * @return the value of {@code gpg.ssh.allowedSignersFile}
-	 *
-	 * @since 7.1
-	 */
+	/// <summary>Retrieves the value of git config <c>gpg.ssh.allowedSignersFile</c>.</summary>
+	/// <value>the value of <c>gpg.ssh.allowedSignersFile</c></value>
 	public virtual string SshAllowedSignersFile => sshAllowedSignersFile;
 
-	/*
-	 * Retrieves the value of git config {@code gpg.ssh.revocationFile}.
-	 *
-	 * @return the value of {@code gpg.ssh.revocationFile}
-	 *
-	 * @since 7.1
-	 */
+	/// <summary>Retrieves the value of git config <c>gpg.ssh.revocationFile</c>.</summary>
+	/// <value>the value of <c>gpg.ssh.revocationFile</c></value>
 	public virtual string SshRevocationFile => sshRevocationFile;
 }

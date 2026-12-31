@@ -18,16 +18,15 @@ using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Filter applying a {@link org.eclipse.jgit.treewalk.filter.TreeFilter} against
- * changed paths in each commit.
- * <p>
- * Each commit is differenced concurrently against all of its parents to look
- * for tree entries that are interesting to the
- * {@link org.eclipse.jgit.treewalk.filter.TreeFilter}.
- *
- * @since 3.5
- */
+/// <summary>
+/// Filter applying a <see cref="TreeFilter"/> against
+/// changed paths in each commit.
+/// </summary>
+/// <remarks>
+/// Each commit is differenced concurrently against all of its parents to look
+/// for tree entries that are interesting to the
+/// <see cref="TreeFilter"/>.
+/// </remarks>
 public class TreeRevFilter : RevFilter {
 	private const int PARSED = RevWalk.PARSED;
 
@@ -43,43 +42,40 @@ public class TreeRevFilter : RevFilter {
 
 	private readonly RevWalk.RevFilterStats stats;
 
-	/*
-	 * Create a {@link org.eclipse.jgit.revwalk.filter.RevFilter} from a
-	 * {@link org.eclipse.jgit.treewalk.filter.TreeFilter}.
-	 *
-	 * @param walker
-	 *            walker used for reading trees.
-	 * @param t
-	 *            filter to compare against any changed paths in each commit. If
-	 *            a {@link org.eclipse.jgit.revwalk.FollowFilter}, will be
-	 *            replaced with a new filter following new paths after a rename.
-	 * @since 3.5
-	 */
+	/// <summary>
+	/// Create a <see cref="RevFilter"/> from a
+	/// <see cref="TreeFilter"/>.
+	/// </summary>
+	/// <param name="walker">walker used for reading trees.</param>
+	/// <param name="t">
+	/// filter to compare against any changed paths in each commit. If
+	///            a <see cref="FollowFilter"/>, will be
+	///            replaced with a new filter following new paths after a rename.
+	/// </param>
 	public TreeRevFilter(RevWalk walker, TreeFilter t) : this(walker, t, 0) {
 	}
 
-	/*
-	 * Create a filter for the first phase of a parent-rewriting limited
-	 * revision walk.
-	 * <p>
-	 * This filter is ANDed to evaluate before all other filters and ties the
-	 * configured {@link TreeFilter} into the revision walking process.
-	 * <p>
-	 * If no interesting tree entries are found the commit is colored with
-	 * {@code rewriteFlag}, allowing a later pass implemented by
-	 * {@link RewriteGenerator} to remove those colored commits from the DAG.
-	 *
-	 * @see RewriteGenerator
-	 *
-	 * @param walker
-	 *            walker used for reading trees.
-	 * @param t
-	 *            filter to compare against any changed paths in each commit. If
-	 *            a {@link FollowFilter}, will be replaced with a new filter
-	 *            following new paths after a rename.
-	 * @param rewriteFlag
-	 *            flag to color commits to be removed from the simplified DAT.
-	 */
+	/// <summary>
+	/// Create a filter for the first phase of a parent-rewriting limited
+	/// revision walk.
+	/// </summary>
+	/// <seealso cref="RewriteGenerator"/>
+	/// <param name="walker">walker used for reading trees.</param>
+	/// <param name="t">
+	/// filter to compare against any changed paths in each commit. If
+	///            a <see cref="FollowFilter"/>, will be replaced with a new filter
+	///            following new paths after a rename.
+	/// </param>
+	/// <param name="rewriteFlag">flag to color commits to be removed from the simplified DAT.</param>
+	/// <remarks>
+	/// <para>
+	/// This filter is ANDed to evaluate before all other filters and ties the
+	/// configured <see cref="TreeFilter"/> into the revision walking process.
+	/// </para><para>
+	/// If no interesting tree entries are found the commit is colored with
+	/// <c>rewriteFlag</c>, allowing a later pass implemented by
+	/// <see cref="RewriteGenerator"/> to remove those colored commits from the DAG.</para>
+	/// </remarks>
 	internal TreeRevFilter(RevWalk walker, TreeFilter t, int rewriteFlag) {
 		pathFilter = new TreeWalk(walker.reader);
 		pathFilter.Filter = t;
@@ -268,35 +264,29 @@ public class TreeRevFilter : RevFilter {
 		return false;
 	}
 
-	/*
-	 * Return how many times a changed path filter correctly predicted that a
-	 * path was changed in a commit, for statistics gathering purposes.
-	 *
-	 * @return count of true positives
-	 * @since 6.7
-	 * @deprecated See {@link RevWalk#getRevFilterStats()}
-	 */
+	/// <summary>
+	/// Return how many times a changed path filter correctly predicted that a
+	/// path was changed in a commit, for statistics gathering purposes.
+	/// </summary>
+	/// <value>count of true positives</value>
+	/// <remarks>Deprecated. See <see cref="RevWalk.GetRevFilterStats"/></remarks>
 	public virtual long ChangedPathFilterTruePositive => stats.ChangedPathFilterTruePositive;
 
-	/*
-	 * Return how many times a changed path filter wrongly predicted that a path
-	 * was changed in a commit, for statistics gathering purposes.
-	 *
-	 * @return count of false positives
-	 * @since 6.7
-	 * @deprecated See {@link RevWalk#getRevFilterStats()}
-	 */
+	/// <summary>
+	/// Return how many times a changed path filter wrongly predicted that a path
+	/// was changed in a commit, for statistics gathering purposes.
+	/// </summary>
+	/// <value>count of false positives</value>
+	/// <remarks>Deprecated. See <see cref="RevWalk.GetRevFilterStats"/></remarks>
 	public virtual long ChangedPathFilterFalsePositive => stats.ChangedPathFilterFalsePositive;
 
-	/*
-	 * Return how many times a changed path filter predicted that a path was not
-	 * changed in a commit (allowing that commit to be skipped), for statistics
-	 * gathering purposes.
-	 *
-	 * @return count of negatives
-	 * @since 6.7
-	 * @deprecated See {@link RevWalk#getRevFilterStats()}
-	 */
+	/// <summary>
+	/// Return how many times a changed path filter predicted that a path was not
+	/// changed in a commit (allowing that commit to be skipped), for statistics
+	/// gathering purposes.
+	/// </summary>
+	/// <value>count of negatives</value>
+	/// <remarks>Deprecated. See <see cref="RevWalk.GetRevFilterStats"/></remarks>
 	public virtual long ChangedPathFilterNegative => stats.ChangedPathFilterNegative;
 
 	private void UpdateFollowFilter(ObjectId[] trees, DiffConfig cfg, RevCommit commit) {

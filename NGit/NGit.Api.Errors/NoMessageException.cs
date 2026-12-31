@@ -39,30 +39,21 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when the options given to a command don't include a
- * specification of a message text (e.g. a commit was called without explicitly
- * specifying a commit message (or other options telling where to take the
- * message from.
- */
+/// <summary>
+/// Exception thrown when the options given to a command don't include a
+/// specification of a message text (e.g. a commit was called without explicitly
+/// specifying a commit message (or other options telling where to take the
+/// message from.
+/// </summary>
 public class NoMessageException : GitAPIException {
-	/*
-	 * Constructor for NoMessageException
-	 *
-	 * @param message
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable}
-	 */
+	/// <summary>Constructor for NoMessageException</summary>
+	/// <param name="message">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c></param>
 	public NoMessageException(string message, System.Exception cause) : base(message, cause) {
 	}
 
-	/*
-	 * Constructor for NoMessageException
-	 *
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Constructor for NoMessageException</summary>
+	/// <param name="message">error message</param>
 	public NoMessageException(string message) : base(message) {
 	}
 }

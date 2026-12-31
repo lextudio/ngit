@@ -12,19 +12,16 @@ namespace NGit.Internal.Transport.Sshd;
 using Sharpen;
 using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
 
-/*
- * A {@link HostConfigEntry} that provides access to the multi-valued keys as
- * lists of strings. The super class treats them as single strings containing
- * comma-separated lists.
- */
+/// <summary>
+/// A <see cref="HostConfigEntry"/> that provides access to the multi-valued keys as
+/// lists of strings. The super class treats them as single strings containing
+/// comma-separated lists.
+/// </summary>
 public class JGitHostConfigEntry : HostConfigEntry {
 	private Map<string, List<string>> multiValuedOptions;
 
-	/*
-	 * Retrieves all multi-valued options.
-	 *
-	 * @return an unmodifiable map
-	 */
+	/// <summary>Retrieves all multi-valued options.</summary>
+	/// <value>an unmodifiable map</value>
 	public virtual Map<string, List<string>> MultiValuedOptions {
 		get {
 			Map<string, List<string>> options = multiValuedOptions;
@@ -33,12 +30,6 @@ public class JGitHostConfigEntry : HostConfigEntry {
 			}
 			return Collections.UnmodifiableMap<string, List<string>>(options);
 		}
-		/*
-		 * Sets the multi-valued options.
-		 *
-		 * @param options
-		 *            to set, may be {@code null} to set an empty map
-		 */
 		set {
 			multiValuedOptions = value;
 		}

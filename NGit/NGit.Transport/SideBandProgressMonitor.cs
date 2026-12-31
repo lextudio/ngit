@@ -13,7 +13,7 @@ using Sharpen;
 using BatchingProgressMonitor = NGit.BatchingProgressMonitor;
 using Constants = NGit.Constants;
 
-/* Write progress messages out to the sideband channel. */
+/// <summary>Write progress messages out to the sideband channel.</summary>
 internal class SideBandProgressMonitor : BatchingProgressMonitor {
 	private readonly OutputStream @out;
 

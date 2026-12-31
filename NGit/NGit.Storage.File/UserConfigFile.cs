@@ -13,34 +13,27 @@ using Sharpen;
 using Config = NGit.Config;
 using FS = NGit.Util.FS;
 
-/*
- * User (global) git config based on two possible locations,
- * {@code ~/.gitconfig} and {@code $XDG_CONFIG_HOME/git/config}.
- * <p>
- * For reading, both locations are considered, first the XDG file, then the file
- * in the home directory. All updates occur in the last file read that exists,
- * or in the home directory file if neither exists. In other words: if only the
- * XDG file exists, it is updated, otherwise the home directory file is updated.
- * </p>
- *
- * @since 6.7
- */
+/// <summary>
+/// User (global) git config based on two possible locations,
+/// <c>~/.gitconfig</c> and <c>$XDG_CONFIG_HOME/git/config</c>.
+/// </summary>
+/// <remarks>
+/// For reading, both locations are considered, first the XDG file, then the file
+/// in the home directory. All updates occur in the last file read that exists,
+/// or in the home directory file if neither exists. In other words: if only the
+/// XDG file exists, it is updated, otherwise the home directory file is updated.
+/// </remarks>
 public class UserConfigFile : FileBasedConfig {
 	private readonly FileBasedConfig parent;
 
-	/*
-	 * Creates a new {@link UserConfigFile}.
-	 *
-	 * @param parent
-	 *            parent {@link Config}; may be {@code null}
-	 * @param config
-	 *            {@link File} for {@code ~/.gitconfig}
-	 * @param xdgConfig
-	 *            {@link File} for {@code $XDG_CONFIG_HOME/.gitconfig}
-	 * @param fileSystem
-	 *            {@link FS} to use for the two files; normally
-	 *            {@link FS#DETECTED}
-	 */
+	/// <summary>Creates a new <see cref="UserConfigFile"/>.</summary>
+	/// <param name="parent">parent <see cref="Config"/>; may be <c>null</c></param>
+	/// <param name="config"><c>File</c> for <c>~/.gitconfig</c></param>
+	/// <param name="xdgConfig"><c>File</c> for <c>$XDG_CONFIG_HOME/.gitconfig</c></param>
+	/// <param name="fileSystem">
+	/// <see cref="FS"/> to use for the two files; normally
+	///            <see cref="FS.DETECTED"/>
+	/// </param>
 	public UserConfigFile(Config parent, global::Sharpen.File config, global::Sharpen.File xdgConfig, FS fileSystem) : base(new FileBasedConfig(parent, xdgConfig, fileSystem), config, fileSystem) {
 		this.parent = (FileBasedConfig)BaseConfig;
 	}

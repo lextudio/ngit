@@ -14,11 +14,8 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * Final status after a successful fetch from a remote repository.
- *
- * @see Transport#fetch(org.eclipse.jgit.lib.ProgressMonitor, Collection)
- */
+/// <summary>Final status after a successful fetch from a remote repository.</summary>
+/// <seealso cref="Transport.Fetch"/>
 public class FetchResult : OperationResult {
 	private readonly List<FetchHeadRecord> forMerge;
 
@@ -35,26 +32,18 @@ public class FetchResult : OperationResult {
 		}
 	}
 
-	/*
-	 * Add fetch results for a submodule.
-	 *
-	 * @param path
-	 *            the submodule path
-	 * @param result
-	 *            the fetch result
-	 * @since 4.7
-	 */
+	/// <summary>Add fetch results for a submodule.</summary>
+	/// <param name="path">the submodule path</param>
+	/// <param name="result">the fetch result</param>
 	public virtual void AddSubmodule(string path, FetchResult result) {
 		submodules.Put(path, result);
 	}
 
-	/*
-	 * Get fetch results for submodules.
-	 *
-	 * @return Fetch results for submodules as a map of submodule paths to fetch
-	 *         results.
-	 * @since 4.7
-	 */
+	/// <summary>Get fetch results for submodules.</summary>
+	/// <returns>
+	/// Fetch results for submodules as a map of submodule paths to fetch
+	///         results.
+	/// </returns>
 	public virtual Map<string, FetchResult> SubmoduleResults() {
 		return Collections.UnmodifiableMap<string, FetchResult>(submodules);
 	}

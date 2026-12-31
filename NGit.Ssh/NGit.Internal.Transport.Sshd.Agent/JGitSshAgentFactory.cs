@@ -22,22 +22,15 @@ using SshAgentFactory = SshdSharp.Agent.SshAgentFactory;
 using SshAgentServer = SshdSharp.Agent.SshAgentServer;
 using SshConstants = NGit.Transport.SshConstants;
 
-/*
- * A factory for creating {@link SshAgentClient}s.
- */
+/// <summary>A factory for creating <see cref="SshAgentClient"/>s.</summary>
 public class JGitSshAgentFactory : SshAgentFactory {
 	private readonly ConnectorFactory factory;
 
 	private readonly File homeDir;
 
-	/*
-	 * Creates a new {@link JGitSshAgentFactory}.
-	 *
-	 * @param factory
-	 *            {@link JGitSshAgentFactory} to wrap
-	 * @param homeDir
-	 *            for obtaining the current local user's home directory
-	 */
+	/// <summary>Creates a new <see cref="JGitSshAgentFactory"/>.</summary>
+	/// <param name="factory"><see cref="JGitSshAgentFactory"/> to wrap</param>
+	/// <param name="homeDir">for obtaining the current local user's home directory</param>
 	public JGitSshAgentFactory(ConnectorFactory factory, File homeDir) {
 		this.factory = factory;
 		this.homeDir = homeDir;

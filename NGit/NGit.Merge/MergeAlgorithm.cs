@@ -16,51 +16,35 @@ using EditList = NGit.Diff.EditList;
 using HistogramDiff = NGit.Diff.HistogramDiff;
 using Sequence = NGit.Diff.Sequence;
 
-/*
- * Provides the merge algorithm which does a three-way merge on content provided
- * as RawText. By default {@link org.eclipse.jgit.diff.HistogramDiff} is used as
- * diff algorithm.
- */
+/// <summary>
+/// Provides the merge algorithm which does a three-way merge on content provided
+/// as RawText. By default <see cref="HistogramDiff"/> is used as
+/// diff algorithm.
+/// </summary>
 public sealed class MergeAlgorithm {
 	private readonly DiffAlgorithm diffAlg;
 
 	private global::NGit.Merge.ContentMergeStrategy strategy = global::NGit.Merge.ContentMergeStrategy.CONFLICT;
 
-	/*
-	 * Creates a new MergeAlgorithm which uses
-	 * {@link org.eclipse.jgit.diff.HistogramDiff} as diff algorithm
-	 */
+	/// <summary>
+	/// Creates a new MergeAlgorithm which uses
+	/// <see cref="HistogramDiff"/> as diff algorithm
+	/// </summary>
 	public MergeAlgorithm() : this(new HistogramDiff()) {
 	}
 
-	/*
-	 * Creates a new MergeAlgorithm
-	 *
-	 * @param diff
-	 *            the diff algorithm used by this merge
-	 */
+	/// <summary>Creates a new MergeAlgorithm</summary>
+	/// <param name="diff">the diff algorithm used by this merge</param>
 	public MergeAlgorithm(DiffAlgorithm diff) {
 		this.diffAlg = diff;
 	}
 
-	/*
-	 * Retrieves the {@link ContentMergeStrategy}.
-	 *
-	 * @return the {@link ContentMergeStrategy} in effect
-	 * @since 5.12
-	 */
+	/// <summary>Retrieves the <see cref="global::NGit.Merge.ContentMergeStrategy"/>.</summary>
+	/// <value>the <see cref="global::NGit.Merge.ContentMergeStrategy"/> in effect</value>
 	public global::NGit.Merge.ContentMergeStrategy ContentMergeStrategy {
 		get {
 			return strategy;
 		}
-		/*
-		 * Sets the {@link ContentMergeStrategy}.
-		 *
-		 * @param strategy
-		 *            {@link ContentMergeStrategy} to set; if {@code null}, set
-		 *            {@link ContentMergeStrategy#CONFLICT}
-		 * @since 5.12
-		 */
 		set {
 			this.strategy = value == null ? global::NGit.Merge.ContentMergeStrategy.CONFLICT : value;
 		}
@@ -74,21 +58,13 @@ public sealed class MergeAlgorithm {
 		return edit == END_EDIT;
 	}
 
-	/*
-	 * Does the three way merge between a common base and two sequences.
-	 *
-	 * @param <S>
-	 *            type of the sequences
-	 * @param cmp
-	 *            comparison method for this execution.
-	 * @param base
-	 *            the common base sequence
-	 * @param ours
-	 *            the first sequence to be merged
-	 * @param theirs
-	 *            the second sequence to be merged
-	 * @return the resulting content
-	 */
+	/// <summary>Does the three way merge between a common base and two sequences.</summary>
+	/// <typeparam name="S">type of the sequences</typeparam>
+	/// <param name="cmp">comparison method for this execution.</param>
+	/// <param name="base">the common base sequence</param>
+	/// <param name="ours">the first sequence to be merged</param>
+	/// <param name="theirs">the second sequence to be merged</param>
+	/// <returns>the resulting content</returns>
 	public MergeResult Merge<S>(global::NGit.Diff.SequenceComparator<S> cmp, S @base, S ours, S theirs) where S : Sequence {
 		List<S> sequences = new ArrayList<S>(3);
 		sequences.Add(@base);
@@ -331,16 +307,16 @@ public sealed class MergeAlgorithm {
 		return result;
 	}
 
-	/*
-	 * Helper method which returns the next Edit for an Iterator over Edits.
-	 * When there are no more edits left this method will return the constant
-	 * END_EDIT.
-	 *
-	 * @param it
-	 *            the iterator for which the next edit should be returned
-	 * @return the next edit from the iterator or END_EDIT if there no more
-	 *         edits
-	 */
+	/// <summary>
+	/// Helper method which returns the next Edit for an Iterator over Edits.
+	/// When there are no more edits left this method will return the constant
+	/// END_EDIT.
+	/// </summary>
+	/// <param name="it">the iterator for which the next edit should be returned</param>
+	/// <returns>
+	/// the next edit from the iterator or END_EDIT if there no more
+	///         edits
+	/// </returns>
 	private static Edit NextEdit(Iterator<Edit> it) {
 		return (it.HasNext() ? it.Next() : END_EDIT);
 	}

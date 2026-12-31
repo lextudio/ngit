@@ -15,30 +15,20 @@ using PersonIdent = NGit.PersonIdent;
 using Ref = NGit.Ref;
 using RevCommit = NGit.Revwalk.RevCommit;
 
-/*
- * Formatter for constructing the commit message for a squashed commit.
- * <p>
- * The format should be the same as C Git does it, for compatibility.
- */
+/// <summary>Formatter for constructing the commit message for a squashed commit.</summary>
+/// <remarks>The format should be the same as C Git does it, for compatibility.</remarks>
 public class SquashMessageFormatter {
 	private GitDateFormatter dateFormatter;
 
-	/*
-	 * Create a new squash message formatter.
-	 */
+	/// <summary>Create a new squash message formatter.</summary>
 	public SquashMessageFormatter() {
 		dateFormatter = new GitDateFormatter(GitDateFormatter.Format.DEFAULT);
 	}
 
-	/*
-	 * Construct the squashed commit message.
-	 *
-	 * @param squashedCommits
-	 *            the squashed commits
-	 * @param target
-	 *            the target branch
-	 * @return squashed commit message
-	 */
+	/// <summary>Construct the squashed commit message.</summary>
+	/// <param name="squashedCommits">the squashed commits</param>
+	/// <param name="target">the target branch</param>
+	/// <returns>squashed commit message</returns>
 	public virtual string Format(List<RevCommit> squashedCommits, Ref target) {
 		StringBuilder sb = new StringBuilder();
 		sb.Append("Squashed commit of the following:\n");

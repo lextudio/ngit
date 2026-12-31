@@ -30,9 +30,7 @@ using ObjectId = NGit.ObjectId;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using StoredConfig = NGit.StoredConfig;
 
-/*
- * The configuration file that is stored in the file of the file system.
- */
+/// <summary>The configuration file that is stored in the file of the file system.</summary>
 public class FileBasedConfig : StoredConfig {
 	private readonly global::Sharpen.File configFile;
 
@@ -49,29 +47,22 @@ public class FileBasedConfig : StoredConfig {
 
 	private AtomicBoolean exists = new AtomicBoolean();
 
-	/*
-	 * Create a configuration with no default fallback.
-	 *
-	 * @param cfgLocation
-	 *            the location of the configuration file on the file system
-	 * @param fs
-	 *            the file system abstraction which will be necessary to perform
-	 *            certain file system operations.
-	 */
+	/// <summary>Create a configuration with no default fallback.</summary>
+	/// <param name="cfgLocation">the location of the configuration file on the file system</param>
+	/// <param name="fs">
+	/// the file system abstraction which will be necessary to perform
+	///            certain file system operations.
+	/// </param>
 	public FileBasedConfig(global::Sharpen.File cfgLocation, FS fs) : this(null, cfgLocation, fs) {
 	}
 
-	/*
-	 * The constructor
-	 *
-	 * @param base
-	 *            the base configuration file
-	 * @param cfgLocation
-	 *            the location of the configuration file on the file system
-	 * @param fs
-	 *            the file system abstraction which will be necessary to perform
-	 *            certain file system operations.
-	 */
+	/// <summary>The constructor</summary>
+	/// <param name="base">the base configuration file</param>
+	/// <param name="cfgLocation">the location of the configuration file on the file system</param>
+	/// <param name="fs">
+	/// the file system abstraction which will be necessary to perform
+	///            certain file system operations.
+	/// </param>
 	public FileBasedConfig(Config @base, global::Sharpen.File cfgLocation, FS fs) : base(@base) {
 		configFile = cfgLocation;
 		this.fs = fs;
@@ -85,25 +76,19 @@ public class FileBasedConfig : StoredConfig {
 		return false;
 	}
 
-	/*
-	 * Get location of the configuration file on disk
-	 *
-	 * @return location of the configuration file on disk
-	 */
+	/// <summary>Get location of the configuration file on disk</summary>
+	/// <value>location of the configuration file on disk</value>
 	public global::Sharpen.File File => configFile;
 
 	internal virtual bool Exists() {
 		return exists.Get();
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Load the configuration as a Git text style configuration file.
-	 * <p>
-	 * If the file does not exist, this configuration is cleared, and thus
-	 * behaves the same as though the file exists, but is empty.
-	 */
+	/// <summary>Load the configuration as a Git text style configuration file.</summary>
+	/// <remarks>
+	/// If the file does not exist, this configuration is cleared, and thus
+	/// behaves the same as though the file exists, but is empty.
+	/// </remarks>
 	public override void Load() {
 		@lock.ReadLock().Lock();
 		try {
@@ -155,17 +140,14 @@ public class FileBasedConfig : StoredConfig {
 		return Boolean.TRUE;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Save the configuration as a Git text style configuration file.
-	 * <p>
-	 * <b>Warning:</b> Although this method uses the traditional Git file
-	 * locking approach to protect against concurrent writes of the
-	 * configuration file, it does not ensure that the file has not been
-	 * modified since the last read, which means updates performed by other
-	 * objects accessing the same backing file may be lost.
-	 */
+	/// <summary>Save the configuration as a Git text style configuration file.</summary>
+	/// <remarks>
+	/// Warning: Although this method uses the traditional Git file
+	/// locking approach to protect against concurrent writes of the
+	/// configuration file, it does not ensure that the file has not been
+	/// modified since the last read, which means updates performed by other
+	/// objects accessing the same backing file may be lost.
+	/// </remarks>
 	public override void Save() {
 		@lock.WriteLock().Lock();
 		try {
@@ -220,19 +202,13 @@ public class FileBasedConfig : StoredConfig {
 		return this.GetType().GetSimpleName() + "[" + File.GetPath() + "]";
 	}
 
-	/*
-	 * Whether the currently loaded configuration file is outdated
-	 *
-	 * @return returns true if the currently loaded configuration file is older
-	 *         than the file on disk
-	 */
+	/// <summary>Whether the currently loaded configuration file is outdated</summary>
+	/// <value>
+	/// returns true if the currently loaded configuration file is older
+	///         than the file on disk
+	/// </value>
 	public virtual bool IsOutdated => snapshot.IsModified(File);
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * @since 4.10
-	 */
 	protected internal override byte[] ReadIncludedConfig(string relPath) {
 		global::Sharpen.File file;
 		if (relPath.StartsWithOrdinal("~/")) {

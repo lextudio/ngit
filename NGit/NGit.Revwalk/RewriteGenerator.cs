@@ -10,20 +10,21 @@
 namespace NGit.Revwalk;
 
 using Sharpen;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 
-/*
- * Replaces a RevCommit's parents until not colored with REWRITE.
- * <p>
- * Before a RevCommit is returned to the caller its parents are updated to
- * create a dense DAG. Instead of reporting the actual parents as recorded when
- * the commit was created the returned commit will reflect the next closest
- * commit that matched the revision walker's filters.
- * <p>
- * This generator is the second phase of a path limited revision walk and
- * assumes it is receiving RevCommits from {@link TreeRevFilter}.
- *
- * @see TreeRevFilter
- */
+/// <summary>Replaces a RevCommit's parents until not colored with REWRITE.</summary>
+/// <seealso cref="TreeRevFilter"/>
+/// <remarks>
+/// <para>
+/// Before a RevCommit is returned to the caller its parents are updated to
+/// create a dense DAG. Instead of reporting the actual parents as recorded when
+/// the commit was created the returned commit will reflect the next closest
+/// commit that matched the revision walker's filters.
+/// </para><para>
+/// This generator is the second phase of a path limited revision walk and
+/// assumes it is receiving RevCommits from <see cref="TreeRevFilter"/>.</para>
+/// </remarks>
 internal class RewriteGenerator : Generator {
 	private readonly Generator source;
 
@@ -63,19 +64,14 @@ internal class RewriteGenerator : Generator {
 			this.outer_ = outer_;
 		}
 
-		/*
-		 * Makes sure that the {@link TreeRevFilter} has been applied to all
-		 * parents of this commit by the previous {@link PendingGenerator}.
-		 *
-		 * @param c
-		 *            given commit
-		 * @throws MissingObjectException
-		 *             if an object is missing
-		 * @throws IncorrectObjectTypeException
-		 *             if an object has an unexpected type
-		 * @throws IOException
-		 *             if an IO error occurred
-		 */
+		/// <summary>
+		/// Makes sure that the <see cref="TreeRevFilter"/> has been applied to all
+		/// parents of this commit by the previous <see cref="PendingGenerator"/>.
+		/// </summary>
+		/// <param name="c">given commit</param>
+		/// <exception cref="MissingObjectException">if an object is missing</exception>
+		/// <exception cref="IncorrectObjectTypeException">if an object has an unexpected type</exception>
+		/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 		internal override void ApplyFilterToParents(RevCommit c) {
 			foreach (RevCommit parent in c.Parents) {
 				while ((parent.flags & RevWalk.TREE_REV_FILTER_APPLIED) == 0) {

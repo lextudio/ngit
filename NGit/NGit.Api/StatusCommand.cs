@@ -19,16 +19,13 @@ using ProgressMonitor = NGit.ProgressMonitor;
 using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
-/*
- * A class used to execute a {@code Status} command. It has setters for all
- * supported options and arguments of this command and a {@link #call()} method
- * to finally execute the command. Each instance of this class should only be
- * used for one invocation of the command (means: one call to {@link #call()})
- *
- * @see <a href=
- *      "http://www.kernel.org/pub/software/scm/git/docs/git-status.html" >Git
- *      documentation about Status</a>
- */
+/// <summary>
+/// A class used to execute a <c>Status</c> command. It has setters for all
+/// supported options and arguments of this command and a <c>call()</c> method
+/// to finally execute the command. Each instance of this class should only be
+/// used for one invocation of the command (means: one call to <c>call()</c>)
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-status.html"/>
 public class StatusCommand : GitCommand<Status> {
 	private WorkingTreeIterator workingTreeIt;
 
@@ -38,44 +35,36 @@ public class StatusCommand : GitCommand<Status> {
 
 	private SubmoduleWalk.IgnoreSubmoduleMode ignoreSubmoduleMode = null;
 
-	/*
-	 * Constructor for StatusCommand.
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Constructor for StatusCommand.</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	protected internal StatusCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	/*
-	 * Whether to ignore submodules
-	 *
-	 * @param mode
-	 *            the
-	 *            {@link org.eclipse.jgit.submodule.SubmoduleWalk.IgnoreSubmoduleMode}
-	 * @return {@code this}
-	 * @since 3.6
-	 */
+	/// <summary>Whether to ignore submodules</summary>
+	/// <param name="mode">
+	/// the
+	///            <see cref="SubmoduleWalk.IgnoreSubmoduleMode"/>
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual StatusCommand SetIgnoreSubmodules(SubmoduleWalk.IgnoreSubmoduleMode mode) {
 		ignoreSubmoduleMode = mode;
 		return this;
 	}
 
-	/*
-	 * Show only the status of files which match the given paths. The path must
-	 * either name a file or a directory exactly. All paths are always relative
-	 * to the repository root. If a directory is specified all files recursively
-	 * underneath that directory are matched. If this method is called multiple
-	 * times then the status of those files is reported which match at least one
-	 * of the given paths. Note that regex expressions or wildcards are not
-	 * supported.
-	 *
-	 * @param path
-	 *            repository-relative path of file/directory to show status for
-	 *            (with <code>/</code> as separator)
-	 * @return {@code this}
-	 * @since 3.1
-	 */
+	/// <summary>
+	/// Show only the status of files which match the given paths. The path must
+	/// either name a file or a directory exactly. All paths are always relative
+	/// to the repository root. If a directory is specified all files recursively
+	/// underneath that directory are matched. If this method is called multiple
+	/// times then the status of those files is reported which match at least one
+	/// of the given paths. Note that regex expressions or wildcards are not
+	/// supported.
+	/// </summary>
+	/// <param name="path">
+	/// repository-relative path of file/directory to show status for
+	///            (with <c>/</c> as separator)
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual StatusCommand AddPath(string path) {
 		if (paths == null) {
 			paths = new ArrayList<string>();
@@ -84,23 +73,19 @@ public class StatusCommand : GitCommand<Status> {
 		return this;
 	}
 
-	/*
-	 * Returns the paths filtering this status.
-	 *
-	 * @return the paths for which the status is shown or <code>null</code> if
-	 *         the complete status for the whole repo is shown.
-	 * @since 3.1
-	 */
+	/// <summary>Returns the paths filtering this status.</summary>
+	/// <value>
+	/// the paths for which the status is shown or <c>null</c> if
+	///         the complete status for the whole repo is shown.
+	/// </value>
 	public virtual List<string> Paths => paths;
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code Status} command with all the options and parameters
-	 * collected by the setter methods of this class. Each instance of this
-	 * class should only be used for one invocation of the command. Don't call
-	 * this method twice on an instance.
-	 */
+	/// <summary>
+	/// Executes the <c>Status</c> command with all the options and parameters
+	/// collected by the setter methods of this class. Each instance of this
+	/// class should only be used for one invocation of the command. Don't call
+	/// this method twice on an instance.
+	/// </summary>
 	public override Status Call() {
 		if (workingTreeIt == null) {
 			workingTreeIt = new FileTreeIterator(repo);
@@ -127,29 +112,24 @@ public class StatusCommand : GitCommand<Status> {
 		}
 	}
 
-	/*
-	 * To set the {@link org.eclipse.jgit.treewalk.WorkingTreeIterator} which
-	 * should be used. If this method is not called a standard
-	 * {@link org.eclipse.jgit.treewalk.FileTreeIterator} is used.
-	 *
-	 * @param workingTreeIt
-	 *            a working tree iterator
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// To set the <see cref="WorkingTreeIterator"/> which
+	/// should be used. If this method is not called a standard
+	/// <see cref="FileTreeIterator"/> is used.
+	/// </summary>
+	/// <param name="workingTreeIt">a working tree iterator</param>
+	/// <returns><c>this</c></returns>
 	public virtual StatusCommand SetWorkingTreeIt(WorkingTreeIterator workingTreeIt) {
 		this.workingTreeIt = workingTreeIt;
 		return this;
 	}
 
-	/*
-	 * To set the {@link org.eclipse.jgit.lib.ProgressMonitor} which contains
-	 * callback methods to inform you about the progress of this command.
-	 *
-	 * @param progressMonitor
-	 *            a {@link org.eclipse.jgit.lib.ProgressMonitor} object.
-	 * @return {@code this}
-	 * @since 3.1
-	 */
+	/// <summary>
+	/// To set the <see cref="ProgressMonitor"/> which contains
+	/// callback methods to inform you about the progress of this command.
+	/// </summary>
+	/// <param name="progressMonitor">a <see cref="ProgressMonitor"/> object.</param>
+	/// <returns><c>this</c></returns>
 	public virtual StatusCommand SetProgressMonitor(ProgressMonitor progressMonitor) {
 		this.progressMonitor = progressMonitor;
 		return this;

@@ -10,38 +10,36 @@
 namespace NGit.Hooks;
 
 using Sharpen;
+using AbortedByHookException = NGit.Api.Errors.AbortedByHookException;
 using ProcessResult = NGit.Util.ProcessResult;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
 
-/*
- * The <code>post-receive</code> hook implementation. This hook is run on the
- * receiving side after all ref updates of a push have been processed.
- * <p>
- * The hook receives one line per successfully updated ref on stdin, in the
- * format {@code <old-id> <new-id> <ref-name>}, separated by single spaces and
- * terminated by a newline, as with C git.
- *
- * @since 8.0
- */
+/// <summary>
+/// The <c>post-receive</c> hook implementation. This hook is run on the
+/// receiving side after all ref updates of a push have been processed.
+/// </summary>
+/// <remarks>
+/// The hook receives one line per successfully updated ref on stdin, in the
+/// format <c>&lt;old-id&gt; &lt;new-id&gt; &lt;ref-name&gt;</c>, separated by single spaces and
+/// terminated by a newline, as with C git.
+/// </remarks>
 public class PostReceiveHook : GitHook<object> {
-	/* The post-receive hook name. */
+	/// <summary>The post-receive hook name.</summary>
 	public const string NAME = "post-receive";
 
 	//$NON-NLS-1$
 	private string commands;
 
-	/*
-	 * Constructor for PostReceiveHook
-	 *
-	 * @param repo
-	 *            The repository
-	 * @param outputStream
-	 *            The output stream the hook must use. {@code null} is allowed,
-	 *            in which case the hook will use {@code System.out}.
-	 * @param errorStream
-	 *            The error stream the hook must use. {@code null} is allowed,
-	 *            in which case the hook will use {@code System.err}.
-	 */
+	/// <summary>Constructor for PostReceiveHook</summary>
+	/// <param name="repo">The repository</param>
+	/// <param name="outputStream">
+	/// The output stream the hook must use. <c>null</c> is allowed,
+	///            in which case the hook will use <c>System.out</c>.
+	/// </param>
+	/// <param name="errorStream">
+	/// The error stream the hook must use. <c>null</c> is allowed,
+	///            in which case the hook will use <c>System.err</c>.
+	/// </param>
 	protected internal PostReceiveHook(global::NGit.Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
 	}
 
@@ -57,13 +55,11 @@ public class PostReceiveHook : GitHook<object> {
 
 	protected internal override string StdinArgs => commands;
 
-	/*
-	 * Set the ref updates to pass to the hook. The hook is not run if this is
-	 * empty, as C git does not run it when no ref was updated.
-	 *
-	 * @param cmds
-	 *            the successfully executed ref updates
-	 */
+	/// <summary>
+	/// Set the ref updates to pass to the hook. The hook is not run if this is
+	/// empty, as C git does not run it when no ref was updated.
+	/// </summary>
+	/// <param name="cmds">the successfully executed ref updates</param>
 	public virtual void SetCommands(Collection<ReceiveCommand> cmds) {
 		StringBuilder b = new StringBuilder();
 		foreach (ReceiveCommand cmd in cmds) {
@@ -77,11 +73,11 @@ public class PostReceiveHook : GitHook<object> {
 		commands = b.ToString();
 	}
 
-	/*
-	 * Overwrites the default implementation to never throw an
-	 * {@link AbortedByHookException}, as the refs have already been updated
-	 * and the exit code of the post-receive hook has no effect.
-	 */
+	/// <summary>
+	/// Overwrites the default implementation to never throw an
+	/// <see cref="AbortedByHookException"/>, as the refs have already been updated
+	/// and the exit code of the post-receive hook has no effect.
+	/// </summary>
 	protected internal override void HandleError(string message, ProcessResult result) {
 		// Do nothing as the exit code of the post-receive hook has no effect.
 	}

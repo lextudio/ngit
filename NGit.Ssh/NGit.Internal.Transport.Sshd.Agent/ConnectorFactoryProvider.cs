@@ -12,9 +12,7 @@ namespace NGit.Internal.Transport.Sshd.Agent;
 using Sharpen;
 using ConnectorFactory = NGit.Transport.Sshd.Agent.ConnectorFactory;
 
-/*
- * Provides a {@link ConnectorFactory} for the agents of the system.
- */
+/// <summary>Provides a <see cref="ConnectorFactory"/> for the agents of the system.</summary>
 public sealed class ConnectorFactoryProvider {
 	private static volatile ConnectorFactory INSTANCE = LoadDefaultFactory();
 
@@ -22,22 +20,17 @@ public sealed class ConnectorFactoryProvider {
 		return new SystemConnectorFactory();
 	}
 
-	/*
-	 * Retrieves the currently set default {@link ConnectorFactory}.
-	 *
-	 * @return the {@link ConnectorFactory}, or {@code null} if none.
-	 */
+	/// <summary>Retrieves the currently set default <see cref="ConnectorFactory"/>.</summary>
+	/// <returns>the <see cref="ConnectorFactory"/>, or <c>null</c> if none.</returns>
 	public static ConnectorFactory GetDefaultFactory() {
 		return INSTANCE;
 	}
 
-	/*
-	 * Sets the default {@link ConnectorFactory}.
-	 *
-	 * @param factory
-	 *            {@link ConnectorFactory} to use, or {@code null} to use the
-	 *            factory for the agents of the system.
-	 */
+	/// <summary>Sets the default <see cref="ConnectorFactory"/>.</summary>
+	/// <param name="factory">
+	/// <see cref="ConnectorFactory"/> to use, or <c>null</c> to use the
+	///            factory for the agents of the system.
+	/// </param>
 	public static void SetDefaultFactory(ConnectorFactory factory) {
 		INSTANCE = factory == null ? LoadDefaultFactory() : factory;
 	}

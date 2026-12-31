@@ -14,20 +14,14 @@ using AnyObjectId = NGit.AnyObjectId;
 using MutableObjectId = NGit.MutableObjectId;
 using ObjectIdSet = NGit.ObjectIdSet;
 
-/*
- * Lazily loads a set of ObjectIds, one per line.
- */
+/// <summary>Lazily loads a set of ObjectIds, one per line.</summary>
 public class LazyObjectIdSetFile : ObjectIdSet {
 	private readonly File src;
 
 	private global::NGit.ObjectIdOwnerMap<LazyObjectIdSetFile.Entry> set;
 
-	/*
-	 * Create a new lazy set from a file.
-	 *
-	 * @param src
-	 *            the source file.
-	 */
+	/// <summary>Create a new lazy set from a file.</summary>
+	/// <param name="src">the source file.</param>
 	public LazyObjectIdSetFile(File src) {
 		this.src = src;
 	}

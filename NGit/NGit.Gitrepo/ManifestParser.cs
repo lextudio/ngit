@@ -10,16 +10,13 @@
 namespace NGit.Gitrepo;
 
 using Sharpen;
+using GitAPIException = NGit.Api.Errors.GitAPIException;
 using JGitText = NGit.Internal.JGitText;
 using RepoText = NGit.Gitrepo.Internal.RepoText;
 using Repository = NGit.Repository;
 
-/*
- * Repo XML manifest parser.
- *
- * @see <a href="https://gerrit.googlesource.com/git-repo/">git-repo project page</a>
- * @since 4.0
- */
+/// <summary>Repo XML manifest parser.</summary>
+/// <seealso href="https://gerrit.googlesource.com/git-repo/"/>
 public class ManifestParser : DefaultHandler {
 	private readonly string filename;
 
@@ -51,21 +48,13 @@ public class ManifestParser : DefaultHandler {
 
 	private RepoProject currentProject;
 
-	/*
-	 * A callback to read included xml files.
-	 */
+	/// <summary>A callback to read included xml files.</summary>
 	public interface IncludedFileReader {
-		/*
-		 * Read a file from the same base dir of the manifest xml file.
-		 *
-		 * @param path
-		 *            The relative path to the file to read
-		 * @return the {@code InputStream} of the file.
-		 * @throws GitAPIException
-		 *             a JGit API exception
-		 * @throws IOException
-		 *             if an IO error occurred
-		 */
+		/// <summary>Read a file from the same base dir of the manifest xml file.</summary>
+		/// <param name="path">The relative path to the file to read</param>
+		/// <returns>the <c>InputStream</c> of the file.</returns>
+		/// <exception cref="GitAPIException">a JGit API exception</exception>
+		/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 		InputStream ReadIncludeFile(string path);
 	}
 
@@ -75,24 +64,17 @@ public class ManifestParser : DefaultHandler {
 		}
 	}
 
-	/*
-	 * Constructor for ManifestParser
-	 *
-	 * @param includedReader
-	 *            a
-	 *            {@link org.eclipse.jgit.gitrepo.ManifestParser.IncludedFileReader}
-	 *            object.
-	 * @param filename
-	 *            a {@link java.lang.String} object.
-	 * @param defaultBranch
-	 *            a {@link java.lang.String} object.
-	 * @param baseUrl
-	 *            a {@link java.lang.String} object.
-	 * @param groups
-	 *            a {@link java.lang.String} object.
-	 * @param rootRepo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Constructor for ManifestParser</summary>
+	/// <param name="includedReader">
+	/// a
+	///            <see cref="ManifestParser.IncludedFileReader"/>
+	///            object.
+	/// </param>
+	/// <param name="filename">a <c>java.lang.String</c> object.</param>
+	/// <param name="defaultBranch">a <c>java.lang.String</c> object.</param>
+	/// <param name="baseUrl">a <c>java.lang.String</c> object.</param>
+	/// <param name="groups">a <c>java.lang.String</c> object.</param>
+	/// <param name="rootRepo">a <see cref="Repository"/> object.</param>
 	public ManifestParser(ManifestParser.IncludedFileReader includedReader, string filename, string defaultBranch, string baseUrl, string groups, Repository rootRepo) {
 		this.includedReader = includedReader;
 		this.filename = filename;
@@ -127,14 +109,9 @@ public class ManifestParser : DefaultHandler {
 		filteredProjects = new ArrayList<RepoProject>();
 	}
 
-	/*
-	 * Read the xml file.
-	 *
-	 * @param inputStream
-	 *            a {@link java.io.InputStream} object.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Read the xml file.</summary>
+	/// <param name="inputStream">a <c>java.io.InputStream</c> object.</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void Read(InputStream inputStream) {
 		xmlInRead++;
 		XMLReader xr;
@@ -338,21 +315,15 @@ public class ManifestParser : DefaultHandler {
 		return u;
 	}
 
-	/*
-	 * Getter for projects.
-	 *
-	 * @return projects list reference, never null
-	 */
+	/// <summary>Getter for projects.</summary>
+	/// <value>projects list reference, never null</value>
 	public virtual List<RepoProject> Projects => projects;
 
-	/*
-	 * Getter for filterdProjects.
-	 *
-	 * @return filtered projects list reference, never null
-	 */
+	/// <summary>Getter for filterdProjects.</summary>
+	/// <value>filtered projects list reference, never null</value>
 	public virtual List<RepoProject> FilteredProjects => filteredProjects;
 
-	/* Remove projects that are not in our desired groups. */
+	/// <summary>Remove projects that are not in our desired groups.</summary>
 	internal virtual void RemoveNotInGroup() {
 		Iterator<RepoProject> iter = filteredProjects.Iterator();
 		while (iter.HasNext()) {
@@ -362,7 +333,7 @@ public class ManifestParser : DefaultHandler {
 		}
 	}
 
-	/* Remove projects that sits in a subdirectory of any other project. */
+	/// <summary>Remove projects that sits in a subdirectory of any other project.</summary>
 	internal virtual void RemoveOverlaps() {
 		Collections.Sort<RepoProject>(filteredProjects);
 		Iterator<RepoProject> iter = filteredProjects.Iterator();

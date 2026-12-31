@@ -18,9 +18,7 @@ using NoWorkTreeException = NGit.Errors.NoWorkTreeException;
 using StringUtils = NGit.Util.StringUtils;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * Runs a command with help of FS.
- */
+/// <summary>Runs a command with help of FS.</summary>
 public class CommandExecutor {
 	private FS fs;
 
@@ -30,34 +28,21 @@ public class CommandExecutor {
 
 	private bool useMsys2;
 
-	/*
-	 * @param fs
-	 *            the file system
-	 * @param checkExitCode
-	 *            should the exit code be checked for errors ?
-	 */
+	/// <param name="fs">the file system</param>
+	/// <param name="checkExitCode">should the exit code be checked for errors ?</param>
 	public CommandExecutor(FS fs, bool checkExitCode) {
 		this.fs = fs;
 		this.checkExitCode = checkExitCode;
 	}
 
-	/*
-	 * Run command
-	 *
-	 * @param command
-	 *            the command string
-	 * @param workingDir
-	 *            the working directory
-	 * @param env
-	 *            the environment
-	 * @return the execution result
-	 * @throws ToolException
-	 *             if a tool raised an error
-	 * @throws InterruptedException
-	 *             if thread was interrupted
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Run command</summary>
+	/// <param name="command">the command string</param>
+	/// <param name="workingDir">the working directory</param>
+	/// <param name="env">the environment</param>
+	/// <returns>the execution result</returns>
+	/// <exception cref="ToolException">if a tool raised an error</exception>
+	/// <exception cref="System.Threading.ThreadInterruptedException">if thread was interrupted</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual FS.ExecutionResult Run(string command, File workingDir, Map<string, string> env) {
 		string[] commandArray = CreateCommandArray(command);
 		try {
@@ -82,23 +67,14 @@ public class CommandExecutor {
 		}
 	}
 
-	/*
-	 * Check whether executable file is available
-	 *
-	 * @param path
-	 *            the executable path
-	 * @param workingDir
-	 *            the working directory
-	 * @param env
-	 *            the environment
-	 * @return the execution result
-	 * @throws ToolException
-	 *             if a tool raised an error
-	 * @throws InterruptedException
-	 *             if thread was interrupted
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Check whether executable file is available</summary>
+	/// <param name="path">the executable path</param>
+	/// <param name="workingDir">the working directory</param>
+	/// <param name="env">the environment</param>
+	/// <returns>the execution result</returns>
+	/// <exception cref="ToolException">if a tool raised an error</exception>
+	/// <exception cref="System.Threading.ThreadInterruptedException">if thread was interrupted</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual bool CheckExecutable(string path, File workingDir, Map<string, string> env) {
 		CheckUseMsys2(path);
 		string command = null;

@@ -15,22 +15,20 @@ using ConfigConstants = NGit.ConfigConstants;
 using JGitText = NGit.Internal.JGitText;
 using StringUtils = NGit.Util.StringUtils;
 
-/*
- * Keeps track of diff related configuration options.
- */
+/// <summary>Keeps track of diff related configuration options.</summary>
 public class DiffConfig {
-	/* Key for {@link Config#get(SectionParser)}. */
+	/// <summary>Key for <see cref="Config.Get"/>.</summary>
 	public static readonly Config.SectionParser<DiffConfig> KEY = new Config.SectionParserLambda<DiffConfig>((a0_) => new DiffConfig(a0_));
 
-	/* Permissible values for {@code diff.renames}. */
+	/// <summary>Permissible values for <c>diff.renames</c>.</summary>
 	public class RenameDetectionType : Sharpen.Enum {
-		/* Rename detection is disabled. */
+		/// <summary>Rename detection is disabled.</summary>
 		public static readonly RenameDetectionType FALSE = (RenameDetectionType)new RenameDetectionType().Init("FALSE", 0);
 
-		/* Rename detection is enabled. */
+		/// <summary>Rename detection is enabled.</summary>
 		public static readonly RenameDetectionType TRUE = (RenameDetectionType)new RenameDetectionType().Init("TRUE", 1);
 
-		/* Copies should be detected too. */
+		/// <summary>Copies should be detected too.</summary>
 		public static readonly RenameDetectionType COPY = (RenameDetectionType)new RenameDetectionType().Init("COPY", 2);
 
 		private static readonly RenameDetectionType[] values_ = { FALSE, TRUE, COPY };
@@ -56,34 +54,22 @@ public class DiffConfig {
 		renameLimit = rc.GetInt(ConfigConstants.CONFIG_DIFF_SECTION, ConfigConstants.CONFIG_KEY_RENAMELIMIT, 400);
 	}
 
-	/*
-	 * If prefix should be suppressed
-	 *
-	 * @return true if the prefix "a/" and "b/" should be suppressed
-	 */
+	/// <summary>If prefix should be suppressed</summary>
+	/// <value>true if the prefix "a/" and "b/" should be suppressed</value>
 	public virtual bool IsNoPrefix => noPrefix;
 
-	/*
-	 * If rename detection is enabled
-	 *
-	 * @return true if rename detection is enabled by default
-	 */
+	/// <summary>If rename detection is enabled</summary>
+	/// <value>true if rename detection is enabled by default</value>
 	public virtual bool IsRenameDetectionEnabled => renameDetectionType != DiffConfig.RenameDetectionType.FALSE;
 
-	/*
-	 * Get the rename detection type
-	 *
-	 * @return type of rename detection to perform
-	 */
+	/// <summary>Get the rename detection type</summary>
+	/// <returns>type of rename detection to perform</returns>
 	public virtual DiffConfig.RenameDetectionType GetRenameDetectionType() {
 		return renameDetectionType;
 	}
 
-	/*
-	 * Get the rename limit
-	 *
-	 * @return limit on number of paths to perform inexact rename detection
-	 */
+	/// <summary>Get the rename limit</summary>
+	/// <value>limit on number of paths to perform inexact rename detection</value>
 	public virtual int RenameLimit => renameLimit;
 
 	private static DiffConfig.RenameDetectionType ParseRenameDetectionType(string renameString) {

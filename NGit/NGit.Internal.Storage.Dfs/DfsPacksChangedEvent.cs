@@ -11,10 +11,10 @@ namespace NGit.Internal.Storage.Dfs;
 
 using Sharpen;
 
-/*
- * Describes a change to the list of packs in a
- * {@link org.eclipse.jgit.internal.storage.dfs.DfsRepository}.
- */
+/// <summary>
+/// Describes a change to the list of packs in a
+/// <see cref="DfsRepository"/>.
+/// </summary>
 public class DfsPacksChangedEvent : global::NGit.Events.RepositoryEvent<DfsPacksChangedListener> {
 	public override System.Type ListenerType => typeof(DfsPacksChangedListener);
 

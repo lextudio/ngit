@@ -10,31 +10,25 @@
 namespace NGit.Internal.Storage.Dfs;
 
 using Sharpen;
+using Repository = NGit.Repository;
 
-/*
- * Describes the {@link org.eclipse.jgit.internal.storage.dfs.DfsPackFile} just
- * before its index is loaded. Currently, DfsPackFile directly dispatches the
- * event on {@link org.eclipse.jgit.lib.Repository#getGlobalListenerList}. Which
- * means the call to {@link #getRepository} will always return null.
- */
+/// <summary>
+/// Describes the <see cref="DfsPackFile"/> just
+/// before its index is loaded. Currently, DfsPackFile directly dispatches the
+/// event on <see cref="Repository.GetGlobalListenerList"/>. Which
+/// means the call to <see cref="global::NGit.Events.RepositoryEvent{T}.Repository"/> will always return null.
+/// </summary>
 public class BeforeDfsPackIndexLoadedEvent : global::NGit.Events.RepositoryEvent<BeforeDfsPackIndexLoadedListener> {
 	private readonly DfsPackFile pack;
 
-	/*
-	 * A new event triggered before a PackFile index is loaded.
-	 *
-	 * @param pack
-	 *            the pack
-	 */
+	/// <summary>A new event triggered before a PackFile index is loaded.</summary>
+	/// <param name="pack">the pack</param>
 	public BeforeDfsPackIndexLoadedEvent(DfsPackFile pack) {
 		this.pack = pack;
 	}
 
-	/*
-	 * Get the PackFile containing the index that will be loaded.
-	 *
-	 * @return the PackFile containing the index that will be loaded.
-	 */
+	/// <summary>Get the PackFile containing the index that will be loaded.</summary>
+	/// <value>the PackFile containing the index that will be loaded.</value>
 	public virtual DfsPackFile PackFile => pack;
 
 	public override System.Type ListenerType => typeof(BeforeDfsPackIndexLoadedListener);

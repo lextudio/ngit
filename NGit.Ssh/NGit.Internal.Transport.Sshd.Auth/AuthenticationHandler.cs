@@ -11,73 +11,62 @@ namespace NGit.Internal.Transport.Sshd.Auth;
 
 using Sharpen;
 
-/*
- * An {@code AuthenticationHandler} encapsulates a possibly multi-step
- * authentication protocol. Intended usage:
- *
- * <pre>
- * setParams(something);
- * start();
- * sendToken(getToken());
- * while (!isDone()) {
- * 	setParams(receiveMessageAndExtractParams());
- * 	process();
- * 	Object t = getToken();
- * 	if (t != null) {
- * 		sendToken(t);
- * 	}
- * }
- * </pre>
- *
- * An {@code AuthenticationHandler} may be stateful and therefore is a
- * {@link Closeable}.
- *
- * @param <ParameterType>
- *            defining the parameter type for {@link #setParams(Object)}
- * @param <TokenType>
- *            defining the token type for {@link #getToken()}
- */
+/// <summary>
+/// An <c>AuthenticationHandler</c> encapsulates a possibly multi-step
+/// authentication protocol. Intended usage:
+/// </summary>
+/// <typeparam name="ParameterType">
+/// defining the parameter type for <see cref="AuthenticationHandler{ParameterType,TokenType}.SetParams"/>
+/// </typeparam>
+/// <typeparam name="TokenType">
+/// defining the token type for <see cref="AuthenticationHandler{ParameterType,TokenType}.Token"/>
+/// </typeparam>
+/// <remarks>
+/// <code>
+/// setParams(something);
+/// start();
+/// sendToken(getToken());
+/// while (!isDone()) {
+/// 	setParams(receiveMessageAndExtractParams());
+/// 	process();
+/// 	Object t = getToken();
+/// 	if (t != null) {
+/// 		sendToken(t);
+/// 	}
+/// }
+/// </code>
+///
+/// An <c>AuthenticationHandler</c> may be stateful and therefore is a
+/// <c>Closeable</c>.
+/// </remarks>
 public interface AuthenticationHandler<ParameterType, out TokenType> : Closeable {
-	/*
-	 * Produces the initial authentication token that can be then retrieved via
-	 * {@link #getToken()}.
-	 *
-	 * @throws Exception
-	 *             if an error occurs
-	 */
+	/// <summary>
+	/// Produces the initial authentication token that can be then retrieved via
+	/// <see cref="AuthenticationHandler{ParameterType,TokenType}.Token"/>.
+	/// </summary>
+	/// <exception cref="System.Exception">if an error occurs</exception>
 	void Start();
 
-	/*
-	 * Produces the next authentication token, if any.
-	 *
-	 * @throws Exception
-	 *             if an error occurs
-	 */
+	/// <summary>Produces the next authentication token, if any.</summary>
+	/// <exception cref="System.Exception">if an error occurs</exception>
 	void Process();
 
-	/*
-	 * Sets the parameters for the next token generation via {@link #start()} or
-	 * {@link #process()}.
-	 *
-	 * @param input
-	 *            to set, may be {@code null}
-	 */
+	/// <summary>
+	/// Sets the parameters for the next token generation via <see cref="AuthenticationHandler{ParameterType,TokenType}.Start"/> or
+	/// <see cref="AuthenticationHandler{ParameterType,TokenType}.Process"/>.
+	/// </summary>
+	/// <param name="input">to set, may be <c>null</c></param>
 	void SetParams(ParameterType input);
 
-	/*
-	 * Retrieves the last token generated.
-	 *
-	 * @return the token, or {@code null} if there is none
-	 * @throws Exception
-	 *             if an error occurs
-	 */
+	/// <summary>Retrieves the last token generated.</summary>
+	/// <value>the token, or <c>null</c> if there is none</value>
+	/// <exception cref="System.Exception">if an error occurs</exception>
 	TokenType Token { get; }
 
-	/*
-	 * Tells whether is authentication mechanism is done (successfully or
-	 * unsuccessfully).
-	 *
-	 * @return whether this authentication is done
-	 */
+	/// <summary>
+	/// Tells whether is authentication mechanism is done (successfully or
+	/// unsuccessfully).
+	/// </summary>
+	/// <value>whether this authentication is done</value>
 	bool IsDone { get; }
 }

@@ -11,12 +11,11 @@ namespace NGit.Ignore.Internal;
 
 using Sharpen;
 
-/*
- * Matcher built from path segments containing wildcards. This matcher converts
- * glob wildcards to Java {@link java.util.regex.Pattern}'s.
- * <p>
- * This class is immutable and thread safe.
- */
+/// <summary>
+/// Matcher built from path segments containing wildcards. This matcher converts
+/// glob wildcards to Java <c>java.util.regex.Pattern</c>'s.
+/// </summary>
+/// <remarks>This class is immutable and thread safe.</remarks>
 public class WildCardMatcher : NameMatcher {
 	internal readonly Pattern p;
 

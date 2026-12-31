@@ -26,12 +26,12 @@ using RevObject = NGit.Revwalk.RevObject;
 using RevSort = NGit.Revwalk.RevSort;
 using RevTree = NGit.Revwalk.RevTree;
 
-/*
- * A connectivity checker that uses the entire reference database to perform
- * reachability checks when checking the connectivity of objects. If
- * info.isCheckObjects() is set it will also check that objects referenced by
- * deltas are either provided or reachable as well.
- */
+/// <summary>
+/// A connectivity checker that uses the entire reference database to perform
+/// reachability checks when checking the connectivity of objects. If
+/// info.isCheckObjects() is set it will also check that objects referenced by
+/// deltas are either provided or reachable as well.
+/// </summary>
 public sealed class FullConnectivityChecker : ConnectivityChecker {
 	public void CheckConnectivity(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, Set<ObjectId> haves, ProgressMonitor pm) {
 		pm.BeginTask(JGitText.Get().countingObjects, ProgressMonitor.UNKNOWN);
@@ -50,19 +50,12 @@ public sealed class FullConnectivityChecker : ConnectivityChecker {
 		}
 	}
 
-	/*
-	 * @param connectivityCheckInfo
-	 *            Source for connectivity check.
-	 * @param ow
-	 *            Walk which can also check blobs.
-	 * @param haves
-	 *            Set of references known for client.
-	 * @param pm
-	 *            Monitor to publish progress to.
-	 * @return true if at least one new node was marked.
-	 * @throws IOException
-	 *             an error occurred during connectivity checking.
-	 */
+	/// <param name="connectivityCheckInfo">Source for connectivity check.</param>
+	/// <param name="ow">Walk which can also check blobs.</param>
+	/// <param name="haves">Set of references known for client.</param>
+	/// <param name="pm">Monitor to publish progress to.</param>
+	/// <returns>true if at least one new node was marked.</returns>
+	/// <exception cref="System.IO.IOException">an error occurred during connectivity checking.</exception>
 	private bool MarkStartAndKnownNodes(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, ObjectWalk ow, Set<ObjectId> haves, ProgressMonitor pm) {
 		bool markTrees = connectivityCheckInfo.CheckObjects && !connectivityCheckInfo.Parser.BaseObjectIds.IsEmpty;
 		if (connectivityCheckInfo.CheckObjects) {
@@ -112,16 +105,10 @@ public sealed class FullConnectivityChecker : ConnectivityChecker {
 		return true;
 	}
 
-	/*
-	 * @param connectivityCheckInfo
-	 *            Source for connectivity check.
-	 * @param ow
-	 *            Walk which can also check blobs.
-	 * @param pm
-	 *            Monitor to publish progress to.
-	 * @throws IOException
-	 *             an error occurred during connectivity checking.
-	 */
+	/// <param name="connectivityCheckInfo">Source for connectivity check.</param>
+	/// <param name="ow">Walk which can also check blobs.</param>
+	/// <param name="pm">Monitor to publish progress to.</param>
+	/// <exception cref="System.IO.IOException">an error occurred during connectivity checking.</exception>
 	private void CheckCommitTree(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, ObjectWalk ow, ProgressMonitor pm) {
 		RevCommit c;
 		global::NGit.ObjectIdSubclassMap<ObjectId> newObjectIds = connectivityCheckInfo.Parser.NewObjectIds;
@@ -133,17 +120,10 @@ public sealed class FullConnectivityChecker : ConnectivityChecker {
 		}
 	}
 
-	/*
-	 * @param connectivityCheckInfo
-	 *            Source for connectivity check.
-	 * @param ow
-	 *            Walk which can also check blobs.
-	 * @param pm
-	 *            Monitor to publish progress to.
-	 * @throws IOException
-	 *             an error occurred during connectivity checking.
-	 *
-	 */
+	/// <param name="connectivityCheckInfo">Source for connectivity check.</param>
+	/// <param name="ow">Walk which can also check blobs.</param>
+	/// <param name="pm">Monitor to publish progress to.</param>
+	/// <exception cref="System.IO.IOException">an error occurred during connectivity checking.</exception>
 	private void CheckObjects(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, ObjectWalk ow, ProgressMonitor pm) {
 		RevObject o;
 		global::NGit.ObjectIdSubclassMap<ObjectId> newObjectIds = connectivityCheckInfo.Parser.NewObjectIds;

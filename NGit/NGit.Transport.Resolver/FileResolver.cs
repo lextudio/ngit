@@ -16,12 +16,8 @@ using RepositoryCache = NGit.RepositoryCache;
 using RepositoryNotFoundException = NGit.Errors.RepositoryNotFoundException;
 using StringUtils = NGit.Util.StringUtils;
 
-/*
- * Default resolver serving from the local filesystem.
- *
- * @param <C>
- *            type of connection
- */
+/// <summary>Default resolver serving from the local filesystem.</summary>
+/// <typeparam name="C">type of connection</typeparam>
 public class FileResolver<C> : RepositoryResolver<C> {
 	internal volatile bool exportAll;
 
@@ -29,23 +25,18 @@ public class FileResolver<C> : RepositoryResolver<C> {
 
 	internal readonly Collection<File> exportBase;
 
-	/*
-	 * Initialize an empty file based resolver.
-	 */
+	/// <summary>Initialize an empty file based resolver.</summary>
 	public FileResolver() {
 		exports = new ConcurrentHashMap<string, Repository>();
 		exportBase = new CopyOnWriteArrayList<File>();
 	}
 
-	/*
-	 * Create a new resolver for the given path.
-	 *
-	 * @param basePath
-	 *            the base path all repositories are rooted under.
-	 * @param exportAll
-	 *            if true, exports all repositories, ignoring the check for the
-	 *            {@code git-daemon-export-ok} files.
-	 */
+	/// <summary>Create a new resolver for the given path.</summary>
+	/// <param name="basePath">the base path all repositories are rooted under.</param>
+	/// <param name="exportAll">
+	/// if true, exports all repositories, ignoring the check for the
+	///            <c>git-daemon-export-ok</c> files.
+	/// </param>
 	public FileResolver(File basePath, bool exportAll) : this() {
 		ExportDirectory(basePath);
 		ExportAll = exportAll;
@@ -101,81 +92,60 @@ public class FileResolver<C> : RepositoryResolver<C> {
 		throw new RepositoryNotFoundException(name);
 	}
 
-	/*
-	 * Whether <code>git-daemon-export-ok</code> is required to export a
-	 * repository
-	 *
-	 * @return false if <code>git-daemon-export-ok</code> is required to export
-	 *         a repository; true if <code>git-daemon-export-ok</code> is
-	 *         ignored.
-	 * @see #setExportAll(boolean)
-	 */
+	/// <summary>
+	/// Whether <c>git-daemon-export-ok</c> is required to export a
+	/// repository
+	/// </summary>
+	/// <value>
+	/// false if <c>git-daemon-export-ok</c> is required to export
+	///         a repository; true if <c>git-daemon-export-ok</c> is
+	///         ignored.
+	/// </value>
+	/// <seealso cref="FileResolver{C}.ExportAll"/>
 	public virtual bool ExportAll {
 		get {
 			return exportAll;
 		}
-		/*
-		 * Set whether or not to export all repositories.
-		 * <p>
-		 * If false (the default), repositories must have a
-		 * <code>git-daemon-export-ok</code> file to be accessed through this
-		 * daemon.
-		 * <p>
-		 * If true, all repositories are available through the daemon, whether or
-		 * not <code>git-daemon-export-ok</code> exists.
-		 *
-		 * @param export a boolean.
-		 */
 		set {
 			exportAll = value;
 		}
 	}
 
-	/*
-	 * Add a single repository to the set that is exported by this daemon.
-	 * <p>
-	 * The existence (or lack-thereof) of <code>git-daemon-export-ok</code> is
-	 * ignored by this method. The repository is always published.
-	 *
-	 * @param name
-	 *            name the repository will be published under.
-	 * @param db
-	 *            the repository instance.
-	 */
+	/// <summary>Add a single repository to the set that is exported by this daemon.</summary>
+	/// <param name="name">name the repository will be published under.</param>
+	/// <param name="db">the repository instance.</param>
+	/// <remarks>
+	/// The existence (or lack-thereof) of <c>git-daemon-export-ok</c> is
+	/// ignored by this method. The repository is always published.
+	/// </remarks>
 	public virtual void ExportRepository(string name, Repository db) {
 		exports.Put(StringUtils.NameWithDotGit(name), db);
 	}
 
-	/*
-	 * Recursively export all Git repositories within a directory.
-	 *
-	 * @param dir
-	 *            the directory to export. This directory must not itself be a
-	 *            git repository, but any directory below it which has a file
-	 *            named <code>git-daemon-export-ok</code> will be published.
-	 */
+	/// <summary>Recursively export all Git repositories within a directory.</summary>
+	/// <param name="dir">
+	/// the directory to export. This directory must not itself be a
+	///            git repository, but any directory below it which has a file
+	///            named <c>git-daemon-export-ok</c> will be published.
+	/// </param>
 	public virtual void ExportDirectory(File dir) {
 		exportBase.Add(dir);
 	}
 
-	/*
-	 * Check if this repository can be served.
-	 * <p>
-	 * The default implementation of this method returns true only if either
-	 * {@link #isExportAll()} is true, or the {@code git-daemon-export-ok} file
-	 * is present in the repository's directory.
-	 *
-	 * @param req
-	 *            the current HTTP request.
-	 * @param repositoryName
-	 *            name of the repository, as present in the URL.
-	 * @param db
-	 *            the opened repository instance.
-	 * @return true if the repository is accessible; false if not.
-	 * @throws java.io.IOException
-	 *             the repository could not be accessed, the caller will claim
-	 *             the repository does not exist.
-	 */
+	/// <summary>Check if this repository can be served.</summary>
+	/// <param name="req">the current HTTP request.</param>
+	/// <param name="repositoryName">name of the repository, as present in the URL.</param>
+	/// <param name="db">the opened repository instance.</param>
+	/// <returns>true if the repository is accessible; false if not.</returns>
+	/// <exception cref="System.IO.IOException">
+	/// the repository could not be accessed, the caller will claim
+	///             the repository does not exist.
+	/// </exception>
+	/// <remarks>
+	/// The default implementation of this method returns true only if either
+	/// <see cref="FileResolver{C}.ExportAll"/> is true, or the <c>git-daemon-export-ok</c> file
+	/// is present in the repository's directory.
+	/// </remarks>
 	protected internal virtual bool IsExportOk(C req, string repositoryName, Repository db) {
 		if (ExportAll) {
 			return true;

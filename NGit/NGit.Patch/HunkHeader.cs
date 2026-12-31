@@ -17,77 +17,60 @@ using JGitText = NGit.Internal.JGitText;
 using MutableInteger = NGit.Util.MutableInteger;
 using RawParseUtils = NGit.Util.RawParseUtils;
 
-/*
- * Hunk header describing the layout of a single block of lines
- */
+/// <summary>Hunk header describing the layout of a single block of lines</summary>
 public class HunkHeader {
-	/* Details about an old image of the file. */
+	/// <summary>Details about an old image of the file.</summary>
 	public abstract class OldImage {
-		/* First line number the hunk starts on in this file. */
+		/// <summary>First line number the hunk starts on in this file.</summary>
 		internal int startLine;
 
-		/* Total number of lines this hunk covers in this file. */
+		/// <summary>Total number of lines this hunk covers in this file.</summary>
 		internal int lineCount;
 
-		/* Number of lines deleted by the post-image from this file. */
+		/// <summary>Number of lines deleted by the post-image from this file.</summary>
 		internal int nDeleted;
 
-		/* Number of lines added by the post-image not in this file. */
+		/// <summary>Number of lines added by the post-image not in this file.</summary>
 		internal int nAdded;
 
-		/*
-		 * Get line number where hunk starts
-		 *
-		 * @return first line number the hunk starts on in this file.
-		 */
+		/// <summary>Get line number where hunk starts</summary>
+		/// <value>first line number the hunk starts on in this file.</value>
 		public virtual int StartLine => startLine;
 
-		/*
-		 * Get number of lines this hunk covers
-		 *
-		 * @return total number of lines this hunk covers in this file.
-		 */
+		/// <summary>Get number of lines this hunk covers</summary>
+		/// <value>total number of lines this hunk covers in this file.</value>
 		public virtual int LineCount => lineCount;
 
-		/*
-		 * Get number of lines deleted by the post-image
-		 *
-		 * @return number of lines deleted by the post-image from this file.
-		 */
+		/// <summary>Get number of lines deleted by the post-image</summary>
+		/// <value>number of lines deleted by the post-image from this file.</value>
 		public virtual int LinesDeleted => nDeleted;
 
-		/*
-		 * Get number of lines added by the post-image
-		 *
-		 * @return number of lines added by the post-image not in this file.
-		 */
+		/// <summary>Get number of lines added by the post-image</summary>
+		/// <value>number of lines added by the post-image not in this file.</value>
 		public virtual int LinesAdded => nAdded;
 
-		/*
-		 * Get id of the pre-image file
-		 *
-		 * @return object id of the pre-image file.
-		 */
+		/// <summary>Get id of the pre-image file</summary>
+		/// <value>object id of the pre-image file.</value>
 		public abstract AbbreviatedObjectId Id { get; }
 	}
 
 	internal readonly global::NGit.Patch.FileHeader file;
 
-	/* Offset within {@link #file}.buf to the "@@ -" line. */
+	/// <summary>Offset within <c>file</c>.buf to the "@@ -" line.</summary>
 	internal readonly int startOffset;
 
-	/* Position 1 past the end of this hunk within {@link #file}'s buf. */
+	/// <summary>Position 1 past the end of this hunk within <c>file</c>'s buf.</summary>
 	internal int endOffset;
 
 	private readonly HunkHeader.OldImage old;
 
-	/* First line number in the post-image file where the hunk starts */
+	/// <summary>First line number in the post-image file where the hunk starts</summary>
 	internal int newStartLine;
 
-	/* Total number of post-image lines this hunk covers (context + inserted) */
+	/// <summary>Total number of post-image lines this hunk covers (context + inserted)</summary>
 	internal int newLineCount;
 
-	/* Total number of lines of context appearing in this hunk */
+	/// <summary>Total number of lines of context appearing in this hunk</summary>
 	internal int nContext;
 
 	private EditList editList;
@@ -116,69 +99,42 @@ public class HunkHeader {
 		}
 	}
 
-	/*
-	 * Get header for the file this hunk applies to.
-	 *
-	 * @return header for the file this hunk applies to.
-	 */
+	/// <summary>Get header for the file this hunk applies to.</summary>
+	/// <value>header for the file this hunk applies to.</value>
 	public virtual global::NGit.Patch.FileHeader FileHeader => file;
 
-	/*
-	 * Get the byte array holding this hunk's patch script.
-	 *
-	 * @return the byte array holding this hunk's patch script.
-	 */
+	/// <summary>Get the byte array holding this hunk's patch script.</summary>
+	/// <value>the byte array holding this hunk's patch script.</value>
 	public virtual byte[] Buffer => file.buf;
 
-	/*
-	 * Get offset of the start of this hunk in {@link #getBuffer()}.
-	 *
-	 * @return offset of the start of this hunk in {@link #getBuffer()}.
-	 */
+	/// <summary>Get offset of the start of this hunk in <see cref="HunkHeader.Buffer"/>.</summary>
+	/// <value>offset of the start of this hunk in <see cref="HunkHeader.Buffer"/>.</value>
 	public virtual int StartOffset => startOffset;
 
-	/*
-	 * Get offset one past the end of the hunk in {@link #getBuffer()}.
-	 *
-	 * @return offset one past the end of the hunk in {@link #getBuffer()}.
-	 */
+	/// <summary>Get offset one past the end of the hunk in <see cref="HunkHeader.Buffer"/>.</summary>
+	/// <value>offset one past the end of the hunk in <see cref="HunkHeader.Buffer"/>.</value>
 	public virtual int EndOffset => endOffset;
 
-	/*
-	 * Get information about the old image mentioned in this hunk.
-	 *
-	 * @return information about the old image mentioned in this hunk.
-	 */
+	/// <summary>Get information about the old image mentioned in this hunk.</summary>
+	/// <returns>information about the old image mentioned in this hunk.</returns>
 	public virtual HunkHeader.OldImage GetOldImage() {
 		return old;
 	}
 
-	/*
-	 * Get first line number in the post-image file where the hunk starts.
-	 *
-	 * @return first line number in the post-image file where the hunk starts.
-	 */
+	/// <summary>Get first line number in the post-image file where the hunk starts.</summary>
+	/// <value>first line number in the post-image file where the hunk starts.</value>
 	public virtual int NewStartLine => newStartLine;
 
-	/*
-	 * Get total number of post-image lines this hunk covers.
-	 *
-	 * @return total number of post-image lines this hunk covers.
-	 */
+	/// <summary>Get total number of post-image lines this hunk covers.</summary>
+	/// <value>total number of post-image lines this hunk covers.</value>
 	public virtual int NewLineCount => newLineCount;
 
-	/*
-	 * Get total number of lines of context appearing in this hunk.
-	 *
-	 * @return total number of lines of context appearing in this hunk.
-	 */
+	/// <summary>Get total number of lines of context appearing in this hunk.</summary>
+	/// <value>total number of lines of context appearing in this hunk.</value>
 	public virtual int LinesContext => nContext;
 
-	/*
-	 * Convert to a list describing the content edits performed within the hunk.
-	 *
-	 * @return a list describing the content edits performed within the hunk.
-	 */
+	/// <summary>Convert to a list describing the content edits performed within the hunk.</summary>
+	/// <returns>a list describing the content edits performed within the hunk.</returns>
 	public virtual EditList ToEditList() {
 		if (editList == null) {
 			editList = new EditList();

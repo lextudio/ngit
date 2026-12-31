@@ -12,11 +12,7 @@ namespace NGit.Lfs.Errors;
 using Sharpen;
 using LfsText = NGit.Lfs.Internal.LfsText;
 
-/*
- * Thrown when a LFS mediafile is found which doesn't have the expected size
- *
- * @since 4.6
- */
+/// <summary>Thrown when a LFS mediafile is found which doesn't have the expected size</summary>
 public class CorruptMediaFile : System.IO.IOException {
 	private Path mediaFile;
 
@@ -24,37 +20,25 @@ public class CorruptMediaFile : System.IO.IOException {
 
 	private long size;
 
-	/*
-	 * <p>Constructor for CorruptMediaFile.</p>
-	 *
-	 * @param mediaFile a {@link java.nio.file.Path} object.
-	 * @param expectedSize a long.
-	 * @param size a long.
-	 */
+	/// <summary>Constructor for CorruptMediaFile.</summary>
+	/// <param name="mediaFile">a <c>java.nio.file.Path</c> object.</param>
+	/// <param name="expectedSize">a long.</param>
+	/// <param name="size">a long.</param>
 	public CorruptMediaFile(Path mediaFile, long expectedSize, long size) : base(MessageFormat.Format(LfsText.Get().inconsistentMediafileLength, mediaFile, expectedSize, size)) {
 		this.mediaFile = mediaFile;
 		this.expectedSize = expectedSize;
 		this.size = size;
 	}
 
-	/*
-	 * Get the <code>mediaFile</code>.
-	 *
-	 * @return the media file which seems to be corrupt
-	 */
+	/// <summary>Get the <c>mediaFile</c>.</summary>
+	/// <value>the media file which seems to be corrupt</value>
 	public virtual Path MediaFile => mediaFile;
 
-	/*
-	 * Get the <code>expectedSize</code>.
-	 *
-	 * @return the expected size of the media file
-	 */
+	/// <summary>Get the <c>expectedSize</c>.</summary>
+	/// <value>the expected size of the media file</value>
 	public virtual long ExpectedSize => expectedSize;
 
-	/*
-	 * Get the <code>size</code>.
-	 *
-	 * @return the actual size of the media file in the file system
-	 */
+	/// <summary>Get the <c>size</c>.</summary>
+	/// <value>the actual size of the media file in the file system</value>
 	public virtual long Size => size;
 }

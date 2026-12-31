@@ -12,17 +12,15 @@ namespace NGit.Util;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Parses strings with time and date specifications into
- * {@link java.time.Instant}.
- *
- * When git needs to parse strings specified by the user this parser can be
- * used. One example is the parsing of the config parameter gc.pruneexpire. The
- * parser can handle only subset of what native gits approxidate parser
- * understands.
- *
- * @since 7.1
- */
+/// <summary>
+/// Parses strings with time and date specifications into
+/// <c>java.time.Instant</c>.
+///
+/// When git needs to parse strings specified by the user this parser can be
+/// used. One example is the parsing of the config parameter gc.pruneexpire. The
+/// parser can handle only subset of what native gits approxidate parser
+/// understands.
+/// </summary>
 public class GitTimeParser {
 	private static readonly Map<GitTimeParser.ParseableSimpleDateFormat, DateTimeFormatter> formatCache = new EnumMap<GitTimeParser.ParseableSimpleDateFormat, DateTimeFormatter>(typeof(GitTimeParser.ParseableSimpleDateFormat));
 
@@ -77,67 +75,62 @@ public class GitTimeParser {
 		// This class is not supposed to be instantiated
 	}
 
-	/*
-	 * Parses a string into a {@link java.time.LocalDateTime} using the default
-	 * locale. Since this parser also supports relative formats (e.g.
-	 * "yesterday") the caller can specify the reference date. These types of
-	 * strings can be parsed:
-	 * <ul>
-	 * <li>"never"</li>
-	 * <li>"now"</li>
-	 * <li>"yesterday"</li>
-	 * <li>"(x) years|months|weeks|days|hours|minutes|seconds ago"<br>
-	 * Multiple specs can be combined like in "2 weeks 3 days ago". Instead of '
-	 * ' one can use '.' to separate the words</li>
-	 * <li>"yyyy-MM-dd HH:mm:ss Z" (ISO)</li>
-	 * <li>"EEE, dd MMM yyyy HH:mm:ss Z" (RFC)</li>
-	 * <li>"yyyy-MM-dd"</li>
-	 * <li>"yyyy.MM.dd"</li>
-	 * <li>"MM/dd/yyyy",</li>
-	 * <li>"dd.MM.yyyy"</li>
-	 * <li>"EEE MMM dd HH:mm:ss yyyy Z" (DEFAULT)</li>
-	 * <li>"EEE MMM dd HH:mm:ss yyyy" (LOCAL)</li>
-	 * </ul>
-	 *
-	 * @param dateStr
-	 *            the string to be parsed
-	 * @return the parsed {@link java.time.LocalDateTime}
-	 * @throws java.text.ParseException
-	 *             if the given dateStr was not recognized
-	 */
+	/// <summary>
+	/// Parses a string into a <c>java.time.LocalDateTime</c> using the default
+	/// locale. Since this parser also supports relative formats (e.g.
+	/// "yesterday") the caller can specify the reference date. These types of
+	/// strings can be parsed:
+	/// </summary>
+	/// <param name="dateStr">the string to be parsed</param>
+	/// <returns>the parsed <c>java.time.LocalDateTime</c></returns>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>"never"</description></item>
+	/// <item><description>"now"</description></item>
+	/// <item><description>"yesterday"</description></item>
+	/// <item><description>"(x) years|months|weeks|days|hours|minutes|seconds ago"
+	/// Multiple specs can be combined like in "2 weeks 3 days ago". Instead of '
+	/// ' one can use '.' to separate the words</description></item>
+	/// <item><description>"yyyy-MM-dd HH:mm:ss Z" (ISO)</description></item>
+	/// <item><description>"EEE, dd MMM yyyy HH:mm:ss Z" (RFC)</description></item>
+	/// <item><description>"yyyy-MM-dd"</description></item>
+	/// <item><description>"yyyy.MM.dd"</description></item>
+	/// <item><description>"MM/dd/yyyy",</description></item>
+	/// <item><description>"dd.MM.yyyy"</description></item>
+	/// <item><description>"EEE MMM dd HH:mm:ss yyyy Z" (DEFAULT)</description></item>
+	/// <item><description>"EEE MMM dd HH:mm:ss yyyy" (LOCAL)</description></item>
+	/// </list><para>Throws <c>java.text.ParseException</c> if the given dateStr was not recognized</para>
+	/// </remarks>
 	public static LocalDateTime Parse(string dateStr) {
 		return Parse(dateStr, SystemReader.GetInstance().CivilNow());
 	}
 
-	/*
-	 * Parses a string into a {@link java.time.Instant} using the default
-	 * locale. Since this parser also supports relative formats (e.g.
-	 * "yesterday") the caller can specify the reference date. These types of
-	 * strings can be parsed:
-	 * <ul>
-	 * <li>"never"</li>
-	 * <li>"now"</li>
-	 * <li>"yesterday"</li>
-	 * <li>"(x) years|months|weeks|days|hours|minutes|seconds ago"<br>
-	 * Multiple specs can be combined like in "2 weeks 3 days ago". Instead of '
-	 * ' one can use '.' to separate the words</li>
-	 * <li>"yyyy-MM-dd HH:mm:ss Z" (ISO)</li>
-	 * <li>"EEE, dd MMM yyyy HH:mm:ss Z" (RFC)</li>
-	 * <li>"yyyy-MM-dd"</li>
-	 * <li>"yyyy.MM.dd"</li>
-	 * <li>"MM/dd/yyyy",</li>
-	 * <li>"dd.MM.yyyy"</li>
-	 * <li>"EEE MMM dd HH:mm:ss yyyy Z" (DEFAULT)</li>
-	 * <li>"EEE MMM dd HH:mm:ss yyyy" (LOCAL)</li>
-	 * </ul>
-	 *
-	 * @param dateStr
-	 *            the string to be parsed
-	 * @return the parsed {@link java.time.Instant}
-	 * @throws java.text.ParseException
-	 *             if the given dateStr was not recognized
-	 * @since 7.2
-	 */
+	/// <summary>
+	/// Parses a string into a <c>java.time.Instant</c> using the default
+	/// locale. Since this parser also supports relative formats (e.g.
+	/// "yesterday") the caller can specify the reference date. These types of
+	/// strings can be parsed:
+	/// </summary>
+	/// <param name="dateStr">the string to be parsed</param>
+	/// <returns>the parsed <c>java.time.Instant</c></returns>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>"never"</description></item>
+	/// <item><description>"now"</description></item>
+	/// <item><description>"yesterday"</description></item>
+	/// <item><description>"(x) years|months|weeks|days|hours|minutes|seconds ago"
+	/// Multiple specs can be combined like in "2 weeks 3 days ago". Instead of '
+	/// ' one can use '.' to separate the words</description></item>
+	/// <item><description>"yyyy-MM-dd HH:mm:ss Z" (ISO)</description></item>
+	/// <item><description>"EEE, dd MMM yyyy HH:mm:ss Z" (RFC)</description></item>
+	/// <item><description>"yyyy-MM-dd"</description></item>
+	/// <item><description>"yyyy.MM.dd"</description></item>
+	/// <item><description>"MM/dd/yyyy",</description></item>
+	/// <item><description>"dd.MM.yyyy"</description></item>
+	/// <item><description>"EEE MMM dd HH:mm:ss yyyy Z" (DEFAULT)</description></item>
+	/// <item><description>"EEE MMM dd HH:mm:ss yyyy" (LOCAL)</description></item>
+	/// </list><para>Throws <c>java.text.ParseException</c> if the given dateStr was not recognized</para>
+	/// </remarks>
 	public static Instant ParseInstant(string dateStr) {
 		return ((ChronoZonedDateTime<LocalDate>)Parse(dateStr).AtZone(SystemReader.GetInstance().TimeZoneId)).ToInstant();
 	}

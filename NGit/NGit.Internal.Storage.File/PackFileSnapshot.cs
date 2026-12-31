@@ -17,16 +17,13 @@ using ObjectId = NGit.ObjectId;
 internal class PackFileSnapshot : FileSnapshot {
 	private static readonly ObjectId MISSING_CHECKSUM = ObjectId.ZeroId();
 
-	/*
-	 * Record a snapshot for a specific packfile path.
-	 * <p>
-	 * This method should be invoked before the packfile is accessed.
-	 *
-	 * @param path
-	 *            the path to later remember. The path's current status
-	 *            information is saved.
-	 * @return the snapshot.
-	 */
+	/// <summary>Record a snapshot for a specific packfile path.</summary>
+	/// <param name="path">
+	/// the path to later remember. The path's current status
+	///            information is saved.
+	/// </param>
+	/// <returns>the snapshot.</returns>
+	/// <remarks>This method should be invoked before the packfile is accessed.</remarks>
 	public static PackFileSnapshot Save(File path) {
 		return new PackFileSnapshot(path);
 	}

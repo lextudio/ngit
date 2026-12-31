@@ -11,46 +11,35 @@ namespace NGit.Revwalk;
 
 using Sharpen;
 
-/*
- * Multiple application level mark bits for
- * {@link org.eclipse.jgit.revwalk.RevObject}s.
- *
- * @see RevFlag
- */
+/// <summary>
+/// Multiple application level mark bits for
+/// <see cref="RevObject"/>s.
+/// </summary>
+/// <seealso cref="RevFlag"/>
 public class RevFlagSet : AbstractSet<RevFlag> {
 	internal int mask;
 
 	private readonly List<RevFlag> active;
 
-	/*
-	 * Create an empty set of flags.
-	 */
+	/// <summary>Create an empty set of flags.</summary>
 	public RevFlagSet() {
 		active = new ArrayList<RevFlag>();
 	}
 
-	/*
-	 * Create a set of flags, copied from an existing set.
-	 *
-	 * @param s
-	 *            the set to copy flags from.
-	 */
+	/// <summary>Create a set of flags, copied from an existing set.</summary>
+	/// <param name="s">the set to copy flags from.</param>
 	public RevFlagSet(RevFlagSet s) {
 		mask = s.mask;
 		active = new ArrayList<RevFlag>(s.active);
 	}
 
-	/*
-	 * Create a set of flags, copied from an existing collection.
-	 *
-	 * @param s
-	 *            the collection to copy flags from.
-	 */
+	/// <summary>Create a set of flags, copied from an existing collection.</summary>
+	/// <param name="s">the collection to copy flags from.</param>
 	public RevFlagSet(Collection<RevFlag> s) : this() {
 		AddAll(s);
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override bool Contains(object o) {
 		if (o is RevFlag) {
 			return (mask & ((RevFlag)o).mask) != 0;
@@ -58,7 +47,7 @@ public class RevFlagSet : AbstractSet<RevFlag> {
 		return false;
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override bool ContainsAll<T0_>(Collection<T0_> c) {
 		if (c is RevFlagSet) {
 			int cMask = ((RevFlagSet)(object)c).mask;
@@ -67,7 +56,7 @@ public class RevFlagSet : AbstractSet<RevFlag> {
 		return base.ContainsAll(c);
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override bool Add(RevFlag flag) {
 		if ((mask & flag.mask) != 0) {
 			return false;
@@ -81,7 +70,7 @@ public class RevFlagSet : AbstractSet<RevFlag> {
 		return true;
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override bool Remove(object o) {
 		RevFlag flag = (RevFlag)o;
 		if ((mask & flag.mask) == 0) {
@@ -122,13 +111,13 @@ public class RevFlagSet : AbstractSet<RevFlag> {
 		internal readonly RevFlagSet outer_;
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override global::Sharpen.Iterator<RevFlag> Iterator() {
 		global::Sharpen.Iterator<RevFlag> i = active.Iterator();
 		return new Iterator_1(this, i);
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override int Size() {
 		return active.Size();
 	}

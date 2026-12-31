@@ -12,9 +12,7 @@ namespace NGit.Merge;
 using Sharpen;
 using Repository = NGit.Repository;
 
-/*
- * A merge strategy to merge 2 trees, using a common base ancestor tree.
- */
+/// <summary>A merge strategy to merge 2 trees, using a common base ancestor tree.</summary>
 public abstract class ThreeWayMergeStrategy : MergeStrategy {
 	public abstract override ThreeWayMerger NewMerger(Repository db);
 

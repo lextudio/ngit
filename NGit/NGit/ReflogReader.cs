@@ -11,50 +11,30 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * Utility for reading reflog entries
- *
- * @since 3.0
- */
+/// <summary>Utility for reading reflog entries</summary>
 public interface ReflogReader {
-	/*
-	 * Get the last entry in the reflog
-	 *
-	 * @return the latest reflog entry, or null if no log
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Get the last entry in the reflog</summary>
+	/// <returns>the latest reflog entry, or null if no log</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	ReflogEntry GetLastEntry();
 
-	/*
-	 * Get all reflog entries in reverse order
-	 *
-	 * @return all reflog entries in reverse order
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Get all reflog entries in reverse order</summary>
+	/// <returns>all reflog entries in reverse order</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	List<ReflogEntry> GetReverseEntries();
 
-	/*
-	 * Get specific entry in the reflog relative to the last entry which is
-	 * considered entry zero.
-	 *
-	 * @param number
-	 *            a int.
-	 * @return reflog entry or null if not found
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Get specific entry in the reflog relative to the last entry which is
+	/// considered entry zero.
+	/// </summary>
+	/// <param name="number">a int.</param>
+	/// <returns>reflog entry or null if not found</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	ReflogEntry GetReverseEntry(int number);
 
-	/*
-	 * Get all reflog entries in reverse order
-	 *
-	 * @param max
-	 *            max number of entries to read
-	 * @return all reflog entries in reverse order
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Get all reflog entries in reverse order</summary>
+	/// <param name="max">max number of entries to read</param>
+	/// <returns>all reflog entries in reverse order</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	List<ReflogEntry> GetReverseEntries(int max);
 }

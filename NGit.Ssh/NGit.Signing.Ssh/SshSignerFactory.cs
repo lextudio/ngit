@@ -15,11 +15,7 @@ using Signer = NGit.Signer;
 using SignerFactory = NGit.SignerFactory;
 using SshSigner = NGit.Internal.Signing.Ssh.SshSigner;
 
-/*
- * Factory creating {@link SshSigner}s.
- *
- * @since 7.1
- */
+/// <summary>Factory creating <see cref="SshSigner"/>s.</summary>
 public sealed class SshSignerFactory : SignerFactory {
 	public GpgConfig.GpgFormat Type => GpgConfig.GpgFormat.SSH;
 

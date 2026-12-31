@@ -12,31 +12,29 @@ namespace NGit.Lfs;
 
 using Sharpen;
 
-/*
- * This interface describes the network protocol used between lfs client and lfs
- * server
- *
- * @since 4.11
- */
+/// <summary>
+/// This interface describes the network protocol used between lfs client and lfs
+/// server
+/// </summary>
 public interface Protocol {
-	/* A request sent to an LFS server */
+	/// <summary>A request sent to an LFS server</summary>
 	public class Request {
-		/* The operation of this request */
+		/// <summary>The operation of this request</summary>
 		public string operation;
 
-		/* The objects of this request */
+		/// <summary>The objects of this request</summary>
 		public List<Protocol.ObjectSpec> objects;
 	}
 
-	/* A response received from an LFS server */
+	/// <summary>A response received from an LFS server</summary>
 	public class Response {
 		public List<Protocol.ObjectInfo> objects;
 	}
 
-	/*
-	 * MetaData of an LFS object. Needs to be specified when requesting objects
-	 * from the LFS server and is also returned in the response
-	 */
+	/// <summary>
+	/// MetaData of an LFS object. Needs to be specified when requesting objects
+	/// from the LFS server and is also returned in the response
+	/// </summary>
 	public class ObjectSpec {
 		public string oid;
 
@@ -44,10 +42,10 @@ public interface Protocol {
 		public long size;
 	}
 
-	/*
-	 * Describes in a response all actions the LFS server offers for a single
-	 * object
-	 */
+	/// <summary>
+	/// Describes in a response all actions the LFS server offers for a single
+	/// object
+	/// </summary>
 	public class ObjectInfo : Protocol.ObjectSpec {
 		public Map<string, Protocol.Action> actions;
 
@@ -55,35 +53,29 @@ public interface Protocol {
 		public Protocol.Error error;
 	}
 
-	/*
-	 * Describes in a Response a single action the client can execute on a
-	 * single object
-	 */
+	/// <summary>
+	/// Describes in a Response a single action the client can execute on a
+	/// single object
+	/// </summary>
 	public class Action {
 		public string href;
 
 		public Map<string, string> header;
 	}
 
-	/*
-	 * An action with an additional expiration timestamp
-	 *
-	 * @since 4.11
-	 */
+	/// <summary>An action with an additional expiration timestamp</summary>
 	public class ExpiringAction : Protocol.Action {
-		/*
-		 * Absolute date/time in format "yyyy-MM-dd'T'HH:mm:ss.SSSX"
-		 */
+		/// <summary>Absolute date/time in format "yyyy-MM-dd'T'HH:mm:ss.SSSX"</summary>
 		public string expiresAt;
 
-		/*
-		 * Validity time in milliseconds (preferred over expiresAt as specified:
-		 * https://github.com/git-lfs/git-lfs/blob/master/docs/api/authentication.md)
-		 */
+		/// <summary>
+		/// Validity time in milliseconds (preferred over expiresAt as specified:
+		/// https://github.com/git-lfs/git-lfs/blob/master/docs/api/authentication.md)
+		/// </summary>
 		public string expiresIn;
 	}
 
-	/* Describes an error to be returned by the LFS batch API */
+	/// <summary>Describes an error to be returned by the LFS batch API</summary>
 	// TODO(ms): rename this class in next major release
 	public class Error {
 		public int code;
@@ -91,56 +83,39 @@ public interface Protocol {
 		public string message;
 	}
 
-	/*
-	 * The "download" operation
-	 */
+	/// <summary>The "download" operation</summary>
 	public const string OPERATION_DOWNLOAD = "download";
 
 	//$NON-NLS-1$
-	/*
-	 * The "upload" operation
-	 */
+	/// <summary>The "upload" operation</summary>
 	public const string OPERATION_UPLOAD = "upload";
 
 	//$NON-NLS-1$
-	/*
-	 * The contenttype used in LFS requests
-	 */
+	/// <summary>The contenttype used in LFS requests</summary>
 	public const string CONTENTTYPE_VND_GIT_LFS_JSON = "application/vnd.git-lfs+json; charset=utf-8";
 
 	//$NON-NLS-1$
-	/*
-	 * Authorization header when auto-discovering via SSH.
-	 */
+	/// <summary>Authorization header when auto-discovering via SSH.</summary>
 	public const string HDR_AUTH = "Authorization";
 
 	//$NON-NLS-1$
-	/*
-	 * Prefix of authentication token obtained through SSH.
-	 */
+	/// <summary>Prefix of authentication token obtained through SSH.</summary>
 	public const string HDR_AUTH_SSH_PREFIX = "Ssh: ";
 
 	//$NON-NLS-1$
-	/*
-	 * Path to the LFS info servlet.
-	 */
+	/// <summary>Path to the LFS info servlet.</summary>
 	public const string INFO_LFS_ENDPOINT = "/info/lfs";
 
 	//$NON-NLS-1$
-	/*
-	 * Path to the LFS objects servlet.
-	 */
+	/// <summary>Path to the LFS objects servlet.</summary>
 	public const string OBJECTS_LFS_ENDPOINT = "/objects/batch";
 
 	//$NON-NLS-1$
-	/*
-	 * Gson instance for handling this protocol
-	 *
-	 * @return a {@link Gson} instance suitable for handling this
-	 *         {@link Protocol}
-	 *
-	 * @since 4.11
-	 */
+	/// <summary>Gson instance for handling this protocol</summary>
+	/// <returns>
+	/// a <c>Gson</c> instance suitable for handling this
+	///         <see cref="Protocol"/>
+	/// </returns>
 	public static global::Sharpen.Gson Gson() {
 		return (new GsonBuilder()).SetFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES).DisableHtmlEscaping().Create();
 	}

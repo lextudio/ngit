@@ -17,51 +17,35 @@ using PatchApplier = NGit.Patch.PatchApplier;
 using PatchApplyException = NGit.Api.Errors.PatchApplyException;
 using PatchFormatException = NGit.Api.Errors.PatchFormatException;
 
-/*
- * Apply a patch to files and/or to the index.
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-apply.html"
- *      >Git documentation about apply</a>
- * @since 2.0
- */
+/// <summary>Apply a patch to files and/or to the index.</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-apply.html"/>
 public class ApplyCommand : GitCommand<ApplyResult> {
 	private InputStream @in;
 
-	/*
-	 * Constructs the command.
-	 *
-	 * @param repo
-	 *            the repository this command will be used on
-	 */
+	/// <summary>Constructs the command.</summary>
+	/// <param name="repo">the repository this command will be used on</param>
 	internal ApplyCommand(global::NGit.Repository repo) : base(repo) {
 		if (repo == null) {
 			throw new System.NullReferenceException(JGitText.Get().repositoryIsRequired);
 		}
 	}
 
-	/*
-	 * Set patch
-	 *
-	 * @param in
-	 *            the patch to apply
-	 * @return this instance
-	 */
+	/// <summary>Set patch</summary>
+	/// <param name="in">the patch to apply</param>
+	/// <returns>this instance</returns>
 	public virtual ApplyCommand SetPatch(InputStream @in) {
 		CheckCallable();
 		this.@in = @in;
 		return this;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * <p>
-	 * Executes the {@code ApplyCommand} command with all the options and
-	 * parameters collected by the setter methods (e.g.
-	 * {@link #setPatch(InputStream)} of this class. Each instance of this class
-	 * should only be used for one invocation of the command. Don't call this
-	 * method twice on an instance.
-	 */
+	/// <summary>
+	/// Executes the <c>ApplyCommand</c> command with all the options and
+	/// parameters collected by the setter methods (e.g.
+	/// <see cref="ApplyCommand.SetPatch"/> of this class. Each instance of this class
+	/// should only be used for one invocation of the command. Don't call this
+	/// method twice on an instance.
+	/// </summary>
 	public override ApplyResult Call() {
 		CheckCallable();
 		SetCallable(false);

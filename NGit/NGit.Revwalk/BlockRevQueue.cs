@@ -14,13 +14,11 @@ using Sharpen;
 public abstract class BlockRevQueue : AbstractRevQueue {
 	protected internal BlockRevQueue.BlockFreeList free;
 
-	/*
-	 * Create an empty revision queue.
-	 *
-	 * @param firstParent
-	 *            whether only first-parent links should be followed when
-	 *            walking
-	 */
+	/// <summary>Create an empty revision queue.</summary>
+	/// <param name="firstParent">
+	/// whether only first-parent links should be followed when
+	///            walking
+	/// </param>
 	protected internal BlockRevQueue(bool firstParent) : base(firstParent) {
 		free = new BlockRevQueue.BlockFreeList();
 	}
@@ -38,22 +36,18 @@ public abstract class BlockRevQueue : AbstractRevQueue {
 		}
 	}
 
-	/*
-	 * Reconfigure this queue to share the same free list as another.
-	 * <p>
-	 * Multiple revision queues can be connected to the same free list, making
-	 * it less expensive for applications to shuttle commits between them. This
-	 * method arranges for the receiver to take from / return to the same free
-	 * list as the supplied queue.
-	 * <p>
-	 * Free lists are not thread-safe. Applications must ensure that all queues
-	 * sharing the same free list are doing so from only a single thread.
-	 *
-	 * @param q
-	 *            another FIFO queue that wants to share our queue's free list.
-	 *
-	 * @see Generator#shareFreeList
-	 */
+	/// <summary>Reconfigure this queue to share the same free list as another.</summary>
+	/// <param name="q">another FIFO queue that wants to share our queue's free list.</param>
+	/// <remarks>
+	/// <para>
+	/// Multiple revision queues can be connected to the same free list, making
+	/// it less expensive for applications to shuttle commits between them. This
+	/// method arranges for the receiver to take from / return to the same free
+	/// list as the supplied queue.
+	/// </para><para>
+	/// Free lists are not thread-safe. Applications must ensure that all queues
+	/// sharing the same free list are doing so from only a single thread.</para>
+	/// </remarks>
 	public override void ShareFreeList(BlockRevQueue q) {
 		free = q.free;
 	}
@@ -84,16 +78,16 @@ public abstract class BlockRevQueue : AbstractRevQueue {
 	internal sealed class Block {
 		internal const int BLOCK_SIZE = 256;
 
-		/* Next block in our chain of blocks; null if we are the last. */
+		/// <summary>Next block in our chain of blocks; null if we are the last.</summary>
 		internal BlockRevQueue.Block next;
 
-		/* Our table of queued commits. */
+		/// <summary>Our table of queued commits.</summary>
 		internal readonly RevCommit[] commits = new RevCommit[BLOCK_SIZE];
 
-		/* Next valid entry in {@link #commits}. */
+		/// <summary>Next valid entry in <c>commits</c>.</summary>
 		internal int headIndex;
 
-		/* Next free entry in {@link #commits} for addition at. */
+		/// <summary>Next free entry in <c>commits</c> for addition at.</summary>
 		internal int tailIndex;
 
 		internal bool IsFull => tailIndex == BLOCK_SIZE;

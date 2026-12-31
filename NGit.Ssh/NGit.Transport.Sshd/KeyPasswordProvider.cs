@@ -12,69 +12,64 @@ namespace NGit.Transport.Sshd;
 using Sharpen;
 using URIish = NGit.Transport.URIish;
 
-/*
- * A {@code KeyPasswordProvider} provides passwords for encrypted private keys.
- *
- * @since 5.2
- */
+/// <summary>A <c>KeyPasswordProvider</c> provides passwords for encrypted private keys.</summary>
 public interface KeyPasswordProvider {
-	/*
-	 * Obtains a passphrase to use to decrypt an ecrypted private key. Returning
-	 * {@code null} or an empty array will skip this key. To cancel completely,
-	 * the operation should raise
-	 * {@link java.util.concurrent.CancellationException}.
-	 *
-	 * @param uri
-	 *            identifying the key resource that is being attempted to be
-	 *            loaded
-	 * @param attempt
-	 *            the number of previous attempts to get a passphrase; &gt;= 0
-	 * @return the passphrase
-	 * @throws IOException
-	 *             if no password can be obtained
-	 */
+	/// <summary>
+	/// Obtains a passphrase to use to decrypt an ecrypted private key. Returning
+	/// <c>null</c> or an empty array will skip this key. To cancel completely,
+	/// the operation should raise
+	/// <c>java.util.concurrent.CancellationException</c>.
+	/// </summary>
+	/// <param name="uri">
+	/// identifying the key resource that is being attempted to be
+	///            loaded
+	/// </param>
+	/// <param name="attempt">the number of previous attempts to get a passphrase; &gt;= 0</param>
+	/// <returns>the passphrase</returns>
+	/// <exception cref="System.IO.IOException">if no password can be obtained</exception>
 	char[] GetPassphrase(URIish uri, int attempt);
 
-	/*
-	 * Define the maximum number of attempts to get a passphrase that should be
-	 * attempted for one identity resource through this provider.
-	 *
-	 * @param maxNumberOfAttempts
-	 *            number of times to ask for a passphrase;
-	 *            {@link IllegalArgumentException} may be thrown if &lt;= 0
-	 */
+	/// <summary>
+	/// Define the maximum number of attempts to get a passphrase that should be
+	/// attempted for one identity resource through this provider.
+	/// </summary>
+	/// <param name="maxNumberOfAttempts">
+	/// number of times to ask for a passphrase;
+	///            <see cref="System.ArgumentException"/> may be thrown if &lt;= 0
+	/// </param>
 	void SetAttempts(int maxNumberOfAttempts);
 
-	/*
-	 * Gets the maximum number of attempts to get a passphrase that should be
-	 * attempted for one identity resource through this provider. The default
-	 * return 1.
-	 *
-	 * @return the number of times to ask for a passphrase; should be &gt;= 1.
-	 */
+	/// <summary>
+	/// Gets the maximum number of attempts to get a passphrase that should be
+	/// attempted for one identity resource through this provider. The default
+	/// return 1.
+	/// </summary>
+	/// <value>the number of times to ask for a passphrase; should be &gt;= 1.</value>
 	int Attempts => 1;
 
-	/*
-	 * Invoked after a key has been loaded. If this raises an exception, the
-	 * original {@code error} is lost unless it is attached to that exception.
-	 *
-	 * @param uri
-	 *            identifying the key resource the key was attempted to be
-	 *            loaded from
-	 * @param attempt
-	 *            the number of times {@link #getPassphrase(URIish, int)} had
-	 *            been called; zero indicates that {@code uri} refers to a
-	 *            non-encrypted key
-	 * @param error
-	 *            {@code null} if the key was loaded successfully; otherwise an
-	 *            exception indicating why the key could not be loaded
-	 * @return {@code true} to re-try again; {@code false} to re-raise the
-	 *         {@code error} exception; Ignored if the key was loaded
-	 *         successfully, i.e., if {@code error == null}.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 * @throws GeneralSecurityException
-	 *             something went wrong
-	 */
+	/// <summary>
+	/// Invoked after a key has been loaded. If this raises an exception, the
+	/// original <c>error</c> is lost unless it is attached to that exception.
+	/// </summary>
+	/// <param name="uri">
+	/// identifying the key resource the key was attempted to be
+	///            loaded from
+	/// </param>
+	/// <param name="attempt">
+	/// the number of times <see cref="KeyPasswordProvider.GetPassphrase"/> had
+	///            been called; zero indicates that <c>uri</c> refers to a
+	///            non-encrypted key
+	/// </param>
+	/// <param name="error">
+	/// <c>null</c> if the key was loaded successfully; otherwise an
+	///            exception indicating why the key could not be loaded
+	/// </param>
+	/// <returns>
+	/// <c>true</c> to re-try again; <c>false</c> to re-raise the
+	///         <c>error</c> exception; Ignored if the key was loaded
+	///         successfully, i.e., if <c>error == null</c>.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> something went wrong</remarks>
 	bool KeyLoaded(URIish uri, int attempt, System.Exception error);
 }

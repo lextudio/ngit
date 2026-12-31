@@ -10,35 +10,36 @@
 namespace NGit.Attributes;
 
 using Sharpen;
+using CoreConfig = NGit.CoreConfig;
 
-/*
- * An interface used to retrieve the global and info
- * {@link org.eclipse.jgit.attributes.AttributesNode}s.
- *
- * @since 4.2
- */
+/// <summary>
+/// An interface used to retrieve the global and info
+/// <see cref="AttributesNode"/>s.
+/// </summary>
 public interface AttributesNodeProvider {
-	/*
-	 * Retrieve the {@link org.eclipse.jgit.attributes.AttributesNode} that
-	 * holds the information located in $GIT_DIR/info/attributes file.
-	 *
-	 * @return the {@link org.eclipse.jgit.attributes.AttributesNode} that holds
-	 *         the information located in $GIT_DIR/info/attributes file.
-	 * @throws java.io.IOException
-	 *             if an error is raised while parsing the attributes file
-	 */
+	/// <summary>
+	/// Retrieve the <see cref="AttributesNode"/> that
+	/// holds the information located in $GIT_DIR/info/attributes file.
+	/// </summary>
+	/// <value>
+	/// the <see cref="AttributesNode"/> that holds
+	///         the information located in $GIT_DIR/info/attributes file.
+	/// </value>
+	/// <exception cref="System.IO.IOException">if an error is raised while parsing the attributes file</exception>
 	AttributesNode InfoAttributesNode { get; }
 
-	/*
-	 * Retrieve the {@link org.eclipse.jgit.attributes.AttributesNode} that
-	 * holds the information located in the global gitattributes file.
-	 *
-	 * @return the {@link org.eclipse.jgit.attributes.AttributesNode} that holds
-	 *         the information located in the global gitattributes file.
-	 * @throws java.io.IOException
-	 *             java.io.IOException if an error is raised while parsing the
-	 *             attributes file
-	 * @see CoreConfig#getAttributesFile()
-	 */
+	/// <summary>
+	/// Retrieve the <see cref="AttributesNode"/> that
+	/// holds the information located in the global gitattributes file.
+	/// </summary>
+	/// <value>
+	/// the <see cref="AttributesNode"/> that holds
+	///         the information located in the global gitattributes file.
+	/// </value>
+	/// <exception cref="System.IO.IOException">
+	/// java.io.IOException if an error is raised while parsing the
+	///             attributes file
+	/// </exception>
+	/// <seealso cref="CoreConfig.AttributesFile"/>
 	AttributesNode GlobalAttributesNode { get; }
 }

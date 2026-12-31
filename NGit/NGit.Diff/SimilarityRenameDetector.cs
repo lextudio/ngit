@@ -19,14 +19,13 @@ using PackConfig = NGit.Storage.Pack.PackConfig;
 using ProgressMonitor = NGit.ProgressMonitor;
 
 internal class SimilarityRenameDetector {
-	/*
-	 * Number of bits we need to express an index into src or dst list.
-	 * <p>
-	 * This must be 28, giving us a limit of 2^28 entries in either list, which
-	 * is an insane limit of 536,870,912 file names being considered in a single
-	 * rename pass. The other 8 bits are used to store the score, while staying
-	 * under 127 so the long doesn't go negative.
-	 */
+	/// <summary>Number of bits we need to express an index into src or dst list.</summary>
+	/// <remarks>
+	/// This must be 28, giving us a limit of 2^28 entries in either list, which
+	/// is an insane limit of 536,870,912 file names being considered in a single
+	/// rename pass. The other 8 bits are used to store the score, while staying
+	/// under 127 so the long doesn't go negative.
+	/// </remarks>
 	private const int BITS_PER_INDEX = 28;
 
 	private const int INDEX_MASK = (1 << BITS_PER_INDEX) - 1;
@@ -35,52 +34,50 @@ internal class SimilarityRenameDetector {
 
 	private ContentSource.Pair reader;
 
-	/*
-	 * All sources to consider for copies or renames.
-	 * <p>
-	 * A source is typically a {@link ChangeType#DELETE} change, but could be
-	 * another type when trying to perform copy detection concurrently with
-	 * rename detection.
-	 */
+	/// <summary>All sources to consider for copies or renames.</summary>
+	/// <remarks>
+	/// A source is typically a <see cref="DiffEntry.ChangeType.DELETE"/> change, but could be
+	/// another type when trying to perform copy detection concurrently with
+	/// rename detection.
+	/// </remarks>
 	private List<DiffEntry> srcs;
 
-	/*
-	 * All destinations to consider looking for a rename.
-	 * <p>
-	 * A destination is typically an {@link ChangeType#ADD}, as the name has
-	 * just come into existence, and we want to discover where its initial
-	 * content came from.
-	 */
+	/// <summary>All destinations to consider looking for a rename.</summary>
+	/// <remarks>
+	/// A destination is typically an <see cref="DiffEntry.ChangeType.ADD"/>, as the name has
+	/// just come into existence, and we want to discover where its initial
+	/// content came from.
+	/// </remarks>
 	private List<DiffEntry> dsts;
 
-	/*
-	 * Matrix of all examined file pairs, and their scores.
-	 * <p>
-	 * The upper 8 bits of each long stores the score, but the score is bounded
-	 * to be in the range (0, 128] so that the highest bit is never set, and all
-	 * entries are therefore positive.
-	 * <p>
-	 * List indexes to an element of {@link #srcs} and {@link #dsts} are encoded
-	 * as the lower two groups of 28 bits, respectively, but the encoding is
-	 * inverted, so that 0 is expressed as {@code (1 << 28) - 1}. This sorts
-	 * lower list indices later in the matrix, giving precedence to files whose
-	 * names sort earlier in the tree.
-	 */
+	/// <summary>Matrix of all examined file pairs, and their scores.</summary>
+	/// <remarks>
+	/// <para>
+	/// The upper 8 bits of each long stores the score, but the score is bounded
+	/// to be in the range (0, 128] so that the highest bit is never set, and all
+	/// entries are therefore positive.
+	/// </para><para>
+	/// List indexes to an element of <c>srcs</c> and <c>dsts</c> are encoded
+	/// as the lower two groups of 28 bits, respectively, but the encoding is
+	/// inverted, so that 0 is expressed as <c>(1 &lt;&lt; 28) - 1</c>. This sorts
+	/// lower list indices later in the matrix, giving precedence to files whose
+	/// names sort earlier in the tree.</para>
+	/// </remarks>
 	private long[] matrix;
 
-	/* Score a pair must exceed to be considered a rename. */
+	/// <summary>Score a pair must exceed to be considered a rename.</summary>
 	private int renameScore = 50;
 
-	/*
-	 * File size threshold (in bytes) for detecting renames. Files larger
-	 * than this size will not be processed for renames.
-	 */
+	/// <summary>
+	/// File size threshold (in bytes) for detecting renames. Files larger
+	/// than this size will not be processed for renames.
+	/// </summary>
 	private int bigFileThreshold = PackConfig.DEFAULT_BIG_FILE_THRESHOLD;
 
-	/* Skip content renames for binary files. */
+	/// <summary>Skip content renames for binary files.</summary>
 	private bool skipBinaryFiles = false;
 
-	/* Set if any {@link SimilarityIndex.TableFullException} occurs. */
+	/// <summary>Set if any <see cref="SimilarityIndex.TableFullException"/> occurs.</summary>
 	private bool tableOverflow;
 
 	private List<DiffEntry> @out;

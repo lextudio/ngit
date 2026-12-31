@@ -14,29 +14,23 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * A RefUpdate combination for renaming a reference.
- * <p>
- * If the source reference is currently pointed to by {@code HEAD}, then the
- * HEAD symbolic reference is updated to point to the new destination.
- */
+/// <summary>A RefUpdate combination for renaming a reference.</summary>
+/// <remarks>
+/// If the source reference is currently pointed to by <c>HEAD</c>, then the
+/// HEAD symbolic reference is updated to point to the new destination.
+/// </remarks>
 public abstract class RefRename {
-	/* Update operation to read and delete the source reference. */
+	/// <summary>Update operation to read and delete the source reference.</summary>
 	protected internal readonly RefUpdate source;
 
-	/* Update operation to create/overwrite the destination reference. */
+	/// <summary>Update operation to create/overwrite the destination reference.</summary>
 	protected internal readonly RefUpdate destination;
 
 	private RefUpdate.Result result = RefUpdate.Result.NOT_ATTEMPTED;
 
-	/*
-	 * Initialize a new rename operation.
-	 *
-	 * @param src
-	 *            operation to read and delete the source.
-	 * @param dst
-	 *            operation to create (or overwrite) the destination.
-	 */
+	/// <summary>Initialize a new rename operation.</summary>
+	/// <param name="src">operation to read and delete the source.</param>
+	/// <param name="dst">operation to create (or overwrite) the destination.</param>
 	protected internal RefRename(RefUpdate src, RefUpdate dst) {
 		source = src;
 		destination = dst;
@@ -49,48 +43,26 @@ public abstract class RefRename {
 		RefLogMessage = cmd + "renamed " + Repository.ShortenRefName(source.Name) + " to " + Repository.ShortenRefName(destination.Name);
 	}
 
-	/*
-	 * Get identity of the user making the change in the reflog.
-	 *
-	 * @return identity of the user making the change in the reflog.
-	 */
+	/// <summary>Get identity of the user making the change in the reflog.</summary>
+	/// <value>identity of the user making the change in the reflog.</value>
 	public virtual PersonIdent RefLogIdent {
 		get {
 			return destination.RefLogIdent;
 		}
-		/*
-		 * Set the identity of the user appearing in the reflog.
-		 * <p>
-		 * The timestamp portion of the identity is ignored. A new identity with the
-		 * current timestamp will be created automatically when the rename occurs
-		 * and the log record is written.
-		 *
-		 * @param pi
-		 *            identity of the user. If null the identity will be
-		 *            automatically determined based on the repository
-		 *            configuration.
-		 */
 		set {
 			destination.SetRefLogIdent(value);
 		}
 	}
 
-	/*
-	 * Get the message to include in the reflog.
-	 *
-	 * @return message the caller wants to include in the reflog; null if the
-	 *         rename should not be logged.
-	 */
+	/// <summary>Get the message to include in the reflog.</summary>
+	/// <value>
+	/// message the caller wants to include in the reflog; null if the
+	///         rename should not be logged.
+	/// </value>
 	public virtual string RefLogMessage {
 		get {
 			return destination.RefLogMessage;
 		}
-		/*
-		 * Set the message to include in the reflog.
-		 *
-		 * @param msg
-		 *            the message to describe this change.
-		 */
 		set {
 			if (value == null) {
 				DisableRefLog();
@@ -101,28 +73,19 @@ public abstract class RefRename {
 		}
 	}
 
-	/*
-	 * Don't record this rename in the ref's associated reflog.
-	 */
+	/// <summary>Don't record this rename in the ref's associated reflog.</summary>
 	public virtual void DisableRefLog() {
 		destination.SetRefLogMessage("", false);
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Get result of rename operation
-	 *
-	 * @return result of rename operation
-	 */
+	/// <summary>Get result of rename operation</summary>
+	/// <value>result of rename operation</value>
 	public virtual RefUpdate.Result Result => result;
 
-	/*
-	 * Rename
-	 *
-	 * @return the result of the new ref update
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Rename</summary>
+	/// <returns>the result of the new ref update</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual RefUpdate.Result Rename() {
 		try {
 			result = DoRename();
@@ -134,24 +97,20 @@ public abstract class RefRename {
 		}
 	}
 
-	/*
-	 * Do the actual rename
-	 *
-	 * @return the result of the rename operation.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Do the actual rename</summary>
+	/// <returns>the result of the rename operation.</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal abstract RefUpdate.Result DoRename();
 
-	/*
-	 * Whether the {@code Constants#HEAD} reference needs to be linked to the
-	 * new destination name.
-	 *
-	 * @return true if the {@code Constants#HEAD} reference needs to be linked
-	 *         to the new destination name.
-	 * @throws java.io.IOException
-	 *             the current value of {@code HEAD} cannot be read.
-	 */
+	/// <summary>
+	/// Whether the <c>Constants#HEAD</c> reference needs to be linked to the
+	/// new destination name.
+	/// </summary>
+	/// <returns>
+	/// true if the <c>Constants#HEAD</c> reference needs to be linked
+	///         to the new destination name.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the current value of <c>HEAD</c> cannot be read.</exception>
 	protected internal virtual bool NeedToUpdateHEAD() {
 		Ref head = source.RefDatabase.ExactRef(Constants.HEAD);
 		if (head != null && head.IsSymbolic) {

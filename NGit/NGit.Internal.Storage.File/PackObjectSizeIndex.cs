@@ -11,35 +11,27 @@ namespace NGit.Internal.Storage.File;
 
 using Sharpen;
 
-/*
- * Index of object sizes in a pack
- *
- * It is not guaranteed that the implementation contains the sizes of all
- * objects (e.g. it could store only objects over certain threshold).
- */
+/// <summary>
+/// Index of object sizes in a pack
+///
+/// It is not guaranteed that the implementation contains the sizes of all
+/// objects (e.g. it could store only objects over certain threshold).
+/// </summary>
 public interface PackObjectSizeIndex {
-	/*
-	 * Returns the inflated size of the object.
-	 *
-	 * @param idxOffset
-	 *            position in the pack (as returned from PackIndex)
-	 * @return size of the object, -1 if not found in the index.
-	 */
+	/// <summary>Returns the inflated size of the object.</summary>
+	/// <param name="idxOffset">position in the pack (as returned from PackIndex)</param>
+	/// <returns>size of the object, -1 if not found in the index.</returns>
 	long GetSize(int idxOffset);
 
-	/*
-	 * Number of objects in the index
-	 *
-	 * @return number of objects in the index
-	 */
+	/// <summary>Number of objects in the index</summary>
+	/// <value>number of objects in the index</value>
 	long ObjectCount { get; }
 
-	/*
-	 * Minimal size of an object to be included in this index
-	 *
-	 * Cut-off value used at generation time to decide what objects to index.
-	 *
-	 * @return size in bytes
-	 */
+	/// <summary>
+	/// Minimal size of an object to be included in this index
+	///
+	/// Cut-off value used at generation time to decide what objects to index.
+	/// </summary>
+	/// <value>size in bytes</value>
 	int Threshold { get; }
 }

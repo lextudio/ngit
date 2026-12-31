@@ -21,6 +21,7 @@ using InvalidConfigurationException = NGit.Api.Errors.InvalidConfigurationExcept
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using LockFile = NGit.Internal.Storage.File.LockFile;
 using MergeStrategy = NGit.Merge.MergeStrategy;
+using NullProgressMonitor = NGit.NullProgressMonitor;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
 using ProgressMonitor = NGit.ProgressMonitor;
 using RefUpdate = NGit.RefUpdate;
@@ -29,13 +30,8 @@ using RevWalk = NGit.Revwalk.RevWalk;
 using SubmoduleValidator = NGit.Internal.Submodule.SubmoduleValidator;
 using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
 
-/*
- * A class used to execute a submodule update command.
- *
- * @see <a
- *      href="http://www.kernel.org/pub/software/scm/git/docs/git-submodule.html"
- *      >Git documentation about submodules</a>
- */
+/// <summary>A class used to execute a submodule update command.</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-submodule.html"/>
 public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, Collection<string>> {
 	private ProgressMonitor monitor;
 
@@ -51,53 +47,38 @@ public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, C
 
 	private bool clonedRestored;
 
-	/*
-	 * <p>
-	 * Constructor for SubmoduleUpdateCommand.
-	 * </p>
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Constructor for SubmoduleUpdateCommand.</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	public SubmoduleUpdateCommand(global::NGit.Repository repo) : base(repo) {
 		paths = new ArrayList<string>();
 	}
 
-	/*
-	 * The progress monitor associated with the clone operation. By default,
-	 * this is set to <code>NullProgressMonitor</code>
-	 *
-	 * @see NullProgressMonitor
-	 * @param monitor
-	 *            a {@link org.eclipse.jgit.lib.ProgressMonitor} object.
-	 * @return this command
-	 */
+	/// <summary>
+	/// The progress monitor associated with the clone operation. By default,
+	/// this is set to <c>NullProgressMonitor</c>
+	/// </summary>
+	/// <seealso cref="NullProgressMonitor"/>
+	/// <param name="monitor">a <see cref="ProgressMonitor"/> object.</param>
+	/// <returns>this command</returns>
 	public virtual SubmoduleUpdateCommand SetProgressMonitor(ProgressMonitor monitor) {
 		this.monitor = monitor;
 		return this;
 	}
 
-	/*
-	 * Whether to fetch the submodules before we update them. By default, this
-	 * is set to <code>false</code>
-	 *
-	 * @param fetch
-	 *            whether to fetch the submodules before we update them
-	 * @return this command
-	 * @since 4.9
-	 */
+	/// <summary>
+	/// Whether to fetch the submodules before we update them. By default, this
+	/// is set to <c>false</c>
+	/// </summary>
+	/// <param name="fetch">whether to fetch the submodules before we update them</param>
+	/// <returns>this command</returns>
 	public virtual SubmoduleUpdateCommand SetFetch(bool fetch) {
 		this.fetch = fetch;
 		return this;
 	}
 
-	/*
-	 * Add repository-relative submodule path to initialize
-	 *
-	 * @param path
-	 *            (with <code>/</code> as separator)
-	 * @return this command
-	 */
+	/// <summary>Add repository-relative submodule path to initialize</summary>
+	/// <param name="path">(with <c>/</c> as separator)</param>
+	/// <returns>this command</returns>
 	public virtual SubmoduleUpdateCommand AddPath(string path) {
 		paths.Add(path);
 		return this;
@@ -182,11 +163,7 @@ public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, C
 		return repository;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * Execute the SubmoduleUpdateCommand command.
-	 */
+	/// <summary>Execute the SubmoduleUpdateCommand command.</summary>
 	public override Collection<string> Call() {
 		CheckCallable();
 		try {
@@ -260,40 +237,25 @@ public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, C
 		}
 	}
 
-	/*
-	 * Setter for the field <code>strategy</code>.
-	 *
-	 * @param strategy
-	 *            The merge strategy to use during this update operation.
-	 * @return {@code this}
-	 * @since 3.4
-	 */
+	/// <summary>Setter for the field <c>strategy</c>.</summary>
+	/// <param name="strategy">The merge strategy to use during this update operation.</param>
+	/// <returns><c>this</c></returns>
 	public virtual SubmoduleUpdateCommand SetStrategy(MergeStrategy strategy) {
 		this.strategy = strategy;
 		return this;
 	}
 
-	/*
-	 * Set status callback for submodule clone operation.
-	 *
-	 * @param callback
-	 *            the callback
-	 * @return {@code this}
-	 * @since 4.8
-	 */
+	/// <summary>Set status callback for submodule clone operation.</summary>
+	/// <param name="callback">the callback</param>
+	/// <returns><c>this</c></returns>
 	public virtual SubmoduleUpdateCommand SetCallback(CloneCommand.Callback callback) {
 		this.callback = callback;
 		return this;
 	}
 
-	/*
-	 * Set status callback for submodule fetch operation.
-	 *
-	 * @param callback
-	 *            the callback
-	 * @return {@code this}
-	 * @since 4.9
-	 */
+	/// <summary>Set status callback for submodule fetch operation.</summary>
+	/// <param name="callback">the callback</param>
+	/// <returns><c>this</c></returns>
 	public virtual SubmoduleUpdateCommand SetFetchCallback(FetchCommand.Callback callback) {
 		this.fetchCallback = callback;
 		return this;

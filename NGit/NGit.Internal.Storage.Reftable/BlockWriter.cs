@@ -19,7 +19,7 @@ using ObjectId = NGit.ObjectId;
 using PersonIdent = NGit.PersonIdent;
 using Ref = NGit.Ref;
 
-/* Formats and writes blocks for {@link ReftableWriter}. */
+/// <summary>Formats and writes blocks for <see cref="ReftableWriter"/>.</summary>
 internal class BlockWriter {
 	private readonly byte blockType;
 

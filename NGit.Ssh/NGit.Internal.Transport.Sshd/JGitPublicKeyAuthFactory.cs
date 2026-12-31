@@ -15,11 +15,9 @@ using Signature = SshdSharp.Common.Signature.Signature;
 using UserAuthPublicKey = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKey;
 using UserAuthPublicKeyFactory = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKeyFactory;
 
-/*
- * A customized authentication factory for public key user authentication.
- */
+/// <summary>A customized authentication factory for public key user authentication.</summary>
 public class JGitPublicKeyAuthFactory : UserAuthPublicKeyFactory {
-	/* The singleton {@link JGitPublicKeyAuthFactory}. */
+	/// <summary>The singleton <see cref="JGitPublicKeyAuthFactory"/>.</summary>
 	public static readonly JGitPublicKeyAuthFactory FACTORY = new JGitPublicKeyAuthFactory();
 
 	private JGitPublicKeyAuthFactory() {

@@ -16,16 +16,10 @@ using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 
-/*
- * A reference to a tree of subtrees/files.
- */
+/// <summary>A reference to a tree of subtrees/files.</summary>
 public class RevTree : RevObject {
-	/*
-	 * Create a new tree reference.
-	 *
-	 * @param id
-	 *            object name for the tree.
-	 */
+	/// <summary>Create a new tree reference.</summary>
+	/// <param name="id">object name for the tree.</param>
 	protected internal RevTree(AnyObjectId id) : base(id) {
 	}
 

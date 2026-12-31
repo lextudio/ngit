@@ -39,17 +39,13 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when a tag command was called with an invalid tag name (or
- * null), such as bad~tag.
- */
+/// <summary>
+/// Exception thrown when a tag command was called with an invalid tag name (or
+/// null), such as bad~tag.
+/// </summary>
 public class InvalidTagNameException : GitAPIException {
-	/*
-	 * Constructor for InvalidTagNameException.
-	 *
-	 * @param msg
-	 *            error message
-	 */
+	/// <summary>Constructor for InvalidTagNameException.</summary>
+	/// <param name="msg">error message</param>
 	public InvalidTagNameException(string msg) : base(msg) {
 	}
 }

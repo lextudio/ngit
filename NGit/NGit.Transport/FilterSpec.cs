@@ -14,14 +14,12 @@ using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 using PackProtocolException = NGit.Errors.PackProtocolException;
 
-/*
- * Represents either a filter specified in a protocol "filter" line, or a
- * placeholder to indicate no filtering.
- *
- * @since 5.4
- */
+/// <summary>
+/// Represents either a filter specified in a protocol "filter" line, or a
+/// placeholder to indicate no filtering.
+/// </summary>
 public sealed class FilterSpec {
-	/* Immutable bit-set representation of a set of Git object types. */
+	/// <summary>Immutable bit-set representation of a set of Git object types.</summary>
 	internal class ObjectTypes {
 		internal static FilterSpec.ObjectTypes ALL = Allow(Constants.OBJ_BLOB, Constants.OBJ_TREE, Constants.OBJ_COMMIT, Constants.OBJ_TAG);
 
@@ -68,23 +66,23 @@ public sealed class FilterSpec {
 		this.treeDepthLimit = treeDepthLimit;
 	}
 
-	/*
-	 * Process the content of "filter" line from the protocol. It has a shape
-	 * like:
-	 *
-	 * <ul>
-	 *   <li>"blob:none"
-	 *   <li>"blob:limit=N", with N &gt;= 0
-	 *   <li>"tree:DEPTH", with DEPTH &gt;= 0
-	 * </ul>
-	 *
-	 * @param filterLine
-	 *            the content of the "filter" line in the protocol
-	 * @return a FilterSpec representing the given filter
-	 * @throws PackProtocolException
-	 *             invalid filter because due to unrecognized format or
-	 *             negative/non-numeric filter.
-	 */
+	/// <summary>
+	/// Process the content of "filter" line from the protocol. It has a shape
+	/// like:
+	/// </summary>
+	/// <param name="filterLine">the content of the "filter" line in the protocol</param>
+	/// <returns>a FilterSpec representing the given filter</returns>
+	/// <exception cref="PackProtocolException">
+	/// invalid filter because due to unrecognized format or
+	///             negative/non-numeric filter.
+	/// </exception>
+	/// <remarks>
+	/// <list type="bullet">
+	///   <item><description>"blob:none"
+	///   </description></item><item><description>"blob:limit=N", with N &gt;= 0
+	///   </description></item><item><description>"tree:DEPTH", with DEPTH &gt;= 0
+	/// </description></item></list>
+	/// </remarks>
 	public static FilterSpec FromFilterLine(string filterLine) {
 		if (filterLine.Equals("blob:none")) {
 			//$NON-NLS-1$
@@ -124,25 +122,19 @@ public sealed class FilterSpec {
 		throw new PackProtocolException(MessageFormat.Format(JGitText.Get().invalidFilter, filterLine));
 	}
 
-	/*
-	 * Specify permitted object types
-	 *
-	 * @param types
-	 *            set of permitted object types, for use in "blob:none" and
-	 *            "object:none" filters
-	 * @return a filter spec which restricts to objects of the specified types
-	 */
+	/// <summary>Specify permitted object types</summary>
+	/// <param name="types">
+	/// set of permitted object types, for use in "blob:none" and
+	///            "object:none" filters
+	/// </param>
+	/// <returns>a filter spec which restricts to objects of the specified types</returns>
 	internal static FilterSpec WithObjectTypes(FilterSpec.ObjectTypes types) {
 		return new FilterSpec(types, -1, -1);
 	}
 
-	/*
-	 * Specify blob limit
-	 *
-	 * @param blobLimit
-	 *            the blob limit in a "blob:[limit]" filter line
-	 * @return a filter spec which filters blobs above a certain size
-	 */
+	/// <summary>Specify blob limit</summary>
+	/// <param name="blobLimit">the blob limit in a "blob:[limit]" filter line</param>
+	/// <returns>a filter spec which filters blobs above a certain size</returns>
 	internal static FilterSpec WithBlobLimit(long blobLimit) {
 		if (blobLimit < 0) {
 			throw new System.ArgumentException("blobLimit cannot be negative: " + blobLimit);
@@ -151,14 +143,12 @@ public sealed class FilterSpec {
 		return new FilterSpec(FilterSpec.ObjectTypes.ALL, blobLimit, -1);
 	}
 
-	/*
-	 * Specify tree depth limit
-	 *
-	 * @param treeDepthLimit
-	 *            the tree depth limit in a "tree:[depth]" filter line
-	 * @return a filter spec which filters blobs and trees beyond a certain tree
-	 *         depth
-	 */
+	/// <summary>Specify tree depth limit</summary>
+	/// <param name="treeDepthLimit">the tree depth limit in a "tree:[depth]" filter line</param>
+	/// <returns>
+	/// a filter spec which filters blobs and trees beyond a certain tree
+	///         depth
+	/// </returns>
 	internal static FilterSpec WithTreeDepthLimit(long treeDepthLimit) {
 		if (treeDepthLimit < 0) {
 			throw new System.ArgumentException("treeDepthLimit cannot be negative: " + treeDepthLimit);
@@ -167,57 +157,45 @@ public sealed class FilterSpec {
 		return new FilterSpec(FilterSpec.ObjectTypes.ALL, -1, treeDepthLimit);
 	}
 
-	/*
-	 * A placeholder that indicates no filtering.
-	 */
+	/// <summary>A placeholder that indicates no filtering.</summary>
 	public static readonly FilterSpec NO_FILTER = new FilterSpec(FilterSpec.ObjectTypes.ALL, -1, -1);
 
-	/*
-	 * Whether object type is allowed
-	 *
-	 * @param type
-	 *            a Git object type, such as
-	 *            {@link org.eclipse.jgit.lib.Constants#OBJ_BLOB}
-	 * @return whether this filter allows objects of the specified type
-	 *
-	 * @since 5.9
-	 */
+	/// <summary>Whether object type is allowed</summary>
+	/// <param name="type">
+	/// a Git object type, such as
+	///            <see cref="Constants.OBJ_BLOB"/>
+	/// </param>
+	/// <returns>whether this filter allows objects of the specified type</returns>
 	public bool AllowsType(int type) {
 		return types.Contains(type);
 	}
 
-	/*
-	 * Get blob size limit
-	 *
-	 * @return -1 if this filter does not filter blobs based on size, or a
-	 *         non-negative integer representing the max size of blobs to allow
-	 */
+	/// <summary>Get blob size limit</summary>
+	/// <value>
+	/// -1 if this filter does not filter blobs based on size, or a
+	///         non-negative integer representing the max size of blobs to allow
+	/// </value>
 	public long BlobLimit => blobLimit;
 
-	/*
-	 * Get tree depth limit
-	 *
-	 * @return -1 if this filter does not filter blobs and trees based on depth,
-	 *         or a non-negative integer representing the max tree depth of
-	 *         blobs and trees to fetch
-	 */
+	/// <summary>Get tree depth limit</summary>
+	/// <value>
+	/// -1 if this filter does not filter blobs and trees based on depth,
+	///         or a non-negative integer representing the max tree depth of
+	///         blobs and trees to fetch
+	/// </value>
 	public long TreeDepthLimit => treeDepthLimit;
 
-	/*
-	 * Whether this filter is a no-op
-	 *
-	 * @return true if this filter doesn't filter out anything
-	 */
+	/// <summary>Whether this filter is a no-op</summary>
+	/// <returns>true if this filter doesn't filter out anything</returns>
 	public bool IsNoOp() {
 		return types.Equals(FilterSpec.ObjectTypes.ALL) && blobLimit == -1 && treeDepthLimit == -1;
 	}
 
-	/*
-	 * Get filter line describing this spec
-	 *
-	 * @return the filter line which describes this spec, e.g. "filter
-	 *         blob:limit=42"
-	 */
+	/// <summary>Get filter line describing this spec</summary>
+	/// <returns>
+	/// the filter line which describes this spec, e.g. "filter
+	///         blob:limit=42"
+	/// </returns>
 	public string FilterLine() {
 		if (IsNoOp()) {
 			return null;

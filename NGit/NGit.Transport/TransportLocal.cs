@@ -23,29 +23,29 @@ using RepositoryCache = NGit.RepositoryCache;
 using StreamCopyThread = NGit.Util.Io.StreamCopyThread;
 using TransportException = NGit.Errors.TransportException;
 
-/*
- * Transport to access a local directory as though it were a remote peer.
- * <p>
- * This transport is suitable for use on the local system, where the caller has
- * direct read or write access to the "remote" repository.
- * <p>
- * By default this transport works by spawning a helper thread within the same
- * JVM, and processes the data transfer using a shared memory buffer between the
- * calling thread and the helper thread. This is a pure-Java implementation
- * which does not require forking an external process.
- * <p>
- * However, during {@link #openFetch()}, if the Transport has configured
- * {@link Transport#getOptionUploadPack()} to be anything other than
- * <code>"git-upload-pack"</code> or <code>"git upload-pack"</code>, this
- * implementation will fork and execute the external process, using an operating
- * system pipe to transfer data.
- * <p>
- * Similarly, during {@link #openPush()}, if the Transport has configured
- * {@link Transport#getOptionReceivePack()} to be anything other than
- * <code>"git-receive-pack"</code> or <code>"git receive-pack"</code>, this
- * implementation will fork and execute the external process, using an operating
- * system pipe to transfer data.
- */
+/// <summary>Transport to access a local directory as though it were a remote peer.</summary>
+/// <remarks>
+/// <para>
+/// This transport is suitable for use on the local system, where the caller has
+/// direct read or write access to the "remote" repository.
+/// </para><para>
+/// By default this transport works by spawning a helper thread within the same
+/// JVM, and processes the data transfer using a shared memory buffer between the
+/// calling thread and the helper thread. This is a pure-Java implementation
+/// which does not require forking an external process.
+/// </para><para>
+/// However, during <see cref="TransportLocal.OpenFetch"/>, if the Transport has configured
+/// <see cref="Transport.OptionUploadPack"/> to be anything other than
+/// <c>"git-upload-pack"</c> or <c>"git upload-pack"</c>, this
+/// implementation will fork and execute the external process, using an operating
+/// system pipe to transfer data.
+/// </para><para>
+/// Similarly, during <see cref="TransportLocal.OpenPush"/>, if the Transport has configured
+/// <see cref="Transport.OptionReceivePack"/> to be anything other than
+/// <c>"git-receive-pack"</c> or <c>"git receive-pack"</c>, this
+/// implementation will fork and execute the external process, using an operating
+/// system pipe to transfer data.</para>
+/// </remarks>
 internal class TransportLocal : Transport, PackTransport {
 	internal sealed class TransportProtocol_1 : TransportProtocol {
 		internal TransportProtocol_1() {
@@ -156,30 +156,19 @@ internal class TransportLocal : Transport, PackTransport {
 		// Resources must be established per-connection.
 	}
 
-	/*
-	 * Spawn process
-	 *
-	 * @param cmd
-	 *            command
-	 * @return a {@link java.lang.Process} object.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             if any.
-	 */
+	/// <summary>Spawn process</summary>
+	/// <param name="cmd">command</param>
+	/// <returns>a <c>java.lang.Process</c> object.</returns>
+	/// <exception cref="TransportException">if any.</exception>
 	protected internal virtual Process Spawn(string cmd) {
 		return Spawn(cmd, null);
 	}
 
-	/*
-	 * Spawn process
-	 *
-	 * @param cmd
-	 *            command
-	 * @param protocolVersion
-	 *            to use
-	 * @return a {@link java.lang.Process} object.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             if any.
-	 */
+	/// <summary>Spawn process</summary>
+	/// <param name="cmd">command</param>
+	/// <param name="protocolVersion">to use</param>
+	/// <returns>a <c>java.lang.Process</c> object.</returns>
+	/// <exception cref="TransportException">if any.</exception>
 	private Process Spawn(string cmd, TransferConfig.ProtocolVersion protocolVersion) {
 		try {
 			string[] args = new string[] { "." };

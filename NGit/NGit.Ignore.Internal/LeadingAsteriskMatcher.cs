@@ -11,9 +11,7 @@ namespace NGit.Ignore.Internal;
 
 using Sharpen;
 
-/*
- * Matcher for simple regex patterns starting with an asterisk, e.g. "*.tmp"
- */
+/// <summary>Matcher for simple regex patterns starting with an asterisk, e.g. "*.tmp"</summary>
 public class LeadingAsteriskMatcher : NameMatcher {
 	internal LeadingAsteriskMatcher(string pattern, char? pathSeparator, bool dirOnly) : base(pattern, pathSeparator, dirOnly, true) {
 		if (subPattern[0] != '*') {

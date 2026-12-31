@@ -17,46 +17,34 @@ using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using JGitText = NGit.Internal.JGitText;
 using ObjectChecker = NGit.ObjectChecker;
 
-/*
- * Validations for the git submodule fields (name, path, uri).
- *
- * Invalid values in these fields can cause security problems as reported in
- * CVE-2018-11235 and CVE-2018-17456
- */
+/// <summary>
+/// Validations for the git submodule fields (name, path, uri).
+///
+/// Invalid values in these fields can cause security problems as reported in
+/// CVE-2018-11235 and CVE-2018-17456
+/// </summary>
 public class SubmoduleValidator {
-	/*
-	 * Error validating a git submodule declaration
-	 */
+	/// <summary>Error validating a git submodule declaration</summary>
 	public class SubmoduleValidationException : System.Exception {
 		internal readonly ObjectChecker.ErrorType fsckMessageId;
 
-		/*
-		 * @param message
-		 *            Description of the problem
-		 * @param fsckMessageId
-		 *            Error identifier, following the git fsck
-		 *            fsck.&lt;msg-id&gt; format
-		 */
+		/// <param name="message">Description of the problem</param>
+		/// <param name="fsckMessageId">
+		/// Error identifier, following the git fsck
+		///            fsck.&lt;msg-id&gt; format
+		/// </param>
 		internal SubmoduleValidationException(string message, ObjectChecker.ErrorType fsckMessageId) : base(message) {
 			this.fsckMessageId = fsckMessageId;
 		}
 
-		/*
-		 * Get the error identifier
-		 *
-		 * @return the error identifier
-		 */
+		/// <summary>Get the error identifier</summary>
+		/// <value>the error identifier</value>
 		public virtual ObjectChecker.ErrorType FsckMessageId => fsckMessageId;
 	}
 
-	/*
-	 * Validate name for a submodule
-	 *
-	 * @param name
-	 *            name of a submodule
-	 * @throws SubmoduleValidationException
-	 *             name doesn't seem valid (detail in message)
-	 */
+	/// <summary>Validate name for a submodule</summary>
+	/// <param name="name">name of a submodule</param>
+	/// <exception cref="SubmoduleValidator.SubmoduleValidationException">name doesn't seem valid (detail in message)</exception>
 	public static void AssertValidSubmoduleName(string name) {
 		if (name.Contains("/../") || name.Contains("\\..\\") || name.StartsWithOrdinal("../") || name.StartsWithOrdinal("..\\") || name.EndsWithOrdinal("/..") || name.EndsWithOrdinal("\\..")) {
 			//$NON-NLS-1$ //$NON-NLS-2$
@@ -77,14 +65,9 @@ public class SubmoduleValidator {
 		}
 	}
 
-	/*
-	 * Validate URI for a submodule
-	 *
-	 * @param uri
-	 *            uri of a submodule
-	 * @throws SubmoduleValidationException
-	 *             uri doesn't seem valid
-	 */
+	/// <summary>Validate URI for a submodule</summary>
+	/// <param name="uri">uri of a submodule</param>
+	/// <exception cref="SubmoduleValidator.SubmoduleValidationException">uri doesn't seem valid</exception>
 	public static void AssertValidSubmoduleUri(string uri) {
 		if (uri.StartsWithOrdinal("-")) {
 			//$NON-NLS-1$
@@ -92,14 +75,9 @@ public class SubmoduleValidator {
 		}
 	}
 
-	/*
-	 * Validate path for a submodule
-	 *
-	 * @param path
-	 *            path of a submodule
-	 * @throws SubmoduleValidationException
-	 *             path doesn't look right
-	 */
+	/// <summary>Validate path for a submodule</summary>
+	/// <param name="path">path of a submodule</param>
+	/// <exception cref="SubmoduleValidator.SubmoduleValidationException">path doesn't look right</exception>
 	public static void AssertValidSubmodulePath(string path) {
 		if (path.StartsWithOrdinal("-")) {
 			//$NON-NLS-1$
@@ -107,25 +85,21 @@ public class SubmoduleValidator {
 		}
 	}
 
-	/*
-	 * Validate a path that will be materialized inside {@code workTree} by a
-	 * checkout or copy. Separate from {@link #assertValidSubmodulePath(String)}
-	 * so its stricter platform checks are not applied to {@code .gitmodules}
-	 * validation on the receive path.
-	 * <p>
-	 * This is a point-in-time check, not race-free confinement. A path
-	 * component could be replaced with a symlink between the check and the
-	 * write, so call it immediately before the write.
-	 *
-	 * @param workTree
-	 *            work tree the path is resolved under
-	 * @param path
-	 *            manifest- or config-controlled path, slash-separated
-	 * @throws SubmoduleValidationException
-	 *             the path is not confined to {@code workTree}
-	 * @throws IOException
-	 *             the filesystem could not be inspected
-	 */
+	/// <summary>
+	/// Validate a path that will be materialized inside <c>workTree</c> by a
+	/// checkout or copy. Separate from <see cref="SubmoduleValidator.AssertValidSubmodulePath"/>
+	/// so its stricter platform checks are not applied to <c>.gitmodules</c>
+	/// validation on the receive path.
+	/// </summary>
+	/// <param name="workTree">work tree the path is resolved under</param>
+	/// <param name="path">manifest- or config-controlled path, slash-separated</param>
+	/// <exception cref="SubmoduleValidator.SubmoduleValidationException">the path is not confined to <c>workTree</c></exception>
+	/// <exception cref="System.IO.IOException">the filesystem could not be inspected</exception>
+	/// <remarks>
+	/// This is a point-in-time check, not race-free confinement. A path
+	/// component could be replaced with a symlink between the check and the
+	/// write, so call it immediately before the write.
+	/// </remarks>
 	public static void AssertPathInTree(File workTree, string path) {
 		try {
 			(new ObjectChecker()).SetSafeForMacOS(true).SetSafeForWindows(true).CheckPath(path);
@@ -148,15 +122,12 @@ public class SubmoduleValidator {
 		}
 	}
 
-	/*
-	 * Validate a .gitmodules file
-	 *
-	 * @param gitModulesContents
-	 *            Contents of a .gitmodule file. They will be parsed internally.
-	 * @throws SubmoduleValidationException
-	 *             if the contents don't look like a configuration file or field
-	 *             values are not valid
-	 */
+	/// <summary>Validate a .gitmodules file</summary>
+	/// <param name="gitModulesContents">Contents of a .gitmodule file. They will be parsed internally.</param>
+	/// <exception cref="SubmoduleValidator.SubmoduleValidationException">
+	/// if the contents don't look like a configuration file or field
+	///             values are not valid
+	/// </exception>
 	public static void AssertValidGitModulesFile(string gitModulesContents) {
 		Config c = new Config();
 		try {

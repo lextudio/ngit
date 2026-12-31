@@ -11,9 +11,7 @@ namespace NGit.Internal.Transport.Sshd.Proxy;
 
 using Sharpen;
 
-/*
- * A very simple representation of a HTTP status line.
- */
+/// <summary>A very simple representation of a HTTP status line.</summary>
 public class StatusLine {
 	private readonly string version;
 
@@ -21,41 +19,28 @@ public class StatusLine {
 
 	private readonly string reason;
 
-	/*
-	 * Create a new {@link StatusLine} with the given response code and reason
-	 * string.
-	 *
-	 * @param version
-	 *            the version string (normally "HTTP/1.1" or "HTTP/1.0")
-	 * @param resultCode
-	 *            the HTTP response code (200, 401, etc.)
-	 * @param reason
-	 *            the reason phrase for the code
-	 */
+	/// <summary>
+	/// Create a new <see cref="StatusLine"/> with the given response code and reason
+	/// string.
+	/// </summary>
+	/// <param name="version">the version string (normally "HTTP/1.1" or "HTTP/1.0")</param>
+	/// <param name="resultCode">the HTTP response code (200, 401, etc.)</param>
+	/// <param name="reason">the reason phrase for the code</param>
 	public StatusLine(string version, int resultCode, string reason) {
 		this.version = version;
 		this.resultCode = resultCode;
 		this.reason = reason;
 	}
 
-	/*
-	 * Retrieves the version string.
-	 *
-	 * @return the version string
-	 */
+	/// <summary>Retrieves the version string.</summary>
+	/// <value>the version string</value>
 	public virtual string Version => version;
 
-	/*
-	 * Retrieves the HTTP response code.
-	 *
-	 * @return the code
-	 */
+	/// <summary>Retrieves the HTTP response code.</summary>
+	/// <value>the code</value>
 	public virtual int ResultCode => resultCode;
 
-	/*
-	 * Retrieves the HTTP reason phrase.
-	 *
-	 * @return the reason
-	 */
+	/// <summary>Retrieves the HTTP reason phrase.</summary>
+	/// <value>the reason</value>
 	public virtual string Reason => reason;
 }

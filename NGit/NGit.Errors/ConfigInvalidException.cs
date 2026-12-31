@@ -11,27 +11,16 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * Indicates a text string is not a valid Git style configuration.
- */
+/// <summary>Indicates a text string is not a valid Git style configuration.</summary>
 public class ConfigInvalidException : System.Exception {
-	/*
-	 * Construct an invalid configuration error.
-	 *
-	 * @param message
-	 *            why the configuration is invalid.
-	 */
+	/// <summary>Construct an invalid configuration error.</summary>
+	/// <param name="message">why the configuration is invalid.</param>
 	public ConfigInvalidException(string message) : base(message) {
 	}
 
-	/*
-	 * Construct an invalid configuration error.
-	 *
-	 * @param message
-	 *            why the configuration is invalid.
-	 * @param cause
-	 *            root cause of the error.
-	 */
+	/// <summary>Construct an invalid configuration error.</summary>
+	/// <param name="message">why the configuration is invalid.</param>
+	/// <param name="cause">root cause of the error.</param>
 	public ConfigInvalidException(string message, System.Exception cause) : base(message, cause) {
 	}
 }

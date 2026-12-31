@@ -13,25 +13,22 @@ using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 using StringUtils = NGit.Util.StringUtils;
 
-/*
- * A ternary search tree with String keys and generic values.
- *
- * TernarySearchTree is a type of trie (sometimes called a prefix tree) where
- * nodes are arranged in a manner similar to a binary search tree, but with up
- * to three children rather than the binary tree's limit of two. Like other
- * prefix trees, a ternary search tree can be used as an associative map
- * structure with the ability for incremental string search. However, ternary
- * search trees are more space efficient compared to standard prefix trees, at
- * the cost of speed.
- *
- * Keys must not be null or empty. Values cannot be null.
- *
- * This class is thread safe.
- *
- * @param <Value>
- *            type of values in this tree
- * @since 6.5
- */
+/// <summary>
+/// A ternary search tree with String keys and generic values.
+///
+/// TernarySearchTree is a type of trie (sometimes called a prefix tree) where
+/// nodes are arranged in a manner similar to a binary search tree, but with up
+/// to three children rather than the binary tree's limit of two. Like other
+/// prefix trees, a ternary search tree can be used as an associative map
+/// structure with the ability for incremental string search. However, ternary
+/// search trees are more space efficient compared to standard prefix trees, at
+/// the cost of speed.
+///
+/// Keys must not be null or empty. Values cannot be null.
+///
+/// This class is thread safe.
+/// </summary>
+/// <typeparam name="Value">type of values in this tree</typeparam>
 public class TernarySearchTree<Value> {
 	internal readonly ReadWriteLock @lock;
 
@@ -39,28 +36,21 @@ public class TernarySearchTree<Value> {
 
 	internal TernarySearchTree.Node<Value> root;
 
-	/*
-	 * Construct a new ternary search tree
-	 */
+	/// <summary>Construct a new ternary search tree</summary>
 	public TernarySearchTree() {
 		@lock = new ReentrantReadWriteLock();
 	}
 
-	/*
-	 * Get the lock guarding read and write access to the cache.
-	 *
-	 * @return lock guarding read and write access to the cache
-	 */
+	/// <summary>Get the lock guarding read and write access to the cache.</summary>
+	/// <value>lock guarding read and write access to the cache</value>
 	public virtual ReadWriteLock Lock => @lock;
 
-	/*
-	 * Replace the tree with a new tree containing all entries provided by an
-	 * iterable
-	 *
-	 * @param loader
-	 *            iterable providing key-value pairs to load
-	 * @return number of key-value pairs after replacing finished
-	 */
+	/// <summary>
+	/// Replace the tree with a new tree containing all entries provided by an
+	/// iterable
+	/// </summary>
+	/// <param name="loader">iterable providing key-value pairs to load</param>
+	/// <returns>number of key-value pairs after replacing finished</returns>
 	public virtual int Replace(Iterable<Map.Entry<string, Value>> loader) {
 		@lock.WriteLock().Lock();
 		try {
@@ -75,13 +65,9 @@ public class TernarySearchTree<Value> {
 		return size.Get();
 	}
 
-	/*
-	 * Reload the tree entries provided by loader
-	 *
-	 * @param loader
-	 *            iterable providing key-value pairs to load
-	 * @return number of key-value pairs
-	 */
+	/// <summary>Reload the tree entries provided by loader</summary>
+	/// <param name="loader">iterable providing key-value pairs to load</param>
+	/// <returns>number of key-value pairs</returns>
 	public virtual int Reload(Iterable<Map.Entry<string, Value>> loader) {
 		@lock.WriteLock().Lock();
 		try {
@@ -95,13 +81,9 @@ public class TernarySearchTree<Value> {
 		return size.Get();
 	}
 
-	/*
-	 * Delete entries
-	 *
-	 * @param delete
-	 *            iterable providing keys of entries to be deleted
-	 * @return number of key-value pairs
-	 */
+	/// <summary>Delete entries</summary>
+	/// <param name="delete">iterable providing keys of entries to be deleted</param>
+	/// <returns>number of key-value pairs</returns>
 	public virtual int Delete(Iterable<string> delete) {
 		@lock.WriteLock().Lock();
 		try {
@@ -115,22 +97,15 @@ public class TernarySearchTree<Value> {
 		return size.Get();
 	}
 
-	/*
-	 * Get the number of key value pairs in this trie
-	 *
-	 * @return number of key value pairs in this trie
-	 */
+	/// <summary>Get the number of key value pairs in this trie</summary>
+	/// <returns>number of key value pairs in this trie</returns>
 	public virtual int Size() {
 		return size.Get();
 	}
 
-	/*
-	 * Get the value associated to a key or {@code null}.
-	 *
-	 * @param key
-	 *            the key
-	 * @return the value associated to this key
-	 */
+	/// <summary>Get the value associated to a key or <c>null</c>.</summary>
+	/// <param name="key">the key</param>
+	/// <returns>the value associated to this key</returns>
 	public virtual Value Get(string key) {
 		TernarySearchTree.ValidateKey(key);
 		@lock.ReadLock().Lock();
@@ -146,27 +121,20 @@ public class TernarySearchTree<Value> {
 		}
 	}
 
-	/*
-	 * Check whether this tree contains the given key.
-	 *
-	 * @param key
-	 *            a key
-	 * @return whether this tree contains this key
-	 */
+	/// <summary>Check whether this tree contains the given key.</summary>
+	/// <param name="key">a key</param>
+	/// <returns>whether this tree contains this key</returns>
 	public virtual bool Contains(string key) {
 		return Get(key) != null;
 	}
 
-	/*
-	 * Insert a key-value pair. If the key already exists the old value is
-	 * overwritten.
-	 *
-	 * @param key
-	 *            the key
-	 * @param value
-	 *            the value
-	 * @return number of key-value pairs after adding the entry
-	 */
+	/// <summary>
+	/// Insert a key-value pair. If the key already exists the old value is
+	/// overwritten.
+	/// </summary>
+	/// <param name="key">the key</param>
+	/// <param name="value">the value</param>
+	/// <returns>number of key-value pairs after adding the entry</returns>
 	public virtual int Insert(string key, Value value) {
 		@lock.WriteLock().Lock();
 		try {
@@ -178,14 +146,12 @@ public class TernarySearchTree<Value> {
 		}
 	}
 
-	/*
-	 * Insert map of key-value pairs. Values of existing keys are overwritten.
-	 * Use this method to insert multiple key-value pairs.
-	 *
-	 * @param map
-	 *            map of key-value pairs to insert
-	 * @return number of key-value pairs after adding entries
-	 */
+	/// <summary>
+	/// Insert map of key-value pairs. Values of existing keys are overwritten.
+	/// Use this method to insert multiple key-value pairs.
+	/// </summary>
+	/// <param name="map">map of key-value pairs to insert</param>
+	/// <returns>number of key-value pairs after adding entries</returns>
 	public virtual int Insert(Map<string, Value> map) {
 		@lock.WriteLock().Lock();
 		try {
@@ -207,13 +173,9 @@ public class TernarySearchTree<Value> {
 		root = Insert(root, key, value, 0);
 	}
 
-	/*
-	 * Delete a key-value pair. Does nothing if the key doesn't exist.
-	 *
-	 * @param key
-	 *            the key
-	 * @return number of key-value pairs after the deletion
-	 */
+	/// <summary>Delete a key-value pair. Does nothing if the key doesn't exist.</summary>
+	/// <param name="key">the key</param>
+	/// <returns>number of key-value pairs after the deletion</returns>
 	public virtual int Delete(string key) {
 		@lock.WriteLock().Lock();
 		try {
@@ -228,9 +190,7 @@ public class TernarySearchTree<Value> {
 		}
 	}
 
-	/*
-	 * Remove all key value pairs from this tree
-	 */
+	/// <summary>Remove all key value pairs from this tree</summary>
 	public virtual void Clear() {
 		@lock.WriteLock().Lock();
 		try {
@@ -242,14 +202,12 @@ public class TernarySearchTree<Value> {
 		}
 	}
 
-	/*
-	 * Find the key which is the longest prefix of the given query string.
-	 *
-	 * @param query
-	 *            the query string
-	 * @return the key which is the longest prefix of the given query string or
-	 *         {@code null} if none exists.
-	 */
+	/// <summary>Find the key which is the longest prefix of the given query string.</summary>
+	/// <param name="query">the query string</param>
+	/// <returns>
+	/// the key which is the longest prefix of the given query string or
+	///         <c>null</c> if none exists.
+	/// </returns>
 	public virtual string KeyLongestPrefixOf(string query) {
 		if (StringUtils.IsEmptyOrNull(query)) {
 			return null;
@@ -282,11 +240,8 @@ public class TernarySearchTree<Value> {
 		}
 	}
 
-	/*
-	 * Get all keys.
-	 *
-	 * @return all keys
-	 */
+	/// <summary>Get all keys.</summary>
+	/// <returns>all keys</returns>
 	public virtual Iterable<string> GetKeys() {
 		Queue<string> queue = new ArrayDeque<string>();
 		@lock.ReadLock().Lock();
@@ -299,13 +254,9 @@ public class TernarySearchTree<Value> {
 		}
 	}
 
-	/*
-	 * Get keys starting with given prefix
-	 *
-	 * @param prefix
-	 *            key prefix
-	 * @return keys starting with given prefix
-	 */
+	/// <summary>Get keys starting with given prefix</summary>
+	/// <param name="prefix">key prefix</param>
+	/// <returns>keys starting with given prefix</returns>
 	public virtual Iterable<string> GetKeysWithPrefix(string prefix) {
 		Queue<string> keys = new ArrayDeque<string>();
 		if (prefix == null) {
@@ -332,11 +283,8 @@ public class TernarySearchTree<Value> {
 		}
 	}
 
-	/*
-	 * Get all entries.
-	 *
-	 * @return all entries
-	 */
+	/// <summary>Get all entries.</summary>
+	/// <returns>all entries</returns>
 	public virtual Map<string, Value> GetAll() {
 		Map<string, Value> entries = new HashMap<string, Value>();
 		@lock.ReadLock().Lock();
@@ -349,11 +297,8 @@ public class TernarySearchTree<Value> {
 		}
 	}
 
-	/*
-	 * Get all values.
-	 *
-	 * @return all values
-	 */
+	/// <summary>Get all values.</summary>
+	/// <returns>all values</returns>
 	public virtual List<Value> GetAllValues() {
 		List<Value> values = new ArrayList<Value>();
 		@lock.ReadLock().Lock();
@@ -366,13 +311,9 @@ public class TernarySearchTree<Value> {
 		}
 	}
 
-	/*
-	 * Get all entries with given prefix
-	 *
-	 * @param prefix
-	 *            key prefix
-	 * @return entries with given prefix
-	 */
+	/// <summary>Get all entries with given prefix</summary>
+	/// <param name="prefix">key prefix</param>
+	/// <returns>entries with given prefix</returns>
 	public virtual Map<string, Value> GetWithPrefix(string prefix) {
 		Map<string, Value> entries = new HashMap<string, Value>();
 		if (prefix == null) {
@@ -399,13 +340,9 @@ public class TernarySearchTree<Value> {
 		}
 	}
 
-	/*
-	 * Get all values with given key prefix
-	 *
-	 * @param prefix
-	 *            key prefix
-	 * @return entries with given prefix
-	 */
+	/// <summary>Get all values with given key prefix</summary>
+	/// <param name="prefix">key prefix</param>
+	/// <returns>entries with given prefix</returns>
 	public virtual List<Value> GetValuesWithPrefix(string prefix) {
 		List<Value> values = new ArrayList<Value>();
 		if (prefix == null) {
@@ -432,13 +369,9 @@ public class TernarySearchTree<Value> {
 		}
 	}
 
-	/*
-	 * Get keys matching given pattern using '?' as wildcard character.
-	 *
-	 * @param pattern
-	 *            search pattern
-	 * @return keys matching given pattern.
-	 */
+	/// <summary>Get keys matching given pattern using '?' as wildcard character.</summary>
+	/// <param name="pattern">search pattern</param>
+	/// <returns>keys matching given pattern.</returns>
 	public virtual Iterable<string> GetKeysMatching(string pattern) {
 		Queue<string> keys = new ArrayDeque<string>();
 		@lock.ReadLock().Lock();
@@ -575,18 +508,11 @@ public static class TernarySearchTree {
 		}
 	}
 
-	/*
-	 * Loader to load key-value pairs to be cached in the tree
-	 *
-	 * @param <Value>
-	 *            type of values
-	 */
+	/// <summary>Loader to load key-value pairs to be cached in the tree</summary>
+	/// <typeparam name="Value">type of values</typeparam>
 	public interface Loader<Value> {
-		/*
-		 * Load map of all key value pairs
-		 *
-		 * @return map of all key value pairs to cache in the tree
-		 */
+		/// <summary>Load map of all key value pairs</summary>
+		/// <returns>map of all key value pairs to cache in the tree</returns>
 		Map<string, Value> LoadAll();
 	}
 

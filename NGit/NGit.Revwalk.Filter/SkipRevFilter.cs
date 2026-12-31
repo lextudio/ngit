@@ -14,21 +14,15 @@ using JGitText = NGit.Internal.JGitText;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Filter that includes commits after a configured number are skipped.
- */
+/// <summary>Filter that includes commits after a configured number are skipped.</summary>
 public class SkipRevFilter : RevFilter {
 	private readonly int skip;
 
 	private int count;
 
-	/*
-	 * Create a new skip filter.
-	 *
-	 * @param skip
-	 *            the number of commits to skip
-	 * @return a new filter
-	 */
+	/// <summary>Create a new skip filter.</summary>
+	/// <param name="skip">the number of commits to skip</param>
+	/// <returns>a new filter</returns>
 	public static RevFilter Create(int skip) {
 		if (skip < 0) {
 			throw new System.ArgumentException(JGitText.Get().skipMustBeNonNegative);

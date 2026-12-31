@@ -14,28 +14,17 @@ namespace NGit.Lfs.Errors;
 using Sharpen;
 using LfsText = NGit.Lfs.Internal.LfsText;
 
-/*
- * Thrown when an invalid long object id is passed in as an argument.
- *
- * @since 4.3
- */
+/// <summary>Thrown when an invalid long object id is passed in as an argument.</summary>
 public class InvalidLongObjectIdException : System.ArgumentException {
-	/*
-	 * Create exception with bytes of the invalid object id.
-	 *
-	 * @param bytes containing the invalid id.
-	 * @param offset in the byte array where the error occurred.
-	 * @param length of the sequence of invalid bytes.
-	 */
+	/// <summary>Create exception with bytes of the invalid object id.</summary>
+	/// <param name="bytes">containing the invalid id.</param>
+	/// <param name="offset">in the byte array where the error occurred.</param>
+	/// <param name="length">of the sequence of invalid bytes.</param>
 	public InvalidLongObjectIdException(byte[] bytes, int offset, int length) : base(MessageFormat.Format(LfsText.Get().invalidLongId, AsAscii(bytes, offset, length))) {
 	}
 
-	/*
-	 * <p>Constructor for InvalidLongObjectIdException.</p>
-	 *
-	 * @param idString
-	 *            String containing the invalid id
-	 */
+	/// <summary>Constructor for InvalidLongObjectIdException.</summary>
+	/// <param name="idString">String containing the invalid id</param>
 	public InvalidLongObjectIdException(string idString) : base(MessageFormat.Format(LfsText.Get().invalidLongId, idString)) {
 	}
 

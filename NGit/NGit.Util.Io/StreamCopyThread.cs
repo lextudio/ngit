@@ -11,9 +11,7 @@ namespace NGit.Util.Io;
 
 using Sharpen;
 
-/*
- * Thread to copy from an input stream to an output stream.
- */
+/// <summary>Thread to copy from an input stream to an output stream.</summary>
 public class StreamCopyThread : Thread {
 	private const int BUFFER_SIZE = 1024;
 
@@ -23,19 +21,18 @@ public class StreamCopyThread : Thread {
 
 	private volatile bool done;
 
-	/* Lock held by flush to avoid interrupting a write. */
+	/// <summary>Lock held by flush to avoid interrupting a write.</summary>
 	private readonly object writeLock;
 
-	/*
-	 * Create a thread to copy data from an input stream to an output stream.
-	 *
-	 * @param i
-	 *            stream to copy from. The thread terminates when this stream
-	 *            reaches EOF. The thread closes this stream before it exits.
-	 * @param o
-	 *            stream to copy into. The destination stream is automatically
-	 *            closed when the thread terminates.
-	 */
+	/// <summary>Create a thread to copy data from an input stream to an output stream.</summary>
+	/// <param name="i">
+	/// stream to copy from. The thread terminates when this stream
+	///            reaches EOF. The thread closes this stream before it exits.
+	/// </param>
+	/// <param name="o">
+	/// stream to copy into. The destination stream is automatically
+	///            closed when the thread terminates.
+	/// </param>
 	public StreamCopyThread(InputStream i, OutputStream o) {
 		SetName(Thread.CurrentThread().GetName() + "-StreamCopy");
 		//$NON-NLS-1$
@@ -44,15 +41,12 @@ public class StreamCopyThread : Thread {
 		writeLock = new object();
 	}
 
-	/*
-	 * Request that the thread terminate, and wait for it.
-	 * <p>
-	 * This method signals to the copy thread that it should stop as soon as
-	 * there is no more IO occurring.
-	 *
-	 * @throws java.lang.InterruptedException
-	 *             the calling thread was interrupted.
-	 */
+	/// <summary>Request that the thread terminate, and wait for it.</summary>
+	/// <exception cref="System.Threading.ThreadInterruptedException">the calling thread was interrupted.</exception>
+	/// <remarks>
+	/// This method signals to the copy thread that it should stop as soon as
+	/// there is no more IO occurring.
+	/// </remarks>
 	public virtual void Halt() {
 		for (; ; ) {
 			Join(250);

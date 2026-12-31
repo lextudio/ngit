@@ -13,30 +13,30 @@ using Sharpen;
 using FS = NGit.Util.FS;
 using FileUtils = NGit.Util.FileUtils;
 
-/*
- * Caches when a file was last read, making it possible to detect future edits.
- * <p>
- * This object tracks the last modified time of a file. Later during an
- * invocation of {@link #isModified(File)} the object will return true if the
- * file may have been modified and should be re-read from disk.
- * <p>
- * A snapshot does not "live update" when the underlying filesystem changes.
- * Callers must poll for updates by periodically invoking
- * {@link #isModified(File)}.
- * <p>
- * To work around the "racy git" problem (where a file may be modified multiple
- * times within the granularity of the filesystem modification clock) this class
- * may return true from isModified(File) if the last modification time of the
- * file is less than 3 seconds ago.
- */
+/// <summary>Caches when a file was last read, making it possible to detect future edits.</summary>
+/// <remarks>
+/// <para>
+/// This object tracks the last modified time of a file. Later during an
+/// invocation of <see cref="FileSnapshot.IsModified"/> the object will return true if the
+/// file may have been modified and should be re-read from disk.
+/// </para><para>
+/// A snapshot does not "live update" when the underlying filesystem changes.
+/// Callers must poll for updates by periodically invoking
+/// <see cref="FileSnapshot.IsModified"/>.
+/// </para><para>
+/// To work around the "racy git" problem (where a file may be modified multiple
+/// times within the granularity of the filesystem modification clock) this class
+/// may return true from isModified(File) if the last modification time of the
+/// file is less than 3 seconds ago.</para>
+/// </remarks>
 public class FileSnapshot {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(FileSnapshot));
 
-	/*
-	 * An unknown file size.
-	 *
-	 * This value is used when a comparison needs to happen purely on the lastUpdate.
-	 */
+	/// <summary>
+	/// An unknown file size.
+	///
+	/// This value is used when a comparison needs to happen purely on the lastUpdate.
+	/// </summary>
 	public const long UNKNOWN_SIZE = -1;
 
 	private static readonly Instant UNKNOWN_TIME = Instant.OfEpochMilli(-1);
@@ -45,13 +45,12 @@ public class FileSnapshot {
 
 	private static readonly DateTimeFormatter dateFmt = DateTimeFormatter.OfPattern("yyyy-MM-dd HH:mm:ss.nnnnnnnnn").WithLocale(Locale.GetDefault()).WithZone(ZoneId.SystemDefault());
 
-	/*
-	 * A FileSnapshot that is considered to always be modified.
-	 * <p>
-	 * This instance is useful for application code that wants to lazily read a
-	 * file, but only after {@link #isModified(File)} gets invoked. The returned
-	 * snapshot contains only invalid status information.
-	 */
+	/// <summary>A FileSnapshot that is considered to always be modified.</summary>
+	/// <remarks>
+	/// This instance is useful for application code that wants to lazily read a
+	/// file, but only after <see cref="FileSnapshot.IsModified"/> gets invoked. The returned
+	/// snapshot contains only invalid status information.
+	/// </remarks>
 	public static readonly FileSnapshot DIRTY = new FileSnapshot(UNKNOWN_TIME, UNKNOWN_TIME, UNKNOWN_SIZE, Duration.ZERO, MISSING_FILEKEY);
 
 	internal sealed class FileSnapshot_1 : FileSnapshot {
@@ -63,41 +62,38 @@ public class FileSnapshot {
 		}
 	}
 
-	/*
-	 * A FileSnapshot that is clean if the file does not exist.
-	 * <p>
-	 * This instance is useful if the application wants to consider a missing
-	 * file to be clean. {@link #isModified(File)} will return false if the file
-	 * path does not exist.
-	 */
+	/// <summary>A FileSnapshot that is clean if the file does not exist.</summary>
+	/// <remarks>
+	/// This instance is useful if the application wants to consider a missing
+	/// file to be clean. <see cref="FileSnapshot.IsModified"/> will return false if the file
+	/// path does not exist.
+	/// </remarks>
 	public static readonly FileSnapshot MISSING_FILE = new FileSnapshot_1(Instant.EPOCH, Instant.EPOCH, 0, Duration.ZERO, MISSING_FILEKEY);
 
-	/*
-	 * Record a snapshot for a specific file path.
-	 * <p>
-	 * This method should be invoked before the file is accessed.
-	 *
-	 * @param path
-	 *            the path to later remember. The path's current status
-	 *            information is saved.
-	 * @return the snapshot.
-	 */
+	/// <summary>Record a snapshot for a specific file path.</summary>
+	/// <param name="path">
+	/// the path to later remember. The path's current status
+	///            information is saved.
+	/// </param>
+	/// <returns>the snapshot.</returns>
+	/// <remarks>This method should be invoked before the file is accessed.</remarks>
 	public static FileSnapshot Save(File path) {
 		return new FileSnapshot(path);
 	}
 
-	/*
-	 * Record a snapshot for a specific file path without using config file to
-	 * get filesystem timestamp resolution.
-	 * <p>
-	 * This method should be invoked before the file is accessed. It is used by
-	 * FileBasedConfig to avoid endless recursion.
-	 *
-	 * @param path
-	 *            the path to later remember. The path's current status
-	 *            information is saved.
-	 * @return the snapshot.
-	 */
+	/// <summary>
+	/// Record a snapshot for a specific file path without using config file to
+	/// get filesystem timestamp resolution.
+	/// </summary>
+	/// <param name="path">
+	/// the path to later remember. The path's current status
+	///            information is saved.
+	/// </param>
+	/// <returns>the snapshot.</returns>
+	/// <remarks>
+	/// This method should be invoked before the file is accessed. It is used by
+	/// FileBasedConfig to avoid endless recursion.
+	/// </remarks>
 	public static FileSnapshot SaveNoConfig(File path) {
 		return new FileSnapshot(path, false);
 	}
@@ -107,81 +103,77 @@ public class FileSnapshot {
 		return fileKey == null ? MISSING_FILEKEY : fileKey;
 	}
 
-	/*
-	 * Record a snapshot for a file for which the last modification time is
-	 * already known.
-	 * <p>
-	 * This method should be invoked before the file is accessed.
-	 * <p>
-	 * Note that this method cannot rely on measuring file timestamp resolution
-	 * to avoid racy git issues caused by finite file timestamp resolution since
-	 * it's unknown in which filesystem the file is located. Hence the worst
-	 * case fallback for timestamp resolution is used.
-	 *
-	 * @param modified
-	 *            the last modification time of the file
-	 * @return the snapshot.
-	 */
+	/// <summary>
+	/// Record a snapshot for a file for which the last modification time is
+	/// already known.
+	/// </summary>
+	/// <param name="modified">the last modification time of the file</param>
+	/// <returns>the snapshot.</returns>
+	/// <remarks>
+	/// <para>
+	/// This method should be invoked before the file is accessed.
+	/// </para><para>
+	/// Note that this method cannot rely on measuring file timestamp resolution
+	/// to avoid racy git issues caused by finite file timestamp resolution since
+	/// it's unknown in which filesystem the file is located. Hence the worst
+	/// case fallback for timestamp resolution is used.</para>
+	/// </remarks>
 	public static FileSnapshot Save(Instant modified) {
 		Instant read = Instant.Now();
 		return new FileSnapshot(read, modified, UNKNOWN_SIZE, FS.FileStoreAttributes.FALLBACK_TIMESTAMP_RESOLUTION, MISSING_FILEKEY);
 	}
 
-	/* Last observed modification time of the path. */
+	/// <summary>Last observed modification time of the path.</summary>
 	private readonly Instant lastModified;
 
-	/* Last wall-clock time the path was read. */
+	/// <summary>Last wall-clock time the path was read.</summary>
 	private volatile Instant lastRead;
 
-	/* True once {@link #lastRead} is far later than {@link #lastModified}. */
+	/// <summary>True once <c>lastRead</c> is far later than <c>lastModified</c>.</summary>
 	private bool cannotBeRacilyClean;
 
-	/* Underlying file-system size in bytes.
-	 *
-	 * When set to {@link #UNKNOWN_SIZE} the size is not considered for modification checks. */
+	/// <summary>
+	/// Underlying file-system size in bytes.
+	///
+	/// When set to <see cref="FileSnapshot.UNKNOWN_SIZE"/> the size is not considered for modification checks.
+	/// </summary>
 	private readonly long size;
 
-	/* measured FileStore attributes */
+	/// <summary>measured FileStore attributes</summary>
 	private FS.FileStoreAttributes fileStoreAttributeCache;
 
-	/*
-	 * if {@code true} read filesystem time resolution from configuration file
-	 * otherwise use fallback resolution
-	 */
+	/// <summary>
+	/// if <c>true</c> read filesystem time resolution from configuration file
+	/// otherwise use fallback resolution
+	/// </summary>
 	private bool useConfig;
 
-	/*
-	 * Object that uniquely identifies the given file, or {@code
-	 * null} if a file key is not available
-	 */
+	/// <summary>
+	/// Object that uniquely identifies the given file, or <c>null</c> if a file key is not available
+	/// </summary>
 	private readonly object fileKey;
 
 	private readonly File file;
 
-	/*
-	 * Record a snapshot for a specific file path.
-	 * <p>
-	 * This method should be invoked before the file is accessed.
-	 *
-	 * @param file
-	 *            the path to remember meta data for. The path's current status
-	 *            information is saved.
-	 */
+	/// <summary>Record a snapshot for a specific file path.</summary>
+	/// <param name="file">
+	/// the path to remember meta data for. The path's current status
+	///            information is saved.
+	/// </param>
+	/// <remarks>This method should be invoked before the file is accessed.</remarks>
 	protected internal FileSnapshot(File file) : this(file, true) {
 	}
 
-	/*
-	 * Record a snapshot for a specific file path.
-	 * <p>
-	 * This method should be invoked before the file is accessed.
-	 *
-	 * @param file
-	 *            the path to remember meta data for. The path's current status
-	 *            information is saved.
-	 * @param useConfig
-	 *            if {@code true} read filesystem time resolution from
-	 *            configuration file otherwise use fallback resolution
-	 */
+	/// <summary>Record a snapshot for a specific file path.</summary>
+	/// <param name="file">
+	/// the path to remember meta data for. The path's current status
+	///            information is saved.
+	/// </param>
+	/// <param name="useConfig">
+	/// if <c>true</c> read filesystem time resolution from
+	///            configuration file otherwise use fallback resolution
+	/// </param>
+	/// <remarks>This method should be invoked before the file is accessed.</remarks>
 	protected internal FileSnapshot(File file, bool useConfig) {
 		this.file = file;
 		this.lastRead = Instant.Now();
@@ -225,31 +217,21 @@ public class FileSnapshot {
 
 	private long racyThreshold;
 
-	/*
-	 * Get time of last snapshot update
-	 *
-	 * @return time of last snapshot update
-	 */
+	/// <summary>Get time of last snapshot update</summary>
+	/// <returns>time of last snapshot update</returns>
 	public virtual Instant LastModifiedInstant() {
 		return lastModified;
 	}
 
-	/*
-	 * Get file size in bytes of last snapshot update
-	 *
-	 * @return file size in bytes of last snapshot update
-	 */
+	/// <summary>Get file size in bytes of last snapshot update</summary>
+	/// <returns>file size in bytes of last snapshot update</returns>
 	public virtual long Size() {
 		return size;
 	}
 
-	/*
-	 * Check if the path may have been modified since the snapshot was saved.
-	 *
-	 * @param path
-	 *            the path the snapshot describes.
-	 * @return true if the path needs to be read again.
-	 */
+	/// <summary>Check if the path may have been modified since the snapshot was saved.</summary>
+	/// <param name="path">the path the snapshot describes.</param>
+	/// <returns>true if the path needs to be read again.</returns>
 	public virtual bool IsModified(File path) {
 		Instant currLastModified;
 		long currSize;
@@ -280,28 +262,25 @@ public class FileSnapshot {
 		return false;
 	}
 
-	/*
-	 * Update this snapshot when the content hasn't changed.
-	 * <p>
-	 * If the caller gets true from {@link #isModified(File)}, re-reads the
-	 * content, discovers the content is identical, and
-	 * {@link #equals(FileSnapshot)} is true, it can use
-	 * {@link #setClean(FileSnapshot)} to make a future
-	 * {@link #isModified(File)} return false. The logic goes something like
-	 * this:
-	 *
-	 * <pre>
-	 * if (snapshot.isModified(path)) {
-	 *  FileSnapshot other = FileSnapshot.save(path);
-	 *  Content newContent = ...;
-	 *  if (oldContent.equals(newContent) &amp;&amp; snapshot.equals(other))
-	 *      snapshot.setClean(other);
-	 * }
-	 * </pre>
-	 *
-	 * @param other
-	 *            the other snapshot.
-	 */
+	/// <summary>Update this snapshot when the content hasn't changed.</summary>
+	/// <param name="other">the other snapshot.</param>
+	/// <remarks>
+	/// If the caller gets true from <see cref="FileSnapshot.IsModified"/>, re-reads the
+	/// content, discovers the content is identical, and
+	/// <see cref="FileSnapshot.Equals"/> is true, it can use
+	/// <see cref="FileSnapshot.SetClean"/> to make a future
+	/// <see cref="FileSnapshot.IsModified"/> return false. The logic goes something like
+	/// this:
+	///
+	/// <code>
+	/// if (snapshot.isModified(path)) {
+	///  FileSnapshot other = FileSnapshot.save(path);
+	///  Content newContent = ...;
+	///  if (oldContent.equals(newContent) &amp;&amp; snapshot.equals(other))
+	///      snapshot.setClean(other);
+	/// }
+	/// </code>
+	/// </remarks>
 	public virtual void SetClean(FileSnapshot other) {
 		Instant now = other.lastRead;
 		if (!IsRacyClean(now)) {
@@ -310,12 +289,8 @@ public class FileSnapshot {
 		lastRead = now;
 	}
 
-	/*
-	 * Wait until this snapshot's file can't be racy anymore
-	 *
-	 * @throws InterruptedException
-	 *             if sleep was interrupted
-	 */
+	/// <summary>Wait until this snapshot's file can't be racy anymore</summary>
+	/// <exception cref="System.Threading.ThreadInterruptedException">if sleep was interrupted</exception>
 	public virtual void WaitUntilNotRacy() {
 		long timestampResolution = FileStoreAttributeCache().FsTimestampResolution.ToNanos();
 		while (IsRacyClean(Instant.Now())) {
@@ -323,13 +298,9 @@ public class FileSnapshot {
 		}
 	}
 
-	/*
-	 * Compare two snapshots to see if they cache the same information.
-	 *
-	 * @param other
-	 *            the other snapshot.
-	 * @return true if the two snapshots share the same information.
-	 */
+	/// <summary>Compare two snapshots to see if they cache the same information.</summary>
+	/// <param name="other">the other snapshot.</param>
+	/// <returns>true if the two snapshots share the same information.</returns>
 	public virtual bool Equals(FileSnapshot other) {
 		bool sizeEq = size == UNKNOWN_SIZE || other.size == UNKNOWN_SIZE || size == other.size;
 		return lastModified.Equals(other.lastModified) && sizeEq && Objects.Equals(fileKey, other.fileKey);
@@ -353,61 +324,53 @@ public class FileSnapshot {
 		return Objects.Hash(lastModified, Long.ValueOf(size), fileKey);
 	}
 
-	/*
-	 * Whether #isModified(File) found the file size changed
-	 *
-	 * @return {@code true} if #isModified(File) found the file size changed
-	 */
+	/// <summary>Whether #isModified(File) found the file size changed</summary>
+	/// <returns><c>true</c> if #isModified(File) found the file size changed</returns>
 	internal virtual bool WasSizeChanged() {
 		return sizeChanged;
 	}
 
-	/*
-	 * Whether #isModified(File) found the file key changed
-	 *
-	 * @return {@code true} if #isModified(File) found the file key changed
-	 */
+	/// <summary>Whether #isModified(File) found the file key changed</summary>
+	/// <returns><c>true</c> if #isModified(File) found the file key changed</returns>
 	internal virtual bool WasFileKeyChanged() {
 		return fileKeyChanged;
 	}
 
-	/*
-	 * Whether #isModified(File) found the file's lastModified changed
-	 *
-	 * @return {@code true} if #isModified(File) found the file's lastModified
-	 *         changed
-	 */
+	/// <summary>Whether #isModified(File) found the file's lastModified changed</summary>
+	/// <returns>
+	/// <c>true</c> if #isModified(File) found the file's lastModified
+	///         changed
+	/// </returns>
 	internal virtual bool WasLastModifiedChanged() {
 		return lastModifiedChanged;
 	}
 
-	/*
-	 * Whether #isModified(File) detected that lastModified is racily clean
-	 *
-	 * @return {@code true} if #isModified(File) detected that lastModified is
-	 *         racily clean
-	 */
+	/// <summary>Whether #isModified(File) detected that lastModified is racily clean</summary>
+	/// <returns>
+	/// <c>true</c> if #isModified(File) detected that lastModified is
+	///         racily clean
+	/// </returns>
 	internal virtual bool WasLastModifiedRacilyClean() {
 		return wasRacyClean;
 	}
 
-	/*
-	 * Get the delta in nanoseconds between lastModified and lastRead during
-	 * last racy check
-	 *
-	 * @return the delta in nanoseconds between lastModified and lastRead during
-	 *         last racy check
-	 */
+	/// <summary>
+	/// Get the delta in nanoseconds between lastModified and lastRead during
+	/// last racy check
+	/// </summary>
+	/// <returns>
+	/// the delta in nanoseconds between lastModified and lastRead during
+	///         last racy check
+	/// </returns>
 	public virtual long LastDelta() {
 		return delta;
 	}
 
-	/*
-	 * Get the racyLimitNanos threshold in nanoseconds during last racy check
-	 *
-	 * @return the racyLimitNanos threshold in nanoseconds during last racy
-	 *         check
-	 */
+	/// <summary>Get the racyLimitNanos threshold in nanoseconds during last racy check</summary>
+	/// <returns>
+	/// the racyLimitNanos threshold in nanoseconds during last racy
+	///         check
+	/// </returns>
 	public virtual long LastRacyThreshold() {
 		return racyThreshold;
 	}

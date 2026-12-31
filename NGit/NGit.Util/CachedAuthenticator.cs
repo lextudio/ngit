@@ -12,18 +12,12 @@ namespace NGit.Util;
 
 using Sharpen;
 
-/*
- * Abstract authenticator which remembers prior authentications.
- */
+/// <summary>Abstract authenticator which remembers prior authentications.</summary>
 public abstract class CachedAuthenticator : Authenticator {
 	private static readonly Collection<CachedAuthenticator.CachedAuthentication> cached = new CopyOnWriteArrayList<CachedAuthenticator.CachedAuthentication>();
 
-	/*
-	 * Add a cached authentication for future use.
-	 *
-	 * @param ca
-	 *            the information we should remember.
-	 */
+	/// <summary>Add a cached authentication for future use.</summary>
+	/// <param name="ca">the information we should remember.</param>
 	public static void Add(CachedAuthenticator.CachedAuthentication ca) {
 		cached.Add(ca);
 	}
@@ -45,15 +39,14 @@ public abstract class CachedAuthenticator : Authenticator {
 		return null;
 	}
 
-	/*
-	 * Prompt for and request authentication from the end-user.
-	 *
-	 * @return the authentication data; null if the user canceled the request
-	 *         and does not want to continue.
-	 */
+	/// <summary>Prompt for and request authentication from the end-user.</summary>
+	/// <returns>
+	/// the authentication data; null if the user canceled the request
+	///         and does not want to continue.
+	/// </returns>
 	protected internal abstract PasswordAuthentication PromptPasswordAuthentication();
 
-	/* Authentication data to remember and reuse. */
+	/// <summary>Authentication data to remember and reuse.</summary>
 	public class CachedAuthentication {
 		internal readonly string host;
 
@@ -63,18 +56,11 @@ public abstract class CachedAuthenticator : Authenticator {
 
 		internal readonly string pass;
 
-		/*
-		 * Create a new cached authentication.
-		 *
-		 * @param aHost
-		 *            system this is for.
-		 * @param aPort
-		 *            port number of the service.
-		 * @param aUser
-		 *            username at the service.
-		 * @param aPass
-		 *            password at the service.
-		 */
+		/// <summary>Create a new cached authentication.</summary>
+		/// <param name="aHost">system this is for.</param>
+		/// <param name="aPort">port number of the service.</param>
+		/// <param name="aUser">username at the service.</param>
+		/// <param name="aPass">password at the service.</param>
 		public CachedAuthentication(string aHost, int aPort, string aUser, string aPass) {
 			host = aHost;
 			port = aPort;

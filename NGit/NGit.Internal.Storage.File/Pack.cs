@@ -39,17 +39,15 @@ using UnpackException = NGit.Errors.UnpackException;
 using UnsupportedPackIndexVersionException = NGit.Errors.UnsupportedPackIndexVersionException;
 using UnsupportedPackVersionException = NGit.Errors.UnsupportedPackVersionException;
 
-/*
- * A Git version 2 pack file representation. A pack file contains Git objects in
- * delta packed format yielding high compression of lots of object where some
- * objects are similar.
- */
+/// <summary>
+/// A Git version 2 pack file representation. A pack file contains Git objects in
+/// delta packed format yielding high compression of lots of object where some
+/// objects are similar.
+/// </summary>
 public class Pack : Iterable<PackIndex.MutableEntry> {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(Pack));
 
-	/*
-	 * Sorts PackFiles to be most recently created to least recently created.
-	 */
+	/// <summary>Sorts PackFiles to be most recently created to least recently created.</summary>
 	public static readonly Comparator<Pack> SORT = new ComparatorLambda<Pack>((a, b) => b.packLastModified.CompareTo(a.packLastModified));
 
 	private bool useStrongRefs;
@@ -62,10 +60,10 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 
 	private RandomAccessFile fd;
 
-	/* For managing open/close accounting of {@link #fd}. */
+	/// <summary>For managing open/close accounting of <c>fd</c>.</summary>
 	private readonly object activeLock = new object();
 
-	/* Serializes reads performed against {@link #fd}. */
+	/// <summary>Serializes reads performed against <c>fd</c>.</summary>
 	private readonly object readLock = new object();
 
 	internal long length;
@@ -98,25 +96,18 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 
 	private volatile global::NGit.Internal.Util.Optionally<PackBitmapIndex> bitmapIdx = global::NGit.Internal.Util.Optionally.DoEmpty<PackBitmapIndex>();
 
-	/*
-	 * Objects we have tried to read, and discovered to be corrupt.
-	 * <p>
-	 * The list is allocated after the first corruption is found, and filled in
-	 * as more entries are discovered. Typically this list is never used, as
-	 * pack files do not usually contain corrupt objects.
-	 */
+	/// <summary>Objects we have tried to read, and discovered to be corrupt.</summary>
+	/// <remarks>
+	/// The list is allocated after the first corruption is found, and filled in
+	/// as more entries are discovered. Typically this list is never used, as
+	/// pack files do not usually contain corrupt objects.
+	/// </remarks>
 	private volatile LongList corruptObjects;
 
-	/*
-	 * Construct a reader for an existing, pre-indexed packfile.
-	 *
-	 * @param cfg
-	 *            configuration this directory consults for write settings.
-	 * @param packFile
-	 *            path of the <code>.pack</code> file holding the data.
-	 * @param bitmapIdxFile
-	 *            existing bitmap index file with the same base as the pack
-	 */
+	/// <summary>Construct a reader for an existing, pre-indexed packfile.</summary>
+	/// <param name="cfg">configuration this directory consults for write settings.</param>
+	/// <param name="packFile">path of the <c>.pack</c> file holding the data.</param>
+	/// <param name="bitmapIdxFile">existing bitmap index file with the same base as the pack</param>
 	public Pack(Config cfg, File packFile, global::NGit.Internal.Storage.File.PackFile bitmapIdxFile) {
 		useStrongRefs = cfg.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_PACKED_INDEX_GIT_USE_STRONGREFS, WindowCache.GetInstance().IsPackedIndexGitUseStrongRefs);
 		this.packFile = new global::NGit.Internal.Storage.File.PackFile(packFile);
@@ -130,24 +121,18 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 		length = Long.MAX_VALUE;
 	}
 
-	/*
-	 * Set the checksum of this pack
-	 *
-	 * @param checksum
-	 *            the checksum
-	 */
+	/// <summary>Set the checksum of this pack</summary>
+	/// <param name="checksum">the checksum</param>
 	protected internal virtual void SetPackChecksum(byte[] checksum) {
 		this.packChecksum = checksum;
 	}
 
-	/*
-	 * Packs covered by this pack
-	 * <p>
-	 * For regular packs, this list is empty. For midx packs, this list has the
-	 * names of packs indexed by the midx.
-	 *
-	 * @return list of packs covered by this pack.
-	 */
+	/// <summary>Packs covered by this pack</summary>
+	/// <value>list of packs covered by this pack.</value>
+	/// <remarks>
+	/// For regular packs, this list is empty. For midx packs, this list has the
+	/// names of packs indexed by the midx.
+	/// </remarks>
 	public virtual List<Pack> CoveredPacks => Collections.EmptyList<Pack>();
 
 	private PackIndex Idx() {
@@ -238,42 +223,31 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 		return loadedObjSizeIdx;
 	}
 
-	/*
-	 * Get the File object which locates this pack on disk.
-	 *
-	 * @return the File object which locates this pack on disk.
-	 */
+	/// <summary>Get the File object which locates this pack on disk.</summary>
+	/// <value>the File object which locates this pack on disk.</value>
 	public virtual global::NGit.Internal.Storage.File.PackFile PackFile => packFile;
 
-	/*
-	 * Get the index for this pack file.
-	 *
-	 * @return the index for this pack file.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Get the index for this pack file.</summary>
+	/// <value>the index for this pack file.</value>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual PackIndex Index => Idx();
 
-	/*
-	 * Get the object size index for this pack file
-	 *
-	 * @return the object size index for this pack file if it exists (null
-	 *         otherwise)
-	 * @throws IOException
-	 *             problem reading the index
-	 */
+	/// <summary>Get the object size index for this pack file</summary>
+	/// <returns>
+	/// the object size index for this pack file if it exists (null
+	///         otherwise)
+	/// </returns>
+	/// <exception cref="System.IO.IOException">problem reading the index</exception>
 	public virtual bool HasObjectSizeIndex() {
 		return ObjectSizeIndex() != null;
 	}
 
-	/*
-	 * Number of objects in the object-size index of this pack
-	 *
-	 * @return number of objects in the index (0 if either the index is empty or
-	 *         it doesn't exist)
-	 * @throws IOException
-	 *             if an IO error occurred while reading the index
-	 */
+	/// <summary>Number of objects in the object-size index of this pack</summary>
+	/// <value>
+	/// number of objects in the index (0 if either the index is empty or
+	///         it doesn't exist)
+	/// </value>
+	/// <exception cref="System.IO.IOException">if an IO error occurred while reading the index</exception>
 	public virtual long ObjectSizeIndexCount {
 		get {
 			if (!HasObjectSizeIndex()) {
@@ -283,19 +257,18 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 		}
 	}
 
-	/*
-	 * Return the size of the object from the object-size index.
-	 *
-	 * Caller MUST check that the pack has object-size index
-	 * ({@link #hasObjectSizeIndex()}) and that the pack contains the object.
-	 *
-	 * @param id
-	 *            object id of an object in the pack
-	 * @return size of the object from the index. Negative if the object is not
-	 *         in the index.
-	 * @throws IOException
-	 *             if an IO error occurred while reading the index
-	 */
+	/// <summary>
+	/// Return the size of the object from the object-size index.
+	///
+	/// Caller MUST check that the pack has object-size index
+	/// (<see cref="Pack.HasObjectSizeIndex"/>) and that the pack contains the object.
+	/// </summary>
+	/// <param name="id">object id of an object in the pack</param>
+	/// <returns>
+	/// size of the object from the index. Negative if the object is not
+	///         in the index.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred while reading the index</exception>
 	public virtual long GetIndexedObjectSize(AnyObjectId id) {
 		int idxPos = Idx().FindPosition(id);
 		if (idxPos < 0) {
@@ -309,36 +282,25 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 		return sizeIdx.GetSize(idxPos);
 	}
 
-	/*
-	 * Get name extracted from {@code pack-*.pack} pattern.
-	 *
-	 * @return name extracted from {@code pack-*.pack} pattern.
-	 */
+	/// <summary>Get name extracted from <c>pack-*.pack</c> pattern.</summary>
+	/// <value>name extracted from <c>pack-*.pack</c> pattern.</value>
 	public virtual string PackName => packFile.Id;
 
-	/*
-	 * Determine if an object is contained within the pack file.
-	 * <p>
-	 * For performance reasons only the index file is searched; the main pack
-	 * content is ignored entirely.
-	 * </p>
-	 *
-	 * @param id
-	 *            the object to look for. Must not be null.
-	 * @return true if the object is in this pack; false otherwise.
-	 * @throws java.io.IOException
-	 *             the index file cannot be loaded into memory.
-	 */
+	/// <summary>Determine if an object is contained within the pack file.</summary>
+	/// <param name="id">the object to look for. Must not be null.</param>
+	/// <returns>true if the object is in this pack; false otherwise.</returns>
+	/// <exception cref="System.IO.IOException">the index file cannot be loaded into memory.</exception>
+	/// <remarks>
+	/// For performance reasons only the index file is searched; the main pack
+	/// content is ignored entirely.
+	/// </remarks>
 	public virtual bool HasObject(AnyObjectId id) {
 		long offset = Idx().FindOffset(id);
 		return 0 < offset && !IsCorrupt(offset);
 	}
 
-	/*
-	 * Determines whether a .keep file exists for this pack file.
-	 *
-	 * @return true if a .keep file exist.
-	 */
+	/// <summary>Determines whether a .keep file exists for this pack file.</summary>
+	/// <returns>true if a .keep file exist.</returns>
 	public virtual bool ShouldBeKept() {
 		if (keepFile == null) {
 			keepFile = packFile.Create(PackExt.KEEP);
@@ -346,18 +308,14 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 		return keepFile.Exists();
 	}
 
-	/*
-	 * Get an object from this pack.
-	 *
-	 * @param curs
-	 *            temporary working space associated with the calling thread.
-	 * @param id
-	 *            the object to obtain from the pack. Must not be null.
-	 * @return the object loader for the requested object if it is contained in
-	 *         this pack; null if the object was not found.
-	 * @throws IOException
-	 *             the pack file or the index could not be read.
-	 */
+	/// <summary>Get an object from this pack.</summary>
+	/// <param name="curs">temporary working space associated with the calling thread.</param>
+	/// <param name="id">the object to obtain from the pack. Must not be null.</param>
+	/// <returns>
+	/// the object loader for the requested object if it is contained in
+	///         this pack; null if the object was not found.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the pack file or the index could not be read.</exception>
 	internal virtual ObjectLoader Get(WindowCursor curs, AnyObjectId id) {
 		long offset = Idx().FindOffset(id);
 		return 0 < offset && !IsCorrupt(offset) ? Load(curs, offset) : null;
@@ -367,12 +325,8 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 		Idx().Resolve(matches, id, matchLimit);
 	}
 
-	/*
-	 * Close the resources utilized by these pack files
-	 *
-	 * @param packs
-	 *            packs to close
-	 */
+	/// <summary>Close the resources utilized by these pack files</summary>
+	/// <param name="packs">packs to close</param>
 	public static void Close(Set<Pack> packs) {
 		Set<Pack> toPurge = new HashSet<Pack>(packs);
 		packs.ForEach(new ConsumerLambda<Pack>((p) => toPurge.AddAll(p.CoveredPacks)));
@@ -380,19 +334,14 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 		packs.ForEach(new ConsumerLambda<Pack>((p) => p.CloseIndices()));
 	}
 
-	/*
-	 * Close the resources utilized by this pack file
-	 */
+	/// <summary>Close the resources utilized by this pack file</summary>
 	public virtual void Close() {
 		WindowCache.Purge(this);
 		CloseIndices();
 	}
 
-	/*
-	 * Clear the indexes referenced in this pack.
-	 * <p>
-	 * Subclasses override this method to clear references to any index they add
-	 */
+	/// <summary>Clear the indexes referenced in this pack.</summary>
+	/// <remarks>Subclasses override this method to clear references to any index they add</remarks>
 	protected internal virtual void CloseIndices() {
 		lock (this) {
 			loadedIdx = global::NGit.Internal.Util.Optionally.DoEmpty<PackIndex>();
@@ -401,18 +350,12 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 		}
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Provide iterator over entries in associated pack index, that should also
-	 * exist in this pack file. Objects returned by such iterator are mutable
-	 * during iteration.
-	 * <p>
-	 * Iterator returns objects in SHA-1 lexicographical order.
-	 * </p>
-	 *
-	 * @see PackIndex#iterator()
-	 */
+	/// <summary>
+	/// Provide iterator over entries in associated pack index, that should also
+	/// exist in this pack file. Objects returned by such iterator are mutable
+	/// during iteration.
+	/// </summary>
+	/// <remarks>Iterator returns objects in SHA-1 lexicographical order.</remarks>
 	public virtual global::Sharpen.Iterator<PackIndex.MutableEntry> Iterator() {
 		try {
 			return Idx().Iterator();
@@ -422,36 +365,32 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 		}
 	}
 
-	/*
-	 * Obtain the total number of objects available in this pack. This method
-	 * relies on pack index, giving number of effectively available objects.
-	 *
-	 * @return number of objects in index of this pack, likewise in this pack
-	 * @throws IOException
-	 *             the index file cannot be loaded into memory.
-	 */
+	/// <summary>
+	/// Obtain the total number of objects available in this pack. This method
+	/// relies on pack index, giving number of effectively available objects.
+	/// </summary>
+	/// <value>number of objects in index of this pack, likewise in this pack</value>
+	/// <exception cref="System.IO.IOException">the index file cannot be loaded into memory.</exception>
 	internal virtual long ObjectCount => Idx().GetObjectCount();
 
-	/*
-	 * Search for object id with the specified start offset in associated pack
-	 * (reverse) index.
-	 *
-	 * @param offset
-	 *            start offset of object to find
-	 * @return object id for this offset, or null if no object was found
-	 * @throws IOException
-	 *             the index file cannot be loaded into memory.
-	 */
+	/// <summary>
+	/// Search for object id with the specified start offset in associated pack
+	/// (reverse) index.
+	/// </summary>
+	/// <param name="offset">start offset of object to find</param>
+	/// <returns>object id for this offset, or null if no object was found</returns>
+	/// <exception cref="System.IO.IOException">the index file cannot be loaded into memory.</exception>
 	internal virtual ObjectId FindObjectForOffset(long offset) {
 		return ReverseIdx.FindObject(offset);
 	}
 
-	/*
-	 * Return the @{@link FileSnapshot} associated to the underlying packfile
-	 * that has been used when the object was created.
-	 *
-	 * @return the packfile @{@link FileSnapshot} that the object is loaded from.
-	 */
+	/// <summary>
+	/// Return the @<see cref="global::NGit.Internal.Storage.File.FileSnapshot"/> associated to the underlying packfile
+	/// that has been used when the object was created.
+	/// </summary>
+	/// <value>
+	/// the packfile @<see cref="global::NGit.Internal.Storage.File.FileSnapshot"/> that the object is loaded from.
+	/// </value>
 	internal virtual PackFileSnapshot FileSnapshot => fileSnapshot;
 
 	internal virtual AnyObjectId PackChecksum => ObjectId.FromRaw(packChecksum);
@@ -1081,19 +1020,19 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 	}
 
 	internal class Delta {
-		/* Child that applies onto this object. */
+		/// <summary>Child that applies onto this object.</summary>
 		internal readonly Pack.Delta next;
 
-		/* Offset of the delta object. */
+		/// <summary>Offset of the delta object.</summary>
 		internal readonly long deltaPos;
 
-		/* Size of the inflated delta stream. */
+		/// <summary>Size of the inflated delta stream.</summary>
 		internal readonly int deltaSize;
 
-		/* Total size of the delta's pack entry header (including base). */
+		/// <summary>Total size of the delta's pack entry header (including base).</summary>
 		internal readonly int hdrLen;
 
-		/* Offset of the base object this delta applies onto. */
+		/// <summary>Offset of the base object this delta applies onto.</summary>
 		internal readonly long basePos;
 
 		internal Delta(Pack.Delta next, long ofs, int sz, int hdrLen, long baseOffset) {
@@ -1306,17 +1245,14 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 		this.bitmapIdxFile = bitmapIndexFile;
 	}
 
-	/*
-	 * Return the pack if all its objects are included in the need bitmaps.
-	 *
-	 * @param needBitmaps
-	 *            bitmap with needed objects. Modified in this method: If a pack
-	 *            is fully included in the bitmap, the pack objects are removed
-	 *            from the bitmap.
-	 * @return list of packs fully included in the bitmap
-	 * @throws IOException
-	 *             an error reading the bitmap index of this pack
-	 */
+	/// <summary>Return the pack if all its objects are included in the need bitmaps.</summary>
+	/// <param name="needBitmaps">
+	/// bitmap with needed objects. Modified in this method: If a pack
+	///            is fully included in the bitmap, the pack objects are removed
+	///            from the bitmap.
+	/// </param>
+	/// <returns>list of packs fully included in the bitmap</returns>
+	/// <exception cref="System.IO.IOException">an error reading the bitmap index of this pack</exception>
 	protected internal virtual List<Pack> FullyIncludedIn(global::NGit.BitmapIndex.BitmapBuilder needBitmaps) {
 		PackBitmapIndex bitmapIndex = BitmapIndex;
 		if (needBitmaps.RemoveAllOrNone(bitmapIndex)) {
@@ -1325,13 +1261,9 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 		return Collections.EmptyList<Pack>();
 	}
 
-	/*
-	 * Get the reverse index of this pack
-	 *
-	 * @return a reverse index
-	 * @throws IOException
-	 *             an error loading or calculating the reverse index.
-	 */
+	/// <summary>Get the reverse index of this pack</summary>
+	/// <value>a reverse index</value>
+	/// <exception cref="System.IO.IOException">an error loading or calculating the reverse index.</exception>
 	public virtual PackReverseIndex ReverseIdx {
 		get {
 			Optional<PackReverseIndex> optional = reverseIdx.Optional;
@@ -1389,15 +1321,10 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 		return "Pack [packFileName=" + packFile.GetName() + ", length=" + packFile.Length() + ", packChecksum=" + ObjectId.FromRaw(packChecksum).Name() + "]";
 	}
 
-	/*
-	 * Wrap the reference in an Optionally
-	 *
-	 * @param element
-	 *            reference
-	 * @return Optionally with the reference inside
-	 * @param <T>
-	 *            the type
-	 */
+	/// <summary>Wrap the reference in an Optionally</summary>
+	/// <param name="element">reference</param>
+	/// <returns>Optionally with the reference inside</returns>
+	/// <typeparam name="T">the type</typeparam>
 	protected internal virtual global::NGit.Internal.Util.Optionally<T> Optionally<T>(T element) {
 		return useStrongRefs ? new global::NGit.Internal.Util.Optionally.Hard<T>(element) : new global::NGit.Internal.Util.Optionally.Soft<T>(element);
 	}

@@ -12,24 +12,22 @@ namespace NGit.Errors;
 
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
+using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Indicates a checked exception was thrown inside of
- * {@link org.eclipse.jgit.revwalk.RevWalk}.
- * <p>
- * Usually this exception is thrown from the Iterator created around a RevWalk
- * instance, as the Iterator API does not allow checked exceptions to be thrown
- * from hasNext() or next(). The {@link java.lang.Exception#getCause()} of this
- * exception is the original checked exception that we really wanted to throw
- * back to the application for handling and recovery.
- */
+/// <summary>
+/// Indicates a checked exception was thrown inside of
+/// <see cref="RevWalk"/>.
+/// </summary>
+/// <remarks>
+/// Usually this exception is thrown from the Iterator created around a RevWalk
+/// instance, as the Iterator API does not allow checked exceptions to be thrown
+/// from hasNext() or next(). The <c>java.lang.Exception.getCause()</c> of this
+/// exception is the original checked exception that we really wanted to throw
+/// back to the application for handling and recovery.
+/// </remarks>
 public class RevWalkException : Sharpen.RuntimeException {
-	/*
-	 * Create a new walk exception an original cause.
-	 *
-	 * @param cause
-	 *            the checked exception that describes why the walk failed.
-	 */
+	/// <summary>Create a new walk exception an original cause.</summary>
+	/// <param name="cause">the checked exception that describes why the walk failed.</param>
 	public RevWalkException(System.Exception cause) : base(JGitText.Get().walkFailure, cause) {
 	}
 }

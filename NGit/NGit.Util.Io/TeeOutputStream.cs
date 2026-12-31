@@ -11,22 +11,15 @@ namespace NGit.Util.Io;
 
 using Sharpen;
 
-/*
- * An output stream that writes all data to two streams.
- *
- * @since 5.7
- */
+/// <summary>An output stream that writes all data to two streams.</summary>
 public class TeeOutputStream : OutputStream {
 	private readonly OutputStream stream1;
 
 	private readonly OutputStream stream2;
 
-	/*
-	 * Initialize a tee output stream.
-	 *
-	 * @param stream1 first output stream
-	 * @param stream2 second output stream
-	 */
+	/// <summary>Initialize a tee output stream.</summary>
+	/// <param name="stream1">first output stream</param>
+	/// <param name="stream2">second output stream</param>
 	public TeeOutputStream(OutputStream stream1, OutputStream stream2) {
 		this.stream1 = stream1;
 		this.stream2 = stream2;

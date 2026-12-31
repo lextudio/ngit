@@ -12,20 +12,11 @@ namespace NGit.Lfs.Errors;
 using Sharpen;
 using LfsText = NGit.Lfs.Internal.LfsText;
 
-/*
- * Thrown when authorization was refused for an LFS operation.
- *
- * @since 4.7
- */
+/// <summary>Thrown when authorization was refused for an LFS operation.</summary>
 public class LfsUnauthorized : LfsException {
-	/*
-	 * <p>Constructor for LfsUnauthorized.</p>
-	 *
-	 * @param operation
-	 *            the operation that was attempted.
-	 * @param name
-	 *            the repository name.
-	 */
+	/// <summary>Constructor for LfsUnauthorized.</summary>
+	/// <param name="operation">the operation that was attempted.</param>
+	/// <param name="name">the repository name.</param>
 	public LfsUnauthorized(string operation, string name) : base(MessageFormat.Format(LfsText.Get().lfsUnauthorized, operation, name)) {
 	}
 }

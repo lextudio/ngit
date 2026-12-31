@@ -12,16 +12,10 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using RepositoryListener = NGit.Events.RepositoryListener;
 
-/*
- * Receives {@link org.eclipse.jgit.internal.storage.dfs.DfsPacksChangedEvent}s.
- */
+/// <summary>Receives <see cref="DfsPacksChangedEvent"/>s.</summary>
 public interface DfsPacksChangedListener : RepositoryListener {
-	/*
-	 * Invoked when all packs in a repository are listed.
-	 *
-	 * @param event
-	 *            information about the packs.
-	 */
+	/// <summary>Invoked when all packs in a repository are listed.</summary>
+	/// <param name="event">information about the packs.</param>
 	void OnPacksChanged(DfsPacksChangedEvent @event);
 }
 

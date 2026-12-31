@@ -13,59 +13,60 @@ using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 using NotSupportedException = NGit.Errors.NotSupportedException;
 using Repository = NGit.Repository;
+using TransportException = NGit.Errors.TransportException;
 
-/*
- * Describes a way to connect to another Git repository.
- * <p>
- * Implementations of this class are typically immutable singletons held by
- * static class members, for example:
- *
- * <pre>
- * package com.example.my_transport;
- *
- * class MyTransport extends Transport {
- * 	public static final TransportProtocol PROTO = new TransportProtocol() {
- * 		public String getName() {
- * 			return &quot;My Protocol&quot;;
- * 		}
- * 	};
- * }
- * </pre>
- *
- * <p>
- * Applications may register additional protocols for use by JGit by calling
- * {@link org.eclipse.jgit.transport.Transport#register(TransportProtocol)}.
- * Because that API holds onto the protocol object by a WeakReference,
- * applications must ensure their own ClassLoader retains the TransportProtocol
- * for the life of the application. Using a static singleton pattern as above
- * will ensure the protocol is valid so long as the ClassLoader that defines it
- * remains valid.
- * <p>
- * Applications may automatically register additional protocols by filling in
- * the names of their TransportProtocol defining classes using the services file
- * {@code META-INF/services/org.eclipse.jgit.transport.Transport}. For each
- * class name listed in the services file, any static fields of type
- * {@code TransportProtocol} will be automatically registered. For the above
- * example the string {@code com.example.my_transport.MyTransport} should be
- * listed in the file, as that is the name of the class that defines the static
- * PROTO singleton.
- */
+/// <summary>Describes a way to connect to another Git repository.</summary>
+/// <remarks>
+/// <para>
+/// Implementations of this class are typically immutable singletons held by
+/// static class members, for example:
+///
+/// <code>
+/// package com.example.my_transport;
+///
+/// class MyTransport extends Transport {
+/// 	public static final TransportProtocol PROTO = new TransportProtocol() {
+/// 		public String getName() {
+/// 			return &quot;My Protocol&quot;;
+/// 		}
+/// 	};
+/// }
+/// </code>
+///
+/// </para><para>
+/// Applications may register additional protocols for use by JGit by calling
+/// <see cref="Transport.Register"/>.
+/// Because that API holds onto the protocol object by a WeakReference,
+/// applications must ensure their own ClassLoader retains the TransportProtocol
+/// for the life of the application. Using a static singleton pattern as above
+/// will ensure the protocol is valid so long as the ClassLoader that defines it
+/// remains valid.
+/// </para><para>
+/// Applications may automatically register additional protocols by filling in
+/// the names of their TransportProtocol defining classes using the services file
+/// <c>META-INF/services/org.eclipse.jgit.transport.Transport</c>. For each
+/// class name listed in the services file, any static fields of type
+/// <c>TransportProtocol</c> will be automatically registered. For the above
+/// example the string <c>com.example.my_transport.MyTransport</c> should be
+/// listed in the file, as that is the name of the class that defines the static
+/// PROTO singleton.</para>
+/// </remarks>
 public abstract class TransportProtocol {
-	/* Fields within a {@link URIish} that a transport uses. */
+	/// <summary>Fields within a <see cref="URIish"/> that a transport uses.</summary>
 	public class URIishField : Sharpen.Enum {
-		/* the user field */
+		/// <summary>the user field</summary>
 		public static readonly URIishField USER = (URIishField)new URIishField().Init("USER", 0);
 
-		/* the pass (aka password) field */
+		/// <summary>the pass (aka password) field</summary>
 		public static readonly URIishField PASS = (URIishField)new URIishField().Init("PASS", 1);
 
-		/* the host field */
+		/// <summary>the host field</summary>
 		public static readonly URIishField HOST = (URIishField)new URIishField().Init("HOST", 2);
 
-		/* the port field */
+		/// <summary>the port field</summary>
 		public static readonly URIishField PORT = (URIishField)new URIishField().Init("PORT", 3);
 
-		/* the path field */
+		/// <summary>the path field</summary>
 		public static readonly URIishField PATH = (URIishField)new URIishField().Init("PATH", 4);
 
 		private static readonly URIishField[] values_ = { USER, PASS, HOST, PORT, PATH };
@@ -79,88 +80,71 @@ public abstract class TransportProtocol {
 		}
 	}
 
-	/*
-	 * Get text name of the protocol suitable for display to a user.
-	 *
-	 * @return text name of the protocol suitable for display to a user.
-	 */
+	/// <summary>Get text name of the protocol suitable for display to a user.</summary>
+	/// <value>text name of the protocol suitable for display to a user.</value>
 	public abstract string Name { get; }
 
-	/*
-	 * Get immutable set of schemes supported by this protocol.
-	 *
-	 * @return immutable set of schemes supported by this protocol.
-	 */
+	/// <summary>Get immutable set of schemes supported by this protocol.</summary>
+	/// <value>immutable set of schemes supported by this protocol.</value>
 	public virtual Set<string> Schemes => Collections.EmptySet<string>();
 
-	/*
-	 * Get immutable set of URIishFields that must be filled in.
-	 *
-	 * @return immutable set of URIishFields that must be filled in.
-	 */
+	/// <summary>Get immutable set of URIishFields that must be filled in.</summary>
+	/// <value>immutable set of URIishFields that must be filled in.</value>
 	public virtual Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.PATH));
 
-	/*
-	 * Get immutable set of URIishFields that may be filled in.
-	 *
-	 * @return immutable set of URIishFields that may be filled in.
-	 */
+	/// <summary>Get immutable set of URIishFields that may be filled in.</summary>
+	/// <value>immutable set of URIishFields that may be filled in.</value>
 	public virtual Set<TransportProtocol.URIishField> OptionalFields => Collections.EmptySet<TransportProtocol.URIishField>();
 
-	/*
-	 * Get the default port if the protocol supports a port, else -1.
-	 *
-	 * @return the default port if the protocol supports a port, else -1.
-	 */
+	/// <summary>Get the default port if the protocol supports a port, else -1.</summary>
+	/// <value>the default port if the protocol supports a port, else -1.</value>
 	public virtual int DefaultPort => -1;
 
-	/*
-	 * Determine if this protocol can handle a particular URI.
-	 * <p>
-	 * Implementations should try to avoid looking at the local filesystem, but
-	 * may look at implementation specific configuration options in the remote
-	 * block of {@code local.getConfig()} using {@code remoteName} if the name
-	 * is non-null.
-	 * <p>
-	 * The default implementation of this method matches the scheme against
-	 * {@link #getSchemes()}, required fields against
-	 * {@link #getRequiredFields()}, and optional fields against
-	 * {@link #getOptionalFields()}, returning true only if all of the fields
-	 * match the specification.
-	 *
-	 * @param uri
-	 *            address of the Git repository; never null.
-	 * @return true if this protocol can handle this URI; false otherwise.
-	 */
+	/// <summary>Determine if this protocol can handle a particular URI.</summary>
+	/// <param name="uri">address of the Git repository; never null.</param>
+	/// <returns>true if this protocol can handle this URI; false otherwise.</returns>
+	/// <remarks>
+	/// <para>
+	/// Implementations should try to avoid looking at the local filesystem, but
+	/// may look at implementation specific configuration options in the remote
+	/// block of <c>local.getConfig()</c> using <c>remoteName</c> if the name
+	/// is non-null.
+	/// </para><para>
+	/// The default implementation of this method matches the scheme against
+	/// <see cref="TransportProtocol.Schemes"/>, required fields against
+	/// <see cref="TransportProtocol.RequiredFields"/>, and optional fields against
+	/// <see cref="TransportProtocol.OptionalFields"/>, returning true only if all of the fields
+	/// match the specification.</para>
+	/// </remarks>
 	public virtual bool CanHandle(URIish uri) {
 		return CanHandle(uri, null, null);
 	}
 
-	/*
-	 * Determine if this protocol can handle a particular URI.
-	 * <p>
-	 * Implementations should try to avoid looking at the local filesystem, but
-	 * may look at implementation specific configuration options in the remote
-	 * block of {@code local.getConfig()} using {@code remoteName} if the name
-	 * is non-null.
-	 * <p>
-	 * The default implementation of this method matches the scheme against
-	 * {@link #getSchemes()}, required fields against
-	 * {@link #getRequiredFields()}, and optional fields against
-	 * {@link #getOptionalFields()}, returning true only if all of the fields
-	 * match the specification.
-	 *
-	 * @param uri
-	 *            address of the Git repository; never null.
-	 * @param local
-	 *            the local repository that will communicate with the other Git
-	 *            repository. May be null if the caller is only asking about a
-	 *            specific URI and does not have a local Repository.
-	 * @param remoteName
-	 *            name of the remote, if the remote as configured in
-	 *            {@code local}; otherwise null.
-	 * @return true if this protocol can handle this URI; false otherwise.
-	 */
+	/// <summary>Determine if this protocol can handle a particular URI.</summary>
+	/// <param name="uri">address of the Git repository; never null.</param>
+	/// <param name="local">
+	/// the local repository that will communicate with the other Git
+	///            repository. May be null if the caller is only asking about a
+	///            specific URI and does not have a local Repository.
+	/// </param>
+	/// <param name="remoteName">
+	/// name of the remote, if the remote as configured in
+	///            <c>local</c>; otherwise null.
+	/// </param>
+	/// <returns>true if this protocol can handle this URI; false otherwise.</returns>
+	/// <remarks>
+	/// <para>
+	/// Implementations should try to avoid looking at the local filesystem, but
+	/// may look at implementation specific configuration options in the remote
+	/// block of <c>local.getConfig()</c> using <c>remoteName</c> if the name
+	/// is non-null.
+	/// </para><para>
+	/// The default implementation of this method matches the scheme against
+	/// <see cref="TransportProtocol.Schemes"/>, required fields against
+	/// <see cref="TransportProtocol.RequiredFields"/>, and optional fields against
+	/// <see cref="TransportProtocol.OptionalFields"/>, returning true only if all of the fields
+	/// match the specification.</para>
+	/// </remarks>
 	public virtual bool CanHandle(URIish uri, Repository local, string remoteName) {
 		if (!Schemes.IsEmpty() && !Schemes.Contains(uri.Scheme)) {
 			return false;
@@ -216,46 +200,40 @@ public abstract class TransportProtocol {
 		return true;
 	}
 
-	/*
-	 * Open a Transport instance to the other repository.
-	 * <p>
-	 * Implementations should avoid making remote connections until an operation
-	 * on the returned Transport is invoked, however they may fail fast here if
-	 * they know a connection is impossible, such as when using the local
-	 * filesystem and the target path does not exist.
-	 * <p>
-	 * Implementations may access implementation-specific configuration options
-	 * within {@code local.getConfig()} using the remote block named by the
-	 * {@code remoteName}, if the name is non-null.
-	 *
-	 * @param uri
-	 *            address of the Git repository.
-	 * @param local
-	 *            the local repository that will communicate with the other Git
-	 *            repository.
-	 * @param remoteName
-	 *            name of the remote, if the remote as configured in
-	 *            {@code local}; otherwise null.
-	 * @return the transport.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             this protocol does not support the URI.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the transport cannot open this URI.
-	 */
+	/// <summary>Open a Transport instance to the other repository.</summary>
+	/// <param name="uri">address of the Git repository.</param>
+	/// <param name="local">
+	/// the local repository that will communicate with the other Git
+	///            repository.
+	/// </param>
+	/// <param name="remoteName">
+	/// name of the remote, if the remote as configured in
+	///            <c>local</c>; otherwise null.
+	/// </param>
+	/// <returns>the transport.</returns>
+	/// <exception cref="NotSupportedException">this protocol does not support the URI.</exception>
+	/// <exception cref="TransportException">the transport cannot open this URI.</exception>
+	/// <remarks>
+	/// <para>
+	/// Implementations should avoid making remote connections until an operation
+	/// on the returned Transport is invoked, however they may fail fast here if
+	/// they know a connection is impossible, such as when using the local
+	/// filesystem and the target path does not exist.
+	/// </para><para>
+	/// Implementations may access implementation-specific configuration options
+	/// within <c>local.getConfig()</c> using the remote block named by the
+	/// <c>remoteName</c>, if the name is non-null.</para>
+	/// </remarks>
 	public abstract Transport Open(URIish uri, Repository local, string remoteName);
 
-	/*
-	 * Open a new transport instance to the remote repository. Use default
-	 * configuration instead of reading from configuration files.
-	 *
-	 * @param uri
-	 *            a {@link org.eclipse.jgit.transport.URIish} object.
-	 * @return new Transport
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             this protocol does not support the URI.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the transport cannot open this URI.
-	 */
+	/// <summary>
+	/// Open a new transport instance to the remote repository. Use default
+	/// configuration instead of reading from configuration files.
+	/// </summary>
+	/// <param name="uri">a <see cref="URIish"/> object.</param>
+	/// <returns>new Transport</returns>
+	/// <exception cref="NotSupportedException">this protocol does not support the URI.</exception>
+	/// <exception cref="TransportException">the transport cannot open this URI.</exception>
 	public virtual Transport Open(URIish uri) {
 		throw new NotSupportedException(JGitText.Get().transportNeedsRepository);
 	}

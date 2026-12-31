@@ -15,7 +15,7 @@ using Constants = NGit.Constants;
 using RefUpdate = NGit.RefUpdate;
 using ReflogEntry = NGit.ReflogEntry;
 
-/* Updates any reference stored by {@link RefDirectory}. */
+/// <summary>Updates any reference stored by <see cref="RefDirectory"/>.</summary>
 public class RefDirectoryUpdate : RefUpdate {
 	private readonly RefDirectory database;
 
@@ -134,12 +134,8 @@ public class RefDirectoryUpdate : RefUpdate {
 		return RefUpdate.Result.FORCED;
 	}
 
-	/*
-	 * Do any actions needed immediately after a lock on the ref is acquired
-	 *
-	 * @param name
-	 *            the name of the reference.
-	 */
+	/// <summary>Do any actions needed immediately after a lock on the ref is acquired</summary>
+	/// <param name="name">the name of the reference.</param>
 	protected internal virtual void DoAfterLocking(string name) {
 		// No actions by default
 	}

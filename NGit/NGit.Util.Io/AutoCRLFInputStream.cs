@@ -13,15 +13,15 @@ namespace NGit.Util.Io;
 using Sharpen;
 using RawText = NGit.Diff.RawText;
 
-/*
- * An InputStream that expands LF to CRLF.
- *
- * Existing CRLF are not expanded to CRCRLF, but retained as is.
- *
- * Optionally, a binary check on the first {@link RawText#getBufferSize()} bytes
- * is performed and in case of binary files, canonicalization is turned off (for
- * the complete file).
- */
+/// <summary>
+/// An InputStream that expands LF to CRLF.
+///
+/// Existing CRLF are not expanded to CRCRLF, but retained as is.
+///
+/// Optionally, a binary check on the first <see cref="RawText.GetBufferSize"/> bytes
+/// is performed and in case of binary files, canonicalization is turned off (for
+/// the complete file).
+/// </summary>
 public class AutoCRLFInputStream : InputStream {
 	private readonly byte[] single = new byte[1];
 
@@ -39,15 +39,9 @@ public class AutoCRLFInputStream : InputStream {
 
 	private byte last;
 
-	/*
-	 * Creates a new InputStream, wrapping the specified stream
-	 *
-	 * @param in
-	 *            raw input stream
-	 * @param detectBinary
-	 *            whether binaries should be detected
-	 * @since 2.0
-	 */
+	/// <summary>Creates a new InputStream, wrapping the specified stream</summary>
+	/// <param name="in">raw input stream</param>
+	/// <param name="detectBinary">whether binaries should be detected</param>
 	public AutoCRLFInputStream(InputStream @in, bool detectBinary) {
 		this.@in = @in;
 		this.detectBinary = detectBinary;

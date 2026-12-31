@@ -11,12 +11,10 @@ namespace NGit.Util.Time;
 
 using Sharpen;
 
-/*
- * A {@link org.eclipse.jgit.util.time.MonotonicClock} based on
- * {@code System.currentTimeMillis}.
- *
- * @since 4.6
- */
+/// <summary>
+/// A <see cref="MonotonicClock"/> based on
+/// <c>System.currentTimeMillis</c>.
+/// </summary>
 public class MonotonicSystemClock : MonotonicClock {
 	private static readonly AtomicLong before = new AtomicLong();
 

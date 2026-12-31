@@ -11,9 +11,7 @@ namespace NGit.Internal;
 
 using Sharpen;
 
-/*
- * Simple work queue to run tasks in the background
- */
+/// <summary>Simple work queue to run tasks in the background</summary>
 public class WorkQueue {
 	private static readonly ScheduledThreadPoolExecutor executor;
 
@@ -41,11 +39,8 @@ public class WorkQueue {
 
 	}
 
-	/*
-	 * Get the WorkQueue's executor
-	 *
-	 * @return the WorkQueue's executor
-	 */
+	/// <summary>Get the WorkQueue's executor</summary>
+	/// <returns>the WorkQueue's executor</returns>
 	public static ScheduledThreadPoolExecutor GetExecutor() {
 		return executor;
 	}

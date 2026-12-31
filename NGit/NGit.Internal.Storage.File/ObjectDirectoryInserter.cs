@@ -24,7 +24,7 @@ using ObjectWritingException = NGit.Errors.ObjectWritingException;
 using PackParser = NGit.Transport.PackParser;
 using SHA1 = NGit.Util.Sha1.SHA1;
 
-/* Creates loose objects in a {@link ObjectDirectory}. */
+/// <summary>Creates loose objects in a <see cref="ObjectDirectory"/>.</summary>
 public class ObjectDirectoryInserter : ObjectInserter {
 	private readonly FileObjectDatabase db;
 
@@ -41,26 +41,21 @@ public class ObjectDirectoryInserter : ObjectInserter {
 		return Insert(type, data, off, len, false);
 	}
 
-	/*
-	 * Insert a loose object into the database. If createDuplicate is true,
-	 * write the loose object even if we already have it in the loose or packed
-	 * ODB.
-	 *
-	 * @param type
-	 *            object type
-	 * @param data
-	 *            object data
-	 * @param off
-	 *            first position within @{code data}
-	 * @param len
-	 *            length number of bytes to copy
-	 * @param createDuplicate
-	 *            whether to insert a duplicate if an object with this id
-	 *            already exists
-	 * @return ObjectId the name of the object
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Insert a loose object into the database. If createDuplicate is true,
+	/// write the loose object even if we already have it in the loose or packed
+	/// ODB.
+	/// </summary>
+	/// <param name="type">object type</param>
+	/// <param name="data">object data</param>
+	/// <param name="off">first position within @{code data}</param>
+	/// <param name="len">length number of bytes to copy</param>
+	/// <param name="createDuplicate">
+	/// whether to insert a duplicate if an object with this id
+	///            already exists
+	/// </param>
+	/// <returns>ObjectId the name of the object</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private ObjectId Insert(int type, byte[] data, int off, int len, bool createDuplicate) {
 		ObjectId id = IdFor(type, data, off, len);
 		if (!createDuplicate && db.Has(id)) {
@@ -74,24 +69,20 @@ public class ObjectDirectoryInserter : ObjectInserter {
 		return Insert(type, len, @is, false);
 	}
 
-	/*
-	 * Insert a loose object into the database. If createDuplicate is true,
-	 * write the loose object even if we already have it in the loose or packed
-	 * ODB.
-	 *
-	 * @param type
-	 *            object type
-	 * @param len
-	 *            number of bytes to copy
-	 * @param is
-	 *            input stream
-	 * @param createDuplicate
-	 *            whether to insert a duplicate if an object with this id
-	 *            already exists
-	 * @return ObjectId the name of the object
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Insert a loose object into the database. If createDuplicate is true,
+	/// write the loose object even if we already have it in the loose or packed
+	/// ODB.
+	/// </summary>
+	/// <param name="type">object type</param>
+	/// <param name="len">number of bytes to copy</param>
+	/// <param name="is">input stream</param>
+	/// <param name="createDuplicate">
+	/// whether to insert a duplicate if an object with this id
+	///            already exists
+	/// </param>
+	/// <returns>ObjectId the name of the object</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	internal virtual ObjectId Insert(int type, long len, InputStream @is, bool createDuplicate) {
 		if (len <= Buffer().Length) {
 			byte[] buf = Buffer();

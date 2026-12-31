@@ -14,57 +14,41 @@ using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 
-/*
- * Writes reverse index files conforming to the requested version.
- * <p>
- * The reverse index file format is specified at
- * https://git-scm.com/docs/pack-format#_pack_rev_files_have_the_format.
- */
+/// <summary>Writes reverse index files conforming to the requested version.</summary>
+/// <remarks>
+/// The reverse index file format is specified at
+/// https://git-scm.com/docs/pack-format#_pack_rev_files_have_the_format.
+/// </remarks>
 public abstract class PackReverseIndexWriter {
-	/*
-	 * Stream to write contents to while maintaining a checksum.
-	 */
+	/// <summary>Stream to write contents to while maintaining a checksum.</summary>
 	protected internal readonly DigestOutputStream @out;
 
-	/*
-	 * Stream to write primitive type contents to while maintaining a checksum.
-	 */
+	/// <summary>Stream to write primitive type contents to while maintaining a checksum.</summary>
 	protected internal readonly DataOutput dataOutput;
 
 	private const int DEFAULT_VERSION = PackReverseIndex.VERSION_1;
 
-	/*
-	 * Construct the components of a PackReverseIndexWriter that are shared
-	 * between subclasses.
-	 *
-	 * @param dst
-	 *            the OutputStream that the instance will write contents to
-	 */
+	/// <summary>
+	/// Construct the components of a PackReverseIndexWriter that are shared
+	/// between subclasses.
+	/// </summary>
+	/// <param name="dst">the OutputStream that the instance will write contents to</param>
 	protected internal PackReverseIndexWriter(OutputStream dst) {
 		@out = new DigestOutputStream(dst is BufferedOutputStream ? dst : new BufferedOutputStream(dst), Constants.NewMessageDigest());
 		dataOutput = new SimpleDataOutput(@out);
 	}
 
-	/*
-	 * Create a writer instance for the default file format version.
-	 *
-	 * @param dst
-	 *            the OutputStream that contents will be written to
-	 * @return the new writer instance
-	 */
+	/// <summary>Create a writer instance for the default file format version.</summary>
+	/// <param name="dst">the OutputStream that contents will be written to</param>
+	/// <returns>the new writer instance</returns>
 	public static PackReverseIndexWriter CreateWriter(OutputStream dst) {
 		return CreateWriter(dst, DEFAULT_VERSION);
 	}
 
-	/*
-	 * Create a writer instance for the specified file format version.
-	 *
-	 * @param dst
-	 *            the OutputStream that contents will be written to
-	 * @param version
-	 *            the reverse index format version to write contents as
-	 * @return the new writer instance
-	 */
+	/// <summary>Create a writer instance for the specified file format version.</summary>
+	/// <param name="dst">the OutputStream that contents will be written to</param>
+	/// <param name="version">the reverse index format version to write contents as</param>
+	/// <returns>the new writer instance</returns>
 	public static PackReverseIndexWriter CreateWriter(OutputStream dst, int version) {
 		if (version == PackReverseIndex.VERSION_1) {
 			return new PackReverseIndexWriterV1(dst);
@@ -72,18 +56,14 @@ public abstract class PackReverseIndexWriter {
 		throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().unsupportedPackReverseIndexVersion, Integer.ToString(version)));
 	}
 
-	/*
-	 * Write the contents of a reverse index file for the given objects.
-	 *
-	 * @param objectsByIndexPos
-	 *            the objects whose forward index file positions should be
-	 *            written, sorted by forward index file position (currently SHA1
-	 *            ordering)
-	 * @param packChecksum
-	 *            the checksum of the corresponding pack file
-	 * @throws IOException
-	 *             if writing the output fails
-	 */
+	/// <summary>Write the contents of a reverse index file for the given objects.</summary>
+	/// <param name="objectsByIndexPos">
+	/// the objects whose forward index file positions should be
+	///            written, sorted by forward index file position (currently SHA1
+	///            ordering)
+	/// </param>
+	/// <param name="packChecksum">the checksum of the corresponding pack file</param>
+	/// <exception cref="System.IO.IOException">if writing the output fails</exception>
 	public virtual void Write<T0_>(List<T0_> objectsByIndexPos, byte[] packChecksum) where T0_ : PackedObjectInfo {
 		WriteHeader();
 		WriteBody(objectsByIndexPos);
@@ -91,27 +71,24 @@ public abstract class PackReverseIndexWriter {
 		@out.Flush();
 	}
 
-	/*
-	 * Write the header of a reverse index file, usually the magic bytes and the
-	 * file format version.
-	 *
-	 * @throws IOException
-	 *             if writing the output fails
-	 */
+	/// <summary>
+	/// Write the header of a reverse index file, usually the magic bytes and the
+	/// file format version.
+	/// </summary>
+	/// <exception cref="System.IO.IOException">if writing the output fails</exception>
 	protected internal abstract void WriteHeader();
 
-	/*
-	 * Write the body of a reverse index file, usually the forward index
-	 * positions of the given objects, sorted by those objects' pack file
-	 * offsets.
-	 *
-	 * @param objectsSortedByIndexPosition
-	 *            the objects whose forward index file positions should be
-	 *            written, sorted by forward index file position; not modified
-	 *            during method
-	 * @throws IOException
-	 *             if writing the output fails
-	 */
+	/// <summary>
+	/// Write the body of a reverse index file, usually the forward index
+	/// positions of the given objects, sorted by those objects' pack file
+	/// offsets.
+	/// </summary>
+	/// <param name="objectsSortedByIndexPosition">
+	/// the objects whose forward index file positions should be
+	///            written, sorted by forward index file position; not modified
+	///            during method
+	/// </param>
+	/// <exception cref="System.IO.IOException">if writing the output fails</exception>
 	protected internal abstract void WriteBody<T0_>(List<T0_> objectsSortedByIndexPosition) where T0_ : PackedObjectInfo;
 
 	private void WriteFooter(byte[] packChecksum) {

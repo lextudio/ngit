@@ -25,48 +25,50 @@ using RevObject = NGit.Revwalk.RevObject;
 using RevTag = NGit.Revwalk.RevTag;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Implementation of {@link BatchRefUpdate} that uses the {@code packed-refs}
- * file to support atomically updating multiple refs.
- * <p>
- * The algorithm is designed to be compatible with traditional single ref
- * updates operating on single refs only. Regardless of success or failure, the
- * results are atomic: from the perspective of any reader, either all updates in
- * the batch will be visible, or none will. In the case of process failure
- * during any of the following steps, removal of stale lock files is always
- * safe, and will never result in an inconsistent state, although the update may
- * or may not have been applied.
- * <p>
- * The algorithm is:
- * <ol>
- * <li>If not cloning and a delete is involved or looseRefs will not be locked, pack
- * loose refs involved in the transaction using the normal pack-refs operation. This
- * ensures that creating lock files in the* following step succeeds even if a batch
- * contains  both a delete of {@code refs/x} (loose) and a create of {@code refs/x/y}.
- * In the case of not locking loose refs, it ensures that loose refs will be repacked
- * since the repack below will get skipped in those cases.</li>
- * <li>If not cloning and refs should be locked, create locks for all loose refs
- * involved in the transaction, even if they are not currently loose.</li>
- * <li>If not cloning and refs should be locked, pack loose refs again, this time
- * while holding all lock files (see {@link RefDirectory#pack(Map)}), without
- * deleting them afterwards. This covers a potential race where new loose refs were
- * created after the initial packing step. If no new loose refs were created during
- * this race, this step does not modify any files on disk. Keep the merged state in
- * memory.</li>
- * <li>Update the in-memory packed refs with the commands in the batch, possibly
- * failing the whole batch if any old ref values do not match.</li>
- * <li>If the update succeeds, lock {@code packed-refs} and commit by atomically
- * renaming the lock file.</li>
- * <li>Delete loose ref lock files.</li>
- * </ol>
- *
- * Because the packed-refs file format is a sorted list, this algorithm is
- * linear in the total number of refs, regardless of the batch size. This can be
- * a significant slowdown on repositories with large numbers of refs; callers
- * that prefer speed over atomicity should use {@code setAtomic(false)}. As an
- * optimization, an update containing a single ref update does not use the
- * packed-refs protocol.
- */
+/// <summary>
+/// Implementation of <see cref="BatchRefUpdate"/> that uses the <c>packed-refs</c>
+/// file to support atomically updating multiple refs.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The algorithm is designed to be compatible with traditional single ref
+/// updates operating on single refs only. Regardless of success or failure, the
+/// results are atomic: from the perspective of any reader, either all updates in
+/// the batch will be visible, or none will. In the case of process failure
+/// during any of the following steps, removal of stale lock files is always
+/// safe, and will never result in an inconsistent state, although the update may
+/// or may not have been applied.
+/// </para><para>
+/// The algorithm is:
+/// </para><list type="number">
+/// <item><description>If not cloning and a delete is involved or looseRefs will not be locked, pack
+/// loose refs involved in the transaction using the normal pack-refs operation. This
+/// ensures that creating lock files in the* following step succeeds even if a batch
+/// contains  both a delete of <c>refs/x</c> (loose) and a create of <c>refs/x/y</c>.
+/// In the case of not locking loose refs, it ensures that loose refs will be repacked
+/// since the repack below will get skipped in those cases.</description></item>
+/// <item><description>If not cloning and refs should be locked, create locks for all loose refs
+/// involved in the transaction, even if they are not currently loose.</description></item>
+/// <item><description>If not cloning and refs should be locked, pack loose refs again, this time
+/// while holding all lock files (see <c>RefDirectory.pack(Map)</c>), without
+/// deleting them afterwards. This covers a potential race where new loose refs were
+/// created after the initial packing step. If no new loose refs were created during
+/// this race, this step does not modify any files on disk. Keep the merged state in
+/// memory.</description></item>
+/// <item><description>Update the in-memory packed refs with the commands in the batch, possibly
+/// failing the whole batch if any old ref values do not match.</description></item>
+/// <item><description>If the update succeeds, lock <c>packed-refs</c> and commit by atomically
+/// renaming the lock file.</description></item>
+/// <item><description>Delete loose ref lock files.</description></item>
+/// </list>
+///
+/// Because the packed-refs file format is a sorted list, this algorithm is
+/// linear in the total number of refs, regardless of the batch size. This can be
+/// a significant slowdown on repositories with large numbers of refs; callers
+/// that prefer speed over atomicity should use <c>setAtomic(false)</c>. As an
+/// optimization, an update containing a single ref update does not use the
+/// packed-refs protocol.
+/// </remarks>
 public class PackedBatchRefUpdate : BatchRefUpdate {
 	private RefDirectory refdb;
 
@@ -258,20 +260,19 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 		return true;
 	}
 
-	/*
-	 * Lock loose refs corresponding to a list of commands.
-	 *
-	 * @param commands
-	 *            commands that we intend to execute.
-	 * @return map of ref name in the input commands to lock file. Always contains
-	 *         one entry for each ref in the input list. All locks are acquired
-	 *         before returning. If any lock was not able to be acquired: the
-	 *         return value is null; no locks are held; and all commands that were
-	 *         pending are set to fail with {@code LOCK_FAILURE}.
-	 * @throws IOException
-	 *             an error occurred other than a failure to acquire; no locks are
-	 *             held if this exception is thrown.
-	 */
+	/// <summary>Lock loose refs corresponding to a list of commands.</summary>
+	/// <param name="commands">commands that we intend to execute.</param>
+	/// <returns>
+	/// map of ref name in the input commands to lock file. Always contains
+	///         one entry for each ref in the input list. All locks are acquired
+	///         before returning. If any lock was not able to be acquired: the
+	///         return value is null; no locks are held; and all commands that were
+	///         pending are set to fail with <c>LOCK_FAILURE</c>.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// an error occurred other than a failure to acquire; no locks are
+	///             held if this exception is thrown.
+	/// </exception>
 	private Map<string, LockFile> LockLooseRefs(List<ReceiveCommand> commands) {
 		ReceiveCommand failed = null;
 		Map<string, LockFile> locks = new HashMap<string, LockFile>();

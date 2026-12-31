@@ -45,20 +45,12 @@ namespace NGit.Attributes;
 using Sharpen;
 using Constants = NGit.Constants;
 
-/*
- * Represents a set of attributes for a path
- *
- * @since 4.2
- */
+/// <summary>Represents a set of attributes for a path</summary>
 public sealed class Attributes {
 	private readonly Map<string, Attribute> map = new LinkedHashMap<string, Attribute>();
 
-	/*
-	 * Creates a new instance
-	 *
-	 * @param attributes
-	 *            a {@link org.eclipse.jgit.attributes.Attribute}
-	 */
+	/// <summary>Creates a new instance</summary>
+	/// <param name="attributes">a <see cref="Attribute"/></param>
 	public Attributes(params Attribute[] attributes) {
 		if (attributes != null) {
 			foreach (Attribute a in attributes) {
@@ -67,151 +59,115 @@ public sealed class Attributes {
 		}
 	}
 
-	/*
-	 * Whether the set of attributes is empty
-	 *
-	 * @return true if the set does not contain any attributes
-	 */
+	/// <summary>Whether the set of attributes is empty</summary>
+	/// <returns>true if the set does not contain any attributes</returns>
 	public bool IsEmpty() {
 		return map.IsEmpty();
 	}
 
-	/*
-	 * Get the attribute with the given key
-	 *
-	 * @param key
-	 *            a {@link java.lang.String} object.
-	 * @return the attribute or null
-	 */
+	/// <summary>Get the attribute with the given key</summary>
+	/// <param name="key">a <c>java.lang.String</c> object.</param>
+	/// <returns>the attribute or null</returns>
 	public Attribute Get(string key) {
 		return map.Get(key);
 	}
 
-	/*
-	 * Get all attributes
-	 *
-	 * @return all attributes
-	 */
+	/// <summary>Get all attributes</summary>
+	/// <value>all attributes</value>
 	public Collection<Attribute> All => new ArrayList<Attribute>(map.Values());
 
-	/*
-	 * Put an attribute
-	 *
-	 * @param a
-	 *            an {@link org.eclipse.jgit.attributes.Attribute}
-	 */
+	/// <summary>Put an attribute</summary>
+	/// <param name="a">an <see cref="Attribute"/></param>
 	public void Put(Attribute a) {
 		map.Put(a.Key, a);
 	}
 
-	/*
-	 * Remove attribute with given key
-	 *
-	 * @param key
-	 *            an attribute name
-	 */
+	/// <summary>Remove attribute with given key</summary>
+	/// <param name="key">an attribute name</param>
 	public void Remove(string key) {
 		map.Remove(key);
 	}
 
-	/*
-	 * Whether there is an attribute with this key
-	 *
-	 * @param key
-	 *            key of an attribute
-	 * @return true if the {@link org.eclipse.jgit.attributes.Attributes}
-	 *         contains this key
-	 */
+	/// <summary>Whether there is an attribute with this key</summary>
+	/// <param name="key">key of an attribute</param>
+	/// <returns>
+	/// true if the <see cref="Attributes"/>
+	///         contains this key
+	/// </returns>
 	public bool ContainsKey(string key) {
 		return map.ContainsKey(key);
 	}
 
-	/*
-	 * Return the state.
-	 *
-	 * @param key
-	 *            key of an attribute
-	 * @return the state (never returns <code>null</code>)
-	 */
+	/// <summary>Return the state.</summary>
+	/// <param name="key">key of an attribute</param>
+	/// <returns>the state (never returns <c>null</c>)</returns>
 	public Attribute.State GetState(string key) {
 		Attribute a = map.Get(key);
 		return a != null ? a.GetState() : Attribute.State.UNSPECIFIED;
 	}
 
-	/*
-	 * Whether the attribute is set
-	 *
-	 * @param key
-	 *            a {@link java.lang.String} object.
-	 * @return true if the key is
-	 *         {@link org.eclipse.jgit.attributes.Attribute.State#SET}, false in
-	 *         all other cases
-	 */
+	/// <summary>Whether the attribute is set</summary>
+	/// <param name="key">a <c>java.lang.String</c> object.</param>
+	/// <returns>
+	/// true if the key is
+	///         <see cref="Attribute.State.SET"/>, false in
+	///         all other cases
+	/// </returns>
 	public bool IsSet(string key) {
 		return (GetState(key) == Attribute.State.SET);
 	}
 
-	/*
-	 * Whether the attribute is unset
-	 *
-	 * @param key
-	 *            a {@link java.lang.String} object.
-	 * @return true if the key is
-	 *         {@link org.eclipse.jgit.attributes.Attribute.State#UNSET}, false
-	 *         in all other cases
-	 */
+	/// <summary>Whether the attribute is unset</summary>
+	/// <param name="key">a <c>java.lang.String</c> object.</param>
+	/// <returns>
+	/// true if the key is
+	///         <see cref="Attribute.State.UNSET"/>, false
+	///         in all other cases
+	/// </returns>
 	public bool IsUnset(string key) {
 		return (GetState(key) == Attribute.State.UNSET);
 	}
 
-	/*
-	 * Whether the attribute with the given key is unspecified
-	 *
-	 * @param key
-	 *            a {@link java.lang.String} object.
-	 * @return true if the key is
-	 *         {@link org.eclipse.jgit.attributes.Attribute.State#UNSPECIFIED},
-	 *         false in all other cases
-	 */
+	/// <summary>Whether the attribute with the given key is unspecified</summary>
+	/// <param name="key">a <c>java.lang.String</c> object.</param>
+	/// <returns>
+	/// true if the key is
+	///         <see cref="Attribute.State.UNSPECIFIED"/>,
+	///         false in all other cases
+	/// </returns>
 	public bool IsUnspecified(string key) {
 		return (GetState(key) == Attribute.State.UNSPECIFIED);
 	}
 
-	/*
-	 * Is this a custom attribute
-	 *
-	 * @param key
-	 *            a {@link java.lang.String} object.
-	 * @return true if the key is
-	 *         {@link org.eclipse.jgit.attributes.Attribute.State#CUSTOM}, false
-	 *         in all other cases see {@link #getValue(String)} for the value of
-	 *         the key
-	 */
+	/// <summary>Is this a custom attribute</summary>
+	/// <param name="key">a <c>java.lang.String</c> object.</param>
+	/// <returns>
+	/// true if the key is
+	///         <see cref="Attribute.State.CUSTOM"/>, false
+	///         in all other cases see <see cref="Attributes.GetValue"/> for the value of
+	///         the key
+	/// </returns>
 	public bool IsCustom(string key) {
 		return (GetState(key) == Attribute.State.CUSTOM);
 	}
 
-	/*
-	 * Get attribute value
-	 *
-	 * @param key
-	 *            an attribute key
-	 * @return the attribute value (may be <code>null</code>)
-	 */
+	/// <summary>Get attribute value</summary>
+	/// <param name="key">an attribute key</param>
+	/// <returns>the attribute value (may be <c>null</c>)</returns>
 	public string GetValue(string key) {
 		Attribute a = map.Get(key);
 		return a != null ? a.Value : null;
 	}
 
-	/*
-	 * Test if the given attributes implies to handle the related entry as a
-	 * binary file (i.e. if the entry has an -merge or a merge=binary attribute)
-	 * or if it can be content merged.
-	 *
-	 * @return <code>true</code> if the entry can be content merged,
-	 *         <code>false</code> otherwise
-	 * @since 4.9
-	 */
+	/// <summary>
+	/// Test if the given attributes implies to handle the related entry as a
+	/// binary file (i.e. if the entry has an -merge or a merge=binary attribute)
+	/// or if it can be content merged.
+	/// </summary>
+	/// <returns>
+	/// <c>true</c> if the entry can be content merged,
+	///         <c>false</c> otherwise
+	/// </returns>
 	public bool CanBeContentMerged() {
 		if (IsUnset(Constants.ATTR_MERGE)) {
 			return false;

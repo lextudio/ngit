@@ -31,9 +31,9 @@ using PackOutputStream = NGit.Internal.Storage.Pack.PackOutputStream;
 using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
 using ProgressMonitor = NGit.ProgressMonitor;
 
-/* Active handle to a ByteWindow. */
+/// <summary>Active handle to a ByteWindow.</summary>
 internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
-	/* Temporary buffer large enough for at least one raw object id. */
+	/// <summary>Temporary buffer large enough for at least one raw object id.</summary>
 	internal readonly byte[] tempId = new byte[Constants.OBJECT_ID_LENGTH];
 
 	private readonly bool useObjectSizeIndex;
@@ -210,28 +210,25 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 		}
 	}
 
-	/*
-	 * Copy bytes from the window to a caller supplied buffer.
-	 *
-	 * @param pack
-	 *            the file the desired window is stored within.
-	 * @param position
-	 *            position within the file to read from.
-	 * @param dstbuf
-	 *            destination buffer to copy into.
-	 * @param dstoff
-	 *            offset within <code>dstbuf</code> to start copying into.
-	 * @param cnt
-	 *            number of bytes to copy. This value may exceed the number of
-	 *            bytes remaining in the window starting at offset
-	 *            <code>position</code>.
-	 * @return number of bytes actually copied; this may be less than
-	 *         <code>cnt</code> if <code>cnt</code> exceeded the number of bytes
-	 *         available.
-	 * @throws IOException
-	 *             this cursor does not match the provider or id and the proper
-	 *             window could not be acquired through the provider's cache.
-	 */
+	/// <summary>Copy bytes from the window to a caller supplied buffer.</summary>
+	/// <param name="pack">the file the desired window is stored within.</param>
+	/// <param name="position">position within the file to read from.</param>
+	/// <param name="dstbuf">destination buffer to copy into.</param>
+	/// <param name="dstoff">offset within <c>dstbuf</c> to start copying into.</param>
+	/// <param name="cnt">
+	/// number of bytes to copy. This value may exceed the number of
+	///            bytes remaining in the window starting at offset
+	///            <c>position</c>.
+	/// </param>
+	/// <returns>
+	/// number of bytes actually copied; this may be less than
+	///         <c>cnt</c> if <c>cnt</c> exceeded the number of bytes
+	///         available.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// this cursor does not match the provider or id and the proper
+	///             window could not be acquired through the provider's cache.
+	/// </exception>
 	internal int Copy(Pack pack, long position, byte[] dstbuf, int dstoff, int cnt) {
 		long length = pack.length;
 		int need = cnt;
@@ -262,27 +259,24 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 		}
 	}
 
-	/*
-	 * Inflate a region of the pack starting at {@code position}.
-	 *
-	 * @param pack
-	 *            the file the desired window is stored within.
-	 * @param position
-	 *            position within the file to read from.
-	 * @param dstbuf
-	 *            destination buffer the inflater should output decompressed
-	 *            data to. Must be large enough to store the entire stream,
-	 *            unless headerOnly is true.
-	 * @param headerOnly
-	 *            if true the caller wants only {@code dstbuf.length} bytes.
-	 * @return number of bytes inflated into <code>dstbuf</code>.
-	 * @throws IOException
-	 *             this cursor does not match the provider or id and the proper
-	 *             window could not be acquired through the provider's cache.
-	 * @throws DataFormatException
-	 *             the inflater encountered an invalid chunk of data. Data
-	 *             stream corruption is likely.
-	 */
+	/// <summary>Inflate a region of the pack starting at <c>position</c>.</summary>
+	/// <param name="pack">the file the desired window is stored within.</param>
+	/// <param name="position">position within the file to read from.</param>
+	/// <param name="dstbuf">
+	/// destination buffer the inflater should output decompressed
+	///            data to. Must be large enough to store the entire stream,
+	///            unless headerOnly is true.
+	/// </param>
+	/// <param name="headerOnly">if true the caller wants only <c>dstbuf.length</c> bytes.</param>
+	/// <returns>number of bytes inflated into <c>dstbuf</c>.</returns>
+	/// <exception cref="System.IO.IOException">
+	/// this cursor does not match the provider or id and the proper
+	///             window could not be acquired through the provider's cache.
+	/// </exception>
+	/// <remarks>
+	/// Throws <c>DataFormatException</c> the inflater encountered an invalid chunk of data. Data
+	///             stream corruption is likely.
+	/// </remarks>
 	internal int Inflate(Pack pack, long position, byte[] dstbuf, bool headerOnly) {
 		PrepareInflater();
 		Pin(pack, position);
@@ -340,11 +334,7 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 
 	public override ObjectInserter CreatedFromInserter => createdFromInserter;
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Release the current window cursor.
-	 */
+	/// <summary>Release the current window cursor.</summary>
 	public override void Close() {
 		window = null;
 		baseCache = null;

@@ -17,10 +17,10 @@ using PersonIdent = NGit.PersonIdent;
 using Repository = NGit.Repository;
 using StringUtils = NGit.Util.StringUtils;
 
-/*
- * A {@link CachingSigningKeyDatabase} using the OpenSSH allowed signers file
- * and the OpenSSH key revocation list.
- */
+/// <summary>
+/// A <see cref="CachingSigningKeyDatabase"/> using the OpenSSH allowed signers file
+/// and the OpenSSH key revocation list.
+/// </summary>
 public class OpenSshSigningKeyDatabase : CachingSigningKeyDatabase {
 	// Keep caches of allowed signers and KRLs. Cache by canonical path.
 	private const int DEFAULT_CACHE_SIZE = 5;

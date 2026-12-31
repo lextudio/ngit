@@ -44,24 +44,17 @@ namespace NGit.Transport;
 using Sharpen;
 using PackStatistics = NGit.Storage.Pack.PackStatistics;
 
-/*
- * {@link org.eclipse.jgit.transport.PostUploadHook} that delegates to a list of
- * other hooks.
- * <p>
- * Hooks are run in the order passed to the constructor.
- *
- * @since 4.1
- */
+/// <summary>
+/// <see cref="PostUploadHook"/> that delegates to a list of
+/// other hooks.
+/// </summary>
+/// <remarks>Hooks are run in the order passed to the constructor.</remarks>
 public class PostUploadHookChain : PostUploadHook {
 	private readonly List<PostUploadHook> hooks;
 
-	/*
-	 * Create a new hook chaining the given hooks together.
-	 *
-	 * @param hooks
-	 *            hooks to execute, in order.
-	 * @return a new chain of the given hooks.
-	 */
+	/// <summary>Create a new hook chaining the given hooks together.</summary>
+	/// <param name="hooks">hooks to execute, in order.</param>
+	/// <returns>a new chain of the given hooks.</returns>
 	public static PostUploadHook NewChain(List<PostUploadHook> hooks) {
 		List<PostUploadHook> newHooks = hooks.Stream().Filter(new PredicateLambda<PostUploadHook>((hook) => !hook.Equals(PostUploadHook.NULL))).Collect<List<PostUploadHook>, object>(Collectors.ToList<PostUploadHook>());
 		if (newHooks.IsEmpty()) {

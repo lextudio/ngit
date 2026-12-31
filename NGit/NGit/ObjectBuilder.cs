@@ -13,13 +13,9 @@ using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 using References = NGit.Util.References;
 
-/*
- * Common base class for {@link CommitBuilder} and {@link TagBuilder}.
- *
- * @since 5.11
- */
+/// <summary>Common base class for <see cref="CommitBuilder"/> and <see cref="TagBuilder"/>.</summary>
 public abstract class ObjectBuilder {
-	/* Byte representation of "encoding". */
+	/// <summary>Byte representation of "encoding".</summary>
 	private static readonly byte[] hencoding = Constants.EncodeASCII("encoding");
 
 	//$NON-NLS-1$
@@ -31,133 +27,85 @@ public abstract class ObjectBuilder {
 
 	private Charset encoding = StandardCharsets.UTF_8;
 
-	/*
-	 * Retrieves the author of this object.
-	 *
-	 * @return the author of this object, or {@code null} if not set yet
-	 */
+	/// <summary>Retrieves the author of this object.</summary>
+	/// <value>the author of this object, or <c>null</c> if not set yet</value>
 	public virtual PersonIdent Author {
 		get {
 			return author;
 		}
-		/*
-		 * Sets the author (name, email address, and date) of this object.
-		 *
-		 * @param newAuthor
-		 *            the new author, must be non-{@code null}
-		 */
 		set {
 			author = Objects.RequireNonNull<PersonIdent>(value);
 		}
 	}
 
-	/*
-	 * Retrieves the GPG signature of this object.
-	 *
-	 * @return the GPG signature of this object, or {@code null} if the object
-	 *         is not signed
-	 * @since 5.3
-	 */
+	/// <summary>Retrieves the GPG signature of this object.</summary>
+	/// <value>
+	/// the GPG signature of this object, or <c>null</c> if the object
+	///         is not signed
+	/// </value>
 	public virtual global::NGit.GpgSignature GpgSignature {
 		get {
 			return gpgSignature;
 		}
-		/*
-		 * Sets the GPG signature of this object.
-		 * <p>
-		 * Note, the signature set here will change the payload of the object, i.e.
-		 * the output of {@link #build()} will include the signature. Thus, the
-		 * typical flow will be:
-		 * <ol>
-		 * <li>call {@link #build()} without a signature set to obtain payload</li>
-		 * <li>create {@link GpgSignature} from payload</li>
-		 * <li>set {@link GpgSignature}</li>
-		 * </ol>
-		 *
-		 * @param gpgSignature
-		 *            the signature to set or {@code null} to unset
-		 * @since 5.3
-		 */
 		set {
 			this.gpgSignature = value;
 		}
 	}
 
-	/*
-	 * Retrieves the complete message of the object.
-	 *
-	 * @return the complete message; can be {@code null}.
-	 */
+	/// <summary>Retrieves the complete message of the object.</summary>
+	/// <value>the complete message; can be <c>null</c>.</value>
 	public virtual string Message {
 		get {
 			return message;
 		}
-		/*
-		 * Sets the message (commit message, or message of an annotated tag).
-		 *
-		 * @param message
-		 *            the message.
-		 */
 		set {
 			this.message = value;
 		}
 	}
 
-	/*
-	 * Retrieves the encoding that should be used for the message text.
-	 *
-	 * @return the encoding that should be used for the message text.
-	 */
+	/// <summary>Retrieves the encoding that should be used for the message text.</summary>
+	/// <value>the encoding that should be used for the message text.</value>
 	public virtual Charset Encoding {
 		get {
 			return encoding;
 		}
-		/*
-		 * Sets the encoding for the object message.
-		 *
-		 * @param encoding
-		 *            the encoding to use.
-		 */
 		set {
 			this.encoding = value;
 		}
 	}
 
-	/*
-	 * Format this builder's state as a git object.
-	 *
-	 * @return this object in the canonical git format, suitable for storage in
-	 *         a repository.
-	 * @throws java.io.UnsupportedEncodingException
-	 *             the encoding specified by {@link #getEncoding()} is not
-	 *             supported by this Java runtime.
-	 */
+	/// <summary>Format this builder's state as a git object.</summary>
+	/// <returns>
+	/// this object in the canonical git format, suitable for storage in
+	///         a repository.
+	/// </returns>
+	/// <remarks>
+	/// Throws <c>java.io.UnsupportedEncodingException</c> the encoding specified by <see cref="ObjectBuilder.Encoding"/> is not
+	///             supported by this Java runtime.
+	/// </remarks>
 	public abstract byte[] Build();
 
-	/*
-	 * Writes signature to output as per <a href=
-	 * "https://github.com/git/git/blob/master/Documentation/technical/signature-format.txt#L66,L89">gpgsig
-	 * header</a>.
-	 * <p>
-	 * CRLF and CR will be sanitized to LF and signature will have a hanging
-	 * indent of one space starting with line two. A trailing line break is
-	 * <em>not</em> written; the caller is supposed to terminate the GPG
-	 * signature header by writing a single newline.
-	 * </p>
-	 *
-	 * @param in
-	 *            signature string with line breaks
-	 * @param out
-	 *            output stream
-	 * @param enforceAscii
-	 *            whether to throw {@link IllegalArgumentException} if non-ASCII
-	 *            characters are encountered
-	 * @throws IOException
-	 *             thrown by the output stream
-	 * @throws IllegalArgumentException
-	 *             if the signature string contains non 7-bit ASCII chars and
-	 *             {@code enforceAscii == true}
-	 */
+	/// <summary>
+	/// Writes signature to output as per <see href="https://github.com/git/git/blob/master/Documentation/technical/signature-format.txt#L66,L89">gpgsig
+	/// header</see>.
+	/// </summary>
+	/// <param name="in">signature string with line breaks</param>
+	/// <param name="out">output stream</param>
+	/// <param name="enforceAscii">
+	/// whether to throw <see cref="System.ArgumentException"/> if non-ASCII
+	///            characters are encountered
+	/// </param>
+	/// <exception cref="System.IO.IOException">thrown by the output stream</exception>
+	/// <exception cref="System.ArgumentException">
+	/// if the signature string contains non 7-bit ASCII chars and
+	///             <c>enforceAscii == true</c>
+	/// </exception>
+	/// <remarks>
+	/// CRLF and CR will be sanitized to LF and signature will have a hanging
+	/// indent of one space starting with line two. A trailing line break is
+	/// not written; the caller is supposed to terminate the GPG
+	/// signature header by writing a single newline.
+	/// </remarks>
 	internal static void WriteMultiLineHeader(string @in, OutputStream @out, bool enforceAscii) {
 		int length = @in.Length;
 		for (int i = 0; i < length; ++i) {
@@ -189,16 +137,10 @@ public abstract class ObjectBuilder {
 		}
 	}
 
-	/*
-	 * Writes an "encoding" header.
-	 *
-	 * @param encoding
-	 *            to write
-	 * @param out
-	 *            to write to
-	 * @throws IOException
-	 *             if writing fails
-	 */
+	/// <summary>Writes an "encoding" header.</summary>
+	/// <param name="encoding">to write</param>
+	/// <param name="out">to write to</param>
+	/// <exception cref="System.IO.IOException">if writing fails</exception>
 	internal static void WriteEncoding(Charset encoding, OutputStream @out) {
 		if (!References.IsSameObject<Charset>(encoding, StandardCharsets.UTF_8)) {
 			@out.Write(hencoding);

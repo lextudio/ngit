@@ -14,15 +14,13 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * Marker interface an object transport using Git pack transfers.
- * <p>
- * Implementations of PackTransport setup connections and move objects back and
- * forth by creating pack files on the source side and indexing them on the
- * receiving side.
- *
- * @see BasePackFetchConnection
- * @see BasePackPushConnection
- */
+/// <summary>Marker interface an object transport using Git pack transfers.</summary>
+/// <seealso cref="BasePackFetchConnection"/>
+/// <seealso cref="BasePackPushConnection"/>
+/// <remarks>
+/// Implementations of PackTransport setup connections and move objects back and
+/// forth by creating pack files on the source side and indexing them on the
+/// receiving side.
+/// </remarks>
 public interface PackTransport {
 }

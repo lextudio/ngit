@@ -11,23 +11,15 @@ namespace NGit.Internal;
 
 using Sharpen;
 
-/*
- * A boolean value that can also have an unset state.
- */
+/// <summary>A boolean value that can also have an unset state.</summary>
 public class BooleanTriState : Sharpen.Enum {
-	/*
-	 * Value equivalent to {@code true}.
-	 */
+	/// <summary>Value equivalent to <c>true</c>.</summary>
 	public static readonly BooleanTriState TRUE = (BooleanTriState)new BooleanTriState().Init("TRUE", 0);
 
-	/*
-	 * Value equivalent to {@code false}.
-	 */
+	/// <summary>Value equivalent to <c>false</c>.</summary>
 	public static readonly BooleanTriState FALSE = (BooleanTriState)new BooleanTriState().Init("FALSE", 1);
 
-	/*
-	 * Value is not set.
-	 */
+	/// <summary>Value is not set.</summary>
 	public static readonly BooleanTriState UNSET = (BooleanTriState)new BooleanTriState().Init("UNSET", 2);
 
 	private static readonly BooleanTriState[] values_ = { TRUE, FALSE, UNSET };

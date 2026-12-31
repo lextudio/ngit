@@ -11,16 +11,12 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * Ref storage format of a repository, using git's native names.
- *
- * @since 8.0
- */
+/// <summary>Ref storage format of a repository, using git's native names.</summary>
 public class RefStorageFormat : Sharpen.Enum, Config.ConfigEnum {
-	/* Files format ({@code files}). */
+	/// <summary>Files format (<c>files</c>).</summary>
 	public static readonly RefStorageFormat FILES = (RefStorageFormat)new RefStorageFormat(ConfigConstants.CONFIG_REF_STORAGE_FILES).Init("FILES", 0);
 
-	/* Reftable format ({@code reftable}). */
+	/// <summary>Reftable format (<c>reftable</c>).</summary>
 	public static readonly RefStorageFormat REFTABLE = (RefStorageFormat)new RefStorageFormat(ConfigConstants.CONFIG_REF_STORAGE_REFTABLE).Init("REFTABLE", 1);
 
 	private static readonly RefStorageFormat[] values_ = { FILES, REFTABLE };
@@ -47,14 +43,12 @@ public class RefStorageFormat : Sharpen.Enum, Config.ConfigEnum {
 		return configValue.Equals(@in);
 	}
 
-	/*
-	 * Parse a git ref storage format name.
-	 *
-	 * @param name
-	 *            format name, e.g. {@code files} or {@code reftable}.
-	 * @return the matching format, or {@code null} if {@code name} is
-	 *         {@code null} or not a known format.
-	 */
+	/// <summary>Parse a git ref storage format name.</summary>
+	/// <param name="name">format name, e.g. <c>files</c> or <c>reftable</c>.</param>
+	/// <returns>
+	/// the matching format, or <c>null</c> if <c>name</c> is
+	///         <c>null</c> or not a known format.
+	/// </returns>
 	public static RefStorageFormat FromConfigValue(string name) {
 		if (name != null) {
 			foreach (RefStorageFormat format in Values()) {

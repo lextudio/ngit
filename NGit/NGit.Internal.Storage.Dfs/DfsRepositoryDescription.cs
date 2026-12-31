@@ -11,33 +11,22 @@ namespace NGit.Internal.Storage.Dfs;
 
 using Sharpen;
 
-/*
- * A description of a Git repository on a DFS.
- */
+/// <summary>A description of a Git repository on a DFS.</summary>
 public class DfsRepositoryDescription {
 	private readonly string repositoryName;
 
-	/*
-	 * Initialize a new, empty repository description.
-	 */
+	/// <summary>Initialize a new, empty repository description.</summary>
 	public DfsRepositoryDescription() : this(null) {
 	}
 
-	/*
-	 * Initialize a new repository description.
-	 *
-	 * @param repositoryName
-	 *             the name of the repository.
-	 */
+	/// <summary>Initialize a new repository description.</summary>
+	/// <param name="repositoryName">the name of the repository.</param>
 	public DfsRepositoryDescription(string repositoryName) {
 		this.repositoryName = repositoryName;
 	}
 
-	/*
-	 * Get the name of the repository.
-	 *
-	 * @return the name of the repository.
-	 */
+	/// <summary>Get the name of the repository.</summary>
+	/// <value>the name of the repository.</value>
 	public virtual string RepositoryName => repositoryName;
 
 	public override int GetHashCode() {

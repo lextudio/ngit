@@ -34,19 +34,16 @@ using RevWalk = NGit.Revwalk.RevWalk;
 using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Storage for recorded push certificates.
- * <p>
- * Push certificates are stored in a special ref {@code refs/meta/push-certs}.
- * The filenames in the tree are ref names followed by the special suffix
- * <code>@{cert}</code>, and the contents are the latest push cert affecting
- * that ref. The special suffix allows storing certificates for both refs/foo
- * and refs/foo/bar in case those both existed at some point.
- *
- * @since 4.1
- */
+/// <summary>Storage for recorded push certificates.</summary>
+/// <remarks>
+/// Push certificates are stored in a special ref <c>refs/meta/push-certs</c>.
+/// The filenames in the tree are ref names followed by the special suffix
+/// <c>@{cert}</c>, and the contents are the latest push cert affecting
+/// that ref. The special suffix allows storing certificates for both refs/foo
+/// and refs/foo/bar in case those both existed at some point.
+/// </remarks>
 public class PushCertificateStore : AutoCloseable {
-	/* Ref name storing push certificates. */
+	/// <summary>Ref name storing push certificates.</summary>
 	internal const string REF_NAME = "refs/meta/push-certs";
 
 	//$NON-NLS-1$
@@ -72,25 +69,18 @@ public class PushCertificateStore : AutoCloseable {
 
 	internal RevCommit commit;
 
-	/*
-	 * Create a new store backed by the given repository.
-	 *
-	 * @param db
-	 *            the repository.
-	 */
+	/// <summary>Create a new store backed by the given repository.</summary>
+	/// <param name="db">the repository.</param>
 	public PushCertificateStore(Repository db) {
 		this.db = db;
 		pending = new ArrayList<PushCertificateStore.PendingCert>();
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Close resources opened by this store.
-	 * <p>
-	 * If {@link #get(String)} was called, closes the cached object reader
-	 * created by that method. Does not close the underlying repository.
-	 */
+	/// <summary>Close resources opened by this store.</summary>
+	/// <remarks>
+	/// If <see cref="PushCertificateStore.Get"/> was called, closes the cached object reader
+	/// created by that method. Does not close the underlying repository.
+	/// </remarks>
 	public virtual void Close() {
 		if (reader != null) {
 			reader.Close();
@@ -99,20 +89,18 @@ public class PushCertificateStore : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Get latest push certificate associated with a ref.
-	 * <p>
-	 * Lazily opens {@code refs/meta/push-certs} and reads from the repository as
-	 * necessary. The state is cached between calls to {@code get}; to reread the,
-	 * call {@link #close()} first.
-	 *
-	 * @param refName
-	 *            the ref name to get the certificate for.
-	 * @return last certificate affecting the ref, or null if no cert was recorded
-	 *         for the last update to this ref.
-	 * @throws java.io.IOException
-	 *             if a problem occurred reading the repository.
-	 */
+	/// <summary>Get latest push certificate associated with a ref.</summary>
+	/// <param name="refName">the ref name to get the certificate for.</param>
+	/// <returns>
+	/// last certificate affecting the ref, or null if no cert was recorded
+	///         for the last update to this ref.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if a problem occurred reading the repository.</exception>
+	/// <remarks>
+	/// Lazily opens <c>refs/meta/push-certs</c> and reads from the repository as
+	/// necessary. The state is cached between calls to <c>get</c>; to reread the,
+	/// call <c>close()</c> first.
+	/// </remarks>
 	public virtual PushCertificate Get(string refName) {
 		if (reader == null) {
 			Load();
@@ -209,24 +197,23 @@ public class PushCertificateStore : AutoCloseable {
 		internal readonly PushCertificateStore outer_;
 	}
 
-	/*
-	 * Iterate over all push certificates affecting a ref.
-	 * <p>
-	 * Only includes push certificates actually stored in the tree; see class
-	 * Javadoc for conditions where this might not include all push certs ever
-	 * seen for this ref.
-	 * <p>
-	 * The returned iterable may be iterated multiple times, and push certs will
-	 * be re-read from the current state of the store on each call to {@link
-	 * Iterable#iterator()}. However, method calls on the returned iterator may
-	 * fail if {@code save} or {@code close} is called on the enclosing store
-	 * during iteration.
-	 *
-	 * @param refName
-	 *            the ref name to get certificates for.
-	 * @return iterable over certificates; must be fully iterated in order to
-	 *         close resources.
-	 */
+	/// <summary>Iterate over all push certificates affecting a ref.</summary>
+	/// <param name="refName">the ref name to get certificates for.</param>
+	/// <returns>
+	/// iterable over certificates; must be fully iterated in order to
+	///         close resources.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// Only includes push certificates actually stored in the tree; see class
+	/// Javadoc for conditions where this might not include all push certs ever
+	/// seen for this ref.
+	/// </para><para>
+	/// The returned iterable may be iterated multiple times, and push certs will
+	/// be re-read from the current state of the store on each call to <c>Iterable.iterator()</c>. However, method calls on the returned iterator may
+	/// fail if <c>save</c> or <c>close</c> is called on the enclosing store
+	/// during iteration.</para>
+	/// </remarks>
 	public virtual Iterable<PushCertificate> GetAll(string refName) {
 		return new IterableLambda<PushCertificate>(() => new Iterator_1(this, refName));
 	}
@@ -257,69 +244,68 @@ public class PushCertificateStore : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Put a certificate to be saved to the store.
-	 * <p>
-	 * Writes the contents of this certificate for each ref mentioned. It is up
-	 * to the caller to ensure this certificate accurately represents the state
-	 * of the ref.
-	 * <p>
-	 * Pending certificates added to this method are not returned by
-	 * {@link #get(String)} and {@link #getAll(String)} until after calling
-	 * {@link #save()}.
-	 *
-	 * @param cert
-	 *            certificate to store.
-	 * @param ident
-	 *            identity for the commit that stores this certificate. Pending
-	 *            certificates are sorted by identity timestamp during
-	 *            {@link #save()}.
-	 */
+	/// <summary>Put a certificate to be saved to the store.</summary>
+	/// <param name="cert">certificate to store.</param>
+	/// <param name="ident">
+	/// identity for the commit that stores this certificate. Pending
+	///            certificates are sorted by identity timestamp during
+	///            <see cref="PushCertificateStore.Save"/>.
+	/// </param>
+	/// <remarks>
+	/// <para>
+	/// Writes the contents of this certificate for each ref mentioned. It is up
+	/// to the caller to ensure this certificate accurately represents the state
+	/// of the ref.
+	/// </para><para>
+	/// Pending certificates added to this method are not returned by
+	/// <see cref="PushCertificateStore.Get"/> and <see cref="PushCertificateStore.GetAll"/> until after calling
+	/// <see cref="PushCertificateStore.Save"/>.</para>
+	/// </remarks>
 	public virtual void Put(PushCertificate cert, PersonIdent ident) {
 		Put(cert, ident, null);
 	}
 
-	/*
-	 * Put a certificate to be saved to the store, matching a set of commands.
-	 * <p>
-	 * Like {@link #put(PushCertificate, PersonIdent)}, except a value is only
-	 * stored for a push certificate if there is a corresponding command in the
-	 * list that exactly matches the old/new values mentioned in the push
-	 * certificate.
-	 * <p>
-	 * Pending certificates added to this method are not returned by
-	 * {@link #get(String)} and {@link #getAll(String)} until after calling
-	 * {@link #save()}.
-	 *
-	 * @param cert
-	 *            certificate to store.
-	 * @param ident
-	 *            identity for the commit that stores this certificate. Pending
-	 *            certificates are sorted by identity timestamp during
-	 *            {@link #save()}.
-	 * @param matching
-	 *            only store certs for the refs listed in this list whose values
-	 *            match the commands in the cert.
-	 */
+	/// <summary>Put a certificate to be saved to the store, matching a set of commands.</summary>
+	/// <param name="cert">certificate to store.</param>
+	/// <param name="ident">
+	/// identity for the commit that stores this certificate. Pending
+	///            certificates are sorted by identity timestamp during
+	///            <see cref="PushCertificateStore.Save"/>.
+	/// </param>
+	/// <param name="matching">
+	/// only store certs for the refs listed in this list whose values
+	///            match the commands in the cert.
+	/// </param>
+	/// <remarks>
+	/// <para>
+	/// Like <see cref="PushCertificateStore.Put"/>, except a value is only
+	/// stored for a push certificate if there is a corresponding command in the
+	/// list that exactly matches the old/new values mentioned in the push
+	/// certificate.
+	/// </para><para>
+	/// Pending certificates added to this method are not returned by
+	/// <see cref="PushCertificateStore.Get"/> and <see cref="PushCertificateStore.GetAll"/> until after calling
+	/// <see cref="PushCertificateStore.Save"/>.</para>
+	/// </remarks>
 	public virtual void Put(PushCertificate cert, PersonIdent ident, Collection<ReceiveCommand> matching) {
 		pending.Add(new PushCertificateStore.PendingCert(cert, ident, matching));
 	}
 
-	/*
-	 * Save pending certificates to the store.
-	 * <p>
-	 * One commit is created per certificate added with
-	 * {@link #put(PushCertificate, PersonIdent)}, in order of identity
-	 * timestamps, and a single ref update is performed.
-	 * <p>
-	 * The pending list is cleared if and only the ref update fails, which
-	 * allows for easy retries in case of lock failure.
-	 *
-	 * @return the result of attempting to update the ref.
-	 * @throws java.io.IOException
-	 *             if there was an error reading from or writing to the
-	 *             repository.
-	 */
+	/// <summary>Save pending certificates to the store.</summary>
+	/// <returns>the result of attempting to update the ref.</returns>
+	/// <exception cref="System.IO.IOException">
+	/// if there was an error reading from or writing to the
+	///             repository.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// One commit is created per certificate added with
+	/// <see cref="PushCertificateStore.Put"/>, in order of identity
+	/// timestamps, and a single ref update is performed.
+	/// </para><para>
+	/// The pending list is cleared if and only the ref update fails, which
+	/// allows for easy retries in case of lock failure.</para>
+	/// </remarks>
 	public virtual RefUpdate.Result Save() {
 		ObjectId newId = Write();
 		if (newId == null) {
@@ -343,25 +329,24 @@ public class PushCertificateStore : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Save pending certificates to the store in an existing batch ref update.
-	 * <p>
-	 * One commit is created per certificate added with
-	 * {@link #put(PushCertificate, PersonIdent)}, in order of identity
-	 * timestamps, all commits are flushed, and a single command is added to the
-	 * batch.
-	 * <p>
-	 * The cached ref value and pending list are <em>not</em> cleared. If the
-	 * ref update succeeds, the caller is responsible for calling
-	 * {@link #close()} and/or {@link #clear()}.
-	 *
-	 * @param batch
-	 *            update to save to.
-	 * @return whether a command was added to the batch.
-	 * @throws java.io.IOException
-	 *             if there was an error reading from or writing to the
-	 *             repository.
-	 */
+	/// <summary>Save pending certificates to the store in an existing batch ref update.</summary>
+	/// <param name="batch">update to save to.</param>
+	/// <returns>whether a command was added to the batch.</returns>
+	/// <exception cref="System.IO.IOException">
+	/// if there was an error reading from or writing to the
+	///             repository.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// One commit is created per certificate added with
+	/// <see cref="PushCertificateStore.Put"/>, in order of identity
+	/// timestamps, all commits are flushed, and a single command is added to the
+	/// batch.
+	/// </para><para>
+	/// The cached ref value and pending list are not cleared. If the
+	/// ref update succeeds, the caller is responsible for calling
+	/// <c>close()</c> and/or <see cref="PushCertificateStore.Clear"/>.</para>
+	/// </remarks>
 	public virtual bool Save(BatchRefUpdate batch) {
 		ObjectId newId = Write();
 		if (newId == null || newId.Equals(commit)) {
@@ -371,10 +356,10 @@ public class PushCertificateStore : AutoCloseable {
 		return true;
 	}
 
-	/*
-	 * Clear pending certificates added with {@link #put(PushCertificate,
-	 * PersonIdent)}.
-	 */
+	/// <summary>
+	/// Clear pending certificates added with <c>put(PushCertificate,
+	/// PersonIdent)</c>.
+	/// </summary>
 	public virtual void Clear() {
 		pending.Clear();
 	}

@@ -14,13 +14,12 @@ using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
 
-/*
- * Description of an object stored in a pack file, including offset.
- * <p>
- * When objects are stored in packs Git needs the ObjectId and the offset
- * (starting position of the object data) to perform random-access reads of
- * objects from the pack. This extension of ObjectId includes the offset.
- */
+/// <summary>Description of an object stored in a pack file, including offset.</summary>
+/// <remarks>
+/// When objects are stored in packs Git needs the ObjectId and the offset
+/// (starting position of the object data) to perform random-access reads of
+/// objects from the pack. This extension of ObjectId includes the offset.
+/// </remarks>
 public class PackedObjectInfo : global::NGit.ObjectIdOwnerMap.Entry {
 	private long offset;
 
@@ -37,120 +36,71 @@ public class PackedObjectInfo : global::NGit.ObjectIdOwnerMap.Entry {
 		crc = packedCRC;
 	}
 
-	/*
-	 * Create a new structure to remember information about an object.
-	 *
-	 * @param id
-	 *            the identity of the object the new instance tracks.
-	 */
+	/// <summary>Create a new structure to remember information about an object.</summary>
+	/// <param name="id">the identity of the object the new instance tracks.</param>
 	public PackedObjectInfo(AnyObjectId id) : base(id) {
 	}
 
-	/*
-	 * Get offset in pack when object has been already written
-	 *
-	 * @return offset in pack when object has been already written, or 0 if it
-	 *         has not been written yet
-	 */
+	/// <summary>Get offset in pack when object has been already written</summary>
+	/// <value>
+	/// offset in pack when object has been already written, or 0 if it
+	///         has not been written yet
+	/// </value>
 	public virtual long Offset {
 		get {
 			return offset;
 		}
-		/*
-		 * Set the offset in pack when object has been written to.
-		 *
-		 * @param offset
-		 *            offset where written object starts
-		 */
 		set {
 			this.offset = value;
 		}
 	}
 
-	/*
-	 * Get the 32 bit CRC checksum for the packed data.
-	 *
-	 * @return the 32 bit CRC checksum for the packed data.
-	 */
+	/// <summary>Get the 32 bit CRC checksum for the packed data.</summary>
+	/// <value>the 32 bit CRC checksum for the packed data.</value>
 	public virtual int CRC {
 		get {
 			return crc;
 		}
-		/*
-		 * Record the 32 bit CRC checksum for the packed data.
-		 *
-		 * @param crc
-		 *            checksum of all packed data (including object type code,
-		 *            inflated length and delta base reference) as computed by
-		 *            {@link java.util.zip.CRC32}.
-		 */
 		set {
 			this.crc = value;
 		}
 	}
 
-	/*
-	 * Get the object type.
-	 *
-	 * @return the object type. The default type is OBJ_BAD, which is considered
-	 *         as unknown or invalid type.
-	 * @since 4.9
-	 */
+	/// <summary>Get the object type.</summary>
+	/// <value>
+	/// the object type. The default type is OBJ_BAD, which is considered
+	///         as unknown or invalid type.
+	/// </value>
 	public virtual int Type => type;
 
-	/*
-	 * Record the object type if applicable.
-	 *
-	 * @param type
-	 *            the object type.
-	 * @since 4.9
-	 */
+	/// <summary>Record the object type if applicable.</summary>
+	/// <param name="type">the object type.</param>
 	public virtual void SetType(int type) {
 		this.type = type;
 	}
 
-	/*
-	 * Size in storage (maybe deflated and/or deltified).
-	 *
-	 * This is the size in storage. In packs, this is the bytes used by the
-	 * object contents (themselves or as deltas) compressed by zlib (deflated).
-	 *
-	 * @return size in storage
-	 */
+	/// <summary>
+	/// Size in storage (maybe deflated and/or deltified).
+	///
+	/// This is the size in storage. In packs, this is the bytes used by the
+	/// object contents (themselves or as deltas) compressed by zlib (deflated).
+	/// </summary>
+	/// <value>size in storage</value>
 	internal virtual long Size {
 		get {
 			return sizeBeforeInflating;
 		}
-		/*
-		 * Size in storage
-		 *
-		 * @param sizeBeforeInflating
-		 *            size before inflating
-		 */
 		set {
 			this.sizeBeforeInflating = value;
 		}
 	}
 
-	/*
-	 * Get full size (inflated, undeltified)
-	 *
-	 * @return size of the object (inflated, undeltified)
-	 *
-	 * @since 6.4
-	 */
+	/// <summary>Get full size (inflated, undeltified)</summary>
+	/// <value>size of the object (inflated, undeltified)</value>
 	public virtual long FullSize {
 		get {
 			return fullSize;
 		}
-		/*
-		 * Real (materialized) size of the object (inflated, undeltified)
-		 *
-		 * @param size
-		 *            size of the object in bytes, without compressing nor
-		 *            deltifying
-		 * @since 6.4
-		 */
 		set {
 			this.fullSize = value;
 		}

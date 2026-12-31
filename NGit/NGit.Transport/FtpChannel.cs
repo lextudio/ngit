@@ -11,17 +11,13 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * An interface providing FTP operations over a {@link RemoteSession}. All
- * operations are supposed to throw {@link FtpException} for remote file system
- * errors and other IOExceptions on connection errors.
- *
- * @since 5.2
- */
+/// <summary>
+/// An interface providing FTP operations over a <see cref="RemoteSession"/>. All
+/// operations are supposed to throw <see cref="FtpChannel.FtpException"/> for remote file system
+/// errors and other IOExceptions on connection errors.
+/// </summary>
 public interface FtpChannel {
-	/*
-	 * An {@link Exception} for reporting SFTP errors.
-	 */
+	/// <summary>An <see cref="System.Exception"/> for reporting SFTP errors.</summary>
 	public class FtpException : System.IO.IOException {
 		public const int OK = 0;
 
@@ -50,52 +46,30 @@ public interface FtpChannel {
 		public virtual int Status => status;
 	}
 
-	/*
-	 * Connects the {@link FtpChannel} to the remote end.
-	 *
-	 * @param timeout
-	 *            for establishing the FTP connection
-	 * @param unit
-	 *            of the {@code timeout}
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Connects the <see cref="FtpChannel"/> to the remote end.</summary>
+	/// <param name="timeout">for establishing the FTP connection</param>
+	/// <param name="unit">of the <c>timeout</c></param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	void Connect(int timeout, TimeUnit unit);
 
-	/*
-	 * Disconnects and {@link FtpChannel}.
-	 */
+	/// <summary>Disconnects and <see cref="FtpChannel"/>.</summary>
 	void Disconnect();
 
-	/*
-	 * Whether the FtpChannel is connected
-	 *
-	 * @return whether the {@link FtpChannel} is connected
-	 */
+	/// <summary>Whether the FtpChannel is connected</summary>
+	/// <value>whether the <see cref="FtpChannel"/> is connected</value>
 	bool IsConnected { get; }
 
-	/*
-	 * Changes the current remote directory.
-	 *
-	 * @param path
-	 *            target directory
-	 * @throws IOException
-	 *             if the operation could not be performed remotely
-	 */
+	/// <summary>Changes the current remote directory.</summary>
+	/// <param name="path">target directory</param>
+	/// <exception cref="System.IO.IOException">if the operation could not be performed remotely</exception>
 	void Cd(string path);
 
-	/*
-	 * Get current remote directory path
-	 *
-	 * @return the current remote directory path
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Get current remote directory path</summary>
+	/// <returns>the current remote directory path</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	string Pwd();
 
-	/*
-	 * Simplified remote directory entry.
-	 */
+	/// <summary>Simplified remote directory entry.</summary>
 	public interface DirEntry {
 		string Filename { get; }
 
@@ -104,82 +78,51 @@ public interface FtpChannel {
 		bool IsDirectory { get; }
 	}
 
-	/*
-	 * Lists contents of a remote directory
-	 *
-	 * @param path
-	 *            of the directory to list
-	 * @return the directory entries
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Lists contents of a remote directory</summary>
+	/// <param name="path">of the directory to list</param>
+	/// <returns>the directory entries</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	Collection<FtpChannel.DirEntry> Ls(string path);
 
-	/*
-	 * Deletes a directory on the remote file system. The directory must be
-	 * empty.
-	 *
-	 * @param path
-	 *            to delete
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Deletes a directory on the remote file system. The directory must be
+	/// empty.
+	/// </summary>
+	/// <param name="path">to delete</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	void Rmdir(string path);
 
-	/*
-	 * Creates a directory on the remote file system.
-	 *
-	 * @param path
-	 *            to create
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Creates a directory on the remote file system.</summary>
+	/// <param name="path">to create</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	void Mkdir(string path);
 
-	/*
-	 * Obtain an {@link InputStream} to read the contents of a remote file.
-	 *
-	 * @param path
-	 *            of the file to read
-	 *
-	 * @return the stream to read from
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Obtain an <c>InputStream</c> to read the contents of a remote file.</summary>
+	/// <param name="path">of the file to read</param>
+	/// <returns>the stream to read from</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	InputStream Get(string path);
 
-	/*
-	 * Obtain an {@link OutputStream} to write to a remote file. If the file
-	 * exists already, it will be overwritten.
-	 *
-	 * @param path
-	 *            of the file to read
-	 *
-	 * @return the stream to read from
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Obtain an <c>OutputStream</c> to write to a remote file. If the file
+	/// exists already, it will be overwritten.
+	/// </summary>
+	/// <param name="path">of the file to read</param>
+	/// <returns>the stream to read from</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	OutputStream Put(string path);
 
-	/*
-	 * Deletes a file on the remote file system.
-	 *
-	 * @param path
-	 *            to delete
-	 * @throws IOException
-	 *             if the file does not exist or could otherwise not be deleted
-	 */
+	/// <summary>Deletes a file on the remote file system.</summary>
+	/// <param name="path">to delete</param>
+	/// <exception cref="System.IO.IOException">if the file does not exist or could otherwise not be deleted</exception>
 	void Rm(string path);
 
-	/*
-	 * Deletes a file on the remote file system. If the file does not exist, no
-	 * exception is thrown.
-	 *
-	 * @param path
-	 *            to delete
-	 * @throws IOException
-	 *             if the file exist but could not be deleted
-	 */
+	/// <summary>
+	/// Deletes a file on the remote file system. If the file does not exist, no
+	/// exception is thrown.
+	/// </summary>
+	/// <param name="path">to delete</param>
+	/// <exception cref="System.IO.IOException">if the file exist but could not be deleted</exception>
 	void Delete(string path) {
 		try {
 			Rm(path);
@@ -195,19 +138,13 @@ public interface FtpChannel {
 		}
 	}
 
-	/*
-	 * Renames a file on the remote file system. If {@code to} exists, it is
-	 * replaced by {@code from}. (POSIX rename() semantics)
-	 *
-	 * @param from
-	 *            original name of the file
-	 * @param to
-	 *            new name of the file
-	 * @throws IOException
-	 *             if an IO error occurred
-	 * @see <a href=
-	 *      "http://pubs.opengroup.org/onlinepubs/9699919799/functions/rename.html">stdio.h:
-	 *      rename()</a>
-	 */
+	/// <summary>
+	/// Renames a file on the remote file system. If <c>to</c> exists, it is
+	/// replaced by <c>from</c>. (POSIX rename() semantics)
+	/// </summary>
+	/// <param name="from">original name of the file</param>
+	/// <param name="to">new name of the file</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <seealso href="http://pubs.opengroup.org/onlinepubs/9699919799/functions/rename.html"/>
 	void Rename(string from, string to);
 }

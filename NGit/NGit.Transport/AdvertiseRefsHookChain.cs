@@ -11,28 +11,25 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * {@link org.eclipse.jgit.transport.AdvertiseRefsHook} that delegates to a list
- * of other hooks.
- * <p>
- * Hooks are run in the order passed to the constructor. A hook may inspect or
- * modify the results of the previous hooks in the chain by calling
- * {@link org.eclipse.jgit.transport.UploadPack#getAdvertisedRefs()}, or
- * {@link org.eclipse.jgit.transport.ReceivePack#getAdvertisedRefs()} or
- * {@link org.eclipse.jgit.transport.ReceivePack#getAdvertisedObjects()}.
- */
+/// <summary>
+/// <see cref="AdvertiseRefsHook"/> that delegates to a list
+/// of other hooks.
+/// </summary>
+/// <remarks>
+/// Hooks are run in the order passed to the constructor. A hook may inspect or
+/// modify the results of the previous hooks in the chain by calling
+/// <see cref="UploadPack.AdvertisedRefs"/>, or
+/// <see cref="ReceivePack.AdvertisedRefs"/> or
+/// <see cref="ReceivePack.AdvertisedObjects"/>.
+/// </remarks>
 public class AdvertiseRefsHookChain : AdvertiseRefsHook {
 	private readonly AdvertiseRefsHook[] hooks;
 
 	private readonly int count;
 
-	/*
-	 * Create a new hook chaining the given hooks together.
-	 *
-	 * @param hooks
-	 *            hooks to execute, in order.
-	 * @return a new hook chain of the given hooks.
-	 */
+	/// <summary>Create a new hook chaining the given hooks together.</summary>
+	/// <param name="hooks">hooks to execute, in order.</param>
+	/// <returns>a new hook chain of the given hooks.</returns>
 	public static AdvertiseRefsHook NewChain<T0_>(List<T0_> hooks) where T0_ : class, AdvertiseRefsHook {
 		AdvertiseRefsHook[] newHooks = new AdvertiseRefsHook[hooks.Size()];
 		int i = 0;

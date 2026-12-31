@@ -16,164 +16,171 @@ using Sharpen;
 using ObjectId = NGit.ObjectId;
 using ProgressMonitor = NGit.ProgressMonitor;
 using Ref = NGit.Ref;
+using TransportException = NGit.Errors.TransportException;
 
-/*
- * Lists known refs from the remote and copies objects of selected refs.
- * <p>
- * A fetch connection typically connects to the <code>git-upload-pack</code>
- * service running where the remote repository is stored. This provides a
- * one-way object transfer service to copy objects from the remote repository
- * into this local repository.
- * <p>
- * Instances of a FetchConnection must be created by a
- * {@link org.eclipse.jgit.transport.Transport} that implements a specific
- * object transfer protocol that both sides of the connection understand.
- * <p>
- * FetchConnection instances are not thread safe and may be accessed by only one
- * thread at a time.
- *
- * @see Transport
- */
+/// <summary>Lists known refs from the remote and copies objects of selected refs.</summary>
+/// <seealso cref="Transport"/>
+/// <remarks>
+/// <para>
+/// A fetch connection typically connects to the <c>git-upload-pack</c>
+/// service running where the remote repository is stored. This provides a
+/// one-way object transfer service to copy objects from the remote repository
+/// into this local repository.
+/// </para><para>
+/// Instances of a FetchConnection must be created by a
+/// <see cref="Transport"/> that implements a specific
+/// object transfer protocol that both sides of the connection understand.
+/// </para><para>
+/// FetchConnection instances are not thread safe and may be accessed by only one
+/// thread at a time.</para>
+/// </remarks>
 public interface FetchConnection : Connection {
-	/*
-	 * Fetch objects we don't have but that are reachable from advertised refs.
-	 * <p>
-	 * Only one call per connection is allowed. Subsequent calls will result in
-	 * {@link org.eclipse.jgit.errors.TransportException}.
-	 * </p>
-	 * <p>
-	 * Implementations are free to use network connections as necessary to
-	 * efficiently (for both client and server) transfer objects from the remote
-	 * repository into this repository. When possible implementations should
-	 * avoid replacing/overwriting/duplicating an object already available in
-	 * the local destination repository. Locally available objects and packs
-	 * should always be preferred over remotely available objects and packs.
-	 * {@link org.eclipse.jgit.transport.Transport#isFetchThin()} should be
-	 * honored if applicable.
-	 * </p>
-	 *
-	 * @param monitor
-	 *            progress monitor to inform the end-user about the amount of
-	 *            work completed, or to indicate cancellation. Implementations
-	 *            should poll the monitor at regular intervals to look for
-	 *            cancellation requests from the user.
-	 * @param want
-	 *            one or more refs advertised by this connection that the caller
-	 *            wants to store locally.
-	 * @param have
-	 *            additional objects known to exist in the destination
-	 *            repository, especially if they aren't yet reachable by the ref
-	 *            database. Connections should take this set as an addition to
-	 *            what is reachable through all Refs, not in replace of it.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             objects could not be copied due to a network failure,
-	 *             protocol error, or error on remote side, or connection was
-	 *             already used for fetch.
-	 */
+	/// <summary>Fetch objects we don't have but that are reachable from advertised refs.</summary>
+	/// <param name="monitor">
+	/// progress monitor to inform the end-user about the amount of
+	///            work completed, or to indicate cancellation. Implementations
+	///            should poll the monitor at regular intervals to look for
+	///            cancellation requests from the user.
+	/// </param>
+	/// <param name="want">
+	/// one or more refs advertised by this connection that the caller
+	///            wants to store locally.
+	/// </param>
+	/// <param name="have">
+	/// additional objects known to exist in the destination
+	///            repository, especially if they aren't yet reachable by the ref
+	///            database. Connections should take this set as an addition to
+	///            what is reachable through all Refs, not in replace of it.
+	/// </param>
+	/// <exception cref="TransportException">
+	/// objects could not be copied due to a network failure,
+	///             protocol error, or error on remote side, or connection was
+	///             already used for fetch.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// Only one call per connection is allowed. Subsequent calls will result in
+	/// <see cref="TransportException"/>.
+	/// </para>
+	/// <para>
+	/// Implementations are free to use network connections as necessary to
+	/// efficiently (for both client and server) transfer objects from the remote
+	/// repository into this repository. When possible implementations should
+	/// avoid replacing/overwriting/duplicating an object already available in
+	/// the local destination repository. Locally available objects and packs
+	/// should always be preferred over remotely available objects and packs.
+	/// <see cref="Transport.FetchThin"/> should be
+	/// honored if applicable.
+	/// </para>
+	/// </remarks>
 	void Fetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have);
 
-	/*
-	 * Fetch objects we don't have but that are reachable from advertised refs.
-	 * <p>
-	 * Only one call per connection is allowed. Subsequent calls will result in
-	 * {@link org.eclipse.jgit.errors.TransportException}.
-	 * </p>
-	 * <p>
-	 * Implementations are free to use network connections as necessary to
-	 * efficiently (for both client and server) transfer objects from the remote
-	 * repository into this repository. When possible implementations should
-	 * avoid replacing/overwriting/duplicating an object already available in
-	 * the local destination repository. Locally available objects and packs
-	 * should always be preferred over remotely available objects and packs.
-	 * {@link org.eclipse.jgit.transport.Transport#isFetchThin()} should be
-	 * honored if applicable.
-	 * </p>
-	 *
-	 * @param monitor
-	 *            progress monitor to inform the end-user about the amount of
-	 *            work completed, or to indicate cancellation. Implementations
-	 *            should poll the monitor at regular intervals to look for
-	 *            cancellation requests from the user.
-	 * @param want
-	 *            one or more refs advertised by this connection that the caller
-	 *            wants to store locally.
-	 * @param have
-	 *            additional objects known to exist in the destination
-	 *            repository, especially if they aren't yet reachable by the ref
-	 *            database. Connections should take this set as an addition to
-	 *            what is reachable through all Refs, not in replace of it.
-	 * @param out
-	 *            OutputStream to write sideband messages to
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             objects could not be copied due to a network failure,
-	 *             protocol error, or error on remote side, or connection was
-	 *             already used for fetch.
-	 * @since 3.0
-	 */
+	/// <summary>Fetch objects we don't have but that are reachable from advertised refs.</summary>
+	/// <param name="monitor">
+	/// progress monitor to inform the end-user about the amount of
+	///            work completed, or to indicate cancellation. Implementations
+	///            should poll the monitor at regular intervals to look for
+	///            cancellation requests from the user.
+	/// </param>
+	/// <param name="want">
+	/// one or more refs advertised by this connection that the caller
+	///            wants to store locally.
+	/// </param>
+	/// <param name="have">
+	/// additional objects known to exist in the destination
+	///            repository, especially if they aren't yet reachable by the ref
+	///            database. Connections should take this set as an addition to
+	///            what is reachable through all Refs, not in replace of it.
+	/// </param>
+	/// <param name="out">OutputStream to write sideband messages to</param>
+	/// <exception cref="TransportException">
+	/// objects could not be copied due to a network failure,
+	///             protocol error, or error on remote side, or connection was
+	///             already used for fetch.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// Only one call per connection is allowed. Subsequent calls will result in
+	/// <see cref="TransportException"/>.
+	/// </para>
+	/// <para>
+	/// Implementations are free to use network connections as necessary to
+	/// efficiently (for both client and server) transfer objects from the remote
+	/// repository into this repository. When possible implementations should
+	/// avoid replacing/overwriting/duplicating an object already available in
+	/// the local destination repository. Locally available objects and packs
+	/// should always be preferred over remotely available objects and packs.
+	/// <see cref="Transport.FetchThin"/> should be
+	/// honored if applicable.
+	/// </para>
+	/// </remarks>
 	void Fetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have, OutputStream @out);
 
-	/*
-	 * Did the last {@link #fetch(ProgressMonitor, Collection, Set)} get tags?
-	 * <p>
-	 * Some Git aware transports are able to implicitly grab an annotated tag if
-	 * {@link org.eclipse.jgit.transport.TagOpt#AUTO_FOLLOW} or
-	 * {@link org.eclipse.jgit.transport.TagOpt#FETCH_TAGS} was selected and the
-	 * object the tag peels to (references) was transferred as part of the last
-	 * {@link #fetch(ProgressMonitor, Collection, Set)} call. If it is possible
-	 * for such tags to have been included in the transfer this method returns
-	 * true, allowing the caller to attempt tag discovery.
-	 * <p>
-	 * By returning only true/false (and not the actual list of tags obtained)
-	 * the transport itself does not need to be aware of whether or not tags
-	 * were included in the transfer.
-	 *
-	 * @return true if the last fetch call implicitly included tag objects;
-	 *         false if tags were not implicitly obtained.
-	 */
+	/// <summary>Did the last <see cref="FetchConnection.Fetch"/> get tags?</summary>
+	/// <returns>
+	/// true if the last fetch call implicitly included tag objects;
+	///         false if tags were not implicitly obtained.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// Some Git aware transports are able to implicitly grab an annotated tag if
+	/// <see cref="TagOpt.AUTO_FOLLOW"/> or
+	/// <see cref="TagOpt.FETCH_TAGS"/> was selected and the
+	/// object the tag peels to (references) was transferred as part of the last
+	/// <see cref="FetchConnection.Fetch"/> call. If it is possible
+	/// for such tags to have been included in the transfer this method returns
+	/// true, allowing the caller to attempt tag discovery.
+	/// </para><para>
+	/// By returning only true/false (and not the actual list of tags obtained)
+	/// the transport itself does not need to be aware of whether or not tags
+	/// were included in the transfer.</para>
+	/// </remarks>
 	bool DidFetchIncludeTags();
 
-	/*
-	 * Did the last {@link #fetch(ProgressMonitor, Collection, Set)} validate
-	 * graph?
-	 * <p>
-	 * Some transports walk the object graph on the client side, with the client
-	 * looking for what objects it is missing and requesting them individually
-	 * from the remote peer. By virtue of completing the fetch call the client
-	 * implicitly tested the object connectivity, as every object in the graph
-	 * was either already local or was requested successfully from the peer. In
-	 * such transports this method returns true.
-	 * <p>
-	 * Some transports assume the remote peer knows the Git object graph and is
-	 * able to supply a fully connected graph to the client (although it may
-	 * only be transferring the parts the client does not yet have). Its faster
-	 * to assume such remote peers are well behaved and send the correct
-	 * response to the client. In such transports this method returns false.
-	 *
-	 * @return true if the last fetch had to perform a connectivity check on the
-	 *         client side in order to succeed; false if the last fetch assumed
-	 *         the remote peer supplied a complete graph.
-	 */
+	/// <summary>
+	/// Did the last <see cref="FetchConnection.Fetch"/> validate
+	/// graph?
+	/// </summary>
+	/// <returns>
+	/// true if the last fetch had to perform a connectivity check on the
+	///         client side in order to succeed; false if the last fetch assumed
+	///         the remote peer supplied a complete graph.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// Some transports walk the object graph on the client side, with the client
+	/// looking for what objects it is missing and requesting them individually
+	/// from the remote peer. By virtue of completing the fetch call the client
+	/// implicitly tested the object connectivity, as every object in the graph
+	/// was either already local or was requested successfully from the peer. In
+	/// such transports this method returns true.
+	/// </para><para>
+	/// Some transports assume the remote peer knows the Git object graph and is
+	/// able to supply a fully connected graph to the client (although it may
+	/// only be transferring the parts the client does not yet have). Its faster
+	/// to assume such remote peers are well behaved and send the correct
+	/// response to the client. In such transports this method returns false.</para>
+	/// </remarks>
 	bool DidFetchTestConnectivity();
 
-	/*
-	 * Set the lock message used when holding a pack out of garbage collection.
-	 * <p>
-	 * Callers that set a lock message <b>must</b> ensure they call
-	 * {@link #getPackLocks()} after
-	 * {@link #fetch(ProgressMonitor, Collection, Set)}, even if an exception
-	 * was thrown, and release the locks that are held.
-	 *
-	 * @param message message to use when holding a pack in place.
-	 */
+	/// <summary>Set the lock message used when holding a pack out of garbage collection.</summary>
+	/// <param name="message">message to use when holding a pack in place.</param>
+	/// <remarks>
+	/// Callers that set a lock message must ensure they call
+	/// <see cref="FetchConnection.PackLocks"/> after
+	/// <see cref="FetchConnection.Fetch"/>, even if an exception
+	/// was thrown, and release the locks that are held.
+	/// </remarks>
 	void SetPackLockMessage(string message);
 
-	/*
-	 * All locks created by the last
-	 * {@link #fetch(ProgressMonitor, Collection, Set)} call.
-	 *
-	 * @return collection (possibly empty) of locks created by the last call to
-	 *         fetch. The caller must release these after refs are updated in
-	 *         order to safely permit garbage collection.
-	 */
+	/// <summary>
+	/// All locks created by the last
+	/// <see cref="FetchConnection.Fetch"/> call.
+	/// </summary>
+	/// <value>
+	/// collection (possibly empty) of locks created by the last call to
+	///         fetch. The caller must release these after refs are updated in
+	///         order to safely permit garbage collection.
+	/// </value>
 	Collection<PackLock> PackLocks { get; }
 }

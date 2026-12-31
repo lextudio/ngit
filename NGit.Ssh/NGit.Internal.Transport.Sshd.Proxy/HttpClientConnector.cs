@@ -19,9 +19,7 @@ using IoSession = SshdSharp.Common.Io.IoSession;
 using Readable = SshdSharp.Common.Util.Readable;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 
-/*
- * Simple HTTP proxy connector using Basic Authentication.
- */
+/// <summary>Simple HTTP proxy connector using Basic Authentication.</summary>
 public class HttpClientConnector : AbstractClientProxyConnector {
 	private const string HTTP_HEADER_PROXY_AUTHENTICATION = "Proxy-Authentication:";
 
@@ -29,10 +27,10 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 	private const string HTTP_HEADER_PROXY_AUTHORIZATION = "Proxy-Authorization:";
 
 	//$NON-NLS-1$
-	/*
-	 * Maximum allowed length of the HTTP reply (status line + headers,
-	 * including the final CRLF).
-	 */
+	/// <summary>
+	/// Maximum allowed length of the HTTP reply (status line + headers,
+	/// including the final CRLF).
+	/// </summary>
 	private const int MAX_REPLY_LENGTH = 32 * 1024;
 
 	private HttpClientConnector.HttpAuthenticationHandler basic;
@@ -47,32 +45,24 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 
 	private Accumulator data;
 
-	/*
-	 * Creates a new {@link HttpClientConnector}. The connector supports
-	 * anonymous proxy connections as well as Basic authentication.
-	 *
-	 * @param proxyAddress
-	 *            of the proxy server we're connecting to
-	 * @param remoteAddress
-	 *            of the target server to connect to
-	 */
+	/// <summary>
+	/// Creates a new <see cref="HttpClientConnector"/>. The connector supports
+	/// anonymous proxy connections as well as Basic authentication.
+	/// </summary>
+	/// <param name="proxyAddress">of the proxy server we're connecting to</param>
+	/// <param name="remoteAddress">of the target server to connect to</param>
 	public HttpClientConnector(InetSocketAddress proxyAddress, InetSocketAddress remoteAddress) : this(proxyAddress, remoteAddress, null, null) {
 	}
 
-	/*
-	 * Creates a new {@link HttpClientConnector}. The connector supports
-	 * anonymous proxy connections as well as Basic authentication. If a user name and password are given, the connector
-	 * tries pre-emptive Basic authentication.
-	 *
-	 * @param proxyAddress
-	 *            of the proxy server we're connecting to
-	 * @param remoteAddress
-	 *            of the target server to connect to
-	 * @param proxyUser
-	 *            to authenticate at the proxy with
-	 * @param proxyPassword
-	 *            to authenticate at the proxy with
-	 */
+	/// <summary>
+	/// Creates a new <see cref="HttpClientConnector"/>. The connector supports
+	/// anonymous proxy connections as well as Basic authentication. If a user name and password are given, the connector
+	/// tries pre-emptive Basic authentication.
+	/// </summary>
+	/// <param name="proxyAddress">of the proxy server we're connecting to</param>
+	/// <param name="remoteAddress">of the target server to connect to</param>
+	/// <param name="proxyUser">to authenticate at the proxy with</param>
+	/// <param name="proxyPassword">to authenticate at the proxy with</param>
 	public HttpClientConnector(InetSocketAddress proxyAddress, InetSocketAddress remoteAddress, string proxyUser, char[] proxyPassword) : base(proxyAddress, remoteAddress, proxyUser, proxyPassword) {
 		basic = new HttpClientConnector.HttpBasicAuthentication(this);
 		availableAuthentications = new ArrayList<HttpClientConnector.HttpAuthenticationHandler>(2);
@@ -244,9 +234,7 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 		string Name { get; }
 	}
 
-	/*
-	 * @see <a href="https://tools.ietf.org/html/rfc7617">RFC 7617</a>
-	 */
+	/// <seealso href="https://tools.ietf.org/html/rfc7617"/>
 	internal class HttpBasicAuthentication : global::NGit.Internal.Transport.Sshd.Auth.BasicAuthentication<AuthenticationChallenge, string>, HttpClientConnector.HttpAuthenticationHandler {
 		internal bool asked;
 

@@ -15,15 +15,14 @@ using ObjectId = NGit.ObjectId;
 using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using StopWalkException = NGit.Errors.StopWalkException;
 
-/*
- * Default (and first pass) RevCommit Generator implementation for RevWalk.
- * <p>
- * This generator starts from a set of one or more commits and process them in
- * descending (newest to oldest) commit time order. Commits automatically cause
- * their parents to be enqueued for further processing, allowing the entire
- * commit graph to be walked. A {@link RevFilter} may be used to select a subset
- * of the commits and return them to the caller.
- */
+/// <summary>Default (and first pass) RevCommit Generator implementation for RevWalk.</summary>
+/// <remarks>
+/// This generator starts from a set of one or more commits and process them in
+/// descending (newest to oldest) commit time order. Commits automatically cause
+/// their parents to be enqueued for further processing, allowing the entire
+/// commit graph to be walked. A <see cref="RevFilter"/> may be used to select a subset
+/// of the commits and return them to the caller.
+/// </remarks>
 internal class PendingGenerator : Generator {
 	private const int PARSED = RevWalk.PARSED;
 
@@ -31,17 +30,16 @@ internal class PendingGenerator : Generator {
 
 	private const int UNINTERESTING = RevWalk.UNINTERESTING;
 
-	/*
-	 * Number of additional commits to scan after we think we are done.
-	 * <p>
-	 * This small buffer of commits is scanned to ensure we didn't miss anything
-	 * as a result of clock skew when the commits were made. We need to set our
-	 * constant to 1 additional commit due to the use of a pre-increment
-	 * operator when accessing the value.
-	 */
+	/// <summary>Number of additional commits to scan after we think we are done.</summary>
+	/// <remarks>
+	/// This small buffer of commits is scanned to ensure we didn't miss anything
+	/// as a result of clock skew when the commits were made. We need to set our
+	/// constant to 1 additional commit due to the use of a pre-increment
+	/// operator when accessing the value.
+	/// </remarks>
 	internal const int OVER_SCAN = 5 + 1;
 
-	/* A commit near the end of time, to initialize {@link #last} with. */
+	/// <summary>A commit near the end of time, to initialize <c>last</c> with.</summary>
 	private static readonly RevCommit INIT_LAST;
 
 	private readonly RevWalk walker;
@@ -52,15 +50,14 @@ internal class PendingGenerator : Generator {
 
 	private readonly int output;
 
-	/* Last commit produced to the caller from {@link #next()}. */
+	/// <summary>Last commit produced to the caller from <c>next()</c>.</summary>
 	private RevCommit last = INIT_LAST;
 
-	/*
-	 * Number of commits we have remaining in our over-scan allotment.
-	 * <p>
-	 * Only relevant if there are {@link #UNINTERESTING} commits in the
-	 * {@link #pending} queue.
-	 */
+	/// <summary>Number of commits we have remaining in our over-scan allotment.</summary>
+	/// <remarks>
+	/// Only relevant if there are <c>UNINTERESTING</c> commits in the
+	/// <c>pending</c> queue.
+	/// </remarks>
 	private int overScan = OVER_SCAN;
 
 	private readonly bool canDispose;

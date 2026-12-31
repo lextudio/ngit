@@ -20,9 +20,7 @@ using StringUtils = NGit.Util.StringUtils;
 using SystemReader = NGit.Util.SystemReader;
 using VerificationException = NGit.Signing.Ssh.VerificationException;
 
-/*
- * Encapsulates the allowed signers handling.
- */
+/// <summary>Encapsulates the allowed signers handling.</summary>
 internal sealed class AllowedSigners : ModifiableFileWatcher {
 	private const string CERT_AUTHORITY = "cert-authority";
 
@@ -82,30 +80,31 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 			return hash * 31 + Objects.Hash(validAfter, validBefore, key);
 		}
 
-		/* @return identities */
+		/// <returns>identities</returns>
 		public string[] Identities() {
 			return identities;
 		}
 
-		/* @return isCA */
+		/// <summary>IsCA</summary>
+		/// <value>isCA</value>
 		public bool IsCA => isCA;
 
-		/* @return namespaces */
+		/// <returns>namespaces</returns>
 		public string[] Namespaces() {
 			return namespaces;
 		}
 
-		/* @return validAfter */
+		/// <returns>validAfter</returns>
 		public Instant ValidAfter() {
 			return validAfter;
 		}
 
-		/* @return validBefore */
+		/// <returns>validBefore</returns>
 		public Instant ValidBefore() {
 			return validBefore;
 		}
 
-		/* @return key */
+		/// <returns>key</returns>
 		public string Key() {
 			return key;
 		}
@@ -122,7 +121,7 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 			this.entries = entries;
 		}
 
-		/* @return entries */
+		/// <returns>entries</returns>
 		public Map<string, List<AllowedSigners.AllowedEntry>> Entries() {
 			return entries;
 		}
@@ -520,12 +519,12 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 			this.after = after;
 		}
 
-		/* @return value */
+		/// <returns>value</returns>
 		public string Value() {
 			return value;
 		}
 
-		/* @return after */
+		/// <returns>after</returns>
 		public int After() {
 			return after;
 		}

@@ -44,24 +44,18 @@ namespace NGit.Transport;
 using Sharpen;
 using UnsupportedCredentialItem = NGit.Errors.UnsupportedCredentialItem;
 
-/*
- * Simple .netrc credentials provider. It can lookup the first machine entry
- * from your .netrc file.
- *
- * @since 3.5
- */
+/// <summary>
+/// Simple .netrc credentials provider. It can lookup the first machine entry
+/// from your .netrc file.
+/// </summary>
 public class NetRCCredentialsProvider : CredentialsProvider {
 	internal NetRC netrc = new NetRC();
 
-	/*
-	 * <p>Constructor for NetRCCredentialsProvider.</p>
-	 */
+	/// <summary>Constructor for NetRCCredentialsProvider.</summary>
 	public NetRCCredentialsProvider() {
 	}
 
-	/*
-	 * Install default provider for the .netrc parser.
-	 */
+	/// <summary>Install default provider for the .netrc parser.</summary>
 	public static void Install() {
 		CredentialsProvider.SetDefault(new NetRCCredentialsProvider());
 	}

@@ -23,11 +23,14 @@ using CanonicalTreeParser = NGit.Treewalk.CanonicalTreeParser;
 using Config = NGit.Config;
 using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
+using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using DirCacheIterator = NGit.Dircache.DirCacheIterator;
+using DisabledOutputStream = NGit.Util.Io.DisabledOutputStream;
 using EmptyTreeIterator = NGit.Treewalk.EmptyTreeIterator;
 using FileHeader = NGit.Patch.FileHeader;
 using FileMode = NGit.FileMode;
 using FollowFilter = NGit.Revwalk.FollowFilter;
+using HunkHeader = NGit.Patch.HunkHeader;
 using IndexDiffFilter = NGit.Treewalk.Filter.IndexDiffFilter;
 using JGitText = NGit.Internal.JGitText;
 using LfsFactory = NGit.Util.LfsFactory;
@@ -46,16 +49,14 @@ using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
-/*
- * Format a Git style patch script.
- */
+/// <summary>Format a Git style patch script.</summary>
 public class DiffFormatter : AutoCloseable {
 	private const int DEFAULT_BINARY_FILE_THRESHOLD = PackConfig.DEFAULT_BIG_FILE_THRESHOLD;
 
 	private static readonly byte[] noNewLine = Constants.EncodeASCII("\\ No newline at end of file\n");
 
 	//$NON-NLS-1$
-	/* Magic return content indicating it is empty or no content present. */
+	/// <summary>Magic return content indicating it is empty or no content present.</summary>
 	private static readonly byte[] EMPTY = new byte[] {  };
 
 	private readonly global::Sharpen.OutputStream @out;
@@ -94,49 +95,38 @@ public class DiffFormatter : AutoCloseable {
 
 	private bool? quotePaths;
 
-	/*
-	 * Create a new formatter with a default level of context.
-	 *
-	 * @param out
-	 *            the stream the formatter will write line data to. This stream
-	 *            should have buffering arranged by the caller, as many small
-	 *            writes are performed to it.
-	 */
+	/// <summary>Create a new formatter with a default level of context.</summary>
+	/// <param name="out">
+	/// the stream the formatter will write line data to. This stream
+	///            should have buffering arranged by the caller, as many small
+	///            writes are performed to it.
+	/// </param>
 	public DiffFormatter(global::Sharpen.OutputStream @out) {
 		this.@out = @out;
 	}
 
-	/*
-	 * Get output stream
-	 *
-	 * @return the stream we are outputting data to
-	 */
+	/// <summary>Get output stream</summary>
+	/// <value>the stream we are outputting data to</value>
 	protected internal virtual global::Sharpen.OutputStream OutputStream => @out;
 
-	/*
-	 * Set the repository the formatter can load object contents from.
-	 *
-	 * Once a repository has been set, the formatter must be released to ensure
-	 * the internal ObjectReader is able to release its resources.
-	 *
-	 * @param repository
-	 *            source repository holding referenced objects.
-	 */
+	/// <summary>
+	/// Set the repository the formatter can load object contents from.
+	///
+	/// Once a repository has been set, the formatter must be released to ensure
+	/// the internal ObjectReader is able to release its resources.
+	/// </summary>
+	/// <param name="repository">source repository holding referenced objects.</param>
 	public virtual void SetRepository(Repository repository) {
 		this.repository = repository;
 		SetReader(repository.NewObjectReader(), repository.GetConfig(), true);
 	}
 
-	/*
-	 * Set the repository the formatter can load object contents from.
-	 *
-	 * @param reader
-	 *            source reader holding referenced objects. Caller is responsible
-	 *            for closing the reader.
-	 * @param cfg
-	 *            config specifying diff algorithm and rename detection options.
-	 * @since 4.5
-	 */
+	/// <summary>Set the repository the formatter can load object contents from.</summary>
+	/// <param name="reader">
+	/// source reader holding referenced objects. Caller is responsible
+	///            for closing the reader.
+	/// </param>
+	/// <param name="cfg">config specifying diff algorithm and rename detection options.</param>
 	public virtual void SetReader(ObjectReader reader, Config cfg) {
 		SetReader(reader, cfg, false);
 	}
@@ -161,14 +151,12 @@ public class DiffFormatter : AutoCloseable {
 		diffAlgorithm = DiffAlgorithm.GetAlgorithm(cfg.GetEnum<DiffAlgorithm.SupportedAlgorithm>(ConfigConstants.CONFIG_DIFF_SECTION, null, ConfigConstants.CONFIG_KEY_ALGORITHM, DiffAlgorithm.SupportedAlgorithm.HISTOGRAM));
 	}
 
-	/*
-	 * Change the number of lines of context to display.
-	 *
-	 * @param lineCount
-	 *            number of lines of context to see before the first
-	 *            modification and after the last modification within a hunk of
-	 *            the modified file.
-	 */
+	/// <summary>Change the number of lines of context to display.</summary>
+	/// <param name="lineCount">
+	/// number of lines of context to see before the first
+	///            modification and after the last modification within a hunk of
+	///            the modified file.
+	/// </param>
 	public virtual void SetContext(int lineCount) {
 		if (lineCount < 0) {
 			throw new System.ArgumentException(JGitText.Get().contextMustBeNonNegative);
@@ -176,12 +164,8 @@ public class DiffFormatter : AutoCloseable {
 		context = lineCount;
 	}
 
-	/*
-	 * Change the number of digits to show in an ObjectId.
-	 *
-	 * @param count
-	 *            number of digits to show in an ObjectId.
-	 */
+	/// <summary>Change the number of digits to show in an ObjectId.</summary>
+	/// <param name="count">number of digits to show in an ObjectId.</param>
 	public virtual void SetAbbreviationLength(int count) {
 		if (count < 0) {
 			throw new System.ArgumentException(JGitText.Get().abbreviationLengthMustBeNonNegative);
@@ -189,116 +173,70 @@ public class DiffFormatter : AutoCloseable {
 		abbreviationLength = count;
 	}
 
-	/*
-	 * Set the algorithm that constructs difference output.
-	 *
-	 * @param alg
-	 *            the algorithm to produce text file differences.
-	 * @see HistogramDiff
-	 */
+	/// <summary>Set the algorithm that constructs difference output.</summary>
+	/// <param name="alg">the algorithm to produce text file differences.</param>
+	/// <seealso cref="HistogramDiff"/>
 	public virtual void SetDiffAlgorithm(DiffAlgorithm alg) {
 		diffAlgorithm = alg;
 	}
 
-	/*
-	 * Set the line equivalence function for text file differences.
-	 *
-	 * @param cmp
-	 *            The equivalence function used to determine if two lines of
-	 *            text are identical. The function can be changed to ignore
-	 *            various types of whitespace.
-	 * @see RawTextComparator#DEFAULT
-	 * @see RawTextComparator#WS_IGNORE_ALL
-	 * @see RawTextComparator#WS_IGNORE_CHANGE
-	 * @see RawTextComparator#WS_IGNORE_LEADING
-	 * @see RawTextComparator#WS_IGNORE_TRAILING
-	 */
+	/// <summary>Set the line equivalence function for text file differences.</summary>
+	/// <param name="cmp">
+	/// The equivalence function used to determine if two lines of
+	///            text are identical. The function can be changed to ignore
+	///            various types of whitespace.
+	/// </param>
+	/// <seealso cref="RawTextComparator.DEFAULT"/>
+	/// <seealso cref="RawTextComparator.WS_IGNORE_ALL"/>
+	/// <seealso cref="RawTextComparator.WS_IGNORE_CHANGE"/>
+	/// <seealso cref="RawTextComparator.WS_IGNORE_LEADING"/>
+	/// <seealso cref="RawTextComparator.WS_IGNORE_TRAILING"/>
 	public virtual void SetDiffComparator(RawTextComparator cmp) {
 		comparator = cmp;
 	}
 
-	/*
-	 * Set maximum file size for text files.
-	 *
-	 * Files larger than this size will be treated as though they are binary and
-	 * not text. Default is {@value #DEFAULT_BINARY_FILE_THRESHOLD} .
-	 *
-	 * @param threshold
-	 *            the limit, in bytes. Files larger than this size will be
-	 *            assumed to be binary, even if they aren't.
-	 */
+	/// <summary>
+	/// Set maximum file size for text files.
+	///
+	/// Files larger than this size will be treated as though they are binary and
+	/// not text. Default is <c>#DEFAULT_BINARY_FILE_THRESHOLD</c> .
+	/// </summary>
+	/// <param name="threshold">
+	/// the limit, in bytes. Files larger than this size will be
+	///            assumed to be binary, even if they aren't.
+	/// </param>
 	public virtual void SetBinaryFileThreshold(int threshold) {
 		this.binaryFileThreshold = threshold;
 	}
 
-	/*
-	 * Get the prefix applied in front of old file paths.
-	 *
-	 * @return the prefix
-	 * @since 2.0
-	 */
+	/// <summary>Get the prefix applied in front of old file paths.</summary>
+	/// <value>the prefix</value>
 	public virtual string OldPrefix {
 		get {
 			return this.oldPrefix;
 		}
-		/*
-		 * Set the prefix applied in front of old file paths.
-		 *
-		 * @param prefix
-		 *            the prefix in front of old paths. Typically this is the
-		 *            standard string {@code "a/"}, but may be any prefix desired by
-		 *            the caller. Must not be null. Use the empty string to have no
-		 *            prefix at all.
-		 */
 		set {
 			oldPrefix = value;
 		}
 	}
 
-	/*
-	 * Get the prefix applied in front of new file paths.
-	 *
-	 * @return the prefix
-	 * @since 2.0
-	 */
+	/// <summary>Get the prefix applied in front of new file paths.</summary>
+	/// <value>the prefix</value>
 	public virtual string NewPrefix {
 		get {
 			return this.newPrefix;
 		}
-		/*
-		 * Set the prefix applied in front of new file paths.
-		 *
-		 * @param prefix
-		 *            the prefix in front of new paths. Typically this is the
-		 *            standard string {@code "b/"}, but may be any prefix desired by
-		 *            the caller. Must not be null. Use the empty string to have no
-		 *            prefix at all.
-		 */
 		set {
 			newPrefix = value;
 		}
 	}
 
-	/*
-	 * Get if rename detection is enabled
-	 *
-	 * @return true if rename detection is enabled
-	 */
+	/// <summary>Get if rename detection is enabled</summary>
+	/// <value>true if rename detection is enabled</value>
 	public virtual bool IsDetectRenames {
 		get {
 			return renameDetector != null;
 		}
-		/*
-		 * Enable or disable rename detection.
-		 *
-		 * Before enabling rename detection the repository must be set with
-		 * {@link #setRepository(Repository)}. Once enabled the detector can be
-		 * configured away from its defaults by obtaining the instance directly from
-		 * {@link #getRenameDetector()} and invoking configuration.
-		 *
-		 * @param on
-		 *            if rename detection should be enabled.
-		 */
 		set {
 			if (value && renameDetector == null) {
 				AssertHaveReader();
@@ -310,105 +248,66 @@ public class DiffFormatter : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Get rename detector
-	 *
-	 * @return the rename detector if rename detection is enabled
-	 */
+	/// <summary>Get rename detector</summary>
+	/// <value>the rename detector if rename detection is enabled</value>
 	public virtual global::NGit.Diff.RenameDetector RenameDetector => renameDetector;
 
-	/*
-	 * Set the progress monitor for long running rename detection.
-	 *
-	 * @param pm
-	 *            progress monitor to receive rename detection status through.
-	 */
+	/// <summary>Set the progress monitor for long running rename detection.</summary>
+	/// <param name="pm">progress monitor to receive rename detection status through.</param>
 	public virtual void SetProgressMonitor(ProgressMonitor pm) {
 		progressMonitor = pm;
 	}
 
-	/*
-	 * Sets whether or not path names should be quoted.
-	 * <p>
-	 * By default the setting of git config {@code core.quotePath} is active,
-	 * but this can be overridden through this method.
-	 * </p>
-	 *
-	 * @param quote
-	 *            whether to quote path names
-	 * @since 5.6
-	 */
+	/// <summary>Sets whether or not path names should be quoted.</summary>
+	/// <param name="quote">whether to quote path names</param>
+	/// <remarks>
+	/// By default the setting of git config <c>core.quotePath</c> is active,
+	/// but this can be overridden through this method.
+	/// </remarks>
 	public virtual void SetQuotePaths(bool quote) {
 		quotePaths = Boolean.ValueOf(quote);
 	}
 
-	/*
-	 * Get path filter
-	 *
-	 * @return the current path filter
-	 */
+	/// <summary>Get path filter</summary>
+	/// <value>the current path filter</value>
 	public virtual TreeFilter PathFilter {
 		get {
 			return pathFilter;
 		}
-		/*
-		 * Set the filter to produce only specific paths.
-		 *
-		 * If the filter is an instance of
-		 * {@link org.eclipse.jgit.revwalk.FollowFilter}, the filter path will be
-		 * updated during successive scan or format invocations. The updated path
-		 * can be obtained from {@link #getPathFilter()}.
-		 *
-		 * @param filter
-		 *            the tree filter to apply.
-		 */
 		set {
 			pathFilter = value != null ? value : TreeFilter.ALL;
 		}
 	}
 
-	/*
-	 * Flush the underlying output stream of this formatter.
-	 *
-	 * @throws java.io.IOException
-	 *             the stream's own flush method threw an exception.
-	 */
+	/// <summary>Flush the underlying output stream of this formatter.</summary>
+	/// <exception cref="System.IO.IOException">the stream's own flush method threw an exception.</exception>
 	public virtual void Flush() {
 		@out.Flush();
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Release the internal ObjectReader state.
-	 *
-	 * @since 4.0
-	 */
+	/// <summary>Release the internal ObjectReader state.</summary>
 	public virtual void Close() {
 		if (reader != null && closeReader) {
 			reader.Close();
 		}
 	}
 
-	/*
-	 * Determine the differences between two trees.
-	 *
-	 * No output is created, instead only the file paths that are different are
-	 * returned. Callers may choose to format these paths themselves, or convert
-	 * them into {@link org.eclipse.jgit.patch.FileHeader} instances with a
-	 * complete edit list by calling {@link #toFileHeader(DiffEntry)}.
-	 * <p>
-	 * Either side may be null to indicate that the tree has beed added or
-	 * removed. The diff will be computed against nothing.
-	 *
-	 * @param a
-	 *            the old (or previous) side or null
-	 * @param b
-	 *            the new (or updated) side or null
-	 * @return the paths that are different.
-	 * @throws java.io.IOException
-	 *             trees cannot be read or file contents cannot be read.
-	 */
+	/// <summary>
+	/// Determine the differences between two trees.
+	///
+	/// No output is created, instead only the file paths that are different are
+	/// returned. Callers may choose to format these paths themselves, or convert
+	/// them into <see cref="FileHeader"/> instances with a
+	/// complete edit list by calling <see cref="DiffFormatter.ToFileHeader"/>.
+	/// </summary>
+	/// <param name="a">the old (or previous) side or null</param>
+	/// <param name="b">the new (or updated) side or null</param>
+	/// <returns>the paths that are different.</returns>
+	/// <exception cref="System.IO.IOException">trees cannot be read or file contents cannot be read.</exception>
+	/// <remarks>
+	/// Either side may be null to indicate that the tree has beed added or
+	/// removed. The diff will be computed against nothing.
+	/// </remarks>
 	public virtual List<DiffEntry> Scan(AnyObjectId a, AnyObjectId b) {
 		AssertHaveReader();
 		using (RevWalk rw = new RevWalk(reader))
@@ -419,25 +318,22 @@ public class DiffFormatter : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Determine the differences between two trees.
-	 *
-	 * No output is created, instead only the file paths that are different are
-	 * returned. Callers may choose to format these paths themselves, or convert
-	 * them into {@link org.eclipse.jgit.patch.FileHeader} instances with a
-	 * complete edit list by calling {@link #toFileHeader(DiffEntry)}.
-	 * <p>
-	 * Either side may be null to indicate that the tree has beed added or
-	 * removed. The diff will be computed against nothing.
-	 *
-	 * @param a
-	 *            the old (or previous) side or null
-	 * @param b
-	 *            the new (or updated) side or null
-	 * @return the paths that are different.
-	 * @throws java.io.IOException
-	 *             trees cannot be read or file contents cannot be read.
-	 */
+	/// <summary>
+	/// Determine the differences between two trees.
+	///
+	/// No output is created, instead only the file paths that are different are
+	/// returned. Callers may choose to format these paths themselves, or convert
+	/// them into <see cref="FileHeader"/> instances with a
+	/// complete edit list by calling <see cref="DiffFormatter.ToFileHeader"/>.
+	/// </summary>
+	/// <param name="a">the old (or previous) side or null</param>
+	/// <param name="b">the new (or updated) side or null</param>
+	/// <returns>the paths that are different.</returns>
+	/// <exception cref="System.IO.IOException">trees cannot be read or file contents cannot be read.</exception>
+	/// <remarks>
+	/// Either side may be null to indicate that the tree has beed added or
+	/// removed. The diff will be computed against nothing.
+	/// </remarks>
 	public virtual List<DiffEntry> Scan(RevTree a, RevTree b) {
 		AssertHaveReader();
 		AbstractTreeIterator aIterator = MakeIteratorFromTreeOrNull(a);
@@ -454,22 +350,18 @@ public class DiffFormatter : AutoCloseable {
 		return new EmptyTreeIterator();
 	}
 
-	/*
-	 * Determine the differences between two trees.
-	 *
-	 * No output is created, instead only the file paths that are different are
-	 * returned. Callers may choose to format these paths themselves, or convert
-	 * them into {@link org.eclipse.jgit.patch.FileHeader} instances with a
-	 * complete edit list by calling {@link #toFileHeader(DiffEntry)}.
-	 *
-	 * @param a
-	 *            the old (or previous) side.
-	 * @param b
-	 *            the new (or updated) side.
-	 * @return the paths that are different.
-	 * @throws java.io.IOException
-	 *             trees cannot be read or file contents cannot be read.
-	 */
+	/// <summary>
+	/// Determine the differences between two trees.
+	///
+	/// No output is created, instead only the file paths that are different are
+	/// returned. Callers may choose to format these paths themselves, or convert
+	/// them into <see cref="FileHeader"/> instances with a
+	/// complete edit list by calling <see cref="DiffFormatter.ToFileHeader"/>.
+	/// </summary>
+	/// <param name="a">the old (or previous) side.</param>
+	/// <param name="b">the new (or updated) side.</param>
+	/// <returns>the paths that are different.</returns>
+	/// <exception cref="System.IO.IOException">trees cannot be read or file contents cannot be read.</exception>
 	public virtual List<DiffEntry> Scan(AbstractTreeIterator a, AbstractTreeIterator b) {
 		AssertHaveReader();
 		TreeWalk walk = new TreeWalk(repository, reader);
@@ -578,96 +470,88 @@ public class DiffFormatter : AutoCloseable {
 		return ent.GetChangeType() == DiffEntry.ChangeType.RENAME || ent.GetChangeType() == DiffEntry.ChangeType.COPY;
 	}
 
-	/*
-	 * Format the differences between two trees.
-	 *
-	 * The patch is expressed as instructions to modify {@code a} to make it
-	 * {@code b}.
-	 * <p>
-	 * Either side may be null to indicate that the tree has beed added or
-	 * removed. The diff will be computed against nothing.
-	 *
-	 * @param a
-	 *            the old (or previous) side or null
-	 * @param b
-	 *            the new (or updated) side or null
-	 * @throws java.io.IOException
-	 *             trees cannot be read, file contents cannot be read, or the
-	 *             patch cannot be output.
-	 */
+	/// <summary>
+	/// Format the differences between two trees.
+	///
+	/// The patch is expressed as instructions to modify <c>a</c> to make it
+	/// <c>b</c>.
+	/// </summary>
+	/// <param name="a">the old (or previous) side or null</param>
+	/// <param name="b">the new (or updated) side or null</param>
+	/// <exception cref="System.IO.IOException">
+	/// trees cannot be read, file contents cannot be read, or the
+	///             patch cannot be output.
+	/// </exception>
+	/// <remarks>
+	/// Either side may be null to indicate that the tree has beed added or
+	/// removed. The diff will be computed against nothing.
+	/// </remarks>
 	public virtual void Format(AnyObjectId a, AnyObjectId b) {
 		Format(Scan(a, b));
 	}
 
-	/*
-	 * Format the differences between two trees.
-	 *
-	 * The patch is expressed as instructions to modify {@code a} to make it
-	 * {@code b}.
-	 *
-	 * <p>
-	 * Either side may be null to indicate that the tree has beed added or
-	 * removed. The diff will be computed against nothing.
-	 *
-	 * @param a
-	 *            the old (or previous) side or null
-	 * @param b
-	 *            the new (or updated) side or null
-	 * @throws java.io.IOException
-	 *             trees cannot be read, file contents cannot be read, or the
-	 *             patch cannot be output.
-	 */
+	/// <summary>
+	/// Format the differences between two trees.
+	///
+	/// The patch is expressed as instructions to modify <c>a</c> to make it
+	/// <c>b</c>.
+	/// </summary>
+	/// <param name="a">the old (or previous) side or null</param>
+	/// <param name="b">the new (or updated) side or null</param>
+	/// <exception cref="System.IO.IOException">
+	/// trees cannot be read, file contents cannot be read, or the
+	///             patch cannot be output.
+	/// </exception>
+	/// <remarks>
+	/// Either side may be null to indicate that the tree has beed added or
+	/// removed. The diff will be computed against nothing.
+	/// </remarks>
 	public virtual void Format(RevTree a, RevTree b) {
 		Format(Scan(a, b));
 	}
 
-	/*
-	 * Format the differences between two trees.
-	 *
-	 * The patch is expressed as instructions to modify {@code a} to make it
-	 * {@code b}.
-	 * <p>
-	 * Either side may be null to indicate that the tree has beed added or
-	 * removed. The diff will be computed against nothing.
-	 *
-	 * @param a
-	 *            the old (or previous) side or null
-	 * @param b
-	 *            the new (or updated) side or null
-	 * @throws java.io.IOException
-	 *             trees cannot be read, file contents cannot be read, or the
-	 *             patch cannot be output.
-	 */
+	/// <summary>
+	/// Format the differences between two trees.
+	///
+	/// The patch is expressed as instructions to modify <c>a</c> to make it
+	/// <c>b</c>.
+	/// </summary>
+	/// <param name="a">the old (or previous) side or null</param>
+	/// <param name="b">the new (or updated) side or null</param>
+	/// <exception cref="System.IO.IOException">
+	/// trees cannot be read, file contents cannot be read, or the
+	///             patch cannot be output.
+	/// </exception>
+	/// <remarks>
+	/// Either side may be null to indicate that the tree has beed added or
+	/// removed. The diff will be computed against nothing.
+	/// </remarks>
 	public virtual void Format(AbstractTreeIterator a, AbstractTreeIterator b) {
 		Format(Scan(a, b));
 	}
 
-	/*
-	 * Format a patch script from a list of difference entries. Requires
-	 * {@link #scan(AbstractTreeIterator, AbstractTreeIterator)} to have been
-	 * called first.
-	 *
-	 * @param entries
-	 *            entries describing the affected files.
-	 * @throws java.io.IOException
-	 *             a file's content cannot be read, or the output stream cannot
-	 *             be written to.
-	 */
+	/// <summary>
+	/// Format a patch script from a list of difference entries. Requires
+	/// <see cref="DiffFormatter.Scan"/> to have been
+	/// called first.
+	/// </summary>
+	/// <param name="entries">entries describing the affected files.</param>
+	/// <exception cref="System.IO.IOException">
+	/// a file's content cannot be read, or the output stream cannot
+	///             be written to.
+	/// </exception>
 	public virtual void Format<T0_>(List<T0_> entries) where T0_ : DiffEntry {
 		foreach (DiffEntry ent in entries) {
 			Format(ent);
 		}
 	}
 
-	/*
-	 * Format a patch script for one file entry.
-	 *
-	 * @param ent
-	 *            the entry to be formatted.
-	 * @throws java.io.IOException
-	 *             a file's content cannot be read, or the output stream cannot
-	 *             be written to.
-	 */
+	/// <summary>Format a patch script for one file entry.</summary>
+	/// <param name="ent">the entry to be formatted.</param>
+	/// <exception cref="System.IO.IOException">
+	/// a file's content cannot be read, or the output stream cannot
+	///             be written to.
+	/// </exception>
 	public virtual void Format(DiffEntry ent) {
 		DiffFormatter.FormatResult res = CreateFormatResult(ent);
 		Format(res.header, res.a, res.b, GetDiffDriver(ent));
@@ -700,29 +584,25 @@ public class DiffFormatter : AutoCloseable {
 		return QuotedString.GIT_PATH_MINIMAL.Quote(path);
 	}
 
-	/*
-	 * Format a patch script, reusing a previously parsed FileHeader.
-	 * <p>
-	 * This formatter is primarily useful for editing an existing patch script
-	 * to increase or reduce the number of lines of context within the script.
-	 * All header lines are reused as-is from the supplied FileHeader.
-	 *
-	 * @param head
-	 *            existing file header containing the header lines to copy.
-	 * @param a
-	 *            text source for the pre-image version of the content. This
-	 *            must match the content of
-	 *            {@link org.eclipse.jgit.patch.FileHeader#getOldId()}.
-	 * @param b
-	 *            text source for the post-image version of the content. This
-	 *            must match the content of
-	 *            {@link org.eclipse.jgit.patch.FileHeader#getNewId()}.
-	 * @param diffDriver
-	 *            the diff driver used to obtain function names in hunk headers
-	 * @throws java.io.IOException
-	 *            writing to the supplied stream failed.
-	 * @since 6.10.1
-	 */
+	/// <summary>Format a patch script, reusing a previously parsed FileHeader.</summary>
+	/// <param name="head">existing file header containing the header lines to copy.</param>
+	/// <param name="a">
+	/// text source for the pre-image version of the content. This
+	///            must match the content of
+	///            <see cref="DiffEntry.OldId"/>.
+	/// </param>
+	/// <param name="b">
+	/// text source for the post-image version of the content. This
+	///            must match the content of
+	///            <see cref="DiffEntry.NewId"/>.
+	/// </param>
+	/// <param name="diffDriver">the diff driver used to obtain function names in hunk headers</param>
+	/// <exception cref="System.IO.IOException">writing to the supplied stream failed.</exception>
+	/// <remarks>
+	/// This formatter is primarily useful for editing an existing patch script
+	/// to increase or reduce the number of lines of context within the script.
+	/// All header lines are reused as-is from the supplied FileHeader.
+	/// </remarks>
 	public virtual void Format(FileHeader head, RawText a, RawText b, DiffDriver diffDriver) {
 		// Reuse the existing FileHeader as-is by blindly copying its
 		// header lines, but avoiding its hunks. Instead we recreate
@@ -739,59 +619,41 @@ public class DiffFormatter : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Format a patch script, reusing a previously parsed FileHeader.
-	 * <p>
-	 * This formatter is primarily useful for editing an existing patch script
-	 * to increase or reduce the number of lines of context within the script.
-	 * All header lines are reused as-is from the supplied FileHeader.
-	 *
-	 * @param head
-	 * 		existing file header containing the header lines to copy.
-	 * @param a
-	 * 		text source for the pre-image version of the content. This must match
-	 * 		the content of {@link org.eclipse.jgit.patch.FileHeader#getOldId()}.
-	 * @param b
-	 * 		text source for the post-image version of the content. This must match
-	 * 		the content of {@link org.eclipse.jgit.patch.FileHeader#getNewId()}.
-	 * @throws java.io.IOException
-	 * 		writing to the supplied stream failed.
-	 */
+	/// <summary>Format a patch script, reusing a previously parsed FileHeader.</summary>
+	/// <param name="head">existing file header containing the header lines to copy.</param>
+	/// <param name="a">
+	/// text source for the pre-image version of the content. This must match
+	/// 		the content of <see cref="DiffEntry.OldId"/>.
+	/// </param>
+	/// <param name="b">
+	/// text source for the post-image version of the content. This must match
+	/// 		the content of <see cref="DiffEntry.NewId"/>.
+	/// </param>
+	/// <exception cref="System.IO.IOException">writing to the supplied stream failed.</exception>
+	/// <remarks>
+	/// This formatter is primarily useful for editing an existing patch script
+	/// to increase or reduce the number of lines of context within the script.
+	/// All header lines are reused as-is from the supplied FileHeader.
+	/// </remarks>
 	public virtual void Format(FileHeader head, RawText a, RawText b) {
 		Format(head, a, b, null);
 	}
 
-	/*
-	 * Formats a list of edits in unified diff format
-	 *
-	 * @param edits
-	 * 		some differences which have been calculated between A and B
-	 * @param a
-	 * 		the text A which was compared
-	 * @param b
-	 * 		the text B which was compared
-	 * @throws java.io.IOException
-	 * 		if an IO error occurred
-	 */
+	/// <summary>Formats a list of edits in unified diff format</summary>
+	/// <param name="edits">some differences which have been calculated between A and B</param>
+	/// <param name="a">the text A which was compared</param>
+	/// <param name="b">the text B which was compared</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void Format(EditList edits, RawText a, RawText b) {
 		Format(edits, a, b, null);
 	}
 
-	/*
-	 * Formats a list of edits in unified diff format
-	 *
-	 * @param edits
-	 *            some differences which have been calculated between A and B
-	 * @param a
-	 *            the text A which was compared
-	 * @param b
-	 *            the text B which was compared
-	 * @param diffDriver
-	 *            the diff driver used to obtain function names in hunk headers
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 6.10.1
-	 */
+	/// <summary>Formats a list of edits in unified diff format</summary>
+	/// <param name="edits">some differences which have been calculated between A and B</param>
+	/// <param name="a">the text A which was compared</param>
+	/// <param name="b">the text B which was compared</param>
+	/// <param name="diffDriver">the diff driver used to obtain function names in hunk headers</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void Format(EditList edits, RawText a, RawText b, DiffDriver diffDriver) {
 		for (int curIdx = 0; curIdx < edits.Size(); ) {
 			Edit curEdit = edits.Get(curIdx);
@@ -832,16 +694,10 @@ public class DiffFormatter : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Output a line of context (unmodified line).
-	 *
-	 * @param text
-	 *            RawText for accessing raw data
-	 * @param line
-	 *            the line number within text
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Output a line of context (unmodified line).</summary>
+	/// <param name="text">RawText for accessing raw data</param>
+	/// <param name="line">the line number within text</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal virtual void WriteContextLine(RawText text, int line) {
 		WriteLine(' ', text, line);
 	}
@@ -850,69 +706,39 @@ public class DiffFormatter : AutoCloseable {
 		return line + 1 == text.Size() && text.IsMissingNewlineAtEnd;
 	}
 
-	/*
-	 * Output an added line.
-	 *
-	 * @param text
-	 *            RawText for accessing raw data
-	 * @param line
-	 *            the line number within text
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Output an added line.</summary>
+	/// <param name="text">RawText for accessing raw data</param>
+	/// <param name="line">the line number within text</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal virtual void WriteAddedLine(RawText text, int line) {
 		WriteLine('+', text, line);
 	}
 
-	/*
-	 * Output a removed line
-	 *
-	 * @param text
-	 *            RawText for accessing raw data
-	 * @param line
-	 *            the line number within text
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Output a removed line</summary>
+	/// <param name="text">RawText for accessing raw data</param>
+	/// <param name="line">the line number within text</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal virtual void WriteRemovedLine(RawText text, int line) {
 		WriteLine('-', text, line);
 	}
 
-	/*
-	 * Output a hunk header
-	 *
-	 * @param aStartLine
-	 *            within first source
-	 * @param aEndLine
-	 *            within first source
-	 * @param bStartLine
-	 *            within second source
-	 * @param bEndLine
-	 *            within second source
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Output a hunk header</summary>
+	/// <param name="aStartLine">within first source</param>
+	/// <param name="aEndLine">within first source</param>
+	/// <param name="bStartLine">within second source</param>
+	/// <param name="bEndLine">within second source</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal virtual void WriteHunkHeader(int aStartLine, int aEndLine, int bStartLine, int bEndLine) {
 		WriteHunkHeader(aStartLine, aEndLine, bStartLine, bEndLine, null);
 	}
 
-	/*
-	 * Output a hunk header
-	 *
-	 * @param aStartLine
-	 *            within first source
-	 * @param aEndLine
-	 *            within first source
-	 * @param bStartLine
-	 *            within second source
-	 * @param bEndLine
-	 *            within second source
-	 * @param funcName
-	 *            function name of this hunk
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 6.10.1
-	 */
+	/// <summary>Output a hunk header</summary>
+	/// <param name="aStartLine">within first source</param>
+	/// <param name="aEndLine">within first source</param>
+	/// <param name="bStartLine">within second source</param>
+	/// <param name="bEndLine">within second source</param>
+	/// <param name="funcName">function name of this hunk</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal virtual void WriteHunkHeader(int aStartLine, int aEndLine, int bStartLine, int bEndLine, string funcName) {
 		@out.Write('@');
 		@out.Write('@');
@@ -955,47 +781,40 @@ public class DiffFormatter : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Write a standard patch script line.
-	 *
-	 * @param prefix
-	 *            prefix before the line, typically '-', '+', ' '.
-	 * @param text
-	 *            the text object to obtain the line from.
-	 * @param cur
-	 *            line number to output.
-	 * @throws java.io.IOException
-	 *             the stream threw an exception while writing to it.
-	 */
+	/// <summary>Write a standard patch script line.</summary>
+	/// <param name="prefix">prefix before the line, typically '-', '+', ' '.</param>
+	/// <param name="text">the text object to obtain the line from.</param>
+	/// <param name="cur">line number to output.</param>
+	/// <exception cref="System.IO.IOException">the stream threw an exception while writing to it.</exception>
 	protected internal virtual void WriteLine(char prefix, RawText text, int cur) {
 		@out.Write(prefix);
 		text.WriteLine(@out, cur);
 		@out.Write('\n');
 	}
 
-	/*
-	 * Creates a {@link org.eclipse.jgit.patch.FileHeader} representing the
-	 * given {@link org.eclipse.jgit.diff.DiffEntry}
-	 * <p>
-	 * This method does not use the OutputStream associated with this
-	 * DiffFormatter instance. It is therefore safe to instantiate this
-	 * DiffFormatter instance with a
-	 * {@link org.eclipse.jgit.util.io.DisabledOutputStream} if this method is
-	 * the only one that will be used.
-	 *
-	 * @param ent
-	 *            the DiffEntry to create the FileHeader for
-	 * @return a FileHeader representing the DiffEntry. The FileHeader's buffer
-	 *         will contain only the header of the diff output. It will also
-	 *         contain one {@link org.eclipse.jgit.patch.HunkHeader}.
-	 * @throws java.io.IOException
-	 *             the stream threw an exception while writing to it, or one of
-	 *             the blobs referenced by the DiffEntry could not be read.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             one of the blobs referenced by the DiffEntry is corrupt.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             one of the blobs referenced by the DiffEntry is missing.
-	 */
+	/// <summary>
+	/// Creates a <see cref="FileHeader"/> representing the
+	/// given <see cref="DiffEntry"/>
+	/// </summary>
+	/// <param name="ent">the DiffEntry to create the FileHeader for</param>
+	/// <returns>
+	/// a FileHeader representing the DiffEntry. The FileHeader's buffer
+	///         will contain only the header of the diff output. It will also
+	///         contain one <see cref="HunkHeader"/>.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// the stream threw an exception while writing to it, or one of
+	///             the blobs referenced by the DiffEntry could not be read.
+	/// </exception>
+	/// <exception cref="CorruptObjectException">one of the blobs referenced by the DiffEntry is corrupt.</exception>
+	/// <exception cref="MissingObjectException">one of the blobs referenced by the DiffEntry is missing.</exception>
+	/// <remarks>
+	/// This method does not use the OutputStream associated with this
+	/// DiffFormatter instance. It is therefore safe to instantiate this
+	/// DiffFormatter instance with a
+	/// <see cref="DisabledOutputStream"/> if this method is
+	/// the only one that will be used.
+	/// </remarks>
 	public virtual FileHeader ToFileHeader(DiffEntry ent) {
 		return CreateFormatResult(ent).header;
 	}
@@ -1105,20 +924,12 @@ public class DiffFormatter : AutoCloseable {
 		return RawText.Load(ldr, binaryFileThreshold);
 	}
 
-	/*
-	 * Output the first header line
-	 *
-	 * @param o
-	 *            The stream the formatter will write the first header line to
-	 * @param type
-	 *            The {@link org.eclipse.jgit.diff.DiffEntry.ChangeType}
-	 * @param oldPath
-	 *            old path to the file
-	 * @param newPath
-	 *            new path to the file
-	 * @throws java.io.IOException
-	 *             the stream threw an exception while writing to it.
-	 */
+	/// <summary>Output the first header line</summary>
+	/// <param name="o">The stream the formatter will write the first header line to</param>
+	/// <param name="type">The <see cref="DiffEntry.ChangeType"/></param>
+	/// <param name="oldPath">old path to the file</param>
+	/// <param name="newPath">new path to the file</param>
+	/// <exception cref="System.IO.IOException">the stream threw an exception while writing to it.</exception>
 	protected internal virtual void FormatGitDiffFirstHeaderLine(ByteArrayOutputStream o, DiffEntry.ChangeType type, string oldPath, string newPath) {
 		o.Write(Constants.EncodeASCII("diff --git "));
 		//$NON-NLS-1$
@@ -1193,16 +1004,10 @@ public class DiffFormatter : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Format index line
-	 *
-	 * @param o
-	 *            the stream the formatter will write line data to
-	 * @param ent
-	 *            the DiffEntry to create the FileHeader for
-	 * @throws java.io.IOException
-	 *             writing to the supplied stream failed.
-	 */
+	/// <summary>Format index line</summary>
+	/// <param name="o">the stream the formatter will write line data to</param>
+	/// <param name="ent">the DiffEntry to create the FileHeader for</param>
+	/// <exception cref="System.IO.IOException">writing to the supplied stream failed.</exception>
 	protected internal virtual void FormatIndexLine(global::Sharpen.OutputStream o, DiffEntry ent) {
 		o.Write(Constants.EncodeASCII("index " + Format(ent.OldId) + ".." + Format(ent.NewId)));
 		if (ent.OldMode.Equals(ent.NewMode)) {

@@ -11,18 +11,16 @@ namespace NGit.Internal.Diffmergetool;
 
 using Sharpen;
 
-/*
- * A handler for when the diff/merge tool manager wants to inform the user that
- * no tool has been configured and one of the default tools will be used.
- */
+/// <summary>
+/// A handler for when the diff/merge tool manager wants to inform the user that
+/// no tool has been configured and one of the default tools will be used.
+/// </summary>
 public interface InformNoToolHandler {
-	/*
-	 * Inform the user, that no tool is configured and that one of the given
-	 * tools is used.
-	 *
-	 * @param toolNames
-	 *            The tools which are tried
-	 */
+	/// <summary>
+	/// Inform the user, that no tool is configured and that one of the given
+	/// tools is used.
+	/// </summary>
+	/// <param name="toolNames">The tools which are tried</param>
 	void Inform(List<string> toolNames);
 }
 

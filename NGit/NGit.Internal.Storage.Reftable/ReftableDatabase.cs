@@ -10,43 +10,40 @@
 namespace NGit.Internal.Storage.Reftable;
 
 using Sharpen;
+using DfsReftableDatabase = NGit.Internal.Storage.Dfs.DfsReftableDatabase;
 using ObjectId = NGit.ObjectId;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
 using Ref = NGit.Ref;
 using RefDatabase = NGit.RefDatabase;
 using ReflogReader = NGit.ReflogReader;
 
-/*
- * Operations on {@link MergedReftable} that is common to various reftable-using
- * subclasses of {@link RefDatabase}. See
- * {@link org.eclipse.jgit.internal.storage.dfs.DfsReftableDatabase} for an
- * example.
- */
+/// <summary>
+/// Operations on <see cref="MergedReftable"/> that is common to various reftable-using
+/// subclasses of <see cref="RefDatabase"/>. See
+/// <see cref="DfsReftableDatabase"/> for an
+/// example.
+/// </summary>
 public abstract class ReftableDatabase {
 	// Protects mergedTables.
 	private readonly ReentrantLock @lock = new ReentrantLock(true);
 
 	private Reftable mergedTables;
 
-	/*
-	 * ReftableDatabase lazily initializes its merged reftable on the first read after
-	 * construction or clearCache() call. This function should always instantiate a new
-	 * MergedReftable based on the list of reftables specified by the underlying storage.
-	 *
-	 * @return the ReftableStack for this instance
-	 * @throws IOException
-	 *             on I/O problems.
-	 */
+	/// <summary>
+	/// ReftableDatabase lazily initializes its merged reftable on the first read after
+	/// construction or clearCache() call. This function should always instantiate a new
+	/// MergedReftable based on the list of reftables specified by the underlying storage.
+	/// </summary>
+	/// <returns>the ReftableStack for this instance</returns>
+	/// <exception cref="System.IO.IOException">on I/O problems.</exception>
 	public abstract MergedReftable OpenMergedReftable();
 
-	/*
-	 * Get next update index
-	 *
-	 * @return the next available logical timestamp for an additional reftable
-	 *         in the stack.
-	 * @throws java.io.IOException
-	 *             on I/O problems.
-	 */
+	/// <summary>Get next update index</summary>
+	/// <returns>
+	/// the next available logical timestamp for an additional reftable
+	///         in the stack.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">on I/O problems.</exception>
 	public virtual long NextUpdateIndex() {
 		@lock.Lock();
 		try {
@@ -57,15 +54,10 @@ public abstract class ReftableDatabase {
 		}
 	}
 
-	/*
-	 * Get ReflogReader
-	 *
-	 * @return a ReflogReader for the given ref
-	 * @param refname
-	 *            the name of the ref.
-	 * @throws IOException
-	 *             on I/O problems
-	 */
+	/// <summary>Get ReflogReader</summary>
+	/// <returns>a ReflogReader for the given ref</returns>
+	/// <param name="refname">the name of the ref.</param>
+	/// <exception cref="System.IO.IOException">on I/O problems</exception>
 	public virtual ReflogReader GetReflogReader(string refname) {
 		@lock.Lock();
 		try {
@@ -76,15 +68,10 @@ public abstract class ReftableDatabase {
 		}
 	}
 
-	/*
-	 * Create a ReceiveCommand for the change from oldRef to newRef
-	 *
-	 * @return a ReceiveCommand for the change from oldRef to newRef
-	 * @param oldRef
-	 *            a ref
-	 * @param newRef
-	 *            a ref
-	 */
+	/// <summary>Create a ReceiveCommand for the change from oldRef to newRef</summary>
+	/// <returns>a ReceiveCommand for the change from oldRef to newRef</returns>
+	/// <param name="oldRef">a ref</param>
+	/// <param name="newRef">a ref</param>
 	public static ReceiveCommand ToCommand(Ref oldRef, Ref newRef) {
 		ObjectId oldId = ToId(oldRef);
 		ObjectId newId = ToId(newRef);
@@ -122,22 +109,19 @@ public abstract class ReftableDatabase {
 		return ObjectId.ZeroId();
 	}
 
-	/*
-	 * Get lock
-	 *
-	 * @return the lock protecting underlying ReftableReaders against concurrent
-	 *         reads.
-	 */
+	/// <summary>Get lock</summary>
+	/// <value>
+	/// the lock protecting underlying ReftableReaders against concurrent
+	///         reads.
+	/// </value>
 	public virtual ReentrantLock Lock => @lock;
 
-	/*
-	 * Get reader for merged reftable
-	 *
-	 * @return the merged reftable that is implemented by the stack of
-	 *         reftables. Return value must be accessed under lock.
-	 * @throws IOException
-	 *             on I/O problems
-	 */
+	/// <summary>Get reader for merged reftable</summary>
+	/// <returns>
+	/// the merged reftable that is implemented by the stack of
+	///         reftables. Return value must be accessed under lock.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">on I/O problems</exception>
 	private Reftable Reader() {
 		if (!@lock.IsLocked()) {
 			throw new System.InvalidOperationException("must hold lock to access merged table");
@@ -149,21 +133,18 @@ public abstract class ReftableDatabase {
 		return mergedTables;
 	}
 
-	/*
-	 * Whether refName is conflicting
-	 *
-	 * @return whether the given refName would be illegal in a repository that
-	 *         uses loose refs.
-	 * @param refName
-	 *            the name to check
-	 * @param added
-	 *            a sorted set of refs we pretend have been added to the
-	 *            database.
-	 * @param deleted
-	 *            a set of refs we pretend have been removed from the database.
-	 * @throws IOException
-	 *             on I/O problems
-	 */
+	/// <summary>Whether refName is conflicting</summary>
+	/// <returns>
+	/// whether the given refName would be illegal in a repository that
+	///         uses loose refs.
+	/// </returns>
+	/// <param name="refName">the name to check</param>
+	/// <param name="added">
+	/// a sorted set of refs we pretend have been added to the
+	///            database.
+	/// </param>
+	/// <param name="deleted">a set of refs we pretend have been removed from the database.</param>
+	/// <exception cref="System.IO.IOException">on I/O problems</exception>
 	public virtual bool IsNameConflicting(string refName, TreeSet<string> added, Set<string> deleted) {
 		@lock.Lock();
 		try {
@@ -196,18 +177,14 @@ public abstract class ReftableDatabase {
 		}
 	}
 
-	/*
-	 * Read a single reference.
-	 * <p>
-	 * This method expects an unshortened reference name and does not search
-	 * using the standard search path.
-	 *
-	 * @param name
-	 *            the unabbreviated name of the reference.
-	 * @return the reference (if it exists); else {@code null}.
-	 * @throws java.io.IOException
-	 *             the reference space cannot be accessed.
-	 */
+	/// <summary>Read a single reference.</summary>
+	/// <param name="name">the unabbreviated name of the reference.</param>
+	/// <returns>the reference (if it exists); else <c>null</c>.</returns>
+	/// <exception cref="System.IO.IOException">the reference space cannot be accessed.</exception>
+	/// <remarks>
+	/// This method expects an unshortened reference name and does not search
+	/// using the standard search path.
+	/// </remarks>
 	public virtual Ref ExactRef(string name) {
 		@lock.Lock();
 		try {
@@ -223,16 +200,13 @@ public abstract class ReftableDatabase {
 		}
 	}
 
-	/*
-	 * Returns refs whose names start with a given prefix.
-	 *
-	 * @param prefix
-	 *            string that names of refs should start with; may be empty (to
-	 *            return all refs).
-	 * @return immutable list of refs whose names start with {@code prefix}.
-	 * @throws java.io.IOException
-	 *             the reference space cannot be accessed.
-	 */
+	/// <summary>Returns refs whose names start with a given prefix.</summary>
+	/// <param name="prefix">
+	/// string that names of refs should start with; may be empty (to
+	///            return all refs).
+	/// </param>
+	/// <returns>immutable list of refs whose names start with <c>prefix</c>.</returns>
+	/// <exception cref="System.IO.IOException">the reference space cannot be accessed.</exception>
 	public virtual List<Ref> GetRefsByPrefix(string prefix) {
 		List<Ref> all = new ArrayList<Ref>();
 		@lock.Lock();
@@ -254,19 +228,17 @@ public abstract class ReftableDatabase {
 		return Collections.UnmodifiableList<Ref>(all);
 	}
 
-	/*
-	 * Returns refs whose names start with a given prefix excluding all refs
-	 * that start with one of the given prefixes.
-	 *
-	 * @param include
-	 *            string that names of refs should start with; may be empty.
-	 * @param excludes
-	 *            strings that names of refs can't start with; may be empty.
-	 * @return immutable list of refs whose names start with {@code include} and
-	 *         none of the strings in {@code excludes}.
-	 * @throws java.io.IOException
-	 *             the reference space cannot be accessed.
-	 */
+	/// <summary>
+	/// Returns refs whose names start with a given prefix excluding all refs
+	/// that start with one of the given prefixes.
+	/// </summary>
+	/// <param name="include">string that names of refs should start with; may be empty.</param>
+	/// <param name="excludes">strings that names of refs can't start with; may be empty.</param>
+	/// <returns>
+	/// immutable list of refs whose names start with <c>include</c> and
+	///         none of the strings in <c>excludes</c>.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the reference space cannot be accessed.</exception>
 	public virtual List<Ref> GetRefsByPrefixWithExclusions(string include, Set<string> excludes) {
 		if (excludes.IsEmpty()) {
 			return GetRefsByPrefix(include);
@@ -303,13 +275,9 @@ public abstract class ReftableDatabase {
 		return Collections.UnmodifiableList<Ref>(results);
 	}
 
-	/*
-	 * Whether there is a fast SHA1 to ref map
-	 *
-	 * @return whether there is a fast SHA1 to ref map.
-	 * @throws IOException
-	 *             in case of I/O problems.
-	 */
+	/// <summary>Whether there is a fast SHA1 to ref map</summary>
+	/// <returns>whether there is a fast SHA1 to ref map.</returns>
+	/// <exception cref="System.IO.IOException">in case of I/O problems.</exception>
 	public virtual bool HasFastTipsWithSha1() {
 		@lock.Lock();
 		try {
@@ -320,17 +288,16 @@ public abstract class ReftableDatabase {
 		}
 	}
 
-	/*
-	 * Returns all refs that resolve directly to the given {@link ObjectId}.
-	 * Includes peeled {@link ObjectId}s.
-	 *
-	 * @param id
-	 *            {@link ObjectId} to resolve
-	 * @return a {@link Set} of {@link Ref}s whose tips point to the provided
-	 *         id.
-	 * @throws java.io.IOException
-	 *             on I/O errors.
-	 */
+	/// <summary>
+	/// Returns all refs that resolve directly to the given <see cref="ObjectId"/>.
+	/// Includes peeled <see cref="ObjectId"/>s.
+	/// </summary>
+	/// <param name="id"><see cref="ObjectId"/> to resolve</param>
+	/// <returns>
+	/// a <c>Set</c> of <see cref="Ref"/>s whose tips point to the provided
+	///         id.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">on I/O errors.</exception>
 	public virtual Set<Ref> GetTipsWithSha1(ObjectId id) {
 		@lock.Lock();
 		try {
@@ -346,9 +313,7 @@ public abstract class ReftableDatabase {
 		}
 	}
 
-	/*
-	 * Drops all data that might be cached in memory.
-	 */
+	/// <summary>Drops all data that might be cached in memory.</summary>
 	public virtual void ClearCache() {
 		@lock.Lock();
 		try {

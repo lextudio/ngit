@@ -8,69 +8,58 @@ namespace NGit.Util;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Encodes and decodes to and from Base64 notation.
- * <p>
- * I am placing this code in the Public Domain. Do with it as you will. This
- * software comes with no guarantees or warranties but with plenty of
- * well-wishing instead! Please visit
- * <a href="http://iharder.net/base64">http://iharder.net/base64</a>
- * periodically to check for updates or to contribute improvements.
- * </p>
- *
- * @author Robert Harder
- * @author rob@iharder.net
- */
+/// <summary>Encodes and decodes to and from Base64 notation.</summary>
+/// <remarks>
+/// I am placing this code in the Public Domain. Do with it as you will. This
+/// software comes with no guarantees or warranties but with plenty of
+/// well-wishing instead! Please visit
+/// <see href="http://iharder.net/base64">http://iharder.net/base64</see>
+/// periodically to check for updates or to contribute improvements.
+/// </remarks>
 public class Base64 {
-	/* The equals sign (=) as a byte. */
+	/// <summary>The equals sign (=) as a byte.</summary>
 	private const byte EQUALS_SIGN = unchecked((byte)('='));
 
-	/* Indicates equals sign in encoding. */
+	/// <summary>Indicates equals sign in encoding.</summary>
 	private const byte EQUALS_SIGN_DEC = unchecked((byte)(-1));
 
-	/* Indicates white space in encoding. */
+	/// <summary>Indicates white space in encoding.</summary>
 	private const byte WHITE_SPACE_DEC = unchecked((byte)(-2));
 
-	/* Indicates an invalid byte during decoding. */
+	/// <summary>Indicates an invalid byte during decoding.</summary>
 	private const byte INVALID_DEC = unchecked((byte)(-3));
 
-	/* The 64 valid Base64 values. */
+	/// <summary>The 64 valid Base64 values.</summary>
 	private static readonly byte[] ENC;
 
-	/*
-	 * Translates a Base64 value to either its 6-bit reconstruction value or a
-	 * negative number indicating some other meaning. The table is only 7 bits
-	 * wide, as the 8th bit is discarded during decoding.
-	 */
+	/// <summary>
+	/// Translates a Base64 value to either its 6-bit reconstruction value or a
+	/// negative number indicating some other meaning. The table is only 7 bits
+	/// wide, as the 8th bit is discarded during decoding.
+	/// </summary>
 	private static readonly byte[] DEC;
 
-	/* Defeats instantiation. */
+	/// <summary>Defeats instantiation.</summary>
 	private Base64() {
 		// Suppress empty block warning.
 	}
 
-	/*
-	 * Encodes up to three bytes of the array <var>source</var> and writes the
-	 * resulting four Base64 bytes to <var>destination</var>. The source and
-	 * destination arrays can be manipulated anywhere along their length by
-	 * specifying <var>srcOffset</var> and <var>destOffset</var>. This method
-	 * does not check to make sure your arrays are large enough to accommodate
-	 * <var>srcOffset</var> + 3 for the <var>source</var> array or
-	 * <var>destOffset</var> + 4 for the <var>destination</var> array. The
-	 * actual number of significant bytes in your array is given by
-	 * <var>numSigBytes</var>.
-	 *
-	 * @param source
-	 *            the array to convert
-	 * @param srcOffset
-	 *            the index where conversion begins
-	 * @param numSigBytes
-	 *            the number of significant bytes in your array
-	 * @param destination
-	 *            the array to hold the conversion
-	 * @param destOffset
-	 *            the index where output will be put
-	 */
+	/// <summary>
+	/// Encodes up to three bytes of the array source and writes the
+	/// resulting four Base64 bytes to destination. The source and
+	/// destination arrays can be manipulated anywhere along their length by
+	/// specifying srcOffset and destOffset. This method
+	/// does not check to make sure your arrays are large enough to accommodate
+	/// srcOffset + 3 for the source array or
+	/// destOffset + 4 for the destination array. The
+	/// actual number of significant bytes in your array is given by
+	/// numSigBytes.
+	/// </summary>
+	/// <param name="source">the array to convert</param>
+	/// <param name="srcOffset">the index where conversion begins</param>
+	/// <param name="numSigBytes">the number of significant bytes in your array</param>
+	/// <param name="destination">the array to hold the conversion</param>
+	/// <param name="destOffset">the index where output will be put</param>
 	private static void Encode3to4(byte[] source, int srcOffset, int numSigBytes, byte[] destination, int destOffset) {
 		// We have to shift left 24 in order to flush out the 1's that appear
 		// when Java treats a value as negative that is cast from a byte.
@@ -110,28 +99,18 @@ public class Base64 {
 		}
 	}
 
-	/*
-	 * Encodes a byte array into Base64 notation.
-	 *
-	 * @param source
-	 *            The data to convert
-	 * @return encoded base64 representation of source.
-	 */
+	/// <summary>Encodes a byte array into Base64 notation.</summary>
+	/// <param name="source">The data to convert</param>
+	/// <returns>encoded base64 representation of source.</returns>
 	public static string EncodeBytes(byte[] source) {
 		return EncodeBytes(source, 0, source.Length);
 	}
 
-	/*
-	 * Encodes a byte array into Base64 notation.
-	 *
-	 * @param source
-	 *            The data to convert
-	 * @param off
-	 *            Offset in array where conversion should begin
-	 * @param len
-	 *            Length of data to convert
-	 * @return encoded base64 representation of source.
-	 */
+	/// <summary>Encodes a byte array into Base64 notation.</summary>
+	/// <param name="source">The data to convert</param>
+	/// <param name="off">Offset in array where conversion should begin</param>
+	/// <param name="len">Length of data to convert</param>
+	/// <returns>encoded base64 representation of source.</returns>
 	public static string EncodeBytes(byte[] source, int off, int len) {
 		int len43 = len * 4 / 3;
 		byte[] outBuff = new byte[len43 + ((len % 3) > 0 ? 4 : 0)];
@@ -148,27 +127,22 @@ public class Base64 {
 		return Strings.New(outBuff, 0, e, StandardCharsets.UTF_8);
 	}
 
-	/*
-	 * Decodes four bytes from array <var>source</var> and writes the resulting
-	 * bytes (up to three of them) to <var>destination</var>. The source and
-	 * destination arrays can be manipulated anywhere along their length by
-	 * specifying <var>srcOffset</var> and <var>destOffset</var>. This method
-	 * does not check to make sure your arrays are large enough to accommodate
-	 * <var>srcOffset</var> + 4 for the <var>source</var> array or
-	 * <var>destOffset</var> + 3 for the <var>destination</var> array. This
-	 * method returns the actual number of bytes that were converted from the
-	 * Base64 encoding.
-	 *
-	 * @param source
-	 *            the array to convert
-	 * @param srcOffset
-	 *            the index where conversion begins
-	 * @param destination
-	 *            the array to hold the conversion
-	 * @param destOffset
-	 *            the index where output will be put
-	 * @return the number of decoded bytes converted
-	 */
+	/// <summary>
+	/// Decodes four bytes from array source and writes the resulting
+	/// bytes (up to three of them) to destination. The source and
+	/// destination arrays can be manipulated anywhere along their length by
+	/// specifying srcOffset and destOffset. This method
+	/// does not check to make sure your arrays are large enough to accommodate
+	/// srcOffset + 4 for the source array or
+	/// destOffset + 3 for the destination array. This
+	/// method returns the actual number of bytes that were converted from the
+	/// Base64 encoding.
+	/// </summary>
+	/// <param name="source">the array to convert</param>
+	/// <param name="srcOffset">the index where conversion begins</param>
+	/// <param name="destination">the array to hold the conversion</param>
+	/// <param name="destOffset">the index where output will be put</param>
+	/// <returns>the number of decoded bytes converted</returns>
 	private static int Decode4to3(byte[] source, int srcOffset, byte[] destination, int destOffset) {
 		// Example: Dk==
 		if (source[srcOffset + 2] == EQUALS_SIGN) {
@@ -191,19 +165,12 @@ public class Base64 {
 		}
 	}
 
-	/*
-	 * Low-level decoding ASCII characters from a byte array.
-	 *
-	 * @param source
-	 *            The Base64 encoded data
-	 * @param off
-	 *            The offset of where to begin decoding
-	 * @param len
-	 *            The length of characters to decode
-	 * @return decoded data
-	 * @throws java.lang.IllegalArgumentException
-	 *             the input is not a valid Base64 sequence.
-	 */
+	/// <summary>Low-level decoding ASCII characters from a byte array.</summary>
+	/// <param name="source">The Base64 encoded data</param>
+	/// <param name="off">The offset of where to begin decoding</param>
+	/// <param name="len">The length of characters to decode</param>
+	/// <returns>decoded data</returns>
+	/// <exception cref="System.ArgumentException">the input is not a valid Base64 sequence.</exception>
 	public static byte[] Decode(byte[] source, int off, int len) {
 		byte[] outBuff = new byte[len * 3 / 4];
 		// Upper limit on size of output
@@ -236,13 +203,9 @@ public class Base64 {
 		return @out;
 	}
 
-	/*
-	 * Decodes data from Base64 notation.
-	 *
-	 * @param s
-	 *            the string to decode
-	 * @return the decoded data
-	 */
+	/// <summary>Decodes data from Base64 notation.</summary>
+	/// <param name="s">the string to decode</param>
+	/// <returns>the decoded data</returns>
 	public static byte[] Decode(string s) {
 		byte[] bytes = s.GetBytes(StandardCharsets.UTF_8);
 		return Decode(bytes, 0, bytes.Length);

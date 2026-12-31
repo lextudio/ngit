@@ -27,9 +27,7 @@ using RevTag = NGit.Revwalk.RevTag;
 using RevWalk = NGit.Revwalk.RevWalk;
 using SymbolicRef = NGit.SymbolicRef;
 
-/*
- * {@link org.eclipse.jgit.lib.BatchRefUpdate} for Reftable based RefDatabase.
- */
+/// <summary><see cref="BatchRefUpdate"/> for Reftable based RefDatabase.</summary>
 public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 	private readonly Lock @lock;
 
@@ -37,18 +35,11 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 
 	private readonly Repository repository;
 
-	/*
-	 * Initialize.
-	 *
-	 * @param refDb
-	 *            The RefDatabase
-	 * @param reftableDb
-	 *            The ReftableDatabase
-	 * @param lock
-	 *            A lock protecting the refdatabase's state
-	 * @param repository
-	 *            The repository on which this update will run
-	 */
+	/// <summary>Initialize.</summary>
+	/// <param name="refDb">The RefDatabase</param>
+	/// <param name="reftableDb">The ReftableDatabase</param>
+	/// <param name="lock">A lock protecting the refdatabase's state</param>
+	/// <param name="repository">The repository on which this update will run</param>
 	protected internal ReftableBatchRefUpdate(global::NGit.RefDatabase refDb, ReftableDatabase reftableDb, Lock @lock, Repository repository) : base(refDb) {
 		this.refDb = reftableDb;
 		this.@lock = @lock;
@@ -108,16 +99,10 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 		}
 	}
 
-	/*
-	 * Implements the storage-specific part of the update.
-	 *
-	 * @param newRefs
-	 *            the new refs to create
-	 * @param pending
-	 *            the pending receive commands to be executed
-	 * @throws IOException
-	 *             if any of the writes fail.
-	 */
+	/// <summary>Implements the storage-specific part of the update.</summary>
+	/// <param name="newRefs">the new refs to create</param>
+	/// <param name="pending">the pending receive commands to be executed</param>
+	/// <exception cref="System.IO.IOException">if any of the writes fail.</exception>
 	protected internal abstract void ApplyUpdates(List<Ref> newRefs, List<ReceiveCommand> pending);
 
 	private List<ReceiveCommand> Pending => ReceiveCommand.Filter(Commands, ReceiveCommand.Result.NOT_ATTEMPTED);
@@ -222,18 +207,11 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 		return cmd.OldId.Equals(id);
 	}
 
-	/*
-	 * Writes the refs to the writer, and calls finish.
-	 *
-	 * @param writer
-	 *            the writer on which we should write.
-	 * @param newRefs
-	 *            the ref data to write..
-	 * @param pending
-	 *            the log data to write.
-	 * @throws IOException
-	 *            in case of problems.
-	 */
+	/// <summary>Writes the refs to the writer, and calls finish.</summary>
+	/// <param name="writer">the writer on which we should write.</param>
+	/// <param name="newRefs">the ref data to write..</param>
+	/// <param name="pending">the log data to write.</param>
+	/// <exception cref="System.IO.IOException">in case of problems.</exception>
 	protected internal virtual void Write(ReftableWriter writer, List<Ref> newRefs, List<ReceiveCommand> pending) {
 		long updateIndex = refDb.NextUpdateIndex();
 		writer.SetMinUpdateIndex(updateIndex).SetMaxUpdateIndex(updateIndex).Begin().SortAndWriteRefs(newRefs);

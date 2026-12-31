@@ -11,21 +11,19 @@ namespace NGit.Internal.Transport.Http;
 
 using Sharpen;
 
-/*
- * An {@link SSLSocketFactory} that delegates to another factory and allows
- * configuring the created socket via {@link #configure(SSLSocket)} before it is
- * returned.
- */
+/// <summary>
+/// An <c>SSLSocketFactory</c> that delegates to another factory and allows
+/// configuring the created socket via <see cref="DelegatingSSLSocketFactory.Configure"/> before it is
+/// returned.
+/// </summary>
 public abstract class DelegatingSSLSocketFactory : SSLSocketFactory {
 	private readonly SSLSocketFactory @delegate;
 
-	/*
-	 * Creates a new {@link DelegatingSSLSocketFactory} based on the given
-	 * delegate.
-	 *
-	 * @param delegate
-	 *            {@link SSLSocketFactory} to delegate to
-	 */
+	/// <summary>
+	/// Creates a new <see cref="DelegatingSSLSocketFactory"/> based on the given
+	/// delegate.
+	/// </summary>
+	/// <param name="delegate"><c>SSLSocketFactory</c> to delegate to</param>
 	public DelegatingSSLSocketFactory(SSLSocketFactory @delegate) {
 		this.@delegate = @delegate;
 	}
@@ -68,13 +66,8 @@ public abstract class DelegatingSSLSocketFactory : SSLSocketFactory {
 		return sslSocket;
 	}
 
-	/*
-	 * Configure the newly created socket.
-	 *
-	 * @param socket
-	 *            to configure
-	 * @throws IOException
-	 *             if the socket cannot be configured
-	 */
+	/// <summary>Configure the newly created socket.</summary>
+	/// <param name="socket">to configure</param>
+	/// <exception cref="System.IO.IOException">if the socket cannot be configured</exception>
 	protected internal abstract void Configure(SSLSocket socket);
 }

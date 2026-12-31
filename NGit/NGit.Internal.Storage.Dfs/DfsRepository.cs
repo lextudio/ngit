@@ -20,20 +20,14 @@ using ReflogReader = NGit.ReflogReader;
 using Repository = NGit.Repository;
 using StoredConfig = NGit.StoredConfig;
 
-/*
- * A Git repository on a DFS.
- */
+/// <summary>A Git repository on a DFS.</summary>
 public abstract class DfsRepository : Repository {
 	private readonly DfsConfig config;
 
 	private readonly DfsRepositoryDescription description;
 
-	/*
-	 * Initialize a DFS repository.
-	 *
-	 * @param builder
-	 *            description of the repository.
-	 */
+	/// <summary>Initialize a DFS repository.</summary>
+	/// <param name="builder">description of the repository.</param>
 	protected internal DfsRepository(DfsRepositoryBuilder builder) : base(builder) {
 		this.config = new DfsConfig();
 		this.description = builder.RepositoryDescription;
@@ -41,20 +35,13 @@ public abstract class DfsRepository : Repository {
 
 	public abstract override DfsObjDatabase ObjectDatabase { get; }
 
-	/*
-	 * Get the description of this repository.
-	 *
-	 * @return the description of this repository.
-	 */
+	/// <summary>Get the description of this repository.</summary>
+	/// <value>the description of this repository.</value>
 	public virtual DfsRepositoryDescription Description => description;
 
-	/*
-	 * Check if the repository already exists.
-	 *
-	 * @return true if the repository exists; false if it is new.
-	 * @throws java.io.IOException
-	 *             the repository cannot be checked.
-	 */
+	/// <summary>Check if the repository already exists.</summary>
+	/// <returns>true if the repository exists; false if it is new.</returns>
+	/// <exception cref="System.IO.IOException">the repository cannot be checked.</exception>
 	public virtual bool Exists() {
 		if (RefDatabase is DfsRefDatabase) {
 			return ((DfsRefDatabase)RefDatabase).Exists();

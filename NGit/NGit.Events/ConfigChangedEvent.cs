@@ -11,9 +11,7 @@ namespace NGit.Events;
 
 using Sharpen;
 
-/*
- * Describes a change to one or more keys in the configuration.
- */
+/// <summary>Describes a change to one or more keys in the configuration.</summary>
 public class ConfigChangedEvent : RepositoryEvent<ConfigChangedListener> {
 	public override System.Type ListenerType => typeof(ConfigChangedListener);
 

@@ -15,51 +15,44 @@ using IntList = NGit.Util.IntList;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Reverse index for forward pack index which is computed from the forward pack
- * index.
- * <p>
- * Creating an instance uses bucket sort on the entries in the forward index.
- */
+/// <summary>
+/// Reverse index for forward pack index which is computed from the forward pack
+/// index.
+/// </summary>
+/// <remarks>Creating an instance uses bucket sort on the entries in the forward index.</remarks>
 internal sealed class PackReverseIndexComputed : PackReverseIndex {
-	/*
-	 * Index we were created from, and that has our ObjectId data.
-	 */
+	/// <summary>Index we were created from, and that has our ObjectId data.</summary>
 	private readonly PackIndex index;
 
-	/*
-	 * The difference in offset between the start of an offset bucket and the
-	 * start of its succeeding bucket.
-	 */
+	/// <summary>
+	/// The difference in offset between the start of an offset bucket and the
+	/// start of its succeeding bucket.
+	/// </summary>
 	private readonly long bucketSize;
 
-	/*
-	 * The indexes into indexPosInOffsetOrder at which the next bucket starts.
-	 * <p>
-	 * For example, given offset o (and therefore bucket = o / bucketSize), the
-	 * indexPos corresponding to o will be contained in the range
-	 * indexPosInOffsetOrder[nextBucketStart[bucket - 1]] inclusive to
-	 * indexPosInOffsetOrder[nextBucketStart[bucket]] exclusive.
-	 * <p>
-	 * This range information can speed up #binarySearch by identifying the
-	 * relevant bucket and only searching within its range.
-	 * <p>
-	 * See {@link #binarySearch}
-	 */
+	/// <summary>The indexes into indexPosInOffsetOrder at which the next bucket starts.</summary>
+	/// <remarks>
+	/// <para>
+	/// For example, given offset o (and therefore bucket = o / bucketSize), the
+	/// indexPos corresponding to o will be contained in the range
+	/// indexPosInOffsetOrder[nextBucketStart[bucket - 1]] inclusive to
+	/// indexPosInOffsetOrder[nextBucketStart[bucket]] exclusive.
+	/// </para><para>
+	/// This range information can speed up #binarySearch by identifying the
+	/// relevant bucket and only searching within its range.
+	/// </para><para>
+	/// See <c>binarySearch</c></para>
+	/// </remarks>
 	private readonly int[] nextBucketStart;
 
-	/*
-	 * Mapping from indices in offset order to indices in SHA-1 order.
-	 */
+	/// <summary>Mapping from indices in offset order to indices in SHA-1 order.</summary>
 	private readonly int[] indexPosInOffsetOrder;
 
-	/*
-	 * Create reverse index from straight/forward pack index, by indexing all
-	 * its entries.
-	 *
-	 * @param packIndex
-	 *            forward index - entries to (reverse) index.
-	 */
+	/// <summary>
+	/// Create reverse index from straight/forward pack index, by indexing all
+	/// its entries.
+	/// </summary>
+	/// <param name="packIndex">forward index - entries to (reverse) index.</param>
 	internal PackReverseIndexComputed(PackIndex packIndex) {
 		index = packIndex;
 		long rawCnt = index.GetObjectCount();

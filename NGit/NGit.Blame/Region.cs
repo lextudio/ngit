@@ -11,24 +11,23 @@ namespace NGit.Blame;
 
 using Sharpen;
 
-/*
- * Region of the result that still needs to be computed.
- * <p>
- * Regions are held in a singly-linked-list by {@link Candidate} using the
- * {@link Candidate#regionList} field. The list is kept in sorted order by
- * {@link #resultStart}.
- */
+/// <summary>Region of the result that still needs to be computed.</summary>
+/// <remarks>
+/// Regions are held in a singly-linked-list by <see cref="Candidate"/> using the
+/// <c>Candidate.regionList</c> field. The list is kept in sorted order by
+/// <c>resultStart</c>.
+/// </remarks>
 internal class Region {
-	/* Next entry in the region linked list. */
+	/// <summary>Next entry in the region linked list.</summary>
 	internal Region next;
 
-	/* First position of this region in the result file blame is computing. */
+	/// <summary>First position of this region in the result file blame is computing.</summary>
 	internal int resultStart;
 
-	/* First position in the {@link Candidate} that owns this Region. */
+	/// <summary>First position in the <see cref="Candidate"/> that owns this Region.</summary>
 	internal int sourceStart;
 
-	/* Length of the region, always &gt;= 1. */
+	/// <summary>Length of the region, always &gt;= 1.</summary>
 	internal int length;
 
 	internal Region(int rs, int ss, int len) {
@@ -37,36 +36,23 @@ internal class Region {
 		length = len;
 	}
 
-	/*
-	 * Copy the entire result region, but at a new source position.
-	 *
-	 * @param newSource
-	 *            the new source position.
-	 * @return the same result region, but offset for a new source.
-	 */
+	/// <summary>Copy the entire result region, but at a new source position.</summary>
+	/// <param name="newSource">the new source position.</param>
+	/// <returns>the same result region, but offset for a new source.</returns>
 	internal virtual Region Copy(int newSource) {
 		return new Region(resultStart, newSource, length);
 	}
 
-	/*
-	 * Split the region, assigning a new source position to the first half.
-	 *
-	 * @param newSource
-	 *            the new source position.
-	 * @param newLen
-	 *            length of the new region.
-	 * @return the first half of the region, at the new source.
-	 */
+	/// <summary>Split the region, assigning a new source position to the first half.</summary>
+	/// <param name="newSource">the new source position.</param>
+	/// <param name="newLen">length of the new region.</param>
+	/// <returns>the first half of the region, at the new source.</returns>
 	internal virtual Region SplitFirst(int newSource, int newLen) {
 		return new Region(resultStart, newSource, newLen);
 	}
 
-	/*
-	 * Edit this region to remove the first {@code d} elements.
-	 *
-	 * @param d
-	 *            number of elements to remove from the start of this region.
-	 */
+	/// <summary>Edit this region to remove the first <c>d</c> elements.</summary>
+	/// <param name="d">number of elements to remove from the start of this region.</param>
 	internal virtual void SlideAndShrink(int d) {
 		resultStart += d;
 		sourceStart += d;

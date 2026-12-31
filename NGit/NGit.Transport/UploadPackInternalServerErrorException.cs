@@ -11,16 +11,10 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * UploadPack has already reported an error to the client.
- */
+/// <summary>UploadPack has already reported an error to the client.</summary>
 public class UploadPackInternalServerErrorException : System.IO.IOException {
-	/*
-	 * Initialize a new exception.
-	 *
-	 * @param why
-	 *            root cause.
-	 */
+	/// <summary>Initialize a new exception.</summary>
+	/// <param name="why">root cause.</param>
 	public UploadPackInternalServerErrorException(System.Exception why) {
 		this.InitCause(why);
 	}

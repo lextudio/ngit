@@ -12,47 +12,32 @@ namespace NGit.Api;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 using Ref = NGit.Ref;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Used to obtain a list of tags.
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-tag.html"
- *      >Git documentation about Tag</a>
- */
+/// <summary>Used to obtain a list of tags.</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-tag.html"/>
 public class ListTagCommand : GitCommand<List<Ref>> {
 	private readonly RevWalk rw;
 
 	private RevCommit commit;
 
-	/*
-	 * Constructor for ListTagCommand.
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Constructor for ListTagCommand.</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	protected internal ListTagCommand(global::NGit.Repository repo) : base(repo) {
 		rw = new RevWalk(repo);
 	}
 
-	/*
-	 * Only list tags which contain the specified commit.
-	 *
-	 * @param commit
-	 *            the specified commit
-	 * @return this command
-	 * @throws IOException
-	 *             if an IO error occurred
-	 * @throws IncorrectObjectTypeException
-	 *             if commit has an incorrect object type
-	 * @throws MissingObjectException
-	 *             if the commit is missing
-	 *
-	 * @since 6.6
-	 */
+	/// <summary>Only list tags which contain the specified commit.</summary>
+	/// <param name="commit">the specified commit</param>
+	/// <returns>this command</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <exception cref="IncorrectObjectTypeException">if commit has an incorrect object type</exception>
+	/// <exception cref="MissingObjectException">if the commit is missing</exception>
 	public virtual ListTagCommand SetContains(AnyObjectId commit) {
 		CheckCallable();
 		this.commit = rw.ParseCommit(commit);

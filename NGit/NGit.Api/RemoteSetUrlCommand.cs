@@ -15,32 +15,20 @@ using RemoteConfig = NGit.Transport.RemoteConfig;
 using StoredConfig = NGit.StoredConfig;
 using URIish = NGit.Transport.URIish;
 
-/*
- * Used to change the URL of a remote.
- *
- * This class has setters for all supported options and arguments of this
- * command and a {@link #call()} method to finally execute the command.
- *
- * @see <a href=
- *      "http://www.kernel.org/pub/software/scm/git/docs/git-remote.html" > Git
- *      documentation about Remote</a>
- * @since 4.2
- */
+/// <summary>
+/// Used to change the URL of a remote.
+///
+/// This class has setters for all supported options and arguments of this
+/// command and a <c>call()</c> method to finally execute the command.
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-remote.html"/>
 public class RemoteSetUrlCommand : GitCommand<RemoteConfig> {
-	/*
-	 * The available URI types for the remote.
-	 *
-	 * @since 5.3
-	 */
+	/// <summary>The available URI types for the remote.</summary>
 	public class UriType : Sharpen.Enum {
-		/*
-		 * Fetch URL for the remote.
-		 */
+		/// <summary>Fetch URL for the remote.</summary>
 		public static readonly UriType FETCH = (UriType)new UriType().Init("FETCH", 0);
 
-		/*
-		 * Push URL for the remote.
-		 */
+		/// <summary>Push URL for the remote.</summary>
 		public static readonly UriType PUSH = (UriType)new UriType().Init("PUSH", 1);
 
 		private static readonly UriType[] values_ = { FETCH, PUSH };
@@ -60,62 +48,39 @@ public class RemoteSetUrlCommand : GitCommand<RemoteConfig> {
 
 	private RemoteSetUrlCommand.UriType type;
 
-	/*
-	 * <p>
-	 * Constructor for RemoteSetUrlCommand.
-	 * </p>
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for RemoteSetUrlCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal RemoteSetUrlCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	/*
-	 * The name of the remote to change the URL for.
-	 *
-	 * @param remoteName
-	 *            a remote remoteName
-	 * @return {@code this}
-	 * @since 5.3
-	 */
+	/// <summary>The name of the remote to change the URL for.</summary>
+	/// <param name="remoteName">a remote remoteName</param>
+	/// <returns><c>this</c></returns>
 	public virtual RemoteSetUrlCommand SetRemoteName(string remoteName) {
 		this.remoteName = remoteName;
 		return this;
 	}
 
-	/*
-	 * The new URL for the remote.
-	 *
-	 * @param remoteUri
-	 *            an URL for the remote
-	 * @return {@code this}
-	 * @since 5.3
-	 */
+	/// <summary>The new URL for the remote.</summary>
+	/// <param name="remoteUri">an URL for the remote</param>
+	/// <returns><c>this</c></returns>
 	public virtual RemoteSetUrlCommand SetRemoteUri(URIish remoteUri) {
 		this.remoteUri = remoteUri;
 		return this;
 	}
 
-	/*
-	 * Whether to change the push URL of the remote instead of the fetch URL.
-	 *
-	 * @param type
-	 *            the <code>UriType</code> value to set
-	 * @return {@code this}
-	 * @since 5.3
-	 */
+	/// <summary>Whether to change the push URL of the remote instead of the fetch URL.</summary>
+	/// <param name="type">the <c>UriType</c> value to set</param>
+	/// <returns><c>this</c></returns>
 	public virtual RemoteSetUrlCommand SetUriType(RemoteSetUrlCommand.UriType type) {
 		this.type = type;
 		return this;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code remote} command with all the options and parameters
-	 * collected by the setter methods of this class.
-	 */
+	/// <summary>
+	/// Executes the <c>remote</c> command with all the options and parameters
+	/// collected by the setter methods of this class.
+	/// </summary>
 	public override RemoteConfig Call() {
 		CheckCallable();
 		try {

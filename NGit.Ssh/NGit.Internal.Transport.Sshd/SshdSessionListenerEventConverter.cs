@@ -13,12 +13,12 @@ using Sharpen;
 using SessionListener = SshdSharp.Common.Session.SessionListener;
 using SshdSessionListener = NGit.Transport.Sshd.SshdSessionListener;
 
-/*
- * Converts Apache MINA sshd
- * {@link org.apache.sshd.common.session.SessionListener.Event} values into
- * JGit's {@link org.eclipse.jgit.transport.sshd.SshdSessionListener.Event}
- * without exposing Apache MINA sshd types.
- */
+/// <summary>
+/// Converts Apache MINA sshd
+/// <see cref="SessionListener.Event"/> values into
+/// JGit's <see cref="SshdSessionListener.Event"/>
+/// without exposing Apache MINA sshd types.
+/// </summary>
 internal sealed class SshdSessionListenerEventConverter {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SshdSessionListenerEventConverter));
 

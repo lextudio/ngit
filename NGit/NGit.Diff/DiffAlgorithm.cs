@@ -11,29 +11,24 @@ namespace NGit.Diff;
 
 using Sharpen;
 
-/*
- * Compares two {@link org.eclipse.jgit.diff.Sequence}s to create an
- * {@link org.eclipse.jgit.diff.EditList} of changes.
- * <p>
- * An algorithm's {@code diff} method must be callable from concurrent threads
- * without data collisions. This permits some algorithms to use a singleton
- * pattern, with concurrent invocations using the same singleton. Other
- * algorithms may support parameterization, in which case the caller can create
- * a unique instance per thread.
- */
+/// <summary>
+/// Compares two <see cref="Sequence"/>s to create an
+/// <see cref="EditList"/> of changes.
+/// </summary>
+/// <remarks>
+/// An algorithm's <c>diff</c> method must be callable from concurrent threads
+/// without data collisions. This permits some algorithms to use a singleton
+/// pattern, with concurrent invocations using the same singleton. Other
+/// algorithms may support parameterization, in which case the caller can create
+/// a unique instance per thread.
+/// </remarks>
 public abstract class DiffAlgorithm {
-	/*
-	 * Supported diff algorithm
-	 */
+	/// <summary>Supported diff algorithm</summary>
 	public class SupportedAlgorithm : Sharpen.Enum {
-		/*
-		 * Myers diff algorithm
-		 */
+		/// <summary>Myers diff algorithm</summary>
 		public static readonly SupportedAlgorithm MYERS = (SupportedAlgorithm)new SupportedAlgorithm().Init("MYERS", 0);
 
-		/*
-		 * Histogram diff algorithm
-		 */
+		/// <summary>Histogram diff algorithm</summary>
 		public static readonly SupportedAlgorithm HISTOGRAM = (SupportedAlgorithm)new SupportedAlgorithm().Init("HISTOGRAM", 1);
 
 		private static readonly SupportedAlgorithm[] values_ = { MYERS, HISTOGRAM };
@@ -47,14 +42,12 @@ public abstract class DiffAlgorithm {
 		}
 	}
 
-	/*
-	 * Get diff algorithm
-	 *
-	 * @param alg
-	 *            the diff algorithm for which an implementation should be
-	 *            returned
-	 * @return an implementation of the specified diff algorithm
-	 */
+	/// <summary>Get diff algorithm</summary>
+	/// <param name="alg">
+	/// the diff algorithm for which an implementation should be
+	///            returned
+	/// </param>
+	/// <returns>an implementation of the specified diff algorithm</returns>
 	public static DiffAlgorithm GetAlgorithm(DiffAlgorithm.SupportedAlgorithm alg) {
 		switch (alg.Ordinal()) {
 		case 0 /* MYERS */:
@@ -66,27 +59,26 @@ public abstract class DiffAlgorithm {
 		}
 	}
 
-	/*
-	 * Compare two sequences and identify a list of edits between them.
-	 *
-	 * @param <S>
-	 *            type of sequence being compared.
-	 * @param cmp
-	 *            the comparator supplying the element equivalence function.
-	 * @param a
-	 *            the first (also known as old or pre-image) sequence. Edits
-	 *            returned by this algorithm will reference indexes using the
-	 *            'A' side: {@link org.eclipse.jgit.diff.Edit#getBeginA()},
-	 *            {@link org.eclipse.jgit.diff.Edit#getEndA()}.
-	 * @param b
-	 *            the second (also known as new or post-image) sequence. Edits
-	 *            returned by this algorithm will reference indexes using the
-	 *            'B' side: {@link org.eclipse.jgit.diff.Edit#getBeginB()},
-	 *            {@link org.eclipse.jgit.diff.Edit#getEndB()}.
-	 * @return a modifiable edit list comparing the two sequences. If empty, the
-	 *         sequences are identical according to {@code cmp}'s rules. The
-	 *         result list is never null.
-	 */
+	/// <summary>Compare two sequences and identify a list of edits between them.</summary>
+	/// <typeparam name="S">type of sequence being compared.</typeparam>
+	/// <param name="cmp">the comparator supplying the element equivalence function.</param>
+	/// <param name="a">
+	/// the first (also known as old or pre-image) sequence. Edits
+	///            returned by this algorithm will reference indexes using the
+	///            'A' side: <see cref="Edit.BeginA"/>,
+	///            <see cref="Edit.EndA"/>.
+	/// </param>
+	/// <param name="b">
+	/// the second (also known as new or post-image) sequence. Edits
+	///            returned by this algorithm will reference indexes using the
+	///            'B' side: <see cref="Edit.BeginB"/>,
+	///            <see cref="Edit.EndB"/>.
+	/// </param>
+	/// <returns>
+	/// a modifiable edit list comparing the two sequences. If empty, the
+	///         sequences are identical according to <c>cmp</c>'s rules. The
+	///         result list is never null.
+	/// </returns>
 	public virtual EditList Diff<S>(SequenceComparator<S> cmp, S a, S b) where S : Sequence {
 		Edit region = cmp.ReduceCommonStartEnd(a, b, CoverEdit<S>(a, b));
 		switch (region.GetType().Ordinal()) {
@@ -115,81 +107,76 @@ public abstract class DiffAlgorithm {
 		return new Edit(0, a.Size(), 0, b.Size());
 	}
 
-	/*
-	 * Reorganize an {@link EditList} for better diff consistency.
-	 * <p>
-	 * {@code DiffAlgorithms} may return {@link Edit.Type#INSERT} or
-	 * {@link Edit.Type#DELETE} edits that can be "shifted". For
-	 * example, the deleted section
-	 * <pre>
-	 * -a
-	 * -b
-	 * -c
-	 *  a
-	 *  b
-	 *  c
-	 * </pre>
-	 * can be shifted down by 1, 2 or 3 locations.
-	 * <p>
-	 * To avoid later merge issues, we shift such edits to a
-	 * consistent location. {@code normalize} uses a simple strategy of
-	 * shifting such edits to their latest possible location.
-	 * <p>
-	 * This strategy may not always produce an aesthetically pleasing
-	 * diff. For instance, it works well with
-	 * <pre>
-	 *  function1 {
-	 *   ...
-	 *  }
-	 *
-	 * +function2 {
-	 * + ...
-	 * +}
-	 * +
-	 * function3 {
-	 * ...
-	 * }
-	 * </pre>
-	 * but less so for
-	 * <pre>
-	 *  #
-	 *  # comment1
-	 *  #
-	 *  function1() {
-	 *  }
-	 *
-	 *  #
-	 * +# comment3
-	 * +#
-	 * +function3() {
-	 * +}
-	 * +
-	 * +#
-	 *  # comment2
-	 *  #
-	 *  function2() {
-	 *  }
-	 * </pre>
-	 * <a href="https://github.com/mhagger/diff-slider-tools">More
-	 * sophisticated strategies</a> are possible, say by calculating a
-	 * suitable "aesthetic cost" for each possible position and using
-	 * the lowest cost, but {@code normalize} just shifts edits
-	 * to the end as much as possible.
-	 *
-	 * @param <S>
-	 *            type of sequence being compared.
-	 * @param cmp
-	 *            the comparator supplying the element equivalence function.
-	 * @param e
-	 *            a modifiable edit list comparing the provided sequences.
-	 * @param a
-	 *            the first (also known as old or pre-image) sequence.
-	 * @param b
-	 *            the second (also known as new or post-image) sequence.
-	 * @return a modifiable edit list with edit regions shifted to their
-	 *         latest possible location. The result list is never null.
-	 * @since 4.7
-	 */
+	/// <summary>Reorganize an <see cref="EditList"/> for better diff consistency.</summary>
+	/// <typeparam name="S">type of sequence being compared.</typeparam>
+	/// <param name="cmp">the comparator supplying the element equivalence function.</param>
+	/// <param name="e">a modifiable edit list comparing the provided sequences.</param>
+	/// <param name="a">the first (also known as old or pre-image) sequence.</param>
+	/// <param name="b">the second (also known as new or post-image) sequence.</param>
+	/// <returns>
+	/// a modifiable edit list with edit regions shifted to their
+	///         latest possible location. The result list is never null.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// <c>DiffAlgorithms</c> may return <see cref="Edit.Type.INSERT"/> or
+	/// <see cref="Edit.Type.DELETE"/> edits that can be "shifted". For
+	/// example, the deleted section
+	/// <code>
+	/// -a
+	/// -b
+	/// -c
+	///  a
+	///  b
+	///  c
+	/// </code>
+	/// can be shifted down by 1, 2 or 3 locations.
+	/// </para><para>
+	/// To avoid later merge issues, we shift such edits to a
+	/// consistent location. <c>normalize</c> uses a simple strategy of
+	/// shifting such edits to their latest possible location.
+	/// </para><para>
+	/// This strategy may not always produce an aesthetically pleasing
+	/// diff. For instance, it works well with
+	/// <code>
+	///  function1 {
+	///   ...
+	///  }
+	///
+	/// +function2 {
+	/// + ...
+	/// +}
+	/// +
+	/// function3 {
+	/// ...
+	/// }
+	/// </code>
+	/// but less so for
+	/// <code>
+	///  #
+	///  # comment1
+	///  #
+	///  function1() {
+	///  }
+	///
+	///  #
+	/// +# comment3
+	/// +#
+	/// +function3() {
+	/// +}
+	/// +
+	/// +#
+	///  # comment2
+	///  #
+	///  function2() {
+	///  }
+	/// </code>
+	/// <see href="https://github.com/mhagger/diff-slider-tools">More
+	/// sophisticated strategies</see> are possible, say by calculating a
+	/// suitable "aesthetic cost" for each possible position and using
+	/// the lowest cost, but <c>normalize</c> just shifts edits
+	/// to the end as much as possible.</para>
+	/// </remarks>
 	private static EditList Normalize<S>(SequenceComparator<S> cmp, EditList e, S a, S b) where S : Sequence {
 		Edit prev = null;
 		for (int i = e.Size() - 1; i >= 0; i--) {
@@ -212,31 +199,30 @@ public abstract class DiffAlgorithm {
 		return e;
 	}
 
-	/*
-	 * Compare two sequences and identify a list of edits between them.
-	 *
-	 * This method should be invoked only after the two sequences have been
-	 * proven to have no common starting or ending elements. The expected
-	 * elimination of common starting and ending elements is automatically
-	 * performed by the {@link #diff(SequenceComparator, Sequence, Sequence)}
-	 * method, which invokes this method using
-	 * {@link org.eclipse.jgit.diff.Subsequence}s.
-	 *
-	 * @param <S>
-	 *            type of sequence being compared.
-	 * @param cmp
-	 *            the comparator supplying the element equivalence function.
-	 * @param a
-	 *            the first (also known as old or pre-image) sequence. Edits
-	 *            returned by this algorithm will reference indexes using the
-	 *            'A' side: {@link org.eclipse.jgit.diff.Edit#getBeginA()},
-	 *            {@link org.eclipse.jgit.diff.Edit#getEndA()}.
-	 * @param b
-	 *            the second (also known as new or post-image) sequence. Edits
-	 *            returned by this algorithm will reference indexes using the
-	 *            'B' side: {@link org.eclipse.jgit.diff.Edit#getBeginB()},
-	 *            {@link org.eclipse.jgit.diff.Edit#getEndB()}.
-	 * @return a modifiable edit list comparing the two sequences.
-	 */
+	/// <summary>
+	/// Compare two sequences and identify a list of edits between them.
+	///
+	/// This method should be invoked only after the two sequences have been
+	/// proven to have no common starting or ending elements. The expected
+	/// elimination of common starting and ending elements is automatically
+	/// performed by the <see cref="DiffAlgorithm.Diff"/>
+	/// method, which invokes this method using
+	/// <see cref="Subsequence{S}"/>s.
+	/// </summary>
+	/// <typeparam name="S">type of sequence being compared.</typeparam>
+	/// <param name="cmp">the comparator supplying the element equivalence function.</param>
+	/// <param name="a">
+	/// the first (also known as old or pre-image) sequence. Edits
+	///            returned by this algorithm will reference indexes using the
+	///            'A' side: <see cref="Edit.BeginA"/>,
+	///            <see cref="Edit.EndA"/>.
+	/// </param>
+	/// <param name="b">
+	/// the second (also known as new or post-image) sequence. Edits
+	///            returned by this algorithm will reference indexes using the
+	///            'B' side: <see cref="Edit.BeginB"/>,
+	///            <see cref="Edit.EndB"/>.
+	/// </param>
+	/// <returns>a modifiable edit list comparing the two sequences.</returns>
 	public abstract EditList DiffNonCommon<S>(SequenceComparator<S> cmp, S a, S b) where S : Sequence;
 }

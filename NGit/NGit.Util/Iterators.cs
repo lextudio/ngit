@@ -11,11 +11,7 @@ namespace NGit.Util;
 
 using Sharpen;
 
-/*
- * Utility class for Iterators
- *
- * @since 6.10.2
- */
+/// <summary>Utility class for Iterators</summary>
 public class Iterators {
 	internal sealed class Iterator_1<T> : Iterator<T> {
 		internal Iterator_1(T[] val_array) {
@@ -40,12 +36,9 @@ public class Iterators {
 		internal readonly T[] val_array;
 	}
 
-	/*
-	 * Create an iterator which traverses an array in reverse.
-	 *
-	 * @param array T[]
-	 * @return Iterator<T>
-	 */
+	/// <summary>Create an iterator which traverses an array in reverse.</summary>
+	/// <param name="array">T[]</param>
+	/// <returns>Iterator&lt;T&gt;</returns>
 	public static Iterator<T> ReverseIterator<T>(T[] array) {
 		return new Iterator_1<T>(array);
 	}
@@ -62,12 +55,9 @@ public class Iterators {
 		internal readonly global::Sharpen.Iterator<T> val_iterator;
 	}
 
-	/*
-	 * Make an iterable for easy use in modern for loops.
-	 *
-	 * @param iterator Iterator<T>
-	 * @return Iterable<T>
-	 */
+	/// <summary>Make an iterable for easy use in modern for loops.</summary>
+	/// <param name="iterator">Iterator&lt;T&gt;</param>
+	/// <returns>Iterable&lt;T&gt;</returns>
 	public static global::Sharpen.Iterable<T> Iterable<T>(Iterator<T> iterator) {
 		return new Iterable_2<T>(iterator);
 	}

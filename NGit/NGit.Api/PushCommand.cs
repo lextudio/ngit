@@ -33,14 +33,12 @@ using TooLargePackException = NGit.Errors.TooLargePackException;
 using Transport = NGit.Transport.Transport;
 using TransportException = NGit.Errors.TransportException;
 
-/*
- * A class used to execute a {@code Push} command. It has setters for all
- * supported options and arguments of this command and a {@link #call()} method
- * to finally execute the command.
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-push.html"
- *      >Git documentation about Push</a>
- */
+/// <summary>
+/// A class used to execute a <c>Push</c> command. It has setters for all
+/// supported options and arguments of this command and a <c>call()</c> method
+/// to finally execute the command.
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-push.html"/>
 public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 	private string remote;
 
@@ -74,27 +72,19 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 	// value from the git config.
 	private PushConfig.PushDefault pushDefault = PushConfig.PushDefault.CURRENT;
 
-	/*
-	 * <p>
-	 * Constructor for PushCommand.
-	 * </p>
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for PushCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal PushCommand(global::NGit.Repository repo) : base(repo) {
 		refSpecs = new ArrayList<RefSpec>(3);
 		refLeaseSpecs = new HashMap<string, RefLeaseSpec>();
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Execute the {@code push} command with all the options and parameters
-	 * collected by the setter methods of this class. Each instance of this
-	 * class should only be used for one invocation of the command (means: one
-	 * call to {@link #call()})
-	 */
+	/// <summary>
+	/// Execute the <c>push</c> command with all the options and parameters
+	/// collected by the setter methods of this class. Each instance of this
+	/// class should only be used for one invocation of the command (means: one
+	/// call to <c>call()</c>)
+	/// </summary>
 	public override Iterable<PushResult> Call() {
 		CheckCallable();
 		SetCallable(false);
@@ -244,116 +234,98 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 		}
 	}
 
-	/*
-	 * The remote (uri or name) used for the push operation. If no remote is
-	 * set, the default value of <code>Constants.DEFAULT_REMOTE_NAME</code> will
-	 * be used.
-	 *
-	 * @see Constants#DEFAULT_REMOTE_NAME
-	 * @param remote
-	 *            the remote name
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// The remote (uri or name) used for the push operation. If no remote is
+	/// set, the default value of <c>Constants.DEFAULT_REMOTE_NAME</c> will
+	/// be used.
+	/// </summary>
+	/// <seealso cref="Constants.DEFAULT_REMOTE_NAME"/>
+	/// <param name="remote">the remote name</param>
+	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetRemote(string remote) {
 		CheckCallable();
 		this.remote = remote;
 		return this;
 	}
 
-	/*
-	 * Get remote name
-	 *
-	 * @return the remote used for the remote operation
-	 */
+	/// <summary>Get remote name</summary>
+	/// <value>the remote used for the remote operation</value>
 	public virtual string Remote => remote;
 
-	/*
-	 * Sets a {@link PrintStream} a "pre-push" hook may write its stdout to. If
-	 * not set, {@link System#out} will be used.
-	 * <p>
-	 * When pushing to several remote repositories the stream is shared for all
-	 * pushes.
-	 * </p>
-	 *
-	 * @param redirect
-	 *            {@link PrintStream} to use; if {@code null},
-	 *            {@link System#out} will be used
-	 * @return {@code this}
-	 * @since 6.4
-	 */
+	/// <summary>
+	/// Sets a <c>PrintStream</c> a "pre-push" hook may write its stdout to. If
+	/// not set, <c>System.out</c> will be used.
+	/// </summary>
+	/// <param name="redirect">
+	/// <c>PrintStream</c> to use; if <c>null</c>,
+	///            <c>System.out</c> will be used
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// When pushing to several remote repositories the stream is shared for all
+	/// pushes.
+	/// </remarks>
 	public virtual PushCommand SetHookOutputStream(PrintStream redirect) {
 		CheckCallable();
 		hookOutRedirect = redirect;
 		return this;
 	}
 
-	/*
-	 * Sets a {@link PrintStream} a "pre-push" hook may write its stderr to. If
-	 * not set, {@link System#err} will be used.
-	 * <p>
-	 * When pushing to several remote repositories the stream is shared for all
-	 * pushes.
-	 * </p>
-	 *
-	 * @param redirect
-	 *            {@link PrintStream} to use; if {@code null},
-	 *            {@link System#err} will be used
-	 * @return {@code this}
-	 * @since 6.4
-	 */
+	/// <summary>
+	/// Sets a <c>PrintStream</c> a "pre-push" hook may write its stderr to. If
+	/// not set, <c>System.err</c> will be used.
+	/// </summary>
+	/// <param name="redirect">
+	/// <c>PrintStream</c> to use; if <c>null</c>,
+	///            <c>System.err</c> will be used
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// When pushing to several remote repositories the stream is shared for all
+	/// pushes.
+	/// </remarks>
 	public virtual PushCommand SetHookErrorStream(PrintStream redirect) {
 		CheckCallable();
 		hookErrRedirect = redirect;
 		return this;
 	}
 
-	/*
-	 * The remote executable providing receive-pack service for pack transports.
-	 * If no receive-pack is set, the default value of
-	 * <code>RemoteConfig.DEFAULT_RECEIVE_PACK</code> will be used.
-	 *
-	 * @see RemoteConfig#DEFAULT_RECEIVE_PACK
-	 * @param receivePack
-	 *            name of the remote executable providing the receive-pack
-	 *            service
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// The remote executable providing receive-pack service for pack transports.
+	/// If no receive-pack is set, the default value of
+	/// <c>RemoteConfig.DEFAULT_RECEIVE_PACK</c> will be used.
+	/// </summary>
+	/// <seealso cref="RemoteConfig.DEFAULT_RECEIVE_PACK"/>
+	/// <param name="receivePack">
+	/// name of the remote executable providing the receive-pack
+	///            service
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetReceivePack(string receivePack) {
 		CheckCallable();
 		this.receivePack = receivePack;
 		return this;
 	}
 
-	/*
-	 * Get the name of the remote executable providing the receive-pack service
-	 *
-	 * @return the receive-pack used for the remote operation
-	 */
+	/// <summary>Get the name of the remote executable providing the receive-pack service</summary>
+	/// <value>the receive-pack used for the remote operation</value>
 	public virtual string ReceivePack => receivePack;
 
-	/*
-	 * Get timeout used for push operation
-	 *
-	 * @return the timeout used for the push operation
-	 */
+	/// <summary>Get timeout used for push operation</summary>
+	/// <value>the timeout used for the push operation</value>
 	public virtual int Timeout => timeout;
 
-	/*
-	 * Get the progress monitor
-	 *
-	 * @return the progress monitor for the push operation
-	 */
+	/// <summary>Get the progress monitor</summary>
+	/// <value>the progress monitor for the push operation</value>
 	public virtual global::NGit.ProgressMonitor ProgressMonitor => monitor;
 
-	/*
-	 * The progress monitor associated with the push operation. By default, this
-	 * is set to <code>NullProgressMonitor</code>
-	 *
-	 * @see NullProgressMonitor
-	 * @param monitor
-	 *            a {@link org.eclipse.jgit.lib.ProgressMonitor}
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// The progress monitor associated with the push operation. By default, this
+	/// is set to <c>NullProgressMonitor</c>
+	/// </summary>
+	/// <seealso cref="NullProgressMonitor"/>
+	/// <param name="monitor">a <see cref="global::NGit.ProgressMonitor"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetProgressMonitor(global::NGit.ProgressMonitor monitor) {
 		CheckCallable();
 		if (monitor == null) {
@@ -363,36 +335,26 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 		return this;
 	}
 
-	/*
-	 * Get the <code>RefLeaseSpec</code>s.
-	 *
-	 * @return the <code>RefLeaseSpec</code>s
-	 * @since 4.7
-	 */
+	/// <summary>Get the <c>RefLeaseSpec</c>s.</summary>
+	/// <value>the <c>RefLeaseSpec</c>s</value>
 	public virtual List<RefLeaseSpec> RefLeaseSpecs => new ArrayList<RefLeaseSpec>(refLeaseSpecs.Values());
 
-	/*
-	 * The ref lease specs to be used in the push operation, for a
-	 * force-with-lease push operation.
-	 *
-	 * @param specs
-	 *            a {@link org.eclipse.jgit.transport.RefLeaseSpec} object.
-	 * @return {@code this}
-	 * @since 4.7
-	 */
+	/// <summary>
+	/// The ref lease specs to be used in the push operation, for a
+	/// force-with-lease push operation.
+	/// </summary>
+	/// <param name="specs">a <see cref="RefLeaseSpec"/> object.</param>
+	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetRefLeaseSpecs(params RefLeaseSpec[] specs) {
 		return SetRefLeaseSpecs(Arrays.AsList<RefLeaseSpec>(specs));
 	}
 
-	/*
-	 * The ref lease specs to be used in the push operation, for a
-	 * force-with-lease push operation.
-	 *
-	 * @param specs
-	 *            list of {@code RefLeaseSpec}s
-	 * @return {@code this}
-	 * @since 4.7
-	 */
+	/// <summary>
+	/// The ref lease specs to be used in the push operation, for a
+	/// force-with-lease push operation.
+	/// </summary>
+	/// <param name="specs">list of <c>RefLeaseSpec</c>s</param>
+	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetRefLeaseSpecs(List<RefLeaseSpec> specs) {
 		CheckCallable();
 		this.refLeaseSpecs.Clear();
@@ -402,19 +364,13 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 		return this;
 	}
 
-	/*
-	 * Get {@code RefSpec}s.
-	 *
-	 * @return the ref specs
-	 */
+	/// <summary>Get <c>RefSpec</c>s.</summary>
+	/// <value>the ref specs</value>
 	public virtual List<RefSpec> RefSpecs => refSpecs;
 
-	/*
-	 * The ref specs to be used in the push operation
-	 *
-	 * @param specs a {@link org.eclipse.jgit.transport.RefSpec} object.
-	 * @return {@code this}
-	 */
+	/// <summary>The ref specs to be used in the push operation</summary>
+	/// <param name="specs">a <see cref="RefSpec"/> object.</param>
+	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetRefSpecs(params RefSpec[] specs) {
 		CheckCallable();
 		this.refSpecs.Clear();
@@ -422,13 +378,9 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 		return this;
 	}
 
-	/*
-	 * The ref specs to be used in the push operation
-	 *
-	 * @param specs
-	 *            list of {@link org.eclipse.jgit.transport.RefSpec}s
-	 * @return {@code this}
-	 */
+	/// <summary>The ref specs to be used in the push operation</summary>
+	/// <param name="specs">list of <see cref="RefSpec"/>s</param>
+	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetRefSpecs(List<RefSpec> specs) {
 		CheckCallable();
 		this.refSpecs.Clear();
@@ -436,73 +388,52 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 		return this;
 	}
 
-	/*
-	 * Retrieves the {@link PushDefault} currently set.
-	 *
-	 * @return the {@link PushDefault}, or {@code null} if not set
-	 * @since 6.1
-	 */
+	/// <summary>Retrieves the <see cref="PushConfig.PushDefault"/> currently set.</summary>
+	/// <value>the <see cref="PushConfig.PushDefault"/>, or <c>null</c> if not set</value>
 	public virtual PushConfig.PushDefault PushDefault => pushDefault;
 
-	/*
-	 * Sets an explicit {@link PushDefault}. The default used if this is not
-	 * called is {@link PushDefault#CURRENT} for compatibility reasons with
-	 * earlier JGit versions.
-	 *
-	 * @param pushDefault
-	 *            {@link PushDefault} to set; if {@code null} the value defined
-	 *            in the git config will be used.
-	 *
-	 * @return {@code this}
-	 * @since 6.1
-	 */
+	/// <summary>
+	/// Sets an explicit <see cref="PushConfig.PushDefault"/>. The default used if this is not
+	/// called is <see cref="PushConfig.PushDefault.CURRENT"/> for compatibility reasons with
+	/// earlier JGit versions.
+	/// </summary>
+	/// <param name="pushDefault">
+	/// <see cref="PushConfig.PushDefault"/> to set; if <c>null</c> the value defined
+	///            in the git config will be used.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetPushDefault(PushConfig.PushDefault pushDefault) {
 		CheckCallable();
 		this.pushDefault = pushDefault;
 		return this;
 	}
 
-	/*
-	 * Push all branches under refs/heads/*.
-	 *
-	 * @return {@code this}
-	 */
+	/// <summary>Push all branches under refs/heads/*.</summary>
+	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetPushAll() {
 		refSpecs.Add(Transport.REFSPEC_PUSH_ALL);
 		return this;
 	}
 
-	/*
-	 * Push all tags under refs/tags/*.
-	 *
-	 * @return {@code this}
-	 */
+	/// <summary>Push all tags under refs/tags/*.</summary>
+	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetPushTags() {
 		refSpecs.Add(Transport.REFSPEC_TAGS);
 		return this;
 	}
 
-	/*
-	 * Add a reference to push.
-	 *
-	 * @param ref
-	 *            the source reference. The remote name will match.
-	 * @return {@code this}.
-	 */
+	/// <summary>Add a reference to push.</summary>
+	/// <param name="ref">the source reference. The remote name will match.</param>
+	/// <returns><c>this</c>.</returns>
 	public virtual PushCommand Add(Ref @ref) {
 		refSpecs.Add(new RefSpec(@ref.Leaf.Name));
 		return this;
 	}
 
-	/*
-	 * Add a reference to push.
-	 *
-	 * @param nameOrSpec
-	 *            any reference name, or a reference specification.
-	 * @return {@code this}.
-	 * @throws JGitInternalException
-	 *             the reference name cannot be resolved.
-	 */
+	/// <summary>Add a reference to push.</summary>
+	/// <param name="nameOrSpec">any reference name, or a reference specification.</param>
+	/// <returns><c>this</c>.</returns>
+	/// <exception cref="JGitInternalException">the reference name cannot be resolved.</exception>
 	public virtual PushCommand Add(string nameOrSpec) {
 		if (0 <= nameOrSpec.IndexOfOrdinal(':')) {
 			refSpecs.Add(new RefSpec(nameOrSpec));
@@ -522,145 +453,101 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 		return this;
 	}
 
-	/*
-	 * Whether to run the push operation as a dry run
-	 *
-	 * @return the dry run preference for the push operation
-	 */
+	/// <summary>Whether to run the push operation as a dry run</summary>
+	/// <value>the dry run preference for the push operation</value>
 	public virtual bool IsDryRun => dryRun;
 
-	/*
-	 * Sets whether the push operation should be a dry run
-	 *
-	 * @param dryRun a boolean.
-	 * @return {@code this}
-	 */
+	/// <summary>Sets whether the push operation should be a dry run</summary>
+	/// <param name="dryRun">a boolean.</param>
+	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetDryRun(bool dryRun) {
 		CheckCallable();
 		this.dryRun = dryRun;
 		return this;
 	}
 
-	/*
-	 * Get the thin-pack preference
-	 *
-	 * @return the thin-pack preference for push operation
-	 */
+	/// <summary>Get the thin-pack preference</summary>
+	/// <value>the thin-pack preference for push operation</value>
 	public virtual bool IsThin => thin;
 
-	/*
-	 * Set the thin-pack preference for push operation.
-	 *
-	 * Default setting is Transport.DEFAULT_PUSH_THIN
-	 *
-	 * @param thinPack
-	 *            the thin-pack preference value
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Set the thin-pack preference for push operation.
+	///
+	/// Default setting is Transport.DEFAULT_PUSH_THIN
+	/// </summary>
+	/// <param name="thinPack">the thin-pack preference value</param>
+	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetThin(bool thinPack) {
 		CheckCallable();
 		this.thin = thinPack;
 		return this;
 	}
 
-	/*
-	 * Whether to use bitmaps for push.
-	 *
-	 * @return true if push use bitmaps.
-	 * @since 6.4
-	 */
+	/// <summary>Whether to use bitmaps for push.</summary>
+	/// <value>true if push use bitmaps.</value>
 	public virtual bool IsUseBitmaps => useBitmaps;
 
-	/*
-	 * Set whether to use bitmaps for push.
-	 *
-	 * Default setting is {@value Transport#DEFAULT_PUSH_USE_BITMAPS}
-	 *
-	 * @param useBitmaps
-	 *            false to disable use of bitmaps for push, true otherwise.
-	 * @return {@code this}
-	 * @since 6.4
-	 */
+	/// <summary>
+	/// Set whether to use bitmaps for push.
+	///
+	/// Default setting is <c>Transport#DEFAULT_PUSH_USE_BITMAPS</c>
+	/// </summary>
+	/// <param name="useBitmaps">false to disable use of bitmaps for push, true otherwise.</param>
+	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetUseBitmaps(bool useBitmaps) {
 		CheckCallable();
 		this.useBitmaps = useBitmaps;
 		return this;
 	}
 
-	/*
-	 * Whether this push should be executed atomically (all references updated,
-	 * or none)
-	 *
-	 * @return true if all-or-nothing behavior is requested.
-	 * @since 4.2
-	 */
+	/// <summary>
+	/// Whether this push should be executed atomically (all references updated,
+	/// or none)
+	/// </summary>
+	/// <value>true if all-or-nothing behavior is requested.</value>
 	public virtual bool IsAtomic => atomic;
 
-	/*
-	 * Requests atomic push (all references updated, or no updates).
-	 *
-	 * Default setting is false.
-	 *
-	 * @param atomic
-	 *            whether to run the push atomically
-	 * @return {@code this}
-	 * @since 4.2
-	 */
+	/// <summary>
+	/// Requests atomic push (all references updated, or no updates).
+	///
+	/// Default setting is false.
+	/// </summary>
+	/// <param name="atomic">whether to run the push atomically</param>
+	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetAtomic(bool atomic) {
 		CheckCallable();
 		this.atomic = atomic;
 		return this;
 	}
 
-	/*
-	 * Whether to push forcefully
-	 *
-	 * @return the force preference for push operation
-	 */
+	/// <summary>Whether to push forcefully</summary>
+	/// <value>the force preference for push operation</value>
 	public virtual bool IsForce => force;
 
-	/*
-	 * Sets the force preference for push operation.
-	 *
-	 * @param force
-	 *            whether to push forcefully
-	 * @return {@code this}
-	 */
+	/// <summary>Sets the force preference for push operation.</summary>
+	/// <param name="force">whether to push forcefully</param>
+	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetForce(bool force) {
 		CheckCallable();
 		this.force = force;
 		return this;
 	}
 
-	/*
-	 * Sets the output stream to write sideband messages to
-	 *
-	 * @param out
-	 *            an {@link java.io.OutputStream}
-	 * @return {@code this}
-	 * @since 3.0
-	 */
+	/// <summary>Sets the output stream to write sideband messages to</summary>
+	/// <param name="out">an <c>java.io.OutputStream</c></param>
+	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetOutputStream(OutputStream @out) {
 		this.@out = @out;
 		return this;
 	}
 
-	/*
-	 * Get push options
-	 *
-	 * @return the option strings associated with the push operation
-	 * @since 4.5
-	 */
+	/// <summary>Get push options</summary>
+	/// <value>the option strings associated with the push operation</value>
 	public virtual List<string> PushOptions => pushOptions;
 
-	/*
-	 * Set the option strings associated with the push operation.
-	 *
-	 * @param pushOptions
-	 *            a {@link java.util.List} of push option strings
-	 * @return {@code this}
-	 * @since 4.5
-	 */
+	/// <summary>Set the option strings associated with the push operation.</summary>
+	/// <param name="pushOptions">a <c>java.util.List</c> of push option strings</param>
+	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetPushOptions(List<string> pushOptions) {
 		this.pushOptions = pushOptions;
 		return this;

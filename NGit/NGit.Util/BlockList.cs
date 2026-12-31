@@ -11,25 +11,23 @@ namespace NGit.Util;
 
 using Sharpen;
 
-/*
- * Random access list that allocates entries in blocks.
- * <p>
- * Unlike {@link java.util.ArrayList}, this type does not need to reallocate the
- * internal array in order to expand the capacity of the list. Access to any
- * element is constant time, but requires two array lookups instead of one.
- * <p>
- * To handle common usages, {@link #add(Object)} and {@link #iterator()} use
- * internal code paths to amortize out the second array lookup, making addition
- * and simple iteration closer to one array operation per element processed.
- * <p>
- * Similar to {@code ArrayList}, adding or removing from any position except the
- * end of the list requires O(N) time to copy all elements between the
- * modification point and the end of the list. Applications are strongly
- * encouraged to not use this access pattern with this list implementation.
- *
- * @param <T>
- *            type of list element.
- */
+/// <summary>Random access list that allocates entries in blocks.</summary>
+/// <typeparam name="T">type of list element.</typeparam>
+/// <remarks>
+/// <para>
+/// Unlike <c>java.util.ArrayList</c>, this type does not need to reallocate the
+/// internal array in order to expand the capacity of the list. Access to any
+/// element is constant time, but requires two array lookups instead of one.
+/// </para><para>
+/// To handle common usages, <c>add(Object)</c> and <c>iterator()</c> use
+/// internal code paths to amortize out the second array lookup, making addition
+/// and simple iteration closer to one array operation per element processed.
+/// </para><para>
+/// Similar to <c>ArrayList</c>, adding or removing from any position except the
+/// end of the list requires O(N) time to copy all elements between the
+/// modification point and the end of the list. Applications are strongly
+/// encouraged to not use this access pattern with this list implementation.</para>
+/// </remarks>
 public class BlockList<T> : AbstractList<T> {
 	internal T[][] directory;
 
@@ -41,21 +39,15 @@ public class BlockList<T> : AbstractList<T> {
 
 	internal T[] tailBlock;
 
-	/*
-	 * Initialize an empty list.
-	 */
+	/// <summary>Initialize an empty list.</summary>
 	public BlockList() {
 		directory = BlockList.NewDirectory<T>(256);
 		directory[0] = BlockList.NewBlock<T>();
 		tailBlock = directory[0];
 	}
 
-	/*
-	 * Initialize an empty list with an expected capacity.
-	 *
-	 * @param capacity
-	 *            number of elements expected to be in the list.
-	 */
+	/// <summary>Initialize an empty list with an expected capacity.</summary>
+	/// <param name="capacity">number of elements expected to be in the list.</param>
 	public BlockList(int capacity) {
 		int dirSize = BlockList.ToDirectoryIndex(capacity);
 		if ((capacity & BlockList.BLOCK_MASK) != 0 || dirSize == 0) {
@@ -100,12 +92,8 @@ public class BlockList<T> : AbstractList<T> {
 		return old;
 	}
 
-	/*
-	 * Quickly append all elements of another BlockList.
-	 *
-	 * @param src
-	 *            the list to copy elements from.
-	 */
+	/// <summary>Quickly append all elements of another BlockList.</summary>
+	/// <param name="src">the list to copy elements from.</param>
 	public virtual void AddAll(BlockList<T> src) {
 		if (src.size == 0) {
 			return;
@@ -119,16 +107,10 @@ public class BlockList<T> : AbstractList<T> {
 		}
 	}
 
-	/*
-	 * Quickly append all elements from an array.
-	 *
-	 * @param src
-	 *            the source array.
-	 * @param srcIdx
-	 *            first index to copy.
-	 * @param srcCnt
-	 *            number of elements to copy.
-	 */
+	/// <summary>Quickly append all elements from an array.</summary>
+	/// <param name="src">the source array.</param>
+	/// <param name="srcIdx">first index to copy.</param>
+	/// <param name="srcCnt">number of elements to copy.</param>
 	public virtual void AddAll(T[] src, int srcIdx, int srcCnt) {
 		while (0 < srcCnt) {
 			int i = tailBlkIdx;

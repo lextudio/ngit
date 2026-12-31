@@ -26,12 +26,11 @@ using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using PackOutputStream = NGit.Internal.Storage.Pack.PackOutputStream;
 using PackReverseIndex = NGit.Internal.Storage.File.PackReverseIndex;
 
-/*
- * Implementation of a DfsPackfile that tries to solve the queries in a
- * multipack index before resorting to the real packs.
- * <p>
- * It uses the position in the multipack index of the objects as their "offset".
- */
+/// <summary>
+/// Implementation of a DfsPackfile that tries to solve the queries in a
+/// multipack index before resorting to the real packs.
+/// </summary>
+/// <remarks>It uses the position in the multipack index of the objects as their "offset".</remarks>
 public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 	private const int REF_POSITION = 0;
 
@@ -45,20 +44,15 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 
 	private readonly DfsPackFileMidxNPacks.VOffsetCalculatorNPacks offsetCalculator;
 
-	/*
-	 * Create the DfsPackFileMidx instance for this midx with n packs
-	 *
-	 * @param cache
-	 *            dfs block cache
-	 * @param desc
-	 *            description of the midx
-	 * @param knownPacks
-	 *            known packs, to translate the pack names in coveredPacks into
-	 *            DfsPackFile instances. It must contain at least all packs
-	 *            covered by this midx.
-	 * @param base
-	 *            base used by this midx.
-	 */
+	/// <summary>Create the DfsPackFileMidx instance for this midx with n packs</summary>
+	/// <param name="cache">dfs block cache</param>
+	/// <param name="desc">description of the midx</param>
+	/// <param name="knownPacks">
+	/// known packs, to translate the pack names in coveredPacks into
+	///            DfsPackFile instances. It must contain at least all packs
+	///            covered by this midx.
+	/// </param>
+	/// <param name="base">base used by this midx.</param>
 	internal DfsPackFileMidxNPacks(DfsBlockCache cache, DfsPackDescription desc, List<DfsPackFile> knownPacks, DfsPackFileMidx @base) : base(cache, desc) {
 		this.@base = @base;
 		string[] coveredPackNames = desc.CoveredPacks.Stream().Map<string>(new FunctionLambda<DfsPackDescription, string>((a0_) => a0_.PackName)).ToArray<string>(new IntFunctionLambda<string[]>((a0_) => new string[a0_]));
@@ -107,12 +101,12 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 			this.size = size;
 		}
 
-		/* @return idx */
+		/// <returns>idx</returns>
 		public MultiPackIndex Idx() {
 			return idx;
 		}
 
-		/* @return size */
+		/// <returns>size</returns>
 		public long Size() {
 			return size;
 		}
@@ -219,16 +213,13 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 		return new DfsPackFileMidxNPacks.MidxReverseIndex(ctx, this, @base == null ? 0 : @base.GetObjectCount(ctx), OffsetCalculator.baseMaxOffset, @base == null ? null : @base.GetReverseIdx(ctx));
 	}
 
-	/*
-	 * Count of objects in this <b>pack</b> (i.e. including, recursively, its
-	 * base)
-	 *
-	 * @param ctx
-	 *            a reader
-	 * @return count of objects in this pack, including its bases
-	 * @throws IOException
-	 *             an error reading a midx in the chain
-	 */
+	/// <summary>
+	/// Count of objects in this pack (i.e. including, recursively, its
+	/// base)
+	/// </summary>
+	/// <param name="ctx">a reader</param>
+	/// <returns>count of objects in this pack, including its bases</returns>
+	/// <exception cref="System.IO.IOException">an error reading a midx in the chain</exception>
 	protected internal override int GetObjectCount(DfsReader ctx) {
 		int baseObjectCount = @base == null ? 0 : @base.GetObjectCount(ctx);
 		return Midx(ctx).ObjectCount + baseObjectCount;
@@ -242,20 +233,13 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 		return Midx(ctx).Iterator();
 	}
 
-	/*
-	 * Packs indexed by this multipack index (base NOT included)
-	 *
-	 * @return packs indexed by this multipack index
-	 */
+	/// <summary>Packs indexed by this multipack index (base NOT included)</summary>
+	/// <value>packs indexed by this multipack index</value>
 	public override List<DfsPackFile> CoveredPacks => List.Of<DfsPackFile>(packsInIdOrder);
 
-	/*
-	 * Base of this multipack index
-	 * <p>
-	 * If this midx is part of a chain, this is its parent
-	 *
-	 * @return the base of this multipack index
-	 */
+	/// <summary>Base of this multipack index</summary>
+	/// <value>the base of this multipack index</value>
+	/// <remarks>If this midx is part of a chain, this is its parent</remarks>
 	public override DfsPackFileMidx MultipackIndexBase => @base;
 
 	internal override ObjectId GetObjectAt(DfsReader ctx, long nthPosition) {

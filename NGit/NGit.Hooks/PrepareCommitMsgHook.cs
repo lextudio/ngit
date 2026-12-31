@@ -11,38 +11,33 @@ namespace NGit.Hooks;
 
 using Sharpen;
 
-/*
- * The <code>prepare-commit-msg</code> hook implementation. This hook is run
- * after the default commit message has been prepared and before the editor is
- * started (or, in JGit, before the commit-msg hook). It can modify the commit
- * message file and can abort the commit by exiting non-zero.
- * <p>
- * The hook receives two arguments: the path to the COMMIT_EDITMSG file relative
- * to the work tree (absolute if it is outside the work tree) and the source of
- * the message (see {@link MessageSource}; omitted if there is none).
- *
- * @since 8.1
- */
+/// <summary>
+/// The <c>prepare-commit-msg</c> hook implementation. This hook is run
+/// after the default commit message has been prepared and before the editor is
+/// started (or, in JGit, before the commit-msg hook). It can modify the commit
+/// message file and can abort the commit by exiting non-zero.
+/// </summary>
+/// <remarks>
+/// The hook receives two arguments: the path to the COMMIT_EDITMSG file relative
+/// to the work tree (absolute if it is outside the work tree) and the source of
+/// the message (see <see cref="PrepareCommitMsgHook.MessageSource"/>; omitted if there is none).
+/// </remarks>
 public class PrepareCommitMsgHook : GitHook<string> {
-	/*
-	 * Constant indicating the name of the prepare-commit-msg hook.
-	 */
+	/// <summary>Constant indicating the name of the prepare-commit-msg hook.</summary>
 	public const string NAME = "prepare-commit-msg";
 
 	//$NON-NLS-1$
-	/*
-	 * The source of the commit message passed to the hook.
-	 */
+	/// <summary>The source of the commit message passed to the hook.</summary>
 	public class MessageSource : Sharpen.Enum {
-		/* The message was given explicitly. */
+		/// <summary>The message was given explicitly.</summary>
 		public static readonly MessageSource MESSAGE = (MessageSource)new MessageSource("message").Init("MESSAGE", 0);
 
 		//$NON-NLS-1$
-		/* The commit concludes a merge. */
+		/// <summary>The commit concludes a merge.</summary>
 		public static readonly MessageSource MERGE = (MessageSource)new MessageSource("merge").Init("MERGE", 1);
 
 		//$NON-NLS-1$
-		/* The message stems from a squash. */
+		/// <summary>The message stems from a squash.</summary>
 		public static readonly MessageSource SQUASH = (MessageSource)new MessageSource("squash").Init("SQUASH", 2);
 
 		private static readonly MessageSource[] values_ = { MESSAGE, MERGE, SQUASH };
@@ -62,9 +57,8 @@ public class PrepareCommitMsgHook : GitHook<string> {
 			this.value = value;
 		}
 
-		/*
-		 * @return the argument value passed to the hook script
-		 */
+		/// <summary>The argument value passed to the hook script</summary>
+		/// <value>the argument value passed to the hook script</value>
 		internal virtual string Value => value;
 	}
 
@@ -72,18 +66,16 @@ public class PrepareCommitMsgHook : GitHook<string> {
 
 	private PrepareCommitMsgHook.MessageSource messageSource;
 
-	/*
-	 * Constructor for PrepareCommitMsgHook
-	 *
-	 * @param repo
-	 *            The repository
-	 * @param outputStream
-	 *            The output stream the hook must use. {@code null} is allowed,
-	 *            in which case the hook will use {@code System.out}.
-	 * @param errorStream
-	 *            The error stream the hook must use. {@code null} is allowed,
-	 *            in which case the hook will use {@code System.err}.
-	 */
+	/// <summary>Constructor for PrepareCommitMsgHook</summary>
+	/// <param name="repo">The repository</param>
+	/// <param name="outputStream">
+	/// The output stream the hook must use. <c>null</c> is allowed,
+	///            in which case the hook will use <c>System.out</c>.
+	/// </param>
+	/// <param name="errorStream">
+	/// The error stream the hook must use. <c>null</c> is allowed,
+	///            in which case the hook will use <c>System.err</c>.
+	/// </param>
 	protected internal PrepareCommitMsgHook(global::NGit.Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
 	}
 
@@ -114,26 +106,20 @@ public class PrepareCommitMsgHook : GitHook<string> {
 
 	private string CommitEditMessageFilePath => GitHook.GetCommitEditMessageFilePath(Repository);
 
-	/*
-	 * It is mandatory to call this method with a non-null value before actually
-	 * calling the hook.
-	 *
-	 * @param commitMessage
-	 *            The commit message before the hook has run.
-	 * @return {@code this} for convenience.
-	 */
+	/// <summary>
+	/// It is mandatory to call this method with a non-null value before actually
+	/// calling the hook.
+	/// </summary>
+	/// <param name="commitMessage">The commit message before the hook has run.</param>
+	/// <returns><c>this</c> for convenience.</returns>
 	public virtual PrepareCommitMsgHook SetCommitMessage(string commitMessage) {
 		this.commitMessage = commitMessage;
 		return this;
 	}
 
-	/*
-	 * Set the source of the commit message.
-	 *
-	 * @param messageSource
-	 *            the source of the message; may be {@code null}
-	 * @return {@code this} for convenience.
-	 */
+	/// <summary>Set the source of the commit message.</summary>
+	/// <param name="messageSource">the source of the message; may be <c>null</c></param>
+	/// <returns><c>this</c> for convenience.</returns>
 	public virtual PrepareCommitMsgHook SetMessageSource(PrepareCommitMsgHook.MessageSource messageSource) {
 		this.messageSource = messageSource;
 		return this;

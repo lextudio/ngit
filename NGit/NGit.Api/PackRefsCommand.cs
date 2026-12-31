@@ -16,55 +16,36 @@ using JGitText = NGit.Internal.JGitText;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ProgressMonitor = NGit.ProgressMonitor;
 
-/*
- * Optimize storage of references.
- *
- * @since 7.1
- */
+/// <summary>Optimize storage of references.</summary>
 public class PackRefsCommand : GitCommand<string> {
 	private ProgressMonitor monitor;
 
 	private bool all;
 
-	/*
-	 * Creates a new {@link PackRefsCommand} instance with default values.
-	 *
-	 * @param repo
-	 * 		the repository this command will be used on
-	 */
+	/// <summary>Creates a new <see cref="PackRefsCommand"/> instance with default values.</summary>
+	/// <param name="repo">the repository this command will be used on</param>
 	public PackRefsCommand(global::NGit.Repository repo) : base(repo) {
 		this.monitor = NullProgressMonitor.INSTANCE;
 	}
 
-	/*
-	 * Set progress monitor
-	 *
-	 * @param monitor
-	 * 		a progress monitor
-	 * @return this instance
-	 */
+	/// <summary>Set progress monitor</summary>
+	/// <param name="monitor">a progress monitor</param>
+	/// <returns>this instance</returns>
 	public virtual PackRefsCommand SetProgressMonitor(ProgressMonitor monitor) {
 		this.monitor = monitor;
 		return this;
 	}
 
-	/*
-	 * Specify whether to pack all the references.
-	 *
-	 * @param all
-	 * 		if <code>true</code> all the loose refs will be packed
-	 * @return this instance
-	 */
+	/// <summary>Specify whether to pack all the references.</summary>
+	/// <param name="all">if <c>true</c> all the loose refs will be packed</param>
+	/// <returns>this instance</returns>
 	public virtual PackRefsCommand SetAll(bool all) {
 		this.all = all;
 		return this;
 	}
 
-	/*
-	 * Whether to pack all the references
-	 *
-	 * @return whether to pack all the references
-	 */
+	/// <summary>Whether to pack all the references</summary>
+	/// <value>whether to pack all the references</value>
 	public virtual bool IsAll => all;
 
 	public override string Call() {

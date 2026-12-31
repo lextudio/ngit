@@ -19,16 +19,13 @@ using RevWalk = NGit.Revwalk.RevWalk;
 using StringUtils = NGit.Util.StringUtils;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Filter tree entries that modified the contents of particular file paths.
- * <p>
- * Equivalent to AndTreeFilter(PathFilter, AnyDiffFilter). This filter uses
- * {@link org.eclipse.jgit.internal.storage.commitgraph.ChangedPathFilter}
- * (bloom filters) when available to discard commits without diffing their
- * trees.
- *
- * @since 7.3
- */
+/// <summary>Filter tree entries that modified the contents of particular file paths.</summary>
+/// <remarks>
+/// Equivalent to AndTreeFilter(PathFilter, AnyDiffFilter). This filter uses
+/// <see cref="ChangedPathFilter"/>
+/// (bloom filters) when available to discard commits without diffing their
+/// trees.
+/// </remarks>
 public class ChangedPathTreeFilter : TreeFilter {
 	private TreeFilter pathFilter;
 
@@ -36,23 +33,21 @@ public class ChangedPathTreeFilter : TreeFilter {
 
 	private List<byte[]> rawPaths;
 
-	/*
-	 * Create a TreeFilter for trees modifying one or more user supplied paths.
-	 * <p>
-	 * Path strings are relative to the root of the repository. If the user's
-	 * input should be assumed relative to a subdirectory of the repository the
-	 * caller must prepend the subdirectory's path prior to creating the filter.
-	 * <p>
-	 * Path strings use '/' to delimit directories on all platforms.
-	 * <p>
-	 * Paths may appear in any order within the collection. Sorting may be done
-	 * internally when the group is constructed if doing so will improve path
-	 * matching performance.
-	 *
-	 * @param paths
-	 *            the paths to test against. Must have at least one entry.
-	 * @return a new filter for the list of paths supplied.
-	 */
+	/// <summary>Create a TreeFilter for trees modifying one or more user supplied paths.</summary>
+	/// <param name="paths">the paths to test against. Must have at least one entry.</param>
+	/// <returns>a new filter for the list of paths supplied.</returns>
+	/// <remarks>
+	/// <para>
+	/// Path strings are relative to the root of the repository. If the user's
+	/// input should be assumed relative to a subdirectory of the repository the
+	/// caller must prepend the subdirectory's path prior to creating the filter.
+	/// </para><para>
+	/// Path strings use '/' to delimit directories on all platforms.
+	/// </para><para>
+	/// Paths may appear in any order within the collection. Sorting may be done
+	/// internally when the group is constructed if doing so will improve path
+	/// matching performance.</para>
+	/// </remarks>
 	public static ChangedPathTreeFilter Create(params string[] paths) {
 		return new ChangedPathTreeFilter(paths);
 	}
@@ -103,20 +98,12 @@ public class ChangedPathTreeFilter : TreeFilter {
 		return this;
 	}
 
-	/*
-	 * Get the paths this filter matches.
-	 *
-	 * @return the paths this filter matches.
-	 */
+	/// <summary>Get the paths this filter matches.</summary>
+	/// <value>the paths this filter matches.</value>
 	public virtual List<string> Paths => paths;
 
-	/*
-	 * Reset the paths this filter matches to a new array of paths.
-	 *
-	 * @param paths
-	 *            new paths that this filter matches with.
-	 * @since 7.8
-	 */
+	/// <summary>Reset the paths this filter matches to a new array of paths.</summary>
+	/// <param name="paths">new paths that this filter matches with.</param>
 	public virtual void SetPaths(params string[] paths) {
 		List<string> filtered = Arrays.Stream<string>(paths).Map<string>(new FunctionLambda<string, string>((s) => StringUtils.Trim(s, '/'))).Collect<List<string>, object>(Collectors.ToList<string>());
 		if (filtered.Size() == 0) {

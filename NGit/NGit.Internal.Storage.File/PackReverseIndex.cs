@@ -10,83 +10,69 @@
 namespace NGit.Internal.Storage.File;
 
 using Sharpen;
+using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using ObjectId = NGit.ObjectId;
+using PackMismatchException = NGit.Errors.PackMismatchException;
 
-/*
- * <p>
- * Reverse index for forward pack index. Provides operations based on offset
- * instead of object id. Such offset-based reverse lookups are performed in
- * O(log n) time.
- * </p>
- *
- * @see PackIndex
- * @see Pack
- */
+/// <summary>
+/// Reverse index for forward pack index. Provides operations based on offset
+/// instead of object id. Such offset-based reverse lookups are performed in
+/// O(log n) time.
+/// </summary>
+/// <seealso cref="PackIndex"/>
+/// <seealso cref="Pack"/>
 public interface PackReverseIndex {
-	/*
-	 * Magic bytes that uniquely identify git reverse index files.
-	 */
+	/// <summary>Magic bytes that uniquely identify git reverse index files.</summary>
 	public static readonly byte[] MAGIC = new byte[] { unchecked((byte)('R')), unchecked((byte)('I')), unchecked((byte)('D')), unchecked((byte)('X')) };
 
-	/*
-	 * The first reverse index file version.
-	 */
+	/// <summary>The first reverse index file version.</summary>
 	public const int VERSION_1 = 1;
 
-	/*
-	 * Verify that the pack checksum found in the reverse index matches that
-	 * from the pack file.
-	 *
-	 * @param packFilePath
-	 *            the path to display in event of a mismatch
-	 * @throws PackMismatchException
-	 *             if the checksums do not match
-	 */
+	/// <summary>
+	/// Verify that the pack checksum found in the reverse index matches that
+	/// from the pack file.
+	/// </summary>
+	/// <param name="packFilePath">the path to display in event of a mismatch</param>
+	/// <exception cref="PackMismatchException">if the checksums do not match</exception>
 	void VerifyPackChecksum(string packFilePath);
 
-	/*
-	 * Search for object id with the specified start offset in this pack
-	 * (reverse) index.
-	 *
-	 * @param offset
-	 *            start offset of object to find.
-	 * @return object id for this offset, or null if no object was found.
-	 */
+	/// <summary>
+	/// Search for object id with the specified start offset in this pack
+	/// (reverse) index.
+	/// </summary>
+	/// <param name="offset">start offset of object to find.</param>
+	/// <returns>object id for this offset, or null if no object was found.</returns>
 	ObjectId FindObject(long offset);
 
-	/*
-	 * Search for the next offset to the specified offset in this pack (reverse)
-	 * index.
-	 *
-	 * @param offset
-	 *            start offset of previous object (must be valid-existing
-	 *            offset).
-	 * @param maxOffset
-	 *            maximum offset in a pack (returned when there is no next
-	 *            offset).
-	 * @return offset of the next object in a pack or maxOffset if provided
-	 *         offset was the last one.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             when there is no object with the provided offset.
-	 */
+	/// <summary>
+	/// Search for the next offset to the specified offset in this pack (reverse)
+	/// index.
+	/// </summary>
+	/// <param name="offset">
+	/// start offset of previous object (must be valid-existing
+	///            offset).
+	/// </param>
+	/// <param name="maxOffset">
+	/// maximum offset in a pack (returned when there is no next
+	///            offset).
+	/// </param>
+	/// <returns>
+	/// offset of the next object in a pack or maxOffset if provided
+	///         offset was the last one.
+	/// </returns>
+	/// <exception cref="CorruptObjectException">when there is no object with the provided offset.</exception>
 	long FindNextOffset(long offset, long maxOffset);
 
-	/*
-	 * Find the position in the reverse index of the object at the given pack
-	 * offset.
-	 *
-	 * @param offset
-	 *            the pack offset of the object
-	 * @return the position in the reverse index of the object
-	 */
+	/// <summary>
+	/// Find the position in the reverse index of the object at the given pack
+	/// offset.
+	/// </summary>
+	/// <param name="offset">the pack offset of the object</param>
+	/// <returns>the position in the reverse index of the object</returns>
 	int FindPosition(long offset);
 
-	/*
-	 * Find the object that is in the given position in the reverse index.
-	 *
-	 * @param nthPosition
-	 *            the position of the object in the reverse index
-	 * @return the object in that position
-	 */
+	/// <summary>Find the object that is in the given position in the reverse index.</summary>
+	/// <param name="nthPosition">the position of the object in the reverse index</param>
+	/// <returns>the object in that position</returns>
 	ObjectId FindObjectByPosition(int nthPosition);
 }

@@ -43,32 +43,30 @@ namespace NGit.Transport;
 
 using Sharpen;
 using PackStatistics = NGit.Storage.Pack.PackStatistics;
+using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
 
-/*
- * Hook invoked by {@link org.eclipse.jgit.transport.UploadPack} after the pack
- * has been uploaded.
- * <p>
- * Implementors of the interface are responsible for associating the current
- * thread to a particular connection, if they need to also include connection
- * information. One method is to use a {@link java.lang.ThreadLocal} to remember
- * the connection information before invoking UploadPack.
- *
- * @since 4.1
- */
+/// <summary>
+/// Hook invoked by <see cref="UploadPack"/> after the pack
+/// has been uploaded.
+/// </summary>
+/// <remarks>
+/// Implementors of the interface are responsible for associating the current
+/// thread to a particular connection, if they need to also include connection
+/// information. One method is to use a <c>java.lang.ThreadLocal</c> to remember
+/// the connection information before invoking UploadPack.
+/// </remarks>
 public interface PostUploadHook {
-	/* A simple no-op hook. */
+	/// <summary>A simple no-op hook.</summary>
 	public static readonly PostUploadHook NULL = new PostUploadHookLambda((stats) => {
 		// Do nothing.
 	});
 
-	/*
-	 * Notifies the hook that a pack has been sent.
-	 *
-	 * @param stats
-	 *            the statistics gathered by
-	 *            {@link org.eclipse.jgit.internal.storage.pack.PackWriter} for
-	 *            the uploaded pack
-	 */
+	/// <summary>Notifies the hook that a pack has been sent.</summary>
+	/// <param name="stats">
+	/// the statistics gathered by
+	///            <see cref="PackWriter"/> for
+	///            the uploaded pack
+	/// </param>
 	void OnPostUpload(PackStatistics stats);
 }
 

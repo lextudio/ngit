@@ -15,59 +15,44 @@ using PathFilter = NGit.Treewalk.Filter.PathFilter;
 using RenameDetector = NGit.Diff.RenameDetector;
 using Repository = NGit.Repository;
 
-/*
- * Provides rename detection in special cases such as blame, where only a subset
- * of the renames detected by {@link RenameDetector} is of interest.
- */
+/// <summary>
+/// Provides rename detection in special cases such as blame, where only a subset
+/// of the renames detected by <see cref="RenameDetector"/> is of interest.
+/// </summary>
 public class FilteredRenameDetector {
 	private readonly RenameDetector renameDetector;
 
-	/*
-	 * @param repository
-	 *            The repository in which to check for renames.
-	 */
+	/// <param name="repository">The repository in which to check for renames.</param>
 	public FilteredRenameDetector(Repository repository) : this(new RenameDetector(repository)) {
 	}
 
-	/*
-	 * @param renameDetector
-	 *            The {@link RenameDetector} to use when checking for renames.
-	 */
+	/// <param name="renameDetector">The <see cref="RenameDetector"/> to use when checking for renames.</param>
 	public FilteredRenameDetector(RenameDetector renameDetector) {
 		this.renameDetector = renameDetector;
 	}
 
-	/*
-	 * Compute diff entries
-	 *
-	 * @param diffs
-	 *            The set of changes to check.
-	 * @param pathFilter
-	 *            Filter out changes that didn't affect this path.
-	 * @return The subset of changes that affect only the filtered path.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Compute diff entries</summary>
+	/// <param name="diffs">The set of changes to check.</param>
+	/// <param name="pathFilter">Filter out changes that didn't affect this path.</param>
+	/// <returns>The subset of changes that affect only the filtered path.</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual List<DiffEntry> Compute(List<DiffEntry> diffs, PathFilter pathFilter) {
 		return Compute(diffs, Arrays.AsList<PathFilter>(pathFilter));
 	}
 
-	/*
-	 * Tries to avoid computation overhead in {@link RenameDetector#compute()}
-	 * by filtering diffs related to the path filters only.
-	 * <p>
-	 * Note: current implementation only optimizes added or removed diffs,
-	 * further optimization is possible.
-	 *
-	 * @param changes
-	 *            The set of changes to check.
-	 * @param pathFilters
-	 *            Filter out changes that didn't affect these paths.
-	 * @return The subset of changes that affect only the filtered paths.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 * @see RenameDetector#compute()
-	 */
+	/// <summary>
+	/// Tries to avoid computation overhead in <see cref="RenameDetector.Compute"/>
+	/// by filtering diffs related to the path filters only.
+	/// </summary>
+	/// <param name="changes">The set of changes to check.</param>
+	/// <param name="pathFilters">Filter out changes that didn't affect these paths.</param>
+	/// <returns>The subset of changes that affect only the filtered paths.</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <seealso cref="RenameDetector.Compute"/>
+	/// <remarks>
+	/// Note: current implementation only optimizes added or removed diffs,
+	/// further optimization is possible.
+	/// </remarks>
 	public virtual List<DiffEntry> Compute(List<DiffEntry> changes, List<PathFilter> pathFilters) {
 		if (pathFilters == null) {
 			throw new System.ArgumentException("Must specify path filters");

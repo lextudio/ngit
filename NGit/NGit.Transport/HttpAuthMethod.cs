@@ -15,17 +15,16 @@ using GSSManagerFactory = NGit.Util.GSSManagerFactory;
 using HttpConnection = NGit.Transport.Http.HttpConnection;
 using HttpSupport = NGit.Util.HttpSupport;
 
-/*
- * Support class to populate user authentication data on a connection.
- * <p>
- * Instances of an HttpAuthMethod are not thread-safe, as some implementations
- * may need to maintain per-connection state information.
- */
+/// <summary>Support class to populate user authentication data on a connection.</summary>
+/// <remarks>
+/// Instances of an HttpAuthMethod are not thread-safe, as some implementations
+/// may need to maintain per-connection state information.
+/// </remarks>
 internal abstract class HttpAuthMethod {
-	/*
-	 * Enum listing the http authentication method types supported by jgit. They
-	 * are sorted by priority order!!!
-	 */
+	/// <summary>
+	/// Enum listing the http authentication method types supported by jgit. They
+	/// are sorted by priority order!!!
+	/// </summary>
 	public abstract class Type : Sharpen.Enum {
 		internal sealed class Type_1 : HttpAuthMethod.Type {
 			internal Type_1() {
@@ -109,20 +108,24 @@ internal abstract class HttpAuthMethod {
 			return (Type)Sharpen.Enum.ValueOf(typeof(Type), name);
 		}
 
-		/*
-		 * Creates a HttpAuthMethod instance configured with the provided HTTP
-		 * WWW-Authenticate header.
-		 *
-		 * @param hdr the http header
-		 * @return a configured HttpAuthMethod instance
-		 */
+		/// <summary>
+		/// Creates a HttpAuthMethod instance configured with the provided HTTP
+		/// WWW-Authenticate header.
+		/// </summary>
+		/// <param name="hdr">the http header</param>
+		/// <returns>a configured HttpAuthMethod instance</returns>
 		public abstract HttpAuthMethod Method(string hdr);
 
-		/*
-		 * @return the name of the authentication scheme in the form to be used
-		 *         in HTTP authentication headers as specified in RFC2617 and
-		 *         RFC4559
-		 */
+		/// <summary>
+		/// The name of the authentication scheme in the form to be used
+		///         in HTTP authentication headers as specified in RFC2617 and
+		///         RFC4559
+		/// </summary>
+		/// <value>
+		/// the name of the authentication scheme in the form to be used
+		///         in HTTP authentication headers as specified in RFC2617 and
+		///         RFC4559
+		/// </value>
 		public abstract string SchemeName { get; }
 	}
 
@@ -132,15 +135,10 @@ internal abstract class HttpAuthMethod {
 	internal const string SCHEMA_NAME_SEPARATOR = " ";
 
 	//$NON-NLS-1$
-	/*
-	 * Handle an authentication failure and possibly return a new response.
-	 *
-	 * @param conn
-	 *            the connection that failed.
-	 * @param ignoreTypes
-	 *            authentication types to be ignored.
-	 * @return new authentication method to try.
-	 */
+	/// <summary>Handle an authentication failure and possibly return a new response.</summary>
+	/// <param name="conn">the connection that failed.</param>
+	/// <param name="ignoreTypes">authentication types to be ignored.</param>
+	/// <returns>new authentication method to try.</returns>
 	internal static HttpAuthMethod ScanResponse(HttpConnection conn, Collection<HttpAuthMethod.Type> ignoreTypes) {
 		Map<string, List<string>> headers = conn.HeaderFields;
 		HttpAuthMethod authentication = HttpAuthMethod.Type.NONE.Method(EMPTY_STRING);
@@ -181,28 +179,22 @@ internal abstract class HttpAuthMethod {
 
 	protected internal readonly HttpAuthMethod.Type type;
 
-	/*
-	 * Constructor for HttpAuthMethod.
-	 *
-	 * @param type
-	 *            authentication method type
-	 */
+	/// <summary>Constructor for HttpAuthMethod.</summary>
+	/// <param name="type">authentication method type</param>
 	protected internal HttpAuthMethod(HttpAuthMethod.Type type) {
 		this.type = type;
 	}
 
-	/*
-	 * Update this method with the credentials from the URIish.
-	 *
-	 * @param uri
-	 *            the URI used to create the connection.
-	 * @param credentialsProvider
-	 *            the credentials provider, or null. If provided,
-	 *            {@link URIish#getPass() credentials in the URI} are ignored.
-	 *
-	 * @return true if the authentication method is able to provide
-	 *         authorization for the given URI
-	 */
+	/// <summary>Update this method with the credentials from the URIish.</summary>
+	/// <param name="uri">the URI used to create the connection.</param>
+	/// <param name="credentialsProvider">
+	/// the credentials provider, or null. If provided,
+	///            <see cref="URIish.Pass">credentials in the URI</see> are ignored.
+	/// </param>
+	/// <returns>
+	/// true if the authentication method is able to provide
+	///         authorization for the given URI
+	/// </returns>
 	internal virtual bool Authorize(URIish uri, CredentialsProvider credentialsProvider) {
 		string username;
 		string password;
@@ -230,36 +222,23 @@ internal abstract class HttpAuthMethod {
 		return false;
 	}
 
-	/*
-	 * Update this method with the given username and password pair.
-	 *
-	 * @param user
-	 *            username
-	 * @param pass
-	 *            password
-	 */
+	/// <summary>Update this method with the given username and password pair.</summary>
+	/// <param name="user">username</param>
+	/// <param name="pass">password</param>
 	internal abstract void Authorize(string user, string pass);
 
-	/*
-	 * Update connection properties based on this authentication method.
-	 *
-	 * @param conn
-	 *            the connection to configure
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Update connection properties based on this authentication method.</summary>
+	/// <param name="conn">the connection to configure</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	internal abstract void ConfigureRequest(HttpConnection conn);
 
-	/*
-	 * Gives the method type associated to this http auth method
-	 *
-	 * @return the method type
-	 */
+	/// <summary>Gives the method type associated to this http auth method</summary>
+	/// <returns>the method type</returns>
 	public virtual HttpAuthMethod.Type GetType() {
 		return type;
 	}
 
-	/* Performs no user authentication. */
+	/// <summary>Performs no user authentication.</summary>
 	internal class None : HttpAuthMethod {
 		internal static readonly HttpAuthMethod.None INSTANCE = new HttpAuthMethod.None();
 
@@ -275,7 +254,7 @@ internal abstract class HttpAuthMethod {
 		}
 	}
 
-	/* Performs HTTP basic authentication (plaintext username/password). */
+	/// <summary>Performs HTTP basic authentication (plaintext username/password).</summary>
 	internal class Basic : HttpAuthMethod {
 		internal string user;
 
@@ -298,7 +277,7 @@ internal abstract class HttpAuthMethod {
 		}
 	}
 
-	/* Performs HTTP digest authentication. */
+	/// <summary>Performs HTTP digest authentication.</summary>
 	internal class Digest : HttpAuthMethod {
 		internal static readonly SecureRandom PRNG = new SecureRandom();
 

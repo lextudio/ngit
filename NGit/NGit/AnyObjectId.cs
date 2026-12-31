@@ -13,24 +13,17 @@ using Sharpen;
 using NB = NGit.Util.NB;
 using References = NGit.Util.References;
 
-/*
- * A (possibly mutable) SHA-1 abstraction.
- * <p>
- * If this is an instance of {@link org.eclipse.jgit.lib.MutableObjectId} the
- * concept of equality with this instance can alter at any time, if this
- * instance is modified to represent a different object name.
- */
+/// <summary>A (possibly mutable) SHA-1 abstraction.</summary>
+/// <remarks>
+/// If this is an instance of <see cref="MutableObjectId"/> the
+/// concept of equality with this instance can alter at any time, if this
+/// instance is modified to represent a different object name.
+/// </remarks>
 public abstract class AnyObjectId : Comparable<AnyObjectId> {
-	/*
-	 * Compare two object identifier byte sequences for equality.
-	 *
-	 * @param firstObjectId
-	 *            the first identifier to compare. Must not be null.
-	 * @param secondObjectId
-	 *            the second identifier to compare. Must not be null.
-	 * @return true if the two identifiers are the same.
-	 * @since 5.4
-	 */
+	/// <summary>Compare two object identifier byte sequences for equality.</summary>
+	/// <param name="firstObjectId">the first identifier to compare. Must not be null.</param>
+	/// <param name="secondObjectId">the second identifier to compare. Must not be null.</param>
+	/// <returns>true if the two identifiers are the same.</returns>
 	public static bool IsEqual(AnyObjectId firstObjectId, AnyObjectId secondObjectId) {
 		if (References.IsSameObject<AnyObjectId>(firstObjectId, secondObjectId)) {
 			return true;
@@ -55,36 +48,40 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 
 	internal int w5;
 
-	/*
-	 * Get the first 8 bits of the ObjectId.
-	 *
-	 * This is a faster version of {@code getByte(0)}.
-	 *
-	 * @return a discriminator usable for a fan-out style map. Returned values
-	 *         are unsigned and thus are in the range [0,255] rather than the
-	 *         signed byte range of [-128, 127].
-	 */
+	/// <summary>
+	/// Get the first 8 bits of the ObjectId.
+	///
+	/// This is a faster version of <c>getByte(0)</c>.
+	/// </summary>
+	/// <value>
+	/// a discriminator usable for a fan-out style map. Returned values
+	///         are unsigned and thus are in the range [0,255] rather than the
+	///         signed byte range of [-128, 127].
+	/// </value>
 	public int FirstByte => w1 >>> 24;
 
-	/*
-	 * Get any byte from the ObjectId.
-	 *
-	 * Callers hard-coding {@code getByte(0)} should instead use the much faster
-	 * special case variant {@link #getFirstByte()}.
-	 *
-	 * @param index
-	 *            index of the byte to obtain from the raw form of the ObjectId.
-	 *            Must be in range [0,
-	 *            {@link org.eclipse.jgit.lib.Constants#OBJECT_ID_LENGTH}).
-	 * @return the value of the requested byte at {@code index}. Returned values
-	 *         are unsigned and thus are in the range [0,255] rather than the
-	 *         signed byte range of [-128, 127].
-	 * @throws java.lang.ArrayIndexOutOfBoundsException
-	 *             {@code index} is less than 0, equal to
-	 *             {@link org.eclipse.jgit.lib.Constants#OBJECT_ID_LENGTH}, or
-	 *             greater than
-	 *             {@link org.eclipse.jgit.lib.Constants#OBJECT_ID_LENGTH}.
-	 */
+	/// <summary>
+	/// Get any byte from the ObjectId.
+	///
+	/// Callers hard-coding <c>getByte(0)</c> should instead use the much faster
+	/// special case variant <see cref="AnyObjectId.FirstByte"/>.
+	/// </summary>
+	/// <param name="index">
+	/// index of the byte to obtain from the raw form of the ObjectId.
+	///            Must be in range [0,
+	///            <see cref="Constants.OBJECT_ID_LENGTH"/>).
+	/// </param>
+	/// <returns>
+	/// the value of the requested byte at <c>index</c>. Returned values
+	///         are unsigned and thus are in the range [0,255] rather than the
+	///         signed byte range of [-128, 127].
+	/// </returns>
+	/// <remarks>
+	/// Throws <c>java.lang.ArrayIndexOutOfBoundsException</c> <c>index</c> is less than 0, equal to
+	///             <see cref="Constants.OBJECT_ID_LENGTH"/>, or
+	///             greater than
+	///             <see cref="Constants.OBJECT_ID_LENGTH"/>.
+	/// </remarks>
 	public int GetByte(int index) {
 		int w;
 		switch (index >> 2) {
@@ -109,11 +106,7 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 		return (w >>> (8 * (3 - (index & 3)))) & 0xff;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Compare this ObjectId to another and obtain a sort ordering.
-	 */
+	/// <summary>Compare this ObjectId to another and obtain a sort ordering.</summary>
 	public int CompareTo(AnyObjectId other) {
 		if (this == other) {
 			return 0;
@@ -138,17 +131,16 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 		return NB.CompareUInt32(w5, other.w5);
 	}
 
-	/*
-	 * Compare this ObjectId to a network-byte-order ObjectId.
-	 *
-	 * @param bs
-	 *            array containing the other ObjectId in network byte order.
-	 * @param p
-	 *            position within {@code bs} to start the compare at. At least
-	 *            20 bytes, starting at this position are required.
-	 * @return a negative integer, zero, or a positive integer as this object is
-	 *         less than, equal to, or greater than the specified object.
-	 */
+	/// <summary>Compare this ObjectId to a network-byte-order ObjectId.</summary>
+	/// <param name="bs">array containing the other ObjectId in network byte order.</param>
+	/// <param name="p">
+	/// position within <c>bs</c> to start the compare at. At least
+	///            20 bytes, starting at this position are required.
+	/// </param>
+	/// <returns>
+	/// a negative integer, zero, or a positive integer as this object is
+	///         less than, equal to, or greater than the specified object.
+	/// </returns>
 	public int CompareTo(byte[] bs, int p) {
 		int cmp;
 		cmp = NB.CompareUInt32(w1, NB.DecodeInt32(bs, p));
@@ -170,17 +162,16 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 		return NB.CompareUInt32(w5, NB.DecodeInt32(bs, p + 16));
 	}
 
-	/*
-	 * Compare this ObjectId to a network-byte-order ObjectId.
-	 *
-	 * @param bs
-	 *            array containing the other ObjectId in network byte order.
-	 * @param p
-	 *            position within {@code bs} to start the compare at. At least 5
-	 *            integers, starting at this position are required.
-	 * @return a negative integer, zero, or a positive integer as this object is
-	 *         less than, equal to, or greater than the specified object.
-	 */
+	/// <summary>Compare this ObjectId to a network-byte-order ObjectId.</summary>
+	/// <param name="bs">array containing the other ObjectId in network byte order.</param>
+	/// <param name="p">
+	/// position within <c>bs</c> to start the compare at. At least 5
+	///            integers, starting at this position are required.
+	/// </param>
+	/// <returns>
+	/// a negative integer, zero, or a positive integer as this object is
+	///         less than, equal to, or greater than the specified object.
+	/// </returns>
 	public int CompareTo(int[] bs, int p) {
 		int cmp;
 		cmp = NB.CompareUInt32(w1, bs[p]);
@@ -202,13 +193,9 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 		return NB.CompareUInt32(w5, bs[p + 4]);
 	}
 
-	/*
-	 * Tests if this ObjectId starts with the given abbreviation.
-	 *
-	 * @param abbr
-	 *            the abbreviation.
-	 * @return true if this ObjectId begins with the abbreviation; else false.
-	 */
+	/// <summary>Tests if this ObjectId starts with the given abbreviation.</summary>
+	/// <param name="abbr">the abbreviation.</param>
+	/// <returns>true if this ObjectId begins with the abbreviation; else false.</returns>
 	public virtual bool StartsWith(AbbreviatedObjectId abbr) {
 		return abbr.PrefixCompare(this) == 0;
 	}
@@ -217,13 +204,9 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 		return w2;
 	}
 
-	/*
-	 * Determine if this ObjectId has exactly the same value as another.
-	 *
-	 * @param other
-	 *            the other id to compare to. May be null.
-	 * @return true only if both ObjectIds have identical bits.
-	 */
+	/// <summary>Determine if this ObjectId has exactly the same value as another.</summary>
+	/// <param name="other">the other id to compare to. May be null.</param>
+	/// <returns>true only if both ObjectIds have identical bits.</returns>
 	public bool Equals(AnyObjectId other) {
 		return other != null ? IsEqual(this, other) : false;
 	}
@@ -235,12 +218,8 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 		return false;
 	}
 
-	/*
-	 * Copy this ObjectId to an output writer in raw binary.
-	 *
-	 * @param w
-	 *            the buffer to copy to. Must be in big endian order.
-	 */
+	/// <summary>Copy this ObjectId to an output writer in raw binary.</summary>
+	/// <param name="w">the buffer to copy to. Must be in big endian order.</param>
 	public virtual void CopyRawTo(ByteBuffer w) {
 		w.PutInt(w1);
 		w.PutInt(w2);
@@ -249,14 +228,9 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 		w.PutInt(w5);
 	}
 
-	/*
-	 * Copy this ObjectId to a byte array.
-	 *
-	 * @param b
-	 *            the buffer to copy to.
-	 * @param o
-	 *            the offset within b to write at.
-	 */
+	/// <summary>Copy this ObjectId to a byte array.</summary>
+	/// <param name="b">the buffer to copy to.</param>
+	/// <param name="o">the offset within b to write at.</param>
 	public virtual void CopyRawTo(byte[] b, int o) {
 		NB.EncodeInt32(b, o, w1);
 		NB.EncodeInt32(b, o + 4, w2);
@@ -265,14 +239,9 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 		NB.EncodeInt32(b, o + 16, w5);
 	}
 
-	/*
-	 * Copy this ObjectId to an int array.
-	 *
-	 * @param b
-	 *            the buffer to copy to.
-	 * @param o
-	 *            the offset within b to write at.
-	 */
+	/// <summary>Copy this ObjectId to an int array.</summary>
+	/// <param name="b">the buffer to copy to.</param>
+	/// <param name="o">the offset within b to write at.</param>
 	public virtual void CopyRawTo(int[] b, int o) {
 		b[o] = w1;
 		b[o + 1] = w2;
@@ -281,14 +250,9 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 		b[o + 4] = w5;
 	}
 
-	/*
-	 * Copy this ObjectId to an output writer in raw binary.
-	 *
-	 * @param w
-	 *            the stream to write to.
-	 * @throws java.io.IOException
-	 *             the stream writing failed.
-	 */
+	/// <summary>Copy this ObjectId to an output writer in raw binary.</summary>
+	/// <param name="w">the stream to write to.</param>
+	/// <exception cref="System.IO.IOException">the stream writing failed.</exception>
 	public virtual void CopyRawTo(OutputStream w) {
 		WriteRawInt(w, w1);
 		WriteRawInt(w, w2);
@@ -304,26 +268,16 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 		w.Write(v);
 	}
 
-	/*
-	 * Copy this ObjectId to an output writer in hex format.
-	 *
-	 * @param w
-	 *            the stream to copy to.
-	 * @throws java.io.IOException
-	 *             the stream writing failed.
-	 */
+	/// <summary>Copy this ObjectId to an output writer in hex format.</summary>
+	/// <param name="w">the stream to copy to.</param>
+	/// <exception cref="System.IO.IOException">the stream writing failed.</exception>
 	public virtual void CopyTo(OutputStream w) {
 		w.Write(ToHexByteArray());
 	}
 
-	/*
-	 * Copy this ObjectId to a byte array in hex format.
-	 *
-	 * @param b
-	 *            the buffer to copy to.
-	 * @param o
-	 *            the offset within b to write at.
-	 */
+	/// <summary>Copy this ObjectId to a byte array in hex format.</summary>
+	/// <param name="b">the buffer to copy to.</param>
+	/// <param name="o">the offset within b to write at.</param>
 	public virtual void CopyTo(byte[] b, int o) {
 		FormatHexByte(b, o + 0, w1);
 		FormatHexByte(b, o + 8, w2);
@@ -332,12 +286,8 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 		FormatHexByte(b, o + 32, w5);
 	}
 
-	/*
-	 * Copy this ObjectId to a ByteBuffer in hex format.
-	 *
-	 * @param b
-	 *            the buffer to copy to.
-	 */
+	/// <summary>Copy this ObjectId to a ByteBuffer in hex format.</summary>
+	/// <param name="b">the buffer to copy to.</param>
 	public virtual void CopyTo(ByteBuffer b) {
 		b.Put(ToHexByteArray());
 	}
@@ -365,45 +315,33 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 		}
 	}
 
-	/*
-	 * Copy this ObjectId to an output writer in hex format.
-	 *
-	 * @param w
-	 *            the stream to copy to.
-	 * @throws java.io.IOException
-	 *             the stream writing failed.
-	 */
+	/// <summary>Copy this ObjectId to an output writer in hex format.</summary>
+	/// <param name="w">the stream to copy to.</param>
+	/// <exception cref="System.IO.IOException">the stream writing failed.</exception>
 	public virtual void CopyTo(Writer w) {
 		w.Write(ToHexCharArray());
 	}
 
-	/*
-	 * Copy this ObjectId to an output writer in hex format.
-	 *
-	 * @param tmp
-	 *            temporary char array to buffer construct into before writing.
-	 *            Must be at least large enough to hold 2 digits for each byte
-	 *            of object id (40 characters or larger).
-	 * @param w
-	 *            the stream to copy to.
-	 * @throws java.io.IOException
-	 *             the stream writing failed.
-	 */
+	/// <summary>Copy this ObjectId to an output writer in hex format.</summary>
+	/// <param name="tmp">
+	/// temporary char array to buffer construct into before writing.
+	///            Must be at least large enough to hold 2 digits for each byte
+	///            of object id (40 characters or larger).
+	/// </param>
+	/// <param name="w">the stream to copy to.</param>
+	/// <exception cref="System.IO.IOException">the stream writing failed.</exception>
 	public virtual void CopyTo(char[] tmp, Writer w) {
 		ToHexCharArray(tmp);
 		w.Write(tmp, 0, Constants.OBJECT_ID_STRING_LENGTH);
 	}
 
-	/*
-	 * Copy this ObjectId to a StringBuilder in hex format.
-	 *
-	 * @param tmp
-	 *            temporary char array to buffer construct into before writing.
-	 *            Must be at least large enough to hold 2 digits for each byte
-	 *            of object id (40 characters or larger).
-	 * @param w
-	 *            the string to append onto.
-	 */
+	/// <summary>Copy this ObjectId to a StringBuilder in hex format.</summary>
+	/// <param name="tmp">
+	/// temporary char array to buffer construct into before writing.
+	///            Must be at least large enough to hold 2 digits for each byte
+	///            of object id (40 characters or larger).
+	/// </param>
+	/// <param name="w">the string to append onto.</param>
 	public virtual void CopyTo(char[] tmp, StringBuilder w) {
 		ToHexCharArray(tmp);
 		w.Append(tmp, 0, Constants.OBJECT_ID_STRING_LENGTH);
@@ -440,37 +378,28 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 		return "AnyObjectId[" + Name() + "]";
 	}
 
-	/*
-	 * <p>name.</p>
-	 *
-	 * @return string form of the SHA-1, in lower case hexadecimal.
-	 */
+	/// <summary>name.</summary>
+	/// <returns>string form of the SHA-1, in lower case hexadecimal.</returns>
 	public string Name() {
 		return Strings.New(ToHexCharArray());
 	}
 
-	/*
-	 * Get string form of the SHA-1, in lower case hexadecimal.
-	 *
-	 * @return string form of the SHA-1, in lower case hexadecimal.
-	 */
+	/// <summary>Get string form of the SHA-1, in lower case hexadecimal.</summary>
+	/// <returns>string form of the SHA-1, in lower case hexadecimal.</returns>
 	public string GetName() {
 		return Name();
 	}
 
-	/*
-	 * Return an abbreviation (prefix) of this object SHA-1.
-	 * <p>
-	 * This implementation does not guarantee uniqueness. Callers should instead
-	 * use
-	 * {@link org.eclipse.jgit.lib.ObjectReader#abbreviate(AnyObjectId, int)} to
-	 * obtain a unique abbreviation within the scope of a particular object
-	 * database.
-	 *
-	 * @param len
-	 *            length of the abbreviated string.
-	 * @return SHA-1 abbreviation.
-	 */
+	/// <summary>Return an abbreviation (prefix) of this object SHA-1.</summary>
+	/// <param name="len">length of the abbreviated string.</param>
+	/// <returns>SHA-1 abbreviation.</returns>
+	/// <remarks>
+	/// This implementation does not guarantee uniqueness. Callers should instead
+	/// use
+	/// <see cref="ObjectReader.Abbreviate"/> to
+	/// obtain a unique abbreviation within the scope of a particular object
+	/// database.
+	/// </remarks>
 	public virtual AbbreviatedObjectId Abbreviate(int len) {
 		int a = AbbreviatedObjectId.Mask(len, 1, w1);
 		int b = AbbreviatedObjectId.Mask(len, 2, w2);
@@ -480,19 +409,18 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 		return new AbbreviatedObjectId(len, a, b, c, d, e);
 	}
 
-	/*
-	 * Obtain an immutable copy of this current object name value.
-	 * <p>
-	 * Only returns <code>this</code> if this instance is an unsubclassed
-	 * instance of {@link org.eclipse.jgit.lib.ObjectId}; otherwise a new
-	 * instance is returned holding the same value.
-	 * <p>
-	 * This method is useful to shed any additional memory that may be tied to
-	 * the subclass, yet retain the unique identity of the object id for future
-	 * lookups within maps and repositories.
-	 *
-	 * @return an immutable copy, using the smallest memory footprint possible.
-	 */
+	/// <summary>Obtain an immutable copy of this current object name value.</summary>
+	/// <returns>an immutable copy, using the smallest memory footprint possible.</returns>
+	/// <remarks>
+	/// <para>
+	/// Only returns <c>this</c> if this instance is an unsubclassed
+	/// instance of <see cref="ObjectId"/>; otherwise a new
+	/// instance is returned holding the same value.
+	/// </para><para>
+	/// This method is useful to shed any additional memory that may be tied to
+	/// the subclass, yet retain the unique identity of the object id for future
+	/// lookups within maps and repositories.</para>
+	/// </remarks>
 	public ObjectId Copy() {
 		if (this.GetType() == typeof(ObjectId)) {
 			return (ObjectId)this;
@@ -500,15 +428,15 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 		return new ObjectId(this);
 	}
 
-	/*
-	 * Obtain an immutable copy of this current object name value.
-	 * <p>
-	 * See {@link #copy()} if <code>this</code> is a possibly subclassed (but
-	 * immutable) identity and the application needs a lightweight identity
-	 * <i>only</i> reference.
-	 *
-	 * @return an immutable copy. May be <code>this</code> if this is already
-	 *         an immutable instance.
-	 */
+	/// <summary>Obtain an immutable copy of this current object name value.</summary>
+	/// <returns>
+	/// an immutable copy. May be <c>this</c> if this is already
+	///         an immutable instance.
+	/// </returns>
+	/// <remarks>
+	/// See <see cref="AnyObjectId.Copy"/> if <c>this</c> is a possibly subclassed (but
+	/// immutable) identity and the application needs a lightweight identity
+	/// only reference.
+	/// </remarks>
 	public abstract ObjectId ToObjectId();
 }

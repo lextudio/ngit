@@ -20,27 +20,27 @@ namespace NGit;
 using Sharpen;
 using StringUtils = NGit.Util.StringUtils;
 
-/* A line in a Git {@link Config} file. */
+/// <summary>A line in a Git <see cref="Config"/> file.</summary>
 internal class ConfigLine {
-	/* The text content before entry. */
+	/// <summary>The text content before entry.</summary>
 	internal string prefix;
 
-	/* The section name for the entry. */
+	/// <summary>The section name for the entry.</summary>
 	internal string section;
 
-	/* Subsection name. */
+	/// <summary>Subsection name.</summary>
 	internal string subsection;
 
-	/* The key name. */
+	/// <summary>The key name.</summary>
 	internal string name;
 
-	/* The value. */
+	/// <summary>The value.</summary>
 	internal string value;
 
-	/* The text content after entry. */
+	/// <summary>The text content after entry.</summary>
 	internal string suffix;
 
-	/* The source from which this line was included from. */
+	/// <summary>The source from which this line was included from.</summary>
 	internal string includedFrom;
 
 	internal virtual ConfigLine ForValue(string newValue) {

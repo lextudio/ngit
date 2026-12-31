@@ -16,7 +16,9 @@ using BitmapIndex = NGit.BitmapIndex;
 using BitmapIndexImpl = NGit.Internal.Storage.File.BitmapIndexImpl;
 using BitmapWalker = NGit.Revwalk.BitmapWalker;
 using Constants = NGit.Constants;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitText = NGit.Internal.JGitText;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
 using ObjectReader = NGit.ObjectReader;
 using ObjectWalk = NGit.Revwalk.ObjectWalk;
@@ -32,10 +34,10 @@ using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * Helper class for the {@link PackWriter} to select commits for which to build
- * pack index bitmaps.
- */
+/// <summary>
+/// Helper class for the <see cref="PackWriter"/> to select commits for which to build
+/// pack index bitmaps.
+/// </summary>
 internal class PackWriterBitmapPreparer {
 	private const int DAY_IN_SECONDS = 24 * 60 * 60;
 
@@ -90,21 +92,13 @@ internal class PackWriterBitmapPreparer {
 		this.inactiveBranchTimestamp = now.GetEpochSecond() - ageInSeconds;
 	}
 
-	/*
-	 * Returns the commit objects for which bitmap indices should be built.
-	 *
-	 * @param expectedCommitCount
-	 *            count of commits in the pack
-	 * @param excludeFromBitmapSelection
-	 *            commits that should be excluded from bitmap selection
-	 * @return commit objects for which bitmap indices should be built
-	 * @throws IncorrectObjectTypeException
-	 *             if any of the processed objects is not a commit
-	 * @throws IOException
-	 *             on errors reading pack or index files
-	 * @throws MissingObjectException
-	 *             if an expected object is missing
-	 */
+	/// <summary>Returns the commit objects for which bitmap indices should be built.</summary>
+	/// <param name="expectedCommitCount">count of commits in the pack</param>
+	/// <param name="excludeFromBitmapSelection">commits that should be excluded from bitmap selection</param>
+	/// <returns>commit objects for which bitmap indices should be built</returns>
+	/// <exception cref="IncorrectObjectTypeException">if any of the processed objects is not a commit</exception>
+	/// <exception cref="System.IO.IOException">on errors reading pack or index files</exception>
+	/// <exception cref="MissingObjectException">if an expected object is missing</exception>
 	internal virtual Collection<BitmapCommit> SelectCommits<T0_>(int expectedCommitCount, Set<T0_> excludeFromBitmapSelection) where T0_ : ObjectId {
 		/*
 		 * Thinking of bitmap indices as a cache, if we find bitmaps at or at a
@@ -271,16 +265,15 @@ internal class PackWriterBitmapPreparer {
 		return revCommit.CommitTime > inactiveBranchTimestamp;
 	}
 
-	/*
-	 * A RevFilter that excludes the commits named in a bitmap from the walk.
-	 * <p>
-	 * If a commit is in {@code bitmap} then that commit is not emitted by the
-	 * walk and its parents are marked as SEEN so the walk can skip them.  The
-	 * bitmaps passed in have the property that the parents of any commit in
-	 * {@code bitmap} are also in {@code bitmap}, so marking the parents as
-	 * SEEN speeds up the RevWalk by saving it from walking down blind alleys
-	 * and does not change the commits emitted.
-	 */
+	/// <summary>A RevFilter that excludes the commits named in a bitmap from the walk.</summary>
+	/// <remarks>
+	/// If a commit is in <c>bitmap</c> then that commit is not emitted by the
+	/// walk and its parents are marked as SEEN so the walk can skip them.  The
+	/// bitmaps passed in have the property that the parents of any commit in
+	/// <c>bitmap</c> are also in <c>bitmap</c>, so marking the parents as
+	/// SEEN speeds up the RevWalk by saving it from walking down blind alleys
+	/// and does not change the commits emitted.
+	/// </remarks>
 	internal class NotInBitmapFilter : RevFilter {
 		internal readonly BitmapIndex.BitmapBuilder bitmap;
 
@@ -307,27 +300,24 @@ internal class PackWriterBitmapPreparer {
 		}
 	}
 
-	/*
-	 * Records which of the {@code wants} can be found in the previous GC pack's
-	 * bitmap indices and which are new.
-	 *
-	 * @param rw
-	 *            a {@link RevWalk} to find reachable objects in this repository
-	 * @param expectedCommitCount
-	 *            expected count of commits. The actual count may be less due to
-	 *            unreachable garbage.
-	 * @param excludeFromBitmapSelection
-	 *            commits that should be excluded from bitmap selection
-	 * @return a {@link CommitSelectionHelper} capturing which commits are
-	 *         covered by a previous pack's bitmaps and which new commits need
-	 *         bitmap coverage
-	 * @throws IncorrectObjectTypeException
-	 *             if any of the processed objects is not a commit
-	 * @throws IOException
-	 *             on errors reading pack or index files
-	 * @throws MissingObjectException
-	 *             if an expected object is missing
-	 */
+	/// <summary>
+	/// Records which of the <c>wants</c> can be found in the previous GC pack's
+	/// bitmap indices and which are new.
+	/// </summary>
+	/// <param name="rw">a <see cref="RevWalk"/> to find reachable objects in this repository</param>
+	/// <param name="expectedCommitCount">
+	/// expected count of commits. The actual count may be less due to
+	///            unreachable garbage.
+	/// </param>
+	/// <param name="excludeFromBitmapSelection">commits that should be excluded from bitmap selection</param>
+	/// <returns>
+	/// a <c>CommitSelectionHelper</c> capturing which commits are
+	///         covered by a previous pack's bitmaps and which new commits need
+	///         bitmap coverage
+	/// </returns>
+	/// <exception cref="IncorrectObjectTypeException">if any of the processed objects is not a commit</exception>
+	/// <exception cref="System.IO.IOException">on errors reading pack or index files</exception>
+	/// <exception cref="MissingObjectException">if an expected object is missing</exception>
 	private PackWriterBitmapPreparer.CommitSelectionHelper CaptureOldAndNewCommits<T0_>(RevWalk rw, int expectedCommitCount, Set<T0_> excludeFromBitmapSelection) where T0_ : ObjectId {
 		// Track bitmaps and commits from the previous GC pack bitmap indices.
 		BitmapIndex.BitmapBuilder reuse = commitBitmapIndex.NewBitmapBuilder();
@@ -418,16 +408,16 @@ internal class PackWriterBitmapPreparer {
 		return new BitmapWalker(new ObjectWalk(reader), bitmapIndex, null);
 	}
 
-	/*
-	 * Container for state used in the first phase of selecting commits, which
-	 * walks all of the reachable commits via the branch tips that are not
-	 * covered by a previous pack's bitmaps ({@code newWants}) and stores them
-	 * in {@code newCommitsByOldest}. {@code newCommitsByOldest} is initialized
-	 * with an expected size of all commits, but may be smaller if some commits
-	 * are unreachable and/or some commits are covered by a previous pack's
-	 * bitmaps. {@code commitStartPos} will contain a positive offset to either
-	 * the root commit or the oldest commit not covered by previous bitmaps.
-	 */
+	/// <summary>
+	/// Container for state used in the first phase of selecting commits, which
+	/// walks all of the reachable commits via the branch tips that are not
+	/// covered by a previous pack's bitmaps (<c>newWants</c>) and stores them
+	/// in <c>newCommitsByOldest</c>. <c>newCommitsByOldest</c> is initialized
+	/// with an expected size of all commits, but may be smaller if some commits
+	/// are unreachable and/or some commits are covered by a previous pack's
+	/// bitmaps. <c>commitStartPos</c> will contain a positive offset to either
+	/// the root commit or the oldest commit not covered by previous bitmaps.
+	/// </summary>
 	internal sealed class CommitSelectionHelper : Iterable<RevCommit> {
 		internal readonly Set<ObjectId> newWants;
 

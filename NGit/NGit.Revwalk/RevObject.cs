@@ -14,9 +14,7 @@ using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Base object type accessed during revision walking.
- */
+/// <summary>Base object type accessed during revision walking.</summary>
 public abstract class RevObject : global::NGit.ObjectIdOwnerMap.Entry {
 	internal const int PARSED = 1;
 
@@ -29,95 +27,63 @@ public abstract class RevObject : global::NGit.ObjectIdOwnerMap.Entry {
 
 	internal abstract void ParseBody(RevWalk walk);
 
-	/*
-	 * Get Git object type. See {@link org.eclipse.jgit.lib.Constants}.
-	 *
-	 * @return object type
-	 */
+	/// <summary>Get Git object type. See <see cref="Constants"/>.</summary>
+	/// <value>object type</value>
 	public abstract int Type { get; }
 
-	/*
-	 * Get the name of this object.
-	 *
-	 * @return unique hash of this object.
-	 */
+	/// <summary>Get the name of this object.</summary>
+	/// <value>unique hash of this object.</value>
 	public ObjectId Id => this;
 
-	/*
-	 * Test to see if the flag has been set on this object.
-	 *
-	 * @param flag
-	 *            the flag to test.
-	 * @return true if the flag has been added to this object; false if not.
-	 */
+	/// <summary>Test to see if the flag has been set on this object.</summary>
+	/// <param name="flag">the flag to test.</param>
+	/// <returns>true if the flag has been added to this object; false if not.</returns>
 	public bool Has(RevFlag flag) {
 		return (flags & flag.mask) != 0;
 	}
 
-	/*
-	 * Test to see if any flag in the set has been set on this object.
-	 *
-	 * @param set
-	 *            the flags to test.
-	 * @return true if any flag in the set has been added to this object; false
-	 *         if not.
-	 */
+	/// <summary>Test to see if any flag in the set has been set on this object.</summary>
+	/// <param name="set">the flags to test.</param>
+	/// <returns>
+	/// true if any flag in the set has been added to this object; false
+	///         if not.
+	/// </returns>
 	public bool HasAny(RevFlagSet set) {
 		return (flags & set.mask) != 0;
 	}
 
-	/*
-	 * Test to see if all flags in the set have been set on this object.
-	 *
-	 * @param set
-	 *            the flags to test.
-	 * @return true if all flags of the set have been added to this object;
-	 *         false if some or none have been added.
-	 */
+	/// <summary>Test to see if all flags in the set have been set on this object.</summary>
+	/// <param name="set">the flags to test.</param>
+	/// <returns>
+	/// true if all flags of the set have been added to this object;
+	///         false if some or none have been added.
+	/// </returns>
 	public bool HasAll(RevFlagSet set) {
 		return (flags & set.mask) == set.mask;
 	}
 
-	/*
-	 * Add a flag to this object.
-	 * <p>
-	 * If the flag is already set on this object then the method has no effect.
-	 *
-	 * @param flag
-	 *            the flag to mark on this object, for later testing.
-	 */
+	/// <summary>Add a flag to this object.</summary>
+	/// <param name="flag">the flag to mark on this object, for later testing.</param>
+	/// <remarks>If the flag is already set on this object then the method has no effect.</remarks>
 	public void Add(RevFlag flag) {
 		flags |= flag.mask;
 	}
 
-	/*
-	 * Add a set of flags to this object.
-	 *
-	 * @param set
-	 *            the set of flags to mark on this object, for later testing.
-	 */
+	/// <summary>Add a set of flags to this object.</summary>
+	/// <param name="set">the set of flags to mark on this object, for later testing.</param>
 	public void Add(RevFlagSet set) {
 		flags |= set.mask;
 	}
 
-	/*
-	 * Remove a flag from this object.
-	 * <p>
-	 * If the flag is not set on this object then the method has no effect.
-	 *
-	 * @param flag
-	 *            the flag to remove from this object.
-	 */
+	/// <summary>Remove a flag from this object.</summary>
+	/// <param name="flag">the flag to remove from this object.</param>
+	/// <remarks>If the flag is not set on this object then the method has no effect.</remarks>
 	public void Remove(RevFlag flag) {
 		flags &= ~flag.mask;
 	}
 
-	/*
-	 * Remove a set of flags from this object.
-	 *
-	 * @param set
-	 *            the flag to remove from this object.
-	 */
+	/// <summary>Remove a set of flags from this object.</summary>
+	/// <param name="set">the flag to remove from this object.</param>
 	public void Remove(RevFlagSet set) {
 		flags &= ~set.mask;
 	}
@@ -132,12 +98,8 @@ public abstract class RevObject : global::NGit.ObjectIdOwnerMap.Entry {
 		return s.ToString();
 	}
 
-	/*
-	 * Append a debug description of core RevFlags to a buffer.
-	 *
-	 * @param s
-	 *            buffer to append a debug description of core RevFlags onto.
-	 */
+	/// <summary>Append a debug description of core RevFlags to a buffer.</summary>
+	/// <param name="s">buffer to append a debug description of core RevFlags onto.</param>
 	protected internal virtual void AppendCoreFlags(StringBuilder s) {
 		s.Append((flags & RevWalk.TOPO_DELAY) != 0 ? 'o' : '-');
 		s.Append((flags & RevWalk.TOPO_QUEUED) != 0 ? 'q' : '-');

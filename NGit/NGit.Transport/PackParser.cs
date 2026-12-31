@@ -28,6 +28,7 @@ using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectChecker = NGit.ObjectChecker;
 using ObjectDatabase = NGit.ObjectDatabase;
 using ObjectId = NGit.ObjectId;
+using ObjectInserter = NGit.ObjectInserter;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectReader = NGit.ObjectReader;
 using ObjectStream = NGit.ObjectStream;
@@ -35,28 +36,30 @@ using ProgressMonitor = NGit.ProgressMonitor;
 using SHA1 = NGit.Util.Sha1.SHA1;
 using TooLargeObjectInPackException = NGit.Errors.TooLargeObjectInPackException;
 
-/*
- * Parses a pack stream and imports it for an
- * {@link org.eclipse.jgit.lib.ObjectInserter}.
- * <p>
- * Applications can acquire an instance of a parser from ObjectInserter's
- * {@link org.eclipse.jgit.lib.ObjectInserter#newPackParser(InputStream)}
- * method.
- * <p>
- * Implementations of {@link org.eclipse.jgit.lib.ObjectInserter} should
- * subclass this type and provide their own logic for the various {@code on*()}
- * event methods declared to be abstract.
- */
+/// <summary>
+/// Parses a pack stream and imports it for an
+/// <see cref="ObjectInserter"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Applications can acquire an instance of a parser from ObjectInserter's
+/// <see cref="ObjectInserter.NewPackParser"/>
+/// method.
+/// </para><para>
+/// Implementations of <see cref="ObjectInserter"/> should
+/// subclass this type and provide their own logic for the various <c>on*()</c>
+/// event methods declared to be abstract.</para>
+/// </remarks>
 public abstract class PackParser {
-	/* Size of the internal stream buffer. */
+	/// <summary>Size of the internal stream buffer.</summary>
 	private const int BUFFER_SIZE = 8192;
 
-	/* Location data is being obtained from. */
+	/// <summary>Location data is being obtained from.</summary>
 	public class Source : Sharpen.Enum {
-		/* Data is read from the incoming stream. */
+		/// <summary>Data is read from the incoming stream.</summary>
 		public static readonly Source INPUT = (Source)new Source().Init("INPUT", 0);
 
-		/* Data is read back from the database's buffers. */
+		/// <summary>Data is read back from the database's buffers.</summary>
 		public static readonly Source DATABASE = (Source)new Source().Init("DATABASE", 1);
 
 		private static readonly Source[] values_ = { INPUT, DATABASE };
@@ -70,7 +73,7 @@ public abstract class PackParser {
 		}
 	}
 
-	/* Object database used for loading existing objects. */
+	/// <summary>Object database used for loading existing objects.</summary>
 	private readonly ObjectDatabase objectDatabase;
 
 	private PackParser.InflaterStream inflater;
@@ -87,7 +90,7 @@ public abstract class PackParser {
 
 	internal byte[] buf;
 
-	/* Position in the input stream of {@code buf[0]}. */
+	/// <summary>Position in the input stream of <c>buf[0]</c>.</summary>
 	private long bBase;
 
 	private int bOffset;
@@ -110,13 +113,12 @@ public abstract class PackParser {
 
 	private PackedObjectInfo[] entries;
 
-	/*
-	 * Every object contained within the incoming pack.
-	 * <p>
-	 * This is a subset of {@link #entries}, as thin packs can add additional
-	 * objects to {@code entries} by copying already existing objects from the
-	 * repository onto the end of the thin pack to make it self-contained.
-	 */
+	/// <summary>Every object contained within the incoming pack.</summary>
+	/// <remarks>
+	/// This is a subset of <c>entries</c>, as thin packs can add additional
+	/// objects to <c>entries</c> by copying already existing objects from the
+	/// repository onto the end of the thin pack to make it self-contained.
+	/// </remarks>
 	private global::NGit.ObjectIdSubclassMap<ObjectId> newObjectIds;
 
 	private int deltaCount;
@@ -125,40 +127,34 @@ public abstract class PackParser {
 
 	private global::NGit.ObjectIdOwnerMap<PackParser.DeltaChain> baseById;
 
-	/*
-	 * Objects referenced by their name from deltas, that aren't in this pack.
-	 * <p>
-	 * This is the set of objects that were copied onto the end of this pack to
-	 * make it complete. These objects were not transmitted by the remote peer,
-	 * but instead were assumed to already exist in the local repository.
-	 */
+	/// <summary>Objects referenced by their name from deltas, that aren't in this pack.</summary>
+	/// <remarks>
+	/// This is the set of objects that were copied onto the end of this pack to
+	/// make it complete. These objects were not transmitted by the remote peer,
+	/// but instead were assumed to already exist in the local repository.
+	/// </remarks>
 	private global::NGit.ObjectIdSubclassMap<ObjectId> baseObjectIds;
 
 	private global::NGit.Util.LongMap<PackParser.UnresolvedDelta> baseByPos;
 
-	/* Objects need to be double-checked for collision after indexing. */
+	/// <summary>Objects need to be double-checked for collision after indexing.</summary>
 	private global::NGit.Util.BlockList<PackedObjectInfo> collisionCheckObjs;
 
 	private MessageDigest packDigest;
 
 	private ObjectReader readCurs;
 
-	/* Message to protect the pack data from garbage collection. */
+	/// <summary>Message to protect the pack data from garbage collection.</summary>
 	private string lockMessage;
 
-	/* Git object size limit */
+	/// <summary>Git object size limit</summary>
 	private long maxObjectSizeLimit;
 
 	private readonly global::NGit.Transport.ReceivedPackStatistics.Builder stats = new global::NGit.Transport.ReceivedPackStatistics.Builder();
 
-	/*
-	 * Initialize a pack parser.
-	 *
-	 * @param odb
-	 *            database the parser will write its objects into.
-	 * @param src
-	 *            the stream the parser will read.
-	 */
+	/// <summary>Initialize a pack parser.</summary>
+	/// <param name="odb">database the parser will write its objects into.</param>
+	/// <param name="src">the stream the parser will read.</param>
 	protected internal PackParser(ObjectDatabase odb, InputStream src) {
 		objectDatabase = odb.NewCachedDatabase();
 		@in = src;
@@ -172,75 +168,35 @@ public abstract class PackParser {
 		checkObjectCollisions = true;
 	}
 
-	/*
-	 * Whether a thin pack (missing base objects) is permitted.
-	 *
-	 * @return {@code true} if a thin pack (missing base objects) is permitted.
-	 */
+	/// <summary>Whether a thin pack (missing base objects) is permitted.</summary>
+	/// <value><c>true</c> if a thin pack (missing base objects) is permitted.</value>
 	public virtual bool AllowThin {
 		get {
 			return allowThin;
 		}
-		/*
-		 * Configure this index pack instance to allow a thin pack.
-		 * <p>
-		 * Thin packs are sometimes used during network transfers to allow a delta
-		 * to be sent without a base object. Such packs are not permitted on disk.
-		 *
-		 * @param allow
-		 *            true to enable a thin pack.
-		 */
 		set {
 			allowThin = value;
 		}
 	}
 
-	/*
-	 * Whether received objects are verified to prevent collisions.
-	 *
-	 * @return if true received objects are verified to prevent collisions.
-	 * @since 4.1
-	 */
+	/// <summary>Whether received objects are verified to prevent collisions.</summary>
+	/// <value>if true received objects are verified to prevent collisions.</value>
 	protected internal virtual bool CheckObjectCollisions {
 		get {
 			return checkObjectCollisions;
 		}
-		/*
-		 * Enable checking for collisions with existing objects.
-		 * <p>
-		 * By default PackParser looks for each received object in the repository.
-		 * If the object already exists, the existing object is compared
-		 * byte-for-byte with the newly received copy to ensure they are identical.
-		 * The receive is aborted with an exception if any byte differs. This check
-		 * is necessary to prevent an evil attacker from supplying a replacement
-		 * object into this repository in the event that a discovery enabling SHA-1
-		 * collisions is made.
-		 * <p>
-		 * This check may be very costly to perform, and some repositories may have
-		 * other ways to segregate newly received object data. The check is enabled
-		 * by default, but can be explicitly disabled if the implementation can
-		 * provide the same guarantee, or is willing to accept the risks associated
-		 * with bypassing the check.
-		 *
-		 * @param check
-		 *            true to enable collision checking (strongly encouraged).
-		 * @since 4.1
-		 */
 		set {
 			checkObjectCollisions = value;
 		}
 	}
 
-	/*
-	 * Configure this index pack instance to keep track of new objects.
-	 * <p>
-	 * By default an index pack doesn't save the new objects that were created
-	 * when it was instantiated. Setting this flag to {@code true} allows the
-	 * caller to use {@link #getNewObjectIds()} to retrieve that list.
-	 *
-	 * @param b
-	 *            {@code true} to enable keeping track of new objects.
-	 */
+	/// <summary>Configure this index pack instance to keep track of new objects.</summary>
+	/// <param name="b"><c>true</c> to enable keeping track of new objects.</param>
+	/// <remarks>
+	/// By default an index pack doesn't save the new objects that were created
+	/// when it was instantiated. Setting this flag to <c>true</c> allows the
+	/// caller to use <see cref="PackParser.NewObjectIds"/> to retrieve that list.
+	/// </remarks>
 	public virtual void SetNeedNewObjectIds(bool b) {
 		if (b) {
 			newObjectIds = new global::NGit.ObjectIdSubclassMap<ObjectId>();
@@ -250,78 +206,50 @@ public abstract class PackParser {
 		}
 	}
 
-	/*
-	 * Whether the parser is configured to keep track of new objects.
-	 *
-	 * @return {@code true} if new objects are tracked, {@code false} otherwise.
-	 * @since 7.7
-	 */
+	/// <summary>Whether the parser is configured to keep track of new objects.</summary>
+	/// <returns><c>true</c> if new objects are tracked, <c>false</c> otherwise.</returns>
 	public virtual bool NeedNewObjectIds() {
 		return newObjectIds != null;
 	}
 
-	/*
-	 * Configure this index pack instance to keep track of the objects assumed
-	 * for delta bases.
-	 * <p>
-	 * By default an index pack doesn't save the objects that were used as delta
-	 * bases. Setting this flag to {@code true} will allow the caller to use
-	 * {@link #getBaseObjectIds()} to retrieve that list.
-	 *
-	 * @param b
-	 *            {@code true} to enable keeping track of delta bases.
-	 */
+	/// <summary>
+	/// Configure this index pack instance to keep track of the objects assumed
+	/// for delta bases.
+	/// </summary>
+	/// <param name="b"><c>true</c> to enable keeping track of delta bases.</param>
+	/// <remarks>
+	/// By default an index pack doesn't save the objects that were used as delta
+	/// bases. Setting this flag to <c>true</c> will allow the caller to use
+	/// <see cref="PackParser.BaseObjectIds"/> to retrieve that list.
+	/// </remarks>
 	public virtual void SetNeedBaseObjectIds(bool b) {
 		this.needBaseObjectIds = b;
 	}
 
-	/*
-	 * Whether the EOF should be read from the input after the footer.
-	 *
-	 * @return true if the EOF should be read from the input after the footer.
-	 */
+	/// <summary>Whether the EOF should be read from the input after the footer.</summary>
+	/// <value>true if the EOF should be read from the input after the footer.</value>
 	public virtual bool CheckEofAfterPackFooter {
 		get {
 			return checkEofAfterPackFooter;
 		}
-		/*
-		 * Ensure EOF is read from the input stream after the footer.
-		 *
-		 * @param b
-		 *            true if the EOF should be read; false if it is not checked.
-		 */
 		set {
 			checkEofAfterPackFooter = value;
 		}
 	}
 
-	/*
-	 * Whether there is data expected after the pack footer.
-	 *
-	 * @return true if there is data expected after the pack footer.
-	 */
+	/// <summary>Whether there is data expected after the pack footer.</summary>
+	/// <value>true if there is data expected after the pack footer.</value>
 	public virtual bool ExpectDataAfterPackFooter {
 		get {
 			return expectDataAfterPackFooter;
 		}
-		/*
-		 * Set if there is additional data in InputStream after pack.
-		 *
-		 * @param e
-		 *            true if there is additional data in InputStream after pack.
-		 *            This requires the InputStream to support the mark and reset
-		 *            functions.
-		 */
 		set {
 			expectDataAfterPackFooter = value;
 		}
 	}
 
-	/*
-	 * Get the new objects that were sent by the user
-	 *
-	 * @return the new objects that were sent by the user
-	 */
+	/// <summary>Get the new objects that were sent by the user</summary>
+	/// <value>the new objects that were sent by the user</value>
 	public virtual global::NGit.ObjectIdSubclassMap<ObjectId> NewObjectIds {
 		get {
 			if (newObjectIds != null) {
@@ -331,11 +259,8 @@ public abstract class PackParser {
 		}
 	}
 
-	/*
-	 * Get set of objects the incoming pack assumed for delta purposes
-	 *
-	 * @return set of objects the incoming pack assumed for delta purposes
-	 */
+	/// <summary>Get set of objects the incoming pack assumed for delta purposes</summary>
+	/// <value>set of objects the incoming pack assumed for delta purposes</value>
 	public virtual global::NGit.ObjectIdSubclassMap<ObjectId> BaseObjectIds {
 		get {
 			if (baseObjectIds != null) {
@@ -345,114 +270,91 @@ public abstract class PackParser {
 		}
 	}
 
-	/*
-	 * Configure the checker used to validate received objects.
-	 * <p>
-	 * Usually object checking isn't necessary, as Git implementations only
-	 * create valid objects in pack files. However, additional checking may be
-	 * useful if processing data from an untrusted source.
-	 *
-	 * @param oc
-	 *            the checker instance; null to disable object checking.
-	 */
+	/// <summary>Configure the checker used to validate received objects.</summary>
+	/// <param name="oc">the checker instance; null to disable object checking.</param>
+	/// <remarks>
+	/// Usually object checking isn't necessary, as Git implementations only
+	/// create valid objects in pack files. However, additional checking may be
+	/// useful if processing data from an untrusted source.
+	/// </remarks>
 	public virtual void SetObjectChecker(ObjectChecker oc) {
 		objCheck = oc;
 	}
 
-	/*
-	 * Configure the checker used to validate received objects.
-	 * <p>
-	 * Usually object checking isn't necessary, as Git implementations only
-	 * create valid objects in pack files. However, additional checking may be
-	 * useful if processing data from an untrusted source.
-	 * <p>
-	 * This is shorthand for:
-	 *
-	 * <pre>
-	 * setObjectChecker(on ? new ObjectChecker() : null);
-	 * </pre>
-	 *
-	 * @param on
-	 *            true to enable the default checker; false to disable it.
-	 */
+	/// <summary>Configure the checker used to validate received objects.</summary>
+	/// <param name="on">true to enable the default checker; false to disable it.</param>
+	/// <remarks>
+	/// <para>
+	/// Usually object checking isn't necessary, as Git implementations only
+	/// create valid objects in pack files. However, additional checking may be
+	/// useful if processing data from an untrusted source.
+	/// </para><para>
+	/// This is shorthand for:
+	///
+	/// <code>
+	/// setObjectChecker(on ? new ObjectChecker() : null);
+	/// </code></para>
+	/// </remarks>
 	public virtual void SetObjectChecking(bool on) {
 		SetObjectChecker(on ? new ObjectChecker() : null);
 	}
 
-	/*
-	 * Get the message to record with the pack lock.
-	 *
-	 * @return the message to record with the pack lock.
-	 */
+	/// <summary>Get the message to record with the pack lock.</summary>
+	/// <value>the message to record with the pack lock.</value>
 	public virtual string LockMessage {
 		get {
 			return lockMessage;
 		}
-		/*
-		 * Set the lock message for the incoming pack data.
-		 *
-		 * @param msg
-		 *            if not null, the message to associate with the incoming data
-		 *            while it is locked to prevent garbage collection.
-		 */
 		set {
 			lockMessage = value;
 		}
 	}
 
-	/*
-	 * Set the maximum allowed Git object size.
-	 * <p>
-	 * If an object is larger than the given size the pack-parsing will throw an
-	 * exception aborting the parsing.
-	 *
-	 * @param limit
-	 *            the Git object size limit. If zero then there is not limit.
-	 */
+	/// <summary>Set the maximum allowed Git object size.</summary>
+	/// <param name="limit">the Git object size limit. If zero then there is not limit.</param>
+	/// <remarks>
+	/// If an object is larger than the given size the pack-parsing will throw an
+	/// exception aborting the parsing.
+	/// </remarks>
 	public virtual void SetMaxObjectSizeLimit(long limit) {
 		maxObjectSizeLimit = limit;
 	}
 
-	/*
-	 * Get the number of objects in the stream.
-	 * <p>
-	 * The object count is only available after {@link #parse(ProgressMonitor)}
-	 * has returned. The count may have been increased if the stream was a thin
-	 * pack, and missing bases objects were appending onto it by the subclass.
-	 *
-	 * @return number of objects parsed out of the stream.
-	 */
+	/// <summary>Get the number of objects in the stream.</summary>
+	/// <value>number of objects parsed out of the stream.</value>
+	/// <remarks>
+	/// The object count is only available after <see cref="PackParser.Parse"/>
+	/// has returned. The count may have been increased if the stream was a thin
+	/// pack, and missing bases objects were appending onto it by the subclass.
+	/// </remarks>
 	public virtual int ObjectCount => entryCount;
 
-	/*
-	 * Get the information about the requested object.
-	 * <p>
-	 * The object information is only available after
-	 * {@link #parse(ProgressMonitor)} has returned.
-	 *
-	 * @param nth
-	 *            index of the object in the stream. Must be between 0 and
-	 *            {@link #getObjectCount()}-1.
-	 * @return the object information.
-	 */
+	/// <summary>Get the information about the requested object.</summary>
+	/// <param name="nth">
+	/// index of the object in the stream. Must be between 0 and
+	///            <see cref="PackParser.ObjectCount"/>-1.
+	/// </param>
+	/// <returns>the object information.</returns>
+	/// <remarks>
+	/// The object information is only available after
+	/// <see cref="PackParser.Parse"/> has returned.
+	/// </remarks>
 	public virtual PackedObjectInfo GetObject(int nth) {
 		return entries[nth];
 	}
 
-	/*
-	 * Get all of the objects, sorted by their name.
-	 * <p>
-	 * The object information is only available after
-	 * {@link #parse(ProgressMonitor)} has returned.
-	 * <p>
-	 * To maintain lower memory usage and good runtime performance, this method
-	 * sorts the objects in-place and therefore impacts the ordering presented
-	 * by {@link #getObject(int)}.
-	 *
-	 * @param cmp
-	 *            comparison function, if null objects are stored by ObjectId.
-	 * @return sorted list of objects in this pack stream.
-	 */
+	/// <summary>Get all of the objects, sorted by their name.</summary>
+	/// <param name="cmp">comparison function, if null objects are stored by ObjectId.</param>
+	/// <returns>sorted list of objects in this pack stream.</returns>
+	/// <remarks>
+	/// <para>
+	/// The object information is only available after
+	/// <see cref="PackParser.Parse"/> has returned.
+	/// </para><para>
+	/// To maintain lower memory usage and good runtime performance, this method
+	/// sorts the objects in-place and therefore impacts the ordering presented
+	/// by <see cref="PackParser.GetObject"/>.</para>
+	/// </remarks>
 	public virtual List<PackedObjectInfo> GetSortedObjectList(Comparator<PackedObjectInfo> cmp) {
 		Arrays.Sort<PackedObjectInfo>(entries, 0, entryCount, cmp);
 		List<PackedObjectInfo> list = Arrays.AsList<PackedObjectInfo>(entries);
@@ -462,59 +364,48 @@ public abstract class PackParser {
 		return list;
 	}
 
-	/*
-	 * Get the size of the newly created pack.
-	 * <p>
-	 * This will also include the pack index size if an index was created. This
-	 * method should only be called after pack parsing is finished.
-	 *
-	 * @return the pack size (including the index size) or -1 if the size cannot
-	 *         be determined
-	 * @since 3.3
-	 */
+	/// <summary>Get the size of the newly created pack.</summary>
+	/// <value>
+	/// the pack size (including the index size) or -1 if the size cannot
+	///         be determined
+	/// </value>
+	/// <remarks>
+	/// This will also include the pack index size if an index was created. This
+	/// method should only be called after pack parsing is finished.
+	/// </remarks>
 	public virtual long PackSize => -1;
 
-	/*
-	 * Returns the statistics of the parsed pack.
-	 * <p>
-	 * This should only be called after pack parsing is finished.
-	 *
-	 * @return {@link org.eclipse.jgit.transport.ReceivedPackStatistics}
-	 * @since 4.6
-	 */
+	/// <summary>Returns the statistics of the parsed pack.</summary>
+	/// <value><see cref="global::NGit.Transport.ReceivedPackStatistics"/></value>
+	/// <remarks>This should only be called after pack parsing is finished.</remarks>
 	public virtual global::NGit.Transport.ReceivedPackStatistics ReceivedPackStatistics => stats.Build();
 
-	/*
-	 * Parse the pack stream.
-	 *
-	 * @param progress
-	 *            callback to provide progress feedback during parsing. If null,
-	 *            {@link org.eclipse.jgit.lib.NullProgressMonitor} will be used.
-	 * @return the pack lock, if one was requested by setting
-	 *         {@link #setLockMessage(String)}.
-	 * @throws java.io.IOException
-	 *             the stream is malformed, or contains corrupt objects.
-	 * @since 6.0
-	 */
+	/// <summary>Parse the pack stream.</summary>
+	/// <param name="progress">
+	/// callback to provide progress feedback during parsing. If null,
+	///            <see cref="NullProgressMonitor"/> will be used.
+	/// </param>
+	/// <returns>
+	/// the pack lock, if one was requested by setting
+	///         <see cref="PackParser.LockMessage"/>.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the stream is malformed, or contains corrupt objects.</exception>
 	public PackLock Parse(ProgressMonitor progress) {
 		return Parse(progress, progress);
 	}
 
-	/*
-	 * Parse the pack stream.
-	 *
-	 * @param receiving
-	 *            receives progress feedback during the initial receiving
-	 *            objects phase. If null,
-	 *            {@link org.eclipse.jgit.lib.NullProgressMonitor} will be used.
-	 * @param resolving
-	 *            receives progress feedback during the resolving objects phase.
-	 * @return the pack lock, if one was requested by setting
-	 *         {@link #setLockMessage(String)}.
-	 * @throws java.io.IOException
-	 *             the stream is malformed, or contains corrupt objects.
-	 * @since 6.0
-	 */
+	/// <summary>Parse the pack stream.</summary>
+	/// <param name="receiving">
+	/// receives progress feedback during the initial receiving
+	///            objects phase. If null,
+	///            <see cref="NullProgressMonitor"/> will be used.
+	/// </param>
+	/// <param name="resolving">receives progress feedback during the resolving objects phase.</param>
+	/// <returns>
+	/// the pack lock, if one was requested by setting
+	///         <see cref="PackParser.LockMessage"/>.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the stream is malformed, or contains corrupt objects.</exception>
 	public virtual PackLock Parse(ProgressMonitor receiving, ProgressMonitor resolving) {
 		if (receiving == null) {
 			receiving = NullProgressMonitor.INSTANCE;
@@ -693,22 +584,19 @@ public abstract class PackParser {
 		}
 	}
 
-	/*
-	 * Read the header of the current object.
-	 * <p>
-	 * After the header has been parsed, this method automatically invokes
-	 * {@link #onObjectHeader(Source, byte[], int, int)} to allow the
-	 * implementation to update its internal checksums for the bytes read.
-	 * <p>
-	 * When this method returns the database will be positioned on the first
-	 * byte of the deflated data stream.
-	 *
-	 * @param info
-	 *            the info object to populate.
-	 * @return {@code info}, after populating.
-	 * @throws java.io.IOException
-	 *             the size cannot be read.
-	 */
+	/// <summary>Read the header of the current object.</summary>
+	/// <param name="info">the info object to populate.</param>
+	/// <returns><c>info</c>, after populating.</returns>
+	/// <exception cref="System.IO.IOException">the size cannot be read.</exception>
+	/// <remarks>
+	/// <para>
+	/// After the header has been parsed, this method automatically invokes
+	/// <see cref="PackParser.OnObjectHeader"/> to allow the
+	/// implementation to update its internal checksums for the bytes read.
+	/// </para><para>
+	/// When this method returns the database will be positioned on the first
+	/// byte of the deflated data stream.</para>
+	/// </remarks>
 	protected internal virtual PackParser.ObjectTypeAndSize ReadObjectHeader(PackParser.ObjectTypeAndSize info) {
 		int hdrPtr = 0;
 		int c = ReadFrom(PackParser.Source.DATABASE);
@@ -1044,19 +932,11 @@ public abstract class PackParser {
 		}
 	}
 
-	/*
-	 * Verify the integrity of the object.
-	 *
-	 * @param id
-	 *            identity of the object to be checked.
-	 * @param type
-	 *            the type of the object.
-	 * @param data
-	 *            raw content of the object.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             if a corrupt object was found
-	 * @since 4.9
-	 */
+	/// <summary>Verify the integrity of the object.</summary>
+	/// <param name="id">identity of the object to be checked.</param>
+	/// <param name="type">the type of the object.</param>
+	/// <param name="data">raw content of the object.</param>
+	/// <exception cref="CorruptObjectException">if a corrupt object was found</exception>
 	protected internal virtual void VerifySafeObject(AnyObjectId id, int type, byte[] data) {
 		if (objCheck != null) {
 			try {
@@ -1133,7 +1013,7 @@ public abstract class PackParser {
 		}
 	}
 
-	/* @return current position of the input stream being parsed. */
+	/// <returns>current position of the input stream being parsed.</returns>
 	private long StreamPosition() {
 		return bBase + bOffset;
 	}
@@ -1220,29 +1100,24 @@ public abstract class PackParser {
 		bOffset = 0;
 	}
 
-	/*
-	 * Get a temporary byte array for use by the caller.
-	 *
-	 * @return a temporary byte array for use by the caller.
-	 */
+	/// <summary>Get a temporary byte array for use by the caller.</summary>
+	/// <returns>a temporary byte array for use by the caller.</returns>
 	protected internal virtual byte[] Buffer() {
 		return tempBuffer;
 	}
 
-	/*
-	 * Construct a PackedObjectInfo instance for this parser.
-	 *
-	 * @param id
-	 *            identity of the object to be tracked.
-	 * @param delta
-	 *            if the object was previously an unresolved delta, this is the
-	 *            delta object that was tracking it. Otherwise null.
-	 * @param deltaBase
-	 *            if the object was previously an unresolved delta, this is the
-	 *            ObjectId of the base of the delta. The base may be outside of
-	 *            the pack stream if the stream was a thin-pack.
-	 * @return info object containing this object's data.
-	 */
+	/// <summary>Construct a PackedObjectInfo instance for this parser.</summary>
+	/// <param name="id">identity of the object to be tracked.</param>
+	/// <param name="delta">
+	/// if the object was previously an unresolved delta, this is the
+	///            delta object that was tracking it. Otherwise null.
+	/// </param>
+	/// <param name="deltaBase">
+	/// if the object was previously an unresolved delta, this is the
+	///            ObjectId of the base of the delta. The base may be outside of
+	///            the pack stream if the stream was a thin-pack.
+	/// </param>
+	/// <returns>info object containing this object's data.</returns>
 	protected internal virtual PackedObjectInfo NewInfo(AnyObjectId id, PackParser.UnresolvedDelta delta, ObjectId deltaBase) {
 		PackedObjectInfo oe = new PackedObjectInfo(id);
 		if (delta != null) {
@@ -1251,307 +1126,240 @@ public abstract class PackParser {
 		return oe;
 	}
 
-	/*
-	 * Set the expected number of objects in the pack stream.
-	 * <p>
-	 * The object count in the pack header is not always correct for some Dfs
-	 * pack files. e.g. INSERT pack always assume 1 object in the header since
-	 * the actual object count is unknown when the pack is written.
-	 * <p>
-	 * If external implementation wants to overwrite the expectedObjectCount,
-	 * they should call this method during {@link #onPackHeader(long)}.
-	 *
-	 * @param expectedObjectCount a long.
-	 * @since 4.9
-	 */
+	/// <summary>Set the expected number of objects in the pack stream.</summary>
+	/// <param name="expectedObjectCount">a long.</param>
+	/// <remarks>
+	/// <para>
+	/// The object count in the pack header is not always correct for some Dfs
+	/// pack files. e.g. INSERT pack always assume 1 object in the header since
+	/// the actual object count is unknown when the pack is written.
+	/// </para><para>
+	/// If external implementation wants to overwrite the expectedObjectCount,
+	/// they should call this method during <see cref="PackParser.OnPackHeader"/>.</para>
+	/// </remarks>
 	protected internal virtual void SetExpectedObjectCount(long expectedObjectCount) {
 		this.expectedObjectCount = expectedObjectCount;
 	}
 
-	/*
-	 * Store bytes received from the raw stream.
-	 * <p>
-	 * This method is invoked during {@link #parse(ProgressMonitor)} as data is
-	 * consumed from the incoming stream. Implementors may use this event to
-	 * archive the raw incoming stream to the destination repository in large
-	 * chunks, without paying attention to object boundaries.
-	 * <p>
-	 * The only component of the pack not supplied to this method is the last 20
-	 * bytes of the pack that comprise the trailing SHA-1 checksum. Those are
-	 * passed to {@link #onPackFooter(byte[])}.
-	 *
-	 * @param raw
-	 *            buffer to copy data out of.
-	 * @param pos
-	 *            first offset within the buffer that is valid.
-	 * @param len
-	 *            number of bytes in the buffer that are valid.
-	 * @throws java.io.IOException
-	 *             the stream cannot be archived.
-	 */
+	/// <summary>Store bytes received from the raw stream.</summary>
+	/// <param name="raw">buffer to copy data out of.</param>
+	/// <param name="pos">first offset within the buffer that is valid.</param>
+	/// <param name="len">number of bytes in the buffer that are valid.</param>
+	/// <exception cref="System.IO.IOException">the stream cannot be archived.</exception>
+	/// <remarks>
+	/// <para>
+	/// This method is invoked during <see cref="PackParser.Parse"/> as data is
+	/// consumed from the incoming stream. Implementors may use this event to
+	/// archive the raw incoming stream to the destination repository in large
+	/// chunks, without paying attention to object boundaries.
+	/// </para><para>
+	/// The only component of the pack not supplied to this method is the last 20
+	/// bytes of the pack that comprise the trailing SHA-1 checksum. Those are
+	/// passed to <see cref="PackParser.OnPackFooter"/>.</para>
+	/// </remarks>
 	protected internal abstract void OnStoreStream(byte[] raw, int pos, int len);
 
-	/*
-	 * Store (and/or checksum) an object header.
-	 * <p>
-	 * Invoked after any of the {@code onBegin()} events. The entire header is
-	 * supplied in a single invocation, before any object data is supplied.
-	 *
-	 * @param src
-	 *            where the data came from
-	 * @param raw
-	 *            buffer to read data from.
-	 * @param pos
-	 *            first offset within buffer that is valid.
-	 * @param len
-	 *            number of bytes in buffer that are valid.
-	 * @throws java.io.IOException
-	 *             the stream cannot be archived.
-	 */
+	/// <summary>Store (and/or checksum) an object header.</summary>
+	/// <param name="src">where the data came from</param>
+	/// <param name="raw">buffer to read data from.</param>
+	/// <param name="pos">first offset within buffer that is valid.</param>
+	/// <param name="len">number of bytes in buffer that are valid.</param>
+	/// <exception cref="System.IO.IOException">the stream cannot be archived.</exception>
+	/// <remarks>
+	/// Invoked after any of the <c>onBegin()</c> events. The entire header is
+	/// supplied in a single invocation, before any object data is supplied.
+	/// </remarks>
 	protected internal abstract void OnObjectHeader(PackParser.Source src, byte[] raw, int pos, int len);
 
-	/*
-	 * Store (and/or checksum) a portion of an object's data.
-	 * <p>
-	 * This method may be invoked multiple times per object, depending on the
-	 * size of the object, the size of the parser's internal read buffer, and
-	 * the alignment of the object relative to the read buffer.
-	 * <p>
-	 * Invoked after {@link #onObjectHeader(Source, byte[], int, int)}.
-	 *
-	 * @param src
-	 *            where the data came from
-	 * @param raw
-	 *            buffer to read data from.
-	 * @param pos
-	 *            first offset within buffer that is valid.
-	 * @param len
-	 *            number of bytes in buffer that are valid.
-	 * @throws java.io.IOException
-	 *             the stream cannot be archived.
-	 */
+	/// <summary>Store (and/or checksum) a portion of an object's data.</summary>
+	/// <param name="src">where the data came from</param>
+	/// <param name="raw">buffer to read data from.</param>
+	/// <param name="pos">first offset within buffer that is valid.</param>
+	/// <param name="len">number of bytes in buffer that are valid.</param>
+	/// <exception cref="System.IO.IOException">the stream cannot be archived.</exception>
+	/// <remarks>
+	/// <para>
+	/// This method may be invoked multiple times per object, depending on the
+	/// size of the object, the size of the parser's internal read buffer, and
+	/// the alignment of the object relative to the read buffer.
+	/// </para><para>
+	/// Invoked after <see cref="PackParser.OnObjectHeader"/>.</para>
+	/// </remarks>
 	protected internal abstract void OnObjectData(PackParser.Source src, byte[] raw, int pos, int len);
 
-	/*
-	 * Invoked for commits, trees, tags, and small blobs.
-	 *
-	 * @param obj
-	 *            the object info, populated.
-	 * @param typeCode
-	 *            the type of the object.
-	 * @param data
-	 *            inflated data for the object.
-	 * @throws java.io.IOException
-	 *             the object cannot be archived.
-	 */
+	/// <summary>Invoked for commits, trees, tags, and small blobs.</summary>
+	/// <param name="obj">the object info, populated.</param>
+	/// <param name="typeCode">the type of the object.</param>
+	/// <param name="data">inflated data for the object.</param>
+	/// <exception cref="System.IO.IOException">the object cannot be archived.</exception>
 	protected internal abstract void OnInflatedObjectData(PackedObjectInfo obj, int typeCode, byte[] data);
 
-	/*
-	 * Provide the implementation with the original stream's pack header.
-	 *
-	 * @param objCnt
-	 *            number of objects expected in the stream.
-	 * @throws java.io.IOException
-	 *             the implementation refuses to work with this many objects.
-	 */
+	/// <summary>Provide the implementation with the original stream's pack header.</summary>
+	/// <param name="objCnt">number of objects expected in the stream.</param>
+	/// <exception cref="System.IO.IOException">the implementation refuses to work with this many objects.</exception>
 	protected internal abstract void OnPackHeader(long objCnt);
 
-	/*
-	 * Provide the implementation with the original stream's pack footer.
-	 *
-	 * @param hash
-	 *            the trailing 20 bytes of the pack, this is a SHA-1 checksum of
-	 *            all of the pack data.
-	 * @throws java.io.IOException
-	 *             the stream cannot be archived.
-	 */
+	/// <summary>Provide the implementation with the original stream's pack footer.</summary>
+	/// <param name="hash">
+	/// the trailing 20 bytes of the pack, this is a SHA-1 checksum of
+	///            all of the pack data.
+	/// </param>
+	/// <exception cref="System.IO.IOException">the stream cannot be archived.</exception>
 	protected internal abstract void OnPackFooter(byte[] hash);
 
-	/*
-	 * Provide the implementation with a base that was outside of the pack.
-	 * <p>
-	 * This event only occurs on a thin pack for base objects that were outside
-	 * of the pack and came from the local repository. Usually an implementation
-	 * uses this event to compress the base and append it onto the end of the
-	 * pack, so the pack stays self-contained.
-	 *
-	 * @param typeCode
-	 *            type of the base object.
-	 * @param data
-	 *            complete content of the base object.
-	 * @param info
-	 *            packed object information for this base. Implementors must
-	 *            populate the CRC and offset members if returning true.
-	 * @return true if the {@code info} should be included in the object list
-	 *         returned by {@link #getSortedObjectList(Comparator)}, false if it
-	 *         should not be included.
-	 * @throws java.io.IOException
-	 *             the base could not be included into the pack.
-	 */
+	/// <summary>Provide the implementation with a base that was outside of the pack.</summary>
+	/// <param name="typeCode">type of the base object.</param>
+	/// <param name="data">complete content of the base object.</param>
+	/// <param name="info">
+	/// packed object information for this base. Implementors must
+	///            populate the CRC and offset members if returning true.
+	/// </param>
+	/// <returns>
+	/// true if the <c>info</c> should be included in the object list
+	///         returned by <see cref="PackParser.GetSortedObjectList"/>, false if it
+	///         should not be included.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the base could not be included into the pack.</exception>
+	/// <remarks>
+	/// This event only occurs on a thin pack for base objects that were outside
+	/// of the pack and came from the local repository. Usually an implementation
+	/// uses this event to compress the base and append it onto the end of the
+	/// pack, so the pack stays self-contained.
+	/// </remarks>
 	protected internal abstract bool OnAppendBase(int typeCode, byte[] data, PackedObjectInfo info);
 
-	/*
-	 * Event indicating a thin pack has been completely processed.
-	 * <p>
-	 * This event is invoked only if a thin pack has delta references to objects
-	 * external from the pack. The event is called after all of those deltas
-	 * have been resolved.
-	 *
-	 * @throws java.io.IOException
-	 *             the pack cannot be archived.
-	 */
+	/// <summary>Event indicating a thin pack has been completely processed.</summary>
+	/// <exception cref="System.IO.IOException">the pack cannot be archived.</exception>
+	/// <remarks>
+	/// This event is invoked only if a thin pack has delta references to objects
+	/// external from the pack. The event is called after all of those deltas
+	/// have been resolved.
+	/// </remarks>
 	protected internal abstract void OnEndThinPack();
 
-	/*
-	 * Reposition the database to re-read a previously stored object.
-	 * <p>
-	 * If the database is computing CRC-32 checksums for object data, it should
-	 * reset its internal CRC instance during this method call.
-	 *
-	 * @param obj
-	 *            the object position to begin reading from. This is from
-	 *            {@link #newInfo(AnyObjectId, UnresolvedDelta, ObjectId)}.
-	 * @param info
-	 *            object to populate with type and size.
-	 * @return the {@code info} object.
-	 * @throws java.io.IOException
-	 *             the database cannot reposition to this location.
-	 */
+	/// <summary>Reposition the database to re-read a previously stored object.</summary>
+	/// <param name="obj">
+	/// the object position to begin reading from. This is from
+	///            <see cref="PackParser.NewInfo"/>.
+	/// </param>
+	/// <param name="info">object to populate with type and size.</param>
+	/// <returns>the <c>info</c> object.</returns>
+	/// <exception cref="System.IO.IOException">the database cannot reposition to this location.</exception>
+	/// <remarks>
+	/// If the database is computing CRC-32 checksums for object data, it should
+	/// reset its internal CRC instance during this method call.
+	/// </remarks>
 	protected internal abstract PackParser.ObjectTypeAndSize SeekDatabase(PackedObjectInfo obj, PackParser.ObjectTypeAndSize info);
 
-	/*
-	 * Reposition the database to re-read a previously stored object.
-	 * <p>
-	 * If the database is computing CRC-32 checksums for object data, it should
-	 * reset its internal CRC instance during this method call.
-	 *
-	 * @param delta
-	 *            the object position to begin reading from. This is an instance
-	 *            previously returned by {@link #onEndDelta()}.
-	 * @param info
-	 *            object to populate with type and size.
-	 * @return the {@code info} object.
-	 * @throws java.io.IOException
-	 *             the database cannot reposition to this location.
-	 */
+	/// <summary>Reposition the database to re-read a previously stored object.</summary>
+	/// <param name="delta">
+	/// the object position to begin reading from. This is an instance
+	///            previously returned by <see cref="PackParser.OnEndDelta"/>.
+	/// </param>
+	/// <param name="info">object to populate with type and size.</param>
+	/// <returns>the <c>info</c> object.</returns>
+	/// <exception cref="System.IO.IOException">the database cannot reposition to this location.</exception>
+	/// <remarks>
+	/// If the database is computing CRC-32 checksums for object data, it should
+	/// reset its internal CRC instance during this method call.
+	/// </remarks>
 	protected internal abstract PackParser.ObjectTypeAndSize SeekDatabase(PackParser.UnresolvedDelta delta, PackParser.ObjectTypeAndSize info);
 
-	/*
-	 * Read from the database's current position into the buffer.
-	 *
-	 * @param dst
-	 *            the buffer to copy read data into.
-	 * @param pos
-	 *            position within {@code dst} to start copying data into.
-	 * @param cnt
-	 *            ideal target number of bytes to read. Actual read length may
-	 *            be shorter.
-	 * @return number of bytes stored.
-	 * @throws java.io.IOException
-	 *             the database cannot be accessed.
-	 */
+	/// <summary>Read from the database's current position into the buffer.</summary>
+	/// <param name="dst">the buffer to copy read data into.</param>
+	/// <param name="pos">position within <c>dst</c> to start copying data into.</param>
+	/// <param name="cnt">
+	/// ideal target number of bytes to read. Actual read length may
+	///            be shorter.
+	/// </param>
+	/// <returns>number of bytes stored.</returns>
+	/// <exception cref="System.IO.IOException">the database cannot be accessed.</exception>
 	protected internal abstract int ReadDatabase(byte[] dst, int pos, int cnt);
 
-	/*
-	 * Check the current CRC matches the expected value.
-	 * <p>
-	 * This method is invoked when an object is read back in from the database
-	 * and its data is used during delta resolution. The CRC is validated after
-	 * the object has been fully read, allowing the parser to verify there was
-	 * no silent data corruption.
-	 * <p>
-	 * Implementations are free to ignore this check by always returning true if
-	 * they are performing other data integrity validations at a lower level.
-	 *
-	 * @param oldCRC
-	 *            the prior CRC that was recorded during the first scan of the
-	 *            object from the pack stream.
-	 * @return true if the CRC matches; false if it does not.
-	 */
+	/// <summary>Check the current CRC matches the expected value.</summary>
+	/// <param name="oldCRC">
+	/// the prior CRC that was recorded during the first scan of the
+	///            object from the pack stream.
+	/// </param>
+	/// <returns>true if the CRC matches; false if it does not.</returns>
+	/// <remarks>
+	/// <para>
+	/// This method is invoked when an object is read back in from the database
+	/// and its data is used during delta resolution. The CRC is validated after
+	/// the object has been fully read, allowing the parser to verify there was
+	/// no silent data corruption.
+	/// </para><para>
+	/// Implementations are free to ignore this check by always returning true if
+	/// they are performing other data integrity validations at a lower level.</para>
+	/// </remarks>
 	protected internal abstract bool CheckCRC(int oldCRC);
 
-	/*
-	 * Event notifying the start of an object stored whole (not as a delta).
-	 *
-	 * @param streamPosition
-	 *            position of this object in the incoming stream.
-	 * @param type
-	 *            type of the object; one of
-	 *            {@link org.eclipse.jgit.lib.Constants#OBJ_COMMIT},
-	 *            {@link org.eclipse.jgit.lib.Constants#OBJ_TREE},
-	 *            {@link org.eclipse.jgit.lib.Constants#OBJ_BLOB}, or
-	 *            {@link org.eclipse.jgit.lib.Constants#OBJ_TAG}.
-	 * @param inflatedSize
-	 *            size of the object when fully inflated. The size stored within
-	 *            the pack may be larger or smaller, and is not yet known.
-	 * @throws java.io.IOException
-	 *             the object cannot be recorded.
-	 */
+	/// <summary>Event notifying the start of an object stored whole (not as a delta).</summary>
+	/// <param name="streamPosition">position of this object in the incoming stream.</param>
+	/// <param name="type">
+	/// type of the object; one of
+	///            <see cref="Constants.OBJ_COMMIT"/>,
+	///            <see cref="Constants.OBJ_TREE"/>,
+	///            <see cref="Constants.OBJ_BLOB"/>, or
+	///            <see cref="Constants.OBJ_TAG"/>.
+	/// </param>
+	/// <param name="inflatedSize">
+	/// size of the object when fully inflated. The size stored within
+	///            the pack may be larger or smaller, and is not yet known.
+	/// </param>
+	/// <exception cref="System.IO.IOException">the object cannot be recorded.</exception>
 	protected internal abstract void OnBeginWholeObject(long streamPosition, int type, long inflatedSize);
 
-	/*
-	 * Event notifying the current object.
-	 *
-	 *@param info
-	 *            object information.
-	 * @throws java.io.IOException
-	 *             the object cannot be recorded.
-	 */
+	/// <summary>Event notifying the current object.</summary>
+	/// <param name="info">object information.</param>
+	/// <exception cref="System.IO.IOException">the object cannot be recorded.</exception>
 	protected internal abstract void OnEndWholeObject(PackedObjectInfo info);
 
-	/*
-	 * Event notifying start of a delta referencing its base by offset.
-	 *
-	 * @param deltaStreamPosition
-	 *            position of this object in the incoming stream.
-	 * @param baseStreamPosition
-	 *            position of the base object in the incoming stream. The base
-	 *            must be before the delta, therefore {@code baseStreamPosition
-	 *            < deltaStreamPosition}. This is <b>not</b> the position
-	 *            returned by a prior end object event.
-	 * @param inflatedSize
-	 *            size of the delta when fully inflated. The size stored within
-	 *            the pack may be larger or smaller, and is not yet known.
-	 * @throws java.io.IOException
-	 *             the object cannot be recorded.
-	 */
+	/// <summary>Event notifying start of a delta referencing its base by offset.</summary>
+	/// <param name="deltaStreamPosition">position of this object in the incoming stream.</param>
+	/// <param name="baseStreamPosition">
+	/// position of the base object in the incoming stream. The base
+	///            must be before the delta, therefore <c>baseStreamPosition
+	///            &lt; deltaStreamPosition</c>. This is not the position
+	///            returned by a prior end object event.
+	/// </param>
+	/// <param name="inflatedSize">
+	/// size of the delta when fully inflated. The size stored within
+	///            the pack may be larger or smaller, and is not yet known.
+	/// </param>
+	/// <exception cref="System.IO.IOException">the object cannot be recorded.</exception>
 	protected internal abstract void OnBeginOfsDelta(long deltaStreamPosition, long baseStreamPosition, long inflatedSize);
 
-	/*
-	 * Event notifying start of a delta referencing its base by ObjectId.
-	 *
-	 * @param deltaStreamPosition
-	 *            position of this object in the incoming stream.
-	 * @param baseId
-	 *            name of the base object. This object may be later in the
-	 *            stream, or might not appear at all in the stream (in the case
-	 *            of a thin-pack).
-	 * @param inflatedSize
-	 *            size of the delta when fully inflated. The size stored within
-	 *            the pack may be larger or smaller, and is not yet known.
-	 * @throws java.io.IOException
-	 *             the object cannot be recorded.
-	 */
+	/// <summary>Event notifying start of a delta referencing its base by ObjectId.</summary>
+	/// <param name="deltaStreamPosition">position of this object in the incoming stream.</param>
+	/// <param name="baseId">
+	/// name of the base object. This object may be later in the
+	///            stream, or might not appear at all in the stream (in the case
+	///            of a thin-pack).
+	/// </param>
+	/// <param name="inflatedSize">
+	/// size of the delta when fully inflated. The size stored within
+	///            the pack may be larger or smaller, and is not yet known.
+	/// </param>
+	/// <exception cref="System.IO.IOException">the object cannot be recorded.</exception>
 	protected internal abstract void OnBeginRefDelta(long deltaStreamPosition, AnyObjectId baseId, long inflatedSize);
 
-	/*
-	 * Event notifying the current object.
-	 *
-	 *@return object information that must be populated with at least the
-	 *         offset.
-	 * @throws java.io.IOException
-	 *             the object cannot be recorded.
-	 */
+	/// <summary>Event notifying the current object.</summary>
+	/// <returns>
+	/// object information that must be populated with at least the
+	///         offset.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the object cannot be recorded.</exception>
 	protected internal virtual PackParser.UnresolvedDelta OnEndDelta() {
 		return new PackParser.UnresolvedDelta();
 	}
 
-	/* Type and size information about an object in the database buffer. */
+	/// <summary>Type and size information about an object in the database buffer.</summary>
 	public class ObjectTypeAndSize {
-		/* The type of the object. */
+		/// <summary>The type of the object.</summary>
 		public int type;
 
-		/* The inflated size of the object. */
+		/// <summary>The inflated size of the object.</summary>
 		public long size;
 	}
 
@@ -1596,7 +1404,7 @@ public abstract class PackParser {
 		}
 	}
 
-	/* Information about an unresolved delta in this pack stream. */
+	/// <summary>Information about an unresolved delta in this pack stream.</summary>
 	public class UnresolvedDelta {
 		internal long position;
 
@@ -1606,28 +1414,16 @@ public abstract class PackParser {
 
 		internal long sizeBeforeInflating;
 
-		/*
-		 * Get offset within the input stream
-		 *
-		 * @return offset within the input stream.
-		 */
+		/// <summary>Get offset within the input stream</summary>
+		/// <value>offset within the input stream.</value>
 		public virtual long Offset => position;
 
-		/*
-		 * Get the CRC-32 checksum of the stored delta data
-		 *
-		 * @return the CRC-32 checksum of the stored delta data.
-		 */
+		/// <summary>Get the CRC-32 checksum of the stored delta data</summary>
+		/// <value>the CRC-32 checksum of the stored delta data.</value>
 		public virtual int CRC {
 			get {
 				return crc;
 			}
-			/*
-			 * Set the CRC-32 checksum of the stored delta data
-			 *
-			 * @param crc32
-			 *            the CRC-32 checksum of the stored delta data.
-			 */
 			set {
 				crc = value;
 			}

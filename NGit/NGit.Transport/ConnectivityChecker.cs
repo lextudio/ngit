@@ -14,32 +14,22 @@ using ObjectId = NGit.ObjectId;
 using ProgressMonitor = NGit.ProgressMonitor;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Checks that a received pack only depends on objects which are reachable from
- * a defined set of references.
- *
- * @since 5.7
- */
+/// <summary>
+/// Checks that a received pack only depends on objects which are reachable from
+/// a defined set of references.
+/// </summary>
 public interface ConnectivityChecker {
-	/*
-	 * Checks connectivity of the commit graph after pack uploading.
-	 *
-	 * @param connectivityCheckInfo
-	 *            Input for the connectivity check.
-	 * @param haves
-	 *            Set of references known for client.
-	 * @param pm
-	 *            Monitor to publish progress to.
-	 * @throws IOException
-	 *             an error occurred during connectivity checking.
-	 *
-	 */
+	/// <summary>Checks connectivity of the commit graph after pack uploading.</summary>
+	/// <param name="connectivityCheckInfo">Input for the connectivity check.</param>
+	/// <param name="haves">Set of references known for client.</param>
+	/// <param name="pm">Monitor to publish progress to.</param>
+	/// <exception cref="System.IO.IOException">an error occurred during connectivity checking.</exception>
 	void CheckConnectivity(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, Set<ObjectId> haves, ProgressMonitor pm);
 
-	/*
-	 * POJO which is used to pass all information which is needed to perform
-	 * connectivity check.
-	 */
+	/// <summary>
+	/// POJO which is used to pass all information which is needed to perform
+	/// connectivity check.
+	/// </summary>
 	public class ConnectivityCheckInfo {
 		internal global::NGit.Repository repository;
 
@@ -51,102 +41,56 @@ public interface ConnectivityChecker {
 
 		internal RevWalk walk;
 
-		/*
-		 * Get database we write the stored objects into
-		 *
-		 * @return database we write the stored objects into.
-		 */
+		/// <summary>Get database we write the stored objects into</summary>
+		/// <value>database we write the stored objects into.</value>
 		public virtual global::NGit.Repository Repository {
 			get {
 				return repository;
 			}
-			/*
-			 * Set database we write the stored objects into
-			 *
-			 * @param repository
-			 *            set database we write the stored objects into.
-			 */
 			set {
 				this.repository = value;
 			}
 		}
 
-		/*
-		 * Get the parser used to parse pack
-		 *
-		 * @return the parser used to parse pack.
-		 */
+		/// <summary>Get the parser used to parse pack</summary>
+		/// <value>the parser used to parse pack.</value>
 		public virtual PackParser Parser {
 			get {
 				return parser;
 			}
-			/*
-			 * Set the parser
-			 *
-			 * @param parser
-			 *            the parser to set
-			 */
 			set {
 				this.parser = value;
 			}
 		}
 
-		/*
-		 * Whether checker should check objects
-		 *
-		 * @return if checker should check objects.
-		 */
+		/// <summary>Whether checker should check objects</summary>
+		/// <value>if checker should check objects.</value>
 		public virtual bool CheckObjects {
 			get {
 				return checkObjects;
 			}
-			/*
-			 * Set whether objects should be checked
-			 *
-			 * @param checkObjects
-			 *            set if checker should check referenced objects outside of
-			 *            the received pack are reachable.
-			 */
 			set {
 				this.checkObjects = value;
 			}
 		}
 
-		/*
-		 * Get commands received by the current request
-		 *
-		 * @return commands received by the current request.
-		 */
+		/// <summary>Get commands received by the current request</summary>
+		/// <value>commands received by the current request.</value>
 		public virtual List<ReceiveCommand> Commands {
 			get {
 				return commands;
 			}
-			/*
-			 * Set commands received by the current request
-			 *
-			 * @param commands
-			 *            commands received by the current request.
-			 */
 			set {
 				this.commands = value;
 			}
 		}
 
-		/*
-		 * Get the walk to parse commits
-		 *
-		 * @return the walk to parse commits
-		 */
+		/// <summary>Get the walk to parse commits</summary>
+		/// <value>the walk to parse commits</value>
 		public virtual RevWalk Walk {
 			get {
 				return walk;
 			}
-			/*
-			 * Set the walk to parse commits
-			 *
-			 * @param walk
-			 *            the walk to parse commits
-			 */
 			set {
 				this.walk = value;
 			}

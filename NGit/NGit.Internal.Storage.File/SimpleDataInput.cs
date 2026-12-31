@@ -13,11 +13,11 @@ using Sharpen;
 using IO = NGit.Util.IO;
 using NB = NGit.Util.NB;
 
-/*
- * An implementation of DataInput that only handles readInt() and readLong()
- * using the Git conversion utilities for network byte order handling. This is
- * needed to read {@link com.googlecode.javaewah.EWAHCompressedBitmap}s.
- */
+/// <summary>
+/// An implementation of DataInput that only handles readInt() and readLong()
+/// using the Git conversion utilities for network byte order handling. This is
+/// needed to read <c>com.googlecode.javaewah.EWAHCompressedBitmap</c>s.
+/// </summary>
 internal class SimpleDataInput : DataInput {
 	private readonly InputStream fd;
 
@@ -37,13 +37,9 @@ internal class SimpleDataInput : DataInput {
 		return NB.DecodeInt64(buf, 0);
 	}
 
-	/*
-	 * Read unsigned int
-	 *
-	 * @return a long.
-	 * @throws java.io.IOException
-	 *             if any.
-	 */
+	/// <summary>Read unsigned int</summary>
+	/// <returns>a long.</returns>
+	/// <exception cref="System.IO.IOException">if any.</exception>
 	public virtual long ReadUnsignedInt() {
 		ReadFully(buf, 0, 4);
 		return NB.DecodeUInt32(buf, 0);

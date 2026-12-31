@@ -12,14 +12,8 @@ namespace NGit.Transport;
 using Sharpen;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Fetch request from git protocol v2.
- *
- * <p>
- * This is used as an input to {@link ProtocolV2Hook}.
- *
- * @since 5.1
- */
+/// <summary>Fetch request from git protocol v2.</summary>
+/// <remarks>This is used as an input to <see cref="ProtocolV2Hook"/>.</remarks>
 public sealed class FetchV2Request : FetchRequest {
 	private readonly List<ObjectId> peerHas;
 
@@ -45,69 +39,46 @@ public sealed class FetchV2Request : FetchRequest {
 		this.packfileUriProtocols = packfileUriProtocols;
 	}
 
-	/*
-	 * Get object ids received in the "have" lines
-	 *
-	 * @return object ids received in the "have" lines
-	 */
+	/// <summary>Get object ids received in the "have" lines</summary>
+	/// <value>object ids received in the "have" lines</value>
 	internal List<ObjectId> PeerHas => peerHas;
 
-	/*
-	 * Get list of references received in "want-ref" lines
-	 *
-	 * @return list of references received in "want-ref" lines
-	 *
-	 * @since 5.4
-	 */
+	/// <summary>Get list of references received in "want-ref" lines</summary>
+	/// <value>list of references received in "want-ref" lines</value>
 	public List<string> WantedRefs => wantedRefs;
 
-	/*
-	 * Whether the request had a "done" line
-	 *
-	 * @return true if the request had a "done" line
-	 */
+	/// <summary>Whether the request had a "done" line</summary>
+	/// <returns>true if the request had a "done" line</returns>
 	internal bool WasDoneReceived() {
 		return doneReceived;
 	}
 
-	/*
-	 * Whether the request had a "wait-for-done" line
-	 *
-	 * @return true if the request had a "wait-for-done" line
-	 */
+	/// <summary>Whether the request had a "wait-for-done" line</summary>
+	/// <returns>true if the request had a "wait-for-done" line</returns>
 	internal bool WasWaitForDoneReceived() {
 		return waitForDone;
 	}
 
-	/*
-	 * Options received in server-option lines. The caller can choose to act on
-	 * these in an application-specific way
-	 *
-	 * @return Immutable list of server options received in the request
-	 *
-	 * @since 5.2
-	 */
+	/// <summary>
+	/// Options received in server-option lines. The caller can choose to act on
+	/// these in an application-specific way
+	/// </summary>
+	/// <value>Immutable list of server options received in the request</value>
 	public List<string> ServerOptions => serverOptions;
 
-	/*
-	 * Whether "sideband-all" was received
-	 *
-	 * @return true if "sideband-all" was received
-	 */
+	/// <summary>Whether "sideband-all" was received</summary>
+	/// <value>true if "sideband-all" was received</value>
 	internal bool SidebandAll => sidebandAll;
 
 	internal List<string> PackfileUriProtocols => packfileUriProtocols;
 
-	/*
-	 * Get builder
-	 *
-	 * @return A builder of {@link FetchV2Request}.
-	 */
+	/// <summary>Get builder</summary>
+	/// <returns>A builder of <see cref="FetchV2Request"/>.</returns>
 	internal static FetchV2Request.Builder DoBuilder() {
 		return new FetchV2Request.Builder();
 	}
 
-	/* A builder for {@link FetchV2Request}. */
+	/// <summary>A builder for <see cref="FetchV2Request"/>.</summary>
 	internal sealed class Builder {
 		internal readonly List<ObjectId> peerHas = new ArrayList<ObjectId>();
 
@@ -144,209 +115,158 @@ public sealed class FetchV2Request : FetchRequest {
 		internal Builder() {
 		}
 
-		/*
-		 * Add object the peer has
-		 *
-		 * @param objectId
-		 *            object id received in a "have" line
-		 * @return this builder
-		 */
+		/// <summary>Add object the peer has</summary>
+		/// <param name="objectId">object id received in a "have" line</param>
+		/// <returns>this builder</returns>
 		internal FetchV2Request.Builder AddPeerHas(ObjectId objectId) {
 			peerHas.Add(objectId);
 			return this;
 		}
 
-		/*
-		 * Add Ref received in "want-ref" line and the object-id it refers to
-		 *
-		 * @param refName
-		 *            reference name
-		 * @return this builder
-		 */
+		/// <summary>Add Ref received in "want-ref" line and the object-id it refers to</summary>
+		/// <param name="refName">reference name</param>
+		/// <returns>this builder</returns>
 		internal FetchV2Request.Builder AddWantedRef(string refName) {
 			wantedRefs.Add(refName);
 			return this;
 		}
 
-		/*
-		 * Add client capability
-		 *
-		 * @param clientCapability
-		 *            capability line sent by the client
-		 * @return this builder
-		 */
+		/// <summary>Add client capability</summary>
+		/// <param name="clientCapability">capability line sent by the client</param>
+		/// <returns>this builder</returns>
 		internal FetchV2Request.Builder AddClientCapability(string clientCapability) {
 			clientCapabilities.Add(clientCapability);
 			return this;
 		}
 
-		/*
-		 * Add object received in "want" line
-		 *
-		 * @param wantId
-		 *            object id received in a "want" line
-		 * @return this builder
-		 */
+		/// <summary>Add object received in "want" line</summary>
+		/// <param name="wantId">object id received in a "want" line</param>
+		/// <returns>this builder</returns>
 		internal FetchV2Request.Builder AddWantId(ObjectId wantId) {
 			wantIds.Add(wantId);
 			return this;
 		}
 
-		/*
-		 * Add Object received in a "shallow" line
-		 *
-		 * @param shallowOid
-		 *            object id received in a "shallow" line
-		 * @return this builder
-		 */
+		/// <summary>Add Object received in a "shallow" line</summary>
+		/// <param name="shallowOid">object id received in a "shallow" line</param>
+		/// <returns>this builder</returns>
 		internal FetchV2Request.Builder AddClientShallowCommit(ObjectId shallowOid) {
 			clientShallowCommits.Add(shallowOid);
 			return this;
 		}
 
-		/*
-		 * Set depth received in "deepen" line
-		 *
-		 * @param d
-		 *            Depth received in a "deepen" line
-		 * @return this builder
-		 */
+		/// <summary>Set depth received in "deepen" line</summary>
+		/// <param name="d">Depth received in a "deepen" line</param>
+		/// <returns>this builder</returns>
 		internal FetchV2Request.Builder SetDepth(int d) {
 			depth = d;
 			return this;
 		}
 
-		/*
-		 * Get depth set in request
-		 *
-		 * @return depth set in the request (via a "deepen" line). Defaulting to
-		 *         0 if not set.
-		 */
+		/// <summary>Get depth set in request</summary>
+		/// <value>
+		/// depth set in the request (via a "deepen" line). Defaulting to
+		///         0 if not set.
+		/// </value>
 		internal int Depth => depth;
 
-		/*
-		 * Whether there has been at least one ""deepen not" line
-		 *
-		 * @return true if there has been at least one "deepen not" line in the
-		 *         request so far
-		 */
+		/// <summary>Whether there has been at least one ""deepen not" line</summary>
+		/// <returns>
+		/// true if there has been at least one "deepen not" line in the
+		///         request so far
+		/// </returns>
 		internal bool HasDeepenNots() {
 			return !deepenNots.IsEmpty();
 		}
 
-		/*
-		 * Add reference received in a "deepen not" line
-		 *
-		 * @param deepenNot
-		 *            reference received in a "deepen not" line
-		 * @return this builder
-		 */
+		/// <summary>Add reference received in a "deepen not" line</summary>
+		/// <param name="deepenNot">reference received in a "deepen not" line</param>
+		/// <returns>this builder</returns>
 		internal FetchV2Request.Builder AddDeepenNot(string deepenNot) {
 			deepenNots.Add(deepenNot);
 			return this;
 		}
 
-		/*
-		 * Set Unix timestamp received in a "deepen since" line
-		 *
-		 * @param value
-		 *            Unix timestamp received in a "deepen since" line
-		 * @return this builder
-		 */
+		/// <summary>Set Unix timestamp received in a "deepen since" line</summary>
+		/// <param name="value">Unix timestamp received in a "deepen since" line</param>
+		/// <returns>this builder</returns>
 		internal FetchV2Request.Builder SetDeepenSince(int value) {
 			deepenSince = value;
 			return this;
 		}
 
-		/*
-		 * Get shallow since value
-		 *
-		 * @return shallow since value, sent before in a "deepen since" line. 0
-		 *         by default.
-		 */
+		/// <summary>Get shallow since value</summary>
+		/// <value>
+		/// shallow since value, sent before in a "deepen since" line. 0
+		///         by default.
+		/// </value>
 		internal int DeepenSince => deepenSince;
 
-		/*
-		 * Set filter spec
-		 *
-		 * @param filter
-		 *            spec set in a "filter" line
-		 * @return this builder
-		 */
+		/// <summary>Set filter spec</summary>
+		/// <param name="filter">spec set in a "filter" line</param>
+		/// <returns>this builder</returns>
 		internal FetchV2Request.Builder SetFilterSpec(global::NGit.Transport.FilterSpec filter) {
 			filterSpec = Objects.RequireNonNull<global::NGit.Transport.FilterSpec>(filter);
 			return this;
 		}
 
-		/*
-		 * Mark that the "done" line has been received.
-		 *
-		 * @return this builder
-		 */
+		/// <summary>Mark that the "done" line has been received.</summary>
+		/// <returns>this builder</returns>
 		internal FetchV2Request.Builder SetDoneReceived() {
 			doneReceived = true;
 			return this;
 		}
 
-		/*
-		 * Mark that the "wait-for-done" line has been received.
-		 *
-		 * @return this builder
-		 */
+		/// <summary>Mark that the "wait-for-done" line has been received.</summary>
+		/// <returns>this builder</returns>
 		internal FetchV2Request.Builder SetWaitForDone() {
 			waitForDone = true;
 			return this;
 		}
 
-		/*
-		 * Value of an agent line received after the command and before the
-		 * arguments. E.g. "agent=a.b.c/1.0" should set "a.b.c/1.0".
-		 *
-		 * @param agentValue
-		 *            the client-supplied agent capability, without the leading
-		 *            "agent="
-		 * @return this builder
-		 */
+		/// <summary>
+		/// Value of an agent line received after the command and before the
+		/// arguments. E.g. "agent=a.b.c/1.0" should set "a.b.c/1.0".
+		/// </summary>
+		/// <param name="agentValue">
+		/// the client-supplied agent capability, without the leading
+		///            "agent="
+		/// </param>
+		/// <returns>this builder</returns>
 		internal FetchV2Request.Builder SetAgent(string agentValue) {
 			agent = agentValue;
 			return this;
 		}
 
-		/*
-		 * Set value of client-supplied session capability
-		 *
-		 * @param clientSIDValue
-		 *            the client-supplied session capability, without the
-		 *            leading "session-id="
-		 * @return this builder
-		 */
+		/// <summary>Set value of client-supplied session capability</summary>
+		/// <param name="clientSIDValue">
+		/// the client-supplied session capability, without the
+		///            leading "session-id="
+		/// </param>
+		/// <returns>this builder</returns>
 		internal FetchV2Request.Builder SetClientSID(string clientSIDValue) {
 			clientSID = clientSIDValue;
 			return this;
 		}
 
-		/*
-		 * Records an application-specific option supplied in a server-option
-		 * line, for later retrieval with
-		 * {@link FetchV2Request#getServerOptions}.
-		 *
-		 * @param value
-		 *            the client-supplied server-option capability, without
-		 *            leading "server-option=".
-		 * @return this builder
-		 */
+		/// <summary>
+		/// Records an application-specific option supplied in a server-option
+		/// line, for later retrieval with
+		/// <see cref="FetchV2Request.ServerOptions"/>.
+		/// </summary>
+		/// <param name="value">
+		/// the client-supplied server-option capability, without
+		///            leading "server-option=".
+		/// </param>
+		/// <returns>this builder</returns>
 		internal FetchV2Request.Builder AddServerOption(string value) {
 			serverOptions.Add(value);
 			return this;
 		}
 
-		/*
-		 * Set whether client sent "sideband-all
-		 *
-		 * @param value
-		 *            true if client sent "sideband-all"
-		 * @return this builder
-		 */
+		/// <summary>Set whether client sent "sideband-all</summary>
+		/// <param name="value">true if client sent "sideband-all"</param>
+		/// <returns>this builder</returns>
 		internal FetchV2Request.Builder SetSidebandAll(bool value) {
 			sidebandAll = value;
 			return this;
@@ -357,11 +277,8 @@ public sealed class FetchV2Request : FetchRequest {
 			return this;
 		}
 
-		/*
-		 * Build initialized fetch request
-		 *
-		 * @return Initialized fetch request
-		 */
+		/// <summary>Build initialized fetch request</summary>
+		/// <returns>Initialized fetch request</returns>
 		internal FetchV2Request Build() {
 			return new FetchV2Request(peerHas, wantedRefs, wantIds, clientShallowCommits, deepenSince, deepenNots, depth, filterSpec, doneReceived, waitForDone, clientCapabilities, agent, Collections.UnmodifiableList<string>(serverOptions), sidebandAll, Collections.UnmodifiableList<string>(packfileUriProtocols), clientSID);
 		}

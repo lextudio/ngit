@@ -15,54 +15,51 @@ using ObjectId = NGit.ObjectId;
 using Ref = NGit.Ref;
 using RefComparator = NGit.RefComparator;
 
-/*
- * Specialized Map to present a {@code RefDatabase} namespace.
- * <p>
- * Although not declared as a {@link java.util.SortedMap}, iterators from this
- * map's projections always return references in
- * {@link org.eclipse.jgit.lib.RefComparator} ordering. The map's internal
- * representation is a sorted array of {@link org.eclipse.jgit.lib.Ref} objects,
- * which means lookup and replacement is O(log N), while insertion and removal
- * can be as expensive as O(N + log N) while the list expands or contracts.
- * Since this is not a general map implementation, all entries must be keyed by
- * the reference name.
- * <p>
- * This class is really intended as a helper for {@code RefDatabase}, which
- * needs to perform a merge-join of three sorted
- * {@link org.eclipse.jgit.util.RefList}s in order to present the unified
- * namespace of the packed-refs file, the loose refs/ directory tree, and the
- * resolved form of any symbolic references.
- */
+/// <summary>Specialized Map to present a <c>RefDatabase</c> namespace.</summary>
+/// <remarks>
+/// <para>
+/// Although not declared as a <c>java.util.SortedMap</c>, iterators from this
+/// map's projections always return references in
+/// <see cref="RefComparator"/> ordering. The map's internal
+/// representation is a sorted array of <see cref="Ref"/> objects,
+/// which means lookup and replacement is O(log N), while insertion and removal
+/// can be as expensive as O(N + log N) while the list expands or contracts.
+/// Since this is not a general map implementation, all entries must be keyed by
+/// the reference name.
+/// </para><para>
+/// This class is really intended as a helper for <c>RefDatabase</c>, which
+/// needs to perform a merge-join of three sorted
+/// <see cref="RefList{T}"/>s in order to present the unified
+/// namespace of the packed-refs file, the loose refs/ directory tree, and the
+/// resolved form of any symbolic references.</para>
+/// </remarks>
 public class RefMap : AbstractMap<string, Ref> {
-	/*
-	 * Prefix denoting the reference subspace this map contains.
-	 * <p>
-	 * All reference names in this map must start with this prefix. If the
-	 * prefix is not the empty string, it must end with a '/'.
-	 */
+	/// <summary>Prefix denoting the reference subspace this map contains.</summary>
+	/// <remarks>
+	/// All reference names in this map must start with this prefix. If the
+	/// prefix is not the empty string, it must end with a '/'.
+	/// </remarks>
 	internal readonly string prefix;
 
-	/* Immutable collection of the packed references at construction time. */
+	/// <summary>Immutable collection of the packed references at construction time.</summary>
 	internal RefList<Ref> packed;
 
-	/*
-	 * Immutable collection of the loose references at construction time.
-	 * <p>
-	 * If an entry appears here and in {@link #packed}, this entry must take
-	 * precedence, as its more current. Symbolic references in this collection
-	 * are typically unresolved, so they only tell us who their target is, but
-	 * not the current value of the target.
-	 */
+	/// <summary>Immutable collection of the loose references at construction time.</summary>
+	/// <remarks>
+	/// If an entry appears here and in <c>packed</c>, this entry must take
+	/// precedence, as its more current. Symbolic references in this collection
+	/// are typically unresolved, so they only tell us who their target is, but
+	/// not the current value of the target.
+	/// </remarks>
 	internal RefList<Ref> loose;
 
-	/*
-	 * Immutable collection of resolved symbolic references.
-	 * <p>
-	 * This collection contains only the symbolic references we were able to
-	 * resolve at map construction time. Other loose references must be read
-	 * from {@link #loose}. Every entry in this list must be matched by an entry
-	 * in {@code loose}, otherwise it might be omitted by the map.
-	 */
+	/// <summary>Immutable collection of resolved symbolic references.</summary>
+	/// <remarks>
+	/// This collection contains only the symbolic references we were able to
+	/// resolve at map construction time. Other loose references must be read
+	/// from <c>loose</c>. Every entry in this list must be matched by an entry
+	/// in <c>loose</c>, otherwise it might be omitted by the map.
+	/// </remarks>
 	internal RefList<Ref> resolved;
 
 	internal int size;
@@ -71,9 +68,7 @@ public class RefMap : AbstractMap<string, Ref> {
 
 	private Set<Map.Entry<string, Ref>> entrySet;
 
-	/*
-	 * Construct an empty map with a small initial capacity.
-	 */
+	/// <summary>Construct an empty map with a small initial capacity.</summary>
 	public RefMap() {
 		prefix = "";
 		//$NON-NLS-1$
@@ -82,25 +77,26 @@ public class RefMap : AbstractMap<string, Ref> {
 		resolved = RefList.EmptyList<Ref>();
 	}
 
-	/*
-	 * Construct a map to merge 3 collections together.
-	 *
-	 * @param prefix
-	 *            prefix used to slice the lists down. Only references whose
-	 *            names start with this prefix will appear to reside in the map.
-	 *            Must not be null, use {@code ""} (the empty string) to select
-	 *            all list items.
-	 * @param packed
-	 *            items from the packed reference list, this is the last list
-	 *            searched.
-	 * @param loose
-	 *            items from the loose reference list, this list overrides
-	 *            {@code packed} if a name appears in both.
-	 * @param resolved
-	 *            resolved symbolic references. This list overrides the prior
-	 *            list {@code loose}, if an item appears in both. Items in this
-	 *            list <b>must</b> also appear in {@code loose}.
-	 */
+	/// <summary>Construct a map to merge 3 collections together.</summary>
+	/// <param name="prefix">
+	/// prefix used to slice the lists down. Only references whose
+	///            names start with this prefix will appear to reside in the map.
+	///            Must not be null, use <c>""</c> (the empty string) to select
+	///            all list items.
+	/// </param>
+	/// <param name="packed">
+	/// items from the packed reference list, this is the last list
+	///            searched.
+	/// </param>
+	/// <param name="loose">
+	/// items from the loose reference list, this list overrides
+	///            <c>packed</c> if a name appears in both.
+	/// </param>
+	/// <param name="resolved">
+	/// resolved symbolic references. This list overrides the prior
+	///            list <c>loose</c>, if an item appears in both. Items in this
+	///            list must also appear in <c>loose</c>.
+	/// </param>
 	public RefMap(string prefix, RefList<Ref> packed, RefList<Ref> loose, RefList<Ref> resolved) {
 		this.prefix = prefix;
 		this.packed = RefList.Of(packed);
@@ -239,14 +235,9 @@ public class RefMap : AbstractMap<string, Ref> {
 		return r.ToString();
 	}
 
-	/*
-	 * Create a {@link Collector} for {@link Ref}.
-	 *
-	 * @param mergeFunction
-	 *            merge function
-	 * @return {@link Collector} for {@link Ref}
-	 * @since 5.4
-	 */
+	/// <summary>Create a <c>Collector</c> for <see cref="Ref"/>.</summary>
+	/// <param name="mergeFunction">merge function</param>
+	/// <returns><c>Collector</c> for <see cref="Ref"/></returns>
 	public static Collector<Ref, object, RefMap> ToRefMap(BinaryOperator<Ref> mergeFunction) {
 		return Collectors.CollectingAndThen<Ref, object, RefList<Ref>, RefMap>(RefList.ToRefList<Ref>(mergeFunction), new FunctionLambda<RefList<Ref>, RefMap>((refs) => new RefMap("", refs, RefList.EmptyList<Ref>(), RefList.EmptyList<Ref>())));
 	}

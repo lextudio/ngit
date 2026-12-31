@@ -6,25 +6,23 @@ using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 using ProgressMonitor = NGit.ProgressMonitor;
 
-/*
- * A wrapper to write the object size index for existing packs (on disk)
- */
+/// <summary>A wrapper to write the object size index for existing packs (on disk)</summary>
 public class PackObjectSizeIndexHelper {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(PackObjectSizeIndexHelper));
 
-	/*
-	 * Add an object size index to all the packs without one in this object
-	 * database.
-	 *
-	 * @param db
-	 *            object db for packs
-	 * @param pm
-	 *            progress monitor for the object listing phase (adding size to
-	 *            the objects in index)
-	 * @throws IOException
-	 *             an error reading the packs or writing the object size index
-	 *             file
-	 */
+	/// <summary>
+	/// Add an object size index to all the packs without one in this object
+	/// database.
+	/// </summary>
+	/// <param name="db">object db for packs</param>
+	/// <param name="pm">
+	/// progress monitor for the object listing phase (adding size to
+	///            the objects in index)
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// an error reading the packs or writing the object size index
+	///             file
+	/// </exception>
 	public static void ForAllPacks(ObjectDirectory db, ProgressMonitor pm) {
 		WindowCursor wc = (WindowCursor)db.NewReader();
 		foreach (Pack pack in db.Packs) {

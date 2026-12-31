@@ -14,11 +14,9 @@ using CorruptPackIndexException = NGit.Errors.CorruptPackIndexException;
 using ObjectChecker = NGit.ObjectChecker;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Holds all fsck errors of a git repository.
- */
+/// <summary>Holds all fsck errors of a git repository.</summary>
 public class FsckError {
-	/* Represents a corrupt object. */
+	/// <summary>Represents a corrupt object.</summary>
 	public class CorruptObject {
 		internal readonly ObjectId id;
 
@@ -26,72 +24,50 @@ public class FsckError {
 
 		internal readonly ObjectChecker.ErrorType errorType;
 
-		/*
-		 * @param id
-		 *            the object identifier.
-		 * @param type
-		 *            type of the object.
-		 * @param errorType
-		 *            kind of error
-		 */
+		/// <param name="id">the object identifier.</param>
+		/// <param name="type">type of the object.</param>
+		/// <param name="errorType">kind of error</param>
 		public CorruptObject(ObjectId id, int type, ObjectChecker.ErrorType errorType) {
 			this.id = id;
 			this.type = type;
 			this.errorType = errorType;
 		}
 
-		/*
-		 * Get Id
-		 *
-		 * @return identifier of the object.
-		 */
+		/// <summary>Get Id</summary>
+		/// <value>identifier of the object.</value>
 		public virtual ObjectId Id => id;
 
-		/*
-		 * Get type
-		 *
-		 * @return type of the object.
-		 */
+		/// <summary>Get type</summary>
+		/// <value>type of the object.</value>
 		public virtual int Type => type;
 
-		/*
-		 * Get error type
-		 *
-		 * @return error type of the corruption.
-		 */
+		/// <summary>Get error type</summary>
+		/// <value>error type of the corruption.</value>
 		public virtual ObjectChecker.ErrorType ErrorType => errorType;
 	}
 
-	/* Represents a corrupt pack index file. */
+	/// <summary>Represents a corrupt pack index file.</summary>
 	public class CorruptIndex {
 		internal string fileName;
 
 		internal CorruptPackIndexException.ErrorType errorType;
 
-		/*
-		 * @param fileName
-		 *            the file name of the pack index.
-		 * @param errorType
-		 *            the type of error as reported in
-		 *            {@link CorruptPackIndexException}.
-		 */
+		/// <param name="fileName">the file name of the pack index.</param>
+		/// <param name="errorType">
+		/// the type of error as reported in
+		///            <see cref="CorruptPackIndexException"/>.
+		/// </param>
 		public CorruptIndex(string fileName, CorruptPackIndexException.ErrorType errorType) {
 			this.fileName = fileName;
 			this.errorType = errorType;
 		}
 
-		/*
-		 * Get file name
-		 *
-		 * @return the file name of the index file.
-		 */
+		/// <summary>Get file name</summary>
+		/// <value>the file name of the index file.</value>
 		public virtual string FileName => fileName;
 
-		/*
-		 * Get error type
-		 *
-		 * @return the error type of the corruption.
-		 */
+		/// <summary>Get error type</summary>
+		/// <value>the error type of the corruption.</value>
 		public virtual CorruptPackIndexException.ErrorType ErrorType => errorType;
 	}
 
@@ -103,31 +79,19 @@ public class FsckError {
 
 	private readonly Set<string> nonCommitHeads = new HashSet<string>();
 
-	/*
-	 * Get corrupt objects from all pack files
-	 *
-	 * @return corrupt objects from all pack files
-	 */
+	/// <summary>Get corrupt objects from all pack files</summary>
+	/// <value>corrupt objects from all pack files</value>
 	public virtual Set<FsckError.CorruptObject> CorruptObjects => corruptObjects;
 
-	/*
-	 * Get missing objects that should present in pack files
-	 *
-	 * @return missing objects that should present in pack files
-	 */
+	/// <summary>Get missing objects that should present in pack files</summary>
+	/// <value>missing objects that should present in pack files</value>
 	public virtual Set<ObjectId> MissingObjects => missingObjects;
 
-	/*
-	 * Get corrupt index files associated with the packs
-	 *
-	 * @return corrupt index files associated with the packs
-	 */
+	/// <summary>Get corrupt index files associated with the packs</summary>
+	/// <value>corrupt index files associated with the packs</value>
 	public virtual Set<FsckError.CorruptIndex> CorruptIndices => corruptIndices;
 
-	/*
-	 * Get refs/heads/* which point to non-commit object
-	 *
-	 * @return refs/heads/* which point to non-commit object
-	 */
+	/// <summary>Get refs/heads/* which point to non-commit object</summary>
+	/// <value>refs/heads/* which point to non-commit object</value>
 	public virtual Set<string> NonCommitHeads => nonCommitHeads;
 }

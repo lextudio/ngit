@@ -15,26 +15,16 @@ using CommandFailedException = NGit.Errors.CommandFailedException;
 using FileTreeIterator = NGit.Treewalk.FileTreeIterator;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
-/*
- * FS implementation for Windows
- *
- * @since 3.0
- */
+/// <summary>FS implementation for Windows</summary>
 public class FS_Win32 : FS {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(FS_Win32));
 
-	/*
-	 * Constructor
-	 */
+	/// <summary>Constructor</summary>
 	public FS_Win32() {
 	}
 
-	/*
-	 * Constructor
-	 *
-	 * @param src
-	 *            instance whose attributes to copy
-	 */
+	/// <summary>Constructor</summary>
+	/// <param name="src">instance whose attributes to copy</param>
 	protected internal FS_Win32(FS src) : base(src) {
 	}
 

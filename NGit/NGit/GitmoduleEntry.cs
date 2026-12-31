@@ -11,43 +11,30 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * A .gitmodules file found in the pack. Store the blob of the file itself (e.g.
- * to access its contents) and the tree where it was found (e.g. to check if it
- * is in the root)
- *
- * @since 4.7.5
- */
+/// <summary>
+/// A .gitmodules file found in the pack. Store the blob of the file itself (e.g.
+/// to access its contents) and the tree where it was found (e.g. to check if it
+/// is in the root)
+/// </summary>
 public sealed class GitmoduleEntry {
 	private readonly AnyObjectId treeId;
 
 	private readonly AnyObjectId blobId;
 
-	/*
-	 * A record of (tree, blob) for a .gitmodule file in a pack
-	 *
-	 * @param treeId
-	 *            tree id containing a .gitmodules entry
-	 * @param blobId
-	 *            id of the blob of the .gitmodules file
-	 */
+	/// <summary>A record of (tree, blob) for a .gitmodule file in a pack</summary>
+	/// <param name="treeId">tree id containing a .gitmodules entry</param>
+	/// <param name="blobId">id of the blob of the .gitmodules file</param>
 	public GitmoduleEntry(AnyObjectId treeId, AnyObjectId blobId) {
 		// AnyObjectId's are reused, must keep a copy.
 		this.treeId = treeId.Copy();
 		this.blobId = blobId.Copy();
 	}
 
-	/*
-	 * Get Id of a .gitmodules file found in the pack
-	 *
-	 * @return Id of a .gitmodules file found in the pack
-	 */
+	/// <summary>Get Id of a .gitmodules file found in the pack</summary>
+	/// <value>Id of a .gitmodules file found in the pack</value>
 	public AnyObjectId BlobId => blobId;
 
-	/*
-	 * Get Id of a tree object where the .gitmodules file was found
-	 *
-	 * @return Id of a tree object where the .gitmodules file was found
-	 */
+	/// <summary>Get Id of a tree object where the .gitmodules file was found</summary>
+	/// <value>Id of a tree object where the .gitmodules file was found</value>
 	public AnyObjectId TreeId => treeId;
 }

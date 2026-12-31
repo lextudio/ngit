@@ -12,41 +12,31 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * A {@link org.eclipse.jgit.lib.Ref} that points directly at an
- * {@link org.eclipse.jgit.lib.ObjectId}.
- */
+/// <summary>
+/// A <see cref="Ref"/> that points directly at an
+/// <see cref="ObjectId"/>.
+/// </summary>
 public abstract class ObjectIdRef : Ref {
-	/* Any reference whose peeled value is not yet known. */
+	/// <summary>Any reference whose peeled value is not yet known.</summary>
 	public class Unpeeled : ObjectIdRef {
-		/*
-		 * Create a new ref pairing.
-		 *
-		 * @param st
-		 *            method used to store this ref.
-		 * @param name
-		 *            name of this ref.
-		 * @param id
-		 *            current value of the ref. May be {@code null} to indicate
-		 *            a ref that does not exist yet.
-		 */
+		/// <summary>Create a new ref pairing.</summary>
+		/// <param name="st">method used to store this ref.</param>
+		/// <param name="name">name of this ref.</param>
+		/// <param name="id">
+		/// current value of the ref. May be <c>null</c> to indicate
+		///            a ref that does not exist yet.
+		/// </param>
 		public Unpeeled(Ref.Storage st, string name, global::NGit.ObjectId id) : base(st, name, id, Ref.UNDEFINED_UPDATE_INDEX) {
 		}
 
-		/*
-		 * Create a new ref pairing with update index.
-		 *
-		 * @param st
-		 *            method used to store this ref.
-		 * @param name
-		 *            name of this ref.
-		 * @param id
-		 *            current value of the ref. May be {@code null} to indicate
-		 *            a ref that does not exist yet.
-		 * @param updateIndex
-		 *            number increasing with each update to the reference.
-		 * @since 5.3
-		 */
+		/// <summary>Create a new ref pairing with update index.</summary>
+		/// <param name="st">method used to store this ref.</param>
+		/// <param name="name">name of this ref.</param>
+		/// <param name="id">
+		/// current value of the ref. May be <c>null</c> to indicate
+		///            a ref that does not exist yet.
+		/// </param>
+		/// <param name="updateIndex">number increasing with each update to the reference.</param>
 		public Unpeeled(Ref.Storage st, string name, global::NGit.ObjectId id, long updateIndex) : base(st, name, id, updateIndex) {
 		}
 
@@ -55,42 +45,28 @@ public abstract class ObjectIdRef : Ref {
 		public override bool IsPeeled => false;
 	}
 
-	/* An annotated tag whose peeled object has been cached. */
+	/// <summary>An annotated tag whose peeled object has been cached.</summary>
 	public class PeeledTag : ObjectIdRef {
 		internal readonly global::NGit.ObjectId peeledObjectId;
 
-		/*
-		 * Create a new ref pairing.
-		 *
-		 * @param st
-		 *            method used to store this ref.
-		 * @param name
-		 *            name of this ref.
-		 * @param id
-		 *            current value of the ref.
-		 * @param p
-		 *            the first non-tag object that tag {@code id} points to.
-		 */
+		/// <summary>Create a new ref pairing.</summary>
+		/// <param name="st">method used to store this ref.</param>
+		/// <param name="name">name of this ref.</param>
+		/// <param name="id">current value of the ref.</param>
+		/// <param name="p">the first non-tag object that tag <c>id</c> points to.</param>
 		public PeeledTag(Ref.Storage st, string name, global::NGit.ObjectId id, global::NGit.ObjectId p) : base(st, name, id, Ref.UNDEFINED_UPDATE_INDEX) {
 			peeledObjectId = p;
 		}
 
-		/*
-		 * Create a new ref pairing with update index.
-		 *
-		 * @param st
-		 *            method used to store this ref.
-		 * @param name
-		 *            name of this ref.
-		 * @param id
-		 *            current value of the ref. May be {@code null} to indicate
-		 *            a ref that does not exist yet.
-		 * @param p
-		 *            the first non-tag object that tag {@code id} points to.
-		 * @param updateIndex
-		 *            number increasing with each update to the reference.
-		 * @since 5.3
-		 */
+		/// <summary>Create a new ref pairing with update index.</summary>
+		/// <param name="st">method used to store this ref.</param>
+		/// <param name="name">name of this ref.</param>
+		/// <param name="id">
+		/// current value of the ref. May be <c>null</c> to indicate
+		///            a ref that does not exist yet.
+		/// </param>
+		/// <param name="p">the first non-tag object that tag <c>id</c> points to.</param>
+		/// <param name="updateIndex">number increasing with each update to the reference.</param>
 		public PeeledTag(Ref.Storage st, string name, global::NGit.ObjectId id, global::NGit.ObjectId p, long updateIndex) : base(st, name, id, updateIndex) {
 			peeledObjectId = p;
 		}
@@ -100,36 +76,26 @@ public abstract class ObjectIdRef : Ref {
 		public override bool IsPeeled => true;
 	}
 
-	/* A reference to a non-tag object coming from a cached source. */
+	/// <summary>A reference to a non-tag object coming from a cached source.</summary>
 	public class PeeledNonTag : ObjectIdRef {
-		/*
-		 * Create a new ref pairing.
-		 *
-		 * @param st
-		 *            method used to store this ref.
-		 * @param name
-		 *            name of this ref.
-		 * @param id
-		 *            current value of the ref. May be {@code null} to indicate
-		 *            a ref that does not exist yet.
-		 */
+		/// <summary>Create a new ref pairing.</summary>
+		/// <param name="st">method used to store this ref.</param>
+		/// <param name="name">name of this ref.</param>
+		/// <param name="id">
+		/// current value of the ref. May be <c>null</c> to indicate
+		///            a ref that does not exist yet.
+		/// </param>
 		public PeeledNonTag(Ref.Storage st, string name, global::NGit.ObjectId id) : base(st, name, id, Ref.UNDEFINED_UPDATE_INDEX) {
 		}
 
-		/*
-		 * Create a new ref pairing with update index.
-		 *
-		 * @param st
-		 *            method used to store this ref.
-		 * @param name
-		 *            name of this ref.
-		 * @param id
-		 *            current value of the ref. May be {@code null} to indicate
-		 *            a ref that does not exist yet.
-		 * @param updateIndex
-		 *            number increasing with each update to the reference.
-		 * @since 5.3
-		 */
+		/// <summary>Create a new ref pairing with update index.</summary>
+		/// <param name="st">method used to store this ref.</param>
+		/// <param name="name">name of this ref.</param>
+		/// <param name="id">
+		/// current value of the ref. May be <c>null</c> to indicate
+		///            a ref that does not exist yet.
+		/// </param>
+		/// <param name="updateIndex">number increasing with each update to the reference.</param>
 		public PeeledNonTag(Ref.Storage st, string name, global::NGit.ObjectId id, long updateIndex) : base(st, name, id, updateIndex) {
 		}
 
@@ -146,21 +112,17 @@ public abstract class ObjectIdRef : Ref {
 
 	private readonly long updateIndex;
 
-	/*
-	 * Create a new ref pairing.
-	 *
-	 * @param st
-	 *            method used to store this ref.
-	 * @param name
-	 *            name of this ref.
-	 * @param id
-	 *            current value of the ref. May be {@code null} to indicate a
-	 *            ref that does not exist yet.
-	 * @param updateIndex
-	 *            number that increases with each ref update. Set to -1 if the
-	 *            storage doesn't support versioning.
-	 * @since 5.3
-	 */
+	/// <summary>Create a new ref pairing.</summary>
+	/// <param name="st">method used to store this ref.</param>
+	/// <param name="name">name of this ref.</param>
+	/// <param name="id">
+	/// current value of the ref. May be <c>null</c> to indicate a
+	///            ref that does not exist yet.
+	/// </param>
+	/// <param name="updateIndex">
+	/// number that increases with each ref update. Set to -1 if the
+	///            storage doesn't support versioning.
+	/// </param>
 	protected internal ObjectIdRef(Ref.Storage st, string name, global::NGit.ObjectId id, long updateIndex) {
 		this.name = name;
 		this.storage = st;
@@ -182,10 +144,6 @@ public abstract class ObjectIdRef : Ref {
 		return storage;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * @since 5.3
-	 */
 	public virtual long UpdateIndex {
 		get {
 			if (updateIndex == Ref.UNDEFINED_UPDATE_INDEX) {

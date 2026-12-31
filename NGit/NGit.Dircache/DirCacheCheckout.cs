@@ -32,8 +32,10 @@ using FileTreeIterator = NGit.Treewalk.FileTreeIterator;
 using FilterCommand = NGit.Attributes.FilterCommand;
 using FilterCommandRegistry = NGit.Attributes.FilterCommandRegistry;
 using FilterFailedException = NGit.Api.Errors.FilterFailedException;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using IndexWriteException = NGit.Errors.IndexWriteException;
 using JGitText = NGit.Internal.JGitText;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 using NameConflictTreeWalk = NGit.Treewalk.NameConflictTreeWalk;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectChecker = NGit.ObjectChecker;
@@ -50,32 +52,22 @@ using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
 using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 using WorkingTreeOptions = NGit.Treewalk.WorkingTreeOptions;
 
-/*
- * This class handles checking out one or two trees merging with the index.
- */
+/// <summary>This class handles checking out one or two trees merging with the index.</summary>
 public class DirCacheCheckout {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(DirCacheCheckout));
 
 	private const int MAX_EXCEPTION_TEXT_SIZE = 10 * 1024;
 
-	/*
-	 * Metadata used in checkout process
-	 *
-	 * @since 4.3
-	 */
+	/// <summary>Metadata used in checkout process</summary>
 	public class CheckoutMetadata {
-		/* git attributes */
+		/// <summary>git attributes</summary>
 		public readonly CoreConfig.EolStreamType eolStreamType;
 
-		/* filter command to apply */
+		/// <summary>filter command to apply</summary>
 		public readonly string smudgeFilterCommand;
 
-		/*
-		 * @param eolStreamType
-		 *            how to convert EOL characters during stream conversion
-		 * @param smudgeFilterCommand
-		 *            command used as smudge filter during checkout
-		 */
+		/// <param name="eolStreamType">how to convert EOL characters during stream conversion</param>
+		/// <param name="smudgeFilterCommand">command used as smudge filter during checkout</param>
 		public CheckoutMetadata(CoreConfig.EolStreamType eolStreamType, string smudgeFilterCommand) {
 			this.eolStreamType = eolStreamType;
 			this.smudgeFilterCommand = smudgeFilterCommand;
@@ -122,58 +114,43 @@ public class DirCacheCheckout {
 
 	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
 
-	/*
-	 * Get list of updated paths and smudgeFilterCommands
-	 *
-	 * @return a list of updated paths and smudgeFilterCommands
-	 */
+	/// <summary>Get list of updated paths and smudgeFilterCommands</summary>
+	/// <value>a list of updated paths and smudgeFilterCommands</value>
 	public virtual Map<string, DirCacheCheckout.CheckoutMetadata> Updated => updated;
 
-	/*
-	 * Get a list of conflicts created by this checkout
-	 *
-	 * @return a list of conflicts created by this checkout
-	 */
+	/// <summary>Get a list of conflicts created by this checkout</summary>
+	/// <value>a list of conflicts created by this checkout</value>
 	public virtual List<string> Conflicts => conflicts;
 
-	/*
-	 * Get list of paths of files which couldn't be deleted during last call to
-	 * {@link #checkout()}
-	 *
-	 * @return a list of paths (relative to the start of the working tree) of
-	 *         files which couldn't be deleted during last call to
-	 *         {@link #checkout()} . {@link #checkout()} detected that these
-	 *         files should be deleted but the deletion in the filesystem failed
-	 *         (e.g. because a file was locked). To have a consistent state of
-	 *         the working tree these files have to be deleted by the callers of
-	 *         {@link org.eclipse.jgit.dircache.DirCacheCheckout}.
-	 */
+	/// <summary>
+	/// Get list of paths of files which couldn't be deleted during last call to
+	/// <see cref="DirCacheCheckout.Checkout"/>
+	/// </summary>
+	/// <value>
+	/// a list of paths (relative to the start of the working tree) of
+	///         files which couldn't be deleted during last call to
+	///         <see cref="DirCacheCheckout.Checkout"/> . <see cref="DirCacheCheckout.Checkout"/> detected that these
+	///         files should be deleted but the deletion in the filesystem failed
+	///         (e.g. because a file was locked). To have a consistent state of
+	///         the working tree these files have to be deleted by the callers of
+	///         <see cref="DirCacheCheckout"/>.
+	/// </value>
 	public virtual List<string> ToBeDeleted => toBeDeleted;
 
-	/*
-	 * Get list of all files removed by this checkout
-	 *
-	 * @return a list of all files removed by this checkout
-	 */
+	/// <summary>Get list of all files removed by this checkout</summary>
+	/// <value>a list of all files removed by this checkout</value>
 	public virtual List<string> Removed => new ArrayList<string>(removed);
 
-	/*
-	 * Constructs a DirCacheCeckout for merging and checking out two trees (HEAD
-	 * and mergeCommitTree) and the index.
-	 *
-	 * @param repo
-	 *            the repository in which we do the checkout
-	 * @param headCommitTree
-	 *            the id of the tree of the head commit
-	 * @param dc
-	 *            the (already locked) Dircache for this repo
-	 * @param mergeCommitTree
-	 *            the id of the tree we want to fast-forward to
-	 * @param workingTree
-	 *            an iterator over the repositories Working Tree
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Constructs a DirCacheCeckout for merging and checking out two trees (HEAD
+	/// and mergeCommitTree) and the index.
+	/// </summary>
+	/// <param name="repo">the repository in which we do the checkout</param>
+	/// <param name="headCommitTree">the id of the tree of the head commit</param>
+	/// <param name="dc">the (already locked) Dircache for this repo</param>
+	/// <param name="mergeCommitTree">the id of the tree we want to fast-forward to</param>
+	/// <param name="workingTree">an iterator over the repositories Working Tree</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public DirCacheCheckout(Repository repo, ObjectId headCommitTree, DirCache dc, ObjectId mergeCommitTree, WorkingTreeIterator workingTree) {
 		this.repo = repo;
 		this.dc = dc;
@@ -186,82 +163,59 @@ public class DirCacheCheckout {
 		this.existing = caseInsensitive ? new TreeSet<string>(new ComparatorLambda<string>((a0_, a1_) => a0_.CompareToIgnoreCase(a1_))) : null;
 	}
 
-	/*
-	 * Constructs a DirCacheCeckout for merging and checking out two trees (HEAD
-	 * and mergeCommitTree) and the index. As iterator over the working tree
-	 * this constructor creates a standard
-	 * {@link org.eclipse.jgit.treewalk.FileTreeIterator}
-	 *
-	 * @param repo
-	 *            the repository in which we do the checkout
-	 * @param headCommitTree
-	 *            the id of the tree of the head commit
-	 * @param dc
-	 *            the (already locked) Dircache for this repo
-	 * @param mergeCommitTree
-	 *            the id of the tree we want to fast-forward to
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Constructs a DirCacheCeckout for merging and checking out two trees (HEAD
+	/// and mergeCommitTree) and the index. As iterator over the working tree
+	/// this constructor creates a standard
+	/// <see cref="FileTreeIterator"/>
+	/// </summary>
+	/// <param name="repo">the repository in which we do the checkout</param>
+	/// <param name="headCommitTree">the id of the tree of the head commit</param>
+	/// <param name="dc">the (already locked) Dircache for this repo</param>
+	/// <param name="mergeCommitTree">the id of the tree we want to fast-forward to</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public DirCacheCheckout(Repository repo, ObjectId headCommitTree, DirCache dc, ObjectId mergeCommitTree) : this(repo, headCommitTree, dc, mergeCommitTree, new FileTreeIterator(repo)) {
 	}
 
-	/*
-	 * Constructs a DirCacheCeckout for checking out one tree, merging with the
-	 * index.
-	 *
-	 * @param repo
-	 *            the repository in which we do the checkout
-	 * @param dc
-	 *            the (already locked) Dircache for this repo
-	 * @param mergeCommitTree
-	 *            the id of the tree we want to fast-forward to
-	 * @param workingTree
-	 *            an iterator over the repositories Working Tree
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Constructs a DirCacheCeckout for checking out one tree, merging with the
+	/// index.
+	/// </summary>
+	/// <param name="repo">the repository in which we do the checkout</param>
+	/// <param name="dc">the (already locked) Dircache for this repo</param>
+	/// <param name="mergeCommitTree">the id of the tree we want to fast-forward to</param>
+	/// <param name="workingTree">an iterator over the repositories Working Tree</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public DirCacheCheckout(Repository repo, DirCache dc, ObjectId mergeCommitTree, WorkingTreeIterator workingTree) : this(repo, null, dc, mergeCommitTree, workingTree) {
 	}
 
-	/*
-	 * Constructs a DirCacheCeckout for checking out one tree, merging with the
-	 * index. As iterator over the working tree this constructor creates a
-	 * standard {@link org.eclipse.jgit.treewalk.FileTreeIterator}
-	 *
-	 * @param repo
-	 *            the repository in which we do the checkout
-	 * @param dc
-	 *            the (already locked) Dircache for this repo
-	 * @param mergeCommitTree
-	 *            the id of the tree of the
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Constructs a DirCacheCeckout for checking out one tree, merging with the
+	/// index. As iterator over the working tree this constructor creates a
+	/// standard <see cref="FileTreeIterator"/>
+	/// </summary>
+	/// <param name="repo">the repository in which we do the checkout</param>
+	/// <param name="dc">the (already locked) Dircache for this repo</param>
+	/// <param name="mergeCommitTree">the id of the tree of the</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public DirCacheCheckout(Repository repo, DirCache dc, ObjectId mergeCommitTree) : this(repo, null, dc, mergeCommitTree, new FileTreeIterator(repo)) {
 	}
 
-	/*
-	 * Set a progress monitor which can be passed to built-in filter commands,
-	 * providing progress information for long running tasks.
-	 *
-	 * @param monitor
-	 *            the {@link ProgressMonitor}
-	 * @since 4.11
-	 */
+	/// <summary>
+	/// Set a progress monitor which can be passed to built-in filter commands,
+	/// providing progress information for long running tasks.
+	/// </summary>
+	/// <param name="monitor">the <see cref="ProgressMonitor"/></param>
 	public virtual void SetProgressMonitor(ProgressMonitor monitor) {
 		this.monitor = monitor != null ? monitor : NullProgressMonitor.INSTANCE;
 	}
 
-	/*
-	 * Scan head, index and merge tree. Used during normal checkout or merge
-	 * operations.
-	 *
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             if a corrupt object was found
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Scan head, index and merge tree. Used during normal checkout or merge
+	/// operations.
+	/// </summary>
+	/// <exception cref="CorruptObjectException">if a corrupt object was found</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void PreScanTwoTrees() {
 		removed.Clear();
 		updated.Clear();
@@ -281,19 +235,14 @@ public class DirCacheCheckout {
 		}
 	}
 
-	/*
-	 * Scan index and merge tree (no HEAD). Used e.g. for initial checkout when
-	 * there is no head yet.
-	 *
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             if an object was found missing
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             if an object didn't have the expected type
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             if an object is corrupt
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Scan index and merge tree (no HEAD). Used e.g. for initial checkout when
+	/// there is no head yet.
+	/// </summary>
+	/// <exception cref="MissingObjectException">if an object was found missing</exception>
+	/// <exception cref="IncorrectObjectTypeException">if an object didn't have the expected type</exception>
+	/// <exception cref="CorruptObjectException">if an object is corrupt</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void PrescanOneTree() {
 		removed.Clear();
 		updated.Clear();
@@ -320,19 +269,14 @@ public class DirCacheCheckout {
 		return tw.AddTree(id);
 	}
 
-	/*
-	 * Processing an entry in the context of {@link #prescanOneTree()} when only
-	 * one tree is given
-	 *
-	 * @param m
-	 *            the tree to merge
-	 * @param i
-	 *            the index
-	 * @param f
-	 *            the working tree
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Processing an entry in the context of <see cref="DirCacheCheckout.PrescanOneTree"/> when only
+	/// one tree is given
+	/// </summary>
+	/// <param name="m">the tree to merge</param>
+	/// <param name="i">the index</param>
+	/// <param name="f">the working tree</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	internal virtual void ProcessEntry(CanonicalTreeParser m, DirCacheBuildIterator i, WorkingTreeIterator f) {
 		if (m != null) {
 			CheckValidPath(m);
@@ -420,21 +364,21 @@ public class DirCacheCheckout {
 		}
 	}
 
-	/*
-	 * Execute this checkout. A
-	 * {@link org.eclipse.jgit.events.WorkingTreeModifiedEvent} is fired if the
-	 * working tree was modified; even if the checkout fails.
-	 *
-	 * @return <code>false</code> if this method could not delete all the files
-	 *         which should be deleted (e.g. because one of the files was
-	 *         locked). In this case {@link #getToBeDeleted()} lists the files
-	 *         which should be tried to be deleted outside of this method.
-	 *         Although <code>false</code> is returned the checkout was
-	 *         successful and the working tree was updated for all other files.
-	 *         <code>true</code> is returned when no such problem occurred
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Execute this checkout. A
+	/// <see cref="WorkingTreeModifiedEvent"/> is fired if the
+	/// working tree was modified; even if the checkout fails.
+	/// </summary>
+	/// <returns>
+	/// <c>false</c> if this method could not delete all the files
+	///         which should be deleted (e.g. because one of the files was
+	///         locked). In this case <see cref="DirCacheCheckout.ToBeDeleted"/> lists the files
+	///         which should be tried to be deleted outside of this method.
+	///         Although <c>false</c> is returned the checkout was
+	///         successful and the working tree was updated for all other files.
+	///         <c>true</c> is returned when no such problem occurred
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual bool Checkout() {
 		try {
 			return DoCheckout();
@@ -606,20 +550,15 @@ public class DirCacheCheckout {
 		}
 	}
 
-	/*
-	 * Compares whether two pairs of ObjectId and FileMode are equal.
-	 *
-	 * @param id1
-	 *            id of first object
-	 * @param mode1
-	 *            mode of first object
-	 * @param id2
-	 *            id of second object
-	 * @param mode2
-	 *            mode of second object
-	 * @return <code>true</code> if FileModes and ObjectIds are equal.
-	 *         <code>false</code> otherwise
-	 */
+	/// <summary>Compares whether two pairs of ObjectId and FileMode are equal.</summary>
+	/// <param name="id1">id of first object</param>
+	/// <param name="mode1">mode of first object</param>
+	/// <param name="id2">id of second object</param>
+	/// <param name="mode2">mode of second object</param>
+	/// <returns>
+	/// <c>true</c> if FileModes and ObjectIds are equal.
+	///         <c>false</c> otherwise
+	/// </returns>
 	private bool EqualIdAndMode(ObjectId id1, FileMode mode1, ObjectId id2, FileMode mode2) {
 		if (!mode1.Equals(mode2)) {
 			return false;
@@ -627,23 +566,17 @@ public class DirCacheCheckout {
 		return id1 != null ? id1.Equals(id2) : id2 == null;
 	}
 
-	/*
-	 * Here the main work is done. This method is called for each existing path
-	 * in head, index and merge. This method decides what to do with the
-	 * corresponding index entry: keep it, update it, remove it or mark a
-	 * conflict.
-	 *
-	 * @param h
-	 *            the entry for the head
-	 * @param m
-	 *            the entry for the merge
-	 * @param i
-	 *            the entry for the index
-	 * @param f
-	 *            the file in the working tree
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Here the main work is done. This method is called for each existing path
+	/// in head, index and merge. This method decides what to do with the
+	/// corresponding index entry: keep it, update it, remove it or mark a
+	/// conflict.
+	/// </summary>
+	/// <param name="h">the entry for the head</param>
+	/// <param name="m">the entry for the merge</param>
+	/// <param name="i">the entry for the index</param>
+	/// <param name="f">the file in the working tree</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	internal virtual void ProcessEntry(CanonicalTreeParser h, CanonicalTreeParser m, DirCacheBuildIterator i, WorkingTreeIterator f) {
 		DirCacheEntry dce = i != null ? i.DirCacheEntry : null;
 		string name = walk.PathString;
@@ -1080,13 +1013,11 @@ public class DirCacheCheckout {
 		return a.GetEntryObjectId().Equals(b.GetEntryObjectId());
 	}
 
-	/*
-	 * A conflict is detected - add the three different stages to the index
-	 * @param path the path of the conflicting entry
-	 * @param e the previous index entry
-	 * @param h the first tree you want to merge (the HEAD)
-	 * @param m the second tree you want to merge
-	 */
+	/// <summary>A conflict is detected - add the three different stages to the index</summary>
+	/// <param name="path">the path of the conflicting entry</param>
+	/// <param name="e">the previous index entry</param>
+	/// <param name="h">the first tree you want to merge (the HEAD)</param>
+	/// <param name="m">the second tree you want to merge</param>
 	private void Conflict(string path, DirCacheEntry e, AbstractTreeIterator h, AbstractTreeIterator m) {
 		conflicts.Add(path);
 		DirCacheEntry entry;
@@ -1145,40 +1076,33 @@ public class DirCacheCheckout {
 		}
 	}
 
-	/*
-	 * If <code>true</code>, will scan first to see if it's possible to check
-	 * out, otherwise throw
-	 * {@link org.eclipse.jgit.errors.CheckoutConflictException}. If
-	 * <code>false</code>, it will silently deal with the problem.
-	 *
-	 * @param failOnConflict
-	 *            a boolean.
-	 */
+	/// <summary>
+	/// If <c>true</c>, will scan first to see if it's possible to check
+	/// out, otherwise throw
+	/// <see cref="CheckoutConflictException"/>. If
+	/// <c>false</c>, it will silently deal with the problem.
+	/// </summary>
+	/// <param name="failOnConflict">a boolean.</param>
 	public virtual void SetFailOnConflict(bool failOnConflict) {
 		this.failOnConflict = failOnConflict;
 	}
 
-	/*
-	 * If <code>true</code>, dirty worktree files may be overridden. If
-	 * <code>false</code> dirty worktree files will not be overridden in order
-	 * not to delete unsaved content. This corresponds to native git's 'git
-	 * checkout -f' option. By default this option is set to false.
-	 *
-	 * @param force
-	 *            a boolean.
-	 * @since 5.3
-	 */
+	/// <summary>
+	/// If <c>true</c>, dirty worktree files may be overridden. If
+	/// <c>false</c> dirty worktree files will not be overridden in order
+	/// not to delete unsaved content. This corresponds to native git's 'git
+	/// checkout -f' option. By default this option is set to false.
+	/// </summary>
+	/// <param name="force">a boolean.</param>
 	public virtual void SetForce(bool force) {
 		this.force = force;
 	}
 
-	/*
-	 * This method implements how to handle conflicts when
-	 * {@link #failOnConflict} is false
-	 *
-	 * @throws CheckoutConflictException
-	 *             if a conflict occurred during merge checkout
-	 */
+	/// <summary>
+	/// This method implements how to handle conflicts when
+	/// <c>failOnConflict</c> is false
+	/// </summary>
+	/// <exception cref="CheckoutConflictException">if a conflict occurred during merge checkout</exception>
 	private void CleanUpConflicts() {
 		// TODO: couldn't we delete unsaved worktree content here?
 		foreach (string c in conflicts) {
@@ -1190,18 +1114,14 @@ public class DirCacheCheckout {
 		}
 	}
 
-	/*
-	 * Checks whether the subtree starting at a given path differs between Index
-	 * and workingtree.
-	 *
-	 * @param path
-	 *            given subtree path
-	 * @return true if the subtrees differ
-	 * @throws CorruptObjectException
-	 *             if a corrupt object was found
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Checks whether the subtree starting at a given path differs between Index
+	/// and workingtree.
+	/// </summary>
+	/// <param name="path">given subtree path</param>
+	/// <returns>true if the subtrees differ</returns>
+	/// <exception cref="CorruptObjectException">if a corrupt object was found</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private bool IsModifiedSubtree_IndexWorkingtree(string path) {
 		using (NameConflictTreeWalk tw = new NameConflictTreeWalk(repo))
 		{
@@ -1237,20 +1157,15 @@ public class DirCacheCheckout {
 		return !EqualIdAndMode(iId, iMode, tId, tMode);
 	}
 
-	/*
-	 * Checks whether the subtree starting at a given path differs between Index
-	 * and some tree.
-	 *
-	 * @param path
-	 *            given path
-	 * @param tree
-	 *            the tree to compare
-	 * @return true if the subtrees differ
-	 * @throws CorruptObjectException
-	 *             if a corrupt object was found
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Checks whether the subtree starting at a given path differs between Index
+	/// and some tree.
+	/// </summary>
+	/// <param name="path">given path</param>
+	/// <param name="tree">the tree to compare</param>
+	/// <returns>true if the subtrees differ</returns>
+	/// <exception cref="CorruptObjectException">if a corrupt object was found</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private bool IsModifiedSubtree_IndexTree(string path, ObjectId tree) {
 		using (NameConflictTreeWalk tw = new NameConflictTreeWalk(repo))
 		{
@@ -1275,53 +1190,41 @@ public class DirCacheCheckout {
 		}
 	}
 
-	/*
-	 * Return filtered content for a specific object (blob). EOL handling and
-	 * smudge-filter handling are applied in the same way as it would be done
-	 * during a checkout.
-	 *
-	 * @param repo
-	 *            the repository
-	 * @param path
-	 *            the path used to determine the correct filters for the object
-	 * @param checkoutMetadata
-	 *            containing
-	 *            <ul>
-	 *            <li>smudgeFilterCommand to be run for smudging the object</li>
-	 *            <li>eolStreamType used for stream conversion (can be
-	 *            null)</li>
-	 *            </ul>
-	 * @param ol
-	 *            the object loader to read raw content of the object
-	 * @param opt
-	 *            the working tree options where only 'core.autocrlf' is used
-	 *            for EOL handling if 'checkoutMetadata.eolStreamType' is not
-	 *            valid
-	 * @param os
-	 *            the output stream the filtered content is written to. The
-	 *            caller is responsible to close the stream.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 *
-	 * @since 5.7
-	 */
+	/// <summary>
+	/// Return filtered content for a specific object (blob). EOL handling and
+	/// smudge-filter handling are applied in the same way as it would be done
+	/// during a checkout.
+	/// </summary>
+	/// <param name="repo">the repository</param>
+	/// <param name="path">the path used to determine the correct filters for the object</param>
+	/// <param name="checkoutMetadata">
+	/// containing
+	///            <list type="bullet">
+	///            <item><description>smudgeFilterCommand to be run for smudging the object</description></item>
+	///            <item><description>eolStreamType used for stream conversion (can be
+	///            null)</description></item>
+	///            </list>
+	/// </param>
+	/// <param name="ol">the object loader to read raw content of the object</param>
+	/// <param name="opt">
+	/// the working tree options where only 'core.autocrlf' is used
+	///            for EOL handling if 'checkoutMetadata.eolStreamType' is not
+	///            valid
+	/// </param>
+	/// <param name="os">
+	/// the output stream the filtered content is written to. The
+	///            caller is responsible to close the stream.
+	/// </param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static void GetContent(Repository repo, string path, DirCacheCheckout.CheckoutMetadata checkoutMetadata, ObjectLoader ol, WorkingTreeOptions opt, OutputStream os) {
 		GetContent(repo, path, checkoutMetadata, new DirCacheCheckout.StreamSupplierLambda(() => ol.OpenStream()), opt, os);
 	}
 
-	/*
-	 * Something that can supply an {@link InputStream}.
-	 *
-	 * @since 6.3
-	 */
+	/// <summary>Something that can supply an <c>InputStream</c>.</summary>
 	public interface StreamSupplier {
-		/*
-		 * Loads the input stream.
-		 *
-		 * @return the loaded stream
-		 * @throws IOException
-		 *             if any reading error occurs
-		 */
+		/// <summary>Loads the input stream.</summary>
+		/// <returns>the loaded stream</returns>
+		/// <exception cref="System.IO.IOException">if any reading error occurs</exception>
 		InputStream Load();
 	}
 
@@ -1331,36 +1234,35 @@ public class DirCacheCheckout {
 		}
 	}
 
-	/*
-	 * Return filtered content for blob contents. EOL handling and smudge-filter
-	 * handling are applied in the same way as it would be done during a
-	 * checkout.
-	 *
-	 * @param repo
-	 *            the repository
-	 * @param path
-	 *            the path used to determine the correct filters for the object
-	 * @param checkoutMetadata
-	 *            containing
-	 *            <ul>
-	 *            <li>smudgeFilterCommand to be run for smudging the object</li>
-	 *            <li>eolStreamType used for stream conversion (can be
-	 *            null)</li>
-	 *            </ul>
-	 * @param inputStream
-	 *            A supplier for the raw content of the object. Each call should
-	 *            yield a fresh stream of the same object.
-	 * @param opt
-	 *            the working tree options where only 'core.autocrlf' is used
-	 *            for EOL handling if 'checkoutMetadata.eolStreamType' is not
-	 *            valid
-	 * @param os
-	 *            the output stream the filtered content is written to. The
-	 *            caller is responsible to close the stream.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 * @since 6.3
-	 */
+	/// <summary>
+	/// Return filtered content for blob contents. EOL handling and smudge-filter
+	/// handling are applied in the same way as it would be done during a
+	/// checkout.
+	/// </summary>
+	/// <param name="repo">the repository</param>
+	/// <param name="path">the path used to determine the correct filters for the object</param>
+	/// <param name="checkoutMetadata">
+	/// containing
+	///            <list type="bullet">
+	///            <item><description>smudgeFilterCommand to be run for smudging the object</description></item>
+	///            <item><description>eolStreamType used for stream conversion (can be
+	///            null)</description></item>
+	///            </list>
+	/// </param>
+	/// <param name="inputStream">
+	/// A supplier for the raw content of the object. Each call should
+	///            yield a fresh stream of the same object.
+	/// </param>
+	/// <param name="opt">
+	/// the working tree options where only 'core.autocrlf' is used
+	///            for EOL handling if 'checkoutMetadata.eolStreamType' is not
+	///            valid
+	/// </param>
+	/// <param name="os">
+	/// the output stream the filtered content is written to. The
+	///            caller is responsible to close the stream.
+	/// </param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static void GetContent(Repository repo, string path, DirCacheCheckout.CheckoutMetadata checkoutMetadata, DirCacheCheckout.StreamSupplier inputStream, WorkingTreeOptions opt, OutputStream os) {
 		CoreConfig.EolStreamType nonNullEolStreamType;
 		if (checkoutMetadata.eolStreamType != null) {

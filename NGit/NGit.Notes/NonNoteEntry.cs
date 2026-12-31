@@ -16,15 +16,15 @@ using ObjectId = NGit.ObjectId;
 using Paths = NGit.Util.Paths;
 using TreeFormatter = NGit.TreeFormatter;
 
-/* A tree entry found in a note branch that isn't a valid note. */
+/// <summary>A tree entry found in a note branch that isn't a valid note.</summary>
 public class NonNoteEntry : ObjectId {
-	/* Name of the entry in the tree, in raw format. */
+	/// <summary>Name of the entry in the tree, in raw format.</summary>
 	private readonly byte[] name;
 
-	/* Mode of the entry as parsed from the tree. */
+	/// <summary>Mode of the entry as parsed from the tree.</summary>
 	private readonly FileMode mode;
 
-	/* The next non-note entry in the same tree, as defined by tree order. */
+	/// <summary>The next non-note entry in the same tree, as defined by tree order.</summary>
 	internal NonNoteEntry next;
 
 	internal NonNoteEntry(byte[] name, FileMode mode, AnyObjectId id) : base(id) {

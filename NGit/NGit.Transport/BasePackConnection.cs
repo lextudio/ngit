@@ -30,65 +30,64 @@ using TimeoutInputStream = NGit.Util.Io.TimeoutInputStream;
 using TimeoutOutputStream = NGit.Util.Io.TimeoutOutputStream;
 using TransportException = NGit.Errors.TransportException;
 
-/*
- * Base helper class for pack-based operations implementations. Provides partial
- * implementation of pack-protocol - refs advertising and capabilities support,
- * and some other helper methods.
- *
- * @see BasePackFetchConnection
- * @see BasePackPushConnection
- */
+/// <summary>
+/// Base helper class for pack-based operations implementations. Provides partial
+/// implementation of pack-protocol - refs advertising and capabilities support,
+/// and some other helper methods.
+/// </summary>
+/// <seealso cref="BasePackFetchConnection"/>
+/// <seealso cref="BasePackPushConnection"/>
 public abstract class BasePackConnection : BaseConnection {
-	/* The capability prefix for a symlink */
+	/// <summary>The capability prefix for a symlink</summary>
 	protected internal const string CAPABILITY_SYMREF_PREFIX = "symref=";
 
 	//$NON-NLS-1$
-	/* The repository this transport fetches into, or pushes out of. */
+	/// <summary>The repository this transport fetches into, or pushes out of.</summary>
 	protected internal readonly Repository local;
 
-	/* Remote repository location. */
+	/// <summary>Remote repository location.</summary>
 	protected internal readonly URIish uri;
 
-	/* A transport connected to {@link BasePackConnection#uri}. */
+	/// <summary>A transport connected to <see cref="BasePackConnection.uri"/>.</summary>
 	protected internal readonly Transport transport;
 
-	/* Low-level input stream, if a timeout was configured. */
+	/// <summary>Low-level input stream, if a timeout was configured.</summary>
 	protected internal TimeoutInputStream timeoutIn;
 
-	/* Low-level output stream, if a timeout was configured. */
+	/// <summary>Low-level output stream, if a timeout was configured.</summary>
 	protected internal TimeoutOutputStream timeoutOut;
 
-	/*
-	 * Timer to manage {@link #timeoutIn} and
-	 * {@link BasePackConnection#timeoutOut}.
-	 */
+	/// <summary>
+	/// Timer to manage <see cref="BasePackConnection.timeoutIn"/> and
+	/// <see cref="BasePackConnection.timeoutOut"/>.
+	/// </summary>
 	private InterruptTimer myTimer;
 
-	/* Input stream reading from the remote. */
+	/// <summary>Input stream reading from the remote.</summary>
 	protected internal InputStream @in;
 
-	/* Output stream sending to the remote. */
+	/// <summary>Output stream sending to the remote.</summary>
 	protected internal OutputStream @out;
 
-	/* Packet line decoder around {@link BasePackConnection#in}. */
+	/// <summary>Packet line decoder around <see cref="BasePackConnection.@in"/>.</summary>
 	protected internal PacketLineIn pckIn;
 
-	/* Packet line encoder around {@link BasePackConnection#out}. */
+	/// <summary>Packet line encoder around <see cref="BasePackConnection.@out"/>.</summary>
 	protected internal PacketLineOut pckOut;
 
-	/*
-	 * Send {@link PacketLineOut#end()} before closing
-	 * {@link BasePackConnection#out}?
-	 */
+	/// <summary>
+	/// Send <see cref="PacketLineOut.End"/> before closing
+	/// <see cref="BasePackConnection.@out"/>?
+	/// </summary>
 	protected internal bool outNeedsEnd;
 
-	/* True if this is a stateless RPC connection. */
+	/// <summary>True if this is a stateless RPC connection.</summary>
 	protected internal bool statelessRPC;
 
-	/* Capability tokens advertised by the remote side. */
+	/// <summary>Capability tokens advertised by the remote side.</summary>
 	private readonly Map<string, string> remoteCapabilities = new HashMap<string, string>();
 
-	/* Extra objects the remote has, but which aren't offered as refs. */
+	/// <summary>Extra objects the remote has, but which aren't offered as refs.</summary>
 	protected internal readonly Set<ObjectId> additionalHaves = new HashSet<ObjectId>();
 
 	private TransferConfig.ProtocolVersion protocol = TransferConfig.ProtocolVersion.V0;
@@ -108,17 +107,16 @@ public abstract class BasePackConnection : BaseConnection {
 		}
 	}
 
-	/*
-	 * Configure this connection with the directional pipes.
-	 *
-	 * @param myIn
-	 *            input stream to receive data from the peer. Caller must ensure
-	 *            the input is buffered, otherwise read performance may suffer.
-	 * @param myOut
-	 *            output stream to transmit data to the peer. Caller must ensure
-	 *            the output is buffered, otherwise write performance may
-	 *            suffer.
-	 */
+	/// <summary>Configure this connection with the directional pipes.</summary>
+	/// <param name="myIn">
+	/// input stream to receive data from the peer. Caller must ensure
+	///            the input is buffered, otherwise read performance may suffer.
+	/// </param>
+	/// <param name="myOut">
+	/// output stream to transmit data to the peer. Caller must ensure
+	///            the output is buffered, otherwise write performance may
+	///            suffer.
+	/// </param>
 	protected internal void Init(InputStream myIn, OutputStream myOut) {
 		int timeout = transport.Timeout;
 		if (timeout > 0) {
@@ -141,22 +139,21 @@ public abstract class BasePackConnection : BaseConnection {
 		outNeedsEnd = true;
 	}
 
-	/*
-	 * Reads the advertised references through the initialized stream.
-	 * <p>
-	 * Subclass implementations may call this method only after setting up the
-	 * input and output streams with {@link #init(InputStream, OutputStream)}.
-	 * <p>
-	 * If any errors occur, this connection is automatically closed by invoking
-	 * {@link #close()} and the exception is wrapped (if necessary) and thrown
-	 * as a {@link org.eclipse.jgit.errors.TransportException}.
-	 *
-	 * @return {@code true} if the refs were read; {@code false} otherwise
-	 *         indicating that {@link #lsRefs} must be called
-	 *
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the reference list could not be scanned.
-	 */
+	/// <summary>Reads the advertised references through the initialized stream.</summary>
+	/// <returns>
+	/// <c>true</c> if the refs were read; <c>false</c> otherwise
+	///         indicating that <see cref="BasePackConnection.LsRefs"/> must be called
+	/// </returns>
+	/// <exception cref="TransportException">the reference list could not be scanned.</exception>
+	/// <remarks>
+	/// <para>
+	/// Subclass implementations may call this method only after setting up the
+	/// input and output streams with <see cref="BasePackConnection.Init"/>.
+	/// </para><para>
+	/// If any errors occur, this connection is automatically closed by invoking
+	/// <c>close()</c> and the exception is wrapped (if necessary) and thrown
+	/// as a <see cref="TransportException"/>.</para>
+	/// </remarks>
 	protected internal virtual bool ReadAdvertisedRefs() {
 		try {
 			return ReadAdvertisedRefsImpl();
@@ -276,17 +273,13 @@ public abstract class BasePackConnection : BaseConnection {
 		return true;
 	}
 
-	/*
-	 * Issue a protocol V2 ls-refs command and read its response.
-	 *
-	 * @param refSpecs
-	 *            to produce ref prefixes from if the server supports git
-	 *            protocol V2
-	 * @param additionalPatterns
-	 *            to use for ref prefixes if the server supports git protocol V2
-	 * @throws TransportException
-	 *             if the command could not be run or its output not be read
-	 */
+	/// <summary>Issue a protocol V2 ls-refs command and read its response.</summary>
+	/// <param name="refSpecs">
+	/// to produce ref prefixes from if the server supports git
+	///            protocol V2
+	/// </param>
+	/// <param name="additionalPatterns">to use for ref prefixes if the server supports git protocol V2</param>
+	/// <exception cref="TransportException">if the command could not be run or its output not be read</exception>
 	protected internal virtual void LsRefs(Collection<RefSpec> refSpecs, params string[] additionalPatterns) {
 		try {
 			LsRefsImpl(refSpecs, additionalPatterns);
@@ -474,54 +467,54 @@ public abstract class BasePackConnection : BaseConnection {
 		}
 	}
 
-	/*
-	 * Updates the given refMap with {@link SymbolicRef}s defined by the given
-	 * symRefs.
-	 * <p>
-	 * For each entry, symRef, in symRefs, whose value is a key in refMap, adds
-	 * a new entry to refMap with that same key and value of a new
-	 * {@link SymbolicRef} with source=symRef.key and
-	 * target=refMap.get(symRef.value), then removes that entry from symRefs.
-	 * <p>
-	 * If refMap already contains an entry for symRef.key, it is replaced.
-	 * </p>
-	 * <p>
-	 * For example, given:
-	 * </p>
-	 *
-	 * <pre>
-	 * refMap.put("refs/heads/main", ref);
-	 * symRefs.put("HEAD", "refs/heads/main");
-	 * </pre>
-	 *
-	 * then:
-	 *
-	 * <pre>
-	 * updateWithSymRefs(refMap, symRefs);
-	 * </pre>
-	 *
-	 * has the <em>effect</em> of:
-	 *
-	 * <pre>
-	 * refMap.put("HEAD",
-	 * 		new SymbolicRef("HEAD", refMap.get(symRefs.remove("HEAD"))))
-	 * </pre>
-	 * <p>
-	 * Any entry in symRefs whose value is not a key in refMap is ignored. Any
-	 * circular symRefs are ignored.
-	 * </p>
-	 * <p>
-	 * Upon completion, symRefs will contain only any unresolvable entries.
-	 * </p>
-	 *
-	 * @param refMap
-	 *            a non-null, modifiable, Map to update, and the provider of
-	 *            symref targets.
-	 * @param symRefs
-	 *            a non-null, modifiable, Map of symrefs.
-	 * @throws NullPointerException
-	 *             if refMap or symRefs is null
-	 */
+	/// <summary>
+	/// Updates the given refMap with <see cref="SymbolicRef"/>s defined by the given
+	/// symRefs.
+	/// </summary>
+	/// <param name="refMap">
+	/// a non-null, modifiable, Map to update, and the provider of
+	///            symref targets.
+	/// </param>
+	/// <param name="symRefs">a non-null, modifiable, Map of symrefs.</param>
+	/// <exception cref="System.NullReferenceException">if refMap or symRefs is null</exception>
+	/// <remarks>
+	/// <para>
+	/// For each entry, symRef, in symRefs, whose value is a key in refMap, adds
+	/// a new entry to refMap with that same key and value of a new
+	/// <see cref="SymbolicRef"/> with source=symRef.key and
+	/// target=refMap.get(symRef.value), then removes that entry from symRefs.
+	/// </para><para>
+	/// If refMap already contains an entry for symRef.key, it is replaced.
+	/// </para>
+	/// <para>
+	/// For example, given:
+	/// </para>
+	///
+	/// <code>
+	/// refMap.put("refs/heads/main", ref);
+	/// symRefs.put("HEAD", "refs/heads/main");
+	/// </code>
+	///
+	/// then:
+	///
+	/// <code>
+	/// updateWithSymRefs(refMap, symRefs);
+	/// </code>
+	///
+	/// has the effect of:
+	///
+	/// <code>
+	/// refMap.put("HEAD",
+	/// 		new SymbolicRef("HEAD", refMap.get(symRefs.remove("HEAD"))))
+	/// </code>
+	/// <para>
+	/// Any entry in symRefs whose value is not a key in refMap is ignored. Any
+	/// circular symRefs are ignored.
+	/// </para>
+	/// <para>
+	/// Upon completion, symRefs will contain only any unresolvable entries.
+	/// </para>
+	/// </remarks>
 	internal static void UpdateWithSymRefs(Map<string, Ref> refMap, Map<string, string> symRefs) {
 		bool haveNewRefMapEntries = !refMap.IsEmpty();
 		while (!symRefs.IsEmpty() && haveNewRefMapEntries) {
@@ -557,41 +550,32 @@ public abstract class BasePackConnection : BaseConnection {
 		}
 	}
 
-	/*
-	 * Create an exception to indicate problems finding a remote repository. The
-	 * caller is expected to throw the returned exception.
-	 *
-	 * Subclasses may override this method to provide better diagnostics.
-	 *
-	 * @param cause
-	 *            root cause exception
-	 * @return a TransportException saying a repository cannot be found and
-	 *         possibly why.
-	 */
+	/// <summary>
+	/// Create an exception to indicate problems finding a remote repository. The
+	/// caller is expected to throw the returned exception.
+	///
+	/// Subclasses may override this method to provide better diagnostics.
+	/// </summary>
+	/// <param name="cause">root cause exception</param>
+	/// <returns>
+	/// a TransportException saying a repository cannot be found and
+	///         possibly why.
+	/// </returns>
 	protected internal virtual TransportException NoRepository(System.Exception cause) {
 		return new NoRemoteRepositoryException(uri, JGitText.Get().notFound, cause);
 	}
 
-	/*
-	 * Whether this option is supported
-	 *
-	 * @param option
-	 *            option string
-	 * @return whether this option is supported
-	 */
+	/// <summary>Whether this option is supported</summary>
+	/// <param name="option">option string</param>
+	/// <returns>whether this option is supported</returns>
 	protected internal virtual bool IsCapableOf(string option) {
 		return remoteCapabilities.ContainsKey(option);
 	}
 
-	/*
-	 * Request capability
-	 *
-	 * @param b
-	 *            buffer
-	 * @param option
-	 *            option we want
-	 * @return {@code true} if the requested option is supported
-	 */
+	/// <summary>Request capability</summary>
+	/// <param name="b">buffer</param>
+	/// <param name="option">option we want</param>
+	/// <returns><c>true</c> if the requested option is supported</returns>
 	protected internal virtual bool WantCapability(StringBuilder b, string option) {
 		if (!IsCapableOf(option)) {
 			return false;
@@ -601,23 +585,15 @@ public abstract class BasePackConnection : BaseConnection {
 		return true;
 	}
 
-	/*
-	 * Return a capability value.
-	 *
-	 * @param option
-	 *            to get
-	 * @return the value stored, if any.
-	 */
+	/// <summary>Return a capability value.</summary>
+	/// <param name="option">to get</param>
+	/// <returns>the value stored, if any.</returns>
 	protected internal virtual string GetCapability(string option) {
 		return remoteCapabilities.Get(option);
 	}
 
-	/*
-	 * Add user agent capability
-	 *
-	 * @param b
-	 *            a {@link java.lang.StringBuilder} object.
-	 */
+	/// <summary>Add user agent capability</summary>
+	/// <param name="b">a <c>java.lang.StringBuilder</c> object.</param>
 	protected internal virtual void AddUserAgentCapability(StringBuilder b) {
 		string a = UserAgent.Get();
 		if (a != null && remoteCapabilities.Get(GitProtocolConstants.OPTION_AGENT) != null) {
@@ -681,9 +657,7 @@ public abstract class BasePackConnection : BaseConnection {
 		}
 	}
 
-	/*
-	 * Tell the peer we are disconnecting, if it cares to know.
-	 */
+	/// <summary>Tell the peer we are disconnecting, if it cares to know.</summary>
 	protected internal virtual void EndOut() {
 		if (outNeedsEnd && @out != null) {
 			try {

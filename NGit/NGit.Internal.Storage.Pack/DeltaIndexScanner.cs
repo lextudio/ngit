@@ -11,9 +11,7 @@ namespace NGit.Internal.Storage.Pack;
 
 using Sharpen;
 
-/*
- * Supports {@link DeltaIndex} by performing a partial scan of the content.
- */
+/// <summary>Supports <see cref="DeltaIndex"/> by performing a partial scan of the content.</summary>
 internal class DeltaIndexScanner {
 	internal readonly int[] table;
 

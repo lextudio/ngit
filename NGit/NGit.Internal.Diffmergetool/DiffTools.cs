@@ -17,10 +17,9 @@ using JGitText = NGit.Internal.JGitText;
 using Repository = NGit.Repository;
 using StoredConfig = NGit.StoredConfig;
 using StringUtils = NGit.Util.StringUtils;
+using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Manages diff tools.
- */
+/// <summary>Manages diff tools.</summary>
 public class DiffTools {
 	private readonly FS fs;
 
@@ -36,21 +35,13 @@ public class DiffTools {
 
 	private readonly Map<string, ExternalDiffTool> userDefinedTools;
 
-	/*
-	 * Creates the external diff-tools manager for given repository.
-	 *
-	 * @param repo
-	 *            the repository
-	 */
+	/// <summary>Creates the external diff-tools manager for given repository.</summary>
+	/// <param name="repo">the repository</param>
 	public DiffTools(Repository repo) : this(repo, repo.GetConfig()) {
 	}
 
-	/*
-	 * Creates the external merge-tools manager for given configuration.
-	 *
-	 * @param config
-	 *            the git configuration
-	 */
+	/// <summary>Creates the external merge-tools manager for given configuration.</summary>
+	/// <param name="config">the git configuration</param>
 	public DiffTools(StoredConfig config) : this(null, config) {
 	}
 
@@ -64,34 +55,32 @@ public class DiffTools {
 		userDefinedTools = SetupUserDefinedTools(predefinedTools);
 	}
 
-	/*
-	 * Compare two versions of a file.
-	 *
-	 * @param localFile
-	 *            The local/left version of the file.
-	 * @param remoteFile
-	 *            The remote/right version of the file.
-	 * @param toolName
-	 *            Optionally the name of the tool to use. If not given the
-	 *            default tool will be used.
-	 * @param prompt
-	 *            Optionally a flag whether to prompt the user before compare.
-	 *            If not given the default will be used.
-	 * @param gui
-	 *            A flag whether to prefer a gui tool.
-	 * @param trustExitCode
-	 *            Optionally a flag whether to trust the exit code of the tool.
-	 *            If not given the default will be used.
-	 * @param promptHandler
-	 *            The handler to use when needing to prompt the user if he wants
-	 *            to continue.
-	 * @param noToolHandler
-	 *            The handler to use when needing to inform the user, that no
-	 *            tool is configured.
-	 * @return the optional result of executing the tool if it was executed
-	 * @throws ToolException
-	 *             when the tool fails
-	 */
+	/// <summary>Compare two versions of a file.</summary>
+	/// <param name="localFile">The local/left version of the file.</param>
+	/// <param name="remoteFile">The remote/right version of the file.</param>
+	/// <param name="toolName">
+	/// Optionally the name of the tool to use. If not given the
+	///            default tool will be used.
+	/// </param>
+	/// <param name="prompt">
+	/// Optionally a flag whether to prompt the user before compare.
+	///            If not given the default will be used.
+	/// </param>
+	/// <param name="gui">A flag whether to prefer a gui tool.</param>
+	/// <param name="trustExitCode">
+	/// Optionally a flag whether to trust the exit code of the tool.
+	///            If not given the default will be used.
+	/// </param>
+	/// <param name="promptHandler">
+	/// The handler to use when needing to prompt the user if he wants
+	///            to continue.
+	/// </param>
+	/// <param name="noToolHandler">
+	/// The handler to use when needing to inform the user, that no
+	///            tool is configured.
+	/// </param>
+	/// <returns>the optional result of executing the tool if it was executed</returns>
+	/// <exception cref="ToolException">when the tool fails</exception>
 	public virtual Optional<FS.ExecutionResult> Compare(FileElement localFile, FileElement remoteFile, Optional<string> toolName, BooleanTriState prompt, bool gui, BooleanTriState trustExitCode, PromptContinueHandler promptHandler, InformNoToolHandler noToolHandler) {
 		string toolNameToUse;
 		if (toolName == null) {
@@ -133,21 +122,13 @@ public class DiffTools {
 		return Optional.Of<FS.ExecutionResult>(Compare(localFile, remoteFile, tool, trust));
 	}
 
-	/*
-	 * Compare two versions of a file.
-	 *
-	 * @param localFile
-	 *            the local file element
-	 * @param remoteFile
-	 *            the remote file element
-	 * @param tool
-	 *            the selected tool
-	 * @param trustExitCode
-	 *            the "trust exit code" option
-	 * @return the execution result from tool
-	 * @throws ToolException
-	 *             when the tool fails
-	 */
+	/// <summary>Compare two versions of a file.</summary>
+	/// <param name="localFile">the local file element</param>
+	/// <param name="remoteFile">the remote file element</param>
+	/// <param name="tool">the selected tool</param>
+	/// <param name="trustExitCode">the "trust exit code" option</param>
+	/// <returns>the execution result from tool</returns>
+	/// <exception cref="ToolException">when the tool fails</exception>
 	public virtual FS.ExecutionResult Compare(FileElement localFile, FileElement remoteFile, ExternalDiffTool tool, bool trustExitCode) {
 		try {
 			if (tool == null) {
@@ -173,26 +154,19 @@ public class DiffTools {
 		}
 	}
 
-	/*
-	 * Get user defined tool names.
-	 *
-	 * @return the user defined tool names
-	 */
+	/// <summary>Get user defined tool names.</summary>
+	/// <value>the user defined tool names</value>
 	public virtual Set<string> UserDefinedToolNames => userDefinedTools.KeySet();
 
-	/*
-	 * Get predefined tool names.
-	 *
-	 * @return the predefined tool names
-	 */
+	/// <summary>Get predefined tool names.</summary>
+	/// <value>the predefined tool names</value>
 	public virtual Set<string> PredefinedToolNames => predefinedTools.KeySet();
 
-	/*
-	 * Get all tool names.
-	 *
-	 * @return the all tool names (default or available tool name is the first
-	 *         in the set)
-	 */
+	/// <summary>Get all tool names.</summary>
+	/// <value>
+	/// the all tool names (default or available tool name is the first
+	///         in the set)
+	/// </value>
 	public virtual Set<string> AllToolNames {
 		get {
 			string defaultName = GetDefaultToolName(false);
@@ -203,30 +177,24 @@ public class DiffTools {
 		}
 	}
 
-	/*
-	 * Provides {@link Optional} with the name of an external diff tool if
-	 * specified in git configuration for a path.
-	 *
-	 * The formed git configuration results from global rules as well as merged
-	 * rules from info and worktree attributes.
-	 *
-	 * Triggers {@link TreeWalk} until specified path found in the tree.
-	 *
-	 * @param path
-	 *            path to the node in repository to parse git attributes for
-	 * @return name of the difftool if set
-	 * @throws ToolException
-	 *             when the tool failed
-	 */
+	/// <summary>
+	/// Provides <c>Optional</c> with the name of an external diff tool if
+	/// specified in git configuration for a path.
+	///
+	/// The formed git configuration results from global rules as well as merged
+	/// rules from info and worktree attributes.
+	///
+	/// Triggers <see cref="TreeWalk"/> until specified path found in the tree.
+	/// </summary>
+	/// <param name="path">path to the node in repository to parse git attributes for</param>
+	/// <returns>name of the difftool if set</returns>
+	/// <exception cref="ToolException">when the tool failed</exception>
 	public virtual Optional<string> GetExternalToolFromAttributes(string path) {
 		return ExternalToolUtils.GetExternalToolFromAttributes(repo, path, ExternalToolUtils.KEY_DIFF_TOOL);
 	}
 
-	/*
-	 * Checks the availability of the predefined tools in the system.
-	 *
-	 * @return set of predefined available tools
-	 */
+	/// <summary>Checks the availability of the predefined tools in the system.</summary>
+	/// <value>set of predefined available tools</value>
 	public virtual Set<string> PredefinedAvailableTools {
 		get {
 			Map<string, ExternalDiffTool> defTools = GetPredefinedTools(true);
@@ -240,24 +208,21 @@ public class DiffTools {
 		}
 	}
 
-	/*
-	 * Get user defined tools map.
-	 *
-	 * @return the user defined tools
-	 */
+	/// <summary>Get user defined tools map.</summary>
+	/// <value>the user defined tools</value>
 	public virtual Map<string, ExternalDiffTool> UserDefinedTools => Collections.UnmodifiableMap<string, ExternalDiffTool>(userDefinedTools);
 
-	/*
-	 * Get predefined tools map.
-	 *
-	 * @param checkAvailability
-	 *            true: for checking if tools can be executed; ATTENTION: this
-	 *            check took some time, do not execute often (store the map for
-	 *            other actions); false: availability is NOT checked:
-	 *            isAvailable() returns default false is this case!
-	 * @return the predefined tools with optionally checked availability (long
-	 *         running operation)
-	 */
+	/// <summary>Get predefined tools map.</summary>
+	/// <param name="checkAvailability">
+	/// true: for checking if tools can be executed; ATTENTION: this
+	///            check took some time, do not execute often (store the map for
+	///            other actions); false: availability is NOT checked:
+	///            isAvailable() returns default false is this case!
+	/// </param>
+	/// <returns>
+	/// the predefined tools with optionally checked availability (long
+	///         running operation)
+	/// </returns>
 	public virtual Map<string, ExternalDiffTool> GetPredefinedTools(bool checkAvailability) {
 		if (checkAvailability) {
 			foreach (ExternalDiffTool tool in predefinedTools.Values()) {
@@ -268,11 +233,8 @@ public class DiffTools {
 		return Collections.UnmodifiableMap<string, ExternalDiffTool>(predefinedTools);
 	}
 
-	/*
-	 * Get first available tool name.
-	 *
-	 * @return the name of first available predefined tool or null
-	 */
+	/// <summary>Get first available tool name.</summary>
+	/// <value>the name of first available predefined tool or null</value>
 	public virtual string FirstAvailableTool {
 		get {
 			foreach (ExternalDiffTool tool in predefinedTools.Values()) {
@@ -284,13 +246,9 @@ public class DiffTools {
 		}
 	}
 
-	/*
-	 * Get default (gui-)tool name.
-	 *
-	 * @param gui
-	 *            use the diff.guitool setting ?
-	 * @return the default tool name
-	 */
+	/// <summary>Get default (gui-)tool name.</summary>
+	/// <param name="gui">use the diff.guitool setting ?</param>
+	/// <returns>the default tool name</returns>
 	public virtual string GetDefaultToolName(bool gui) {
 		string guiToolName;
 		if (gui) {
@@ -302,11 +260,8 @@ public class DiffTools {
 		return config.DefaultToolName;
 	}
 
-	/*
-	 * Is interactive diff (prompt enabled) ?
-	 *
-	 * @return is interactive (config prompt enabled) ?
-	 */
+	/// <summary>Is interactive diff (prompt enabled) ?</summary>
+	/// <value>is interactive (config prompt enabled) ?</value>
 	public virtual bool IsInteractive => config.IsPrompt;
 
 	private ExternalDiffTool GetTool(string name) {

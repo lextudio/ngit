@@ -12,11 +12,7 @@ namespace NGit.Transport;
 using Sharpen;
 using Constants = NGit.Constants;
 
-/*
- * Statistics about {@link org.eclipse.jgit.transport.PackParser}.
- *
- * @since 4.6
- */
+/// <summary>Statistics about <see cref="PackParser"/>.</summary>
 public class ReceivedPackStatistics {
 	private long numBytesRead;
 
@@ -54,145 +50,94 @@ public class ReceivedPackStatistics {
 
 	private long timeProcessingCommands;
 
-	/*
-	 * Get number of bytes read from the input stream
-	 *
-	 * @return number of bytes read from the input stream
-	 */
+	/// <summary>Get number of bytes read from the input stream</summary>
+	/// <value>number of bytes read from the input stream</value>
 	public virtual long NumBytesRead => numBytesRead;
 
-	/*
-	 * Get number of bytes of objects already in the local database
-	 *
-	 * @return number of bytes of objects appeared in both the pack sent by the
-	 *         client and the local database
-	 * @since 5.10
-	 */
+	/// <summary>Get number of bytes of objects already in the local database</summary>
+	/// <value>
+	/// number of bytes of objects appeared in both the pack sent by the
+	///         client and the local database
+	/// </value>
 	public virtual long NumBytesDuplicated => numBytesDuplicated;
 
-	/*
-	 * Get number of whole commit objects in the pack
-	 *
-	 * @return number of whole commit objects in the pack
-	 */
+	/// <summary>Get number of whole commit objects in the pack</summary>
+	/// <value>number of whole commit objects in the pack</value>
 	public virtual long NumWholeCommit => numWholeCommit;
 
-	/*
-	 * Get number of whole tree objects in the pack
-	 *
-	 * @return number of whole tree objects in the pack
-	 */
+	/// <summary>Get number of whole tree objects in the pack</summary>
+	/// <value>number of whole tree objects in the pack</value>
 	public virtual long NumWholeTree => numWholeTree;
 
-	/*
-	 * Get number of whole blob objects in the pack
-	 *
-	 * @return number of whole blob objects in the pack
-	 */
+	/// <summary>Get number of whole blob objects in the pack</summary>
+	/// <value>number of whole blob objects in the pack</value>
 	public virtual long NumWholeBlob => numWholeBlob;
 
-	/*
-	 * Get number of whole tag objects in the pack
-	 *
-	 * @return number of whole tag objects in the pack
-	 */
+	/// <summary>Get number of whole tag objects in the pack</summary>
+	/// <value>number of whole tag objects in the pack</value>
 	public virtual long NumWholeTag => numWholeTag;
 
-	/*
-	 * Get number of offset delta objects in the pack
-	 *
-	 * @return number of offset delta objects in the pack
-	 */
+	/// <summary>Get number of offset delta objects in the pack</summary>
+	/// <value>number of offset delta objects in the pack</value>
 	public virtual long NumOfsDelta => numOfsDelta;
 
-	/*
-	 * Get number of ref delta objects in the pack
-	 *
-	 * @return number of ref delta objects in the pack
-	 */
+	/// <summary>Get number of ref delta objects in the pack</summary>
+	/// <value>number of ref delta objects in the pack</value>
 	public virtual long NumRefDelta => numRefDelta;
 
-	/*
-	 * Get number of objects already in the local database
-	 *
-	 * @return number of objects appeared in both the pack sent by the client
-	 *         and the local database
-	 * @since 5.10
-	 */
+	/// <summary>Get number of objects already in the local database</summary>
+	/// <value>
+	/// number of objects appeared in both the pack sent by the client
+	///         and the local database
+	/// </value>
 	public virtual long NumObjectsDuplicated => numObjectsDuplicated;
 
-	/*
-	 * Get number of delta commit objects in the pack
-	 *
-	 * @return number of delta commit objects in the pack
-	 */
+	/// <summary>Get number of delta commit objects in the pack</summary>
+	/// <value>number of delta commit objects in the pack</value>
 	public virtual long NumDeltaCommit => numDeltaCommit;
 
-	/*
-	 * Get number of delta tree objects in the pack
-	 *
-	 * @return number of delta tree objects in the pack
-	 */
+	/// <summary>Get number of delta tree objects in the pack</summary>
+	/// <value>number of delta tree objects in the pack</value>
 	public virtual long NumDeltaTree => numDeltaTree;
 
-	/*
-	 * Get number of delta blob objects in the pack
-	 *
-	 * @return number of delta blob objects in the pack
-	 */
+	/// <summary>Get number of delta blob objects in the pack</summary>
+	/// <value>number of delta blob objects in the pack</value>
 	public virtual long NumDeltaBlob => numDeltaBlob;
 
-	/*
-	 * Get number of delta tag objects in the pack
-	 *
-	 * @return number of delta tag objects in the pack
-	 */
+	/// <summary>Get number of delta tag objects in the pack</summary>
+	/// <value>number of delta tag objects in the pack</value>
 	public virtual long NumDeltaTag => numDeltaTag;
 
-	/*
-	 * Get time in milliseconds spent in the negotiation phase
-	 *
-	 * @return time in milliseconds spent in the negotiation phase
-	 * @since 7.7
-	 */
+	/// <summary>Get time in milliseconds spent in the negotiation phase</summary>
+	/// <value>time in milliseconds spent in the negotiation phase</value>
 	public virtual long TimeNegotiating => timeNegotiating;
 
-	/*
-	 * Get time in milliseconds spent receiving the pack
-	 *
-	 * @return time in milliseconds spent receiving the pack
-	 * @since 7.7
-	 */
+	/// <summary>Get time in milliseconds spent receiving the pack</summary>
+	/// <value>time in milliseconds spent receiving the pack</value>
 	public virtual long TimeReceiving => timeReceiving;
 
-	/*
-	 * Get time in milliseconds spent checking the connectivity of the received
-	 * pack
-	 *
-	 * @return time in milliseconds spent checking the connectivity of the
-	 *         received pack
-	 * @since 7.7
-	 */
+	/// <summary>
+	/// Get time in milliseconds spent checking the connectivity of the received
+	/// pack
+	/// </summary>
+	/// <value>
+	/// time in milliseconds spent checking the connectivity of the
+	///         received pack
+	/// </value>
 	public virtual long TimeCheckingConnectivity => timeCheckingConnectivity;
 
-	/*
-	 * Get time in milliseconds spent in pre-receive hooks
-	 *
-	 * @return time in milliseconds spent in pre-receive hooks
-	 * @since 7.7
-	 */
+	/// <summary>Get time in milliseconds spent in pre-receive hooks</summary>
+	/// <value>time in milliseconds spent in pre-receive hooks</value>
 	public virtual long TimePreReceiveHooks => timePreReceiveHooks;
 
-	/*
-	 * Get time in milliseconds spent processing commands (validation
-	 * and ref updates)
-	 *
-	 * @return time in milliseconds spent processing commands
-	 * @since 7.7
-	 */
+	/// <summary>
+	/// Get time in milliseconds spent processing commands (validation
+	/// and ref updates)
+	/// </summary>
+	/// <value>time in milliseconds spent processing commands</value>
 	public virtual long TimeProcessingCommands => timeProcessingCommands;
 
-	/* A builder for {@link ReceivedPackStatistics}. */
+	/// <summary>A builder for <see cref="ReceivedPackStatistics"/>.</summary>
 	public class Builder {
 		internal long numBytesRead;
 
@@ -230,14 +175,9 @@ public class ReceivedPackStatistics {
 
 		internal long timeProcessingCommands;
 
-		/*
-		 * Initialize from an existing ReceivedPackStatistics.
-		 *
-		 * @param s
-		 *            existing ReceivedPackStatistics object
-		 * @return new Builder instance
-		 * @since 7.7
-		 */
+		/// <summary>Initialize from an existing ReceivedPackStatistics.</summary>
+		/// <param name="s">existing ReceivedPackStatistics object</param>
+		/// <returns>new Builder instance</returns>
 		public static ReceivedPackStatistics.Builder ToBuilder(ReceivedPackStatistics s) {
 			ReceivedPackStatistics.Builder b = new ReceivedPackStatistics.Builder();
 			b.numBytesRead = s.NumBytesRead;
@@ -259,37 +199,25 @@ public class ReceivedPackStatistics {
 			return b;
 		}
 
-		/*
-		 * Set number of bytes read from the input stream
-		 *
-		 * @param numBytesRead
-		 *            number of bytes read from the input stream
-		 * @return this
-		 */
+		/// <summary>Set number of bytes read from the input stream</summary>
+		/// <param name="numBytesRead">number of bytes read from the input stream</param>
+		/// <returns>this</returns>
 		public virtual ReceivedPackStatistics.Builder SetNumBytesRead(long numBytesRead) {
 			this.numBytesRead = numBytesRead;
 			return this;
 		}
 
-		/*
-		 * Increment additional bytes already in the local database
-		 *
-		 * @param size
-		 *            additional bytes already in the local database
-		 * @return this
-		 * @since 5.10
-		 */
+		/// <summary>Increment additional bytes already in the local database</summary>
+		/// <param name="size">additional bytes already in the local database</param>
+		/// <returns>this</returns>
 		internal virtual ReceivedPackStatistics.Builder IncrementNumBytesDuplicated(long size) {
 			numBytesDuplicated += size;
 			return this;
 		}
 
-		/*
-		 * Increment a whole object count.
-		 *
-		 * @param type OBJ_COMMIT, OBJ_TREE, OBJ_BLOB, or OBJ_TAG
-		 * @return this
-		 */
+		/// <summary>Increment a whole object count.</summary>
+		/// <param name="type">OBJ_COMMIT, OBJ_TREE, OBJ_BLOB, or OBJ_TAG</param>
+		/// <returns>this</returns>
 		public virtual ReceivedPackStatistics.Builder AddWholeObject(int type) {
 			switch (type) {
 			case Constants.OBJ_COMMIT:
@@ -311,99 +239,68 @@ public class ReceivedPackStatistics {
 			return this;
 		}
 
-		/*
-		 * @param timeNegotiating
-		 *            time in milliseconds spent in the negotiation phase
-		 * @return this
-		 * @since 7.7
-		 */
+		/// <param name="timeNegotiating">time in milliseconds spent in the negotiation phase</param>
+		/// <returns>this</returns>
 		public virtual ReceivedPackStatistics.Builder SetTimeNegotiating(long timeNegotiating) {
 			this.timeNegotiating = timeNegotiating;
 			return this;
 		}
 
-		/*
-		 * @param timeReceiving
-		 *            time in milliseconds spent receiving the pack
-		 * @return this
-		 * @since 7.7
-		 */
+		/// <param name="timeReceiving">time in milliseconds spent receiving the pack</param>
+		/// <returns>this</returns>
 		public virtual ReceivedPackStatistics.Builder SetTimeReceiving(long timeReceiving) {
 			this.timeReceiving = timeReceiving;
 			return this;
 		}
 
-		/*
-		 * @param timeCheckingConnectivity
-		 *            time in milliseconds spent checking the connectivity of
-		 *            the received pack
-		 * @return this
-		 * @since 7.7
-		 */
+		/// <param name="timeCheckingConnectivity">
+		/// time in milliseconds spent checking the connectivity of
+		///            the received pack
+		/// </param>
+		/// <returns>this</returns>
 		public virtual ReceivedPackStatistics.Builder SetTimeCheckingConnectivity(long timeCheckingConnectivity) {
 			this.timeCheckingConnectivity = timeCheckingConnectivity;
 			return this;
 		}
 
-		/*
-		 * @param timePreReceiveHooks
-		 *                            time in milliseconds spent in pre-receive hooks
-		 * @return this
-		 * @since 7.7
-		 */
+		/// <param name="timePreReceiveHooks">time in milliseconds spent in pre-receive hooks</param>
+		/// <returns>this</returns>
 		public virtual ReceivedPackStatistics.Builder SetTimePreReceiveHooks(long timePreReceiveHooks) {
 			this.timePreReceiveHooks = timePreReceiveHooks;
 			return this;
 		}
 
-		/*
-		 * @param timeProcessingCommands
-		 *            time in milliseconds spent processing commands
-		 * @return this
-		 * @since 7.7
-		 */
+		/// <param name="timeProcessingCommands">time in milliseconds spent processing commands</param>
+		/// <returns>this</returns>
 		public virtual ReceivedPackStatistics.Builder SetTimeProcessingCommands(long timeProcessingCommands) {
 			this.timeProcessingCommands = timeProcessingCommands;
 			return this;
 		}
 
-		/*
-		 * Increment offset delta
-		 *
-		 * @return this
-		 */
+		/// <summary>Increment offset delta</summary>
+		/// <returns>this</returns>
 		public virtual ReceivedPackStatistics.Builder AddOffsetDelta() {
 			numOfsDelta++;
 			return this;
 		}
 
-		/*
-		 * Increment ref delta
-		 *
-		 * @return this
-		 */
+		/// <summary>Increment ref delta</summary>
+		/// <returns>this</returns>
 		public virtual ReceivedPackStatistics.Builder AddRefDelta() {
 			numRefDelta++;
 			return this;
 		}
 
-		/*
-		 * Increment the duplicated object count.
-		 *
-		 * @return this
-		 * @since 5.10
-		 */
+		/// <summary>Increment the duplicated object count.</summary>
+		/// <returns>this</returns>
 		internal virtual ReceivedPackStatistics.Builder IncrementObjectsDuplicated() {
 			numObjectsDuplicated++;
 			return this;
 		}
 
-		/*
-		 * Increment a delta object count.
-		 *
-		 * @param type OBJ_COMMIT, OBJ_TREE, OBJ_BLOB, or OBJ_TAG
-		 * @return this
-		 */
+		/// <summary>Increment a delta object count.</summary>
+		/// <param name="type">OBJ_COMMIT, OBJ_TREE, OBJ_BLOB, or OBJ_TAG</param>
+		/// <returns>this</returns>
 		public virtual ReceivedPackStatistics.Builder AddDeltaObject(int type) {
 			switch (type) {
 			case Constants.OBJ_COMMIT:

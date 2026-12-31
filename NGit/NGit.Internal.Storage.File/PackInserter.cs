@@ -67,12 +67,12 @@ using PackParser = NGit.Transport.PackParser;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 using SHA1 = NGit.Util.Sha1.SHA1;
 
-/*
- * Object inserter that inserts one pack per call to {@link #flush()}, and never
- * inserts loose objects.
- */
+/// <summary>
+/// Object inserter that inserts one pack per call to <see cref="PackInserter.Flush"/>, and never
+/// inserts loose objects.
+/// </summary>
 public class PackInserter : ObjectInserter {
-	/* Always produce version 2 indexes, to get CRC data. */
+	/// <summary>Always produce version 2 indexes, to get CRC data.</summary>
 	private const int INDEX_VERSION = 2;
 
 	private readonly ObjectDirectory db;
@@ -100,24 +100,18 @@ public class PackInserter : ObjectInserter {
 		this.pconfig = new PackConfig(db.Config);
 	}
 
-	/*
-	 * Whether to check if objects exist in the repo
-	 *
-	 * @param check
-	 *            if {@code false}, will write out possibly-duplicate objects
-	 *            without first checking whether they exist in the repo; default
-	 *            is true.
-	 */
+	/// <summary>Whether to check if objects exist in the repo</summary>
+	/// <param name="check">
+	/// if <c>false</c>, will write out possibly-duplicate objects
+	///            without first checking whether they exist in the repo; default
+	///            is true.
+	/// </param>
 	public virtual void CheckExisting(bool check) {
 		checkExisting = check;
 	}
 
-	/*
-	 * Set compression level for zlib deflater.
-	 *
-	 * @param compression
-	 *            compression level for zlib deflater.
-	 */
+	/// <summary>Set compression level for zlib deflater.</summary>
+	/// <param name="compression">compression level for zlib deflater.</param>
 	public virtual void SetCompressionLevel(int compression) {
 		this.compression = compression;
 	}
@@ -374,20 +368,19 @@ public class PackInserter : ObjectInserter {
 		return cachedInflater;
 	}
 
-	/*
-	 * Stream that writes to a pack file.
-	 * <p>
-	 * Backed by two views of the same open file descriptor: a random-access file,
-	 * and an output stream. Seeking in the file causes subsequent writes to the
-	 * output stream to occur wherever the file pointer is pointing, so we need to
-	 * take care to always seek to the end of the file before writing a new
-	 * object.
-	 * <p>
-	 * Callers should always use {@link #seek(long)} to seek, rather than reaching
-	 * into the file member. As long as this contract is followed, calls to {@link
-	 * #write(byte[], int, int)} are guaranteed to write at the end of the file,
-	 * even if there have been intermediate seeks.
-	 */
+	/// <summary>Stream that writes to a pack file.</summary>
+	/// <remarks>
+	/// <para>
+	/// Backed by two views of the same open file descriptor: a random-access file,
+	/// and an output stream. Seeking in the file causes subsequent writes to the
+	/// output stream to occur wherever the file pointer is pointing, so we need to
+	/// take care to always seek to the end of the file before writing a new
+	/// object.
+	/// </para><para>
+	/// Callers should always use <c>seek(long)</c> to seek, rather than reaching
+	/// into the file member. As long as this contract is followed, calls to <c>write(byte[], int, int)</c> are guaranteed to write at the end of the file,
+	/// even if there have been intermediate seeks.</para>
+	/// </remarks>
 	internal class PackStream : OutputStream {
 		internal readonly byte[] hdrBuf;
 

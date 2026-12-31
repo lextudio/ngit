@@ -12,15 +12,15 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 
-/*
- * Format a flat list of packs and midxs into a valid list of packs.
- * <p>
- * A valid list of packs is either:
- * <ul>
- * <li>A list with midxs and uncovered packs</li>
- * <li>A list of packs (without any midx)</li>
- * </ul>
- */
+/// <summary>Format a flat list of packs and midxs into a valid list of packs.</summary>
+/// <remarks>
+/// <para>
+/// A valid list of packs is either:
+/// </para><list type="bullet">
+/// <item><description>A list with midxs and uncovered packs</description></item>
+/// <item><description>A list of packs (without any midx)</description></item>
+/// </list>
+/// </remarks>
 public class MidxPackFilter {
 	private MidxPackFilter() {
 	}
@@ -37,30 +37,25 @@ public class MidxPackFilter {
 		return objCount;
 	}
 
-	/*
-	 * Reorganize the flat list of packs removing the midxs
-	 *
-	 * @param packs
-	 *            flat list of all packs in the repo, may include midx. Packs
-	 *            covered by the midx appear also on their own.
-	 * @return a list of packs without midxs
-	 */
+	/// <summary>Reorganize the flat list of packs removing the midxs</summary>
+	/// <param name="packs">
+	/// flat list of all packs in the repo, may include midx. Packs
+	///            covered by the midx appear also on their own.
+	/// </param>
+	/// <returns>a list of packs without midxs</returns>
 	public static List<DfsPackDescription> SkipMidxs(List<DfsPackDescription> packs) {
 		// Covered packs appear also on their own in the list, so we can just
 		// take the midx out.
 		return packs.Stream().Filter(new PredicateLambda<DfsPackDescription>((desc) => !desc.HasFileExt(PackExt.MULTI_PACK_INDEX))).Collect<List<DfsPackDescription>, object>(Collectors.ToList<DfsPackDescription>());
 	}
 
-	/*
-	 * Remove from the list any packs covered by midxs.
-	 * <p>
-	 * This verifies that all referenced packs by the midxs exist.
-	 *
-	 * @param packs
-	 *            list of packs with maybe some midxs
-	 * @return midxs and uncovered packs. All the input packs if no midx. Ignore
-	 *         midxs with missing covered packs.
-	 */
+	/// <summary>Remove from the list any packs covered by midxs.</summary>
+	/// <param name="packs">list of packs with maybe some midxs</param>
+	/// <returns>
+	/// midxs and uncovered packs. All the input packs if no midx. Ignore
+	///         midxs with missing covered packs.
+	/// </returns>
+	/// <remarks>This verifies that all referenced packs by the midxs exist.</remarks>
 	public static List<DfsPackDescription> UseMidx(List<DfsPackDescription> packs) {
 		List<DfsPackDescription> midxs = packs.Stream().Filter(new PredicateLambda<DfsPackDescription>((desc) => desc.HasFileExt(PackExt.MULTI_PACK_INDEX))).Sorted(midxComparator).ToList();
 		if (midxs.IsEmpty()) {

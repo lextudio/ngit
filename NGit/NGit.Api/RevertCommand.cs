@@ -33,16 +33,13 @@ using RevWalk = NGit.Revwalk.RevWalk;
 using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
 using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 
-/*
- * A class used to execute a {@code revert} command. It has setters for all
- * supported options and arguments of this command and a {@link #call()} method
- * to finally execute the command. Each instance of this class should only be
- * used for one invocation of the command (means: one call to {@link #call()})
- *
- * @see <a
- *      href="http://www.kernel.org/pub/software/scm/git/docs/git-revert.html"
- *      >Git documentation about revert</a>
- */
+/// <summary>
+/// A class used to execute a <c>revert</c> command. It has setters for all
+/// supported options and arguments of this command and a <c>call()</c> method
+/// to finally execute the command. Each instance of this class should only be
+/// used for one invocation of the command (means: one call to <c>call()</c>)
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-revert.html"/>
 public class RevertCommand : GitCommand<RevCommit> {
 	private List<Ref> commits = new ArrayList<Ref>();
 
@@ -62,25 +59,17 @@ public class RevertCommand : GitCommand<RevCommit> {
 
 	private MergeCommand.ConflictStyle conflictStyle;
 
-	/*
-	 * <p>
-	 * Constructor for RevertCommand.
-	 * </p>
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for RevertCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal RevertCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code revert} command with all the options and parameters
-	 * collected by the setter methods (e.g. {@link #include(Ref)} of this
-	 * class. Each instance of this class should only be used for one invocation
-	 * of the command. Don't call this method twice on an instance.
-	 */
+	/// <summary>
+	/// Executes the <c>revert</c> command with all the options and parameters
+	/// collected by the setter methods (e.g. <see cref="RevertCommand.Include"/> of this
+	/// class. Each instance of this class should only be used for one invocation
+	/// of the command. Don't call this method twice on an instance.
+	/// </summary>
 	public override RevCommit Call() {
 		RevCommit newHead = null;
 		CheckCallable();
@@ -165,51 +154,36 @@ public class RevertCommand : GitCommand<RevCommit> {
 		return newHead;
 	}
 
-	/*
-	 * Include a {@code Ref} to a commit to be reverted
-	 *
-	 * @param commit
-	 *            a reference to a commit to be reverted into the current head
-	 * @return {@code this}
-	 */
+	/// <summary>Include a <c>Ref</c> to a commit to be reverted</summary>
+	/// <param name="commit">a reference to a commit to be reverted into the current head</param>
+	/// <returns><c>this</c></returns>
 	public virtual RevertCommand Include(Ref commit) {
 		CheckCallable();
 		commits.Add(commit);
 		return this;
 	}
 
-	/*
-	 * Include a commit to be reverted
-	 *
-	 * @param commit
-	 *            the Id of a commit to be reverted into the current head
-	 * @return {@code this}
-	 */
+	/// <summary>Include a commit to be reverted</summary>
+	/// <param name="commit">the Id of a commit to be reverted into the current head</param>
+	/// <returns><c>this</c></returns>
 	public virtual RevertCommand Include(AnyObjectId commit) {
 		return Include(commit.GetName(), commit);
 	}
 
-	/*
-	 * Include a commit to be reverted
-	 *
-	 * @param name
-	 *            name of a {@code Ref} referring to the commit
-	 * @param commit
-	 *            the Id of a commit which is reverted into the current head
-	 * @return {@code this}
-	 */
+	/// <summary>Include a commit to be reverted</summary>
+	/// <param name="name">name of a <c>Ref</c> referring to the commit</param>
+	/// <param name="commit">the Id of a commit which is reverted into the current head</param>
+	/// <returns><c>this</c></returns>
 	public virtual RevertCommand Include(string name, AnyObjectId commit) {
 		return Include(new ObjectIdRef.Unpeeled(Ref.Storage.LOOSE, name, commit.Copy()));
 	}
 
-	/*
-	 * Set the name to be used in the "OURS" place for conflict markers
-	 *
-	 * @param ourCommitName
-	 *            the name that should be used in the "OURS" place for conflict
-	 *            markers
-	 * @return {@code this}
-	 */
+	/// <summary>Set the name to be used in the "OURS" place for conflict markers</summary>
+	/// <param name="ourCommitName">
+	/// the name that should be used in the "OURS" place for conflict
+	///            markers
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual RevertCommand SetOurCommitName(string ourCommitName) {
 		this.ourCommitName = ourCommitName;
 		return this;
@@ -224,53 +198,40 @@ public class RevertCommand : GitCommand<RevCommit> {
 		return headName;
 	}
 
-	/*
-	 * Get the list of successfully reverted {@link org.eclipse.jgit.lib.Ref}'s.
-	 *
-	 * @return the list of successfully reverted
-	 *         {@link org.eclipse.jgit.lib.Ref}'s. Never <code>null</code> but
-	 *         maybe an empty list if no commit was successfully cherry-picked
-	 */
+	/// <summary>Get the list of successfully reverted <see cref="Ref"/>'s.</summary>
+	/// <value>
+	/// the list of successfully reverted
+	///         <see cref="Ref"/>'s. Never <c>null</c> but
+	///         maybe an empty list if no commit was successfully cherry-picked
+	/// </value>
 	public virtual List<Ref> RevertedRefs => revertedRefs;
 
-	/*
-	 * Get the result of a merge failure
-	 *
-	 * @return the result of a merge failure, <code>null</code> if no merge
-	 *         failure occurred during the revert
-	 */
+	/// <summary>Get the result of a merge failure</summary>
+	/// <value>
+	/// the result of a merge failure, <c>null</c> if no merge
+	///         failure occurred during the revert
+	/// </value>
 	public virtual MergeResult FailingResult => failingResult;
 
-	/*
-	 * Get unmerged paths
-	 *
-	 * @return the unmerged paths, will be null if no merge conflicts
-	 */
+	/// <summary>Get unmerged paths</summary>
+	/// <value>the unmerged paths, will be null if no merge conflicts</value>
 	public virtual List<string> UnmergedPaths => unmergedPaths;
 
-	/*
-	 * Set the merge strategy to use for this revert command
-	 *
-	 * @param strategy
-	 *            The merge strategy to use for this revert command.
-	 * @return {@code this}
-	 * @since 3.4
-	 */
+	/// <summary>Set the merge strategy to use for this revert command</summary>
+	/// <param name="strategy">The merge strategy to use for this revert command.</param>
+	/// <returns><c>this</c></returns>
 	public virtual RevertCommand SetStrategy(MergeStrategy strategy) {
 		this.strategy = strategy;
 		return this;
 	}
 
-	/*
-	 * The progress monitor associated with the revert operation. By default,
-	 * this is set to <code>NullProgressMonitor</code>
-	 *
-	 * @see NullProgressMonitor
-	 * @param monitor
-	 *            a {@link org.eclipse.jgit.lib.ProgressMonitor}
-	 * @return {@code this}
-	 * @since 4.11
-	 */
+	/// <summary>
+	/// The progress monitor associated with the revert operation. By default,
+	/// this is set to <c>NullProgressMonitor</c>
+	/// </summary>
+	/// <seealso cref="NullProgressMonitor"/>
+	/// <param name="monitor">a <see cref="ProgressMonitor"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual RevertCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.INSTANCE;
@@ -279,27 +240,17 @@ public class RevertCommand : GitCommand<RevCommit> {
 		return this;
 	}
 
-	/*
-	 * Defines whether to add a Gerrit change ID to each revert commit message.
-	 *
-	 * @param insertChangeId
-	 *            whether to insert a change ID
-	 * @return {@code this}
-	 * @since 6.8
-	 */
+	/// <summary>Defines whether to add a Gerrit change ID to each revert commit message.</summary>
+	/// <param name="insertChangeId">whether to insert a change ID</param>
+	/// <returns><c>this</c></returns>
 	public virtual RevertCommand SetInsertChangeId(bool insertChangeId) {
 		this.insertChangeId = insertChangeId;
 		return this;
 	}
 
-	/*
-	 * Sets the conflict style to be used when formatting merge conflicts.
-	 *
-	 * @param conflictStyle
-	 *            a {@link org.eclipse.jgit.api.MergeCommand.ConflictStyle}
-	 * @return {@code this}
-	 * @since 7.6
-	 */
+	/// <summary>Sets the conflict style to be used when formatting merge conflicts.</summary>
+	/// <param name="conflictStyle">a <see cref="MergeCommand.ConflictStyle"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual RevertCommand SetConflictStyle(MergeCommand.ConflictStyle conflictStyle) {
 		this.conflictStyle = conflictStyle;
 		return this;

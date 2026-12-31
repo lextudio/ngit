@@ -12,10 +12,10 @@ namespace NGit.Util;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Formatter to format timestamps relative to the current time using time units
- * in the format defined by {@code git log --relative-date}.
- */
+/// <summary>
+/// Formatter to format timestamps relative to the current time using time units
+/// in the format defined by <c>git log --relative-date</c>.
+/// </summary>
 public class RelativeDateFormatter {
 	internal const long SECOND_IN_MILLIS = 1000;
 
@@ -31,32 +31,31 @@ public class RelativeDateFormatter {
 
 	internal const long YEAR_IN_MILLIS = 365 * DAY_IN_MILLIS;
 
-	/*
-	 * Get age of given {@link java.util.Date} compared to now formatted in the
-	 * same relative format as returned by {@code git log --relative-date}
-	 *
-	 * @param when
-	 *            {@link java.util.Date} to format
-	 * @return age of given {@link java.util.Date} compared to now formatted in
-	 *         the same relative format as returned by
-	 *         {@code git log --relative-date}
-	 * @deprecated Use {@link #format(Instant)} instead.
-	 */
+	/// <summary>
+	/// Get age of given <c>java.util.Date</c> compared to now formatted in the
+	/// same relative format as returned by <c>git log --relative-date</c>
+	/// </summary>
+	/// <param name="when"><c>java.util.Date</c> to format</param>
+	/// <returns>
+	/// age of given <c>java.util.Date</c> compared to now formatted in
+	///         the same relative format as returned by
+	///         <c>git log --relative-date</c>
+	/// </returns>
+	/// <remarks>Deprecated. Use <see cref="RelativeDateFormatter.Format"/> instead.</remarks>
 	public static string Format(Date when) {
 		return Format(when.ToInstant());
 	}
 
-	/*
-	 * Get age of given {@link java.time.Instant} compared to now formatted in the
-	 * same relative format as returned by {@code git log --relative-date}
-	 *
-	 * @param when
-	 *            an instant to format
-	 * @return age of given instant compared to now formatted in
-	 *         the same relative format as returned by
-	 *         {@code git log --relative-date}
-	 * @since 7.2
-	 */
+	/// <summary>
+	/// Get age of given <c>java.time.Instant</c> compared to now formatted in the
+	/// same relative format as returned by <c>git log --relative-date</c>
+	/// </summary>
+	/// <param name="when">an instant to format</param>
+	/// <returns>
+	/// age of given instant compared to now formatted in
+	///         the same relative format as returned by
+	///         <c>git log --relative-date</c>
+	/// </returns>
 	public static string Format(Instant when) {
 		long ageMillis = Duration.Between(when, SystemReader.GetInstance().Now()).ToMillis();
 		// shouldn't happen in a perfect world

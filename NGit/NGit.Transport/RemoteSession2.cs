@@ -11,31 +11,26 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * A {@link RemoteSession} that supports passing environment variables to
- * commands.
- *
- * @since 5.11
- */
+/// <summary>
+/// A <see cref="RemoteSession"/> that supports passing environment variables to
+/// commands.
+/// </summary>
 public interface RemoteSession2 : RemoteSession {
-	/*
-	 * Creates a new remote {@link Process} to execute the given command. The
-	 * returned process's streams exist and are connected, and execution of the
-	 * process is already started.
-	 *
-	 * @param commandName
-	 *            command to execute
-	 * @param environment
-	 *            environment variables to pass on
-	 * @param timeout
-	 *            timeout value, in seconds, for creating the remote process
-	 * @return a new remote process, already started
-	 * @throws java.io.IOException
-	 *             may be thrown in several cases. For example, on problems
-	 *             opening input or output streams or on problems connecting or
-	 *             communicating with the remote host. For the latter two cases,
-	 *             a TransportException may be thrown (a subclass of
-	 *             java.io.IOException).
-	 */
+	/// <summary>
+	/// Creates a new remote <c>Process</c> to execute the given command. The
+	/// returned process's streams exist and are connected, and execution of the
+	/// process is already started.
+	/// </summary>
+	/// <param name="commandName">command to execute</param>
+	/// <param name="environment">environment variables to pass on</param>
+	/// <param name="timeout">timeout value, in seconds, for creating the remote process</param>
+	/// <returns>a new remote process, already started</returns>
+	/// <exception cref="System.IO.IOException">
+	/// may be thrown in several cases. For example, on problems
+	///             opening input or output streams or on problems connecting or
+	///             communicating with the remote host. For the latter two cases,
+	///             a TransportException may be thrown (a subclass of
+	///             java.io.IOException).
+	/// </exception>
 	Process Exec(string commandName, Map<string, string> environment, int timeout);
 }

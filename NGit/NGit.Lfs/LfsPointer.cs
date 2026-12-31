@@ -15,83 +15,60 @@ using Constants = NGit.Lfs.Lib.Constants;
 using IO = NGit.Util.IO;
 using LongObjectId = NGit.Lfs.Lib.LongObjectId;
 
-/*
- * Represents an LFS pointer file
- *
- * @since 4.6
- */
+/// <summary>Represents an LFS pointer file</summary>
 public class LfsPointer : Comparable<LfsPointer> {
-	/*
-	 * The version of the LfsPointer file format
-	 */
+	/// <summary>The version of the LfsPointer file format</summary>
 	public const string VERSION = "https://git-lfs.github.com/spec/v1";
 
 	//$NON-NLS-1$
-	/*
-	 * The version of the LfsPointer file format using legacy URL
-	 * @since 4.7
-	 */
+	/// <summary>The version of the LfsPointer file format using legacy URL</summary>
 	public const string VERSION_LEGACY = "https://hawser.github.com/spec/v1";
 
 	//$NON-NLS-1$
-	/*
-	 * Don't inspect files that are larger than this threshold to avoid
-	 * excessive reading. No pointer file should be larger than this.
-	 * @since 4.11
-	 */
+	/// <summary>
+	/// Don't inspect files that are larger than this threshold to avoid
+	/// excessive reading. No pointer file should be larger than this.
+	/// </summary>
 	public const int SIZE_THRESHOLD = 200;
 
-	/*
-	 * The name of the hash function as used in the pointer files. This will
-	 * evaluate to "sha256"
-	 */
+	/// <summary>
+	/// The name of the hash function as used in the pointer files. This will
+	/// evaluate to "sha256"
+	/// </summary>
 	public static readonly string HASH_FUNCTION_NAME = Constants.LONG_HASH_FUNCTION.ToLowerCase(Locale.ROOT).Replace("-", "");
 
 	//$NON-NLS-1$ //$NON-NLS-2$
-	/*
-	 * {@link #SIZE_THRESHOLD} is too low; with lfs extensions a LFS pointer can
-	 * be larger. But 8kB should be more than enough.
-	 */
+	/// <summary>
+	/// <see cref="LfsPointer.SIZE_THRESHOLD"/> is too low; with lfs extensions a LFS pointer can
+	/// be larger. But 8kB should be more than enough.
+	/// </summary>
 	internal const int FULL_SIZE_THRESHOLD = 8 * 1024;
 
 	private readonly AnyLongObjectId oid;
 
 	private readonly long size;
 
-	/*
-	 * <p>Constructor for LfsPointer.</p>
-	 *
-	 * @param oid
-	 *            the id of the content
-	 * @param size
-	 *            the size of the content
-	 */
+	/// <summary>Constructor for LfsPointer.</summary>
+	/// <param name="oid">the id of the content</param>
+	/// <param name="size">the size of the content</param>
 	public LfsPointer(AnyLongObjectId oid, long size) {
 		this.oid = oid;
 		this.size = size;
 	}
 
-	/*
-	 * <p>Getter for the field <code>oid</code>.</p>
-	 *
-	 * @return the id of the content
-	 */
+	/// <summary>Getter for the field <c>oid</c>.</summary>
+	/// <value>the id of the content</value>
 	public virtual AnyLongObjectId Oid => oid;
 
-	/*
-	 * <p>Getter for the field <code>size</code>.</p>
-	 *
-	 * @return the size of the content
-	 */
+	/// <summary>Getter for the field <c>size</c>.</summary>
+	/// <value>the size of the content</value>
 	public virtual long Size => size;
 
-	/*
-	 * Encode this object into the LFS format defined by {@link #VERSION}
-	 *
-	 * @param out
-	 *            the {@link java.io.OutputStream} into which the encoded data should be
-	 *            written
-	 */
+	/// <summary>Encode this object into the LFS format defined by <see cref="LfsPointer.VERSION"/></summary>
+	/// <param name="out">
+	/// the <c>java.io.OutputStream</c> into which the encoded data should be
+	///            written
+	/// </param>
 	public virtual void Encode(OutputStream @out) {
 		using (PrintStream ps = new PrintStream(@out, false, StandardCharsets.UTF_8))
 		{
@@ -110,22 +87,21 @@ public class LfsPointer : Comparable<LfsPointer> {
 		}
 	}
 
-	/*
-	 * Try to parse the data provided by an InputStream to the format defined by
-	 * {@link #VERSION}. If the given stream supports mark and reset as
-	 * indicated by {@link InputStream#markSupported()}, its input position will
-	 * be reset if the stream content is not actually a LFS pointer (i.e., when
-	 * {@code null} is returned). If the stream content is an invalid LFS
-	 * pointer or the given stream does not support mark/reset, the input
-	 * position may not be reset.
-	 *
-	 * @param in
-	 *            the {@link java.io.InputStream} from where to read the data
-	 * @return an {@link org.eclipse.jgit.lfs.LfsPointer} or {@code null} if the
-	 *         stream was not parseable as LfsPointer
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Try to parse the data provided by an InputStream to the format defined by
+	/// <see cref="LfsPointer.VERSION"/>. If the given stream supports mark and reset as
+	/// indicated by <c>InputStream.markSupported()</c>, its input position will
+	/// be reset if the stream content is not actually a LFS pointer (i.e., when
+	/// <c>null</c> is returned). If the stream content is an invalid LFS
+	/// pointer or the given stream does not support mark/reset, the input
+	/// position may not be reset.
+	/// </summary>
+	/// <param name="in">the <c>java.io.InputStream</c> from where to read the data</param>
+	/// <returns>
+	/// an <see cref="LfsPointer"/> or <c>null</c> if the
+	///         stream was not parseable as LfsPointer
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static LfsPointer ParseLfsPointer(InputStream @in) {
 		if (@in.MarkSupported()) {
 			return Parse(@in);
@@ -270,9 +246,6 @@ public class LfsPointer : Comparable<LfsPointer> {
 		return "LfsPointer: oid=" + oid.Name() + ", size=" + size;
 	}
 
-	/*
-	 * @since 4.11
-	 */
 	public virtual int CompareTo(LfsPointer o) {
 		int x = Oid.CompareTo(o.Oid);
 		if (x != 0) {

@@ -12,25 +12,19 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * Cannot store an object in the object database. This is a serious
- * error that users need to be made aware of.
- */
+/// <summary>
+/// Cannot store an object in the object database. This is a serious
+/// error that users need to be made aware of.
+/// </summary>
 public class ObjectWritingException : System.IO.IOException {
-	/*
-	 * Constructs an ObjectWritingException with the specified detail message.
-	 *
-	 * @param s message
-	 */
+	/// <summary>Constructs an ObjectWritingException with the specified detail message.</summary>
+	/// <param name="s">message</param>
 	public ObjectWritingException(string s) : base(s) {
 	}
 
-	/*
-	 * Constructs an ObjectWritingException with the specified detail message.
-	 *
-	 * @param s message
-	 * @param cause root cause exception
-	 */
+	/// <summary>Constructs an ObjectWritingException with the specified detail message.</summary>
+	/// <param name="s">message</param>
+	/// <param name="cause">root cause exception</param>
 	public ObjectWritingException(string s, System.Exception cause) : base(s) {
 		this.InitCause(cause);
 	}

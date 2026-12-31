@@ -12,33 +12,31 @@ namespace NGit.Internal.Storage.Reftable;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 
-/*
- * Merges multiple reference tables together.
- * <p>
- * A {@link org.eclipse.jgit.internal.storage.reftable.MergedReftable}
- * merge-joins multiple
- * {@link org.eclipse.jgit.internal.storage.reftable.ReftableReader} on the fly.
- * Tables higher/later in the stack shadow lower/earlier tables, hiding
- * references that been updated/replaced.
- * <p>
- * By default deleted references are skipped and not returned to the caller.
- * {@link #setIncludeDeletes(boolean)} can be used to modify this behavior if
- * the caller needs to preserve deletions during partial compaction.
- * <p>
- * A {@code MergedReftable} is not thread-safe.
- */
+/// <summary>Merges multiple reference tables together.</summary>
+/// <remarks>
+/// <para>
+/// A <see cref="MergedReftable"/>
+/// merge-joins multiple
+/// <see cref="ReftableReader"/> on the fly.
+/// Tables higher/later in the stack shadow lower/earlier tables, hiding
+/// references that been updated/replaced.
+/// </para><para>
+/// By default deleted references are skipped and not returned to the caller.
+/// <see cref="Reftable.SetIncludeDeletes"/> can be used to modify this behavior if
+/// the caller needs to preserve deletions during partial compaction.
+/// </para><para>
+/// A <c>MergedReftable</c> is not thread-safe.</para>
+/// </remarks>
 public class MergedReftable : Reftable {
 	private readonly ReftableReader[] tables;
 
-	/*
-	 * Initialize a merged table reader.
-	 *
-	 * @param tableStack
-	 *            stack of tables to read from. The base of the stack is at
-	 *            index 0, the most recent should be at the top of the stack at
-	 *            {@code tableStack.size() - 1}. The top of the stack (higher
-	 *            index) shadows the base of the stack (lower index).
-	 */
+	/// <summary>Initialize a merged table reader.</summary>
+	/// <param name="tableStack">
+	/// stack of tables to read from. The base of the stack is at
+	///            index 0, the most recent should be at the top of the stack at
+	///            <c>tableStack.size() - 1</c>. The top of the stack (higher
+	///            index) shadows the base of the stack (lower index).
+	/// </param>
 	public MergedReftable(List<ReftableReader> tableStack) {
 		tables = tableStack.ToArray<ReftableReader>(new ReftableReader[0]);
 		// Tables must expose deletes to this instance to correctly
@@ -48,9 +46,7 @@ public class MergedReftable : Reftable {
 		}
 	}
 
-	/*
-	 * {@inheritDoc}
-	 */
+	/// <inheritdoc/>
 	public override long MaxUpdateIndex() {
 		if (tables.Length == 0) {
 			return 0;
@@ -64,9 +60,7 @@ public class MergedReftable : Reftable {
 		return maxUpdateIndex;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 */
+	/// <inheritdoc/>
 	public override long MinUpdateIndex() {
 		if (tables.Length == 0) {
 			return 0;

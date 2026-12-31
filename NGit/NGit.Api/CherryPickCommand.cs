@@ -35,16 +35,13 @@ using RevWalk = NGit.Revwalk.RevWalk;
 using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
 using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 
-/*
- * A class used to execute a {@code cherry-pick} command. It has setters for all
- * supported options and arguments of this command and a {@link #call()} method
- * to finally execute the command. Each instance of this class should only be
- * used for one invocation of the command (means: one call to {@link #call()})
- *
- * @see <a
- *      href="http://www.kernel.org/pub/software/scm/git/docs/git-cherry-pick.html"
- *      >Git documentation about cherry-pick</a>
- */
+/// <summary>
+/// A class used to execute a <c>cherry-pick</c> command. It has setters for all
+/// supported options and arguments of this command and a <c>call()</c> method
+/// to finally execute the command. Each instance of this class should only be
+/// used for one invocation of the command (means: one call to <c>call()</c>)
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-cherry-pick.html"/>
 public class CherryPickCommand : GitCommand<CherryPickResult> {
 	private string reflogPrefix = "cherry-pick:";
 
@@ -67,23 +64,17 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 
 	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
 
-	/*
-	 * Constructor for CherryPickCommand
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for CherryPickCommand</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal CherryPickCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code Cherry-Pick} command with all the options and
-	 * parameters collected by the setter methods (e.g. {@link #include(Ref)} of
-	 * this class. Each instance of this class should only be used for one
-	 * invocation of the command. Don't call this method twice on an instance.
-	 */
+	/// <summary>
+	/// Executes the <c>Cherry-Pick</c> command with all the options and
+	/// parameters collected by the setter methods (e.g. <see cref="CherryPickCommand.Include"/> of
+	/// this class. Each instance of this class should only be used for one
+	/// invocation of the command. Don't call this method twice on an instance.
+	/// </summary>
 	public override CherryPickResult Call() {
 		RevCommit newHead = null;
 		List<Ref> cherryPickedRefs = new ArrayList<Ref>();
@@ -204,124 +195,91 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 		return srcParent;
 	}
 
-	/*
-	 * Include a reference to a commit
-	 *
-	 * @param commit
-	 *            a reference to a commit which is cherry-picked to the current
-	 *            head
-	 * @return {@code this}
-	 */
+	/// <summary>Include a reference to a commit</summary>
+	/// <param name="commit">
+	/// a reference to a commit which is cherry-picked to the current
+	///            head
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual CherryPickCommand Include(Ref commit) {
 		CheckCallable();
 		commits.Add(commit);
 		return this;
 	}
 
-	/*
-	 * Include a commit
-	 *
-	 * @param commit
-	 *            the Id of a commit which is cherry-picked to the current head
-	 * @return {@code this}
-	 */
+	/// <summary>Include a commit</summary>
+	/// <param name="commit">the Id of a commit which is cherry-picked to the current head</param>
+	/// <returns><c>this</c></returns>
 	public virtual CherryPickCommand Include(AnyObjectId commit) {
 		return Include(commit.GetName(), commit);
 	}
 
-	/*
-	 * Include a commit
-	 *
-	 * @param name
-	 *            a name given to the commit
-	 * @param commit
-	 *            the Id of a commit which is cherry-picked to the current head
-	 * @return {@code this}
-	 */
+	/// <summary>Include a commit</summary>
+	/// <param name="name">a name given to the commit</param>
+	/// <param name="commit">the Id of a commit which is cherry-picked to the current head</param>
+	/// <returns><c>this</c></returns>
 	public virtual CherryPickCommand Include(string name, AnyObjectId commit) {
 		return Include(new ObjectIdRef.Unpeeled(Ref.Storage.LOOSE, name, commit.Copy()));
 	}
 
-	/*
-	 * Set the name that should be used in the "OURS" place for conflict markers
-	 *
-	 * @param ourCommitName
-	 *            the name that should be used in the "OURS" place for conflict
-	 *            markers
-	 * @return {@code this}
-	 */
+	/// <summary>Set the name that should be used in the "OURS" place for conflict markers</summary>
+	/// <param name="ourCommitName">
+	/// the name that should be used in the "OURS" place for conflict
+	///            markers
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual CherryPickCommand SetOurCommitName(string ourCommitName) {
 		this.ourCommitName = ourCommitName;
 		return this;
 	}
 
-	/*
-	 * Set a message provider for a target cherry-picked commit<br>
-	 * By default original commit message is used (see
-	 * {@link CherryPickCommitMessageProvider#ORIGINAL})
-	 *
-	 * @param messageProvider
-	 *            the commit message provider
-	 * @return {@code this}
-	 * @since 6.9
-	 */
+	/// <summary>
+	/// Set a message provider for a target cherry-picked commit
+	/// By default original commit message is used (see
+	/// <see cref="CherryPickCommitMessageProvider.ORIGINAL"/>)
+	/// </summary>
+	/// <param name="messageProvider">the commit message provider</param>
+	/// <returns><c>this</c></returns>
 	public virtual CherryPickCommand SetCherryPickCommitMessageProvider(CherryPickCommitMessageProvider messageProvider) {
 		this.messageProvider = messageProvider;
 		return this;
 	}
 
-	/*
-	 * Set the prefix to use in the reflog.
-	 * <p>
-	 * This is primarily needed for implementing rebase in terms of
-	 * cherry-picking
-	 *
-	 * @param prefix
-	 *            including ":"
-	 * @return {@code this}
-	 * @since 3.1
-	 */
+	/// <summary>Set the prefix to use in the reflog.</summary>
+	/// <param name="prefix">including ":"</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// This is primarily needed for implementing rebase in terms of
+	/// cherry-picking
+	/// </remarks>
 	public virtual CherryPickCommand SetReflogPrefix(string prefix) {
 		this.reflogPrefix = prefix;
 		return this;
 	}
 
-	/*
-	 * Set the {@code MergeStrategy}
-	 *
-	 * @param strategy
-	 *            The merge strategy to use during this Cherry-pick.
-	 * @return {@code this}
-	 * @since 3.4
-	 */
+	/// <summary>Set the <c>MergeStrategy</c></summary>
+	/// <param name="strategy">The merge strategy to use during this Cherry-pick.</param>
+	/// <returns><c>this</c></returns>
 	public virtual CherryPickCommand SetStrategy(MergeStrategy strategy) {
 		this.strategy = strategy;
 		return this;
 	}
 
-	/*
-	 * Sets the content merge strategy to use if the
-	 * {@link #setStrategy(MergeStrategy) merge strategy} is "resolve" or
-	 * "recursive".
-	 *
-	 * @param strategy
-	 *            the {@link ContentMergeStrategy} to be used
-	 * @return {@code this}
-	 * @since 5.12
-	 */
+	/// <summary>
+	/// Sets the content merge strategy to use if the
+	/// <see cref="CherryPickCommand.SetStrategy">merge strategy</see> is "resolve" or
+	/// "recursive".
+	/// </summary>
+	/// <param name="strategy">the <see cref="ContentMergeStrategy"/> to be used</param>
+	/// <returns><c>this</c></returns>
 	public virtual CherryPickCommand SetContentMergeStrategy(ContentMergeStrategy strategy) {
 		this.contentStrategy = strategy;
 		return this;
 	}
 
-	/*
-	 * Sets the conflict style to be used when formatting merge conflicts.
-	 *
-	 * @param conflictStyle
-	 *            a {@link org.eclipse.jgit.api.MergeCommand.ConflictStyle}
-	 * @return {@code this}
-	 * @since 7.6
-	 */
+	/// <summary>Sets the conflict style to be used when formatting merge conflicts.</summary>
+	/// <param name="conflictStyle">a <see cref="MergeCommand.ConflictStyle"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual CherryPickCommand SetConflictStyle(MergeCommand.ConflictStyle conflictStyle) {
 		this.conflictStyle = conflictStyle;
 		return this;
@@ -331,47 +289,39 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 		return conflictStyle != null ? conflictStyle : repo.GetConfig().GetEnum<MergeCommand.ConflictStyle>(ConfigConstants.CONFIG_MERGE_SECTION, null, ConfigConstants.CONFIG_KEY_CONFLICTSTYLE, MergeCommand.ConflictStyle.MERGE);
 	}
 
-	/*
-	 * Set the (1-based) parent number to diff against
-	 *
-	 * @param mainlineParentNumber
-	 *            the (1-based) parent number to diff against. This allows
-	 *            cherry-picking of merges.
-	 * @return {@code this}
-	 * @since 3.4
-	 */
+	/// <summary>Set the (1-based) parent number to diff against</summary>
+	/// <param name="mainlineParentNumber">
+	/// the (1-based) parent number to diff against. This allows
+	///            cherry-picking of merges.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual CherryPickCommand SetMainlineParentNumber(int mainlineParentNumber) {
 		this.mainlineParentNumber = Integer.ValueOf(mainlineParentNumber);
 		return this;
 	}
 
-	/*
-	 * Allows cherry-picking changes without committing them.
-	 * <p>
-	 * NOTE: The behavior of cherry-pick is undefined if you pick multiple
-	 * commits or if HEAD does not match the index state before cherry-picking.
-	 *
-	 * @param noCommit
-	 *            true to cherry-pick without committing, false to commit after
-	 *            each pick (default)
-	 * @return {@code this}
-	 * @since 3.5
-	 */
+	/// <summary>Allows cherry-picking changes without committing them.</summary>
+	/// <param name="noCommit">
+	/// true to cherry-pick without committing, false to commit after
+	///            each pick (default)
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// NOTE: The behavior of cherry-pick is undefined if you pick multiple
+	/// commits or if HEAD does not match the index state before cherry-picking.
+	/// </remarks>
 	public virtual CherryPickCommand SetNoCommit(bool noCommit) {
 		this.noCommit = noCommit;
 		return this;
 	}
 
-	/*
-	 * The progress monitor associated with the cherry-pick operation. By
-	 * default, this is set to <code>NullProgressMonitor</code>
-	 *
-	 * @see NullProgressMonitor
-	 * @param monitor
-	 *            a {@link org.eclipse.jgit.lib.ProgressMonitor}
-	 * @return {@code this}
-	 * @since 4.11
-	 */
+	/// <summary>
+	/// The progress monitor associated with the cherry-pick operation. By
+	/// default, this is set to <c>NullProgressMonitor</c>
+	/// </summary>
+	/// <seealso cref="NullProgressMonitor"/>
+	/// <param name="monitor">a <see cref="ProgressMonitor"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual CherryPickCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.INSTANCE;

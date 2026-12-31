@@ -16,61 +16,50 @@ using HttpConnectionFactory = NGit.Transport.Http.HttpConnectionFactory;
 using JDKHttpConnectionFactory = NGit.Transport.Http.JDKHttpConnectionFactory;
 using Repository = NGit.Repository;
 
-/*
- * The base class for transports that use HTTP as underlying protocol. This class
- * allows customizing HTTP connection settings.
- */
+/// <summary>
+/// The base class for transports that use HTTP as underlying protocol. This class
+/// allows customizing HTTP connection settings.
+/// </summary>
 public abstract class HttpTransport : Transport {
-	/*
-	 * factory for creating HTTP connections
-	 *
-	 * @since 3.3
-	 */
+	/// <summary>factory for creating HTTP connections</summary>
 	protected internal static volatile HttpConnectionFactory connectionFactory = new JDKHttpConnectionFactory();
 
-	/*
-	 * Get the {@link org.eclipse.jgit.transport.http.HttpConnectionFactory}
-	 * used to create new connections
-	 *
-	 * @return the {@link org.eclipse.jgit.transport.http.HttpConnectionFactory}
-	 *         used to create new connections
-	 * @since 3.3
-	 */
+	/// <summary>
+	/// Get the <see cref="HttpConnectionFactory"/>
+	/// used to create new connections
+	/// </summary>
+	/// <returns>
+	/// the <see cref="HttpConnectionFactory"/>
+	///         used to create new connections
+	/// </returns>
 	public static HttpConnectionFactory GetConnectionFactory() {
 		return connectionFactory;
 	}
 
-	/*
-	 * Set the {@link org.eclipse.jgit.transport.http.HttpConnectionFactory} to
-	 * be used to create new connections
-	 *
-	 * @param cf
-	 *            connection factory
-	 * @since 3.3
-	 */
+	/// <summary>
+	/// Set the <see cref="HttpConnectionFactory"/> to
+	/// be used to create new connections
+	/// </summary>
+	/// <param name="cf">connection factory</param>
 	public static void SetConnectionFactory(HttpConnectionFactory cf) {
 		connectionFactory = cf;
 	}
 
-	/*
-	 * Create a new transport instance.
-	 *
-	 * @param local
-	 *            the repository this instance will fetch into, or push out of.
-	 *            This must be the repository passed to
-	 *            {@link #open(Repository, URIish)}.
-	 * @param uri
-	 *            the URI used to access the remote repository. This must be the
-	 *            URI passed to {@link #open(Repository, URIish)}.
-	 */
+	/// <summary>Create a new transport instance.</summary>
+	/// <param name="local">
+	/// the repository this instance will fetch into, or push out of.
+	///            This must be the repository passed to
+	///            <see cref="Transport.Open"/>.
+	/// </param>
+	/// <param name="uri">
+	/// the URI used to access the remote repository. This must be the
+	///            URI passed to <see cref="Transport.Open"/>.
+	/// </param>
 	protected internal HttpTransport(Repository local, URIish uri) : base(local, uri) {
 	}
 
-	/*
-	 * Create a minimal HTTP transport instance not tied to a single repository.
-	 *
-	 * @param uri a {@link org.eclipse.jgit.transport.URIish} object.
-	 */
+	/// <summary>Create a minimal HTTP transport instance not tied to a single repository.</summary>
+	/// <param name="uri">a <see cref="URIish"/> object.</param>
 	protected internal HttpTransport(URIish uri) : base(uri) {
 	}
 }

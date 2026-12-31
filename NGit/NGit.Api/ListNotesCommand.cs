@@ -18,21 +18,13 @@ using Ref = NGit.Ref;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * List object notes.
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-notes.html"
- *      >Git documentation about Notes</a>
- */
+/// <summary>List object notes.</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-notes.html"/>
 public class ListNotesCommand : GitCommand<List<Note>> {
 	private string notesRef = Constants.R_NOTES_COMMITS;
 
-	/*
-	 * Constructor for ListNotesCommand.
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for ListNotesCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal ListNotesCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
@@ -61,17 +53,15 @@ public class ListNotesCommand : GitCommand<List<Note>> {
 		return notes;
 	}
 
-	/*
-	 * Set the {@code Ref} to read notes from
-	 *
-	 * @param notesRef
-	 *            the name of the {@code Ref} to read notes from. Note, the
-	 *            default value of
-	 *            {@link org.eclipse.jgit.lib.Constants#R_NOTES_COMMITS} will be
-	 *            used if nothing is set
-	 * @return {@code this}
-	 * @see Constants#R_NOTES_COMMITS
-	 */
+	/// <summary>Set the <c>Ref</c> to read notes from</summary>
+	/// <param name="notesRef">
+	/// the name of the <c>Ref</c> to read notes from. Note, the
+	///            default value of
+	///            <see cref="Constants.R_NOTES_COMMITS"/> will be
+	///            used if nothing is set
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <seealso cref="Constants.R_NOTES_COMMITS"/>
 	public virtual ListNotesCommand SetNotesRef(string notesRef) {
 		CheckCallable();
 		this.notesRef = notesRef;

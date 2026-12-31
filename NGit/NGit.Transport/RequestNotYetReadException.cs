@@ -11,26 +11,18 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * Indicates that a client request has not yet been read from the wire.
- *
- * @since 2.0
- */
+/// <summary>Indicates that a client request has not yet been read from the wire.</summary>
 public class RequestNotYetReadException : System.InvalidOperationException {
-	/*
-	 * Initialize with no message.
-	 */
+	/// <summary>Initialize with no message.</summary>
 	public RequestNotYetReadException() {
 		// Do not set a message.
 	}
 
-	/*
-	 * <p>Constructor for RequestNotYetReadException.</p>
-	 *
-	 * @param msg
-	 *            a message explaining the state. This message should not
-	 *            be shown to an end-user.
-	 */
+	/// <summary>Constructor for RequestNotYetReadException.</summary>
+	/// <param name="msg">
+	/// a message explaining the state. This message should not
+	///            be shown to an end-user.
+	/// </param>
 	public RequestNotYetReadException(string msg) : base(msg) {
 	}
 }

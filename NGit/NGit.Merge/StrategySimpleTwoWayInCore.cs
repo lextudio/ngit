@@ -22,21 +22,19 @@ using ObjectInserter = NGit.ObjectInserter;
 using Repository = NGit.Repository;
 using UnmergedPathException = NGit.Errors.UnmergedPathException;
 
-/*
- * Merges two commits together in-memory, ignoring any working directory.
- * <p>
- * The strategy chooses a path from one of the two input trees if the path is
- * unchanged in the other relative to their common merge base tree. This is a
- * trivial 3-way merge (at the file path level only).
- * <p>
- * Modifications of the same file path (content and/or file mode) by both input
- * trees will cause a merge conflict, as this strategy does not attempt to merge
- * file contents.
- */
+/// <summary>Merges two commits together in-memory, ignoring any working directory.</summary>
+/// <remarks>
+/// <para>
+/// The strategy chooses a path from one of the two input trees if the path is
+/// unchanged in the other relative to their common merge base tree. This is a
+/// trivial 3-way merge (at the file path level only).
+/// </para><para>
+/// Modifications of the same file path (content and/or file mode) by both input
+/// trees will cause a merge conflict, as this strategy does not attempt to merge
+/// file contents.</para>
+/// </remarks>
 public class StrategySimpleTwoWayInCore : ThreeWayMergeStrategy {
-	/*
-	 * Create a new instance of the strategy.
-	 */
+	/// <summary>Create a new instance of the strategy.</summary>
 	protected internal StrategySimpleTwoWayInCore() {
 		//
 	}

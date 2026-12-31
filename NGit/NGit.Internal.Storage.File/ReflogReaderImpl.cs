@@ -17,18 +17,12 @@ using ReflogEntry = NGit.ReflogEntry;
 using ReflogReader = NGit.ReflogReader;
 using Repository = NGit.Repository;
 
-/*
- * Utility for reading reflog entries
- */
+/// <summary>Utility for reading reflog entries</summary>
 internal class ReflogReaderImpl : ReflogReader {
 	private File logName;
 
-	/*
-	 * @param db
-	 *            repository to read reflogs from
-	 * @param refname
-	 *            {@code Ref} name
-	 */
+	/// <param name="db">repository to read reflogs from</param>
+	/// <param name="refname"><c>Ref</c> name</param>
 	internal ReflogReaderImpl(Repository db, string refname) {
 		File logBaseDir = refname.Equals(Constants.HEAD) ? db.Directory : db.CommonDirectory;
 		logName = new File(logBaseDir, Constants.L_LOGS + refname);

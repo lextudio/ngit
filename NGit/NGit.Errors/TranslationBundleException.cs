@@ -11,44 +11,33 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * Common base class for all translation bundle related exceptions.
- */
+/// <summary>Common base class for all translation bundle related exceptions.</summary>
 public abstract class TranslationBundleException : Sharpen.RuntimeException {
 	private readonly System.Type bundleClass;
 
 	private readonly global::Sharpen.Locale locale;
 
-	/*
-	 * Construct an instance of
-	 * {@link org.eclipse.jgit.errors.TranslationBundleException}
-	 *
-	 * @param message
-	 *            exception message
-	 * @param bundleClass
-	 *            bundle class for which the exception occurred
-	 * @param locale
-	 *            locale for which the exception occurred
-	 * @param cause
-	 *            original exception that caused this exception. Usually thrown
-	 *            from the {@link java.util.ResourceBundle} class.
-	 */
+	/// <summary>
+	/// Construct an instance of
+	/// <see cref="TranslationBundleException"/>
+	/// </summary>
+	/// <param name="message">exception message</param>
+	/// <param name="bundleClass">bundle class for which the exception occurred</param>
+	/// <param name="locale">locale for which the exception occurred</param>
+	/// <param name="cause">
+	/// original exception that caused this exception. Usually thrown
+	///            from the <c>java.util.ResourceBundle</c> class.
+	/// </param>
 	protected internal TranslationBundleException(string message, System.Type bundleClass, global::Sharpen.Locale locale, System.Exception cause) : base(message, cause) {
 		this.bundleClass = bundleClass;
 		this.locale = locale;
 	}
 
-	/*
-	 * Get bundle class
-	 *
-	 * @return bundle class for which the exception occurred
-	 */
+	/// <summary>Get bundle class</summary>
+	/// <value>bundle class for which the exception occurred</value>
 	public System.Type BundleClass => bundleClass;
 
-	/*
-	 * Get locale for which the exception occurred
-	 *
-	 * @return locale for which the exception occurred
-	 */
+	/// <summary>Get locale for which the exception occurred</summary>
+	/// <value>locale for which the exception occurred</value>
 	public global::Sharpen.Locale Locale => locale;
 }

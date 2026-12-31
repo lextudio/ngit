@@ -14,76 +14,73 @@ namespace NGit.Transport;
 using Sharpen;
 using Ref = NGit.Ref;
 
-/*
- * Represent connection for operation on a remote repository.
- * <p>
- * Currently all operations on remote repository (fetch and push) provide
- * information about remote refs. Every connection is able to be closed and
- * should be closed - this is a connection client responsibility.
- *
- * @see Transport
- */
+/// <summary>Represent connection for operation on a remote repository.</summary>
+/// <seealso cref="Transport"/>
+/// <remarks>
+/// Currently all operations on remote repository (fetch and push) provide
+/// information about remote refs. Every connection is able to be closed and
+/// should be closed - this is a connection client responsibility.
+/// </remarks>
 public interface Connection : AutoCloseable {
-	/*
-	 * Get the complete map of refs advertised as available for fetching or
-	 * pushing.
-	 *
-	 * @return available/advertised refs: map of refname to ref. Never null. Not
-	 *         modifiable. The collection can be empty if the remote side has no
-	 *         refs (it is an empty/newly created repository).
-	 */
+	/// <summary>
+	/// Get the complete map of refs advertised as available for fetching or
+	/// pushing.
+	/// </summary>
+	/// <value>
+	/// available/advertised refs: map of refname to ref. Never null. Not
+	///         modifiable. The collection can be empty if the remote side has no
+	///         refs (it is an empty/newly created repository).
+	/// </value>
 	Map<string, Ref> RefsMap { get; }
 
-	/*
-	 * Get the complete list of refs advertised as available for fetching or
-	 * pushing.
-	 * <p>
-	 * The returned refs may appear in any order. If the caller needs these to
-	 * be sorted, they should be copied into a new array or List and then sorted
-	 * by the caller as necessary.
-	 *
-	 * @return available/advertised refs. Never null. Not modifiable. The
-	 *         collection can be empty if the remote side has no refs (it is an
-	 *         empty/newly created repository).
-	 */
+	/// <summary>
+	/// Get the complete list of refs advertised as available for fetching or
+	/// pushing.
+	/// </summary>
+	/// <value>
+	/// available/advertised refs. Never null. Not modifiable. The
+	///         collection can be empty if the remote side has no refs (it is an
+	///         empty/newly created repository).
+	/// </value>
+	/// <remarks>
+	/// The returned refs may appear in any order. If the caller needs these to
+	/// be sorted, they should be copied into a new array or List and then sorted
+	/// by the caller as necessary.
+	/// </remarks>
 	Collection<Ref> Refs { get; }
 
-	/*
-	 * Get a single advertised ref by name.
-	 * <p>
-	 * The name supplied should be valid ref name. To get a peeled value for a
-	 * ref (aka <code>refs/tags/v1.0^{}</code>) use the base name (without
-	 * the <code>^{}</code> suffix) and look at the peeled object id.
-	 *
-	 * @param name
-	 *            name of the ref to obtain.
-	 * @return the requested ref; null if the remote did not advertise this ref.
-	 */
+	/// <summary>Get a single advertised ref by name.</summary>
+	/// <param name="name">name of the ref to obtain.</param>
+	/// <returns>the requested ref; null if the remote did not advertise this ref.</returns>
+	/// <remarks>
+	/// The name supplied should be valid ref name. To get a peeled value for a
+	/// ref (aka <c>refs/tags/v1.0^{}</c>) use the base name (without
+	/// the <c>^{}</c> suffix) and look at the peeled object id.
+	/// </remarks>
 	Ref GetRef(string name);
 
-	/*
-	 * Get the additional messages, if any, returned by the remote process.
-	 * <p>
-	 * These messages are most likely informational or error messages, sent by
-	 * the remote peer, to help the end-user correct any problems that may have
-	 * prevented the operation from completing successfully. Application UIs
-	 * should try to show these in an appropriate context.
-	 * <p>
-	 * The message buffer is available after {@link #close()} has been called.
-	 * Prior to closing the connection, the message buffer may be empty.
-	 *
-	 * @return the messages returned by the remote, most likely terminated by a
-	 *         newline (LF) character. The empty string is returned if the
-	 *         remote produced no additional messages.
-	 */
+	/// <summary>Get the additional messages, if any, returned by the remote process.</summary>
+	/// <returns>
+	/// the messages returned by the remote, most likely terminated by a
+	///         newline (LF) character. The empty string is returned if the
+	///         remote produced no additional messages.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// These messages are most likely informational or error messages, sent by
+	/// the remote peer, to help the end-user correct any problems that may have
+	/// prevented the operation from completing successfully. Application UIs
+	/// should try to show these in an appropriate context.
+	/// </para><para>
+	/// The message buffer is available after <c>close()</c> has been called.
+	/// Prior to closing the connection, the message buffer may be empty.</para>
+	/// </remarks>
 	string GetMessages();
 
-	/*
-	 * User agent advertised by the remote server.
-	 *
-	 * @return agent (version of Git) running on the remote server. Null if the
-	 *         server does not advertise this version.
-	 * @since 4.0
-	 */
+	/// <summary>User agent advertised by the remote server.</summary>
+	/// <value>
+	/// agent (version of Git) running on the remote server. Null if the
+	///         server does not advertise this version.
+	/// </value>
 	string PeerUserAgent { get; }
 }

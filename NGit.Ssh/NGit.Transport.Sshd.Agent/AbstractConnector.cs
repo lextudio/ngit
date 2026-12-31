@@ -15,34 +15,22 @@ using SshAgentConstants = SshdSharp.Agent.SshAgentConstants;
 using SshException = SshdSharp.Common.SshException;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 
-/*
- * Provides some utility methods for implementing {@link Connector}s.
- *
- * @since 6.0
- */
+/// <summary>Provides some utility methods for implementing <see cref="Connector"/>s.</summary>
 public abstract class AbstractConnector : Connector {
 	// A somewhat sane lower bound for the maximum reply length
 	private const int MIN_REPLY_LENGTH = 8 * 1024;
 
-	/*
-	 * Default maximum reply length. 256kB is the OpenSSH limit.
-	 */
+	/// <summary>Default maximum reply length. 256kB is the OpenSSH limit.</summary>
 	protected internal const int DEFAULT_MAX_REPLY_LENGTH = 256 * 1024;
 
 	private readonly int maxReplyLength;
 
-	/*
-	 * Creates a new instance using the {@link #DEFAULT_MAX_REPLY_LENGTH}.
-	 */
+	/// <summary>Creates a new instance using the <see cref="AbstractConnector.DEFAULT_MAX_REPLY_LENGTH"/>.</summary>
 	protected internal AbstractConnector() : this(DEFAULT_MAX_REPLY_LENGTH) {
 	}
 
-	/*
-	 * Creates a new instance.
-	 *
-	 * @param maxReplyLength
-	 *            maximum number of payload bytes we're ready to accept
-	 */
+	/// <summary>Creates a new instance.</summary>
+	/// <param name="maxReplyLength">maximum number of payload bytes we're ready to accept</param>
 	protected internal AbstractConnector(int maxReplyLength) {
 		if (maxReplyLength < MIN_REPLY_LENGTH) {
 			throw new System.ArgumentException("Maximum payload length too small");
@@ -51,25 +39,20 @@ public abstract class AbstractConnector : Connector {
 		this.maxReplyLength = maxReplyLength;
 	}
 
-	/*
-	 * Retrieves the maximum message length this {@link AbstractConnector} is
-	 * configured for.
-	 *
-	 * @return the maximum message length
-	 */
+	/// <summary>
+	/// Retrieves the maximum message length this <see cref="AbstractConnector"/> is
+	/// configured for.
+	/// </summary>
+	/// <value>the maximum message length</value>
 	protected internal virtual int MaximumMessageLength => this.maxReplyLength;
 
-	/*
-	 * Prepares a message for sending by inserting the command and message
-	 * length.
-	 *
-	 * @param command
-	 *            SSH agent command the request is for
-	 * @param message
-	 *            about to be sent, including the 5 spare bytes at the front
-	 * @throws IllegalArgumentException
-	 *             if {@code message} has less than 5 bytes
-	 */
+	/// <summary>
+	/// Prepares a message for sending by inserting the command and message
+	/// length.
+	/// </summary>
+	/// <param name="command">SSH agent command the request is for</param>
+	/// <param name="message">about to be sent, including the 5 spare bytes at the front</param>
+	/// <exception cref="System.ArgumentException">if <c>message</c> has less than 5 bytes</exception>
 	protected internal virtual void PrepareMessage(byte command, byte[] message) {
 		Objects.RequireNonNull<byte[]>(message);
 		if (message.Length < 5) {
@@ -80,17 +63,11 @@ public abstract class AbstractConnector : Connector {
 		message[4] = command;
 	}
 
-	/*
-	 * Checks the received length of a reply.
-	 *
-	 * @param command
-	 *            SSH agent command the reply is for
-	 * @param length
-	 *            length as received: number of payload bytes
-	 * @return the length as an {@code int}
-	 * @throws IOException
-	 *             if the length is invalid
-	 */
+	/// <summary>Checks the received length of a reply.</summary>
+	/// <param name="command">SSH agent command the reply is for</param>
+	/// <param name="length">length as received: number of payload bytes</param>
+	/// <returns>the length as an <c>int</c></returns>
+	/// <exception cref="System.IO.IOException">if the length is invalid</exception>
 	protected internal virtual int ToLength(byte command, byte[] length) {
 		long l = BufferUtils.GetUInt(length);
 		if (l <= 0 || l > maxReplyLength - 4) {

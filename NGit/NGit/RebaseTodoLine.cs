@@ -13,35 +13,29 @@ using Sharpen;
 using IllegalTodoFileModification = NGit.Errors.IllegalTodoFileModification;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Describes a single line in a file formatted like the git-rebase-todo file.
- *
- * @since 3.2
- */
+/// <summary>Describes a single line in a file formatted like the git-rebase-todo file.</summary>
 public class RebaseTodoLine {
-	/*
-	 * Describes rebase actions
-	 */
+	/// <summary>Describes rebase actions</summary>
 	public class Action : Sharpen.Enum {
-		/* Use commit */
+		/// <summary>Use commit</summary>
 		public static readonly Action PICK = (Action)new Action("pick", "p").Init("PICK", 0);
 
-		/* Use commit, but edit the commit message */
+		/// <summary>Use commit, but edit the commit message</summary>
 		public static readonly Action REWORD = (Action)new Action("reword", "r").Init("REWORD", 1);
 
-		/* Use commit, but stop for amending */
+		/// <summary>Use commit, but stop for amending</summary>
 		public static readonly Action EDIT = (Action)new Action("edit", "e").Init("EDIT", 2);
 
-		/* Use commit, but meld into previous commit */
+		/// <summary>Use commit, but meld into previous commit</summary>
 		public static readonly Action SQUASH = (Action)new Action("squash", "s").Init("SQUASH", 3);
 
-		/* like "squash", but discard this commit's log message */
+		/// <summary>like "squash", but discard this commit's log message</summary>
 		public static readonly Action FIXUP = (Action)new Action("fixup", "f").Init("FIXUP", 4);
 
-		/*
-		 * A comment in the file. Also blank lines (or lines containing only
-		 * whitespaces) are reported as comments
-		 */
+		/// <summary>
+		/// A comment in the file. Also blank lines (or lines containing only
+		/// whitespaces) are reported as comments
+		/// </summary>
 		public static readonly Action COMMENT = (Action)new Action("comment", "#").Init("COMMENT", 5);
 
 		private static readonly Action[] values_ = { PICK, REWORD, EDIT, SQUASH, FIXUP, COMMENT };
@@ -63,11 +57,8 @@ public class RebaseTodoLine {
 			this.shortToken = shortToken;
 		}
 
-		/*
-		 * Get full action token name
-		 *
-		 * @return full action token name
-		 */
+		/// <summary>Get full action token name</summary>
+		/// <returns>full action token name</returns>
 		public virtual string ToToken() {
 			return this.token;
 		}
@@ -76,13 +67,9 @@ public class RebaseTodoLine {
 			return "Action[" + token + "]";
 		}
 
-		/*
-		 * Parse a token
-		 *
-		 * @param token
-		 *            token to parse
-		 * @return the Action
-		 */
+		/// <summary>Parse a token</summary>
+		/// <param name="token">token to parse</param>
+		/// <returns>the Action</returns>
 		public static RebaseTodoLine.Action Parse(string token) {
 			foreach (RebaseTodoLine.Action action in Values()) {
 				if (action.token.Equals(token) || action.shortToken.Equals(token)) {
@@ -101,12 +88,8 @@ public class RebaseTodoLine {
 
 	internal string comment;
 
-	/*
-	 * Create a new comment line
-	 *
-	 * @param newComment
-	 *            the new comment
-	 */
+	/// <summary>Create a new comment line</summary>
+	/// <param name="newComment">the new comment</param>
 	public RebaseTodoLine(string newComment) {
 		this.action = RebaseTodoLine.Action.COMMENT;
 		Comment = newComment;
@@ -114,16 +97,10 @@ public class RebaseTodoLine {
 		this.shortMessage = null;
 	}
 
-	/*
-	 * Create a new non-comment line
-	 *
-	 * @param action
-	 *            a {@link org.eclipse.jgit.lib.RebaseTodoLine.Action} object.
-	 * @param commit
-	 *            a {@link org.eclipse.jgit.lib.AbbreviatedObjectId} object.
-	 * @param shortMessage
-	 *            a {@link java.lang.String} object.
-	 */
+	/// <summary>Create a new non-comment line</summary>
+	/// <param name="action">a <see cref="RebaseTodoLine.Action"/> object.</param>
+	/// <param name="commit">a <see cref="AbbreviatedObjectId"/> object.</param>
+	/// <param name="shortMessage">a <c>java.lang.String</c> object.</param>
 	public RebaseTodoLine(RebaseTodoLine.Action action, AbbreviatedObjectId commit, string shortMessage) {
 		this.action = action;
 		this.commit = commit;
@@ -131,27 +108,23 @@ public class RebaseTodoLine {
 		this.comment = null;
 	}
 
-	/*
-	 * Get rebase action type
-	 *
-	 * @return rebase action type
-	 */
+	/// <summary>Get rebase action type</summary>
+	/// <returns>rebase action type</returns>
 	public virtual RebaseTodoLine.Action GetAction() {
 		return action;
 	}
 
-	/*
-	 * Set the action. It's not allowed to set a non-comment action on a line
-	 * which was a comment line before. But you are allowed to set the comment
-	 * action on a non-comment line and afterwards change the action back to
-	 * non-comment.
-	 *
-	 * @param newAction
-	 *            a {@link org.eclipse.jgit.lib.RebaseTodoLine.Action} object.
-	 * @throws org.eclipse.jgit.errors.IllegalTodoFileModification
-	 *             on attempt to set a non-comment action on a line which was a
-	 *             comment line before.
-	 */
+	/// <summary>
+	/// Set the action. It's not allowed to set a non-comment action on a line
+	/// which was a comment line before. But you are allowed to set the comment
+	/// action on a non-comment line and afterwards change the action back to
+	/// non-comment.
+	/// </summary>
+	/// <param name="newAction">a <see cref="RebaseTodoLine.Action"/> object.</param>
+	/// <exception cref="IllegalTodoFileModification">
+	/// on attempt to set a non-comment action on a line which was a
+	///             comment line before.
+	/// </exception>
 	public virtual void SetAction(RebaseTodoLine.Action newAction) {
 		if (!RebaseTodoLine.Action.COMMENT.Equals(action) && RebaseTodoLine.Action.COMMENT.Equals(newAction)) {
 			// transforming from non-comment to comment
@@ -169,33 +142,17 @@ public class RebaseTodoLine {
 		this.action = newAction;
 	}
 
-	/*
-	 * Get a comment
-	 *
-	 * @return a comment. If the line is a comment line then the comment is
-	 *         returned. Lines starting with # or blank lines or lines
-	 *         containing only spaces and tabs are considered as comment lines.
-	 *         The complete line is returned (e.g. including the '#')
-	 */
+	/// <summary>Get a comment</summary>
+	/// <value>
+	/// a comment. If the line is a comment line then the comment is
+	///         returned. Lines starting with # or blank lines or lines
+	///         containing only spaces and tabs are considered as comment lines.
+	///         The complete line is returned (e.g. including the '#')
+	/// </value>
 	public virtual string Comment {
 		get {
 			return comment;
 		}
-		/*
-		 * <p>
-		 * Set a comment for this line that is used if this line's
-		 * {@link org.eclipse.jgit.lib.RebaseTodoLine#action} is a {@link org.eclipse.jgit.lib.RebaseTodoLine.Action#COMMENT}
-		 * </p>
-		 * It's allowed to unset the comment by calling
-		 * <code>setComment(null)</code> <br>
-		 * A valid comment either starts with a hash (i.e. <code>'#'</code>), is an
-		 * empty string, or consists of only spaces and tabs.<br>
-		 * If the argument <code>newComment</code> doesn't match these requirements
-		 * an Exception is thrown.
-		 *
-		 * @param newComment
-		 *            the comment
-		 */
 		set {
 			if (value == null) {
 				this.comment = null;
@@ -217,31 +174,25 @@ public class RebaseTodoLine {
 		return new System.ArgumentException(MessageFormat.Format(JGitText.Get().argumentIsNotAValidCommentString, newComment));
 	}
 
-	/*
-	 * Get abbreviated commit SHA-1 of commit that action will be performed on
-	 *
-	 * @return abbreviated commit SHA-1 of commit that action will be performed
-	 *         on
-	 */
+	/// <summary>Get abbreviated commit SHA-1 of commit that action will be performed on</summary>
+	/// <value>
+	/// abbreviated commit SHA-1 of commit that action will be performed
+	///         on
+	/// </value>
 	public virtual AbbreviatedObjectId Commit => commit;
 
-	/*
-	 * Get the first line of the commit message of the commit the action will be
-	 * performed on.
-	 *
-	 * @return the first line of the commit message of the commit the action
-	 *         will be performed on.
-	 */
+	/// <summary>
+	/// Get the first line of the commit message of the commit the action will be
+	/// performed on.
+	/// </summary>
+	/// <value>
+	/// the first line of the commit message of the commit the action
+	///         will be performed on.
+	/// </value>
 	public virtual string ShortMessage {
 		get {
 			return shortMessage;
 		}
-		/*
-		 * Set short message
-		 *
-		 * @param shortMessage
-		 *            a short message.
-		 */
 		set {
 			this.shortMessage = value;
 		}

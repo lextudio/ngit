@@ -11,14 +11,12 @@
 namespace NGit.Errors;
 
 using Sharpen;
+using RevFilter = NGit.Revwalk.Filter.RevFilter;
 
-/*
- * Stops the driver loop of walker and finish with current results.
- *
- * @see org.eclipse.jgit.revwalk.filter.RevFilter
- */
+/// <summary>Stops the driver loop of walker and finish with current results.</summary>
+/// <seealso cref="RevFilter"/>
 public class StopWalkException : Sharpen.RuntimeException {
-	/* Singleton instance for throwing within a filter. */
+	/// <summary>Singleton instance for throwing within a filter.</summary>
 	public static readonly StopWalkException INSTANCE = new StopWalkException();
 
 	private StopWalkException() {

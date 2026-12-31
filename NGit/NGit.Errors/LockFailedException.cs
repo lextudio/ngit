@@ -12,53 +12,34 @@ namespace NGit.Errors;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * An exception occurring when a file cannot be locked
- */
+/// <summary>An exception occurring when a file cannot be locked</summary>
 public class LockFailedException : System.IO.IOException {
 	private global::Sharpen.File file;
 
-	/*
-	 * Constructor for LockFailedException
-	 *
-	 * @param file
-	 *            file that could not be locked
-	 * @param message
-	 *            exception message
-	 * @param cause
-	 *            cause, for later retrieval by
-	 *            {@link java.lang.Throwable#getCause()}
-	 * @since 4.1
-	 */
+	/// <summary>Constructor for LockFailedException</summary>
+	/// <param name="file">file that could not be locked</param>
+	/// <param name="message">exception message</param>
+	/// <param name="cause">
+	/// cause, for later retrieval by
+	///            <c>java.lang.Throwable.getCause()</c>
+	/// </param>
 	public LockFailedException(global::Sharpen.File file, string message, System.Exception cause) : base(message, cause) {
 		this.file = file;
 	}
 
-	/*
-	 * Construct a CannotLockException for the given file and message
-	 *
-	 * @param file
-	 *            file that could not be locked
-	 * @param message
-	 *            exception message
-	 */
+	/// <summary>Construct a CannotLockException for the given file and message</summary>
+	/// <param name="file">file that could not be locked</param>
+	/// <param name="message">exception message</param>
 	public LockFailedException(global::Sharpen.File file, string message) : base(message) {
 		this.file = file;
 	}
 
-	/*
-	 * Construct a CannotLockException for the given file
-	 *
-	 * @param file
-	 *            file that could not be locked
-	 */
+	/// <summary>Construct a CannotLockException for the given file</summary>
+	/// <param name="file">file that could not be locked</param>
 	public LockFailedException(global::Sharpen.File file) : this(file, MessageFormat.Format(JGitText.Get().cannotLock, file)) {
 	}
 
-	/*
-	 * Get the file that could not be locked
-	 *
-	 * @return file
-	 */
+	/// <summary>Get the file that could not be locked</summary>
+	/// <value>file</value>
 	public virtual global::Sharpen.File File => file;
 }

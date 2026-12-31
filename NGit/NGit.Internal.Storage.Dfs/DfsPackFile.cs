@@ -44,102 +44,83 @@ using Repository = NGit.Repository;
 using StoredObjectRepresentation = NGit.Internal.Storage.Pack.StoredObjectRepresentation;
 using StoredObjectRepresentationNotAvailableException = NGit.Errors.StoredObjectRepresentationNotAvailableException;
 
-/*
- * A Git version 2 pack file representation. A pack file contains Git objects in
- * delta packed format yielding high compression of lots of object where some
- * objects are similar.
- */
+/// <summary>
+/// A Git version 2 pack file representation. A pack file contains Git objects in
+/// delta packed format yielding high compression of lots of object where some
+/// objects are similar.
+/// </summary>
 public class DfsPackFile : BlockBasedFile {
 	private const long REF_POSITION = 0;
 
-	/*
-	 * Order objects by offset
-	 */
+	/// <summary>Order objects by offset</summary>
 	protected internal static readonly Comparator<DfsObjectToPack> OFFSET_SORT = new ComparatorLambda<DfsObjectToPack>((a, b) => Long.Signum(a.Offset - b.Offset));
 
-	/*
-	 * Loader for the default file-based {@link PackBitmapIndex} implementation.
-	 */
+	/// <summary>Loader for the default file-based <see cref="PackBitmapIndex"/> implementation.</summary>
 	public static readonly DfsPackFile.PackBitmapIndexLoader DEFAULT_BITMAP_LOADER = new DfsPackFile.StreamPackBitmapIndexLoader();
 
-	/* Index mapping {@link ObjectId} to position within the pack stream. */
+	/// <summary>Index mapping <see cref="ObjectId"/> to position within the pack stream.</summary>
 	private volatile PackIndex index;
 
-	/* Reverse version of {@link #index} mapping position to {@link ObjectId}. */
+	/// <summary>Reverse version of <c>index</c> mapping position to <see cref="ObjectId"/>.</summary>
 	private volatile PackReverseIndex reverseIndex;
 
-	/* Index of compressed bitmap mapping entire object graph. */
+	/// <summary>Index of compressed bitmap mapping entire object graph.</summary>
 	private volatile PackBitmapIndex bitmapIndex;
 
-	/* Index of compressed commit graph mapping entire object graph. */
+	/// <summary>Index of compressed commit graph mapping entire object graph.</summary>
 	private volatile CommitGraph commitGraph;
 
 	private readonly DfsPackFile.PackBitmapIndexLoader bitmapLoader;
 
-	/* Index by size */
+	/// <summary>Index by size</summary>
 	private bool objectSizeIndexLoadAttempted;
 
 	private volatile PackObjectSizeIndex objectSizeIndex;
 
-	/*
-	 * Objects we have tried to read, and discovered to be corrupt.
-	 * <p>
-	 * The list is allocated after the first corruption is found, and filled in
-	 * as more entries are discovered. Typically this list is never used, as
-	 * pack files do not usually contain corrupt objects.
-	 */
+	/// <summary>Objects we have tried to read, and discovered to be corrupt.</summary>
+	/// <remarks>
+	/// The list is allocated after the first corruption is found, and filled in
+	/// as more entries are discovered. Typically this list is never used, as
+	/// pack files do not usually contain corrupt objects.
+	/// </remarks>
 	private volatile LongList corruptObjects;
 
-	/* Lock for {@link #corruptObjects}. */
+	/// <summary>Lock for <c>corruptObjects</c>.</summary>
 	private readonly object corruptObjectsLock = new object();
 
 	private readonly DfsPackFile.IndexFactory indexFactory;
 
-	/*
-	 * Returns the indexes for this pack.
-	 * <p>
-	 * We define indexes in different sub interfaces to allow implementing the
-	 * indexes over different combinations of backends.
-	 * <p>
-	 * Implementations decide if/how to cache the indexes. The calling
-	 * DfsPackFile will keep the reference to the index as long as it needs it.
-	 */
+	/// <summary>Returns the indexes for this pack.</summary>
+	/// <remarks>
+	/// <para>
+	/// We define indexes in different sub interfaces to allow implementing the
+	/// indexes over different combinations of backends.
+	/// </para><para>
+	/// Implementations decide if/how to cache the indexes. The calling
+	/// DfsPackFile will keep the reference to the index as long as it needs it.</para>
+	/// </remarks>
 	public interface IndexFactory {
-		/*
-		 * Take care of loading the primary and reverse indexes for this pack.
-		 */
+		/// <summary>Take care of loading the primary and reverse indexes for this pack.</summary>
 		public interface PackIndexes {
-			/*
-			 * Load the primary index for the pack.
-			 *
-			 * @param ctx
-			 *            reader to find the raw bytes
-			 * @return a primary index
-			 * @throws IOException
-			 *             a problem finding/parsing the index
-			 */
+			/// <summary>Load the primary index for the pack.</summary>
+			/// <param name="ctx">reader to find the raw bytes</param>
+			/// <returns>a primary index</returns>
+			/// <exception cref="System.IO.IOException">a problem finding/parsing the index</exception>
 			PackIndex Index(DfsReader ctx);
 
-			/*
-			 * Load the reverse index of the pack
-			 *
-			 * @param ctx
-			 *            reader to find the raw bytes
-			 * @param idx
-			 *            primary index for this reverse index (probably loaded
-			 *            via #index(DfsReader))
-			 * @return the reverse index of the pack
-			 * @throws IOException
-			 *             a problem finding/parsing the reverse index
-			 */
+			/// <summary>Load the reverse index of the pack</summary>
+			/// <param name="ctx">reader to find the raw bytes</param>
+			/// <param name="idx">
+			/// primary index for this reverse index (probably loaded
+			///            via #index(DfsReader))
+			/// </param>
+			/// <returns>the reverse index of the pack</returns>
+			/// <exception cref="System.IO.IOException">a problem finding/parsing the reverse index</exception>
 			PackReverseIndex ReverseIndex(DfsReader ctx, PackIndex idx);
 		}
 
-		/*
-		 * Returns a provider of the primary and reverse indexes of this pack
-		 *
-		 * @return an implementation of the {@link PackIndexes} interface
-		 */
+		/// <summary>Returns a provider of the primary and reverse indexes of this pack</summary>
+		/// <returns>an implementation of the <see cref="DfsPackFile.IndexFactory.PackIndexes"/> interface</returns>
 		DfsPackFile.IndexFactory.PackIndexes GetPackIndexes();
 	}
 
@@ -149,29 +130,17 @@ public class DfsPackFile : BlockBasedFile {
 		}
 	}
 
-	/*
-	 * Construct a reader for an existing, packfile.
-	 *
-	 * @param cache
-	 *            cache that owns the pack data.
-	 * @param desc
-	 *            description of the pack within the DFS.
-	 */
+	/// <summary>Construct a reader for an existing, packfile.</summary>
+	/// <param name="cache">cache that owns the pack data.</param>
+	/// <param name="desc">description of the pack within the DFS.</param>
 	internal DfsPackFile(DfsBlockCache cache, DfsPackDescription desc) : this(cache, desc, DEFAULT_BITMAP_LOADER, new DfsPackFile.CachedStreamIndexFactory(cache, desc)) {
 	}
 
-	/*
-	 * Create an instance of DfsPackFile with a custom bitmap loader
-	 *
-	 * @param cache
-	 *            cache that owns the pack data
-	 * @param desc
-	 *            description of the pack within the DFS
-	 * @param bitmapLoader
-	 *            loader to get the bitmaps of this pack (if any)
-	 * @param indexFactory
-	 *            an IndexFactory to get references to the indexes of this pack
-	 */
+	/// <summary>Create an instance of DfsPackFile with a custom bitmap loader</summary>
+	/// <param name="cache">cache that owns the pack data</param>
+	/// <param name="desc">description of the pack within the DFS</param>
+	/// <param name="bitmapLoader">loader to get the bitmaps of this pack (if any)</param>
+	/// <param name="indexFactory">an IndexFactory to get references to the indexes of this pack</param>
 	public DfsPackFile(DfsBlockCache cache, DfsPackDescription desc, DfsPackFile.PackBitmapIndexLoader bitmapLoader, DfsPackFile.IndexFactory indexFactory) : base(cache, desc, PackExt.PACK) {
 		int bs = desc.GetBlockSize(PackExt.PACK);
 		if (bs > 0) {
@@ -183,18 +152,12 @@ public class DfsPackFile : BlockBasedFile {
 		this.indexFactory = indexFactory;
 	}
 
-	/*
-	 * Get description that was originally used to configure this pack file.
-	 *
-	 * @return description that was originally used to configure this pack file.
-	 */
+	/// <summary>Get description that was originally used to configure this pack file.</summary>
+	/// <value>description that was originally used to configure this pack file.</value>
 	public virtual DfsPackDescription PackDescription => desc;
 
-	/*
-	 * Whether the pack index file is loaded and cached in memory.
-	 *
-	 * @return whether the pack index file is loaded and cached in memory.
-	 */
+	/// <summary>Whether the pack index file is loaded and cached in memory.</summary>
+	/// <value>whether the pack index file is loaded and cached in memory.</value>
 	public virtual bool IsIndexLoaded => index != null;
 
 	internal virtual void SetPackIndex(PackIndex idx) {
@@ -202,32 +165,25 @@ public class DfsPackFile : BlockBasedFile {
 		index = idx;
 	}
 
-	/*
-	 * Get a view of this packfile as a set of objects
-	 * <p>
-	 * To use when the caller only needs to check inclusion (without specific
-	 * order or getting offsets).
-	 *
-	 * @param ctx
-	 *            reader context
-	 * @return a view of this packfile as a set of objects
-	 * @throws IOException
-	 *             cannot load the backing data from storage
-	 */
+	/// <summary>Get a view of this packfile as a set of objects</summary>
+	/// <param name="ctx">reader context</param>
+	/// <returns>a view of this packfile as a set of objects</returns>
+	/// <exception cref="System.IO.IOException">cannot load the backing data from storage</exception>
+	/// <remarks>
+	/// To use when the caller only needs to check inclusion (without specific
+	/// order or getting offsets).
+	/// </remarks>
 	public virtual ObjectIdSet AsObjectIdSet(DfsReader ctx) {
 		return GetPackIndex(ctx);
 	}
 
-	/*
-	 * Get the PackIndex for this PackFile.
-	 *
-	 * @param ctx
-	 *            reader context to support reading from the backing store if
-	 *            the index is not already loaded in memory.
-	 * @return the PackIndex.
-	 * @throws java.io.IOException
-	 *             the pack index is not available, or is corrupt.
-	 */
+	/// <summary>Get the PackIndex for this PackFile.</summary>
+	/// <param name="ctx">
+	/// reader context to support reading from the backing store if
+	///            the index is not already loaded in memory.
+	/// </param>
+	/// <returns>the PackIndex.</returns>
+	/// <exception cref="System.IO.IOException">the pack index is not available, or is corrupt.</exception>
 	public virtual PackIndex GetPackIndex(DfsReader ctx) {
 		if (index != null) {
 			return index;
@@ -254,16 +210,13 @@ public class DfsPackFile : BlockBasedFile {
 
 	internal bool IsGarbage => desc.PackSource == DfsObjDatabase.PackSource.UNREACHABLE_GARBAGE;
 
-	/*
-	 * Get the BitmapIndex for this PackFile.
-	 *
-	 * @param ctx
-	 *            reader context to support reading from the backing store if
-	 *            the index is not already loaded in memory.
-	 * @return the BitmapIndex.
-	 * @throws java.io.IOException
-	 *             the bitmap index is not available, or is corrupt.
-	 */
+	/// <summary>Get the BitmapIndex for this PackFile.</summary>
+	/// <param name="ctx">
+	/// reader context to support reading from the backing store if
+	///            the index is not already loaded in memory.
+	/// </param>
+	/// <returns>the BitmapIndex.</returns>
+	/// <exception cref="System.IO.IOException">the bitmap index is not available, or is corrupt.</exception>
 	public virtual PackBitmapIndex GetBitmapIndex(DfsReader ctx) {
 		if (invalid || IsGarbage || !bitmapLoader.HasBitmaps(desc)) {
 			return null;
@@ -295,17 +248,16 @@ public class DfsPackFile : BlockBasedFile {
 		return bitmapIndex;
 	}
 
-	/*
-	 * Get the Commit Graph for this PackFile.
-	 *
-	 * @param ctx
-	 *            reader context to support reading from the backing store if
-	 *            the index is not already loaded in memory.
-	 * @return {@link org.eclipse.jgit.internal.storage.commitgraph.CommitGraph},
-	 *         null if pack doesn't have it.
-	 * @throws java.io.IOException
-	 *             the Commit Graph is not available, or is corrupt.
-	 */
+	/// <summary>Get the Commit Graph for this PackFile.</summary>
+	/// <param name="ctx">
+	/// reader context to support reading from the backing store if
+	///            the index is not already loaded in memory.
+	/// </param>
+	/// <returns>
+	/// <see cref="CommitGraph"/>,
+	///         null if pack doesn't have it.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the Commit Graph is not available, or is corrupt.</exception>
 	public virtual CommitGraph GetCommitGraph(DfsReader ctx) {
 		if (invalid || IsGarbage || !desc.HasFileExt(PackExt.COMMIT_GRAPH)) {
 			return null;
@@ -331,16 +283,13 @@ public class DfsPackFile : BlockBasedFile {
 		return (changedPathsVersion == -1 || changedPathsVersion >= 2) ? commitGraph : new DfsPackFile.CommitGraphWithoutCpf(commitGraph);
 	}
 
-	/*
-	 * Get the PackReverseIndex for this PackFile.
-	 *
-	 * @param ctx
-	 *            reader context to support reading from the backing store if
-	 *            the index is not already loaded in memory
-	 * @return the PackReverseIndex
-	 * @throws java.io.IOException
-	 *             the pack index is not available, or is corrupt
-	 */
+	/// <summary>Get the PackReverseIndex for this PackFile.</summary>
+	/// <param name="ctx">
+	/// reader context to support reading from the backing store if
+	///            the index is not already loaded in memory
+	/// </param>
+	/// <returns>the PackReverseIndex</returns>
+	/// <exception cref="System.IO.IOException">the pack index is not available, or is corrupt</exception>
 	public virtual PackReverseIndex GetReverseIdx(DfsReader ctx) {
 		if (reverseIndex != null) {
 			return reverseIndex;
@@ -387,18 +336,14 @@ public class DfsPackFile : BlockBasedFile {
 		return objectSizeIndex;
 	}
 
-	/*
-	 * Check if an object is stored within this pack.
-	 *
-	 * @param ctx
-	 *            reader context to support reading from the backing store if
-	 *            the index is not already loaded in memory.
-	 * @param id
-	 *            object to be located.
-	 * @return true if the object exists in this pack; false if it does not.
-	 * @throws java.io.IOException
-	 *             the pack index is not available, or is corrupt.
-	 */
+	/// <summary>Check if an object is stored within this pack.</summary>
+	/// <param name="ctx">
+	/// reader context to support reading from the backing store if
+	///            the index is not already loaded in memory.
+	/// </param>
+	/// <param name="id">object to be located.</param>
+	/// <returns>true if the object exists in this pack; false if it does not.</returns>
+	/// <exception cref="System.IO.IOException">the pack index is not available, or is corrupt.</exception>
 	public virtual bool HasObject(DfsReader ctx, AnyObjectId id) {
 		long offset = GetPackIndex(ctx).FindOffset(id);
 		return 0 < offset && !IsCorrupt(offset);
@@ -408,18 +353,14 @@ public class DfsPackFile : BlockBasedFile {
 		return GetPackIndex(ctx).FindPosition(id);
 	}
 
-	/*
-	 * Get an object from this pack.
-	 *
-	 * @param ctx
-	 *            temporary working space associated with the calling thread.
-	 * @param id
-	 *            the object to obtain from the pack. Must not be null.
-	 * @return the object loader for the requested object if it is contained in
-	 *         this pack; null if the object was not found.
-	 * @throws IOException
-	 *             the pack file or the index could not be read.
-	 */
+	/// <summary>Get an object from this pack.</summary>
+	/// <param name="ctx">temporary working space associated with the calling thread.</param>
+	/// <param name="id">the object to obtain from the pack. Must not be null.</param>
+	/// <returns>
+	/// the object loader for the requested object if it is contained in
+	///         this pack; null if the object was not found.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the pack file or the index could not be read.</exception>
 	internal virtual ObjectLoader Get(DfsReader ctx, AnyObjectId id) {
 		long offset = GetPackIndex(ctx).FindOffset(id);
 		return 0 < offset && !IsCorrupt(offset) ? Load(ctx, offset) : null;
@@ -429,20 +370,15 @@ public class DfsPackFile : BlockBasedFile {
 		return GetPackIndex(ctx).FindOffset(id);
 	}
 
-	/*
-	 * Return objects in the list available in this pack, sorted in (pack,
-	 * offset) order.
-	 *
-	 * @param ctx
-	 *            a reader
-	 * @param objects
-	 *            objects we are looking for
-	 * @param skipFound
-	 *            ignore objects already found.
-	 * @return list of objects with pack and offset set.
-	 * @throws IOException
-	 *             an error occurred
-	 */
+	/// <summary>
+	/// Return objects in the list available in this pack, sorted in (pack,
+	/// offset) order.
+	/// </summary>
+	/// <param name="ctx">a reader</param>
+	/// <param name="objects">objects we are looking for</param>
+	/// <param name="skipFound">ignore objects already found.</param>
+	/// <returns>list of objects with pack and offset set.</returns>
+	/// <exception cref="System.IO.IOException">an error occurred</exception>
 	internal virtual List<DfsObjectToPack> FindAllFromPack(DfsReader ctx, Iterable<ObjectToPack> objects, bool skipFound) {
 		List<DfsObjectToPack> tmp = new global::NGit.Util.BlockList<DfsObjectToPack>();
 		foreach (ObjectToPack obj in objects) {
@@ -910,19 +846,19 @@ public class DfsPackFile : BlockBasedFile {
 	}
 
 	internal class Delta {
-		/* Child that applies onto this object. */
+		/// <summary>Child that applies onto this object.</summary>
 		internal readonly DfsPackFile.Delta next;
 
-		/* Offset of the delta object. */
+		/// <summary>Offset of the delta object.</summary>
 		internal readonly long deltaPos;
 
-		/* Size of the inflated delta stream. */
+		/// <summary>Size of the inflated delta stream.</summary>
 		internal readonly int deltaSize;
 
-		/* Total size of the delta's pack entry header (including base). */
+		/// <summary>Total size of the delta's pack entry header (including base).</summary>
 		internal readonly int hdrLen;
 
-		/* Offset of the base object this delta applies onto. */
+		/// <summary>Offset of the base object this delta applies onto.</summary>
 		internal readonly long basePos;
 
 		internal Delta(DfsPackFile.Delta next, long ofs, int sz, int hdrLen, long baseOffset) {
@@ -1036,36 +972,34 @@ public class DfsPackFile : BlockBasedFile {
 		}
 	}
 
-	/*
-	 * Return if this packfile has an object size index attached.
-	 *
-	 * This loads the index if it is not already in memory.
-	 *
-	 * @param ctx
-	 *            reader context to support reading from the backing store if
-	 *            the object size index is not already loaded in memory.
-	 * @return true if the packfile has an object size index.
-	 * @throws IOException
-	 *             a problem accessing storage while looking for the index
-	 */
+	/// <summary>
+	/// Return if this packfile has an object size index attached.
+	///
+	/// This loads the index if it is not already in memory.
+	/// </summary>
+	/// <param name="ctx">
+	/// reader context to support reading from the backing store if
+	///            the object size index is not already loaded in memory.
+	/// </param>
+	/// <returns>true if the packfile has an object size index.</returns>
+	/// <exception cref="System.IO.IOException">a problem accessing storage while looking for the index</exception>
 	internal virtual bool HasObjectSizeIndex(DfsReader ctx) {
 		return GetObjectSizeIndex(ctx) != null;
 	}
 
-	/*
-	 * Return minimum size for an object to be included in the object size
-	 * index.
-	 *
-	 * Caller must make sure the pack has an object size index with
-	 * {@link #hasObjectSizeIndex} before calling this method.
-	 *
-	 * @param ctx
-	 *            reader context to support reading from the backing store if
-	 *            the object size index is not already loaded in memory.
-	 * @return minimum size for indexing in bytes
-	 * @throws IOException
-	 *             no object size index or a problem loading it.
-	 */
+	/// <summary>
+	/// Return minimum size for an object to be included in the object size
+	/// index.
+	///
+	/// Caller must make sure the pack has an object size index with
+	/// <c>hasObjectSizeIndex</c> before calling this method.
+	/// </summary>
+	/// <param name="ctx">
+	/// reader context to support reading from the backing store if
+	///            the object size index is not already loaded in memory.
+	/// </param>
+	/// <returns>minimum size for indexing in bytes</returns>
+	/// <exception cref="System.IO.IOException">no object size index or a problem loading it.</exception>
 	internal virtual int GetObjectSizeIndexThreshold(DfsReader ctx) {
 		PackObjectSizeIndex idx = GetObjectSizeIndex(ctx);
 		if (idx == null) {
@@ -1075,27 +1009,32 @@ public class DfsPackFile : BlockBasedFile {
 		return idx.Threshold;
 	}
 
-	/*
-	 * Return the size of the object from the object-size index. The object
-	 * should be a blob. Any other type is not indexed and returns -1.
-	 * <p>
-	 * Caller MUST pass a valid index position, as returned by
-	 * {@link #findIdxPosition(DfsReader, AnyObjectId)} and verify the pack has
-	 * object size index (e.g. with {@link #hasObjectSizeIndex(DfsReader)})
-	 * before asking the indexed size.
-	 *
-	 * @param ctx
-	 *            reader context to support reading from the backing store if
-	 *            the object size index is not already loaded in memory.
-	 * @param idxPosition
-	 *            position in the primary index of the object we are looking
-	 *            for, as returned by findIdxPosition
-	 * @return size of the object from the index. Negative if object is not in
-	 *         the index (below threshold or not a blob)
-	 * @throws IOException
-	 *             could not read the object size index. IO problem or the pack
-	 *             doesn't have it.
-	 */
+	/// <summary>
+	/// Return the size of the object from the object-size index. The object
+	/// should be a blob. Any other type is not indexed and returns -1.
+	/// </summary>
+	/// <param name="ctx">
+	/// reader context to support reading from the backing store if
+	///            the object size index is not already loaded in memory.
+	/// </param>
+	/// <param name="idxPosition">
+	/// position in the primary index of the object we are looking
+	///            for, as returned by findIdxPosition
+	/// </param>
+	/// <returns>
+	/// size of the object from the index. Negative if object is not in
+	///         the index (below threshold or not a blob)
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// could not read the object size index. IO problem or the pack
+	///             doesn't have it.
+	/// </exception>
+	/// <remarks>
+	/// Caller MUST pass a valid index position, as returned by
+	/// <c>findIdxPosition(DfsReader, AnyObjectId)</c> and verify the pack has
+	/// object size index (e.g. with <c>hasObjectSizeIndex(DfsReader)</c>)
+	/// before asking the indexed size.
+	/// </remarks>
 	internal virtual long GetIndexedObjectSize(DfsReader ctx, int idxPosition) {
 		if (idxPosition < 0) {
 			throw new System.ArgumentException("Invalid index position");
@@ -1109,23 +1048,21 @@ public class DfsPackFile : BlockBasedFile {
 		return sizeIdx.GetSize(idxPosition);
 	}
 
-	/*
-	 * Return pack(s) with all its objects included in the bitmap.
-	 * <p>
-	 * The bitmap is modified removing the objects in the returned packs.
-	 * <p>
-	 * The list could contain more than one pack in the multipack-index case.
-	 *
-	 * @param ctx
-	 *            a reader
-	 * @param need
-	 *            bitmap with the required objects. It can be modified in this
-	 *            call. The objects from the returned packs are removed from the
-	 *            bitmap.
-	 * @return list of packs with ALL their objects in the bitmap.
-	 * @throws IOException
-	 *             error reading the bitmap index.
-	 */
+	/// <summary>Return pack(s) with all its objects included in the bitmap.</summary>
+	/// <param name="ctx">a reader</param>
+	/// <param name="need">
+	/// bitmap with the required objects. It can be modified in this
+	///            call. The objects from the returned packs are removed from the
+	///            bitmap.
+	/// </param>
+	/// <returns>list of packs with ALL their objects in the bitmap.</returns>
+	/// <exception cref="System.IO.IOException">error reading the bitmap index.</exception>
+	/// <remarks>
+	/// <para>
+	/// The bitmap is modified removing the objects in the returned packs.
+	/// </para><para>
+	/// The list could contain more than one pack in the multipack-index case.</para>
+	/// </remarks>
 	internal virtual List<DfsPackFile> FullyIncludedIn(DfsReader ctx, BitmapIndex.BitmapBuilder need) {
 		PackBitmapIndex bi = this.GetBitmapIndex(ctx);
 		if (bi != null && need.RemoveAllOrNone(bi)) {
@@ -1134,40 +1071,29 @@ public class DfsPackFile : BlockBasedFile {
 		return Collections.EmptyList<DfsPackFile>();
 	}
 
-	/*
-	 * Populates the representation object with the details of how the object at
-	 * "pos" is stored in this pack (e.g. whole or deltified, its packed
-	 * length).
-	 *
-	 * @param r
-	 *            represention object to carry data
-	 * @param offset
-	 *            offset in this pack of the object
-	 * @param ctx
-	 *            a reader
-	 * @throws IOException
-	 *             an error reading the object from disk
-	 */
+	/// <summary>
+	/// Populates the representation object with the details of how the object at
+	/// "pos" is stored in this pack (e.g. whole or deltified, its packed
+	/// length).
+	/// </summary>
+	/// <param name="r">represention object to carry data</param>
+	/// <param name="offset">offset in this pack of the object</param>
+	/// <param name="ctx">a reader</param>
+	/// <exception cref="System.IO.IOException">an error reading the object from disk</exception>
 	internal virtual void FillRepresentation(DfsObjectRepresentation r, long offset, DfsReader ctx) {
 		FillRepresentation(r, offset, ctx, GetReverseIdx(ctx));
 	}
 
-	/*
-	 * Populates the representation object with the details of how the object at
-	 * "pos" is stored in this pack (e.g. whole or deltified, its packed
-	 * length).
-	 *
-	 * @param r
-	 *            represention object to carry data
-	 * @param offset
-	 *            offset in this pack of the object
-	 * @param ctx
-	 *            a reader
-	 * @param rev
-	 *            reverse index of this pack
-	 * @throws IOException
-	 *             an error reading the object from disk
-	 */
+	/// <summary>
+	/// Populates the representation object with the details of how the object at
+	/// "pos" is stored in this pack (e.g. whole or deltified, its packed
+	/// length).
+	/// </summary>
+	/// <param name="r">represention object to carry data</param>
+	/// <param name="offset">offset in this pack of the object</param>
+	/// <param name="ctx">a reader</param>
+	/// <param name="rev">reverse index of this pack</param>
+	/// <exception cref="System.IO.IOException">an error reading the object from disk</exception>
 	internal virtual void FillRepresentation(DfsObjectRepresentation r, long offset, DfsReader ctx, PackReverseIndex rev) {
 		r.offset = offset;
 		byte[] ib = ctx.tempId;
@@ -1337,66 +1263,49 @@ public class DfsPackFile : BlockBasedFile {
 		return new BufferedInputStream(@in, bs);
 	}
 
-	/*
-	 * Loads the PackBitmapIndex associated with this packfile
-	 */
+	/// <summary>Loads the PackBitmapIndex associated with this packfile</summary>
 	public interface PackBitmapIndexLoader {
-		/*
-		 * Does this pack has bitmaps associated?
-		 *
-		 * @param desc
-		 *            the pack
-		 * @return true if the pack has bitmaps
-		 */
+		/// <summary>Does this pack has bitmaps associated?</summary>
+		/// <param name="desc">the pack</param>
+		/// <returns>true if the pack has bitmaps</returns>
 		bool HasBitmaps(DfsPackDescription desc);
 
-		/*
-		 * If the returned instance must be kept in DFS cache
-		 *
-		 * It should be true when the instance is expensive to load and can be
-		 * reused.
-		 *
-		 * @param desc
-		 *            the pack
-		 * @return true if the returned bitmap index should be kept in DFS
-		 */
+		/// <summary>
+		/// If the returned instance must be kept in DFS cache
+		///
+		/// It should be true when the instance is expensive to load and can be
+		/// reused.
+		/// </summary>
+		/// <param name="desc">the pack</param>
+		/// <returns>true if the returned bitmap index should be kept in DFS</returns>
 		bool KeepInDfs(DfsPackDescription desc);
 
-		/*
-		 * Returns a PackBitmapIndex for this pack, if the pack has bitmaps
-		 * associated.
-		 *
-		 * @param ctx
-		 *            the reader
-		 * @param pack
-		 *            the pack
-		 * @return the pack bitmap index and bytes size (when applicable)
-		 * @throws IOException
-		 *             error accessing storage
-		 */
+		/// <summary>
+		/// Returns a PackBitmapIndex for this pack, if the pack has bitmaps
+		/// associated.
+		/// </summary>
+		/// <param name="ctx">the reader</param>
+		/// <param name="pack">the pack</param>
+		/// <returns>the pack bitmap index and bytes size (when applicable)</returns>
+		/// <exception cref="System.IO.IOException">error accessing storage</exception>
 		DfsPackFile.PackBitmapIndexLoader.LoadResult LoadPackBitmapIndex(DfsReader ctx, DfsPackFile pack);
 
-		/*
-		 * The instance of the pack bitmap index and the amount of bytes loaded.
-		 *
-		 * The bytes can be 0, if the implementation doesn't do any initial
-		 * loading.
-		 */
+		/// <summary>
+		/// The instance of the pack bitmap index and the amount of bytes loaded.
+		///
+		/// The bytes can be 0, if the implementation doesn't do any initial
+		/// loading.
+		/// </summary>
 		public class LoadResult {
-			/* The loaded {@link PackBitmapIndex}. */
+			/// <summary>The loaded <see cref="PackBitmapIndex"/>.</summary>
 			public readonly PackBitmapIndex bitmapIndex;
 
-			/* The bytes read upon initial load (may be 0). */
+			/// <summary>The bytes read upon initial load (may be 0).</summary>
 			public readonly long bytesRead;
 
-			/*
-			 * Constructs the LoadResult.
-			 *
-			 * @param packBitmapIndex
-			 *            the loaded index.
-			 * @param bytesRead
-			 *            the bytes read upon loading.
-			 */
+			/// <summary>Constructs the LoadResult.</summary>
+			/// <param name="packBitmapIndex">the loaded index.</param>
+			/// <param name="bytesRead">the bytes read upon loading.</param>
 			public LoadResult(PackBitmapIndex packBitmapIndex, long bytesRead) {
 				this.bitmapIndex = packBitmapIndex;
 				this.bytesRead = bytesRead;
@@ -1404,9 +1313,7 @@ public class DfsPackFile : BlockBasedFile {
 		}
 	}
 
-	/*
-	 * Load the packbitmapindex from the BITMAP_INDEX pack extension
-	 */
+	/// <summary>Load the packbitmapindex from the BITMAP_INDEX pack extension</summary>
 	internal sealed class StreamPackBitmapIndexLoader : DfsPackFile.PackBitmapIndexLoader {
 		public bool HasBitmaps(DfsPackDescription desc) {
 			return desc.HasFileExt(PackExt.BITMAP_INDEX);
@@ -1441,21 +1348,16 @@ public class DfsPackFile : BlockBasedFile {
 		}
 	}
 
-	/*
-	 * An index factory backed by Dfs streams and references cached in
-	 * DfsBlockCache
-	 */
+	/// <summary>
+	/// An index factory backed by Dfs streams and references cached in
+	/// DfsBlockCache
+	/// </summary>
 	public sealed class CachedStreamIndexFactory : DfsPackFile.IndexFactory {
 		internal readonly DfsPackFile.CachedStreamPackIndexes indexes;
 
-		/*
-		 * An index factory
-		 *
-		 * @param cache
-		 *            DFS block cache to use for the references
-		 * @param desc
-		 *            This factory loads indexes for this package
-		 */
+		/// <summary>An index factory</summary>
+		/// <param name="cache">DFS block cache to use for the references</param>
+		/// <param name="desc">This factory loads indexes for this package</param>
 		public CachedStreamIndexFactory(DfsBlockCache cache, DfsPackDescription desc) {
 			this.indexes = new DfsPackFile.CachedStreamPackIndexes(cache, desc);
 		}
@@ -1465,22 +1367,18 @@ public class DfsPackFile : BlockBasedFile {
 		}
 	}
 
-	/*
-	 * Load primary and reverse index from Dfs streams and cache the references
-	 * in DfsBlockCache.
-	 */
+	/// <summary>
+	/// Load primary and reverse index from Dfs streams and cache the references
+	/// in DfsBlockCache.
+	/// </summary>
 	public sealed class CachedStreamPackIndexes : DfsPackFile.IndexFactory.PackIndexes {
 		internal readonly DfsBlockCache cache;
 
 		internal readonly DfsPackDescription desc;
 
-		/*
-		 * An index factory
-		 *
-		 * @param cache
-		 *            DFS block cache to use for the references
-		 * @param desc This factory loads indexes for this package
-		 */
+		/// <summary>An index factory</summary>
+		/// <param name="cache">DFS block cache to use for the references</param>
+		/// <param name="desc">This factory loads indexes for this package</param>
 		public CachedStreamPackIndexes(DfsBlockCache cache, DfsPackDescription desc) {
 			this.cache = cache;
 			this.desc = desc;
@@ -1564,12 +1462,7 @@ public class DfsPackFile : BlockBasedFile {
 		}
 	}
 
-	/*
-	 * Decorator to hide the ChangedPathFilters from the underlying commit graph
-	 *
-	 * @param delegate
-	 *            the commit graph
-	 */
+	/// <summary>Decorator to hide the ChangedPathFilters from the underlying commit graph</summary>
 	internal sealed class CommitGraphWithoutCpf : CommitGraph {
 		internal readonly CommitGraph @delegate;
 
@@ -1595,7 +1488,7 @@ public class DfsPackFile : BlockBasedFile {
 
 		public long CommitCnt => @delegate.CommitCnt;
 
-		/* @return delegate */
+		/// <returns>delegate</returns>
 		public CommitGraph Delegate() {
 			return @delegate;
 		}

@@ -12,25 +12,19 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using PackOutputStream = NGit.Internal.Storage.Pack.PackOutputStream;
 
-/*
- * DfsBlock where offsets come from the multipack index
- * <p>
- * This is the DfsBlock returned by the multipack index. It wraps the block of
- * the real file translating offsets from midx to pack.
- */
+/// <summary>DfsBlock where offsets come from the multipack index</summary>
+/// <remarks>
+/// This is the DfsBlock returned by the multipack index. It wraps the block of
+/// the real file translating offsets from midx to pack.
+/// </remarks>
 internal sealed class DfsBlockMidx : DfsBlock {
 	private readonly DfsBlock src;
 
 	private readonly long midxPackStart;
 
-	/*
-	 * Map midx offsets to a real pack block
-	 *
-	 * @param packBlock
-	 *            the real pack block
-	 * @param midxPackStart
-	 *            midx offset where the pack (of this block) starts
-	 */
+	/// <summary>Map midx offsets to a real pack block</summary>
+	/// <param name="packBlock">the real pack block</param>
+	/// <param name="midxPackStart">midx offset where the pack (of this block) starts</param>
 	internal DfsBlockMidx(DfsBlock packBlock, long midxPackStart) : base(packBlock) {
 		// Use start/end/key from the pack block
 		this.src = packBlock;

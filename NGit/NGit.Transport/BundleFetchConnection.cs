@@ -32,10 +32,10 @@ using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
 using TransportException = NGit.Errors.TransportException;
 
-/*
- * Fetch connection for bundle based classes. It used by
- * instances of {@link TransportBundle}
- */
+/// <summary>
+/// Fetch connection for bundle based classes. It used by
+/// instances of <see cref="TransportBundle"/>
+/// </summary>
 internal class BundleFetchConnection : BaseFetchConnection {
 	private readonly Transport transport;
 

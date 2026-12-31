@@ -13,32 +13,20 @@ using Sharpen;
 using ObjectId = NGit.ObjectId;
 using Repository = NGit.Repository;
 
-/*
- * Keeps the blame information for a path at certain commit.
- * <p>
- * If there is a result, it covers the whole file at that revision
- *
- * @since 7.2
- */
+/// <summary>Keeps the blame information for a path at certain commit.</summary>
+/// <remarks>If there is a result, it covers the whole file at that revision</remarks>
 public interface BlameCache {
-	/*
-	 * Gets the blame of a path at a given commit if available.
-	 * <p>
-	 * Since this cache is used in blame calculation, this get() method should
-	 * only retrieve the cache value, and not re-trigger blame calculation. In
-	 * other words, this acts as "getIfPresent", and not "computeIfAbsent".
-	 *
-	 * @param repo
-	 *            repository containing the commit
-	 * @param commitId
-	 *            we are looking at the file in this revision
-	 * @param path
-	 *            path a file in the repo
-	 *
-	 * @return the blame of a path at a given commit or null if not in cache
-	 * @throws IOException
-	 *             error retrieving/parsing values from storage
-	 */
+	/// <summary>Gets the blame of a path at a given commit if available.</summary>
+	/// <param name="repo">repository containing the commit</param>
+	/// <param name="commitId">we are looking at the file in this revision</param>
+	/// <param name="path">path a file in the repo</param>
+	/// <returns>the blame of a path at a given commit or null if not in cache</returns>
+	/// <exception cref="System.IO.IOException">error retrieving/parsing values from storage</exception>
+	/// <remarks>
+	/// Since this cache is used in blame calculation, this get() method should
+	/// only retrieve the cache value, and not re-trigger blame calculation. In
+	/// other words, this acts as "getIfPresent", and not "computeIfAbsent".
+	/// </remarks>
 	List<CacheRegion> Get(Repository repo, ObjectId commitId, string path);
 }
 

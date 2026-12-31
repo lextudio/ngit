@@ -11,18 +11,10 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * Attempt to modify a rebase-todo file in an unsupported way
- *
- * @since 3.2
- */
+/// <summary>Attempt to modify a rebase-todo file in an unsupported way</summary>
 public class IllegalTodoFileModification : System.Exception {
-	/*
-	 * Constructor for IllegalTodoFileModification
-	 *
-	 * @param msg
-	 *            error message
-	 */
+	/// <summary>Constructor for IllegalTodoFileModification</summary>
+	/// <param name="msg">error message</param>
 	public IllegalTodoFileModification(string msg) : base(msg) {
 	}
 }

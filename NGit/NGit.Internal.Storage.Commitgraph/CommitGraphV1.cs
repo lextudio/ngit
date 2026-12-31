@@ -13,11 +13,8 @@ using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Support for the commit-graph v1 format.
- *
- * @see CommitGraph
- */
+/// <summary>Support for the commit-graph v1 format.</summary>
+/// <seealso cref="CommitGraph"/>
 internal class CommitGraphV1 : CommitGraph {
 	private readonly GraphObjectIndex idx;
 

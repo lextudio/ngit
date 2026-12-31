@@ -12,27 +12,24 @@ namespace NGit.Diff;
 
 using Sharpen;
 
-/*
- * Arbitrary sequence of elements.
- * <p>
- * A sequence of elements is defined to contain elements in the index range
- * <code>[0, {@link #size()})</code>, like a standard Java List implementation.
- * Unlike a List, the members of the sequence are not directly obtainable.
- * <p>
- * Implementations of Sequence are primarily intended for use in content
- * difference detection algorithms, to produce an
- * {@link org.eclipse.jgit.diff.EditList} of {@link org.eclipse.jgit.diff.Edit}
- * instances describing how two Sequence instances differ.
- * <p>
- * To be compared against another Sequence of the same type, a supporting
- * {@link org.eclipse.jgit.diff.SequenceComparator} must also be supplied.
- */
+/// <summary>Arbitrary sequence of elements.</summary>
+/// <remarks>
+/// <para>
+/// A sequence of elements is defined to contain elements in the index range
+/// <c>[0, size())</c>, like a standard Java List implementation.
+/// Unlike a List, the members of the sequence are not directly obtainable.
+/// </para><para>
+/// Implementations of Sequence are primarily intended for use in content
+/// difference detection algorithms, to produce an
+/// <see cref="EditList"/> of <see cref="Edit"/>
+/// instances describing how two Sequence instances differ.
+/// </para><para>
+/// To be compared against another Sequence of the same type, a supporting
+/// <see cref="SequenceComparator{S}"/> must also be supplied.</para>
+/// </remarks>
 public abstract class Sequence {
 	/* @return total number of items in the sequence. */
-	/*
-	 * Get size
-	 *
-	 * @return size
-	 */
+	/// <summary>Get size</summary>
+	/// <returns>size</returns>
 	public abstract int Size();
 }

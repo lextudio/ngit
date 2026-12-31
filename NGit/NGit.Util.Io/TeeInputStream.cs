@@ -10,18 +10,19 @@
 namespace NGit.Util.Io;
 
 using Sharpen;
+using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 
-/*
- * Input stream that copies data read to another output stream.
- *
- * This stream is primarily useful with a
- * {@link org.eclipse.jgit.util.TemporaryBuffer}, where any data read or skipped
- * by the caller is also duplicated into the temporary buffer. Later the
- * temporary buffer can then be used instead of the original source stream.
- *
- * During close this stream copies any remaining data from the source stream
- * into the destination stream.
- */
+/// <summary>
+/// Input stream that copies data read to another output stream.
+///
+/// This stream is primarily useful with a
+/// <see cref="TemporaryBuffer"/>, where any data read or skipped
+/// by the caller is also duplicated into the temporary buffer. Later the
+/// temporary buffer can then be used instead of the original source stream.
+///
+/// During close this stream copies any remaining data from the source stream
+/// into the destination stream.
+/// </summary>
 public class TeeInputStream : InputStream {
 	private byte[] skipBuffer;
 
@@ -29,15 +30,12 @@ public class TeeInputStream : InputStream {
 
 	private OutputStream dst;
 
-	/*
-	 * Initialize a tee input stream.
-	 *
-	 * @param src
-	 *            source stream to consume.
-	 * @param dst
-	 *            destination to copy the source to as it is consumed. Typically
-	 *            this is a {@link org.eclipse.jgit.util.TemporaryBuffer}.
-	 */
+	/// <summary>Initialize a tee input stream.</summary>
+	/// <param name="src">source stream to consume.</param>
+	/// <param name="dst">
+	/// destination to copy the source to as it is consumed. Typically
+	///            this is a <see cref="TemporaryBuffer"/>.
+	/// </param>
 	public TeeInputStream(InputStream src, OutputStream dst) {
 		this.src = src;
 		this.dst = dst;

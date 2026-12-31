@@ -11,17 +11,17 @@ namespace NGit.Util.Io;
 
 using Sharpen;
 
-/*
- * An InputStream which reads from one or more InputStreams.
- * <p>
- * This stream may enter into an EOF state, returning -1 from any of the read
- * methods, and then later successfully read additional bytes if a new
- * InputStream is added after reaching EOF.
- * <p>
- * Currently this stream does not support the mark/reset APIs. If mark and later
- * reset functionality is needed the caller should wrap this stream with a
- * {@link java.io.BufferedInputStream}.
- */
+/// <summary>An InputStream which reads from one or more InputStreams.</summary>
+/// <remarks>
+/// <para>
+/// This stream may enter into an EOF state, returning -1 from any of the read
+/// methods, and then later successfully read additional bytes if a new
+/// InputStream is added after reaching EOF.
+/// </para><para>
+/// Currently this stream does not support the mark/reset APIs. If mark and later
+/// reset functionality is needed the caller should wrap this stream with a
+/// <c>java.io.BufferedInputStream</c>.</para>
+/// </remarks>
 public class UnionInputStream : InputStream {
 	internal sealed class InputStream_1 : InputStream {
 		internal InputStream_1() {
@@ -36,22 +36,17 @@ public class UnionInputStream : InputStream {
 
 	private readonly Deque<InputStream> streams = new ArrayDeque<InputStream>();
 
-	/*
-	 * Create an empty InputStream that is currently at EOF state.
-	 */
+	/// <summary>Create an empty InputStream that is currently at EOF state.</summary>
 	public UnionInputStream() {
 		// Do nothing.
 	}
 
-	/*
-	 * Create an InputStream that is a union of the individual streams.
-	 * <p>
-	 * As each stream reaches EOF, it will be automatically closed before bytes
-	 * from the next stream are read.
-	 *
-	 * @param inputStreams
-	 *            streams to be pushed onto this stream.
-	 */
+	/// <summary>Create an InputStream that is a union of the individual streams.</summary>
+	/// <param name="inputStreams">streams to be pushed onto this stream.</param>
+	/// <remarks>
+	/// As each stream reaches EOF, it will be automatically closed before bytes
+	/// from the next stream are read.
+	/// </remarks>
 	public UnionInputStream(params InputStream[] inputStreams) {
 		foreach (InputStream i in inputStreams) {
 			Add(i);
@@ -68,27 +63,20 @@ public class UnionInputStream : InputStream {
 		}
 	}
 
-	/*
-	 * Add the given InputStream onto the end of the stream queue.
-	 * <p>
-	 * When the stream reaches EOF it will be automatically closed.
-	 *
-	 * @param in
-	 *            the stream to add; must not be null.
-	 */
+	/// <summary>Add the given InputStream onto the end of the stream queue.</summary>
+	/// <param name="in">the stream to add; must not be null.</param>
+	/// <remarks>When the stream reaches EOF it will be automatically closed.</remarks>
 	public virtual void Add(InputStream @in) {
 		streams.Add(@in);
 	}
 
-	/*
-	 * Returns true if there are no more InputStreams in the stream queue.
-	 * <p>
-	 * If this method returns {@code true} then all read methods will signal EOF
-	 * by returning -1, until another InputStream has been pushed into the queue
-	 * with {@link #add(InputStream)}.
-	 *
-	 * @return true if there are no more streams to read from.
-	 */
+	/// <summary>Returns true if there are no more InputStreams in the stream queue.</summary>
+	/// <returns>true if there are no more streams to read from.</returns>
+	/// <remarks>
+	/// If this method returns <c>true</c> then all read methods will signal EOF
+	/// by returning -1, until another InputStream has been pushed into the queue
+	/// with <see cref="UnionInputStream.Add"/>.
+	/// </remarks>
 	public virtual bool IsEmpty() {
 		return streams.IsEmpty();
 	}

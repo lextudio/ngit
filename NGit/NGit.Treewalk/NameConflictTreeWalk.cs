@@ -10,84 +10,71 @@
 namespace NGit.Treewalk;
 
 using Sharpen;
+using DirCacheBuilder = NGit.Dircache.DirCacheBuilder;
 using Repository = NGit.Repository;
 
-/*
- * Specialized TreeWalk to detect directory-file (D/F) name conflicts.
- * <p>
- * Due to the way a Git tree is organized the standard
- * {@link org.eclipse.jgit.treewalk.TreeWalk} won't easily find a D/F conflict
- * when merging two or more trees together. In the standard TreeWalk the file
- * will be returned first, and then much later the directory will be returned.
- * This makes it impossible for the application to efficiently detect and handle
- * the conflict.
- * <p>
- * Using this walk implementation causes the directory to report earlier than
- * usual, at the same time as the non-directory entry. This permits the
- * application to handle the D/F conflict in a single step. The directory is
- * returned only once, so it does not get returned later in the iteration.
- * <p>
- * When a D/F conflict is detected
- * {@link org.eclipse.jgit.treewalk.TreeWalk#isSubtree()} will return true and
- * {@link org.eclipse.jgit.treewalk.TreeWalk#enterSubtree()} will recurse into
- * the subtree, no matter which iterator originally supplied the subtree.
- * <p>
- * Because conflicted directories report early, using this walk implementation
- * to populate a {@link org.eclipse.jgit.dircache.DirCacheBuilder} may cause the
- * automatic resorting to run and fix the entry ordering.
- * <p>
- * This walk implementation requires more CPU to implement a look-ahead and a
- * look-behind to merge a D/F pair together, or to skip a previously reported
- * directory. In typical Git repositories the look-ahead cost is 0 and the
- * look-behind doesn't trigger, as users tend not to create trees which contain
- * both "foo" as a directory and "foo.c" as a file.
- * <p>
- * In the worst-case however several thousand look-ahead steps per walk step may
- * be necessary, making the overhead quite significant. Since this worst-case
- * should never happen this walk implementation has made the time/space tradeoff
- * in favor of more-time/less-space, as that better suits the typical case.
- */
+/// <summary>Specialized TreeWalk to detect directory-file (D/F) name conflicts.</summary>
+/// <remarks>
+/// <para>
+/// Due to the way a Git tree is organized the standard
+/// <see cref="TreeWalk"/> won't easily find a D/F conflict
+/// when merging two or more trees together. In the standard TreeWalk the file
+/// will be returned first, and then much later the directory will be returned.
+/// This makes it impossible for the application to efficiently detect and handle
+/// the conflict.
+/// </para><para>
+/// Using this walk implementation causes the directory to report earlier than
+/// usual, at the same time as the non-directory entry. This permits the
+/// application to handle the D/F conflict in a single step. The directory is
+/// returned only once, so it does not get returned later in the iteration.
+/// </para><para>
+/// When a D/F conflict is detected
+/// <see cref="TreeWalk.IsSubtree"/> will return true and
+/// <see cref="TreeWalk.EnterSubtree"/> will recurse into
+/// the subtree, no matter which iterator originally supplied the subtree.
+/// </para><para>
+/// Because conflicted directories report early, using this walk implementation
+/// to populate a <see cref="DirCacheBuilder"/> may cause the
+/// automatic resorting to run and fix the entry ordering.
+/// </para><para>
+/// This walk implementation requires more CPU to implement a look-ahead and a
+/// look-behind to merge a D/F pair together, or to skip a previously reported
+/// directory. In typical Git repositories the look-ahead cost is 0 and the
+/// look-behind doesn't trigger, as users tend not to create trees which contain
+/// both "foo" as a directory and "foo.c" as a file.
+/// </para><para>
+/// In the worst-case however several thousand look-ahead steps per walk step may
+/// be necessary, making the overhead quite significant. Since this worst-case
+/// should never happen this walk implementation has made the time/space tradeoff
+/// in favor of more-time/less-space, as that better suits the typical case.</para>
+/// </remarks>
 public class NameConflictTreeWalk : TreeWalk {
 	private static readonly int TREE_MODE = global::NGit.FileMode.TREE.Bits;
 
-	/*
-	 * True if all {@link #trees} point to entries with equal names.
-	 *
-	 * If at least one tree iterator point to a different name or
-	 * reached end of the tree, the value is false.
-	 * Note: if all iterators reached end of trees, the value is true.
-	 */
+	/// <summary>
+	/// True if all <c>trees</c> point to entries with equal names.
+	///
+	/// If at least one tree iterator point to a different name or
+	/// reached end of the tree, the value is false.
+	/// Note: if all iterators reached end of trees, the value is true.
+	/// </summary>
 	private bool allTreesNamesMatchFastMinRef;
 
 	private AbstractTreeIterator dfConflict;
 
-	/*
-	 * Create a new tree walker for a given repository.
-	 *
-	 * @param repo
-	 *            the repository the walker will obtain data from.
-	 */
+	/// <summary>Create a new tree walker for a given repository.</summary>
+	/// <param name="repo">the repository the walker will obtain data from.</param>
 	public NameConflictTreeWalk(Repository repo) : base(repo) {
 	}
 
-	/*
-	 * Create a new tree walker for a given repository.
-	 *
-	 * @param repo
-	 *            the repository the walker will obtain data from.
-	 * @param or
-	 *            the reader the walker will obtain tree data from.
-	 * @since 4.3
-	 */
+	/// <summary>Create a new tree walker for a given repository.</summary>
+	/// <param name="repo">the repository the walker will obtain data from.</param>
+	/// <param name="or">the reader the walker will obtain tree data from.</param>
 	public NameConflictTreeWalk(Repository repo, global::NGit.ObjectReader or) : base(repo, or) {
 	}
 
-	/*
-	 * Create a new tree walker for a given repository.
-	 *
-	 * @param or
-	 *            the reader the walker will obtain tree data from.
-	 */
+	/// <summary>Create a new tree walker for a given repository.</summary>
+	/// <param name="or">the reader the walker will obtain tree data from.</param>
 	public NameConflictTreeWalk(global::NGit.ObjectReader or) : base(or) {
 	}
 
@@ -393,19 +380,20 @@ public class NameConflictTreeWalk : TreeWalk {
 		return false;
 	}
 
-	/*
-	 * True if the current entry is covered by a directory/file conflict.
-	 *
-	 * This means that for some prefix of the current entry's path, this walk
-	 * has detected a directory/file conflict. Also true if the current entry
-	 * itself is a directory/file conflict.
-	 *
-	 * Example: If this TreeWalk points to foo/bar/a.txt and this method returns
-	 * true then you know that either for path foo or for path foo/bar files and
-	 * folders were detected.
-	 *
-	 * @return <code>true</code> if the current entry is covered by a
-	 *         directory/file conflict, <code>false</code> otherwise
-	 */
+	/// <summary>
+	/// True if the current entry is covered by a directory/file conflict.
+	///
+	/// This means that for some prefix of the current entry's path, this walk
+	/// has detected a directory/file conflict. Also true if the current entry
+	/// itself is a directory/file conflict.
+	///
+	/// Example: If this TreeWalk points to foo/bar/a.txt and this method returns
+	/// true then you know that either for path foo or for path foo/bar files and
+	/// folders were detected.
+	/// </summary>
+	/// <value>
+	/// <c>true</c> if the current entry is covered by a
+	///         directory/file conflict, <c>false</c> otherwise
+	/// </value>
 	public virtual bool IsDirectoryFileConflict => dfConflict != null;
 }

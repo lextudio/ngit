@@ -17,21 +17,16 @@ using ObjectStream = NGit.ObjectStream;
 using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Detects Large File pointers, as described in [1] in Git repository.
- *
- * [1] https://github.com/github/git-lfs/blob/master/docs/spec.md
- *
- * @since 4.7
- */
+/// <summary>
+/// Detects Large File pointers, as described in [1] in Git repository.
+///
+/// [1] https://github.com/github/git-lfs/blob/master/docs/spec.md
+/// </summary>
 public class LfsPointerFilter : TreeFilter {
 	private LfsPointer pointer;
 
-	/*
-	 * Get the field <code>pointer</code>.
-	 *
-	 * @return {@link org.eclipse.jgit.lfs.LfsPointer} or {@code null}
-	 */
+	/// <summary>Get the field <c>pointer</c>.</summary>
+	/// <value><see cref="LfsPointer"/> or <c>null</c></value>
 	public virtual LfsPointer Pointer => pointer;
 
 	public override bool Include(TreeWalk walk) {

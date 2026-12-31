@@ -10,42 +10,32 @@
 namespace NGit.Errors;
 
 using Sharpen;
+using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 
-/*
- * An {@link org.eclipse.jgit.lib.AbbreviatedObjectId} cannot be extended.
- */
+/// <summary>An <see cref="AbbreviatedObjectId"/> cannot be extended.</summary>
 public class AmbiguousObjectException : System.IO.IOException {
 	private readonly global::NGit.AbbreviatedObjectId missing;
 
 	private readonly Collection<ObjectId> candidates;
 
-	/*
-	 * Construct a MissingObjectException for the specified object id. Expected
-	 * type is reported to simplify tracking down the problem.
-	 *
-	 * @param id
-	 *            SHA-1
-	 * @param candidates
-	 *            the candidate matches returned by the ObjectReader.
-	 */
+	/// <summary>
+	/// Construct a MissingObjectException for the specified object id. Expected
+	/// type is reported to simplify tracking down the problem.
+	/// </summary>
+	/// <param name="id">SHA-1</param>
+	/// <param name="candidates">the candidate matches returned by the ObjectReader.</param>
 	public AmbiguousObjectException(global::NGit.AbbreviatedObjectId id, Collection<ObjectId> candidates) : base(MessageFormat.Format(JGitText.Get().ambiguousObjectAbbreviation, id.Name())) {
 		this.missing = id;
 		this.candidates = candidates;
 	}
 
-	/*
-	 * Get the {@code AbbreviatedObjectId} that has more than one result
-	 *
-	 * @return the {@code AbbreviatedObjectId} that has more than one result
-	 */
+	/// <summary>Get the <c>AbbreviatedObjectId</c> that has more than one result</summary>
+	/// <value>the <c>AbbreviatedObjectId</c> that has more than one result</value>
 	public virtual global::NGit.AbbreviatedObjectId AbbreviatedObjectId => missing;
 
-	/*
-	 * Get the matching candidates (or at least a subset of them)
-	 *
-	 * @return the matching candidates (or at least a subset of them)
-	 */
+	/// <summary>Get the matching candidates (or at least a subset of them)</summary>
+	/// <value>the matching candidates (or at least a subset of them)</value>
 	public virtual Collection<ObjectId> Candidates => candidates;
 }

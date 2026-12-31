@@ -12,15 +12,15 @@ namespace NGit.Util.Io;
 using Sharpen;
 using RawText = NGit.Diff.RawText;
 
-/*
- * An OutputStream that expands LF to CRLF.
- *
- * Existing CRLF are not expanded to CRCRLF, but retained as is.
- *
- * A binary check on the first {@link RawText#getBufferSize()} bytes is
- * performed and in case of binary files, canonicalization is turned off (for
- * the complete file).
- */
+/// <summary>
+/// An OutputStream that expands LF to CRLF.
+///
+/// Existing CRLF are not expanded to CRCRLF, but retained as is.
+///
+/// A binary check on the first <see cref="RawText.GetBufferSize"/> bytes is
+/// performed and in case of binary files, canonicalization is turned off (for
+/// the complete file).
+/// </summary>
 public class AutoCRLFOutputStream : OutputStream {
 	private readonly OutputStream @out;
 
@@ -36,22 +36,14 @@ public class AutoCRLFOutputStream : OutputStream {
 
 	private bool isBinary;
 
-	/*
-	 * <p>Constructor for AutoCRLFOutputStream.</p>
-	 *
-	 * @param out a {@link java.io.OutputStream} object.
-	 */
+	/// <summary>Constructor for AutoCRLFOutputStream.</summary>
+	/// <param name="out">a <c>java.io.OutputStream</c> object.</param>
 	public AutoCRLFOutputStream(OutputStream @out) : this(@out, true) {
 	}
 
-	/*
-	 * <p>Constructor for AutoCRLFOutputStream.</p>
-	 *
-	 * @param out a {@link java.io.OutputStream} object.
-	 * @param detectBinary
-	 *            whether binaries should be detected
-	 * @since 4.3
-	 */
+	/// <summary>Constructor for AutoCRLFOutputStream.</summary>
+	/// <param name="out">a <c>java.io.OutputStream</c> object.</param>
+	/// <param name="detectBinary">whether binaries should be detected</param>
 	public AutoCRLFOutputStream(OutputStream @out, bool detectBinary) {
 		// avoid to write single lines directly to FileOutputStream:
 		this.@out = @out is BufferedOutputStream ? @out : new BufferedOutputStream(@out);

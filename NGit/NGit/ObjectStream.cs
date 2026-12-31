@@ -11,31 +11,22 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * Stream of data coming from an object loaded by {@link org.eclipse.jgit.lib.ObjectLoader}.
- */
+/// <summary>Stream of data coming from an object loaded by <see cref="ObjectLoader"/>.</summary>
 public abstract class ObjectStream : InputStream {
-	/*
-	 * Get Git object type, see {@link Constants}.
-	 *
-	 * @return Git object type, see {@link Constants}.
-	 */
+	/// <summary>Get Git object type, see <see cref="Constants"/>.</summary>
+	/// <value>Git object type, see <see cref="Constants"/>.</value>
 	public abstract int Type { get; }
 
-	/*
-	 * Get total size of object in bytes
-	 *
-	 * @return total size of object in bytes
-	 */
+	/// <summary>Get total size of object in bytes</summary>
+	/// <value>total size of object in bytes</value>
 	public abstract long Size { get; }
 
-	/*
-	 * Simple stream around the cached byte array created by a loader.
-	 * <p>
-	 * ObjectLoader implementations can use this stream type when the object's
-	 * content is small enough to be accessed as a single byte array, but the
-	 * application has still requested it in stream format.
-	 */
+	/// <summary>Simple stream around the cached byte array created by a loader.</summary>
+	/// <remarks>
+	/// ObjectLoader implementations can use this stream type when the object's
+	/// content is small enough to be accessed as a single byte array, but the
+	/// application has still requested it in stream format.
+	/// </remarks>
 	public class SmallStream : ObjectStream {
 		internal readonly int type;
 
@@ -45,23 +36,14 @@ public abstract class ObjectStream : InputStream {
 
 		internal int mark;
 
-		/*
-		 * Create the stream from an existing loader's cached bytes.
-		 *
-		 * @param loader
-		 *            the loader.
-		 */
+		/// <summary>Create the stream from an existing loader's cached bytes.</summary>
+		/// <param name="loader">the loader.</param>
 		public SmallStream(ObjectLoader loader) : this(loader.Type, loader.CachedBytes) {
 		}
 
-		/*
-		 * Create the stream from an existing byte array and type.
-		 *
-		 *@param type
-		 *            the type constant for the object.
-		 *@param data
-		 *            the fully inflated content of the object.
-		 */
+		/// <summary>Create the stream from an existing byte array and type.</summary>
+		/// <param name="type">the type constant for the object.</param>
+		/// <param name="data">the fully inflated content of the object.</param>
 		public SmallStream(int type, byte[] data) {
 			this.type = type;
 			this.data = data;
@@ -111,12 +93,11 @@ public abstract class ObjectStream : InputStream {
 		}
 	}
 
-	/*
-	 * Simple filter stream around another stream.
-	 * <p>
-	 * ObjectLoader implementations can use this stream type when the object's
-	 * content is available from a standard InputStream.
-	 */
+	/// <summary>Simple filter stream around another stream.</summary>
+	/// <remarks>
+	/// ObjectLoader implementations can use this stream type when the object's
+	/// content is available from a standard InputStream.
+	/// </remarks>
 	public class Filter : ObjectStream {
 		internal readonly int type;
 
@@ -124,18 +105,14 @@ public abstract class ObjectStream : InputStream {
 
 		internal readonly InputStream @in;
 
-		/*
-		 * Create a filter stream for an object.
-		 *
-		 * @param type
-		 *            the type of the object.
-		 * @param size
-		 *            total size of the object, in bytes.
-		 * @param in
-		 *            stream the object's raw data is available from. This
-		 *            stream should be buffered with some reasonable amount of
-		 *            buffering.
-		 */
+		/// <summary>Create a filter stream for an object.</summary>
+		/// <param name="type">the type of the object.</param>
+		/// <param name="size">total size of the object, in bytes.</param>
+		/// <param name="in">
+		/// stream the object's raw data is available from. This
+		///            stream should be buffered with some reasonable amount of
+		///            buffering.
+		/// </param>
 		public Filter(int type, long size, InputStream @in) {
 			this.type = type;
 			this.size = size;

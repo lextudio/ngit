@@ -13,12 +13,9 @@ using Sharpen;
 using NB = NGit.Util.NB;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 
-/*
- * Creates the version 2 pack table of contents files.
- *
- * @see BasePackIndexWriter
- * @see PackIndexV2
- */
+/// <summary>Creates the version 2 pack table of contents files.</summary>
+/// <seealso cref="BasePackIndexWriter"/>
+/// <seealso cref="PackIndexV2"/>
 internal class PackIndexWriterV2 : BasePackIndexWriter {
 	private const int MAX_OFFSET_32 = 0x7fffffff;
 

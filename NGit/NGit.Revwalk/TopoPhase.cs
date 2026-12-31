@@ -41,17 +41,14 @@ internal class TopoPhase {
 		}
 	}
 
-	/*
-	 * If the queue is not empty and the head of the queue has an effective
-	 * generation equal to or higher than {@code minGeneration}, it is removed
-	 * from the queue and returned.
-	 * <p>
-	 * Otherwise, {@code null} is returned
-	 *
-	 * @param minGeneration
-	 *            The minimum desired generation number
-	 * @return The head of the queue or {@code null}
-	 */
+	/// <summary>
+	/// If the queue is not empty and the head of the queue has an effective
+	/// generation equal to or higher than <c>minGeneration</c>, it is removed
+	/// from the queue and returned.
+	/// </summary>
+	/// <param name="minGeneration">The minimum desired generation number</param>
+	/// <returns>The head of the queue or <c>null</c></returns>
+	/// <remarks>Otherwise, <c>null</c> is returned</remarks>
 	internal RevCommit TryRemove(int minGeneration) {
 		RevCommit candidate = queue.Peek();
 		if (candidate == null) {

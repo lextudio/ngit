@@ -29,31 +29,18 @@ using RefAdvancerWalk = NGit.Internal.Revwalk.RefAdvancerWalk;
 using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 
-/*
- * Helper to write multipack indexes.
- */
+/// <summary>Helper to write multipack indexes.</summary>
 public class MidxWriter {
-	/*
-	 * Do not build a midx if there are less than this amount of packs to cover.
-	 */
+	/// <summary>Do not build a midx if there are less than this amount of packs to cover.</summary>
 	private const int MIN_PACKS_FOR_MIDX = 2;
 
-	/*
-	 * Write a mdix over the packs
-	 *
-	 * @param pm
-	 *            a progress monitor
-	 * @param repo
-	 *            the repository
-	 * @param packs
-	 *            packs to cover with the midx
-	 * @param midxOut
-	 *            file to write the resulting midx
-	 * @param packConfig
-	 *            config for the bitmap writing. Null to skip writing bitmaps.
-	 * @throws IOException
-	 *             an error reading any of the input packs or indexes
-	 */
+	/// <summary>Write a mdix over the packs</summary>
+	/// <param name="pm">a progress monitor</param>
+	/// <param name="repo">the repository</param>
+	/// <param name="packs">packs to cover with the midx</param>
+	/// <param name="midxOut">file to write the resulting midx</param>
+	/// <param name="packConfig">config for the bitmap writing. Null to skip writing bitmaps.</param>
+	/// <exception cref="System.IO.IOException">an error reading any of the input packs or indexes</exception>
 	public static void WriteMidx(ProgressMonitor pm, Repository repo, Collection<Pack> packs, File midxOut, PackConfig packConfig) {
 		List<Pack> packList = FlattenMidxPackList(packs).Stream().Sorted(Comparator.Comparing<Pack, string>(new FunctionLambda<Pack, string>((a0_) => a0_.PackName))).ToList();
 		if (packList.Size() < MIN_PACKS_FOR_MIDX) {

@@ -14,11 +14,9 @@ using BooleanTriState = NGit.Internal.BooleanTriState;
 using Config = NGit.Config;
 using ConfigConstants = NGit.ConfigConstants;
 
-/*
- * Keeps track of difftool related configuration options.
- */
+/// <summary>Keeps track of difftool related configuration options.</summary>
 public class DiffToolConfig {
-	/* Key for {@link Config#get(SectionParser)}. */
+	/// <summary>Key for <see cref="Config.Get"/>.</summary>
 	public static readonly Config.SectionParser<DiffToolConfig> KEY = new Config.SectionParserLambda<DiffToolConfig>((a0_) => new DiffToolConfig(a0_));
 
 	private readonly string toolName;
@@ -53,45 +51,27 @@ public class DiffToolConfig {
 		}
 	}
 
-	/*
-	 * Get default tool name
-	 *
-	 * @return the default diff tool name (diff.tool)
-	 */
+	/// <summary>Get default tool name</summary>
+	/// <value>the default diff tool name (diff.tool)</value>
 	public virtual string DefaultToolName => toolName;
 
-	/*
-	 * Get default GUI tool name
-	 *
-	 * @return the default GUI diff tool name (diff.guitool)
-	 */
+	/// <summary>Get default GUI tool name</summary>
+	/// <value>the default GUI diff tool name (diff.guitool)</value>
 	public virtual string DefaultGuiToolName => guiToolName;
 
-	/*
-	 * Get difftool.prompt option
-	 *
-	 * @return the diff tool "prompt" option (difftool.prompt)
-	 */
+	/// <summary>Get difftool.prompt option</summary>
+	/// <value>the diff tool "prompt" option (difftool.prompt)</value>
 	public virtual bool IsPrompt => prompt;
 
-	/*
-	 * Get difftool.trustExitCode option
-	 *
-	 * @return the diff tool "trust exit code" option (difftool.trustExitCode)
-	 */
+	/// <summary>Get difftool.trustExitCode option</summary>
+	/// <value>the diff tool "trust exit code" option (difftool.trustExitCode)</value>
 	public virtual bool IsTrustExitCode => trustExitCode == BooleanTriState.TRUE;
 
-	/*
-	 * Get tools map
-	 *
-	 * @return the tools map
-	 */
+	/// <summary>Get tools map</summary>
+	/// <value>the tools map</value>
 	public virtual Map<string, ExternalDiffTool> Tools => tools;
 
-	/*
-	 * Get tool names
-	 *
-	 * @return the tool names
-	 */
+	/// <summary>Get tool names</summary>
+	/// <value>the tool names</value>
 	public virtual Set<string> ToolNames => tools.KeySet();
 }

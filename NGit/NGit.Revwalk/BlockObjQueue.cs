@@ -18,7 +18,7 @@ internal class BlockObjQueue {
 
 	private BlockObjQueue.Block tail;
 
-	/* Create an empty queue. */
+	/// <summary>Create an empty queue.</summary>
 	internal BlockObjQueue() {
 		free = new BlockObjQueue.BlockFreeList();
 	}
@@ -78,16 +78,16 @@ internal class BlockObjQueue {
 	internal sealed class Block {
 		internal const int BLOCK_SIZE = 256;
 
-		/* Next block in our chain of blocks; null if we are the last. */
+		/// <summary>Next block in our chain of blocks; null if we are the last.</summary>
 		internal BlockObjQueue.Block next;
 
-		/* Our table of queued objects. */
+		/// <summary>Our table of queued objects.</summary>
 		internal readonly RevObject[] objects = new RevObject[BLOCK_SIZE];
 
-		/* Next valid entry in {@link #objects}. */
+		/// <summary>Next valid entry in <c>objects</c>.</summary>
 		internal int headIndex;
 
-		/* Next free entry in {@link #objects} for addition at. */
+		/// <summary>Next free entry in <c>objects</c> for addition at.</summary>
 		internal int tailIndex;
 
 		internal bool IsFull => tailIndex == BLOCK_SIZE;

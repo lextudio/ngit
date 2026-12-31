@@ -11,17 +11,10 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * A previously selected representation is no longer available.
- */
+/// <summary>A previously selected representation is no longer available.</summary>
 public class StoredObjectRepresentationNotAvailableException : System.Exception {
-	/*
-	 * Creates a new instance.
-	 *
-	 * @param cause
-	 *            {@link Throwable} that caused this exception
-	 * @since 6.0
-	 */
+	/// <summary>Creates a new instance.</summary>
+	/// <param name="cause"><c>Throwable</c> that caused this exception</param>
 	public StoredObjectRepresentationNotAvailableException(System.Exception cause) : base(Throwables.TextOf(cause), cause) {
 	}
 }

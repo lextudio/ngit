@@ -12,29 +12,16 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when an optional service is not available
- *
- * @since 5.8
- */
+/// <summary>Exception thrown when an optional service is not available</summary>
 public class ServiceUnavailableException : GitAPIException {
-	/*
-	 * Constructor for ServiceUnavailableException
-	 *
-	 * @param message
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable}
-	 */
+	/// <summary>Constructor for ServiceUnavailableException</summary>
+	/// <param name="message">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c></param>
 	public ServiceUnavailableException(string message, System.Exception cause) : base(message, cause) {
 	}
 
-	/*
-	 * Constructor for ServiceUnavailableException
-	 *
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Constructor for ServiceUnavailableException</summary>
+	/// <param name="message">error message</param>
 	public ServiceUnavailableException(string message) : base(message) {
 	}
 }

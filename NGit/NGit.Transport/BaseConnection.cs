@@ -17,12 +17,9 @@ using JGitText = NGit.Internal.JGitText;
 using Ref = NGit.Ref;
 using TransportException = NGit.Errors.TransportException;
 
-/*
- * Base helper class for implementing operations connections.
- *
- * @see BasePackConnection
- * @see BaseFetchConnection
- */
+/// <summary>Base helper class for implementing operations connections.</summary>
+/// <seealso cref="BasePackConnection"/>
+/// <seealso cref="BaseFetchConnection"/>
 public abstract class BaseConnection : Connection {
 	private Map<string, Ref> advertisedRefs = Collections.EmptyMap<string, Ref>();
 
@@ -45,49 +42,36 @@ public abstract class BaseConnection : Connection {
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * User agent advertised by the remote server.
-	 * @since 4.0
-	 */
+	/// <summary>User agent advertised by the remote server.</summary>
 	public virtual string PeerUserAgent => peerUserAgent;
 
-	/*
-	 * Remember the remote peer's agent.
-	 *
-	 * @param agent
-	 *            remote peer agent string.
-	 * @since 4.0
-	 */
+	/// <summary>Remember the remote peer's agent.</summary>
+	/// <param name="agent">remote peer agent string.</param>
 	protected internal virtual void SetPeerUserAgent(string agent) {
 		peerUserAgent = agent;
 	}
 
 	public abstract void Close();
 
-	/*
-	 * Denote the list of refs available on the remote repository.
-	 * <p>
-	 * Implementors should invoke this method once they have obtained the refs
-	 * that are available from the remote repository.
-	 *
-	 * @param all
-	 *            the complete list of refs the remote has to offer. This map
-	 *            will be wrapped in an unmodifiable way to protect it, but it
-	 *            does not get copied.
-	 */
+	/// <summary>Denote the list of refs available on the remote repository.</summary>
+	/// <param name="all">
+	/// the complete list of refs the remote has to offer. This map
+	///            will be wrapped in an unmodifiable way to protect it, but it
+	///            does not get copied.
+	/// </param>
+	/// <remarks>
+	/// Implementors should invoke this method once they have obtained the refs
+	/// that are available from the remote repository.
+	/// </remarks>
 	protected internal virtual void Available(Map<string, Ref> all) {
 		advertisedRefs = Collections.UnmodifiableMap<string, Ref>(all);
 	}
 
-	/*
-	 * Helper method for ensuring one-operation per connection. Check whether
-	 * operation was already marked as started, and mark it as started.
-	 *
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             if operation was already marked as started.
-	 */
+	/// <summary>
+	/// Helper method for ensuring one-operation per connection. Check whether
+	/// operation was already marked as started, and mark it as started.
+	/// </summary>
+	/// <exception cref="TransportException">if operation was already marked as started.</exception>
 	protected internal virtual void MarkStartedOperation() {
 		if (startedOperation) {
 			throw new TransportException(JGitText.Get().onlyOneOperationCallPerConnectionIsSupported);
@@ -95,11 +79,8 @@ public abstract class BaseConnection : Connection {
 		startedOperation = true;
 	}
 
-	/*
-	 * Get the writer that buffers messages from the remote side.
-	 *
-	 * @return writer to store messages from the remote.
-	 */
+	/// <summary>Get the writer that buffers messages from the remote side.</summary>
+	/// <value>writer to store messages from the remote.</value>
 	protected internal virtual Writer MessageWriter {
 		get {
 			if (messageWriter == null) {
@@ -107,14 +88,6 @@ public abstract class BaseConnection : Connection {
 			}
 			return messageWriter;
 		}
-		/*
-		 * Set the writer that buffers messages from the remote side.
-		 *
-		 * @param writer
-		 *            the writer that messages will be delivered to. The writer's
-		 *            {@code toString()} method should be overridden to return the
-		 *            complete contents.
-		 */
 		set {
 			if (messageWriter != null) {
 				throw new System.InvalidOperationException(JGitText.Get().writerAlreadyInitialized);

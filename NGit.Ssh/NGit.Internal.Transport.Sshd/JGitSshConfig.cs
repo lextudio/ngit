@@ -19,20 +19,18 @@ using SshConstants = NGit.Transport.SshConstants;
 using SshSessionFactory = NGit.Transport.SshSessionFactory;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-/*
- * A bridge between a JGit {@link SshConfigStore} and the Apache MINA sshd
- * {@link HostConfigEntryResolver}.
- */
+/// <summary>
+/// A bridge between a JGit <see cref="SshConfigStore"/> and the Apache MINA sshd
+/// <see cref="HostConfigEntryResolver"/>.
+/// </summary>
 public class JGitSshConfig : HostConfigEntryResolver {
 	private readonly SshConfigStore configFile;
 
-	/*
-	 * Creates a new {@link JGitSshConfig} that will read the config from the
-	 * given {@link SshConfigStore}.
-	 *
-	 * @param store
-	 *            to use
-	 */
+	/// <summary>
+	/// Creates a new <see cref="JGitSshConfig"/> that will read the config from the
+	/// given <see cref="SshConfigStore"/>.
+	/// </summary>
+	/// <param name="store">to use</param>
 	public JGitSshConfig(SshConfigStore store) {
 		configFile = store;
 	}

@@ -13,15 +13,12 @@ using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Region of the blame of a file.
- * <p>
- * Usually all parameters are non-null, except when the Region was created
- * to fill an unblamed gap (to cover for bugs in the calculation). In that
- * case, path, commit and author will be null.
- *
- * @since 7.2
- **/
+/// <summary>Region of the blame of a file.</summary>
+/// <remarks>
+/// Usually all parameters are non-null, except when the Region was created
+/// to fill an unblamed gap (to cover for bugs in the calculation). In that
+/// case, path, commit and author will be null.
+/// </remarks>
 public class CacheRegion : Comparable<CacheRegion> {
 	private readonly string sourcePath;
 
@@ -31,18 +28,11 @@ public class CacheRegion : Comparable<CacheRegion> {
 
 	private readonly int start;
 
-	/*
-	 * A blamed portion of a file
-	 *
-	 * @param path
-	 *            location of the file
-	 * @param commit
-	 *            commit that is modifying this region
-	 * @param start
-	 *            first line of this region (inclusive)
-	 * @param end
-	 *            last line of this region (non-inclusive!)
-	 */
+	/// <summary>A blamed portion of a file</summary>
+	/// <param name="path">location of the file</param>
+	/// <param name="commit">commit that is modifying this region</param>
+	/// <param name="start">first line of this region (inclusive)</param>
+	/// <param name="end">last line of this region (non-inclusive!)</param>
 	public CacheRegion(string path, ObjectId commit, int start, int end) {
 		AllOrNoneNull(path, commit);
 		this.sourcePath = path;
@@ -51,32 +41,20 @@ public class CacheRegion : Comparable<CacheRegion> {
 		this.end = end;
 	}
 
-	/*
-	 * First line of this region. Starting by 0, inclusive
-	 *
-	 * @return first line of this region.
-	 */
+	/// <summary>First line of this region. Starting by 0, inclusive</summary>
+	/// <value>first line of this region.</value>
 	public virtual int Start => start;
 
-	/*
-	 * One after last line in this region (or: last line non-inclusive)
-	 *
-	 * @return one after last line in this region.
-	 */
+	/// <summary>One after last line in this region (or: last line non-inclusive)</summary>
+	/// <value>one after last line in this region.</value>
 	public virtual int End => end;
 
-	/*
-	 * Path of the file this region belongs to
-	 *
-	 * @return path in the repo/commit
-	 */
+	/// <summary>Path of the file this region belongs to</summary>
+	/// <value>path in the repo/commit</value>
 	public virtual string SourcePath => sourcePath;
 
-	/*
-	 * Commit this region belongs to
-	 *
-	 * @return commit for this region
-	 */
+	/// <summary>Commit this region belongs to</summary>
+	/// <value>commit for this region</value>
 	public virtual ObjectId SourceCommit => sourceCommit;
 
 	public virtual int CompareTo(CacheRegion o) {

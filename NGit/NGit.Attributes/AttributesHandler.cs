@@ -17,18 +17,17 @@ using FileMode = NGit.FileMode;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
-/*
- * The attributes handler knows how to retrieve, parse and merge attributes from
- * the various gitattributes files. Furthermore it collects and expands macro
- * expressions. The method {@link #getAttributes()} yields the ready processed
- * attributes for the current path represented by the
- * {@link org.eclipse.jgit.treewalk.TreeWalk}
- * <p>
- * The implementation is based on the specifications in
- * http://git-scm.com/docs/gitattributes
- *
- * @since 4.3
- */
+/// <summary>
+/// The attributes handler knows how to retrieve, parse and merge attributes from
+/// the various gitattributes files. Furthermore it collects and expands macro
+/// expressions. The method <see cref="AttributesHandler.Attributes"/> yields the ready processed
+/// attributes for the current path represented by the
+/// <see cref="TreeWalk"/>
+/// </summary>
+/// <remarks>
+/// The implementation is based on the specifications in
+/// http://git-scm.com/docs/gitattributes
+/// </remarks>
 public class AttributesHandler {
 	private const string MACRO_PREFIX = "[attr]";
 
@@ -36,10 +35,10 @@ public class AttributesHandler {
 	private const string BINARY_RULE_KEY = "binary";
 
 	//$NON-NLS-1$
-	/*
-	 * This is the default <b>binary</b> rule that is present in any git folder
-	 * <code>[attr]binary -diff -merge -text</code>
-	 */
+	/// <summary>
+	/// This is the default binary rule that is present in any git folder
+	/// <c>[attr]binary -diff -merge -text</c>
+	/// </summary>
 	private static readonly List<Attribute> BINARY_RULE_ATTRIBUTES = (new AttributesRule(MACRO_PREFIX + BINARY_RULE_KEY, "-diff -merge -text")).Attributes;
 
 	private readonly TreeWalk treeWalk;
@@ -52,34 +51,28 @@ public class AttributesHandler {
 
 	private readonly Map<string, List<Attribute>> expansions = new HashMap<string, List<Attribute>>();
 
-	/*
-	 * Create an {@link org.eclipse.jgit.attributes.AttributesHandler} with
-	 * default rules as well as merged rules from global, info and worktree root
-	 * attributes
-	 *
-	 * @param treeWalk
-	 *            a {@link org.eclipse.jgit.treewalk.TreeWalk}
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @deprecated since 6.1, use {@link #AttributesHandler(TreeWalk, Supplier)}
-	 *             instead
-	 */
+	/// <summary>
+	/// Create an <see cref="AttributesHandler"/> with
+	/// default rules as well as merged rules from global, info and worktree root
+	/// attributes
+	/// </summary>
+	/// <param name="treeWalk">a <see cref="TreeWalk"/></param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// Deprecated. since 6.1, use <see cref="AttributesHandler"/>
+	///             instead
+	/// </remarks>
 	public AttributesHandler(TreeWalk treeWalk) : this(treeWalk, new SupplierLambda<CanonicalTreeParser>(() => treeWalk.GetTree<CanonicalTreeParser>(typeof(CanonicalTreeParser)))) {
 	}
 
-	/*
-	 * Create an {@link org.eclipse.jgit.attributes.AttributesHandler} with
-	 * default rules as well as merged rules from global, info and worktree root
-	 * attributes
-	 *
-	 * @param treeWalk
-	 *            a {@link org.eclipse.jgit.treewalk.TreeWalk}
-	 * @param attributesTree
-	 *            the tree to read .gitattributes from
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 6.1
-	 */
+	/// <summary>
+	/// Create an <see cref="AttributesHandler"/> with
+	/// default rules as well as merged rules from global, info and worktree root
+	/// attributes
+	/// </summary>
+	/// <param name="treeWalk">a <see cref="TreeWalk"/></param>
+	/// <param name="attributesTree">the tree to read .gitattributes from</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public AttributesHandler(TreeWalk treeWalk, Supplier<CanonicalTreeParser> attributesTree) {
 		this.treeWalk = treeWalk;
 		this.attributesTree = attributesTree;
@@ -100,15 +93,13 @@ public class AttributesHandler {
 		}
 	}
 
-	/*
-	 * See {@link org.eclipse.jgit.treewalk.TreeWalk#getAttributes()}
-	 *
-	 * @return the {@link org.eclipse.jgit.attributes.Attributes} for the
-	 *         current path represented by the
-	 *         {@link org.eclipse.jgit.treewalk.TreeWalk}
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>See <see cref="TreeWalk.Attributes"/></summary>
+	/// <value>
+	/// the <see cref="global::NGit.Attributes.Attributes"/> for the
+	///         current path represented by the
+	///         <see cref="TreeWalk"/>
+	/// </value>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual global::NGit.Attributes.Attributes Attributes {
 		get {
 			string entryPath = treeWalk.PathString;
@@ -131,63 +122,52 @@ public class AttributesHandler {
 		}
 	}
 
-	/*
-	 * Merges the matching GLOBAL attributes for an entry path.
-	 *
-	 * @param entryPath
-	 *            the path to test. The path must be relative to this attribute
-	 *            node's own repository path, and in repository path format
-	 *            (uses '/' and not '\').
-	 * @param isDirectory
-	 *            true if the target item is a directory.
-	 * @param result
-	 *            that will hold the attributes matching this entry path. This
-	 *            method will NOT override any existing entry in attributes.
-	 */
+	/// <summary>Merges the matching GLOBAL attributes for an entry path.</summary>
+	/// <param name="entryPath">
+	/// the path to test. The path must be relative to this attribute
+	///            node's own repository path, and in repository path format
+	///            (uses '/' and not '\').
+	/// </param>
+	/// <param name="isDirectory">true if the target item is a directory.</param>
+	/// <param name="result">
+	/// that will hold the attributes matching this entry path. This
+	///            method will NOT override any existing entry in attributes.
+	/// </param>
 	private void MergeGlobalAttributes(string entryPath, bool isDirectory, global::NGit.Attributes.Attributes result) {
 		MergeAttributes(globalNode, entryPath, isDirectory, result);
 	}
 
-	/*
-	 * Merges the matching INFO attributes for an entry path.
-	 *
-	 * @param entryPath
-	 *            the path to test. The path must be relative to this attribute
-	 *            node's own repository path, and in repository path format
-	 *            (uses '/' and not '\').
-	 * @param isDirectory
-	 *            true if the target item is a directory.
-	 * @param result
-	 *            that will hold the attributes matching this entry path. This
-	 *            method will NOT override any existing entry in attributes.
-	 */
+	/// <summary>Merges the matching INFO attributes for an entry path.</summary>
+	/// <param name="entryPath">
+	/// the path to test. The path must be relative to this attribute
+	///            node's own repository path, and in repository path format
+	///            (uses '/' and not '\').
+	/// </param>
+	/// <param name="isDirectory">true if the target item is a directory.</param>
+	/// <param name="result">
+	/// that will hold the attributes matching this entry path. This
+	///            method will NOT override any existing entry in attributes.
+	/// </param>
 	private void MergeInfoAttributes(string entryPath, bool isDirectory, global::NGit.Attributes.Attributes result) {
 		MergeAttributes(infoNode, entryPath, isDirectory, result);
 	}
 
-	/*
-	 * Merges the matching working directory attributes for an entry path.
-	 *
-	 * @param entryPath
-	 *            the path to test. The path must be relative to this attribute
-	 *            node's own repository path, and in repository path format
-	 *            (uses '/' and not '\').
-	 * @param nameRoot
-	 *            index of the '/' preceeding the current level, or -1 if none
-	 * @param isDirectory
-	 *            true if the target item is a directory.
-	 * @param workingTreeIterator
-	 *            the working tree iterator
-	 * @param dirCacheIterator
-	 *            the dircache iterator
-	 * @param otherTree
-	 *            another tree
-	 * @param result
-	 *            that will hold the attributes matching this entry path. This
-	 *            method will NOT override any existing entry in attributes.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Merges the matching working directory attributes for an entry path.</summary>
+	/// <param name="entryPath">
+	/// the path to test. The path must be relative to this attribute
+	///            node's own repository path, and in repository path format
+	///            (uses '/' and not '\').
+	/// </param>
+	/// <param name="nameRoot">index of the '/' preceeding the current level, or -1 if none</param>
+	/// <param name="isDirectory">true if the target item is a directory.</param>
+	/// <param name="workingTreeIterator">the working tree iterator</param>
+	/// <param name="dirCacheIterator">the dircache iterator</param>
+	/// <param name="otherTree">another tree</param>
+	/// <param name="result">
+	/// that will hold the attributes matching this entry path. This
+	///            method will NOT override any existing entry in attributes.
+	/// </param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private void MergePerDirectoryEntryAttributes(string entryPath, int nameRoot, bool isDirectory, WorkingTreeIterator workingTreeIterator, DirCacheIterator dirCacheIterator, CanonicalTreeParser otherTree, global::NGit.Attributes.Attributes result) {
 		// Prevents infinite recurrence
 		if (workingTreeIterator != null || dirCacheIterator != null || otherTree != null) {
@@ -199,21 +179,18 @@ public class AttributesHandler {
 		}
 	}
 
-	/*
-	 * Merges the matching node attributes for an entry path.
-	 *
-	 * @param node
-	 *            the node to scan for matches to entryPath
-	 * @param entryPath
-	 *            the path to test. The path must be relative to this attribute
-	 *            node's own repository path, and in repository path format
-	 *            (uses '/' and not '\').
-	 * @param isDirectory
-	 *            true if the target item is a directory.
-	 * @param result
-	 *            that will hold the attributes matching this entry path. This
-	 *            method will NOT override any existing entry in attributes.
-	 */
+	/// <summary>Merges the matching node attributes for an entry path.</summary>
+	/// <param name="node">the node to scan for matches to entryPath</param>
+	/// <param name="entryPath">
+	/// the path to test. The path must be relative to this attribute
+	///            node's own repository path, and in repository path format
+	///            (uses '/' and not '\').
+	/// </param>
+	/// <param name="isDirectory">true if the target item is a directory.</param>
+	/// <param name="result">
+	/// that will hold the attributes matching this entry path. This
+	///            method will NOT override any existing entry in attributes.
+	/// </param>
 	protected internal virtual void MergeAttributes(global::NGit.Attributes.AttributesNode node, string entryPath, bool isDirectory, global::NGit.Attributes.Attributes result) {
 		if (node == null) {
 			return;
@@ -235,15 +212,12 @@ public class AttributesHandler {
 		}
 	}
 
-	/*
-	 * Expand a macro
-	 *
-	 * @param attr
-	 *            a {@link org.eclipse.jgit.attributes.Attribute}
-	 * @param result
-	 *            contains the (recursive) expanded and merged macro attributes
-	 *            including the attribute iself
-	 */
+	/// <summary>Expand a macro</summary>
+	/// <param name="attr">a <see cref="Attribute"/></param>
+	/// <param name="result">
+	/// contains the (recursive) expanded and merged macro attributes
+	///            including the attribute iself
+	/// </param>
 	protected internal virtual void ExpandMacro(Attribute attr, global::NGit.Attributes.Attributes result) {
 		// loop detection = exists check
 		if (result.ContainsKey(attr.Key)) {
@@ -310,27 +284,23 @@ public class AttributesHandler {
 		}
 	}
 
-	/*
-	 * Get the {@link AttributesNode} for the current entry.
-	 * <p>
-	 * This method implements the fallback mechanism between the index and the
-	 * working tree depending on the operation type
-	 * </p>
-	 *
-	 * @param treeWalk
-	 *            used to walk trees
-	 * @param workingTreeIterator
-	 *            used to walk the working tree
-	 * @param dirCacheIterator
-	 *            used to walk the dircache
-	 * @param otherTree
-	 *            another tree
-	 * @return a {@link AttributesNode} of the current entry,
-	 *         {@link NullPointerException} otherwise.
-	 * @throws IOException
-	 *             It raises an {@link IOException} if a problem appears while
-	 *             parsing one on the attributes file.
-	 */
+	/// <summary>Get the <see cref="global::NGit.Attributes.AttributesNode"/> for the current entry.</summary>
+	/// <param name="treeWalk">used to walk trees</param>
+	/// <param name="workingTreeIterator">used to walk the working tree</param>
+	/// <param name="dirCacheIterator">used to walk the dircache</param>
+	/// <param name="otherTree">another tree</param>
+	/// <returns>
+	/// a <see cref="global::NGit.Attributes.AttributesNode"/> of the current entry,
+	///         <see cref="System.NullReferenceException"/> otherwise.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// It raises an <see cref="System.IO.IOException"/> if a problem appears while
+	///             parsing one on the attributes file.
+	/// </exception>
+	/// <remarks>
+	/// This method implements the fallback mechanism between the index and the
+	/// working tree depending on the operation type
+	/// </remarks>
 	private static global::NGit.Attributes.AttributesNode AttributesNode(TreeWalk treeWalk, WorkingTreeIterator workingTreeIterator, DirCacheIterator dirCacheIterator, CanonicalTreeParser otherTree) {
 		global::NGit.Attributes.AttributesNode attributesNode = null;
 		switch (treeWalk.GetOperationType().Ordinal()) {

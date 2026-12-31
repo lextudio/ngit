@@ -32,11 +32,11 @@ using URIish = NGit.Transport.URIish;
 using UserAuthPublicKey = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKey;
 using UserAuthPublicKeyIterator = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKeyIterator;
 
-/*
- * Custom {@link UserAuthPublicKey} implementation for handling SSH config
- * PubkeyAcceptedAlgorithms and interaction with the SSH agent and PKCS11
- * providers.
- */
+/// <summary>
+/// Custom <see cref="UserAuthPublicKey"/> implementation for handling SSH config
+/// PubkeyAcceptedAlgorithms and interaction with the SSH agent and PKCS11
+/// providers.
+/// </summary>
 public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 	private const string LOG_FORMAT = "{}";
 
@@ -286,15 +286,12 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 			})).Filter(new PredicateLambda<PublicKey>((a0_) => Objects.NonNull(a0_))).Collect<List<PublicKey>, object>(Collectors.ToList<PublicKey>());
 		}
 
-		/*
-		 *
-		 * @param keyFile
-		 *            the path to a public key
-		 * @param isDerived
-		 *            {@code false} in case the given {@code keyFile} is set in
-		 *            the SSH config as is, otherwise {@code false}
-		 * @return the public key read from the key file
-		 */
+		/// <param name="keyFile">the path to a public key</param>
+		/// <param name="isDerived">
+		/// <c>false</c> in case the given <c>keyFile</c> is set in
+		///            the SSH config as is, otherwise <c>false</c>
+		/// </param>
+		/// <returns>the public key read from the key file</returns>
 		internal PublicKey ReadPublicKey(string keyFile, bool isDerived) {
 			try {
 				Path p = Paths.Get(keyFile);

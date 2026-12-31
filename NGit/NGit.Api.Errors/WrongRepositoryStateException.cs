@@ -39,29 +39,20 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when the state of the repository doesn't allow the execution
- * of a certain command. E.g. when a CommitCommand should be executed on a
- * repository with unresolved conflicts this exception will be thrown.
- */
+/// <summary>
+/// Exception thrown when the state of the repository doesn't allow the execution
+/// of a certain command. E.g. when a CommitCommand should be executed on a
+/// repository with unresolved conflicts this exception will be thrown.
+/// </summary>
 public class WrongRepositoryStateException : GitAPIException {
-	/*
-	 * Constructor for WrongRepositoryStateException.
-	 *
-	 * @param message
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable}
-	 */
+	/// <summary>Constructor for WrongRepositoryStateException.</summary>
+	/// <param name="message">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c></param>
 	public WrongRepositoryStateException(string message, System.Exception cause) : base(message, cause) {
 	}
 
-	/*
-	 * Constructor for WrongRepositoryStateException.
-	 *
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Constructor for WrongRepositoryStateException.</summary>
+	/// <param name="message">error message</param>
 	public WrongRepositoryStateException(string message) : base(message) {
 	}
 }

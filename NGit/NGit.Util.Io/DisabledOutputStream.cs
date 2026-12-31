@@ -12,11 +12,9 @@ namespace NGit.Util.Io;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * An OutputStream which always throws IllegalStateExeption during write.
- */
+/// <summary>An OutputStream which always throws IllegalStateExeption during write.</summary>
 public sealed class DisabledOutputStream : OutputStream {
-	/* The canonical instance which always throws IllegalStateException. */
+	/// <summary>The canonical instance which always throws IllegalStateException.</summary>
 	public static readonly DisabledOutputStream INSTANCE = new DisabledOutputStream();
 
 	private DisabledOutputStream() {

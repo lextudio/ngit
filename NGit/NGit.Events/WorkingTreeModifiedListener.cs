@@ -10,22 +10,19 @@
 namespace NGit.Events;
 
 using Sharpen;
+using DirCacheCheckout = NGit.Dircache.DirCacheCheckout;
 
-/*
- * Receives {@link org.eclipse.jgit.events.WorkingTreeModifiedEvent}s, which are
- * fired whenever a {@link org.eclipse.jgit.dircache.DirCacheCheckout} modifies
- * (adds/deletes/updates) files in the working tree.
- *
- * @since 4.9
- */
+/// <summary>
+/// Receives <see cref="WorkingTreeModifiedEvent"/>s, which are
+/// fired whenever a <see cref="DirCacheCheckout"/> modifies
+/// (adds/deletes/updates) files in the working tree.
+/// </summary>
 public interface WorkingTreeModifiedListener : RepositoryListener {
-	/*
-	 * Respond to working tree modifications.
-	 *
-	 * @param event
-	 *            a {@link org.eclipse.jgit.events.WorkingTreeModifiedEvent}
-	 *            object.
-	 */
+	/// <summary>Respond to working tree modifications.</summary>
+	/// <param name="event">
+	/// a <see cref="WorkingTreeModifiedEvent"/>
+	///            object.
+	/// </param>
 	void OnWorkingTreeModified(WorkingTreeModifiedEvent @event);
 }
 

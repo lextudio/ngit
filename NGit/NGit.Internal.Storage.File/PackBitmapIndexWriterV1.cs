@@ -14,42 +14,34 @@ using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 using PackBitmapIndexWriter = NGit.Internal.Storage.Pack.PackBitmapIndexWriter;
 
-/*
- * Creates the version 1 pack bitmap index files.
- *
- * @see PackBitmapIndexV1
- */
+/// <summary>Creates the version 1 pack bitmap index files.</summary>
+/// <seealso cref="PackBitmapIndexV1"/>
 public class PackBitmapIndexWriterV1 : PackBitmapIndexWriter {
 	private readonly DigestOutputStream @out;
 
 	private readonly DataOutput dataOutput;
 
-	/*
-	 * Creates the version 1 pack bitmap index files.
-	 *
-	 * @param dst
-	 *            the output stream to which the index will be written.
-	 */
+	/// <summary>Creates the version 1 pack bitmap index files.</summary>
+	/// <param name="dst">the output stream to which the index will be written.</param>
 	public PackBitmapIndexWriterV1(OutputStream dst) {
 		@out = new DigestOutputStream(dst is BufferedOutputStream ? dst : new BufferedOutputStream(dst), Constants.NewMessageDigest());
 		dataOutput = new SimpleDataOutput(@out);
 	}
 
-	/*
-	 * Write all object entries to the index stream.
-	 * <p>
-	 * After writing the stream passed to the factory is flushed but remains
-	 * open. Callers are always responsible for closing the output stream.
-	 *
-	 * @param bitmaps
-	 *            the index data for the bitmaps
-	 * @param packDataChecksum
-	 *            checksum signature of the entire pack data content. This is
-	 *            traditionally the last 20 bytes of the pack file's own stream.
-	 * @throws java.io.IOException
-	 *             an error occurred while writing to the output stream, or this
-	 *             index format cannot store the object data supplied.
-	 */
+	/// <summary>Write all object entries to the index stream.</summary>
+	/// <param name="bitmaps">the index data for the bitmaps</param>
+	/// <param name="packDataChecksum">
+	/// checksum signature of the entire pack data content. This is
+	///            traditionally the last 20 bytes of the pack file's own stream.
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// an error occurred while writing to the output stream, or this
+	///             index format cannot store the object data supplied.
+	/// </exception>
+	/// <remarks>
+	/// After writing the stream passed to the factory is flushed but remains
+	/// open. Callers are always responsible for closing the output stream.
+	/// </remarks>
 	public virtual void Write(PackBitmapIndexBuilder bitmaps, byte[] packDataChecksum) {
 		if (bitmaps == null || packDataChecksum.Length != 20) {
 			throw new System.InvalidOperationException();

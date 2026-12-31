@@ -12,31 +12,24 @@ namespace NGit.Internal.Transport.Sshd.Proxy;
 using Sharpen;
 using HttpSupport = NGit.Util.HttpSupport;
 
-/*
- * A basic parser for HTTP response headers. Handles status lines and
- * authentication headers (WWW-Authenticate, Proxy-Authenticate).
- *
- * @see <a href="https://tools.ietf.org/html/rfc7230">RFC 7230</a>
- * @see <a href="https://tools.ietf.org/html/rfc7235">RFC 7235</a>
- */
+/// <summary>
+/// A basic parser for HTTP response headers. Handles status lines and
+/// authentication headers (WWW-Authenticate, Proxy-Authenticate).
+/// </summary>
+/// <seealso href="https://tools.ietf.org/html/rfc7230"/>
+/// <seealso href="https://tools.ietf.org/html/rfc7235"/>
 public sealed class HttpParser {
-	/*
-	 * An exception indicating some problem parsing HTPP headers.
-	 */
+	/// <summary>An exception indicating some problem parsing HTPP headers.</summary>
 	public class ParseException : System.Exception {
-		/*
-		 * Creates a new {@link ParseException} without cause.
-		 */
+		/// <summary>Creates a new <see cref="HttpParser.ParseException"/> without cause.</summary>
 		public ParseException() {
 		}
 
-		/*
-		 * Creates a new {@link ParseException} with the given {@code cause}.
-		 *
-		 * @param cause
-		 *            {@link Throwable} that caused this exception, or
-		 *            {@code null} if none
-		 */
+		/// <summary>Creates a new <see cref="HttpParser.ParseException"/> with the given <c>cause</c>.</summary>
+		/// <param name="cause">
+		/// <c>Throwable</c> that caused this exception, or
+		///            <c>null</c> if none
+		/// </param>
 		public ParseException(System.Exception cause) : base(Throwables.TextOf(cause), cause) {
 		}
 	}
@@ -45,15 +38,10 @@ public sealed class HttpParser {
 		// No instantiation
 	}
 
-	/*
-	 * Parse a HTTP response status line.
-	 *
-	 * @param line
-	 *            to parse
-	 * @return the {@link StatusLine}
-	 * @throws ParseException
-	 *             if the line cannot be parsed or has the wrong HTTP version
-	 */
+	/// <summary>Parse a HTTP response status line.</summary>
+	/// <param name="line">to parse</param>
+	/// <returns>the <see cref="StatusLine"/></returns>
+	/// <exception cref="HttpParser.ParseException">if the line cannot be parsed or has the wrong HTTP version</exception>
 	public static StatusLine ParseStatusLine(string line) {
 		// Format is HTTP/<version> Code Reason
 		int firstBlank = line.IndexOfOrdinal(' ');
@@ -82,18 +70,15 @@ public sealed class HttpParser {
 		return new StatusLine(line.SubstringTo(0, firstBlank), resultCode, reason);
 	}
 
-	/*
-	 * Extract the authentication headers from the header lines. It is assumed
-	 * that the first element in {@code reply} is the raw status line as
-	 * received from the server. It is skipped. Line processing stops on the
-	 * first empty line thereafter.
-	 *
-	 * @param reply
-	 *            The complete (header) lines of the HTTP response
-	 * @param authenticationHeader
-	 *            to look for (including the terminating ':'!)
-	 * @return a list of {@link AuthenticationChallenge}s found.
-	 */
+	/// <summary>
+	/// Extract the authentication headers from the header lines. It is assumed
+	/// that the first element in <c>reply</c> is the raw status line as
+	/// received from the server. It is skipped. Line processing stops on the
+	/// first empty line thereafter.
+	/// </summary>
+	/// <param name="reply">The complete (header) lines of the HTTP response</param>
+	/// <param name="authenticationHeader">to look for (including the terminating ':'!)</param>
+	/// <returns>a list of <see cref="AuthenticationChallenge"/>s found.</returns>
 	public static List<AuthenticationChallenge> GetAuthenticationHeaders(List<string> reply, string authenticationHeader) {
 		List<AuthenticationChallenge> challenges = new ArrayList<AuthenticationChallenge>();
 		Iterator<string> lines = reply.Iterator();

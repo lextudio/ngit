@@ -12,32 +12,26 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 
-/*
- * Keeps track of stats for a Block Cache table.
- */
+/// <summary>Keeps track of stats for a Block Cache table.</summary>
 internal class DfsBlockCacheStats : DfsBlockCacheTable.BlockCacheStats {
 	private readonly string name;
 
-	/*
-	 * Number of times a block was found in the cache, per pack file extension.
-	 */
+	/// <summary>Number of times a block was found in the cache, per pack file extension.</summary>
 	private readonly AtomicReference<AtomicLong[]> statHit;
 
-	/*
-	 * Number of times a block was not found, and had to be loaded, per pack
-	 * file extension.
-	 */
+	/// <summary>
+	/// Number of times a block was not found, and had to be loaded, per pack
+	/// file extension.
+	/// </summary>
 	private readonly AtomicReference<AtomicLong[]> statMiss;
 
-	/*
-	 * Number of blocks evicted due to cache being full, per pack file
-	 * extension.
-	 */
+	/// <summary>
+	/// Number of blocks evicted due to cache being full, per pack file
+	/// extension.
+	/// </summary>
 	private readonly AtomicReference<AtomicLong[]> statEvict;
 
-	/*
-	 * Number of bytes currently loaded in the cache, per pack file extension.
-	 */
+	/// <summary>Number of bytes currently loaded in the cache, per pack file extension.</summary>
 	private readonly AtomicReference<AtomicLong[]> liveBytes;
 
 	internal DfsBlockCacheStats() : this("") {
@@ -54,44 +48,27 @@ internal class DfsBlockCacheStats : DfsBlockCacheTable.BlockCacheStats {
 
 	public virtual string Name => name;
 
-	/*
-	 * Increment the {@code statHit} count.
-	 *
-	 * @param key
-	 *            key identifying which liveBytes entry to update.
-	 */
+	/// <summary>Increment the <c>statHit</c> count.</summary>
+	/// <param name="key">key identifying which liveBytes entry to update.</param>
 	internal virtual void IncrementHit(DfsStreamKey key) {
 		GetStat(statHit, key).IncrementAndGet();
 	}
 
-	/*
-	 * Increment the {@code statMiss} count.
-	 *
-	 * @param key
-	 *            key identifying which liveBytes entry to update.
-	 */
+	/// <summary>Increment the <c>statMiss</c> count.</summary>
+	/// <param name="key">key identifying which liveBytes entry to update.</param>
 	internal virtual void IncrementMiss(DfsStreamKey key) {
 		GetStat(statMiss, key).IncrementAndGet();
 	}
 
-	/*
-	 * Increment the {@code statEvict} count.
-	 *
-	 * @param key
-	 *            key identifying which liveBytes entry to update.
-	 */
+	/// <summary>Increment the <c>statEvict</c> count.</summary>
+	/// <param name="key">key identifying which liveBytes entry to update.</param>
 	internal virtual void IncrementEvict(DfsStreamKey key) {
 		GetStat(statEvict, key).IncrementAndGet();
 	}
 
-	/*
-	 * Add {@code size} to the {@code liveBytes} count.
-	 *
-	 * @param key
-	 *            key identifying which liveBytes entry to update.
-	 * @param size
-	 *            amount to increment the count by.
-	 */
+	/// <summary>Add <c>size</c> to the <c>liveBytes</c> count.</summary>
+	/// <param name="key">key identifying which liveBytes entry to update.</param>
+	/// <param name="size">amount to increment the count by.</param>
 	internal virtual void AddToLiveBytes(DfsStreamKey key, long size) {
 		GetStat(liveBytes, key).AddAndGet(size);
 	}

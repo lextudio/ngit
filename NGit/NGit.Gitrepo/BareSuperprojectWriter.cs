@@ -32,12 +32,12 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using SubmoduleValidator = NGit.Internal.Submodule.SubmoduleValidator;
 
-/*
- * Writes .gitmodules and gitlinks of parsed manifest projects into a bare
- * repository.
- *
- * To write on a regular repository, see {@link RegularSuperprojectWriter}.
- */
+/// <summary>
+/// Writes .gitmodules and gitlinks of parsed manifest projects into a bare
+/// repository.
+///
+/// To write on a regular repository, see <see cref="RegularSuperprojectWriter"/>.
+/// </summary>
 internal class BareSuperprojectWriter {
 	private const int LOCK_FAILURE_MAX_RETRIES = 5;
 
@@ -314,13 +314,9 @@ internal class BareSuperprojectWriter {
 		}
 	}
 
-	/*
-	 * Return the host name without "-review" suffix.
-	 *
-	 * @param reviewUrl
-	 *            the review URL
-	 * @return host name without "-review" suffix
-	 */
+	/// <summary>Return the host name without "-review" suffix.</summary>
+	/// <param name="reviewUrl">the review URL</param>
+	/// <returns>host name without "-review" suffix</returns>
 	private static string GetPlainHost(string reviewUrl) {
 		string host = GetReviewHost(reviewUrl);
 		if (host == null) {

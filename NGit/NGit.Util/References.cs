@@ -11,23 +11,13 @@ namespace NGit.Util;
 
 using Sharpen;
 
-/*
- * Utility methods for object references
- *
- * @since 5.4
- */
+/// <summary>Utility methods for object references</summary>
 public interface References {
-	/*
-	 * Compare two references
-	 *
-	 * @param <T>
-	 *            type of the references
-	 * @param ref1
-	 *            first reference
-	 * @param ref2
-	 *            second reference
-	 * @return {@code true} if both references refer to the same object
-	 */
+	/// <summary>Compare two references</summary>
+	/// <typeparam name="T">type of the references</typeparam>
+	/// <param name="ref1">first reference</param>
+	/// <param name="ref2">second reference</param>
+	/// <returns><c>true</c> if both references refer to the same object</returns>
 	public static bool IsSameObject<T>(T ref1, T ref2) {
 		return (object)ref1 == (object)ref2;
 	}

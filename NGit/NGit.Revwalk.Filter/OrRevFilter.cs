@@ -15,25 +15,19 @@ using JGitText = NGit.Internal.JGitText;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Includes a commit if any subfilters include the same commit.
- * <p>
- * Classic shortcut behavior is used, so evaluation of the
- * {@link org.eclipse.jgit.revwalk.filter.RevFilter#include(RevWalk, RevCommit)}
- * method stops as soon as a true result is obtained. Applications can improve
- * filtering performance by placing faster filters that are more likely to
- * accept a result earlier in the list.
- */
+/// <summary>Includes a commit if any subfilters include the same commit.</summary>
+/// <remarks>
+/// Classic shortcut behavior is used, so evaluation of the
+/// <see cref="RevFilter.Include"/>
+/// method stops as soon as a true result is obtained. Applications can improve
+/// filtering performance by placing faster filters that are more likely to
+/// accept a result earlier in the list.
+/// </remarks>
 public abstract class OrRevFilter : RevFilter {
-	/*
-	 * Create a filter with two filters, one of which must match.
-	 *
-	 * @param a
-	 *            first filter to test.
-	 * @param b
-	 *            second filter to test.
-	 * @return a filter that must match at least one input filter.
-	 */
+	/// <summary>Create a filter with two filters, one of which must match.</summary>
+	/// <param name="a">first filter to test.</param>
+	/// <param name="b">second filter to test.</param>
+	/// <returns>a filter that must match at least one input filter.</returns>
 	public static RevFilter Create(RevFilter a, RevFilter b) {
 		if (a == RevFilter.ALL || b == RevFilter.ALL) {
 			return RevFilter.ALL;
@@ -41,14 +35,12 @@ public abstract class OrRevFilter : RevFilter {
 		return new OrRevFilter.Binary(a, b);
 	}
 
-	/*
-	 * Create a filter around many filters, one of which must match.
-	 *
-	 * @param list
-	 *            list of filters to match against. Must contain at least 2
-	 *            filters.
-	 * @return a filter that must match at least one input filter.
-	 */
+	/// <summary>Create a filter around many filters, one of which must match.</summary>
+	/// <param name="list">
+	/// list of filters to match against. Must contain at least 2
+	///            filters.
+	/// </param>
+	/// <returns>a filter that must match at least one input filter.</returns>
 	public static RevFilter Create(RevFilter[] list) {
 		if (list.Length == 2) {
 			return Create(list[0], list[1]);
@@ -61,14 +53,12 @@ public abstract class OrRevFilter : RevFilter {
 		return new OrRevFilter.List(subfilters);
 	}
 
-	/*
-	 * Create a filter around many filters, one of which must match.
-	 *
-	 * @param list
-	 *            list of filters to match against. Must contain at least 2
-	 *            filters.
-	 * @return a filter that must match at least one input filter.
-	 */
+	/// <summary>Create a filter around many filters, one of which must match.</summary>
+	/// <param name="list">
+	/// list of filters to match against. Must contain at least 2
+	///            filters.
+	/// </param>
+	/// <returns>a filter that must match at least one input filter.</returns>
 	public static RevFilter Create(Collection<RevFilter> list) {
 		if (list.Size() < 2) {
 			throw new System.ArgumentException(JGitText.Get().atLeastTwoFiltersNeeded);

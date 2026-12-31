@@ -11,10 +11,10 @@ namespace NGit.Internal.Storage.File;
 
 using Sharpen;
 
-/*
- * A wrapper around the EWAHCompressedBitmap optimized for the contains
- * operation.
- */
+/// <summary>
+/// A wrapper around the EWAHCompressedBitmap optimized for the contains
+/// operation.
+/// </summary>
 internal sealed class InflatingBitSet {
 	private static readonly long[] EMPTY = new long[0];
 

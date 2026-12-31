@@ -12,16 +12,17 @@ namespace NGit.Internal.Transport.Sshd;
 using Sharpen;
 using AttributeRepository = SshdSharp.Common.AttributeRepository;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
+using CredentialsProvider = NGit.Transport.CredentialsProvider;
 using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
 using KeyPasswordProvider = NGit.Transport.Sshd.KeyPasswordProvider;
 using NamedResource = SshdSharp.Common.NamedResource;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using URIish = NGit.Transport.URIish;
 
-/*
- * A bridge from sshd's {@link FilePasswordProvider} to our per-session
- * {@link KeyPasswordProvider} API.
- */
+/// <summary>
+/// A bridge from sshd's <see cref="FilePasswordProvider"/> to our per-session
+/// <see cref="KeyPasswordProvider"/> API.
+/// </summary>
 public class PasswordProviderWrapper : FilePasswordProvider {
 	private static readonly AttributeRepository.AttributeKey<PasswordProviderWrapper.PerSessionState> STATE = new AttributeRepository.AttributeKey<PasswordProviderWrapper.PerSessionState>();
 
@@ -35,12 +36,8 @@ public class PasswordProviderWrapper : FilePasswordProvider {
 
 	private PasswordProviderWrapper.PerSessionState noSessionState;
 
-	/*
-	 * Creates a new {@link PasswordProviderWrapper}.
-	 *
-	 * @param factory
-	 *            to use to create per-session {@link KeyPasswordProvider}s
-	 */
+	/// <summary>Creates a new <see cref="PasswordProviderWrapper"/>.</summary>
+	/// <param name="factory">to use to create per-session <see cref="KeyPasswordProvider"/>s</param>
 	public PasswordProviderWrapper(Supplier<KeyPasswordProvider> factory) {
 		this.factory = factory;
 	}
@@ -99,14 +96,12 @@ public class PasswordProviderWrapper : FilePasswordProvider {
 		return result;
 	}
 
-	/*
-	 * Creates a {@link URIish} from a given string. The
-	 * {@link CredentialsProvider} uses uris as resource identifications.
-	 *
-	 * @param resourceKey
-	 *            to convert
-	 * @return the uri
-	 */
+	/// <summary>
+	/// Creates a <see cref="URIish"/> from a given string. The
+	/// <see cref="CredentialsProvider"/> uses uris as resource identifications.
+	/// </summary>
+	/// <param name="resourceKey">to convert</param>
+	/// <returns>the uri</returns>
 	private URIish ToUri(string resourceKey) {
 		try {
 			return new URIish(resourceKey);

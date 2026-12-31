@@ -41,65 +41,49 @@ using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 using RefUpdate = NGit.RefUpdate;
 
-/*
- * Exception thrown when a command wants to update a ref but failed because
- * another process is accessing (or even also updating) the ref.
- *
- * @see org.eclipse.jgit.lib.RefUpdate.Result#LOCK_FAILURE
- */
+/// <summary>
+/// Exception thrown when a command wants to update a ref but failed because
+/// another process is accessing (or even also updating) the ref.
+/// </summary>
+/// <seealso cref="RefUpdate.Result.LOCK_FAILURE"/>
 public class ConcurrentRefUpdateException : GitAPIException {
 	private RefUpdate.Result rc;
 
 	private global::NGit.Ref @ref;
 
-	/*
-	 * Constructor for ConcurrentRefUpdateException.
-	 *
-	 * @param message
-	 *            error message
-	 * @param ref
-	 *            a {@link org.eclipse.jgit.lib.Ref}
-	 * @param rc
-	 *            a {@link org.eclipse.jgit.lib.RefUpdate.Result}
-	 * @param cause
-	 *            a {@link java.lang.Throwable}
-	 */
+	/// <summary>Constructor for ConcurrentRefUpdateException.</summary>
+	/// <param name="message">error message</param>
+	/// <param name="ref">a <see cref="global::NGit.Ref"/></param>
+	/// <param name="rc">a <see cref="RefUpdate.Result"/></param>
+	/// <param name="cause">a <c>java.lang.Throwable</c></param>
 	public ConcurrentRefUpdateException(string message, global::NGit.Ref @ref, RefUpdate.Result rc, System.Exception cause) : base((rc == null) ? message : message + ". " + MessageFormat.Format(JGitText.Get().refUpdateReturnCodeWas, rc), cause) {
 		//$NON-NLS-1$
 		this.rc = rc;
 		this.@ref = @ref;
 	}
 
-	/*
-	 * Constructor for ConcurrentRefUpdateException.
-	 *
-	 * @param message
-	 *            error message
-	 * @param ref
-	 *            a {@link org.eclipse.jgit.lib.Ref}
-	 * @param rc
-	 *            a {@link org.eclipse.jgit.lib.RefUpdate.Result}
-	 */
+	/// <summary>Constructor for ConcurrentRefUpdateException.</summary>
+	/// <param name="message">error message</param>
+	/// <param name="ref">a <see cref="global::NGit.Ref"/></param>
+	/// <param name="rc">a <see cref="RefUpdate.Result"/></param>
 	public ConcurrentRefUpdateException(string message, global::NGit.Ref @ref, RefUpdate.Result rc) : base((rc == null) ? message : message + ". " + MessageFormat.Format(JGitText.Get().refUpdateReturnCodeWas, rc)) {
 		//$NON-NLS-1$
 		this.rc = rc;
 		this.@ref = @ref;
 	}
 
-	/*
-	 * Get <code>Ref</code>
-	 *
-	 * @return the {@link org.eclipse.jgit.lib.Ref} which was tried to by
-	 *         updated
-	 */
+	/// <summary>Get <c>Ref</c></summary>
+	/// <value>
+	/// the <see cref="global::NGit.Ref"/> which was tried to by
+	///         updated
+	/// </value>
 	public virtual global::NGit.Ref Ref => @ref;
 
-	/*
-	 * Get result
-	 *
-	 * @return the result which was returned by
-	 *         {@link org.eclipse.jgit.lib.RefUpdate#update()} and which caused
-	 *         this error
-	 */
+	/// <summary>Get result</summary>
+	/// <value>
+	/// the result which was returned by
+	///         <see cref="RefUpdate.Update"/> and which caused
+	///         this error
+	/// </value>
 	public virtual RefUpdate.Result Result => rc;
 }

@@ -35,144 +35,106 @@ using StringUtils = NGit.Util.StringUtils;
 using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 using TransportException = NGit.Errors.TransportException;
 
-/*
- * Fetch implementation using the native Git pack transfer service.
- * <p>
- * This is the canonical implementation for transferring objects from the remote
- * repository to the local repository by talking to the 'git-upload-pack'
- * service. Objects are packed on the remote side into a pack file and then sent
- * down the pipe to us.
- * <p>
- * This connection requires only a bi-directional pipe or socket, and thus is
- * easily wrapped up into a local process pipe, anonymous TCP socket, or a
- * command executed through an SSH tunnel.
- * <p>
- * If {@link org.eclipse.jgit.transport.BasePackConnection#statelessRPC} is
- * {@code true}, this connection can be tunneled over a request-response style
- * RPC system like HTTP. The RPC call boundary is determined by this class
- * switching from writing to the OutputStream to reading from the InputStream.
- * <p>
- * Concrete implementations should just call
- * {@link #init(java.io.InputStream, java.io.OutputStream)} and
- * {@link #readAdvertisedRefs()} methods in constructor or before any use. They
- * should also handle resources releasing in {@link #close()} method if needed.
- */
+/// <summary>Fetch implementation using the native Git pack transfer service.</summary>
+/// <remarks>
+/// <para>
+/// This is the canonical implementation for transferring objects from the remote
+/// repository to the local repository by talking to the 'git-upload-pack'
+/// service. Objects are packed on the remote side into a pack file and then sent
+/// down the pipe to us.
+/// </para><para>
+/// This connection requires only a bi-directional pipe or socket, and thus is
+/// easily wrapped up into a local process pipe, anonymous TCP socket, or a
+/// command executed through an SSH tunnel.
+/// </para><para>
+/// If <see cref="BasePackConnection.statelessRPC"/> is
+/// <c>true</c>, this connection can be tunneled over a request-response style
+/// RPC system like HTTP. The RPC call boundary is determined by this class
+/// switching from writing to the OutputStream to reading from the InputStream.
+/// </para><para>
+/// Concrete implementations should just call
+/// <see cref="BasePackConnection.Init"/> and
+/// <see cref="BasePackConnection.ReadAdvertisedRefs"/> methods in constructor or before any use. They
+/// should also handle resources releasing in <c>close()</c> method if needed.</para>
+/// </remarks>
 public abstract class BasePackFetchConnection : BasePackConnection, FetchConnection {
-	/*
-	 * Maximum number of 'have' lines to send before giving up.
-	 * <p>
-	 * During {@link #negotiate(ProgressMonitor, boolean, Set)} we send at most this many
-	 * commits to the remote peer as 'have' lines without an ACK response before
-	 * we give up.
-	 */
+	/// <summary>Maximum number of 'have' lines to send before giving up.</summary>
+	/// <remarks>
+	/// During <c>negotiate(ProgressMonitor, boolean, Set)</c> we send at most this many
+	/// commits to the remote peer as 'have' lines without an ACK response before
+	/// we give up.
+	/// </remarks>
 	private const int MAX_HAVES = 256;
 
-	/*
-	 * Amount of data the client sends before starting to read.
-	 * <p>
-	 * Any output stream given to the client must be able to buffer this many
-	 * bytes before the client will stop writing and start reading from the
-	 * input stream. If the output stream blocks before this many bytes are in
-	 * the send queue, the system will deadlock.
-	 */
+	/// <summary>Amount of data the client sends before starting to read.</summary>
+	/// <remarks>
+	/// Any output stream given to the client must be able to buffer this many
+	/// bytes before the client will stop writing and start reading from the
+	/// input stream. If the output stream blocks before this many bytes are in
+	/// the send queue, the system will deadlock.
+	/// </remarks>
 	protected internal const int MIN_CLIENT_BUFFER = 2 * 32 * 46 + 8;
 
-	/*
-	 * Include tags if we are also including the referenced objects.
-	 * @since 2.0
-	 */
+	/// <summary>Include tags if we are also including the referenced objects.</summary>
 	public const string OPTION_INCLUDE_TAG = "include-tag";
 
-	/*
-	 * Multi-ACK support for improved negotiation.
-	 * @since 2.0
-	 */
+	/// <summary>Multi-ACK support for improved negotiation.</summary>
 	public const string OPTION_MULTI_ACK = "multi_ack";
 
-	/*
-	 * Multi-ACK detailed support for improved negotiation.
-	 * @since 2.0
-	 */
+	/// <summary>Multi-ACK detailed support for improved negotiation.</summary>
 	public const string OPTION_MULTI_ACK_DETAILED = "multi_ack_detailed";
 
-	/*
-	 * The client supports packs with deltas but not their bases.
-	 * @since 2.0
-	 */
+	/// <summary>The client supports packs with deltas but not their bases.</summary>
 	public const string OPTION_THIN_PACK = "thin-pack";
 
-	/*
-	 * The client supports using the side-band for progress messages.
-	 * @since 2.0
-	 */
+	/// <summary>The client supports using the side-band for progress messages.</summary>
 	public const string OPTION_SIDE_BAND = "side-band";
 
-	/*
-	 * The client supports using the 64K side-band for progress messages.
-	 * @since 2.0
-	 */
+	/// <summary>The client supports using the 64K side-band for progress messages.</summary>
 	public const string OPTION_SIDE_BAND_64K = "side-band-64k";
 
-	/*
-	 * The client supports packs with OFS deltas.
-	 * @since 2.0
-	 */
+	/// <summary>The client supports packs with OFS deltas.</summary>
 	public const string OPTION_OFS_DELTA = "ofs-delta";
 
-	/*
-	 * The client supports shallow fetches.
-	 * @since 2.0
-	 */
+	/// <summary>The client supports shallow fetches.</summary>
 	public const string OPTION_SHALLOW = "shallow";
 
-	/*
-	 * The client does not want progress messages and will ignore them.
-	 * @since 2.0
-	 */
+	/// <summary>The client does not want progress messages and will ignore them.</summary>
 	public const string OPTION_NO_PROGRESS = "no-progress";
 
-	/*
-	 * The client supports receiving a pack before it has sent "done".
-	 * @since 2.0
-	 */
+	/// <summary>The client supports receiving a pack before it has sent "done".</summary>
 	public const string OPTION_NO_DONE = "no-done";
 
-	/*
-	 * The client supports fetching objects at the tip of any ref, even if not
-	 * advertised.
-	 * @since 3.1
-	 */
+	/// <summary>
+	/// The client supports fetching objects at the tip of any ref, even if not
+	/// advertised.
+	/// </summary>
 	public const string OPTION_ALLOW_TIP_SHA1_IN_WANT = "allow-tip-sha1-in-want";
 
-	/*
-	 * The client supports fetching objects that are reachable from a tip of a
-	 * ref that is allowed to fetch.
-	 * @since 4.1
-	 */
+	/// <summary>
+	/// The client supports fetching objects that are reachable from a tip of a
+	/// ref that is allowed to fetch.
+	/// </summary>
 	public const string OPTION_ALLOW_REACHABLE_SHA1_IN_WANT = "allow-reachable-sha1-in-want";
 
-	/*
-	 * The client specified a filter expression.
-	 *
-	 * @since 5.0
-	 */
+	/// <summary>The client specified a filter expression.</summary>
 	public const string OPTION_FILTER = "filter";
 
 	private readonly RevWalk walk;
 
-	/* All commits that are immediately reachable by a local ref. */
+	/// <summary>All commits that are immediately reachable by a local ref.</summary>
 	private global::NGit.Revwalk.RevCommitList<RevCommit> reachableCommits;
 
-	/* Marks an object as having all its dependencies. */
+	/// <summary>Marks an object as having all its dependencies.</summary>
 	internal readonly RevFlag REACHABLE;
 
-	/* Marks a commit known to both sides of the connection. */
+	/// <summary>Marks a commit known to both sides of the connection.</summary>
 	internal readonly RevFlag COMMON;
 
-	/* Like {@link #COMMON} but means its also in {@link #pckState}. */
+	/// <summary>Like <c>COMMON</c> but means its also in <c>pckState</c>.</summary>
 	private readonly RevFlag STATE;
 
-	/* Marks a commit listed in the advertised refs. */
+	/// <summary>Marks a commit listed in the advertised refs.</summary>
 	internal readonly RevFlag ADVERTISED;
 
 	private GitProtocolConstants.MultiAck multiAck = GitProtocolConstants.MultiAck.OFF;
@@ -203,27 +165,23 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 
 	private List<string> deepenNots;
 
-	/*
-	 * RPC state, if {@link BasePackConnection#statelessRPC} is true or protocol
-	 * V2 is used.
-	 */
+	/// <summary>
+	/// RPC state, if <see cref="BasePackConnection.statelessRPC"/> is true or protocol
+	/// V2 is used.
+	/// </summary>
 	private TemporaryBuffer.Heap state;
 
 	private PacketLineOut pckState;
 
-	/*
-	 * Either FilterSpec.NO_FILTER for a filter that doesn't filter
-	 * anything, or a filter that indicates what and what not to send to the
-	 * server.
-	 */
+	/// <summary>
+	/// Either FilterSpec.NO_FILTER for a filter that doesn't filter
+	/// anything, or a filter that indicates what and what not to send to the
+	/// server.
+	/// </summary>
 	private readonly FilterSpec filterSpec;
 
-	/*
-	 * Create a new connection to fetch using the native git transport.
-	 *
-	 * @param packTransport
-	 *            the transport.
-	 */
+	/// <summary>Create a new connection to fetch using the native git transport.</summary>
+	/// <param name="packTransport">the transport.</param>
 	public BasePackFetchConnection(PackTransport packTransport) : base(packTransport) {
 		if (local != null) {
 			BasePackFetchConnection.FetchConfig cfg = GetFetchConfig();
@@ -285,17 +243,15 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		internal FetchConfig(bool allowOfsDelta, int maxHaves) : this(allowOfsDelta, maxHaves, false) {
 		}
 
-		/*
-		 * @param allowOfsDelta
-		 *            when true optimizes the pack size by deltafying base
-		 *            object
-		 * @param maxHaves
-		 *            max haves to be sent per negotiation
-		 * @param useNegotiationTip
-		 *            if true uses the wanted refs instead of all refs as source
-		 *            of the "have" list to send.
-		 * @since 6.6
-		 */
+		/// <param name="allowOfsDelta">
+		/// when true optimizes the pack size by deltafying base
+		///            object
+		/// </param>
+		/// <param name="maxHaves">max haves to be sent per negotiation</param>
+		/// <param name="useNegotiationTip">
+		/// if true uses the wanted refs instead of all refs as source
+		///            of the "have" list to send.
+		/// </param>
 		internal FetchConfig(bool allowOfsDelta, int maxHaves, bool useNegotiationTip) {
 			this.allowOfsDelta = allowOfsDelta;
 			this.maxHaves = maxHaves;
@@ -340,25 +296,20 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		pckState = null;
 	}
 
-	/*
-	 * Execute common ancestor negotiation and fetch the objects.
-	 *
-	 * @param monitor
-	 *            progress monitor to receive status updates. If the monitor is
-	 *            the {@link org.eclipse.jgit.lib.NullProgressMonitor#INSTANCE}, then the no-progress
-	 *            option enabled.
-	 * @param want
-	 *            the advertised remote references the caller wants to fetch.
-	 * @param have
-	 *            additional objects to assume that already exist locally. This
-	 *            will be added to the set of objects reachable from the
-	 *            destination repository's references.
-	 * @param outputStream
-	 *            ouputStream to write sideband messages to
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             if any exception occurs.
-	 * @since 3.0
-	 */
+	/// <summary>Execute common ancestor negotiation and fetch the objects.</summary>
+	/// <param name="monitor">
+	/// progress monitor to receive status updates. If the monitor is
+	///            the <see cref="NullProgressMonitor.INSTANCE"/>, then the no-progress
+	///            option enabled.
+	/// </param>
+	/// <param name="want">the advertised remote references the caller wants to fetch.</param>
+	/// <param name="have">
+	/// additional objects to assume that already exist locally. This
+	///            will be added to the set of objects reachable from the
+	///            destination repository's references.
+	/// </param>
+	/// <param name="outputStream">ouputStream to write sideband messages to</param>
+	/// <exception cref="TransportException">if any exception occurs.</exception>
 	protected internal virtual void DoFetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have, OutputStream outputStream) {
 		bool hasObjects = !have.IsEmpty();
 		try {
@@ -503,23 +454,19 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		ReceivePack(monitor, outputStream);
 	}
 
-	/*
-	 * Sends the next batch of "have"s and terminates the {@code output}.
-	 *
-	 * @param fetchState
-	 *            is updated with information about the number of items written,
-	 *            and whether to expect a packfile next
-	 * @param output
-	 *            to write to
-	 * @param monitor
-	 *            for progress reporting and cancellation
-	 * @return {@code true} if a "done" was written and we should thus expect a
-	 *         packfile next
-	 * @throws IOException
-	 *             on errors
-	 * @throws CancelledException
-	 *             on cancellation
-	 */
+	/// <summary>Sends the next batch of "have"s and terminates the <c>output</c>.</summary>
+	/// <param name="fetchState">
+	/// is updated with information about the number of items written,
+	///            and whether to expect a packfile next
+	/// </param>
+	/// <param name="output">to write to</param>
+	/// <param name="monitor">for progress reporting and cancellation</param>
+	/// <returns>
+	/// <c>true</c> if a "done" was written and we should thus expect a
+	///         packfile next
+	/// </returns>
+	/// <exception cref="System.IO.IOException">on errors</exception>
+	/// <remarks>Throws <c>CancelledException</c> on cancellation</remarks>
 	private bool SendNextHaveBatch(BasePackFetchConnection.FetchStateV2 fetchState, PacketLineOut output, ProgressMonitor monitor) {
 		long n = 0;
 		while (n < fetchState.havesToSend) {
@@ -548,23 +495,19 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		return false;
 	}
 
-	/*
-	 * Reads and processes acknowledgments, adding ACKed objects as "have"s to
-	 * the global state {@link TemporaryBuffer}.
-	 *
-	 * @param fetchState
-	 *            to update
-	 * @param input
-	 *            to read from
-	 * @param monitor
-	 *            for progress reporting and cancellation
-	 * @return {@code true} if a "ready" was received and a packfile is expected
-	 *         next
-	 * @throws IOException
-	 *             on errors
-	 * @throws CancelledException
-	 *             on cancellation
-	 */
+	/// <summary>
+	/// Reads and processes acknowledgments, adding ACKed objects as "have"s to
+	/// the global state <see cref="TemporaryBuffer"/>.
+	/// </summary>
+	/// <param name="fetchState">to update</param>
+	/// <param name="input">to read from</param>
+	/// <param name="monitor">for progress reporting and cancellation</param>
+	/// <returns>
+	/// <c>true</c> if a "ready" was received and a packfile is expected
+	///         next
+	/// </returns>
+	/// <exception cref="System.IO.IOException">on errors</exception>
+	/// <remarks>Throws <c>CancelledException</c> on cancellation</remarks>
 	private bool ReadAcknowledgments(BasePackFetchConnection.FetchStateV2 fetchState, PacketLineIn input, ProgressMonitor monitor) {
 		string line = input.ReadString();
 		if (!GitProtocolConstants.SECTION_ACKNOWLEDGMENTS.Equals(line)) {
@@ -691,12 +634,8 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		return wantRefMap.Values().Stream().Filter(new PredicateLambda<Ref>((r) => GetRefObjectId(r) != null)).Collect<List<Ref>, object>(Collectors.ToList<Ref>());
 	}
 
-	/*
-	 * Marks commits reachable.
-	 *
-	 * @param refsToMark
-	 *            references that client is requesting to be marked.
-	 */
+	/// <summary>Marks commits reachable.</summary>
+	/// <param name="refsToMark">references that client is requesting to be marked.</param>
 	private void MarkReachableRefTips(Collection<Ref> refsToMark) {
 		refsToMark.Stream().Map<ObjectId>(new FunctionLambda<Ref, ObjectId>((a0_) => GetRefObjectId(a0_))).Filter(new PredicateLambda<ObjectId>((a0_) => Objects.NonNull(a0_))).ForEach(new ConsumerLambda<ObjectId>((oid) => MarkReachable(oid)));
 	}
@@ -1116,13 +1055,11 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		return line;
 	}
 
-	/*
-	 * Notification event delivered just before the pack is received from the
-	 * network. This event can be used by RPC such as {@link org.eclipse.jgit.transport.TransportHttp} to
-	 * disable its request magic and ensure the pack stream is read correctly.
-	 *
-	 * @since 2.0
-	 */
+	/// <summary>
+	/// Notification event delivered just before the pack is received from the
+	/// network. This event can be used by RPC such as <see cref="TransportHttp"/> to
+	/// disable its request magic and ensure the pack stream is read correctly.
+	/// </summary>
 	protected internal virtual void OnReceivePack() {
 		// By default do nothing for TCP based protocols.
 	}

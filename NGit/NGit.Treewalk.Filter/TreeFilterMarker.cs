@@ -10,30 +10,29 @@
 namespace NGit.Treewalk.Filter;
 
 using Sharpen;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitText = NGit.Internal.JGitText;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 using StopWalkException = NGit.Errors.StopWalkException;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * For testing an array of {@link org.eclipse.jgit.treewalk.filter.TreeFilter}
- * during a {@link org.eclipse.jgit.treewalk.TreeWalk} for each entry and
- * returning the result as a bitmask.
- *
- * @since 2.3
- */
+/// <summary>
+/// For testing an array of <see cref="TreeFilter"/>
+/// during a <see cref="TreeWalk"/> for each entry and
+/// returning the result as a bitmask.
+/// </summary>
 public class TreeFilterMarker {
 	private readonly TreeFilter[] filters;
 
-	/*
-	 * Construct a TreeFilterMarker. Note that it is stateful and can only be
-	 * used for one walk loop.
-	 *
-	 * @param markTreeFilters
-	 *            the filters to use for marking, must not have more elements
-	 *            than {@link java.lang.Integer#SIZE}.
-	 * @throws java.lang.IllegalArgumentException
-	 *             if more tree filters are passed than possible
-	 */
+	/// <summary>
+	/// Construct a TreeFilterMarker. Note that it is stateful and can only be
+	/// used for one walk loop.
+	/// </summary>
+	/// <param name="markTreeFilters">
+	/// the filters to use for marking, must not have more elements
+	///            than <c>java.lang.Integer.SIZE</c>.
+	/// </param>
+	/// <exception cref="System.ArgumentException">if more tree filters are passed than possible</exception>
 	public TreeFilterMarker(TreeFilter[] markTreeFilters) {
 		if (markTreeFilters.Length > Integer.SIZE) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().treeFilterMarkerTooManyFilters, Integer.ValueOf(Integer.SIZE), Integer.ValueOf(markTreeFilters.Length)));
@@ -42,26 +41,27 @@ public class TreeFilterMarker {
 		JavaSystem.Arraycopy(markTreeFilters, 0, filters, 0, markTreeFilters.Length);
 	}
 
-	/*
-	 * Test the filters against the walk. Returns a bitmask where each bit
-	 * represents the result of a call to
-	 * {@link org.eclipse.jgit.treewalk.filter.TreeFilter#include(TreeWalk)},
-	 * ordered by the index for which the tree filters were passed in the
-	 * constructor.
-	 *
-	 * @param walk
-	 *            the walk from which to test the current entry
-	 * @return the marks bitmask
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             as thrown by
-	 *             {@link org.eclipse.jgit.treewalk.filter.TreeFilter#include(TreeWalk)}
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             as thrown by
-	 *             {@link org.eclipse.jgit.treewalk.filter.TreeFilter#include(TreeWalk)}
-	 * @throws java.io.IOException
-	 *             as thrown by
-	 *             {@link org.eclipse.jgit.treewalk.filter.TreeFilter#include(TreeWalk)}
-	 */
+	/// <summary>
+	/// Test the filters against the walk. Returns a bitmask where each bit
+	/// represents the result of a call to
+	/// <see cref="TreeFilter.Include"/>,
+	/// ordered by the index for which the tree filters were passed in the
+	/// constructor.
+	/// </summary>
+	/// <param name="walk">the walk from which to test the current entry</param>
+	/// <returns>the marks bitmask</returns>
+	/// <exception cref="MissingObjectException">
+	/// as thrown by
+	///             <see cref="TreeFilter.Include"/>
+	/// </exception>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// as thrown by
+	///             <see cref="TreeFilter.Include"/>
+	/// </exception>
+	/// <exception cref="System.IO.IOException">
+	/// as thrown by
+	///             <see cref="TreeFilter.Include"/>
+	/// </exception>
 	public virtual int GetMarks(TreeWalk walk) {
 		int marks = 0;
 		for (int index = 0; index < filters.Length; index++) {

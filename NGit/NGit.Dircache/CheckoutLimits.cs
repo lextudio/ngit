@@ -30,50 +30,41 @@ public sealed class CheckoutLimits {
 		this.maxFiles = maxFiles;
 	}
 
-	/* No write limits on checkout operations. */
+	/// <summary>No write limits on checkout operations.</summary>
 	public static readonly CheckoutLimits UNLIMITED = new CheckoutLimits(0L, 0);
 
-	/*
-	 * Returns a copy with the maximum bytes written during a single checkout
-	 * operation.
-	 *
-	 * @param newMaxBytes
-	 *            maximum bytes written ({@code 0} for unlimited)
-	 * @return a new {@link CheckoutLimits} with the updated byte limit
-	 * @throws IllegalArgumentException
-	 *             if {@code newMaxBytes} is negative
-	 */
+	/// <summary>
+	/// Returns a copy with the maximum bytes written during a single checkout
+	/// operation.
+	/// </summary>
+	/// <param name="newMaxBytes">maximum bytes written (<c>0</c> for unlimited)</param>
+	/// <returns>a new <see cref="CheckoutLimits"/> with the updated byte limit</returns>
+	/// <exception cref="System.ArgumentException">if <c>newMaxBytes</c> is negative</exception>
 	public CheckoutLimits WithMaxBytes(long newMaxBytes) {
 		return new CheckoutLimits(newMaxBytes, maxFiles);
 	}
 
-	/*
-	 * Returns a copy with the maximum files written during a single checkout
-	 * operation.
-	 *
-	 * @param newMaxFiles
-	 *            maximum files written ({@code 0} for unlimited)
-	 * @return a new {@link CheckoutLimits} with the updated file-count limit
-	 * @throws IllegalArgumentException
-	 *             if {@code newMaxFiles} is negative
-	 */
+	/// <summary>
+	/// Returns a copy with the maximum files written during a single checkout
+	/// operation.
+	/// </summary>
+	/// <param name="newMaxFiles">maximum files written (<c>0</c> for unlimited)</param>
+	/// <returns>a new <see cref="CheckoutLimits"/> with the updated file-count limit</returns>
+	/// <exception cref="System.ArgumentException">if <c>newMaxFiles</c> is negative</exception>
 	public CheckoutLimits WithMaxFiles(int newMaxFiles) {
 		return new CheckoutLimits(maxBytes, newMaxFiles);
 	}
 
-	/*
-	 * Returns whether all limits are disabled.
-	 *
-	 * @return {@code true} if both byte and file-count limits are {@code 0}
-	 */
+	/// <summary>Returns whether all limits are disabled.</summary>
+	/// <value><c>true</c> if both byte and file-count limits are <c>0</c></value>
 	public bool IsUnlimited => maxBytes == 0L && maxFiles == 0;
 
-	/* @return maxBytes */
+	/// <returns>maxBytes</returns>
 	public long MaxBytes() {
 		return maxBytes;
 	}
 
-	/* @return maxFiles */
+	/// <returns>maxFiles</returns>
 	public int MaxFiles() {
 		return maxFiles;
 	}

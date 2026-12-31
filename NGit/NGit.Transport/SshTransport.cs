@@ -17,64 +17,50 @@ using Sharpen;
 using FS = NGit.Util.FS;
 using JGitText = NGit.Internal.JGitText;
 using Repository = NGit.Repository;
+using TransportException = NGit.Errors.TransportException;
 
-/*
- * The base class for transports that use SSH protocol. This class allows
- * customizing SSH connection settings.
- */
+/// <summary>
+/// The base class for transports that use SSH protocol. This class allows
+/// customizing SSH connection settings.
+/// </summary>
 public abstract class SshTransport : TcpTransport {
 	private global::NGit.Transport.SshSessionFactory sch;
 
-	/*
-	 * The open SSH session
-	 */
+	/// <summary>The open SSH session</summary>
 	private RemoteSession sock;
 
-	/*
-	 * Create a new transport instance.
-	 *
-	 * @param local
-	 *            the repository this instance will fetch into, or push out of.
-	 *            This must be the repository passed to
-	 *            {@link #open(Repository, URIish)}.
-	 * @param uri
-	 *            the URI used to access the remote repository. This must be the
-	 *            URI passed to {@link #open(Repository, URIish)}.
-	 */
+	/// <summary>Create a new transport instance.</summary>
+	/// <param name="local">
+	/// the repository this instance will fetch into, or push out of.
+	///            This must be the repository passed to
+	///            <see cref="Transport.Open"/>.
+	/// </param>
+	/// <param name="uri">
+	/// the URI used to access the remote repository. This must be the
+	///            URI passed to <see cref="Transport.Open"/>.
+	/// </param>
 	protected internal SshTransport(Repository local, URIish uri) : base(local, uri) {
 		sch = global::NGit.Transport.SshSessionFactory.GetInstance();
 	}
 
-	/*
-	 * Create a new transport instance without a local repository.
-	 *
-	 * @param uri the URI used to access the remote repository. This must be the
-	 *            URI passed to {@link #open(URIish)}.
-	 * @since 3.5
-	 */
+	/// <summary>Create a new transport instance without a local repository.</summary>
+	/// <param name="uri">
+	/// the URI used to access the remote repository. This must be the
+	///            URI passed to <see cref="Transport.Open"/>.
+	/// </param>
 	protected internal SshTransport(URIish uri) : base(uri) {
 		sch = global::NGit.Transport.SshSessionFactory.GetInstance();
 	}
 
-	/*
-	 * Get the SSH session factory
-	 *
-	 * @return the SSH session factory that will be used for creating SSH
-	 *         sessions
-	 */
+	/// <summary>Get the SSH session factory</summary>
+	/// <value>
+	/// the SSH session factory that will be used for creating SSH
+	///         sessions
+	/// </value>
 	public virtual global::NGit.Transport.SshSessionFactory SshSessionFactory {
 		get {
 			return sch;
 		}
-		/*
-		 * Set SSH session factory instead of the default one for this instance of
-		 * the transport.
-		 *
-		 * @param factory
-		 *            a factory to set, must not be null
-		 * @throws java.lang.IllegalStateException
-		 *             if session has been already created.
-		 */
 		set {
 			if (value == null) {
 				throw new System.NullReferenceException(JGitText.Get().theFactoryMustNotBeNull);
@@ -86,13 +72,9 @@ public abstract class SshTransport : TcpTransport {
 		}
 	}
 
-	/*
-	 * Get the default SSH session
-	 *
-	 * @return a remote session
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             in case of error with opening SSH session
-	 */
+	/// <summary>Get the default SSH session</summary>
+	/// <value>a remote session</value>
+	/// <exception cref="TransportException">in case of error with opening SSH session</exception>
 	protected internal virtual RemoteSession Session {
 		get {
 			if (sock != null) {

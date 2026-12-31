@@ -16,35 +16,37 @@ using FileMode = NGit.FileMode;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
-/*
- * A performance optimized variant of
- * {@link org.eclipse.jgit.treewalk.filter.TreeFilter#ANY_DIFF} which should be
- * used when among the walked trees there is a
- * {@link org.eclipse.jgit.dircache.DirCacheIterator} and a
- * {@link org.eclipse.jgit.treewalk.WorkingTreeIterator}. Please see the
- * documentation of {@link org.eclipse.jgit.treewalk.filter.TreeFilter#ANY_DIFF}
- * for a basic description of the semantics.
- * <p>
- * This filter tries to avoid computing content ids of the files in the
- * working-tree. In contrast to
- * {@link org.eclipse.jgit.treewalk.filter.TreeFilter#ANY_DIFF} this filter
- * takes care to first compare the entry from the
- * {@link org.eclipse.jgit.dircache.DirCacheIterator} with the entries from all
- * other iterators besides the
- * {@link org.eclipse.jgit.treewalk.WorkingTreeIterator}. Since all those
- * entries have fast access to content ids that is very fast. If a difference is
- * detected in this step this filter decides to include that path before even
- * looking at the working-tree entry.
- * <p>
- * If no difference is found then we have to compare index and working-tree as
- * the last step. By making use of
- * {@link org.eclipse.jgit.treewalk.WorkingTreeIterator#isModified(org.eclipse.jgit.dircache.DirCacheEntry, boolean, ObjectReader)}
- * we can avoid the computation of the content id if the file is not dirty.
- * <p>
- * Instances of this filter should not be used for multiple
- * {@link org.eclipse.jgit.treewalk.TreeWalk}s. Always construct a new instance
- * of this filter for each TreeWalk.
- */
+/// <summary>
+/// A performance optimized variant of
+/// <see cref="TreeFilter.ANY_DIFF"/> which should be
+/// used when among the walked trees there is a
+/// <see cref="DirCacheIterator"/> and a
+/// <see cref="WorkingTreeIterator"/>. Please see the
+/// documentation of <see cref="TreeFilter.ANY_DIFF"/>
+/// for a basic description of the semantics.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This filter tries to avoid computing content ids of the files in the
+/// working-tree. In contrast to
+/// <see cref="TreeFilter.ANY_DIFF"/> this filter
+/// takes care to first compare the entry from the
+/// <see cref="DirCacheIterator"/> with the entries from all
+/// other iterators besides the
+/// <see cref="WorkingTreeIterator"/>. Since all those
+/// entries have fast access to content ids that is very fast. If a difference is
+/// detected in this step this filter decides to include that path before even
+/// looking at the working-tree entry.
+/// </para><para>
+/// If no difference is found then we have to compare index and working-tree as
+/// the last step. By making use of
+/// <see cref="WorkingTreeIterator.IsModified"/>
+/// we can avoid the computation of the content id if the file is not dirty.
+/// </para><para>
+/// Instances of this filter should not be used for multiple
+/// <see cref="TreeWalk"/>s. Always construct a new instance
+/// of this filter for each TreeWalk.</para>
+/// </remarks>
 public class IndexDiffFilter : TreeFilter {
 	private readonly int dirCache;
 
@@ -58,39 +60,42 @@ public class IndexDiffFilter : TreeFilter {
 
 	private readonly ArrayDeque<string> untrackedFolders = new ArrayDeque<string>();
 
-	/*
-	 * Creates a new instance of this filter. Do not use an instance of this
-	 * filter in multiple treewalks.
-	 *
-	 * @param dirCacheIndex
-	 *            the index of the
-	 *            {@link org.eclipse.jgit.dircache.DirCacheIterator} in the
-	 *            associated treewalk
-	 * @param workingTreeIndex
-	 *            the index of the
-	 *            {@link org.eclipse.jgit.treewalk.WorkingTreeIterator} in the
-	 *            associated treewalk
-	 */
+	/// <summary>
+	/// Creates a new instance of this filter. Do not use an instance of this
+	/// filter in multiple treewalks.
+	/// </summary>
+	/// <param name="dirCacheIndex">
+	/// the index of the
+	///            <see cref="DirCacheIterator"/> in the
+	///            associated treewalk
+	/// </param>
+	/// <param name="workingTreeIndex">
+	/// the index of the
+	///            <see cref="WorkingTreeIterator"/> in the
+	///            associated treewalk
+	/// </param>
 	public IndexDiffFilter(int dirCacheIndex, int workingTreeIndex) : this(dirCacheIndex, workingTreeIndex, true) {
 		/* honor ignores */
 	}
 
-	/*
-	 * Creates a new instance of this filter. Do not use an instance of this
-	 * filter in multiple treewalks.
-	 *
-	 * @param dirCacheIndex
-	 *            the index of the
-	 *            {@link org.eclipse.jgit.dircache.DirCacheIterator} in the
-	 *            associated treewalk
-	 * @param workingTreeIndex
-	 *            the index of the
-	 *            {@link org.eclipse.jgit.treewalk.WorkingTreeIterator} in the
-	 *            associated treewalk
-	 * @param honorIgnores
-	 *            true if the filter should skip working tree files that are
-	 *            declared as ignored by the standard exclude mechanisms.
-	 */
+	/// <summary>
+	/// Creates a new instance of this filter. Do not use an instance of this
+	/// filter in multiple treewalks.
+	/// </summary>
+	/// <param name="dirCacheIndex">
+	/// the index of the
+	///            <see cref="DirCacheIterator"/> in the
+	///            associated treewalk
+	/// </param>
+	/// <param name="workingTreeIndex">
+	/// the index of the
+	///            <see cref="WorkingTreeIterator"/> in the
+	///            associated treewalk
+	/// </param>
+	/// <param name="honorIgnores">
+	/// true if the filter should skip working tree files that are
+	///            declared as ignored by the standard exclude mechanisms.
+	/// </param>
 	public IndexDiffFilter(int dirCacheIndex, int workingTreeIndex, bool honorIgnores) {
 		this.dirCache = dirCacheIndex;
 		this.workingTree = workingTreeIndex;
@@ -197,15 +202,13 @@ public class IndexDiffFilter : TreeFilter {
 		return wi.IsModified(di == null ? null : di.DirCacheEntry, true, tw.ObjectReader);
 	}
 
-	/*
-	 * Copy all entries which are still in untrackedParentFolders and which
-	 * belong to a path this treewalk has left into untrackedFolders. It is sure
-	 * that we will not find any tracked files underneath these paths. Therefore
-	 * these paths definitely belong to untracked folders.
-	 *
-	 * @param currentPath
-	 *            the current path of the treewalk
-	 */
+	/// <summary>
+	/// Copy all entries which are still in untrackedParentFolders and which
+	/// belong to a path this treewalk has left into untrackedFolders. It is sure
+	/// that we will not find any tracked files underneath these paths. Therefore
+	/// these paths definitely belong to untracked folders.
+	/// </summary>
+	/// <param name="currentPath">the current path of the treewalk</param>
 	private void CopyUntrackedFolders(string currentPath) {
 		string pathToBeSaved = null;
 		while (!untrackedParentFolders.IsEmpty() && !currentPath.StartsWithOrdinal(untrackedParentFolders.GetFirst() + '/')) {
@@ -219,16 +222,14 @@ public class IndexDiffFilter : TreeFilter {
 		}
 	}
 
-	/*
-	 * Remove all entries from untrackedParentFolders which are equal to, or
-	 * ancestors of, currentPath. currentPath was just found to be tracked, so
-	 * these -- and only these -- stacked folders are no longer candidates for
-	 * untrackedParentFolders; entries unrelated to currentPath are left
-	 * untouched.
-	 *
-	 * @param currentPath
-	 *            the current path of the treewalk
-	 */
+	/// <summary>
+	/// Remove all entries from untrackedParentFolders which are equal to, or
+	/// ancestors of, currentPath. currentPath was just found to be tracked, so
+	/// these -- and only these -- stacked folders are no longer candidates for
+	/// untrackedParentFolders; entries unrelated to currentPath are left
+	/// untouched.
+	/// </summary>
+	/// <param name="currentPath">the current path of the treewalk</param>
 	private void RemoveAncestorsOf(string currentPath) {
 		Iterator<string> it = untrackedParentFolders.Iterator();
 		while (it.HasNext()) {
@@ -258,25 +259,23 @@ public class IndexDiffFilter : TreeFilter {
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * The method returns the list of ignored files and folders. Only the root
-	 * folder of an ignored folder hierarchy is reported. If a/b/c is listed in
-	 * the .gitignore then you should not expect a/b/c/d/e/f to be reported
-	 * here. Only a/b/c will be reported. Furthermore only ignored files /
-	 * folders are returned that are NOT in the index.
-	 *
-	 * @return ignored paths
-	 */
+	/// <summary>
+	/// The method returns the list of ignored files and folders. Only the root
+	/// folder of an ignored folder hierarchy is reported. If a/b/c is listed in
+	/// the .gitignore then you should not expect a/b/c/d/e/f to be reported
+	/// here. Only a/b/c will be reported. Furthermore only ignored files /
+	/// folders are returned that are NOT in the index.
+	/// </summary>
+	/// <value>ignored paths</value>
 	public virtual Set<string> IgnoredPaths => ignoredPaths;
 
-	/*
-	 * <p>Getter for the field <code>untrackedFolders</code>.</p>
-	 *
-	 * @return all paths of folders which contain only untracked files/folders.
-	 *         If on the associated treewalk postorder traversal was turned on
-	 *         (see {@link org.eclipse.jgit.treewalk.TreeWalk#setPostOrderTraversal(boolean)}) then an
-	 *         empty list will be returned.
-	 */
+	/// <summary>Getter for the field <c>untrackedFolders</c>.</summary>
+	/// <value>
+	/// all paths of folders which contain only untracked files/folders.
+	///         If on the associated treewalk postorder traversal was turned on
+	///         (see <see cref="TreeWalk.IsPostOrderTraversal"/>) then an
+	///         empty list will be returned.
+	/// </value>
 	public virtual List<string> UntrackedFolders {
 		get {
 			ArrayList<string> ret = new ArrayList<string>(untrackedFolders);

@@ -11,32 +11,20 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * GC configuration settings.
- *
- * @since 7.6
- */
+/// <summary>GC configuration settings.</summary>
 public class GcConfig {
-	/* Key for {@link Config#get(SectionParser)}. */
+	/// <summary>Key for <see cref="Config.Get"/>.</summary>
 	public static readonly Config.SectionParser<GcConfig> KEY = new Config.SectionParserLambda<GcConfig>((a0_) => new GcConfig(a0_));
 
-	/*
-	 * Whether to pack refs during gc.
-	 */
+	/// <summary>Whether to pack refs during gc.</summary>
 	public class PackRefsMode : Sharpen.Enum {
-		/*
-		 * Pack no refs.
-		 */
+		/// <summary>Pack no refs.</summary>
 		public static readonly PackRefsMode FALSE = (PackRefsMode)new PackRefsMode().Init("FALSE", 0);
 
-		/*
-		 * Pack all refs except symbolic refs.
-		 */
+		/// <summary>Pack all refs except symbolic refs.</summary>
 		public static readonly PackRefsMode TRUE = (PackRefsMode)new PackRefsMode().Init("TRUE", 1);
 
-		/*
-		 * Pack all refs except symbolic refs within all non-bare repositories.
-		 */
+		/// <summary>Pack all refs except symbolic refs within all non-bare repositories.</summary>
 		public static readonly PackRefsMode NOTBARE = (PackRefsMode)new PackRefsMode().Init("NOTBARE", 2);
 
 		private static readonly PackRefsMode[] values_ = { FALSE, TRUE, NOTBARE };
@@ -52,30 +40,19 @@ public class GcConfig {
 
 	private readonly GcConfig.PackRefsMode packRefs;
 
-	/*
-	 * Create a new gc configuration from the passed configuration.
-	 *
-	 * @param rc
-	 *            git configuration
-	 */
+	/// <summary>Create a new gc configuration from the passed configuration.</summary>
+	/// <param name="rc">git configuration</param>
 	public GcConfig(Config rc) {
 		this.packRefs = rc.GetEnum<GcConfig.PackRefsMode>(ConfigConstants.CONFIG_GC_SECTION, null, ConfigConstants.CONFIG_KEY_PACK_REFS, GcConfig.PackRefsMode.TRUE);
 	}
 
-	/*
-	 * Create a new gc configuration with the given settings.
-	 *
-	 * @param packRefs
-	 *            whether to pack refs during gc
-	 */
+	/// <summary>Create a new gc configuration with the given settings.</summary>
+	/// <param name="packRefs">whether to pack refs during gc</param>
 	public GcConfig(GcConfig.PackRefsMode packRefs) {
 		this.packRefs = packRefs;
 	}
 
-	/*
-	 * Get the pack refs mode configuring which refs to pack during gc.
-	 *
-	 * @return the pack refs mode configuring which refs to pack during gc.
-	 */
+	/// <summary>Get the pack refs mode configuring which refs to pack during gc.</summary>
+	/// <value>the pack refs mode configuring which refs to pack during gc.</value>
 	public virtual GcConfig.PackRefsMode PackRefs => packRefs;
 }

@@ -39,27 +39,16 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when transport operation failed
- */
+/// <summary>Exception thrown when transport operation failed</summary>
 public class TransportException : GitAPIException {
-	/*
-	 * Constructor for TransportException
-	 *
-	 * @param msg
-	 *            message describing the transport failure.
-	 */
+	/// <summary>Constructor for TransportException</summary>
+	/// <param name="msg">message describing the transport failure.</param>
 	public TransportException(string msg) : base(msg) {
 	}
 
-	/*
-	 * Constructor for TransportException
-	 *
-	 * @param msg
-	 *            message describing the transport exception.
-	 * @param cause
-	 *            why the transport failed.
-	 */
+	/// <summary>Constructor for TransportException</summary>
+	/// <param name="msg">message describing the transport exception.</param>
+	/// <param name="cause">why the transport failed.</param>
 	public TransportException(string msg, System.Exception cause) : base(msg, cause) {
 	}
 }

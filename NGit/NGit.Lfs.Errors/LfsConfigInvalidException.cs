@@ -11,31 +11,19 @@ namespace NGit.Lfs.Errors;
 
 using Sharpen;
 
-/*
- * Thrown when a LFS configuration problem has been detected (i.e. unable to
- * find the remote LFS repository URL).
- *
- * @since 4.11
- */
+/// <summary>
+/// Thrown when a LFS configuration problem has been detected (i.e. unable to
+/// find the remote LFS repository URL).
+/// </summary>
 public class LfsConfigInvalidException : System.IO.IOException {
-	/*
-	 * Constructor for LfsConfigInvalidException.
-	 *
-	 * @param msg
-	 *            the error description
-	 */
+	/// <summary>Constructor for LfsConfigInvalidException.</summary>
+	/// <param name="msg">the error description</param>
 	public LfsConfigInvalidException(string msg) : base(msg) {
 	}
 
-	/*
-	 * Constructor for LfsConfigInvalidException.
-	 *
-	 * @param msg
-	 *            the error description
-	 * @param e
-	 *            cause of this exception
-	 * @since 5.0
-	 */
+	/// <summary>Constructor for LfsConfigInvalidException.</summary>
+	/// <param name="msg">the error description</param>
+	/// <param name="e">cause of this exception</param>
 	public LfsConfigInvalidException(string msg, System.Exception e) : base(msg, e) {
 	}
 }

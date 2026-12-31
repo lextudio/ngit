@@ -11,20 +11,11 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * Exception handler for processing an incoming pack file.
- *
- * @since 5.7
- */
+/// <summary>Exception handler for processing an incoming pack file.</summary>
 public interface UnpackErrorHandler {
-	/*
-	 * Handle an exception thrown while unpacking the pack file.
-	 *
-	 * @param t
-	 *            exception thrown
-	 * @throws IOException
-	 *             thrown when failed to write an error back to the client.
-	 */
+	/// <summary>Handle an exception thrown while unpacking the pack file.</summary>
+	/// <param name="t">exception thrown</param>
+	/// <exception cref="System.IO.IOException">thrown when failed to write an error back to the client.</exception>
 	void HandleUnpackException(System.Exception t);
 }
 

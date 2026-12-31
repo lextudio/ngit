@@ -19,13 +19,13 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Implementation of connectivity checker which tries to do check with smaller
- * set of references first and if it fails will fall back to check against all
- * advertised references.
- *
- * This is useful for big repos with enormous number of references.
- */
+/// <summary>
+/// Implementation of connectivity checker which tries to do check with smaller
+/// set of references first and if it fails will fall back to check against all
+/// advertised references.
+///
+/// This is useful for big repos with enormous number of references.
+/// </summary>
 public class IterativeConnectivityChecker : ConnectivityChecker {
 	private const int MAXIMUM_PARENTS_TO_CHECK = 128;
 
@@ -33,10 +33,7 @@ public class IterativeConnectivityChecker : ConnectivityChecker {
 
 	private Set<ObjectId> forcedHaves = Collections.EmptySet<ObjectId>();
 
-	/*
-	 * @param delegate
-	 *            Delegate checker which will be called for actual checks.
-	 */
+	/// <param name="delegate">Delegate checker which will be called for actual checks.</param>
 	public IterativeConnectivityChecker(ConnectivityChecker @delegate) {
 		this.@delegate = @delegate;
 	}
@@ -80,12 +77,8 @@ public class IterativeConnectivityChecker : ConnectivityChecker {
 		}));
 	}
 
-	/*
-	 * Sets additional haves that client can depend on (e.g. gerrit changes).
-	 *
-	 * @param forcedHaves
-	 *            Haves server expects client to depend on.
-	 */
+	/// <summary>Sets additional haves that client can depend on (e.g. gerrit changes).</summary>
+	/// <param name="forcedHaves">Haves server expects client to depend on.</param>
 	public virtual void SetForcedHaves(Set<ObjectId> forcedHaves) {
 		this.forcedHaves = Collections.UnmodifiableSet<ObjectId>(forcedHaves);
 	}

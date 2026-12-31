@@ -10,9 +10,11 @@
 namespace NGit.Revwalk;
 
 using Sharpen;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 
 internal abstract class AbstractCommitRewriter {
-	/* For {@link #cleanup(RevCommit[])} to remove duplicate parents. */
+	/// <summary>For <c>cleanup(RevCommit[])</c> to remove duplicate parents.</summary>
 	private const int DUPLICATE = RevWalk.TEMP_MARK;
 
 	private readonly bool firstParent;
@@ -21,19 +23,14 @@ internal abstract class AbstractCommitRewriter {
 		this.firstParent = firstParent;
 	}
 
-	/*
-	 * Makes sure that the {@link TreeRevFilter} has been applied to all parents
-	 * of this commit
-	 *
-	 * @param c
-	 *            given commit
-	 * @throws MissingObjectException
-	 *             if an object is missing
-	 * @throws IncorrectObjectTypeException
-	 *             if an object has an unexpected type
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Makes sure that the <see cref="TreeRevFilter"/> has been applied to all parents
+	/// of this commit
+	/// </summary>
+	/// <param name="c">given commit</param>
+	/// <exception cref="MissingObjectException">if an object is missing</exception>
+	/// <exception cref="IncorrectObjectTypeException">if an object has an unexpected type</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	internal abstract void ApplyFilterToParents(RevCommit c);
 
 	internal RevCommit RewriteParents(RevCommit c) {

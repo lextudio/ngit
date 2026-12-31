@@ -11,27 +11,16 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * The commit to be cherry-pick'ed did not have exactly one parent
- */
+/// <summary>The commit to be cherry-pick'ed did not have exactly one parent</summary>
 public class MultipleParentsNotAllowedException : GitAPIException {
-	/*
-	 * Constructor for MultipleParentsNotAllowedException.
-	 *
-	 * @param message
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable}
-	 */
+	/// <summary>Constructor for MultipleParentsNotAllowedException.</summary>
+	/// <param name="message">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c></param>
 	public MultipleParentsNotAllowedException(string message, System.Exception cause) : base(message, cause) {
 	}
 
-	/*
-	 * Constructor for MultipleParentsNotAllowedException.
-	 *
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Constructor for MultipleParentsNotAllowedException.</summary>
+	/// <param name="message">error message</param>
 	public MultipleParentsNotAllowedException(string message) : base(message) {
 	}
 }

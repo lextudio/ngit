@@ -12,42 +12,28 @@ namespace NGit.Util.Io;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * InputStream with a configurable timeout.
- */
+/// <summary>InputStream with a configurable timeout.</summary>
 public class TimeoutInputStream : FilterInputStream {
 	private readonly InterruptTimer myTimer;
 
 	private int timeout;
 
-	/*
-	 * Wrap an input stream with a timeout on all read operations.
-	 *
-	 * @param src
-	 *            base input stream (to read from). The stream must be
-	 *            interruptible (most socket streams are).
-	 * @param timer
-	 *            timer to manage the timeouts during reads.
-	 */
+	/// <summary>Wrap an input stream with a timeout on all read operations.</summary>
+	/// <param name="src">
+	/// base input stream (to read from). The stream must be
+	///            interruptible (most socket streams are).
+	/// </param>
+	/// <param name="timer">timer to manage the timeouts during reads.</param>
 	public TimeoutInputStream(InputStream src, InterruptTimer timer) : base(src) {
 		myTimer = timer;
 	}
 
-	/*
-	 * Get number of milliseconds before aborting a read.
-	 *
-	 * @return number of milliseconds before aborting a read.
-	 */
+	/// <summary>Get number of milliseconds before aborting a read.</summary>
+	/// <value>number of milliseconds before aborting a read.</value>
 	public virtual int Timeout {
 		get {
 			return timeout;
 		}
-		/*
-		 * Set number of milliseconds before aborting a read.
-		 *
-		 * @param millis
-		 *            number of milliseconds before aborting a read. Must be &gt; 0.
-		 */
 		set {
 			if (value < 0) {
 				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidTimeout, Integer.ValueOf(value)));

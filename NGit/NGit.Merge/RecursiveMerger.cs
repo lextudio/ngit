@@ -21,6 +21,7 @@ using CommitBuilder = NGit.CommitBuilder;
 using Config = NGit.Config;
 using DirCache = NGit.Dircache.DirCache;
 using EmptyTreeIterator = NGit.Treewalk.EmptyTreeIterator;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitText = NGit.Internal.JGitText;
 using NoMergeBaseException = NGit.Errors.NoMergeBaseException;
 using ObjectId = NGit.ObjectId;
@@ -29,92 +30,73 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
-/*
- * A three-way merger performing a content-merge if necessary across multiple
- * bases using recursion
- *
- * This merger extends the resolve merger and does several things differently:
- *
- * - allow more than one merge base, up to a maximum
- *
- * - uses "Lists" instead of Arrays for chained types
- *
- * - recursively merges the merge bases together to compute a usable base
- *
- * @since 3.0
- */
+/// <summary>
+/// A three-way merger performing a content-merge if necessary across multiple
+/// bases using recursion
+///
+/// This merger extends the resolve merger and does several things differently:
+///
+/// - allow more than one merge base, up to a maximum
+///
+/// - uses "Lists" instead of Arrays for chained types
+///
+/// - recursively merges the merge bases together to compute a usable base
+/// </summary>
 public class RecursiveMerger : ResolveMerger {
-	/*
-	 * The maximum number of merge bases. This merge will stop when the number
-	 * of merge bases exceeds this value
-	 */
+	/// <summary>
+	/// The maximum number of merge bases. This merge will stop when the number
+	/// of merge bases exceeds this value
+	/// </summary>
 	public readonly int MAX_BASES = 200;
 
-	/*
-	 * Normal recursive merge when you want a choice of DirCache placement
-	 * inCore
-	 *
-	 * @param local
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @param inCore
-	 *            a boolean.
-	 */
+	/// <summary>
+	/// Normal recursive merge when you want a choice of DirCache placement
+	/// inCore
+	/// </summary>
+	/// <param name="local">a <see cref="global::NGit.Repository"/> object.</param>
+	/// <param name="inCore">a boolean.</param>
 	protected internal RecursiveMerger(global::NGit.Repository local, bool inCore) : base(local, inCore) {
 	}
 
-	/*
-	 * Normal recursive merge, implies not inCore
-	 *
-	 * @param local a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Normal recursive merge, implies not inCore</summary>
+	/// <param name="local">a <see cref="global::NGit.Repository"/> object.</param>
 	protected internal RecursiveMerger(global::NGit.Repository local) : this(local, false) {
 	}
 
-	/*
-	 * Normal recursive merge, implies inCore.
-	 *
-	 * @param inserter
-	 *            an {@link org.eclipse.jgit.lib.ObjectInserter} object.
-	 * @param config
-	 *            the repository configuration
-	 * @since 4.8
-	 */
+	/// <summary>Normal recursive merge, implies inCore.</summary>
+	/// <param name="inserter">an <see cref="global::NGit.ObjectInserter"/> object.</param>
+	/// <param name="config">the repository configuration</param>
 	protected internal RecursiveMerger(global::NGit.ObjectInserter inserter, Config config) : base(inserter, config) {
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Get a single base commit for two given commits. If the two source commits
-	 * have more than one base commit recursively merge the base commits
-	 * together until you end up with a single base commit.
-	 */
+	/// <summary>
+	/// Get a single base commit for two given commits. If the two source commits
+	/// have more than one base commit recursively merge the base commits
+	/// together until you end up with a single base commit.
+	/// </summary>
 	protected internal override RevCommit GetBaseCommit(RevCommit a, RevCommit b) {
 		return GetBaseCommit(a, b, 0);
 	}
 
-	/*
-	 * Get a single base commit for two given commits. If the two source commits
-	 * have more than one base commit recursively merge the base commits
-	 * together until a virtual common base commit has been found.
-	 *
-	 * @param a
-	 *            the first commit to be merged
-	 * @param b
-	 *            the second commit to be merged
-	 * @param callDepth
-	 *            the callDepth when this method is called recursively
-	 * @return the merge base of two commits. If a criss-cross merge required a
-	 *         synthetic merge base this commit is visible only the merger's
-	 *         RevWalk and will not be in the repository.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @throws IncorrectObjectTypeException
-	 *             one of the input objects is not a commit.
-	 * @throws NoMergeBaseException
-	 *             too many merge bases are found or the computation of a common
-	 *             merge base failed (e.g. because of a conflict).
-	 */
+	/// <summary>
+	/// Get a single base commit for two given commits. If the two source commits
+	/// have more than one base commit recursively merge the base commits
+	/// together until a virtual common base commit has been found.
+	/// </summary>
+	/// <param name="a">the first commit to be merged</param>
+	/// <param name="b">the second commit to be merged</param>
+	/// <param name="callDepth">the callDepth when this method is called recursively</param>
+	/// <returns>
+	/// the merge base of two commits. If a criss-cross merge required a
+	///         synthetic merge base this commit is visible only the merger's
+	///         RevWalk and will not be in the repository.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <exception cref="IncorrectObjectTypeException">one of the input objects is not a commit.</exception>
+	/// <exception cref="NoMergeBaseException">
+	/// too many merge bases are found or the computation of a common
+	///             merge base failed (e.g. because of a conflict).
+	/// </exception>
 	protected internal virtual RevCommit GetBaseCommit(RevCommit a, RevCommit b, int callDepth) {
 		ArrayList<RevCommit> baseCommits = new ArrayList<RevCommit>();
 		walk.Reset();
@@ -178,19 +160,15 @@ public class RecursiveMerger : ResolveMerger {
 		return currentBase;
 	}
 
-	/*
-	 * Create a new commit by explicitly specifying the content tree and the
-	 * parents. The commit message is not set and author/committer are set to
-	 * the current user.
-	 *
-	 * @param tree
-	 *            the tree this commit should capture
-	 * @param parents
-	 *            the list of parent commits
-	 * @return a new commit visible only within this merger's RevWalk.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Create a new commit by explicitly specifying the content tree and the
+	/// parents. The commit message is not set and author/committer are set to
+	/// the current user.
+	/// </summary>
+	/// <param name="tree">the tree this commit should capture</param>
+	/// <param name="parents">the list of parent commits</param>
+	/// <returns>a new commit visible only within this merger's RevWalk.</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private RevCommit CreateCommitForTree(ObjectId tree, List<RevCommit> parents) {
 		CommitBuilder c = new CommitBuilder();
 		c.SetTreeId(tree);

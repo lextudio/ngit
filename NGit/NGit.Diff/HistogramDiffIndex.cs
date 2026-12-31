@@ -12,18 +12,15 @@ namespace NGit.Diff;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Support {@link HistogramDiff} by computing occurrence counts of elements.
- * <p>
- * Each element in the range being considered is put into a hash table, tracking
- * the number of times that distinct element appears in the sequence. Once all
- * elements have been inserted from sequence A, each element of sequence B is
- * probed in the hash table and the longest common subsequence with the lowest
- * occurrence count in A is used as the result.
- *
- * @param <S>
- *            type of the base sequence.
- */
+/// <summary>Support <see cref="HistogramDiff"/> by computing occurrence counts of elements.</summary>
+/// <typeparam name="S">type of the base sequence.</typeparam>
+/// <remarks>
+/// Each element in the range being considered is put into a hash table, tracking
+/// the number of times that distinct element appears in the sequence. Once all
+/// elements have been inserted from sequence A, each element of sequence B is
+/// probed in the hash table and the longest common subsequence with the lowest
+/// occurrence count in A is used as the result.
+/// </remarks>
 internal sealed class HistogramDiffIndex<S> where S : Sequence {
 	internal readonly int maxChainLength;
 
@@ -35,62 +32,64 @@ internal sealed class HistogramDiffIndex<S> where S : Sequence {
 
 	internal readonly Edit region;
 
-	/* Keyed by {@link #hash(HashedSequence, int)} for {@link #recs} index. */
+	/// <summary>Keyed by <c>hash(HashedSequence, int)</c> for <c>recs</c> index.</summary>
 	internal readonly int[] table;
 
-	/* Number of low bits to discard from a key to index {@link #table}. */
+	/// <summary>Number of low bits to discard from a key to index <c>table</c>.</summary>
 	internal readonly int keyShift;
 
-	/*
-	 * Describes a unique element in sequence A.
-	 *
-	 * The records in this table are actually 3-tuples of:
-	 * <ul>
-	 * <li>index of next record in this table that has same hash code</li>
-	 * <li>index of first element in this occurrence chain</li>
-	 * <li>occurrence count for this element (length of locs list)</li>
-	 * </ul>
-	 *
-	 * The occurrence count is capped at {@link #MAX_CNT}, as the field is only
-	 * a few bits wide. Elements that occur more frequently will have their
-	 * count capped.
-	 */
+	/// <summary>
+	/// Describes a unique element in sequence A.
+	///
+	/// The records in this table are actually 3-tuples of:
+	/// </summary>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>index of next record in this table that has same hash code</description></item>
+	/// <item><description>index of first element in this occurrence chain</description></item>
+	/// <item><description>occurrence count for this element (length of locs list)</description></item>
+	/// </list>
+	///
+	/// The occurrence count is capped at <c>MAX_CNT</c>, as the field is only
+	/// a few bits wide. Elements that occur more frequently will have their
+	/// count capped.
+	/// </remarks>
 	internal long[] recs;
 
-	/* Number of elements in {@link #recs}; also is the unique element count. */
+	/// <summary>Number of elements in <c>recs</c>; also is the unique element count.</summary>
 	internal int recCnt;
 
-	/*
-	 * For {@code ptr}, {@code next[ptr - ptrShift]} has subsequent index.
-	 *
-	 * For the sequence element {@code ptr}, the value stored at location
-	 * {@code next[ptr - ptrShift]} is the next occurrence of the exact same
-	 * element in the sequence.
-	 *
-	 * Chains always run from the lowest index to the largest index. Therefore
-	 * the array will store {@code next[1] = 2}, but never {@code next[2] = 1}.
-	 * This allows a chain to terminate with {@code 0}, as {@code 0} would never
-	 * be a valid next element.
-	 *
-	 * The array is sized to be {@code region.getLengthA()} and element indexes
-	 * are converted to array indexes by subtracting {@link #ptrShift}, which is
-	 * just a cached version of {@code region.beginA}.
-	 */
+	/// <summary>
+	/// For <c>ptr</c>, <c>next[ptr - ptrShift]</c> has subsequent index.
+	///
+	/// For the sequence element <c>ptr</c>, the value stored at location
+	/// <c>next[ptr - ptrShift]</c> is the next occurrence of the exact same
+	/// element in the sequence.
+	///
+	/// Chains always run from the lowest index to the largest index. Therefore
+	/// the array will store <c>next[1] = 2</c>, but never <c>next[2] = 1</c>.
+	/// This allows a chain to terminate with <c>0</c>, as <c>0</c> would never
+	/// be a valid next element.
+	///
+	/// The array is sized to be <c>region.getLengthA()</c> and element indexes
+	/// are converted to array indexes by subtracting <c>ptrShift</c>, which is
+	/// just a cached version of <c>region.beginA</c>.
+	/// </summary>
 	internal int[] next;
 
-	/*
-	 * For element {@code ptr} in A, index of the record in {@link #recs} array.
-	 *
-	 * The record at {@code recs[recIdx[ptr - ptrShift]]} is the record
-	 * describing all occurrences of the element appearing in sequence A at
-	 * position {@code ptr}. The record is needed to get the occurrence count of
-	 * the element, or to locate all other occurrences of that element within
-	 * sequence A. This index provides constant-time access to the record, and
-	 * avoids needing to scan the hash chain.
-	 */
+	/// <summary>
+	/// For element <c>ptr</c> in A, index of the record in <c>recs</c> array.
+	///
+	/// The record at <c>recs[recIdx[ptr - ptrShift]]</c> is the record
+	/// describing all occurrences of the element appearing in sequence A at
+	/// position <c>ptr</c>. The record is needed to get the occurrence count of
+	/// the element, or to locate all other occurrences of that element within
+	/// sequence A. This index provides constant-time access to the record, and
+	/// avoids needing to scan the hash chain.
+	/// </summary>
 	internal int[] recIdx;
 
-	/* Value to subtract from element indexes to key {@link #next} array. */
+	/// <summary>Value to subtract from element indexes to key <c>next</c> array.</summary>
 	internal int ptrShift;
 
 	internal Edit lcs;

@@ -14,25 +14,22 @@ using Sharpen;
 using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Searches text using only substring search.
- * <p>
- * Instances are thread-safe. Multiple concurrent threads may perform matches on
- * different character sequences at the same time.
- */
+/// <summary>Searches text using only substring search.</summary>
+/// <remarks>
+/// Instances are thread-safe. Multiple concurrent threads may perform matches on
+/// different character sequences at the same time.
+/// </remarks>
 public class RawSubStringPattern {
 	private readonly string needleString;
 
 	private readonly byte[] needle;
 
-	/*
-	 * Construct a new substring pattern.
-	 *
-	 * @param patternText
-	 *            text to locate. This should be a literal string, as no
-	 *            meta-characters are supported by this implementation. The
-	 *            string may not be the empty string.
-	 */
+	/// <summary>Construct a new substring pattern.</summary>
+	/// <param name="patternText">
+	/// text to locate. This should be a literal string, as no
+	///            meta-characters are supported by this implementation. The
+	///            string may not be the empty string.
+	/// </param>
 	public RawSubStringPattern(string patternText) {
 		if (patternText.Length == 0) {
 			throw new System.ArgumentException(JGitText.Get().cannotMatchOnEmptyString);
@@ -45,16 +42,16 @@ public class RawSubStringPattern {
 		}
 	}
 
-	/*
-	 * Match a character sequence against this pattern.
-	 *
-	 * @param rcs
-	 *            the sequence to match. Must not be null but the length of the
-	 *            sequence is permitted to be 0.
-	 * @return offset within <code>rcs</code> of the first occurrence of this
-	 *         pattern; -1 if this pattern does not appear at any position of
-	 *         <code>rcs</code>.
-	 */
+	/// <summary>Match a character sequence against this pattern.</summary>
+	/// <param name="rcs">
+	/// the sequence to match. Must not be null but the length of the
+	///            sequence is permitted to be 0.
+	/// </param>
+	/// <returns>
+	/// offset within <c>rcs</c> of the first occurrence of this
+	///         pattern; -1 if this pattern does not appear at any position of
+	///         <c>rcs</c>.
+	/// </returns>
 	public virtual int Match(RawCharSequence rcs) {
 		int needleLen = needle.Length;
 		byte first = needle[0];
@@ -90,11 +87,8 @@ public class RawSubStringPattern {
 		return (byte)StringUtils.ToLowerCase((char)(q & 0xff));
 	}
 
-	/*
-	 * Get the literal pattern string this instance searches for.
-	 *
-	 * @return the pattern string given to our constructor.
-	 */
+	/// <summary>Get the literal pattern string this instance searches for.</summary>
+	/// <returns>the pattern string given to our constructor.</returns>
 	public virtual string Pattern() {
 		return needleString;
 	}

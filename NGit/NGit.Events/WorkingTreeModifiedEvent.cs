@@ -10,50 +10,44 @@
 namespace NGit.Events;
 
 using Sharpen;
+using DirCacheCheckout = NGit.Dircache.DirCacheCheckout;
 
-/*
- * A {@link org.eclipse.jgit.events.RepositoryEvent} describing changes to the
- * working tree. It is fired whenever a
- * {@link org.eclipse.jgit.dircache.DirCacheCheckout} modifies
- * (adds/deletes/updates) files in the working tree.
- *
- * @since 4.9
- */
+/// <summary>
+/// A <see cref="RepositoryEvent{T}"/> describing changes to the
+/// working tree. It is fired whenever a
+/// <see cref="DirCacheCheckout"/> modifies
+/// (adds/deletes/updates) files in the working tree.
+/// </summary>
 public class WorkingTreeModifiedEvent : RepositoryEvent<WorkingTreeModifiedListener> {
 	private Collection<string> modified;
 
 	private Collection<string> deleted;
 
-	/*
-	 * Creates a new {@link org.eclipse.jgit.events.WorkingTreeModifiedEvent}
-	 * with the given collections.
-	 *
-	 * @param modified
-	 *            repository-relative paths that were added or updated
-	 * @param deleted
-	 *            repository-relative paths that were deleted
-	 */
+	/// <summary>
+	/// Creates a new <see cref="WorkingTreeModifiedEvent"/>
+	/// with the given collections.
+	/// </summary>
+	/// <param name="modified">repository-relative paths that were added or updated</param>
+	/// <param name="deleted">repository-relative paths that were deleted</param>
 	public WorkingTreeModifiedEvent(Collection<string> modified, Collection<string> deleted) {
 		this.modified = modified;
 		this.deleted = deleted;
 	}
 
-	/*
-	 * Determines whether there are any changes recorded in this event.
-	 *
-	 * @return {@code true} if no files were modified or deleted, {@code false}
-	 *         otherwise
-	 */
+	/// <summary>Determines whether there are any changes recorded in this event.</summary>
+	/// <returns>
+	/// <c>true</c> if no files were modified or deleted, <c>false</c>
+	///         otherwise
+	/// </returns>
 	public virtual bool IsEmpty() {
 		return (modified == null || modified.IsEmpty()) && (deleted == null || deleted.IsEmpty());
 	}
 
-	/*
-	 * Retrieves the {@link java.util.Collection} of repository-relative paths
-	 * of files that were modified (added or updated).
-	 *
-	 * @return the set
-	 */
+	/// <summary>
+	/// Retrieves the <c>java.util.Collection</c> of repository-relative paths
+	/// of files that were modified (added or updated).
+	/// </summary>
+	/// <value>the set</value>
 	public virtual Collection<string> Modified {
 		get {
 			Collection<string> result = modified;
@@ -65,12 +59,11 @@ public class WorkingTreeModifiedEvent : RepositoryEvent<WorkingTreeModifiedListe
 		}
 	}
 
-	/*
-	 * Retrieves the {@link java.util.Collection} of repository-relative paths
-	 * of files that were deleted.
-	 *
-	 * @return the set
-	 */
+	/// <summary>
+	/// Retrieves the <c>java.util.Collection</c> of repository-relative paths
+	/// of files that were deleted.
+	/// </summary>
+	/// <value>the set</value>
 	public virtual Collection<string> Deleted {
 		get {
 			Collection<string> result = deleted;

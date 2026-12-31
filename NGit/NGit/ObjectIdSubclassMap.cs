@@ -13,20 +13,20 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * Fast, efficient map specifically for {@link org.eclipse.jgit.lib.ObjectId}
- * subclasses.
- * <p>
- * This map provides an efficient translation from any ObjectId instance to a
- * cached subclass of ObjectId that has the same value.
- * <p>
- * If object instances are stored in only one map,
- * {@link org.eclipse.jgit.lib.ObjectIdOwnerMap} is a more efficient
- * implementation.
- *
- * @param <V>
- *            type of subclass of ObjectId that will be stored in the map.
- */
+/// <summary>
+/// Fast, efficient map specifically for <see cref="ObjectId"/>
+/// subclasses.
+/// </summary>
+/// <typeparam name="V">type of subclass of ObjectId that will be stored in the map.</typeparam>
+/// <remarks>
+/// <para>
+/// This map provides an efficient translation from any ObjectId instance to a
+/// cached subclass of ObjectId that has the same value.
+/// </para><para>
+/// If object instances are stored in only one map,
+/// <see cref="ObjectIdOwnerMap{V}"/> is a more efficient
+/// implementation.</para>
+/// </remarks>
 public class ObjectIdSubclassMap<V> : Iterable<V>, ObjectIdSet where V : ObjectId {
 	internal int size;
 
@@ -36,28 +36,20 @@ public class ObjectIdSubclassMap<V> : Iterable<V>, ObjectIdSet where V : ObjectI
 
 	internal V[] table;
 
-	/*
-	 * Create an empty map.
-	 */
+	/// <summary>Create an empty map.</summary>
 	public ObjectIdSubclassMap() {
 		InitTable(ObjectIdSubclassMap.INITIAL_TABLE_SIZE);
 	}
 
-	/*
-	 * Remove all entries from this map.
-	 */
+	/// <summary>Remove all entries from this map.</summary>
 	public virtual void Clear() {
 		size = 0;
 		InitTable(ObjectIdSubclassMap.INITIAL_TABLE_SIZE);
 	}
 
-	/*
-	 * Lookup an existing mapping.
-	 *
-	 * @param toFind
-	 *            the object identifier to find.
-	 * @return the instance mapped to toFind, or null if no mapping exists.
-	 */
+	/// <summary>Lookup an existing mapping.</summary>
+	/// <param name="toFind">the object identifier to find.</param>
+	/// <returns>the instance mapped to toFind, or null if no mapping exists.</returns>
 	public virtual V Get(AnyObjectId toFind) {
 		int msk = mask;
 		int i = toFind.w1 & msk;
@@ -72,28 +64,20 @@ public class ObjectIdSubclassMap<V> : Iterable<V>, ObjectIdSet where V : ObjectI
 		return default;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Returns true if this map contains the specified object.
-	 */
+	/// <summary>Returns true if this map contains the specified object.</summary>
 	public virtual bool Contains(AnyObjectId toFind) {
 		return Get(toFind) != null;
 	}
 
-	/*
-	 * Store an object for future lookup.
-	 * <p>
-	 * An existing mapping for <b>must not</b> be in this map. Callers must
-	 * first call {@link #get(AnyObjectId)} to verify there is no current
-	 * mapping prior to adding a new mapping, or use
-	 * {@link #addIfAbsent(ObjectId)}.
-	 *
-	 * @param <Q>
-	 *            type of values
-	 * @param newValue
-	 *            the object to store.
-	 */
+	/// <summary>Store an object for future lookup.</summary>
+	/// <typeparam name="Q">type of values</typeparam>
+	/// <param name="newValue">the object to store.</param>
+	/// <remarks>
+	/// An existing mapping for must not be in this map. Callers must
+	/// first call <see cref="ObjectIdSubclassMap{V}.Get"/> to verify there is no current
+	/// mapping prior to adding a new mapping, or use
+	/// <see cref="ObjectIdSubclassMap{V}.AddIfAbsent"/>.
+	/// </remarks>
 	public virtual void Add<Q>(Q newValue) where Q : V {
 		if (++size == grow) {
 			Grow();
@@ -101,26 +85,24 @@ public class ObjectIdSubclassMap<V> : Iterable<V>, ObjectIdSet where V : ObjectI
 		Insert(newValue);
 	}
 
-	/*
-	 * Store an object for future lookup.
-	 * <p>
-	 * Stores {@code newValue}, but only if there is not already an object for
-	 * the same object name. Callers can tell if the value is new by checking
-	 * the return value with reference equality:
-	 *
-	 * <pre>
-	 * V obj = ...;
-	 * boolean wasNew = map.addIfAbsent(obj) == obj;
-	 * </pre>
-	 *
-	 * @param <Q>
-	 *            type of values
-	 * @param newValue
-	 *            the object to store.
-	 * @return {@code newValue} if stored, or the prior value already stored and
-	 *         that would have been returned had the caller used
-	 *         {@code get(newValue)} first.
-	 */
+	/// <summary>Store an object for future lookup.</summary>
+	/// <typeparam name="Q">type of values</typeparam>
+	/// <param name="newValue">the object to store.</param>
+	/// <returns>
+	/// <c>newValue</c> if stored, or the prior value already stored and
+	///         that would have been returned had the caller used
+	///         <c>get(newValue)</c> first.
+	/// </returns>
+	/// <remarks>
+	/// Stores <c>newValue</c>, but only if there is not already an object for
+	/// the same object name. Callers can tell if the value is new by checking
+	/// the return value with reference equality:
+	///
+	/// <code>
+	/// V obj = ...;
+	/// boolean wasNew = map.addIfAbsent(obj) == obj;
+	/// </code>
+	/// </remarks>
 	public virtual V AddIfAbsent<Q>(Q newValue) where Q : V {
 		int msk = mask;
 		int i = newValue.w1 & msk;
@@ -142,20 +124,14 @@ public class ObjectIdSubclassMap<V> : Iterable<V>, ObjectIdSet where V : ObjectI
 		return newValue;
 	}
 
-	/*
-	 * Get number of objects in map
-	 *
-	 * @return number of objects in map
-	 */
+	/// <summary>Get number of objects in map</summary>
+	/// <returns>number of objects in map</returns>
 	public virtual int Size() {
 		return size;
 	}
 
-	/*
-	 * Whether {@link #size()} is 0.
-	 *
-	 * @return true if {@link #size()} is 0.
-	 */
+	/// <summary>Whether <see cref="ObjectIdSubclassMap{V}.Size"/> is 0.</summary>
+	/// <value>true if <see cref="ObjectIdSubclassMap{V}.Size"/> is 0.</value>
 	public virtual bool IsEmpty => size == 0;
 
 	internal sealed class Iterator_1 : global::Sharpen.Iterator<V> {

@@ -11,30 +11,19 @@ namespace NGit.Api;
 
 using Sharpen;
 
-/*
- * Encapsulates the result of a {@link org.eclipse.jgit.api.ApplyCommand}
- *
- * @since 2.0
- */
+/// <summary>Encapsulates the result of a <see cref="ApplyCommand"/></summary>
 public class ApplyResult {
 	private List<File> updatedFiles = new ArrayList<File>();
 
-	/*
-	 * Add updated file
-	 *
-	 * @param f
-	 *            an updated file
-	 * @return this instance
-	 */
+	/// <summary>Add updated file</summary>
+	/// <param name="f">an updated file</param>
+	/// <returns>this instance</returns>
 	public virtual ApplyResult AddUpdatedFile(File f) {
 		updatedFiles.Add(f);
 		return this;
 	}
 
-	/*
-	 * Get updated files
-	 *
-	 * @return updated files
-	 */
+	/// <summary>Get updated files</summary>
+	/// <value>updated files</value>
 	public virtual List<File> UpdatedFiles => updatedFiles;
 }

@@ -17,12 +17,12 @@ using Ref = NGit.Ref;
 using RefComparator = NGit.RefComparator;
 using Repository = NGit.Repository;
 
-/*
- * Support for the start of {@link org.eclipse.jgit.transport.UploadPack} and
- * {@link org.eclipse.jgit.transport.ReceivePack}.
- */
+/// <summary>
+/// Support for the start of <see cref="UploadPack"/> and
+/// <see cref="ReceivePack"/>.
+/// </summary>
 public abstract class RefAdvertiser {
-	/* Advertiser which frames lines in a {@link PacketLineOut} format. */
+	/// <summary>Advertiser which frames lines in a <see cref="PacketLineOut"/> format.</summary>
 	public class PacketLineOutRefAdvertiser : RefAdvertiser {
 		internal readonly CharsetEncoder utf8 = StandardCharsets.UTF_8.NewEncoder();
 
@@ -36,12 +36,8 @@ public abstract class RefAdvertiser {
 
 		internal CharBuffer chBuf;
 
-		/*
-		 * Create a new advertiser for the supplied stream.
-		 *
-		 * @param out
-		 *            the output stream.
-		 */
+		/// <summary>Create a new advertiser for the supplied stream.</summary>
+		/// <param name="out">the output stream.</param>
 		public PacketLineOutRefAdvertiser(PacketLineOut @out) {
 			Init_();
 			pckOut = @out;
@@ -138,94 +134,77 @@ public abstract class RefAdvertiser {
 	/* only used in protocol v2 */
 	private readonly Map<string, string> symrefs = new HashMap<string, string>();
 
-	/*
-	 * Initialize this advertiser with a repository for peeling tags.
-	 *
-	 * @param src
-	 *            the repository to read from.
-	 */
+	/// <summary>Initialize this advertiser with a repository for peeling tags.</summary>
+	/// <param name="src">the repository to read from.</param>
 	public virtual void Init(Repository src) {
 		repository = src;
 	}
 
-	/*
-	 * Set whether this advertiser should use protocol v2
-	 *
-	 * @param b
-	 *            true if this advertiser should advertise using the protocol v2
-	 *            format, false otherwise
-	 * @since 5.0
-	 */
+	/// <summary>Set whether this advertiser should use protocol v2</summary>
+	/// <param name="b">
+	/// true if this advertiser should advertise using the protocol v2
+	///            format, false otherwise
+	/// </param>
 	public virtual void SetUseProtocolV2(bool b) {
 		useProtocolV2 = b;
 	}
 
-	/*
-	 * Toggle tag peeling.
-	 * <p>
-	 *
-	 * This method must be invoked prior to any of the following:
-	 * <ul>
-	 * <li>{@link #send(Collection)}</li>
-	 * </ul>
-	 *
-	 * @param deref
-	 *            true to show the dereferenced value of a tag as the special
-	 *            ref <code>$tag^{}</code> ; false to omit it from the output.
-	 */
+	/// <summary>Toggle tag peeling.</summary>
+	/// <param name="deref">
+	/// true to show the dereferenced value of a tag as the special
+	///            ref <c>$tag^{}</c> ; false to omit it from the output.
+	/// </param>
+	/// <remarks>
+	/// <para>
+	///
+	/// This method must be invoked prior to any of the following:
+	/// </para><list type="bullet">
+	/// <item><description><see cref="RefAdvertiser.Send"/></description></item>
+	/// </list>
+	/// </remarks>
 	public virtual void SetDerefTags(bool deref) {
 		derefTags = deref;
 	}
 
-	/*
-	 * Add one protocol capability to the initial advertisement.
-	 * <p>
-	 * This method must be invoked prior to any of the following:
-	 * <ul>
-	 * <li>{@link #send(Collection)}</li>
-	 * <li>{@link #advertiseHave(AnyObjectId)}</li>
-	 * </ul>
-	 *
-	 * @param name
-	 *            the name of a single protocol capability supported by the
-	 *            caller. The set of capabilities are sent to the client in the
-	 *            advertisement, allowing the client to later selectively enable
-	 *            features it recognizes.
-	 */
+	/// <summary>Add one protocol capability to the initial advertisement.</summary>
+	/// <param name="name">
+	/// the name of a single protocol capability supported by the
+	///            caller. The set of capabilities are sent to the client in the
+	///            advertisement, allowing the client to later selectively enable
+	///            features it recognizes.
+	/// </param>
+	/// <remarks>
+	/// <para>
+	/// This method must be invoked prior to any of the following:
+	/// </para><list type="bullet">
+	/// <item><description><see cref="RefAdvertiser.Send"/></description></item>
+	/// <item><description><see cref="RefAdvertiser.AdvertiseHave"/></description></item>
+	/// </list>
+	/// </remarks>
 	public virtual void AdvertiseCapability(string name) {
 		capablities.Add(name);
 	}
 
-	/*
-	 * Add one protocol capability with a value ({@code "name=value"}).
-	 *
-	 * @param name
-	 *            name of the capability.
-	 * @param value
-	 *            value. If null the capability will not be added.
-	 * @since 4.0
-	 */
+	/// <summary>Add one protocol capability with a value (<c>"name=value"</c>).</summary>
+	/// <param name="name">name of the capability.</param>
+	/// <param name="value">value. If null the capability will not be added.</param>
 	public virtual void AdvertiseCapability(string name, string value) {
 		if (value != null) {
 			capablities.Add(name + '=' + value);
 		}
 	}
 
-	/*
-	 * Add a symbolic ref to capabilities.
-	 * <p>
-	 * This method must be invoked prior to any of the following:
-	 * <ul>
-	 * <li>{@link #send(Collection)}</li>
-	 * <li>{@link #advertiseHave(AnyObjectId)}</li>
-	 * </ul>
-	 *
-	 * @param from
-	 *            The symbolic ref, e.g. "HEAD"
-	 * @param to
-	 *            The real ref it points to, e.g. "refs/heads/master"
-	 * @since 3.6
-	 */
+	/// <summary>Add a symbolic ref to capabilities.</summary>
+	/// <param name="from">The symbolic ref, e.g. "HEAD"</param>
+	/// <param name="to">The real ref it points to, e.g. "refs/heads/master"</param>
+	/// <remarks>
+	/// <para>
+	/// This method must be invoked prior to any of the following:
+	/// </para><list type="bullet">
+	/// <item><description><see cref="RefAdvertiser.Send"/></description></item>
+	/// <item><description><see cref="RefAdvertiser.AdvertiseHave"/></description></item>
+	/// </list>
+	/// </remarks>
 	public virtual void AddSymref(string from, string to) {
 		if (useProtocolV2) {
 			symrefs.Put(from, to);
@@ -235,19 +214,17 @@ public abstract class RefAdvertiser {
 		}
 	}
 
-	/*
-	 * Format an advertisement for the supplied refs.
-	 *
-	 * @param refs
-	 *            zero or more refs to format for the client. The collection is
-	 *            sorted before display if necessary, and therefore may appear
-	 *            in any order.
-	 * @return set of ObjectIds that were advertised to the client.
-	 * @throws java.io.IOException
-	 *             the underlying output stream failed to write out an
-	 *             advertisement record.
-	 * @since 5.0
-	 */
+	/// <summary>Format an advertisement for the supplied refs.</summary>
+	/// <param name="refs">
+	/// zero or more refs to format for the client. The collection is
+	///            sorted before display if necessary, and therefore may appear
+	///            in any order.
+	/// </param>
+	/// <returns>set of ObjectIds that were advertised to the client.</returns>
+	/// <exception cref="System.IO.IOException">
+	/// the underlying output stream failed to write out an
+	///             advertisement record.
+	/// </exception>
 	public virtual Set<ObjectId> Send(Collection<Ref> refs) {
 		foreach (Ref @ref_each in RefComparator.Sort(refs)) {
 			Ref @ref = @ref_each;
@@ -293,30 +270,25 @@ public abstract class RefAdvertiser {
 		return sent;
 	}
 
-	/*
-	 * Advertise one object is available using the magic {@code .have}.
-	 * <p>
-	 * The magic {@code .have} advertisement is not available for fetching by a
-	 * client, but can be used by a client when considering a delta base
-	 * candidate before transferring data in a push. Within the record created
-	 * by this method the ref name is simply the invalid string {@code .have}.
-	 *
-	 * @param id
-	 *            identity of the object that is assumed to exist.
-	 * @throws java.io.IOException
-	 *             the underlying output stream failed to write out an
-	 *             advertisement record.
-	 */
+	/// <summary>Advertise one object is available using the magic <c>.have</c>.</summary>
+	/// <param name="id">identity of the object that is assumed to exist.</param>
+	/// <exception cref="System.IO.IOException">
+	/// the underlying output stream failed to write out an
+	///             advertisement record.
+	/// </exception>
+	/// <remarks>
+	/// The magic <c>.have</c> advertisement is not available for fetching by a
+	/// client, but can be used by a client when considering a delta base
+	/// candidate before transferring data in a push. Within the record created
+	/// by this method the ref name is simply the invalid string <c>.have</c>.
+	/// </remarks>
 	public virtual void AdvertiseHave(AnyObjectId id) {
 		AdvertiseAnyOnce(id, ".have");
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Whether no advertisements have been sent yet.
-	 *
-	 * @return true if no advertisements have been sent yet.
-	 */
+	/// <summary>Whether no advertisements have been sent yet.</summary>
+	/// <value>true if no advertisements have been sent yet.</value>
 	public virtual bool IsEmpty => first;
 
 	private void AdvertiseAnyOnce(AnyObjectId obj, string refName) {
@@ -330,21 +302,20 @@ public abstract class RefAdvertiser {
 		AdvertiseId(obj, refName);
 	}
 
-	/*
-	 * Advertise one object under a specific name.
-	 * <p>
-	 * If the advertised object is a tag, this method does not advertise the
-	 * peeled version of it.
-	 *
-	 * @param id
-	 *            the object to advertise.
-	 * @param refName
-	 *            name of the reference to advertise the object as, can be any
-	 *            string not including the NUL byte.
-	 * @throws java.io.IOException
-	 *             the underlying output stream failed to write out an
-	 *             advertisement record.
-	 */
+	/// <summary>Advertise one object under a specific name.</summary>
+	/// <param name="id">the object to advertise.</param>
+	/// <param name="refName">
+	/// name of the reference to advertise the object as, can be any
+	///            string not including the NUL byte.
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// the underlying output stream failed to write out an
+	///             advertisement record.
+	/// </exception>
+	/// <remarks>
+	/// If the advertised object is a tag, this method does not advertise the
+	/// peeled version of it.
+	/// </remarks>
 	public virtual void AdvertiseId(AnyObjectId id, string refName) {
 		tmpLine.SetLength(0);
 		id.CopyTo(tmpId, tmpLine);
@@ -365,24 +336,21 @@ public abstract class RefAdvertiser {
 		WriteOne(tmpLine);
 	}
 
-	/*
-	 * Write a single advertisement line.
-	 *
-	 * @param line
-	 *            the advertisement line to be written. The line always ends
-	 *            with LF. Never null or the empty string.
-	 * @throws java.io.IOException
-	 *             the underlying output stream failed to write out an
-	 *             advertisement record.
-	 */
+	/// <summary>Write a single advertisement line.</summary>
+	/// <param name="line">
+	/// the advertisement line to be written. The line always ends
+	///            with LF. Never null or the empty string.
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// the underlying output stream failed to write out an
+	///             advertisement record.
+	/// </exception>
 	protected internal abstract void WriteOne(CharSequence line);
 
-	/*
-	 * Mark the end of the advertisements.
-	 *
-	 * @throws java.io.IOException
-	 *             the underlying output stream failed to write out an
-	 *             advertisement record.
-	 */
+	/// <summary>Mark the end of the advertisements.</summary>
+	/// <exception cref="System.IO.IOException">
+	/// the underlying output stream failed to write out an
+	///             advertisement record.
+	/// </exception>
 	protected internal abstract void End();
 }

@@ -15,27 +15,22 @@ using JGitText = NGit.Internal.JGitText;
 using NB = NGit.Util.NB;
 using RawParseUtils = NGit.Util.RawParseUtils;
 
-/*
- * A prefix abbreviation of an {@link org.eclipse.jgit.lib.ObjectId}.
- * <p>
- * Sometimes Git produces abbreviated SHA-1 strings, using sufficient leading
- * digits from the ObjectId name to still be unique within the repository the
- * string was generated from. These ids are likely to be unique for a useful
- * period of time, especially if they contain at least 6-10 hex digits.
- * <p>
- * This class converts the hex string into a binary form, to make it more
- * efficient for matching against an object.
- */
+/// <summary>A prefix abbreviation of an <see cref="ObjectId"/>.</summary>
+/// <remarks>
+/// <para>
+/// Sometimes Git produces abbreviated SHA-1 strings, using sufficient leading
+/// digits from the ObjectId name to still be unique within the repository the
+/// string was generated from. These ids are likely to be unique for a useful
+/// period of time, especially if they contain at least 6-10 hex digits.
+/// </para><para>
+/// This class converts the hex string into a binary form, to make it more
+/// efficient for matching against an object.</para>
+/// </remarks>
 public sealed class AbbreviatedObjectId {
-	/*
-	 * Test a string of characters to verify it is a hex format.
-	 * <p>
-	 * If true the string can be parsed with {@link #fromString(String)}.
-	 *
-	 * @param id
-	 *            the string to test.
-	 * @return true if the string can converted into an AbbreviatedObjectId.
-	 */
+	/// <summary>Test a string of characters to verify it is a hex format.</summary>
+	/// <param name="id">the string to test.</param>
+	/// <returns>true if the string can converted into an AbbreviatedObjectId.</returns>
+	/// <remarks>If true the string can be parsed with <see cref="AbbreviatedObjectId.FromString"/>.</remarks>
 	public static bool IsId(string id) {
 		if (id.Length < 2 || Constants.OBJECT_ID_STRING_LENGTH < id.Length) {
 			return false;
@@ -55,18 +50,14 @@ public sealed class AbbreviatedObjectId {
 		}
 	}
 
-	/*
-	 * Convert an AbbreviatedObjectId from hex characters (US-ASCII).
-	 *
-	 * @param buf
-	 *            the US-ASCII buffer to read from.
-	 * @param offset
-	 *            position to read the first character from.
-	 * @param end
-	 *            one past the last position to read (<code>end-offset</code> is
-	 *            the length of the string).
-	 * @return the converted object id.
-	 */
+	/// <summary>Convert an AbbreviatedObjectId from hex characters (US-ASCII).</summary>
+	/// <param name="buf">the US-ASCII buffer to read from.</param>
+	/// <param name="offset">position to read the first character from.</param>
+	/// <param name="end">
+	/// one past the last position to read (<c>end-offset</c> is
+	///            the length of the string).
+	/// </param>
+	/// <returns>the converted object id.</returns>
 	public static AbbreviatedObjectId FromString(byte[] buf, int offset, int end) {
 		if (end - offset > Constants.OBJECT_ID_STRING_LENGTH) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidIdLength, Integer.ValueOf(end - offset), Integer.ValueOf(Constants.OBJECT_ID_STRING_LENGTH)));
@@ -74,28 +65,23 @@ public sealed class AbbreviatedObjectId {
 		return FromHexString(buf, offset, end);
 	}
 
-	/*
-	 * Convert an AbbreviatedObjectId from an
-	 * {@link org.eclipse.jgit.lib.AnyObjectId}.
-	 * <p>
-	 * This method copies over all bits of the Id, and is therefore complete
-	 * (see {@link #isComplete()}).
-	 *
-	 * @param id
-	 *            the {@link org.eclipse.jgit.lib.ObjectId} to convert from.
-	 * @return the converted object id.
-	 */
+	/// <summary>
+	/// Convert an AbbreviatedObjectId from an
+	/// <see cref="AnyObjectId"/>.
+	/// </summary>
+	/// <param name="id">the <see cref="ObjectId"/> to convert from.</param>
+	/// <returns>the converted object id.</returns>
+	/// <remarks>
+	/// This method copies over all bits of the Id, and is therefore complete
+	/// (see <see cref="AbbreviatedObjectId.IsComplete"/>).
+	/// </remarks>
 	public static AbbreviatedObjectId FromObjectId(AnyObjectId id) {
 		return new AbbreviatedObjectId(Constants.OBJECT_ID_STRING_LENGTH, id.w1, id.w2, id.w3, id.w4, id.w5);
 	}
 
-	/*
-	 * Convert an AbbreviatedObjectId from hex characters.
-	 *
-	 * @param str
-	 *            the string to read from. Must be &lt;= 40 characters.
-	 * @return the converted object id.
-	 */
+	/// <summary>Convert an AbbreviatedObjectId from hex characters.</summary>
+	/// <param name="str">the string to read from. Must be &lt;= 40 characters.</param>
+	/// <returns>the converted object id.</returns>
 	public static AbbreviatedObjectId FromString(string str) {
 		if (str.Length > Constants.OBJECT_ID_STRING_LENGTH) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidId, str));
@@ -150,7 +136,7 @@ public sealed class AbbreviatedObjectId {
 		return (v >>> s) << s;
 	}
 
-	/* Number of half-bytes used by this id. */
+	/// <summary>Number of half-bytes used by this id.</summary>
 	internal readonly int nibbles;
 
 	internal readonly int w1;
@@ -172,42 +158,31 @@ public sealed class AbbreviatedObjectId {
 		w5 = new_5;
 	}
 
-	/*
-	 * Get number of hex digits appearing in this id.
-	 *
-	 * @return number of hex digits appearing in this id.
-	 */
+	/// <summary>Get number of hex digits appearing in this id.</summary>
+	/// <returns>number of hex digits appearing in this id.</returns>
 	public int Length() {
 		return nibbles;
 	}
 
-	/*
-	 * Whether this ObjectId is actually a complete id.
-	 *
-	 * @return true if this ObjectId is actually a complete id.
-	 */
+	/// <summary>Whether this ObjectId is actually a complete id.</summary>
+	/// <value>true if this ObjectId is actually a complete id.</value>
 	public bool IsComplete => Length() == Constants.OBJECT_ID_STRING_LENGTH;
 
-	/*
-	 * A complete ObjectId; null if {@link #isComplete()} is false
-	 *
-	 * @return a complete ObjectId; null if {@link #isComplete()} is false
-	 */
+	/// <summary>A complete ObjectId; null if <see cref="AbbreviatedObjectId.IsComplete"/> is false</summary>
+	/// <returns>a complete ObjectId; null if <see cref="AbbreviatedObjectId.IsComplete"/> is false</returns>
 	public ObjectId ToObjectId() {
 		return IsComplete ? new ObjectId(w1, w2, w3, w4, w5) : null;
 	}
 
-	/*
-	 * Compares this abbreviation to a full object id.
-	 *
-	 * @param other
-	 *            the other object id.
-	 * @return &lt;0 if this abbreviation names an object that is less than
-	 *         <code>other</code>; 0 if this abbreviation exactly matches the
-	 *         first {@link #length()} digits of <code>other.name()</code>;
-	 *         &gt;0 if this abbreviation names an object that is after
-	 *         <code>other</code>.
-	 */
+	/// <summary>Compares this abbreviation to a full object id.</summary>
+	/// <param name="other">the other object id.</param>
+	/// <returns>
+	/// &lt;0 if this abbreviation names an object that is less than
+	///         <c>other</c>; 0 if this abbreviation exactly matches the
+	///         first <see cref="AbbreviatedObjectId.Length"/> digits of <c>other.name()</c>;
+	///         &gt;0 if this abbreviation names an object that is after
+	///         <c>other</c>.
+	/// </returns>
 	public int PrefixCompare(AnyObjectId other) {
 		int cmp;
 		cmp = NB.CompareUInt32(w1, Mask(1, other.w1));
@@ -229,20 +204,19 @@ public sealed class AbbreviatedObjectId {
 		return NB.CompareUInt32(w5, Mask(5, other.w5));
 	}
 
-	/*
-	 * Compare this abbreviation to a network-byte-order ObjectId.
-	 *
-	 * @param bs
-	 *            array containing the other ObjectId in network byte order.
-	 * @param p
-	 *            position within {@code bs} to start the compare at. At least
-	 *            20 bytes, starting at this position are required.
-	 * @return &lt;0 if this abbreviation names an object that is less than
-	 *         <code>other</code>; 0 if this abbreviation exactly matches the
-	 *         first {@link #length()} digits of <code>other.name()</code>;
-	 *         &gt;0 if this abbreviation names an object that is after
-	 *         <code>other</code>.
-	 */
+	/// <summary>Compare this abbreviation to a network-byte-order ObjectId.</summary>
+	/// <param name="bs">array containing the other ObjectId in network byte order.</param>
+	/// <param name="p">
+	/// position within <c>bs</c> to start the compare at. At least
+	///            20 bytes, starting at this position are required.
+	/// </param>
+	/// <returns>
+	/// &lt;0 if this abbreviation names an object that is less than
+	///         <c>other</c>; 0 if this abbreviation exactly matches the
+	///         first <see cref="AbbreviatedObjectId.Length"/> digits of <c>other.name()</c>;
+	///         &gt;0 if this abbreviation names an object that is after
+	///         <c>other</c>.
+	/// </returns>
 	public int PrefixCompare(byte[] bs, int p) {
 		int cmp;
 		cmp = NB.CompareUInt32(w1, Mask(1, NB.DecodeInt32(bs, p)));
@@ -264,20 +238,19 @@ public sealed class AbbreviatedObjectId {
 		return NB.CompareUInt32(w5, Mask(5, NB.DecodeInt32(bs, p + 16)));
 	}
 
-	/*
-	 * Compare this abbreviation to a network-byte-order ObjectId.
-	 *
-	 * @param bs
-	 *            array containing the other ObjectId in network byte order.
-	 * @param p
-	 *            position within {@code bs} to start the compare at. At least 5
-	 *            ints, starting at this position are required.
-	 * @return &lt;0 if this abbreviation names an object that is less than
-	 *         <code>other</code>; 0 if this abbreviation exactly matches the
-	 *         first {@link #length()} digits of <code>other.name()</code>;
-	 *         &gt;0 if this abbreviation names an object that is after
-	 *         <code>other</code>.
-	 */
+	/// <summary>Compare this abbreviation to a network-byte-order ObjectId.</summary>
+	/// <param name="bs">array containing the other ObjectId in network byte order.</param>
+	/// <param name="p">
+	/// position within <c>bs</c> to start the compare at. At least 5
+	///            ints, starting at this position are required.
+	/// </param>
+	/// <returns>
+	/// &lt;0 if this abbreviation names an object that is less than
+	///         <c>other</c>; 0 if this abbreviation exactly matches the
+	///         first <see cref="AbbreviatedObjectId.Length"/> digits of <c>other.name()</c>;
+	///         &gt;0 if this abbreviation names an object that is after
+	///         <c>other</c>.
+	/// </returns>
 	public int PrefixCompare(int[] bs, int p) {
 		int cmp;
 		cmp = NB.CompareUInt32(w1, Mask(1, bs[p]));
@@ -299,11 +272,8 @@ public sealed class AbbreviatedObjectId {
 		return NB.CompareUInt32(w5, Mask(5, bs[p + 4]));
 	}
 
-	/*
-	 * Get value for a fan-out style map, only valid of length &gt;= 2.
-	 *
-	 * @return value for a fan-out style map, only valid of length &gt;= 2.
-	 */
+	/// <summary>Get value for a fan-out style map, only valid of length &gt;= 2.</summary>
+	/// <value>value for a fan-out style map, only valid of length &gt;= 2.</value>
 	public int FirstByte => w1 >>> 24;
 
 	private int Mask(int word, int v) {
@@ -322,11 +292,8 @@ public sealed class AbbreviatedObjectId {
 		return false;
 	}
 
-	/*
-	 * Get string form of the abbreviation, in lower case hexadecimal.
-	 *
-	 * @return string form of the abbreviation, in lower case hexadecimal.
-	 */
+	/// <summary>Get string form of the abbreviation, in lower case hexadecimal.</summary>
+	/// <returns>string form of the abbreviation, in lower case hexadecimal.</returns>
 	public string Name() {
 		char[] b = new char[Constants.OBJECT_ID_STRING_LENGTH];
 		AnyObjectId.FormatHexChar(b, 0, w1);

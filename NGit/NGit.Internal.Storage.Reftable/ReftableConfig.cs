@@ -13,9 +13,7 @@ using Sharpen;
 using Config = NGit.Config;
 using Repository = NGit.Repository;
 
-/*
- * Configuration used by a reftable writer when constructing the stream.
- */
+/// <summary>Configuration used by a reftable writer when constructing the stream.</summary>
 public class ReftableConfig {
 	private int refBlockSize = 4 << 10;
 
@@ -29,43 +27,35 @@ public class ReftableConfig {
 
 	private bool indexObjects = true;
 
-	/*
-	 * Create a default configuration.
-	 */
+	/// <summary>Create a default configuration.</summary>
 	public ReftableConfig() {
 	}
 
-	/*
-	 * Create a configuration honoring the repository's settings.
-	 *
-	 * @param db
-	 *            the repository to read settings from. The repository is not
-	 *            retained by the new configuration, instead its settings are
-	 *            copied during the constructor.
-	 */
+	/// <summary>Create a configuration honoring the repository's settings.</summary>
+	/// <param name="db">
+	/// the repository to read settings from. The repository is not
+	///            retained by the new configuration, instead its settings are
+	///            copied during the constructor.
+	/// </param>
 	public ReftableConfig(Repository db) {
 		FromConfig(db.GetConfig());
 	}
 
-	/*
-	 * Create a configuration honoring settings in a
-	 * {@link org.eclipse.jgit.lib.Config}.
-	 *
-	 * @param cfg
-	 *            the source to read settings from. The source is not retained
-	 *            by the new configuration, instead its settings are copied
-	 *            during the constructor.
-	 */
+	/// <summary>
+	/// Create a configuration honoring settings in a
+	/// <see cref="Config"/>.
+	/// </summary>
+	/// <param name="cfg">
+	/// the source to read settings from. The source is not retained
+	///            by the new configuration, instead its settings are copied
+	///            during the constructor.
+	/// </param>
 	public ReftableConfig(Config cfg) {
 		FromConfig(cfg);
 	}
 
-	/*
-	 * Copy an existing configuration to a new instance.
-	 *
-	 * @param cfg
-	 *            the source configuration to copy from.
-	 */
+	/// <summary>Copy an existing configuration to a new instance.</summary>
+	/// <param name="cfg">the source configuration to copy from.</param>
 	public ReftableConfig(ReftableConfig cfg) {
 		this.refBlockSize = cfg.refBlockSize;
 		this.logBlockSize = cfg.logBlockSize;
@@ -75,21 +65,12 @@ public class ReftableConfig {
 		this.indexObjects = cfg.indexObjects;
 	}
 
-	/*
-	 * Get desired output block size for references, in bytes.
-	 *
-	 * @return desired output block size for references, in bytes.
-	 */
+	/// <summary>Get desired output block size for references, in bytes.</summary>
+	/// <value>desired output block size for references, in bytes.</value>
 	public virtual int RefBlockSize {
 		get {
 			return refBlockSize;
 		}
-		/*
-		 * Set desired output block size for references, in bytes.
-		 *
-		 * @param szBytes
-		 *            desired output block size for references, in bytes.
-		 */
 		set {
 			if (value > ReftableConstants.MAX_BLOCK_SIZE) {
 				throw new System.ArgumentException();
@@ -98,23 +79,15 @@ public class ReftableConfig {
 		}
 	}
 
-	/*
-	 * Get desired output block size for log entries, in bytes.
-	 *
-	 * @return desired output block size for log entries, in bytes. If 0 the
-	 *         writer will default to {@code 2 * getRefBlockSize()}.
-	 */
+	/// <summary>Get desired output block size for log entries, in bytes.</summary>
+	/// <value>
+	/// desired output block size for log entries, in bytes. If 0 the
+	///         writer will default to <c>2 * getRefBlockSize()</c>.
+	/// </value>
 	public virtual int LogBlockSize {
 		get {
 			return logBlockSize;
 		}
-		/*
-		 * Set desired output block size for log entries, in bytes.
-		 *
-		 * @param szBytes
-		 *            desired output block size for log entries, in bytes. If 0 will
-		 *            default to {@code 2 * getRefBlockSize()}.
-		 */
 		set {
 			if (value > ReftableConstants.MAX_BLOCK_SIZE) {
 				throw new System.ArgumentException();
@@ -123,105 +96,57 @@ public class ReftableConfig {
 		}
 	}
 
-	/*
-	 * Get number of references between binary search markers.
-	 *
-	 * @return number of references between binary search markers.
-	 */
+	/// <summary>Get number of references between binary search markers.</summary>
+	/// <value>number of references between binary search markers.</value>
 	public virtual int RestartInterval {
 		get {
 			return restartInterval;
 		}
-		/*
-		 * <p>Setter for the field <code>restartInterval</code>.</p>
-		 *
-		 * @param interval
-		 *            number of references between binary search markers. If
-		 *            {@code interval} is 0 (default), the writer will select a
-		 *            default value based on the block size.
-		 */
 		set {
 			restartInterval = JavaMath.Max(0, value);
 		}
 	}
 
-	/*
-	 * Get maximum depth of the index; 0 for unlimited.
-	 *
-	 * @return maximum depth of the index; 0 for unlimited.
-	 */
+	/// <summary>Get maximum depth of the index; 0 for unlimited.</summary>
+	/// <value>maximum depth of the index; 0 for unlimited.</value>
 	public virtual int MaxIndexLevels {
 		get {
 			return maxIndexLevels;
 		}
-		/*
-		 * Set maximum number of levels to use in indexes.
-		 *
-		 * @param levels
-		 *            maximum number of levels to use in indexes. Lower levels of
-		 *            the index respect {@link #getRefBlockSize()}, and the highest
-		 *            level may exceed that if the number of levels is limited.
-		 */
 		set {
 			maxIndexLevels = JavaMath.Max(0, value);
 		}
 	}
 
-	/*
-	 * Whether the writer should align blocks.
-	 *
-	 * @return {@code true} if the writer should align blocks.
-	 */
+	/// <summary>Whether the writer should align blocks.</summary>
+	/// <value><c>true</c> if the writer should align blocks.</value>
 	public virtual bool IsAlignBlocks {
 		get {
 			return alignBlocks;
 		}
-		/*
-		 * Whether blocks are written aligned to multiples of
-		 * {@link #getRefBlockSize()}.
-		 *
-		 * @param align
-		 *            if {@code true} blocks are written aligned to multiples of
-		 *            {@link #getRefBlockSize()}. May increase file size due to NUL
-		 *            padding bytes added between blocks. Default is {@code true}.
-		 */
 		set {
 			alignBlocks = value;
 		}
 	}
 
-	/*
-	 * Whether the writer should index object to ref.
-	 *
-	 * @return {@code true} if the writer should index object to ref.
-	 */
+	/// <summary>Whether the writer should index object to ref.</summary>
+	/// <value><c>true</c> if the writer should index object to ref.</value>
 	public virtual bool IsIndexObjects {
 		get {
 			return indexObjects;
 		}
-		/*
-		 * Whether the reftable may include additional storage to efficiently map
-		 * from {@code ObjectId} to reference names.
-		 *
-		 * @param index
-		 *            if {@code true} the reftable may include additional storage to
-		 *            efficiently map from {@code ObjectId} to reference names. By
-		 *            default, {@code true}.
-		 */
 		set {
 			indexObjects = value;
 		}
 	}
 
-	/*
-	 * Update properties by setting fields from the configuration.
-	 *
-	 * If a property's corresponding variable is not defined in the supplied
-	 * configuration, then it is left unmodified.
-	 *
-	 * @param rc
-	 *            configuration to read properties from.
-	 */
+	/// <summary>
+	/// Update properties by setting fields from the configuration.
+	///
+	/// If a property's corresponding variable is not defined in the supplied
+	/// configuration, then it is left unmodified.
+	/// </summary>
+	/// <param name="rc">configuration to read properties from.</param>
 	public virtual void FromConfig(Config rc) {
 		refBlockSize = rc.GetInt("reftable", "blockSize", refBlockSize);
 		//$NON-NLS-1$ //$NON-NLS-2$

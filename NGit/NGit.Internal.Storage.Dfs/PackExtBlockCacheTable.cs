@@ -13,20 +13,17 @@ using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 
-/*
- * A table that holds multiple cache tables accessed by {@link PackExt} types.
- *
- * <p>
- * Allows the separation of entries from different {@link PackExt} types to
- * limit churn in cache caused by entries of differing sizes.
- * <p>
- * Separating these tables enables the fine-tuning of cache tables per extension
- * type.
- */
+/// <summary>A table that holds multiple cache tables accessed by <see cref="PackExt"/> types.</summary>
+/// <remarks>
+/// <para>
+/// Allows the separation of entries from different <see cref="PackExt"/> types to
+/// limit churn in cache caused by entries of differing sizes.
+/// </para><para>
+/// Separating these tables enables the fine-tuning of cache tables per extension
+/// type.</para>
+/// </remarks>
 internal class PackExtBlockCacheTable : DfsBlockCacheTable {
-	/*
-	 * Table name.
-	 */
+	/// <summary>Table name.</summary>
 	private readonly string name;
 
 	private readonly DfsBlockCacheTable defaultBlockCacheTable;
@@ -40,20 +37,21 @@ internal class PackExtBlockCacheTable : DfsBlockCacheTable {
 	// blockCacheTableList.size() <= extBlockCacheTables.size()
 	private readonly Map<PackExt, DfsBlockCacheTable> extBlockCacheTables;
 
-	/*
-	 * Builds the PackExtBlockCacheTable from a list of
-	 * {@link DfsBlockCachePackExtConfig}s.
-	 *
-	 * @param cacheConfig
-	 *            {@link DfsBlockCacheConfig} containing
-	 *            {@link DfsBlockCachePackExtConfig}s used to configure
-	 *            PackExtBlockCacheTable. The {@link DfsBlockCacheConfig} holds
-	 *            the configuration for the default cache table.
-	 * @return the cache table built from the given configs.
-	 * @throws IllegalArgumentException
-	 *             when no {@link DfsBlockCachePackExtConfig} exists in the
-	 *             {@link DfsBlockCacheConfig}.
-	 */
+	/// <summary>
+	/// Builds the PackExtBlockCacheTable from a list of
+	/// <see cref="DfsBlockCacheConfig.DfsBlockCachePackExtConfig"/>s.
+	/// </summary>
+	/// <param name="cacheConfig">
+	/// <see cref="DfsBlockCacheConfig"/> containing
+	///            <see cref="DfsBlockCacheConfig.DfsBlockCachePackExtConfig"/>s used to configure
+	///            PackExtBlockCacheTable. The <see cref="DfsBlockCacheConfig"/> holds
+	///            the configuration for the default cache table.
+	/// </param>
+	/// <returns>the cache table built from the given configs.</returns>
+	/// <exception cref="System.ArgumentException">
+	/// when no <see cref="DfsBlockCacheConfig.DfsBlockCachePackExtConfig"/> exists in the
+	///             <see cref="DfsBlockCacheConfig"/>.
+	/// </exception>
 	internal static PackExtBlockCacheTable FromBlockCacheConfigs(DfsBlockCacheConfig cacheConfig) {
 		DfsBlockCacheTable defaultTable = new ClockBlockCacheTable(cacheConfig);
 		Map<PackExt, DfsBlockCacheTable> packExtBlockCacheTables = new HashMap<PackExt, DfsBlockCacheTable>();
@@ -73,33 +71,39 @@ internal class PackExtBlockCacheTable : DfsBlockCacheTable {
 		return FromCacheTables(defaultTable, packExtBlockCacheTables);
 	}
 
-	/*
-	 * Creates a new PackExtBlockCacheTable from the combination of a default
-	 * {@link DfsBlockCacheTable} and a map of {@link PackExt}s to
-	 * {@link DfsBlockCacheTable}s.
-	 * <p>
-	 * This method allows for the PackExtBlockCacheTable to handle a mapping of
-	 * {@link PackExt}s to arbitrarily defined {@link DfsBlockCacheTable}
-	 * implementations. This is especially useful for users wishing to implement
-	 * custom cache tables.
-	 * <p>
-	 * This is currently made visible for testing.
-	 *
-	 * @param defaultBlockCacheTable
-	 *            the default table used when a handling a {@link PackExt} type
-	 *            that does not map to a {@link DfsBlockCacheTable} mapped by
-	 *            packExtsCacheTablePairs.
-	 * @param packExtBlockCacheTables
-	 *            the mapping of {@link PackExt}s to
-	 *            {@link DfsBlockCacheTable}s. A single
-	 *            {@link DfsBlockCacheTable} can be defined for multiple
-	 *            {@link PackExt}s in a many-to-one relationship.
-	 * @return the PackExtBlockCacheTable created from the
-	 *         defaultBlockCacheTable and packExtsCacheTablePairs mapping.
-	 * @throws IllegalArgumentException
-	 *             when a {@link PackExt} is defined for multiple
-	 *             {@link DfsBlockCacheTable}s.
-	 */
+	/// <summary>
+	/// Creates a new PackExtBlockCacheTable from the combination of a default
+	/// <see cref="DfsBlockCacheTable"/> and a map of <see cref="PackExt"/>s to
+	/// <see cref="DfsBlockCacheTable"/>s.
+	/// </summary>
+	/// <param name="defaultBlockCacheTable">
+	/// the default table used when a handling a <see cref="PackExt"/> type
+	///            that does not map to a <see cref="DfsBlockCacheTable"/> mapped by
+	///            packExtsCacheTablePairs.
+	/// </param>
+	/// <param name="packExtBlockCacheTables">
+	/// the mapping of <see cref="PackExt"/>s to
+	///            <see cref="DfsBlockCacheTable"/>s. A single
+	///            <see cref="DfsBlockCacheTable"/> can be defined for multiple
+	///            <see cref="PackExt"/>s in a many-to-one relationship.
+	/// </param>
+	/// <returns>
+	/// the PackExtBlockCacheTable created from the
+	///         defaultBlockCacheTable and packExtsCacheTablePairs mapping.
+	/// </returns>
+	/// <exception cref="System.ArgumentException">
+	/// when a <see cref="PackExt"/> is defined for multiple
+	///             <see cref="DfsBlockCacheTable"/>s.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// This method allows for the PackExtBlockCacheTable to handle a mapping of
+	/// <see cref="PackExt"/>s to arbitrarily defined <see cref="DfsBlockCacheTable"/>
+	/// implementations. This is especially useful for users wishing to implement
+	/// custom cache tables.
+	/// </para><para>
+	/// This is currently made visible for testing.</para>
+	/// </remarks>
 	internal static PackExtBlockCacheTable FromCacheTables(DfsBlockCacheTable defaultBlockCacheTable, Map<PackExt, DfsBlockCacheTable> packExtBlockCacheTables) {
 		Set<DfsBlockCacheTable> blockCacheTables = new HashSet<DfsBlockCacheTable>();
 		blockCacheTables.Add(defaultBlockCacheTable);

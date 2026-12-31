@@ -14,11 +14,9 @@ using BooleanTriState = NGit.Internal.BooleanTriState;
 using Config = NGit.Config;
 using ConfigConstants = NGit.ConfigConstants;
 
-/*
- * Keeps track of merge tool related configuration options.
- */
+/// <summary>Keeps track of merge tool related configuration options.</summary>
 public class MergeToolConfig {
-	/* Key for {@link Config#get(SectionParser)}. */
+	/// <summary>Key for <see cref="Config.Get"/>.</summary>
 	public static readonly Config.SectionParser<MergeToolConfig> KEY = new Config.SectionParserLambda<MergeToolConfig>((a0_) => new MergeToolConfig(a0_));
 
 	private readonly string toolName;
@@ -61,59 +59,35 @@ public class MergeToolConfig {
 		}
 	}
 
-	/*
-	 * Get default tool name
-	 *
-	 * @return the default merge tool name (merge.tool)
-	 */
+	/// <summary>Get default tool name</summary>
+	/// <value>the default merge tool name (merge.tool)</value>
 	public virtual string DefaultToolName => toolName;
 
-	/*
-	 * Get default GUI tool name
-	 *
-	 * @return the default GUI merge tool name (merge.guitool)
-	 */
+	/// <summary>Get default GUI tool name</summary>
+	/// <value>the default GUI merge tool name (merge.guitool)</value>
 	public virtual string DefaultGuiToolName => guiToolName;
 
-	/*
-	 * Get mergetool.prompt option
-	 *
-	 * @return the merge tool "prompt" option (mergetool.prompt)
-	 */
+	/// <summary>Get mergetool.prompt option</summary>
+	/// <value>the merge tool "prompt" option (mergetool.prompt)</value>
 	public virtual bool IsPrompt => prompt;
 
-	/*
-	 * Get tool "keep backup" option
-	 *
-	 * @return the tool "keep backup" option
-	 */
+	/// <summary>Get tool "keep backup" option</summary>
+	/// <value>the tool "keep backup" option</value>
 	public virtual bool IsKeepBackup => keepBackup;
 
-	/*
-	 * Get tool "keep temporaries" option
-	 *
-	 * @return the tool "keepTemporaries" option
-	 */
+	/// <summary>Get tool "keep temporaries" option</summary>
+	/// <value>the tool "keepTemporaries" option</value>
 	public virtual bool IsKeepTemporaries => keepTemporaries;
 
-	/*
-	 * Get the tool "write to temp" option
-	 *
-	 * @return the tool "write to temp" option
-	 */
+	/// <summary>Get the tool "write to temp" option</summary>
+	/// <value>the tool "write to temp" option</value>
 	public virtual bool IsWriteToTemp => writeToTemp;
 
-	/*
-	 * Get the tools map
-	 *
-	 * @return the tools map
-	 */
+	/// <summary>Get the tools map</summary>
+	/// <value>the tools map</value>
 	public virtual Map<string, ExternalMergeTool> Tools => tools;
 
-	/*
-	 * Get tool names
-	 *
-	 * @return the tool names
-	 */
+	/// <summary>Get tool names</summary>
+	/// <value>the tool names</value>
 	public virtual Set<string> ToolNames => tools.KeySet();
 }

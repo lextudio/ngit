@@ -13,32 +13,22 @@ using Sharpen;
 using NLS = NGit.Nls.NLS;
 using TranslationBundle = NGit.Nls.TranslationBundle;
 
-/*
- * Translation bundle for the DFS storage implementation.
- */
+/// <summary>Translation bundle for the DFS storage implementation.</summary>
 public class DfsText : TranslationBundle {
-	/*
-	 * Get an instance of this translation bundle.
-	 *
-	 * @return instance of this translation bundle.
-	 */
+	/// <summary>Get an instance of this translation bundle.</summary>
+	/// <returns>instance of this translation bundle.</returns>
 	public static DfsText Get() {
 		return NLS.GetBundleFor<DfsText>(typeof(DfsText));
 	}
 
 	// @formatter:off
-	/**/
 	public string cannotReadIndex;
 
-	/**/
 	public string cannotReadCommitGraph;
 
-	/**/
 	public string shortReadOfBlock;
 
-	/**/
 	public string shortReadOfIndex;
 
-	/**/
 	public string willNotStoreEmptyPack;
 }

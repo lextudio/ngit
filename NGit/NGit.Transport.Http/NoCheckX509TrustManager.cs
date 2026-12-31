@@ -15,12 +15,10 @@ namespace NGit.Transport.Http;
 
 using Sharpen;
 
-/*
- * A {@link X509TrustManager} that doesn't verify anything. Can be used for
- * skipping SSL checks.
- *
- * @since 5.11
- */
+/// <summary>
+/// A <c>X509TrustManager</c> that doesn't verify anything. Can be used for
+/// skipping SSL checks.
+/// </summary>
 public class NoCheckX509TrustManager : X509TrustManager {
 	public virtual X509Certificate[] GetAcceptedIssuers() {
 		return null;

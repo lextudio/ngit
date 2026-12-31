@@ -11,16 +11,12 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * BinaryBlobException is used to signal that binary data was found
- * in a context that requires text (eg. for generating textual diffs).
- *
- * @since 4.10
- */
+/// <summary>
+/// BinaryBlobException is used to signal that binary data was found
+/// in a context that requires text (eg. for generating textual diffs).
+/// </summary>
 public class BinaryBlobException : System.Exception {
-	/*
-	 * Construct a BinaryBlobException.
-	 */
+	/// <summary>Construct a BinaryBlobException.</summary>
 	public BinaryBlobException() {
 	}
 }

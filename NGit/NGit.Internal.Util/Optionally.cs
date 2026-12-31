@@ -12,36 +12,20 @@ namespace NGit.Internal.Util;
 
 using Sharpen;
 
-/*
- * Interface representing a reference to a potentially mutable optional object.
- *
- * @param <T>
- *            type of the mutable optional object
- *
- * @since 6.7
- */
+/// <summary>Interface representing a reference to a potentially mutable optional object.</summary>
+/// <typeparam name="T">type of the mutable optional object</typeparam>
 public interface Optionally<T> {
-	/*
-	 * Clear the object
-	 */
+	/// <summary>Clear the object</summary>
 	void Clear();
 
-	/*
-	 * Get an Optional representing the current state of the object
-	 *
-	 * @return the mutable optional object
-	 */
+	/// <summary>Get an Optional representing the current state of the object</summary>
+	/// <value>the mutable optional object</value>
 	global::Sharpen.Optional<T> Optional { get; }
 }
 
 public static class Optionally {
-	/*
-	 * A permanently empty Optionally
-	 *
-	 * @param <T>
-	 *            type of the mutable optional object
-	 *
-	 */
+	/// <summary>A permanently empty Optionally</summary>
+	/// <typeparam name="T">type of the mutable optional object</typeparam>
 	public class Empty<T> : Optionally<T> {
 		public virtual void Clear() {
 			// empty
@@ -50,23 +34,13 @@ public static class Optionally {
 		public virtual global::Sharpen.Optional<T> Optional => global::Sharpen.Optional.Empty<T>();
 	}
 
-	/*
-	 * A permanent(hard) reference to an object
-	 *
-	 * @param <T>
-	 *            type of the mutable optional object
-	 *
-	 */
+	/// <summary>A permanent(hard) reference to an object</summary>
+	/// <typeparam name="T">type of the mutable optional object</typeparam>
 	public class Hard<T> : Optionally<T> {
-		/*
-		 * The mutable optional object
-		 */
+		/// <summary>The mutable optional object</summary>
 		protected internal global::Sharpen.Optional<T> optional;
 
-		/*
-		 * @param element
-		 *            the mutable optional object
-		 */
+		/// <param name="element">the mutable optional object</param>
 		public Hard(T element) {
 			optional = global::Sharpen.Optional.OfNullable<T>(element);
 		}
@@ -78,31 +52,19 @@ public static class Optionally {
 		public virtual global::Sharpen.Optional<T> Optional => optional;
 	}
 
-	/*
-	 * A SoftReference Optionally
-	 *
-	 * @param <T>
-	 *            type of the mutable optional object
-	 *
-	 */
+	/// <summary>A SoftReference Optionally</summary>
+	/// <typeparam name="T">type of the mutable optional object</typeparam>
 	public class Soft<T> : SoftReference<T>, Optionally<T> {
-		/*
-		 * @param t
-		 *            the mutable optional object
-		 */
+		/// <param name="t">the mutable optional object</param>
 		public Soft(T t) : base(t) {
 		}
 
 		public virtual global::Sharpen.Optional<T> Optional => global::Sharpen.Optional.OfNullable<T>(Get());
 	}
 
-	/*
-	 * Get empty Optionally
-	 *
-	 * @param <T>
-	 *            type of the empty Optionally
-	 * @return the empty Optionally
-	 */
+	/// <summary>Get empty Optionally</summary>
+	/// <typeparam name="T">type of the empty Optionally</typeparam>
+	/// <returns>the empty Optionally</returns>
 	public static Optionally<T> DoEmpty<T>() {
 		return new Optionally.Empty<T>();
 	}

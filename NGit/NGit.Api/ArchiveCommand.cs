@@ -27,151 +27,129 @@ using RevTree = NGit.Revwalk.RevTree;
 using RevWalk = NGit.Revwalk.RevWalk;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Create an archive of files from a named tree.
- * <p>
- * Examples (<code>git</code> is a {@link org.eclipse.jgit.api.Git} instance):
- * <p>
- * Create a tarball from HEAD:
- *
- * <pre>
- * ArchiveCommand.registerFormat("tar", new TarFormat());
- * try {
- * 	git.archive().setTree(db.resolve(&quot;HEAD&quot;)).setOutputStream(out).call();
- * } finally {
- * 	ArchiveCommand.unregisterFormat("tar");
- * }
- * </pre>
- * <p>
- * Create a ZIP file from master:
- *
- * <pre>
- * ArchiveCommand.registerFormat("zip", new ZipFormat());
- * try {
- *	git.archive().
- *		.setTree(db.resolve(&quot;master&quot;))
- *		.setFormat("zip")
- *		.setOutputStream(out)
- *		.call();
- * } finally {
- *	ArchiveCommand.unregisterFormat("zip");
- * }
- * </pre>
- *
- * @see <a href="http://git-htmldocs.googlecode.com/git/git-archive.html" >Git
- *      documentation about archive</a>
- * @since 3.1
- */
+/// <summary>Create an archive of files from a named tree.</summary>
+/// <seealso href="http://git-htmldocs.googlecode.com/git/git-archive.html"/>
+/// <remarks>
+/// <para>
+/// Examples (<c>git</c> is a <see cref="Git"/> instance):
+/// </para><para>
+/// Create a tarball from HEAD:
+///
+/// <code>
+/// ArchiveCommand.registerFormat("tar", new TarFormat());
+/// try {
+/// 	git.archive().setTree(db.resolve(&quot;HEAD&quot;)).setOutputStream(out).call();
+/// } finally {
+/// 	ArchiveCommand.unregisterFormat("tar");
+/// }
+/// </code>
+/// </para><para>
+/// Create a ZIP file from master:
+///
+/// <code>
+/// ArchiveCommand.registerFormat("zip", new ZipFormat());
+/// try {
+/// 	git.archive().
+/// 		.setTree(db.resolve(&quot;master&quot;))
+/// 		.setFormat("zip")
+/// 		.setOutputStream(out)
+/// 		.call();
+/// } finally {
+/// 	ArchiveCommand.unregisterFormat("zip");
+/// }
+/// </code></para>
+/// </remarks>
 public class ArchiveCommand : GitCommand<OutputStream> {
-	/*
-	 * Archival format.
-	 *
-	 * Usage:
-	 *	Repository repo = git.getRepository();
-	 *	T out = format.createArchiveOutputStream(System.out);
-	 *	try {
-	 *		for (...) {
-	 *			format.putEntry(out, path, mode, repo.open(objectId));
-	 *		}
-	 *		out.close();
-	 *	}
-	 *
-	 * @param <T>
-	 *            type representing an archive being created.
-	 */
+	/// <summary>
+	/// Archival format.
+	///
+	/// Usage:
+	/// 	Repository repo = git.getRepository();
+	/// 	T out = format.createArchiveOutputStream(System.out);
+	/// 	try {
+	/// 		for (...) {
+	/// 			format.putEntry(out, path, mode, repo.open(objectId));
+	/// 		}
+	/// 		out.close();
+	/// 	}
+	/// </summary>
 	public interface Format {
-		/*
-		 * Start a new archive. Entries can be included in the archive using the
-		 * putEntry method, and then the archive should be closed using its
-		 * close method.
-		 *
-		 * @param s
-		 *            underlying output stream to which to write the archive.
-		 * @return new archive object for use in putEntry
-		 * @throws IOException
-		 *             thrown by the underlying output stream for I/O errors
-		 */
+		/// <summary>
+		/// Start a new archive. Entries can be included in the archive using the
+		/// putEntry method, and then the archive should be closed using its
+		/// close method.
+		/// </summary>
+		/// <param name="s">underlying output stream to which to write the archive.</param>
+		/// <returns>new archive object for use in putEntry</returns>
+		/// <exception cref="System.IO.IOException">thrown by the underlying output stream for I/O errors</exception>
 		Closeable CreateArchiveOutputStream(OutputStream s);
 
-		/*
-		 * Start a new archive. Entries can be included in the archive using the
-		 * putEntry method, and then the archive should be closed using its
-		 * close method. In addition options can be applied to the underlying
-		 * stream. E.g. compression level.
-		 *
-		 * @param s
-		 *            underlying output stream to which to write the archive.
-		 * @param o
-		 *            options to apply to the underlying output stream. Keys are
-		 *            option names and values are option values.
-		 * @return new archive object for use in putEntry
-		 * @throws IOException
-		 *             thrown by the underlying output stream for I/O errors
-		 * @since 4.0
-		 */
+		/// <summary>
+		/// Start a new archive. Entries can be included in the archive using the
+		/// putEntry method, and then the archive should be closed using its
+		/// close method. In addition options can be applied to the underlying
+		/// stream. E.g. compression level.
+		/// </summary>
+		/// <param name="s">underlying output stream to which to write the archive.</param>
+		/// <param name="o">
+		/// options to apply to the underlying output stream. Keys are
+		///            option names and values are option values.
+		/// </param>
+		/// <returns>new archive object for use in putEntry</returns>
+		/// <exception cref="System.IO.IOException">thrown by the underlying output stream for I/O errors</exception>
 		Closeable CreateArchiveOutputStream(OutputStream s, Map<string, object> o);
 
-		/*
-		 * Write an entry to an archive.
-		 *
-		 * @param out
-		 *            archive object from createArchiveOutputStream
-		 * @param tree
-		 *            the tag, commit, or tree object to produce an archive for
-		 * @param path
-		 *            full filename relative to the root of the archive (with
-		 *            trailing '/' for directories)
-		 * @param mode
-		 *            mode (for example FileMode.REGULAR_FILE or
-		 *            FileMode.SYMLINK)
-		 * @param loader
-		 *            blob object with data for this entry (null for
-		 *            directories)
-		 * @throws IOException
-		 *             thrown by the underlying output stream for I/O errors
-		 * @since 4.7
-		 */
+		/// <summary>Write an entry to an archive.</summary>
+		/// <param name="out">archive object from createArchiveOutputStream</param>
+		/// <param name="tree">the tag, commit, or tree object to produce an archive for</param>
+		/// <param name="path">
+		/// full filename relative to the root of the archive (with
+		///            trailing '/' for directories)
+		/// </param>
+		/// <param name="mode">
+		/// mode (for example FileMode.REGULAR_FILE or
+		///            FileMode.SYMLINK)
+		/// </param>
+		/// <param name="loader">
+		/// blob object with data for this entry (null for
+		///            directories)
+		/// </param>
+		/// <exception cref="System.IO.IOException">thrown by the underlying output stream for I/O errors</exception>
 		void PutEntry(Closeable @out, ObjectId tree, string path, FileMode mode, ObjectLoader loader);
 
-		/*
-		 * Filename suffixes representing this format (e.g.,
-		 * { ".tar.gz", ".tgz" }).
-		 *
-		 * The behavior is undefined when suffixes overlap (if
-		 * one format claims suffix ".7z", no other format should
-		 * take ".tar.7z").
-		 *
-		 * @return this format's suffixes
-		 */
+		/// <summary>
+		/// Filename suffixes representing this format (e.g.,
+		/// { ".tar.gz", ".tgz" }).
+		///
+		/// The behavior is undefined when suffixes overlap (if
+		/// one format claims suffix ".7z", no other format should
+		/// take ".tar.7z").
+		/// </summary>
+		/// <returns>this format's suffixes</returns>
 		Iterable<string> Suffixes();
 	}
 
-	/*
-	 * Signals an attempt to use an archival format that ArchiveCommand
-	 * doesn't know about (for example due to a typo).
-	 */
+	/// <summary>
+	/// Signals an attempt to use an archival format that ArchiveCommand
+	/// doesn't know about (for example due to a typo).
+	/// </summary>
 	public class UnsupportedFormatException : GitAPIException {
 		internal readonly string format;
 
-		/*
-		 * @param format the problematic format name
-		 */
+		/// <param name="format">the problematic format name</param>
 		public UnsupportedFormatException(string format) : base(MessageFormat.Format(JGitText.Get().unsupportedArchiveFormat, format)) {
 			this.format = format;
 		}
 
-		/*
-		 * Get the problematic format name
-		 *
-		 * @return the problematic format name
-		 */
+		/// <summary>Get the problematic format name</summary>
+		/// <value>the problematic format name</value>
 		public virtual string Format => format;
 	}
 
 	internal class FormatEntry {
 		internal readonly ArchiveCommand.Format format;
 
-		/* Number of times this format has been registered. */
+		/// <summary>Number of times this format has been registered.</summary>
 		internal readonly int refcnt;
 
 		public FormatEntry(ArchiveCommand.Format format, int refcnt) {
@@ -183,22 +161,21 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 		}
 	}
 
-	/*
-	 * Available archival formats (corresponding to values for
-	 * the --format= option)
-	 */
+	/// <summary>
+	/// Available archival formats (corresponding to values for
+	/// the --format= option)
+	/// </summary>
 	private static readonly Map<string, ArchiveCommand.FormatEntry> formats = new ConcurrentHashMap<string, ArchiveCommand.FormatEntry>();
 
-	/*
-	 * Replaces the entry for a key only if currently mapped to a given
-	 * value.
-	 *
-	 * @param map a map
-	 * @param key key with which the specified value is associated
-	 * @param oldValue expected value for the key (null if should be absent).
-	 * @param newValue value to be associated with the key (null to remove).
-	 * @return true if the value was replaced
-	 */
+	/// <summary>
+	/// Replaces the entry for a key only if currently mapped to a given
+	/// value.
+	/// </summary>
+	/// <param name="map">a map</param>
+	/// <param name="key">key with which the specified value is associated</param>
+	/// <param name="oldValue">expected value for the key (null if should be absent).</param>
+	/// <param name="newValue">value to be associated with the key (null to remove).</param>
+	/// <returns>true if the value was replaced</returns>
 	private static bool Replace<K, V>(Map<K, V> map, K key, V oldValue, V newValue) {
 		if (oldValue == null && newValue == null) {
 			return true;
@@ -214,28 +191,30 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 		}
 	}
 
-	/*
-	 * Adds support for an additional archival format.  To avoid
-	 * unnecessary dependencies, ArchiveCommand does not have support
-	 * for any formats built in; use this function to add them.
-	 * <p>
-	 * OSGi plugins providing formats should call this function at
-	 * bundle activation time.
-	 * <p>
-	 * It is okay to register the same archive format with the same
-	 * name multiple times, but don't forget to unregister it that
-	 * same number of times, too.
-	 * <p>
-	 * Registering multiple formats with different names and the
-	 * same or overlapping suffixes results in undefined behavior.
-	 * TODO: check that suffixes don't overlap.
-	 *
-	 * @param name name of a format (e.g., "tar" or "zip").
-	 * @param fmt archiver for that format
-	 * @throws JGitInternalException
-	 *              A different archival format with that name was
-	 *              already registered.
-	 */
+	/// <summary>
+	/// Adds support for an additional archival format.  To avoid
+	/// unnecessary dependencies, ArchiveCommand does not have support
+	/// for any formats built in; use this function to add them.
+	/// </summary>
+	/// <param name="name">name of a format (e.g., "tar" or "zip").</param>
+	/// <param name="fmt">archiver for that format</param>
+	/// <exception cref="JGitInternalException">
+	/// A different archival format with that name was
+	///              already registered.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// OSGi plugins providing formats should call this function at
+	/// bundle activation time.
+	/// </para><para>
+	/// It is okay to register the same archive format with the same
+	/// name multiple times, but don't forget to unregister it that
+	/// same number of times, too.
+	/// </para><para>
+	/// Registering multiple formats with different names and the
+	/// same or overlapping suffixes results in undefined behavior.
+	/// TODO: check that suffixes don't overlap.</para>
+	/// </remarks>
 	public static void RegisterFormat(string name, ArchiveCommand.Format fmt) {
 		if (fmt == null) {
 			throw new System.NullReferenceException();
@@ -255,18 +234,17 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 		} while (!Replace<string, ArchiveCommand.FormatEntry>(formats, name, old, entry));
 	}
 
-	/*
-	 * Marks support for an archival format as no longer needed so its
-	 * Format can be garbage collected if no one else is using it either.
-	 * <p>
-	 * In other words, this decrements the reference count for an
-	 * archival format.  If the reference count becomes zero, removes
-	 * support for that format.
-	 *
-	 * @param name name of format (e.g., "tar" or "zip").
-	 * @throws JGitInternalException
-	 *              No such archival format was registered.
-	 */
+	/// <summary>
+	/// Marks support for an archival format as no longer needed so its
+	/// Format can be garbage collected if no one else is using it either.
+	/// </summary>
+	/// <param name="name">name of format (e.g., "tar" or "zip").</param>
+	/// <exception cref="JGitInternalException">No such archival format was registered.</exception>
+	/// <remarks>
+	/// In other words, this decrements the reference count for an
+	/// archival format.  If the reference count becomes zero, removes
+	/// support for that format.
+	/// </remarks>
 	public static void UnregisterFormat(string name) {
 		ArchiveCommand.FormatEntry old;
 		ArchiveCommand.FormatEntry entry;
@@ -318,15 +296,11 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 
 	private List<string> paths = new ArrayList<string>();
 
-	/* Filename suffix, for automatically choosing a format. */
+	/// <summary>Filename suffix, for automatically choosing a format.</summary>
 	private string suffix;
 
-	/*
-	 * Constructor for ArchiveCommand
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for ArchiveCommand</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	public ArchiveCommand(global::NGit.Repository repo) : base(repo) {
 		SetCallable(false);
 	}
@@ -396,13 +370,9 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 		return WriteArchive(fmt);
 	}
 
-	/*
-	 * Set the tag, commit, or tree object to produce an archive for
-	 *
-	 * @param tree
-	 *            the tag, commit, or tree object to produce an archive for
-	 * @return this
-	 */
+	/// <summary>Set the tag, commit, or tree object to produce an archive for</summary>
+	/// <param name="tree">the tag, commit, or tree object to produce an archive for</param>
+	/// <returns>this</returns>
 	public virtual ArchiveCommand SetTree(ObjectId tree) {
 		if (tree == null) {
 			throw new System.ArgumentException();
@@ -412,29 +382,24 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 		return this;
 	}
 
-	/*
-	 * Set string prefixed to filenames in archive
-	 *
-	 * @param prefix
-	 *            string prefixed to filenames in archive (e.g., "master/").
-	 *            null means to not use any leading prefix.
-	 * @return this
-	 * @since 3.3
-	 */
+	/// <summary>Set string prefixed to filenames in archive</summary>
+	/// <param name="prefix">
+	/// string prefixed to filenames in archive (e.g., "master/").
+	///            null means to not use any leading prefix.
+	/// </param>
+	/// <returns>this</returns>
 	public virtual ArchiveCommand SetPrefix(string prefix) {
 		this.prefix = prefix;
 		return this;
 	}
 
-	/*
-	 * Set the intended filename for the produced archive. Currently the only
-	 * effect is to determine the default archive format when none is specified
-	 * with {@link #setFormat(String)}.
-	 *
-	 * @param filename
-	 *            intended filename for the archive
-	 * @return this
-	 */
+	/// <summary>
+	/// Set the intended filename for the produced archive. Currently the only
+	/// effect is to determine the default archive format when none is specified
+	/// with <see cref="ArchiveCommand.SetFormat"/>.
+	/// </summary>
+	/// <param name="filename">intended filename for the archive</param>
+	/// <returns>this</returns>
 	public virtual ArchiveCommand SetFilename(string filename) {
 		int slash = filename.LastIndexOfOrdinal('/');
 		int dot = filename.IndexOfOrdinal('.', slash + 1);
@@ -447,58 +412,46 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 		return this;
 	}
 
-	/*
-	 * Set output stream
-	 *
-	 * @param out
-	 *            the stream to which to write the archive
-	 * @return this
-	 */
+	/// <summary>Set output stream</summary>
+	/// <param name="out">the stream to which to write the archive</param>
+	/// <returns>this</returns>
 	public virtual ArchiveCommand SetOutputStream(OutputStream @out) {
 		this.@out = @out;
 		return this;
 	}
 
-	/*
-	 * Set archive format
-	 *
-	 * @param fmt
-	 *            archive format (e.g., "tar" or "zip"). null means to choose
-	 *            automatically based on the archive filename.
-	 * @return this
-	 */
+	/// <summary>Set archive format</summary>
+	/// <param name="fmt">
+	/// archive format (e.g., "tar" or "zip"). null means to choose
+	///            automatically based on the archive filename.
+	/// </param>
+	/// <returns>this</returns>
 	public virtual ArchiveCommand SetFormat(string fmt) {
 		this.format = fmt;
 		return this;
 	}
 
-	/*
-	 * Set archive format options
-	 *
-	 * @param options
-	 *            archive format options (e.g., level=9 for zip compression).
-	 * @return this
-	 * @since 4.0
-	 */
+	/// <summary>Set archive format options</summary>
+	/// <param name="options">archive format options (e.g., level=9 for zip compression).</param>
+	/// <returns>this</returns>
 	public virtual ArchiveCommand SetFormatOptions(Map<string, object> options) {
 		this.formatOptions = options;
 		return this;
 	}
 
-	/*
-	 * Set an optional parameter path. without an optional path parameter, all
-	 * files and subdirectories of the current working directory are included in
-	 * the archive. If one or more paths are specified, only these are included.
-	 *
-	 * @param paths
-	 *            file names (e.g <code>file1.c</code>) or directory names (e.g.
-	 *            <code>dir</code> to add <code>dir/file1</code> and
-	 *            <code>dir/file2</code>) can also be given to add all files in
-	 *            the directory, recursively. Fileglobs (e.g. *.c) are not yet
-	 *            supported.
-	 * @return this
-	 * @since 3.4
-	 */
+	/// <summary>
+	/// Set an optional parameter path. without an optional path parameter, all
+	/// files and subdirectories of the current working directory are included in
+	/// the archive. If one or more paths are specified, only these are included.
+	/// </summary>
+	/// <param name="paths">
+	/// file names (e.g <c>file1.c</c>) or directory names (e.g.
+	///            <c>dir</c> to add <c>dir/file1</c> and
+	///            <c>dir/file2</c>) can also be given to add all files in
+	///            the directory, recursively. Fileglobs (e.g. *.c) are not yet
+	///            supported.
+	/// </param>
+	/// <returns>this</returns>
 	public virtual ArchiveCommand SetPaths(params string[] paths) {
 		this.paths = Arrays.AsList<string>(paths);
 		return this;

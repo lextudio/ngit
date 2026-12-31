@@ -11,38 +11,38 @@ namespace NGit.Diff;
 
 using Sharpen;
 
-/*
- * A modified region detected between two versions of roughly the same content.
- * <p>
- * An edit covers the modified region only. It does not cover a common region.
- * <p>
- * Regions should be specified using 0 based notation, so add 1 to the start and
- * end marks for line numbers in a file.
- * <p>
- * An edit where {@code beginA == endA && beginB < endB} is an insert edit, that
- * is sequence B inserted the elements in region <code>[beginB, endB)</code> at
- * <code>beginA</code>.
- * <p>
- * An edit where {@code beginA < endA && beginB == endB} is a delete edit, that
- * is sequence B has removed the elements between <code>[beginA, endA)</code>.
- * <p>
- * An edit where {@code beginA < endA && beginB < endB} is a replace edit, that
- * is sequence B has replaced the range of elements between
- * <code>[beginA, endA)</code> with those found in <code>[beginB, endB)</code>.
- */
+/// <summary>A modified region detected between two versions of roughly the same content.</summary>
+/// <remarks>
+/// <para>
+/// An edit covers the modified region only. It does not cover a common region.
+/// </para><para>
+/// Regions should be specified using 0 based notation, so add 1 to the start and
+/// end marks for line numbers in a file.
+/// </para><para>
+/// An edit where <c>beginA == endA &amp;&amp; beginB &lt; endB</c> is an insert edit, that
+/// is sequence B inserted the elements in region <c>[beginB, endB)</c> at
+/// <c>beginA</c>.
+/// </para><para>
+/// An edit where <c>beginA &lt; endA &amp;&amp; beginB == endB</c> is a delete edit, that
+/// is sequence B has removed the elements between <c>[beginA, endA)</c>.
+/// </para><para>
+/// An edit where <c>beginA &lt; endA &amp;&amp; beginB &lt; endB</c> is a replace edit, that
+/// is sequence B has replaced the range of elements between
+/// <c>[beginA, endA)</c> with those found in <c>[beginB, endB)</c>.</para>
+/// </remarks>
 public class Edit {
-	/* Type of edit */
+	/// <summary>Type of edit</summary>
 	public class Type : Sharpen.Enum {
-		/* Sequence B has inserted the region. */
+		/// <summary>Sequence B has inserted the region.</summary>
 		public static readonly Type INSERT = (Type)new Type().Init("INSERT", 0);
 
-		/* Sequence B has removed the region. */
+		/// <summary>Sequence B has removed the region.</summary>
 		public static readonly Type DELETE = (Type)new Type().Init("DELETE", 1);
 
-		/* Sequence B has replaced the region with different content. */
+		/// <summary>Sequence B has replaced the region with different content.</summary>
 		public static readonly Type REPLACE = (Type)new Type().Init("REPLACE", 2);
 
-		/* Sequence A and B have zero length, describing nothing. */
+		/// <summary>Sequence A and B have zero length, describing nothing.</summary>
 		public static readonly Type EMPTY = (Type)new Type().Init("EMPTY", 3);
 
 		private static readonly Type[] values_ = { INSERT, DELETE, REPLACE, EMPTY };
@@ -64,29 +64,17 @@ public class Edit {
 
 	internal int endB;
 
-	/*
-	 * Create a new empty edit.
-	 *
-	 * @param as
-	 *            beginA: start and end of region in sequence A; 0 based.
-	 * @param bs
-	 *            beginB: start and end of region in sequence B; 0 based.
-	 */
+	/// <summary>Create a new empty edit.</summary>
+	/// <param name="as">beginA: start and end of region in sequence A; 0 based.</param>
+	/// <param name="bs">beginB: start and end of region in sequence B; 0 based.</param>
 	public Edit(int @as, int bs) : this(@as, @as, bs, bs) {
 	}
 
-	/*
-	 * Create a new edit.
-	 *
-	 * @param as
-	 *            beginA: start of region in sequence A; 0 based.
-	 * @param ae
-	 *            endA: end of region in sequence A; must be &gt;= as.
-	 * @param bs
-	 *            beginB: start of region in sequence B; 0 based.
-	 * @param be
-	 *            endB: end of region in sequence B; must be &gt; = bs.
-	 */
+	/// <summary>Create a new edit.</summary>
+	/// <param name="as">beginA: start of region in sequence A; 0 based.</param>
+	/// <param name="ae">endA: end of region in sequence A; must be &gt;= as.</param>
+	/// <param name="bs">beginB: start of region in sequence B; 0 based.</param>
+	/// <param name="be">endB: end of region in sequence B; must be &gt; = bs.</param>
 	public Edit(int @as, int ae, int bs, int be) {
 		beginA = @as;
 		endA = ae;
@@ -94,11 +82,8 @@ public class Edit {
 		endB = be;
 	}
 
-	/*
-	 * Get type
-	 *
-	 * @return the type of this region
-	 */
+	/// <summary>Get type</summary>
+	/// <returns>the type of this region</returns>
 	public Edit.Type GetType() {
 		if (beginA < endA) {
 			if (beginB < endB) {
@@ -113,64 +98,42 @@ public class Edit {
 		return Edit.Type.EMPTY;
 	}
 
-	/*
-	 * Whether edit is empty
-	 *
-	 * @return {@code true} if the edit is empty (lengths of both a and b is
-	 *         zero)
-	 */
+	/// <summary>Whether edit is empty</summary>
+	/// <value>
+	/// <c>true</c> if the edit is empty (lengths of both a and b is
+	///         zero)
+	/// </value>
 	public bool IsEmpty => beginA == endA && beginB == endB;
 
-	/*
-	 * Get start point in sequence A
-	 *
-	 * @return start point in sequence A
-	 */
+	/// <summary>Get start point in sequence A</summary>
+	/// <value>start point in sequence A</value>
 	public int BeginA => beginA;
 
-	/*
-	 * Get end point in sequence A
-	 *
-	 * @return end point in sequence A
-	 */
+	/// <summary>Get end point in sequence A</summary>
+	/// <value>end point in sequence A</value>
 	public int EndA => endA;
 
-	/*
-	 * Get start point in sequence B
-	 *
-	 * @return start point in sequence B
-	 */
+	/// <summary>Get start point in sequence B</summary>
+	/// <value>start point in sequence B</value>
 	public int BeginB => beginB;
 
-	/*
-	 * Get end point in sequence B
-	 *
-	 * @return end point in sequence B
-	 */
+	/// <summary>Get end point in sequence B</summary>
+	/// <value>end point in sequence B</value>
 	public int EndB => endB;
 
-	/*
-	 * Get length of the region in A
-	 *
-	 * @return length of the region in A
-	 */
+	/// <summary>Get length of the region in A</summary>
+	/// <value>length of the region in A</value>
 	public int LengthA => endA - beginA;
 
-	/*
-	 * Get length of the region in B
-	 *
-	 * @return return length of the region in B
-	 */
+	/// <summary>Get length of the region in B</summary>
+	/// <value>return length of the region in B</value>
 	public int LengthB => endB - beginB;
 
-	/*
-	 * Move the edit region by the specified amount.
-	 *
-	 * @param amount
-	 *            the region is shifted by this amount, and can be positive or
-	 *            negative.
-	 * @since 4.8
-	 */
+	/// <summary>Move the edit region by the specified amount.</summary>
+	/// <param name="amount">
+	/// the region is shifted by this amount, and can be positive or
+	///            negative.
+	/// </param>
 	public void Shift(int amount) {
 		beginA += amount;
 		endA += amount;
@@ -178,49 +141,43 @@ public class Edit {
 		endB += amount;
 	}
 
-	/*
-	 * Construct a new edit representing the region before cut.
-	 *
-	 * @param cut
-	 *            the cut point. The beginning A and B points are used as the
-	 *            end points of the returned edit.
-	 * @return an edit representing the slice of {@code this} edit that occurs
-	 *         before {@code cut} starts.
-	 */
+	/// <summary>Construct a new edit representing the region before cut.</summary>
+	/// <param name="cut">
+	/// the cut point. The beginning A and B points are used as the
+	///            end points of the returned edit.
+	/// </param>
+	/// <returns>
+	/// an edit representing the slice of <c>this</c> edit that occurs
+	///         before <c>cut</c> starts.
+	/// </returns>
 	public Edit Before(Edit cut) {
 		return new Edit(beginA, cut.beginA, beginB, cut.beginB);
 	}
 
-	/*
-	 * Construct a new edit representing the region after cut.
-	 *
-	 * @param cut
-	 *            the cut point. The ending A and B points are used as the
-	 *            starting points of the returned edit.
-	 * @return an edit representing the slice of {@code this} edit that occurs
-	 *         after {@code cut} ends.
-	 */
+	/// <summary>Construct a new edit representing the region after cut.</summary>
+	/// <param name="cut">
+	/// the cut point. The ending A and B points are used as the
+	///            starting points of the returned edit.
+	/// </param>
+	/// <returns>
+	/// an edit representing the slice of <c>this</c> edit that occurs
+	///         after <c>cut</c> ends.
+	/// </returns>
 	public Edit After(Edit cut) {
 		return new Edit(cut.endA, endA, cut.endB, endB);
 	}
 
-	/*
-	 * Increase {@link #getEndA()} by 1.
-	 */
+	/// <summary>Increase <see cref="Edit.EndA"/> by 1.</summary>
 	public virtual void ExtendA() {
 		endA++;
 	}
 
-	/*
-	 * Increase {@link #getEndB()} by 1.
-	 */
+	/// <summary>Increase <see cref="Edit.EndB"/> by 1.</summary>
 	public virtual void ExtendB() {
 		endB++;
 	}
 
-	/*
-	 * Swap A and B, so the edit goes the other direction.
-	 */
+	/// <summary>Swap A and B, so the edit goes the other direction.</summary>
 	public virtual void Swap() {
 		int sBegin = beginA;
 		int sEnd = endA;

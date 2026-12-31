@@ -11,9 +11,7 @@ namespace NGit.Api;
 
 using Sharpen;
 
-/*
- * Encapsulates the result of a {@link org.eclipse.jgit.api.PullCommand}
- */
+/// <summary>Encapsulates the result of a <see cref="PullCommand"/></summary>
 public class PullResult {
 	private readonly global::NGit.Transport.FetchResult fetchResult;
 
@@ -37,40 +35,27 @@ public class PullResult {
 		this.rebaseResult = rebaseResult;
 	}
 
-	/*
-	 * Get fetch result
-	 *
-	 * @return the fetch result, or <code>null</code>
-	 */
+	/// <summary>Get fetch result</summary>
+	/// <value>the fetch result, or <c>null</c></value>
 	public virtual global::NGit.Transport.FetchResult FetchResult => this.fetchResult;
 
-	/*
-	 * Get merge result
-	 *
-	 * @return the merge result, or <code>null</code>
-	 */
+	/// <summary>Get merge result</summary>
+	/// <value>the merge result, or <c>null</c></value>
 	public virtual global::NGit.Api.MergeResult MergeResult => this.mergeResult;
 
-	/*
-	 * Get rebase result
-	 *
-	 * @return the rebase result, or <code>null</code>
-	 */
+	/// <summary>Get rebase result</summary>
+	/// <value>the rebase result, or <c>null</c></value>
 	public virtual global::NGit.Api.RebaseResult RebaseResult => this.rebaseResult;
 
-	/*
-	 * Get name of the remote configuration from which fetch was tried
-	 *
-	 * @return the name of the remote configuration from which fetch was tried,
-	 *         or <code>null</code>
-	 */
+	/// <summary>Get name of the remote configuration from which fetch was tried</summary>
+	/// <value>
+	/// the name of the remote configuration from which fetch was tried,
+	///         or <c>null</c>
+	/// </value>
 	public virtual string FetchedFrom => this.fetchedFrom;
 
-	/*
-	 * Whether the pull was successful
-	 *
-	 * @return whether the pull was successful
-	 */
+	/// <summary>Whether the pull was successful</summary>
+	/// <value>whether the pull was successful</value>
 	public virtual bool IsSuccessful {
 		get {
 			if (mergeResult != null) {

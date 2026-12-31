@@ -39,30 +39,19 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown if a rebase step is invalid. E.g., a rebase must not start
- * with squash or fixup.
- *
- * @since 3.2
- */
+/// <summary>
+/// Exception thrown if a rebase step is invalid. E.g., a rebase must not start
+/// with squash or fixup.
+/// </summary>
 public class InvalidRebaseStepException : GitAPIException {
-	/*
-	 * Constructor for InvalidRebaseStepException.
-	 *
-	 * @param msg
-	 *            error message
-	 */
+	/// <summary>Constructor for InvalidRebaseStepException.</summary>
+	/// <param name="msg">error message</param>
 	public InvalidRebaseStepException(string msg) : base(msg) {
 	}
 
-	/*
-	 * Constructor for InvalidRebaseStepException.
-	 *
-	 * @param msg
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable}
-	 */
+	/// <summary>Constructor for InvalidRebaseStepException.</summary>
+	/// <param name="msg">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c></param>
 	public InvalidRebaseStepException(string msg, System.Exception cause) : base(msg, cause) {
 	}
 }

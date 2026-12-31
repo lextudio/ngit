@@ -17,37 +17,26 @@ using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
 using StoredConfig = NGit.StoredConfig;
 using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
 
-/*
- * A class used to execute a submodule init command.
- *
- * This will copy the 'url' and 'update' fields from the working tree
- * .gitmodules file to a repository's config file for each submodule not
- * currently present in the repository's config file.
- *
- * @see <a href=
- *      "http://www.kernel.org/pub/software/scm/git/docs/git-submodule.html"
- *      >Git documentation about submodules</a>
- */
+/// <summary>
+/// A class used to execute a submodule init command.
+///
+/// This will copy the 'url' and 'update' fields from the working tree
+/// .gitmodules file to a repository's config file for each submodule not
+/// currently present in the repository's config file.
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-submodule.html"/>
 public class SubmoduleInitCommand : GitCommand<Collection<string>> {
 	private readonly Collection<string> paths;
 
-	/*
-	 * Constructor for SubmoduleInitCommand.
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Constructor for SubmoduleInitCommand.</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	public SubmoduleInitCommand(global::NGit.Repository repo) : base(repo) {
 		paths = new ArrayList<string>();
 	}
 
-	/*
-	 * Add repository-relative submodule path to initialize
-	 *
-	 * @param path
-	 *            (with <code>/</code> as separator)
-	 * @return this command
-	 */
+	/// <summary>Add repository-relative submodule path to initialize</summary>
+	/// <param name="path">(with <c>/</c> as separator)</param>
+	/// <returns>this command</returns>
 	public virtual SubmoduleInitCommand AddPath(string path) {
 		paths.Add(path);
 		return this;

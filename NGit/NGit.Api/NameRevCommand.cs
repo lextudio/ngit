@@ -22,19 +22,13 @@ using RevObject = NGit.Revwalk.RevObject;
 using RevTag = NGit.Revwalk.RevTag;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Command to find human-readable names of revisions.
- *
- * @see <a
- *      href="http://www.kernel.org/pub/software/scm/git/docs/git-name-rev.html"
- *      >Git documentation about name-rev</a>
- * @since 3.0
- */
+/// <summary>Command to find human-readable names of revisions.</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-name-rev.html"/>
 public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
-	/* Amount of slop to allow walking past the earliest requested commit. */
+	/// <summary>Amount of slop to allow walking past the earliest requested commit.</summary>
 	private const int COMMIT_TIME_SLOP = 60 * 60 * 24;
 
-	/* Cost of traversing a merge commit compared to a linear history. */
+	/// <summary>Cost of traversing a merge commit compared to a linear history.</summary>
 	private const int MERGE_COST = 65535;
 
 	internal class NameRevCommit : RevCommit {
@@ -78,12 +72,8 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 
 	private int mergeCost;
 
-	/*
-	 * Create a new name-rev command.
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Create a new name-rev command.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal NameRevCommand(global::NGit.Repository repo) : base(repo) {
 		mergeCost = MERGE_COST;
 		prefixes = new ArrayList<string>(2);
@@ -154,20 +144,18 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 		}
 	}
 
-	/*
-	 * Add an object to search for.
-	 *
-	 * @param id
-	 *            object ID to add.
-	 * @return {@code this}
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the object supplied is not available from the object
-	 *             database.
-	 * @throws org.eclipse.jgit.api.errors.JGitInternalException
-	 *             a low-level exception of JGit has occurred. The original
-	 *             exception can be retrieved by calling
-	 *             {@link java.lang.Exception#getCause()}.
-	 */
+	/// <summary>Add an object to search for.</summary>
+	/// <param name="id">object ID to add.</param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="MissingObjectException">
+	/// the object supplied is not available from the object
+	///             database.
+	/// </exception>
+	/// <exception cref="JGitInternalException">
+	/// a low-level exception of JGit has occurred. The original
+	///             exception can be retrieved by calling
+	///             <c>java.lang.Exception.getCause()</c>.
+	/// </exception>
 	public virtual NameRevCommand Add(ObjectId id) {
 		CheckCallable();
 		try {
@@ -183,20 +171,18 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 		return this;
 	}
 
-	/*
-	 * Add multiple objects to search for.
-	 *
-	 * @param ids
-	 *            object IDs to add.
-	 * @return {@code this}
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the object supplied is not available from the object
-	 *             database.
-	 * @throws org.eclipse.jgit.api.errors.JGitInternalException
-	 *             a low-level exception of JGit has occurred. The original
-	 *             exception can be retrieved by calling
-	 *             {@link java.lang.Exception#getCause()}.
-	 */
+	/// <summary>Add multiple objects to search for.</summary>
+	/// <param name="ids">object IDs to add.</param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="MissingObjectException">
+	/// the object supplied is not available from the object
+	///             database.
+	/// </exception>
+	/// <exception cref="JGitInternalException">
+	/// a low-level exception of JGit has occurred. The original
+	///             exception can be retrieved by calling
+	///             <c>java.lang.Exception.getCause()</c>.
+	/// </exception>
 	public virtual NameRevCommand Add(Iterable<ObjectId> ids) {
 		foreach (ObjectId id in ids) {
 			Add(id);
@@ -204,36 +190,34 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 		return this;
 	}
 
-	/*
-	 * Add a ref prefix to the set that results must match.
-	 * <p>
-	 * If an object matches multiple refs equally well, the first matching ref
-	 * added with {@link #addRef(Ref)} is preferred, or else the first matching
-	 * prefix added by {@link #addPrefix(String)}.
-	 *
-	 * @param prefix
-	 *            prefix to add; the prefix must end with a slash
-	 * @return {@code this}
-	 */
+	/// <summary>Add a ref prefix to the set that results must match.</summary>
+	/// <param name="prefix">prefix to add; the prefix must end with a slash</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// If an object matches multiple refs equally well, the first matching ref
+	/// added with <see cref="NameRevCommand.AddRef"/> is preferred, or else the first matching
+	/// prefix added by <see cref="NameRevCommand.AddPrefix"/>.
+	/// </remarks>
 	public virtual NameRevCommand AddPrefix(string prefix) {
 		CheckCallable();
 		prefixes.Add(prefix);
 		return this;
 	}
 
-	/*
-	 * Add all annotated tags under {@code refs/tags/} to the set that all
-	 * results must match.
-	 * <p>
-	 * Calls {@link #addRef(Ref)}; see that method for a note on matching
-	 * priority.
-	 *
-	 * @return {@code this}
-	 * @throws JGitInternalException
-	 *             a low-level exception of JGit has occurred. The original
-	 *             exception can be retrieved by calling
-	 *             {@link java.lang.Exception#getCause()}.
-	 */
+	/// <summary>
+	/// Add all annotated tags under <c>refs/tags/</c> to the set that all
+	/// results must match.
+	/// </summary>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="JGitInternalException">
+	/// a low-level exception of JGit has occurred. The original
+	///             exception can be retrieved by calling
+	///             <c>java.lang.Exception.getCause()</c>.
+	/// </exception>
+	/// <remarks>
+	/// Calls <see cref="NameRevCommand.AddRef"/>; see that method for a note on matching
+	/// priority.
+	/// </remarks>
 	public virtual NameRevCommand AddAnnotatedTags() {
 		CheckCallable();
 		if (refs == null) {
@@ -253,17 +237,14 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 		return this;
 	}
 
-	/*
-	 * Add a ref to the set that all results must match.
-	 * <p>
-	 * If an object matches multiple refs equally well, the first matching ref
-	 * added with {@link #addRef(Ref)} is preferred, or else the first matching
-	 * prefix added by {@link #addPrefix(String)}.
-	 *
-	 * @param ref
-	 *            ref to add.
-	 * @return {@code this}
-	 */
+	/// <summary>Add a ref to the set that all results must match.</summary>
+	/// <param name="ref">ref to add.</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// If an object matches multiple refs equally well, the first matching ref
+	/// added with <see cref="NameRevCommand.AddRef"/> is preferred, or else the first matching
+	/// prefix added by <see cref="NameRevCommand.AddPrefix"/>.
+	/// </remarks>
 	public virtual NameRevCommand AddRef(Ref @ref) {
 		CheckCallable();
 		if (refs == null) {

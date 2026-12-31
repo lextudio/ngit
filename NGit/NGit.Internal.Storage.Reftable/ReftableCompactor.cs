@@ -13,21 +13,21 @@ using Sharpen;
 using PersonIdent = NGit.PersonIdent;
 using ReflogEntry = NGit.ReflogEntry;
 
-/*
- * Merges reftables and compacts them into a single output.
- * <p>
- * For a partial compaction callers should {@link #setIncludeDeletes(boolean)}
- * to {@code true} to ensure the new reftable continues to use a delete marker
- * to shadow any lower reftable that may have the reference present.
- * <p>
- * By default all log entries within the range defined by
- * {@link #setReflogExpireMinUpdateIndex(long)} and
- * {@link #setReflogExpireMaxUpdateIndex(long)} are copied, even if no
- * references in the output file match the log records. Callers may truncate the
- * log to a more recent time horizon with
- * {@link #setReflogExpireOlderThan(Instant)}, or disable the log
- * altogether with {@code setReflogExpireOldestReflogTime(Instant.MAX)}.
- */
+/// <summary>Merges reftables and compacts them into a single output.</summary>
+/// <remarks>
+/// <para>
+/// For a partial compaction callers should <see cref="ReftableCompactor.SetIncludeDeletes"/>
+/// to <c>true</c> to ensure the new reftable continues to use a delete marker
+/// to shadow any lower reftable that may have the reference present.
+/// </para><para>
+/// By default all log entries within the range defined by
+/// <see cref="ReftableCompactor.SetReflogExpireMinUpdateIndex"/> and
+/// <see cref="ReftableCompactor.SetReflogExpireMaxUpdateIndex"/> are copied, even if no
+/// references in the output file match the log records. Callers may truncate the
+/// log to a more recent time horizon with
+/// <see cref="ReftableCompactor.SetReflogExpireOlderThan"/>, or disable the log
+/// altogether with <c>setReflogExpireOldestReflogTime(Instant.MAX)</c>.</para>
+/// </remarks>
 public class ReftableCompactor {
 	private readonly ReftableWriter writer;
 
@@ -43,127 +43,109 @@ public class ReftableCompactor {
 
 	private ReftableWriter.Stats stats;
 
-	/*
-	 * Creates a new compactor.
-	 *
-	 * @param out
-	 *            stream to write the compacted tables to. Caller is responsible
-	 *            for closing {@code out}.
-	 */
+	/// <summary>Creates a new compactor.</summary>
+	/// <param name="out">
+	/// stream to write the compacted tables to. Caller is responsible
+	///            for closing <c>out</c>.
+	/// </param>
 	public ReftableCompactor(OutputStream @out) {
 		writer = new ReftableWriter(@out);
 	}
 
-	/*
-	 * Set configuration for the reftable.
-	 *
-	 * @param cfg
-	 *            configuration for the reftable.
-	 * @return {@code this}
-	 */
+	/// <summary>Set configuration for the reftable.</summary>
+	/// <param name="cfg">configuration for the reftable.</param>
+	/// <returns><c>this</c></returns>
 	public virtual ReftableCompactor SetConfig(ReftableConfig cfg) {
 		writer.SetConfig(cfg);
 		return this;
 	}
 
-	/*
-	 * Whether to include deletions in the output, which may be necessary for
-	 * partial compaction.
-	 *
-	 * @param deletes
-	 *            {@code true} to include deletions in the output, which may be
-	 *            necessary for partial compaction.
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Whether to include deletions in the output, which may be necessary for
+	/// partial compaction.
+	/// </summary>
+	/// <param name="deletes">
+	/// <c>true</c> to include deletions in the output, which may be
+	///            necessary for partial compaction.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual ReftableCompactor SetIncludeDeletes(bool deletes) {
 		includeDeletes = deletes;
 		return this;
 	}
 
-	/*
-	 * Set the minimum update index for log entries that appear in the compacted
-	 * reftable.
-	 *
-	 * @param min
-	 *            the minimum update index for log entries that appear in the
-	 *            compacted reftable. This should be 1 higher than the prior
-	 *            reftable's {@code maxUpdateIndex} if this table will be used
-	 *            in a stack.
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Set the minimum update index for log entries that appear in the compacted
+	/// reftable.
+	/// </summary>
+	/// <param name="min">
+	/// the minimum update index for log entries that appear in the
+	///            compacted reftable. This should be 1 higher than the prior
+	///            reftable's <c>maxUpdateIndex</c> if this table will be used
+	///            in a stack.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual ReftableCompactor SetReflogExpireMinUpdateIndex(long min) {
 		reflogExpireMinUpdateIndex = min;
 		return this;
 	}
 
-	/*
-	 * Set the maximum update index for log entries that appear in the compacted
-	 * reftable.
-	 *
-	 * @param max
-	 *            the maximum update index for log entries that appear in the
-	 *            compacted reftable. This should be at least 1 higher than the
-	 *            prior reftable's {@code maxUpdateIndex} if this table will be
-	 *            used in a stack.
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Set the maximum update index for log entries that appear in the compacted
+	/// reftable.
+	/// </summary>
+	/// <param name="max">
+	/// the maximum update index for log entries that appear in the
+	///            compacted reftable. This should be at least 1 higher than the
+	///            prior reftable's <c>maxUpdateIndex</c> if this table will be
+	///            used in a stack.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual ReftableCompactor SetReflogExpireMaxUpdateIndex(long max) {
 		reflogExpireMaxUpdateIndex = max;
 		return this;
 	}
 
-	/*
-	 * Set oldest reflog time to preserve.
-	 *
-	 * @param timeMillis
-	 *            oldest log time to preserve. Entries whose timestamps are
-	 *            {@code >= timeMillis} will be copied into the output file. Log
-	 *            entries that predate {@code timeMillis} will be discarded.
-	 *            Specified in Java standard milliseconds since the epoch.
-	 * @return {@code this}
-	 *
-	 * @deprecated Use {@link #setReflogExpireOlderThan(Instant)} instead
-	 */
+	/// <summary>Set oldest reflog time to preserve.</summary>
+	/// <param name="timeMillis">
+	/// oldest log time to preserve. Entries whose timestamps are
+	///            <c>&gt;= timeMillis</c> will be copied into the output file. Log
+	///            entries that predate <c>timeMillis</c> will be discarded.
+	///            Specified in Java standard milliseconds since the epoch.
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>Deprecated. Use <see cref="ReftableCompactor.SetReflogExpireOlderThan"/> instead</remarks>
 	public virtual ReftableCompactor SetReflogExpireOldestReflogTimeMillis(long timeMillis) {
 		return SetReflogExpireOlderThan(timeMillis == Long.MAX_VALUE ? Instant.MAX : Instant.OfEpochMilli(timeMillis));
 	}
 
-	/*
-	 * Set oldest reflog time to preserve.
-	 *
-	 * @param cutTime
-	 *            oldest log time to preserve. Entries whose timestamps are
-	 *            {@code >= cutTime} will be copied into the output file. Log
-	 *            entries that predate {@code cutTime} will be discarded.
-	 * @return {@code this}
-	 */
+	/// <summary>Set oldest reflog time to preserve.</summary>
+	/// <param name="cutTime">
+	/// oldest log time to preserve. Entries whose timestamps are
+	///            <c>&gt;= cutTime</c> will be copied into the output file. Log
+	///            entries that predate <c>cutTime</c> will be discarded.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual ReftableCompactor SetReflogExpireOlderThan(Instant cutTime) {
 		reflogExpireOldestReflogTime = cutTime;
 		return this;
 	}
 
-	/*
-	 * Add all of the tables, in the specified order.
-	 *
-	 * @param readers
-	 *            tables to compact. Tables should be ordered oldest first/most
-	 *            recent last so that the more recent tables can shadow the
-	 *            older results. Caller is responsible for closing the readers.
-	 * @throws java.io.IOException
-	 *             update indexes of a reader cannot be accessed.
-	 */
+	/// <summary>Add all of the tables, in the specified order.</summary>
+	/// <param name="readers">
+	/// tables to compact. Tables should be ordered oldest first/most
+	///            recent last so that the more recent tables can shadow the
+	///            older results. Caller is responsible for closing the readers.
+	/// </param>
+	/// <exception cref="System.IO.IOException">update indexes of a reader cannot be accessed.</exception>
 	public virtual void AddAll(List<ReftableReader> readers) {
 		foreach (ReftableReader r in readers) {
 			tables.Add(r);
 		}
 	}
 
-	/*
-	 * Write a compaction to {@code out}.
-	 *
-	 * @throws java.io.IOException
-	 *             if tables cannot be read, or cannot be written.
-	 */
+	/// <summary>Write a compaction to <c>out</c>.</summary>
+	/// <exception cref="System.IO.IOException">if tables cannot be read, or cannot be written.</exception>
 	public virtual void Compact() {
 		MergedReftable mr = new MergedReftable(new ArrayList<ReftableReader>(tables));
 		mr.SetIncludeDeletes(includeDeletes);
@@ -176,11 +158,8 @@ public class ReftableCompactor {
 		stats = writer.GetStats();
 	}
 
-	/*
-	 * Get statistics of the last written reftable.
-	 *
-	 * @return statistics of the last written reftable.
-	 */
+	/// <summary>Get statistics of the last written reftable.</summary>
+	/// <value>statistics of the last written reftable.</value>
 	public virtual ReftableWriter.Stats Stats => stats;
 
 	private void MergeRefs(MergedReftable mr) {

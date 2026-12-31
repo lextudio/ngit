@@ -11,13 +11,13 @@ namespace NGit.Merge;
 
 using Sharpen;
 using Attributes = NGit.Attributes.Attributes;
+using AttributesNodeProvider = NGit.Attributes.AttributesNodeProvider;
+using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Provides {@link Attributes} for the trees during content-merge of a three way
- * merge
- *
- * @since 7.8
- */
+/// <summary>
+/// Provides <see cref="Attributes"/> for the trees during content-merge of a three way
+/// merge
+/// </summary>
 public interface MergeAttributes {
 	internal sealed class MergeAttributes_1 : MergeAttributes {
 		internal MergeAttributes_1() {
@@ -38,31 +38,24 @@ public interface MergeAttributes {
 		}
 	}
 
-	/*
-	 * Attributes used when the {@link TreeWalk} has no
-	 * {@link AttributesNodeProvider}
-	 */
+	/// <summary>
+	/// Attributes used when the <see cref="TreeWalk"/> has no
+	/// <see cref="AttributesNodeProvider"/>
+	/// </summary>
 	public static readonly MergeAttributes NO_ATTRIBUTES = new MergeAttributes_1();
 
-	/*
-	 * Retrieve the {@link Attributes} for the common base between ours and
-	 * theirs
-	 *
-	 * @return {@link Attributes} for the common base between ours and theirs
-	 */
+	/// <summary>
+	/// Retrieve the <see cref="Attributes"/> for the common base between ours and
+	/// theirs
+	/// </summary>
+	/// <returns><see cref="Attributes"/> for the common base between ours and theirs</returns>
 	Attributes Base();
 
-	/*
-	 * Retrieve the {@link Attributes} for the 'ours' side of the merge
-	 *
-	 * @return {@link Attributes} for the 'ours' side of the merge
-	 */
+	/// <summary>Retrieve the <see cref="Attributes"/> for the 'ours' side of the merge</summary>
+	/// <returns><see cref="Attributes"/> for the 'ours' side of the merge</returns>
 	Attributes Ours();
 
-	/*
-	 * Retrieve the {@link Attributes} for the 'theirs' side of the merge
-	 *
-	 * @return {@link Attributes} for the 'theirs' side of the merge
-	 */
+	/// <summary>Retrieve the <see cref="Attributes"/> for the 'theirs' side of the merge</summary>
+	/// <returns><see cref="Attributes"/> for the 'theirs' side of the merge</returns>
 	Attributes Theirs();
 }

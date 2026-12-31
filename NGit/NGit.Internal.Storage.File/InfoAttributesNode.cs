@@ -16,29 +16,19 @@ using Constants = NGit.Constants;
 using FS = NGit.Util.FS;
 using Repository = NGit.Repository;
 
-/*
- * Attribute node loaded from the $GIT_DIR/info/attributes file.
- */
+/// <summary>Attribute node loaded from the $GIT_DIR/info/attributes file.</summary>
 public class InfoAttributesNode : AttributesNode {
 	internal readonly Repository repository;
 
-	/*
-	 * Constructor for InfoAttributesNode.
-	 *
-	 * @param repository
-	 *            the {@link org.eclipse.jgit.lib.Repository}.
-	 */
+	/// <summary>Constructor for InfoAttributesNode.</summary>
+	/// <param name="repository">the <see cref="Repository"/>.</param>
 	public InfoAttributesNode(Repository repository) {
 		this.repository = repository;
 	}
 
-	/*
-	 * Load the attributes node
-	 *
-	 * @return the attributes node
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Load the attributes node</summary>
+	/// <returns>the attributes node</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual AttributesNode Load() {
 		AttributesNode r = new AttributesNode();
 		FS fs = repository.FS;

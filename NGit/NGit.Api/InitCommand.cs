@@ -16,6 +16,7 @@ using ConfigInvalidException = NGit.Errors.ConfigInvalidException;
 using Constants = NGit.Constants;
 using FS = NGit.Util.FS;
 using FileRepository = NGit.Internal.Storage.File.FileRepository;
+using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using Repository = NGit.Repository;
@@ -24,12 +25,8 @@ using RepositoryBuilderFactory = NGit.RepositoryBuilderFactory;
 using StringUtils = NGit.Util.StringUtils;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * Create an empty git repository or reinitalize an existing one
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-init.html"
- *      >Git documentation about init</a>
- */
+/// <summary>Create an empty git repository or reinitalize an existing one</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-init.html"/>
 public class InitCommand : Callable<Git> {
 	private File directory;
 
@@ -45,14 +42,11 @@ public class InitCommand : Callable<Git> {
 
 	private bool relativePaths;
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code Init} command.
-	 *
-	 * @return a {@code Git} instance that owns the {@code Repository} that it
-	 *         wraps.
-	 */
+	/// <summary>Executes the <c>Init</c> command.</summary>
+	/// <returns>
+	/// a <c>Git</c> instance that owns the <c>Repository</c> that it
+	///         wraps.
+	/// </returns>
 	public virtual Git Call() {
 		try {
 			BaseRepositoryBuilder builder = repositoryBuilderFactory != null ? Objects.RequireNonNull<BaseRepositoryBuilder>(repositoryBuilderFactory.Get()) : new RepositoryBuilder();
@@ -125,38 +119,33 @@ public class InitCommand : Callable<Git> {
 		}
 	}
 
-	/*
-	 * The optional directory associated with the init operation. If no
-	 * directory is set, we'll use the current directory
-	 *
-	 * @param directory
-	 *            the directory to init to
-	 * @return this instance
-	 * @throws java.lang.IllegalStateException
-	 *             if the combination of directory, gitDir and bare is illegal.
-	 *             E.g. if for a non-bare repository directory and gitDir point
-	 *             to the same directory of if for a bare repository both
-	 *             directory and gitDir are specified
-	 */
+	/// <summary>
+	/// The optional directory associated with the init operation. If no
+	/// directory is set, we'll use the current directory
+	/// </summary>
+	/// <param name="directory">the directory to init to</param>
+	/// <returns>this instance</returns>
+	/// <exception cref="System.InvalidOperationException">
+	/// if the combination of directory, gitDir and bare is illegal.
+	///             E.g. if for a non-bare repository directory and gitDir point
+	///             to the same directory of if for a bare repository both
+	///             directory and gitDir are specified
+	/// </exception>
 	public virtual InitCommand SetDirectory(File directory) {
 		ValidateDirs(directory, gitDir, bare);
 		this.directory = directory;
 		return this;
 	}
 
-	/*
-	 * Set the repository meta directory (.git)
-	 *
-	 * @param gitDir
-	 *            the repository meta directory
-	 * @return this instance
-	 * @throws java.lang.IllegalStateException
-	 *             if the combination of directory, gitDir and bare is illegal.
-	 *             E.g. if for a non-bare repository directory and gitDir point
-	 *             to the same directory of if for a bare repository both
-	 *             directory and gitDir are specified
-	 * @since 3.6
-	 */
+	/// <summary>Set the repository meta directory (.git)</summary>
+	/// <param name="gitDir">the repository meta directory</param>
+	/// <returns>this instance</returns>
+	/// <exception cref="System.InvalidOperationException">
+	/// if the combination of directory, gitDir and bare is illegal.
+	///             E.g. if for a non-bare repository directory and gitDir point
+	///             to the same directory of if for a bare repository both
+	///             directory and gitDir are specified
+	/// </exception>
 	public virtual InitCommand SetGitDir(File gitDir) {
 		ValidateDirs(directory, gitDir, bare);
 		this.gitDir = gitDir;
@@ -178,80 +167,65 @@ public class InitCommand : Callable<Git> {
 		}
 	}
 
-	/*
-	 * Set whether the repository is bare or not
-	 *
-	 * @param bare
-	 *            whether the repository is bare or not
-	 * @throws java.lang.IllegalStateException
-	 *             if the combination of directory, gitDir and bare is illegal.
-	 *             E.g. if for a non-bare repository directory and gitDir point
-	 *             to the same directory of if for a bare repository both
-	 *             directory and gitDir are specified
-	 * @return this instance
-	 */
+	/// <summary>Set whether the repository is bare or not</summary>
+	/// <param name="bare">whether the repository is bare or not</param>
+	/// <exception cref="System.InvalidOperationException">
+	/// if the combination of directory, gitDir and bare is illegal.
+	///             E.g. if for a non-bare repository directory and gitDir point
+	///             to the same directory of if for a bare repository both
+	///             directory and gitDir are specified
+	/// </exception>
+	/// <returns>this instance</returns>
 	public virtual InitCommand SetBare(bool bare) {
 		ValidateDirs(directory, gitDir, bare);
 		this.bare = bare;
 		return this;
 	}
 
-	/*
-	 * Set the file system abstraction to be used for repositories created by
-	 * this command.
-	 *
-	 * @param fs
-	 *            the abstraction.
-	 * @return {@code this} (for chaining calls).
-	 * @since 4.10
-	 */
+	/// <summary>
+	/// Set the file system abstraction to be used for repositories created by
+	/// this command.
+	/// </summary>
+	/// <param name="fs">the abstraction.</param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
 	public virtual InitCommand SetFs(FS fs) {
 		this.fs = fs;
 		return this;
 	}
 
-	/*
-	 * Set the {@link RepositoryBuilderFactory} used to create the
-	 * {@link BaseRepositoryBuilder} for the initialized repository.
-	 *
-	 * @param factory
-	 *            the factory to use, or {@code null} to use the default
-	 *            {@link RepositoryBuilder}
-	 * @return {@code this} (for chaining calls).
-	 * @since 8.1
-	 */
+	/// <summary>
+	/// Set the <see cref="RepositoryBuilderFactory"/> used to create the
+	/// <see cref="BaseRepositoryBuilder"/> for the initialized repository.
+	/// </summary>
+	/// <param name="factory">
+	/// the factory to use, or <c>null</c> to use the default
+	///            <see cref="RepositoryBuilder"/>
+	/// </param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
 	public virtual InitCommand SetRepositoryBuilderFactory(RepositoryBuilderFactory factory) {
 		this.repositoryBuilderFactory = factory;
 		return this;
 	}
 
-	/*
-	 * Set the initial branch of the new repository. If not specified
-	 * ({@code null} or empty), fall back to the default name (currently
-	 * master).
-	 *
-	 * @param branch
-	 *            initial branch name of the new repository
-	 * @return {@code this}
-	 * @throws InvalidRefNameException
-	 *             if the branch name is not valid
-	 *
-	 * @since 5.11
-	 */
+	/// <summary>
+	/// Set the initial branch of the new repository. If not specified
+	/// (<c>null</c> or empty), fall back to the default name (currently
+	/// master).
+	/// </summary>
+	/// <param name="branch">initial branch name of the new repository</param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="InvalidRefNameException">if the branch name is not valid</exception>
 	public virtual InitCommand SetInitialBranch(string branch) {
 		this.initialBranch = branch;
 		return this;
 	}
 
-	/*
-	 * * Set whether the repository shall use relative paths for GIT_DIR and
-	 * GIT_WORK_TREE
-	 *
-	 * @param relativePaths
-	 *            if true, use relative paths for GIT_DIR and GIT_WORK_TREE
-	 * @return {@code this}
-	 * @since 7.2
-	 */
+	/// <summary>
+	/// * Set whether the repository shall use relative paths for GIT_DIR and
+	/// GIT_WORK_TREE
+	/// </summary>
+	/// <param name="relativePaths">if true, use relative paths for GIT_DIR and GIT_WORK_TREE</param>
+	/// <returns><c>this</c></returns>
 	public virtual InitCommand SetRelativeDirs(bool relativePaths) {
 		this.relativePaths = relativePaths;
 		return this;

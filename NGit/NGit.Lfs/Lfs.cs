@@ -14,11 +14,7 @@ using AnyLongObjectId = NGit.Lfs.Lib.AnyLongObjectId;
 using Constants = NGit.Constants;
 using Repository = NGit.Repository;
 
-/*
- * Class which represents the lfs folder hierarchy inside a {@code .git} folder
- *
- * @since 4.6
- */
+/// <summary>Class which represents the lfs folder hierarchy inside a <c>.git</c> folder</summary>
 public class Lfs {
 	private Path root;
 
@@ -26,31 +22,21 @@ public class Lfs {
 
 	private Path tmpDir;
 
-	/*
-	 * Constructor for Lfs.
-	 *
-	 * @param db
-	 *            the associated repo
-	 *
-	 * @since 4.11
-	 */
+	/// <summary>Constructor for Lfs.</summary>
+	/// <param name="db">the associated repo</param>
 	public Lfs(Repository db) {
 		this.root = db.Directory.ToPath().Resolve(global::NGit.Lfs.Lib.Constants.LFS);
 	}
 
-	/*
-	 * Get the LFS root directory
-	 *
-	 * @return the path to the LFS directory
-	 */
+	/// <summary>Get the LFS root directory</summary>
+	/// <value>the path to the LFS directory</value>
 	public virtual Path LfsRoot => root;
 
-	/*
-	 * Get the path to the temporary directory used by LFS.
-	 *
-	 * @return the path to the temporary directory used by LFS. Will be
-	 *         {@code <repo>/.git/lfs/tmp}
-	 */
+	/// <summary>Get the path to the temporary directory used by LFS.</summary>
+	/// <value>
+	/// the path to the temporary directory used by LFS. Will be
+	///         <c>&lt;repo&gt;/.git/lfs/tmp</c>
+	/// </value>
 	public virtual Path LfsTmpDir {
 		get {
 			if (tmpDir == null) {
@@ -61,12 +47,11 @@ public class Lfs {
 		}
 	}
 
-	/*
-	 * Get the object directory used by LFS
-	 *
-	 * @return the path to the object directory used by LFS. Will be
-	 *         {@code <repo>/.git/lfs/objects}
-	 */
+	/// <summary>Get the object directory used by LFS</summary>
+	/// <value>
+	/// the path to the object directory used by LFS. Will be
+	///         <c>&lt;repo&gt;/.git/lfs/objects</c>
+	/// </value>
 	public virtual Path LfsObjDir {
 		get {
 			if (objDir == null) {
@@ -76,27 +61,21 @@ public class Lfs {
 		}
 	}
 
-	/*
-	 * Get the media file which stores the original content
-	 *
-	 * @param id
-	 *            the id of the mediafile
-	 * @return the file which stores the original content. Its path will look
-	 *         like
-	 *         {@code "<repo>/.git/lfs/objects/<firstTwoLettersOfID>/<remainingLettersOfID>"}
-	 */
+	/// <summary>Get the media file which stores the original content</summary>
+	/// <param name="id">the id of the mediafile</param>
+	/// <returns>
+	/// the file which stores the original content. Its path will look
+	///         like
+	///         <c>"&lt;repo&gt;/.git/lfs/objects/&lt;firstTwoLettersOfID&gt;/&lt;remainingLettersOfID&gt;"</c>
+	/// </returns>
 	public virtual Path GetMediaFile(AnyLongObjectId id) {
 		string idStr = id.Name();
 		return LfsObjDir.Resolve(idStr.SubstringTo(0, 2)).Resolve(idStr.SubstringTo(2, 4)).Resolve(idStr);
 	}
 
-	/*
-	 * Create a new temp file in the LFS directory
-	 *
-	 * @return a new temporary file in the LFS directory
-	 * @throws java.io.IOException
-	 *             when the temp file could not be created
-	 */
+	/// <summary>Create a new temp file in the LFS directory</summary>
+	/// <returns>a new temporary file in the LFS directory</returns>
+	/// <exception cref="System.IO.IOException">when the temp file could not be created</exception>
 	public virtual Path CreateTmpFile() {
 		return Files.CreateTempFile(LfsTmpDir, null, null);
 	}

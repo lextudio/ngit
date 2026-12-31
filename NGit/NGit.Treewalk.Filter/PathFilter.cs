@@ -15,32 +15,30 @@ using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Includes tree entries only if they match the configured path.
- * <p>
- * Applications should use
- * {@link org.eclipse.jgit.treewalk.filter.PathFilterGroup} to connect these
- * into a tree filter graph, as the group supports breaking out of traversal
- * once it is known the path can never match.
- */
+/// <summary>Includes tree entries only if they match the configured path.</summary>
+/// <remarks>
+/// Applications should use
+/// <see cref="PathFilterGroup"/> to connect these
+/// into a tree filter graph, as the group supports breaking out of traversal
+/// once it is known the path can never match.
+/// </remarks>
 public class PathFilter : TreeFilter {
-	/*
-	 * Create a new tree filter for a user supplied path.
-	 * <p>
-	 * Path strings are relative to the root of the repository. If the user's
-	 * input should be assumed relative to a subdirectory of the repository the
-	 * caller must prepend the subdirectory's path prior to creating the filter.
-	 * <p>
-	 * Path strings use '/' to delimit directories on all platforms.
-	 *
-	 * @param path
-	 *            the path to filter on. Must not be the empty string. All
-	 *            trailing '/' characters will be trimmed before string's length
-	 *            is checked or is used as part of the constructed filter.
-	 * @return a new filter for the requested path.
-	 * @throws java.lang.IllegalArgumentException
-	 *             the path supplied was the empty string.
-	 */
+	/// <summary>Create a new tree filter for a user supplied path.</summary>
+	/// <param name="path">
+	/// the path to filter on. Must not be the empty string. All
+	///            trailing '/' characters will be trimmed before string's length
+	///            is checked or is used as part of the constructed filter.
+	/// </param>
+	/// <returns>a new filter for the requested path.</returns>
+	/// <exception cref="System.ArgumentException">the path supplied was the empty string.</exception>
+	/// <remarks>
+	/// <para>
+	/// Path strings are relative to the root of the repository. If the user's
+	/// input should be assumed relative to a subdirectory of the repository the
+	/// caller must prepend the subdirectory's path prior to creating the filter.
+	/// </para><para>
+	/// Path strings use '/' to delimit directories on all platforms.</para>
+	/// </remarks>
 	public static PathFilter Create(string path) {
 		while (path.EndsWithOrdinal("/")) {
 			path = path.SubstringTo(0, path.Length - 1);
@@ -60,11 +58,8 @@ public class PathFilter : TreeFilter {
 		pathRaw = Constants.Encode(pathStr);
 	}
 
-	/*
-	 * Get the path this filter matches.
-	 *
-	 * @return the path this filter matches.
-	 */
+	/// <summary>Get the path this filter matches.</summary>
+	/// <value>the path this filter matches.</value>
 	public virtual string Path => pathStr;
 
 	public override bool Include(TreeWalk walker) {
@@ -91,7 +86,7 @@ public class PathFilter : TreeFilter {
 		}
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override PathFilter Clone() {
 		return this;
 	}
@@ -100,15 +95,15 @@ public class PathFilter : TreeFilter {
 		return "PATH(\"" + pathStr + "\")";
 	}
 
-	/*
-	 * Whether the path length of this filter matches the length of the current
-	 * path of the supplied TreeWalk.
-	 *
-	 * @param walker
-	 *            The walk to check against.
-	 * @return {@code true} if the path length of this filter matches the length
-	 *         of the current path of the supplied TreeWalk.
-	 */
+	/// <summary>
+	/// Whether the path length of this filter matches the length of the current
+	/// path of the supplied TreeWalk.
+	/// </summary>
+	/// <param name="walker">The walk to check against.</param>
+	/// <returns>
+	/// <c>true</c> if the path length of this filter matches the length
+	///         of the current path of the supplied TreeWalk.
+	/// </returns>
 	public virtual bool IsDone(TreeWalk walker) {
 		return pathRaw.Length == walker.PathLength;
 	}

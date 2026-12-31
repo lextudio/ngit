@@ -17,13 +17,13 @@ using ObjectId = NGit.ObjectId;
 using PackProtocolException = NGit.Errors.PackProtocolException;
 using Repository = NGit.Repository;
 
-/*
- * Parse the incoming git protocol lines from the wire and translate them into a
- * Request object.
- *
- * It requires a transferConfig object to know what the server supports (e.g.
- * ref-in-want and/or filters).
- */
+/// <summary>
+/// Parse the incoming git protocol lines from the wire and translate them into a
+/// Request object.
+///
+/// It requires a transferConfig object to know what the server supports (e.g.
+/// ref-in-want and/or filters).
+/// </summary>
 internal sealed class ProtocolV2Parser {
 	private readonly TransferConfig transferConfig;
 
@@ -60,20 +60,20 @@ internal sealed class ProtocolV2Parser {
 		return line;
 	}
 
-	/*
-	 * Parse the incoming fetch request arguments from the wire. The caller must
-	 * be sure that what is comings is a fetch request before coming here.
-	 *
-	 * @param pckIn
-	 *            incoming lines
-	 * @return A FetchV2Request populated with information received from the
-	 *         wire.
-	 * @throws PackProtocolException
-	 *             incompatible options, wrong type of arguments or other issues
-	 *             where the request breaks the protocol.
-	 * @throws IOException
-	 *             an IO error prevented reading the incoming message.
-	 */
+	/// <summary>
+	/// Parse the incoming fetch request arguments from the wire. The caller must
+	/// be sure that what is comings is a fetch request before coming here.
+	/// </summary>
+	/// <param name="pckIn">incoming lines</param>
+	/// <returns>
+	/// A FetchV2Request populated with information received from the
+	///         wire.
+	/// </returns>
+	/// <exception cref="PackProtocolException">
+	/// incompatible options, wrong type of arguments or other issues
+	///             where the request breaks the protocol.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">an IO error prevented reading the incoming message.</exception>
 	internal FetchV2Request ParseFetchRequest(PacketLineIn pckIn) {
 		FetchV2Request.Builder reqBuilder = FetchV2Request.DoBuilder();
 		// Packs are always sent multiplexed and using full 64K
@@ -178,23 +178,21 @@ internal sealed class ProtocolV2Parser {
 		return reqBuilder.Build();
 	}
 
-	/*
-	 * Parse the incoming ls-refs request arguments from the wire. This is meant
-	 * for calling immediately after the caller has consumed a "command=ls-refs"
-	 * line indicating the beginning of a ls-refs request.
-	 *
-	 * The incoming PacketLineIn is consumed until an END line, but the caller
-	 * is responsible for closing it (if needed)
-	 *
-	 * @param pckIn
-	 *            incoming lines. This method will read until an END line.
-	 * @return a LsRefsV2Request object with the data received in the wire.
-	 * @throws PackProtocolException
-	 *             for inconsistencies in the protocol (e.g. unexpected lines)
-	 * @throws IOException
-	 *             reporting problems reading the incoming messages from the
-	 *             wire
-	 */
+	/// <summary>
+	/// Parse the incoming ls-refs request arguments from the wire. This is meant
+	/// for calling immediately after the caller has consumed a "command=ls-refs"
+	/// line indicating the beginning of a ls-refs request.
+	///
+	/// The incoming PacketLineIn is consumed until an END line, but the caller
+	/// is responsible for closing it (if needed)
+	/// </summary>
+	/// <param name="pckIn">incoming lines. This method will read until an END line.</param>
+	/// <returns>a LsRefsV2Request object with the data received in the wire.</returns>
+	/// <exception cref="PackProtocolException">for inconsistencies in the protocol (e.g. unexpected lines)</exception>
+	/// <exception cref="System.IO.IOException">
+	/// reporting problems reading the incoming messages from the
+	///             wire
+	/// </exception>
 	internal LsRefsV2Request ParseLsRefsRequest(PacketLineIn pckIn) {
 		LsRefsV2Request.Builder builder = LsRefsV2Request.DoBuilder();
 		List<string> prefixes = new ArrayList<string>();

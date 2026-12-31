@@ -25,24 +25,18 @@ using ObjectLoader = NGit.ObjectLoader;
 using ObjectStream = NGit.ObjectStream;
 using RawParseUtils = NGit.Util.RawParseUtils;
 
-/*
- * Loose object loader. This class loads an object not stored in a pack.
- */
+/// <summary>Loose object loader. This class loads an object not stored in a pack.</summary>
 public class UnpackedObject {
 	private const int BUFFER_SIZE = 8192;
 
-	/*
-	 * Parse an object from the unpacked object format.
-	 *
-	 * @param raw
-	 *            complete contents of the compressed object.
-	 * @param id
-	 *            expected ObjectId of the object, used only for error reporting
-	 *            in exceptions.
-	 * @return loader to read the inflated contents.
-	 * @throws java.io.IOException
-	 *             the object cannot be parsed.
-	 */
+	/// <summary>Parse an object from the unpacked object format.</summary>
+	/// <param name="raw">complete contents of the compressed object.</param>
+	/// <param name="id">
+	/// expected ObjectId of the object, used only for error reporting
+	///            in exceptions.
+	/// </param>
+	/// <returns>loader to read the inflated contents.</returns>
+	/// <exception cref="System.IO.IOException">the object cannot be parsed.</exception>
 	public static ObjectLoader Parse(byte[] raw, AnyObjectId id) {
 		using (WindowCursor wc = new WindowCursor(null))
 		{

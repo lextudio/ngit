@@ -12,18 +12,18 @@ namespace NGit.Internal.Util;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * The singleton {@link ShutdownHook} provides a means to register
- * {@link Listener}s that are run when JGit is uninstalled, either
- * <ul>
- * <li>in an OSGi framework when this bundle is deactivated, or</li>
- * <li>otherwise, when the JVM as a whole shuts down.</li>
- * </ul>
- */
+/// <summary>
+/// The singleton <see cref="ShutdownHook"/> provides a means to register
+/// <see cref="ShutdownHook.Listener"/>s that are run when JGit is uninstalled, either
+/// </summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item><description>in an OSGi framework when this bundle is deactivated, or</description></item>
+/// <item><description>otherwise, when the JVM as a whole shuts down.</description></item>
+/// </list>
+/// </remarks>
 public class ShutdownHook : Sharpen.Enum {
-	/*
-	 * Singleton
-	 */
+	/// <summary>Singleton</summary>
 	public static readonly ShutdownHook INSTANCE = (ShutdownHook)new ShutdownHook().Init("INSTANCE", 0);
 
 	private static readonly ShutdownHook[] values_ = { INSTANCE };
@@ -36,26 +36,24 @@ public class ShutdownHook : Sharpen.Enum {
 		return (ShutdownHook)Sharpen.Enum.ValueOf(typeof(ShutdownHook), name);
 	}
 
-	/*
-	 * Object that needs to cleanup on shutdown.
-	 */
+	/// <summary>Object that needs to cleanup on shutdown.</summary>
 	public interface Listener {
-		/*
-		 * Cleanup resources when JGit is shut down.
-		 * <p>
-		 * Implementations should be coded defensively
-		 * <ul>
-		 * <li>they should finish their work quickly
-		 * <li>they should be written to be thread-safe and to avoid deadlocks
-		 * insofar as possible
-		 * <li>they should not rely blindly upon services that may have
-		 * registered their own shutdown hooks and therefore may themselves be
-		 * in the process of shutting down
-		 * <li>attempts to use other thread-based services may lead to
-		 * deadlocks.
-		 * </ul>
-		 * See {@link Runtime#addShutdownHook} for more details.
-		 */
+		/// <summary>Cleanup resources when JGit is shut down.</summary>
+		/// <remarks>
+		/// <para>
+		/// Implementations should be coded defensively
+		/// </para><list type="bullet">
+		/// <item><description>they should finish their work quickly
+		/// </description></item><item><description>they should be written to be thread-safe and to avoid deadlocks
+		/// insofar as possible
+		/// </description></item><item><description>they should not rely blindly upon services that may have
+		/// registered their own shutdown hooks and therefore may themselves be
+		/// in the process of shutting down
+		/// </description></item><item><description>attempts to use other thread-based services may lead to
+		/// deadlocks.
+		/// </description></item></list>
+		/// See <c>Runtime.addShutdownHook</c> for more details.
+		/// </remarks>
 		void OnShutdown();
 	}
 
@@ -113,16 +111,16 @@ public class ShutdownHook : Sharpen.Enum {
 		}
 	}
 
-	/*
-	 * Register object that needs cleanup during JGit shutdown if it is not
-	 * already registered. Registration is disabled when JGit shutdown is
-	 * already in progress.
-	 *
-	 * @param l
-	 *            the object to call {@link Listener#onShutdown} on when JGit
-	 *            shuts down
-	 * @return {@code true} if this object has been registered
-	 */
+	/// <summary>
+	/// Register object that needs cleanup during JGit shutdown if it is not
+	/// already registered. Registration is disabled when JGit shutdown is
+	/// already in progress.
+	/// </summary>
+	/// <param name="l">
+	/// the object to call <see cref="ShutdownHook.Listener.OnShutdown"/> on when JGit
+	///            shuts down
+	/// </param>
+	/// <returns><c>true</c> if this object has been registered</returns>
 	public virtual bool Register(ShutdownHook.Listener l) {
 		if (shutdownInProgress.Get()) {
 			return listeners.Contains(l);
@@ -133,16 +131,16 @@ public class ShutdownHook : Sharpen.Enum {
 		return true;
 	}
 
-	/*
-	 * Unregister object that no longer needs cleanup during JGit shutdown if it
-	 * is still registered. Unregistration is disabled when JGit shutdown is
-	 * already in progress.
-	 *
-	 * @param l
-	 *            the object registered to be notified for cleanup when the JVM
-	 *            shuts down
-	 * @return {@code true} if this object is no longer registered
-	 */
+	/// <summary>
+	/// Unregister object that no longer needs cleanup during JGit shutdown if it
+	/// is still registered. Unregistration is disabled when JGit shutdown is
+	/// already in progress.
+	/// </summary>
+	/// <param name="l">
+	/// the object registered to be notified for cleanup when the JVM
+	///            shuts down
+	/// </param>
+	/// <returns><c>true</c> if this object is no longer registered</returns>
 	public virtual bool Unregister(ShutdownHook.Listener l) {
 		if (shutdownInProgress.Get()) {
 			return !listeners.Contains(l);
@@ -153,10 +151,7 @@ public class ShutdownHook : Sharpen.Enum {
 		return true;
 	}
 
-	/*
-	 * Whether a JGit shutdown is in progress
-	 *
-	 * @return {@code true} if a JGit shutdown is in progress
-	 */
+	/// <summary>Whether a JGit shutdown is in progress</summary>
+	/// <value><c>true</c> if a JGit shutdown is in progress</value>
 	public virtual bool IsShutdownInProgress => shutdownInProgress.Get();
 }

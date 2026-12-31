@@ -13,39 +13,33 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * This signals a revision or object reference was not
- * properly formatted.
- */
+/// <summary>
+/// This signals a revision or object reference was not
+/// properly formatted.
+/// </summary>
 public class RevisionSyntaxException : System.ArgumentException {
 	private readonly string revstr;
 
-	/*
-	 * Construct a RevisionSyntaxException indicating a syntax problem with a
-	 * revision (or object) string.
-	 *
-	 * @param revstr The problematic revision string
-	 */
+	/// <summary>
+	/// Construct a RevisionSyntaxException indicating a syntax problem with a
+	/// revision (or object) string.
+	/// </summary>
+	/// <param name="revstr">The problematic revision string</param>
 	public RevisionSyntaxException(string revstr) {
 		this.revstr = revstr;
 	}
 
-	/*
-	 * Construct a RevisionSyntaxException indicating a syntax problem with a
-	 * revision (or object) string.
-	 *
-	 * @param message a specific reason
-	 * @param revstr The problematic revision string
-	 */
+	/// <summary>
+	/// Construct a RevisionSyntaxException indicating a syntax problem with a
+	/// revision (or object) string.
+	/// </summary>
+	/// <param name="message">a specific reason</param>
+	/// <param name="revstr">The problematic revision string</param>
 	public RevisionSyntaxException(string message, string revstr) : base(message) {
 		this.revstr = revstr;
 	}
 
-	/*
-	 * Get the problematic revision string
-	 *
-	 * @return the problematic revision string
-	 * @since 6.8
-	 */
+	/// <summary>Get the problematic revision string</summary>
+	/// <value>the problematic revision string</value>
 	public virtual string Revstr => revstr;
 }

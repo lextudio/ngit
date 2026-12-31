@@ -11,30 +11,22 @@ namespace NGit.Util;
 
 using Sharpen;
 
-/*
- * Map with only up to n entries. If a new entry is added so that the map
- * contains more than those n entries the least-recently used entry is removed
- * from the map.
- *
- * @param <K>
- *            the type of keys maintained by this map
- * @param <V>
- *            the type of mapped values
- *
- * @since 5.4
- */
+/// <summary>
+/// Map with only up to n entries. If a new entry is added so that the map
+/// contains more than those n entries the least-recently used entry is removed
+/// from the map.
+/// </summary>
+/// <typeparam name="K">the type of keys maintained by this map</typeparam>
+/// <typeparam name="V">the type of mapped values</typeparam>
 public class LRUMap<K, V> : LinkedHashMap<K, V> {
 	internal readonly int limit;
 
-	/*
-	 * Constructs an empty map which may contain at most the given amount of
-	 * entries.
-	 *
-	 * @param initialCapacity
-	 *            the initial capacity
-	 * @param limit
-	 *            the number of entries the map should have at most
-	 */
+	/// <summary>
+	/// Constructs an empty map which may contain at most the given amount of
+	/// entries.
+	/// </summary>
+	/// <param name="initialCapacity">the initial capacity</param>
+	/// <param name="limit">the number of entries the map should have at most</param>
 	public LRUMap(int initialCapacity, int limit) : base(initialCapacity, 0.75f, true) {
 		this.limit = limit;
 	}

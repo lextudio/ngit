@@ -18,118 +18,97 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Creates, updates or deletes any reference.
- */
+/// <summary>Creates, updates or deletes any reference.</summary>
 public abstract class RefUpdate {
-	/*
-	 * Status of an update request.
-	 * <p>
-	 * New values may be added to this enum in the future. Callers may assume that
-	 * unknown values are failures, and may generally treat them the same as
-	 * {@link #REJECTED_OTHER_REASON}.
-	 */
+	/// <summary>Status of an update request.</summary>
+	/// <remarks>
+	/// New values may be added to this enum in the future. Callers may assume that
+	/// unknown values are failures, and may generally treat them the same as
+	/// <see cref="RefUpdate.Result.REJECTED_OTHER_REASON"/>.
+	/// </remarks>
 	public class Result : Sharpen.Enum {
-		/* The ref update/delete has not been attempted by the caller. */
+		/// <summary>The ref update/delete has not been attempted by the caller.</summary>
 		public static readonly Result NOT_ATTEMPTED = (Result)new Result().Init("NOT_ATTEMPTED", 0);
 
-		/*
-		 * The ref could not be locked for update/delete.
-		 * <p>
-		 * This is generally a transient failure and is usually caused by
-		 * another process trying to access the ref at the same time as this
-		 * process was trying to update it. It is possible a future operation
-		 * will be successful.
-		 */
+		/// <summary>The ref could not be locked for update/delete.</summary>
+		/// <remarks>
+		/// This is generally a transient failure and is usually caused by
+		/// another process trying to access the ref at the same time as this
+		/// process was trying to update it. It is possible a future operation
+		/// will be successful.
+		/// </remarks>
 		public static readonly Result LOCK_FAILURE = (Result)new Result().Init("LOCK_FAILURE", 1);
 
-		/*
-		 * Same value already stored.
-		 * <p>
-		 * Both the old value and the new value are identical. No change was
-		 * necessary for an update. For delete the branch is removed.
-		 */
+		/// <summary>Same value already stored.</summary>
+		/// <remarks>
+		/// Both the old value and the new value are identical. No change was
+		/// necessary for an update. For delete the branch is removed.
+		/// </remarks>
 		public static readonly Result NO_CHANGE = (Result)new Result().Init("NO_CHANGE", 2);
 
-		/*
-		 * The ref was created locally for an update, but ignored for delete.
-		 * <p>
-		 * The ref did not exist when the update started, but it was created
-		 * successfully with the new value.
-		 */
+		/// <summary>The ref was created locally for an update, but ignored for delete.</summary>
+		/// <remarks>
+		/// The ref did not exist when the update started, but it was created
+		/// successfully with the new value.
+		/// </remarks>
 		public static readonly Result NEW = (Result)new Result().Init("NEW", 3);
 
-		/*
-		 * The ref had to be forcefully updated/deleted.
-		 * <p>
-		 * The ref already existed but its old value was not fully merged into
-		 * the new value. The configuration permitted a forced update to take
-		 * place, so ref now contains the new value. History associated with the
-		 * objects not merged may no longer be reachable.
-		 */
+		/// <summary>The ref had to be forcefully updated/deleted.</summary>
+		/// <remarks>
+		/// The ref already existed but its old value was not fully merged into
+		/// the new value. The configuration permitted a forced update to take
+		/// place, so ref now contains the new value. History associated with the
+		/// objects not merged may no longer be reachable.
+		/// </remarks>
 		public static readonly Result FORCED = (Result)new Result().Init("FORCED", 4);
 
-		/*
-		 * The ref was updated/deleted in a fast-forward way.
-		 * <p>
-		 * The tracking ref already existed and its old value was fully merged
-		 * into the new value. No history was made unreachable.
-		 */
+		/// <summary>The ref was updated/deleted in a fast-forward way.</summary>
+		/// <remarks>
+		/// The tracking ref already existed and its old value was fully merged
+		/// into the new value. No history was made unreachable.
+		/// </remarks>
 		public static readonly Result FAST_FORWARD = (Result)new Result().Init("FAST_FORWARD", 5);
 
-		/*
-		 * Not a fast-forward and not stored.
-		 * <p>
-		 * The tracking ref already existed but its old value was not fully
-		 * merged into the new value. The configuration did not allow a forced
-		 * update/delete to take place, so ref still contains the old value. No
-		 * previous history was lost.
-		 * <p>
-		 * <em>Note:</em> Despite the general name, this result only refers to the
-		 * non-fast-forward case. For more general errors, see {@link
-		 * #REJECTED_OTHER_REASON}.
-		 */
+		/// <summary>Not a fast-forward and not stored.</summary>
+		/// <remarks>
+		/// <para>
+		/// The tracking ref already existed but its old value was not fully
+		/// merged into the new value. The configuration did not allow a forced
+		/// update/delete to take place, so ref still contains the old value. No
+		/// previous history was lost.
+		/// </para><para>
+		/// Note: Despite the general name, this result only refers to the
+		/// non-fast-forward case. For more general errors, see <see cref="RefUpdate.Result.REJECTED_OTHER_REASON"/>.</para>
+		/// </remarks>
 		public static readonly Result REJECTED = (Result)new Result().Init("REJECTED", 6);
 
-		/*
-		 * Rejected because trying to delete the current branch.
-		 * <p>
-		 * Has no meaning for update.
-		 */
+		/// <summary>Rejected because trying to delete the current branch.</summary>
+		/// <remarks>Has no meaning for update.</remarks>
 		public static readonly Result REJECTED_CURRENT_BRANCH = (Result)new Result().Init("REJECTED_CURRENT_BRANCH", 7);
 
-		/*
-		 * The ref was probably not updated/deleted because of I/O error.
-		 * <p>
-		 * Unexpected I/O error occurred when writing new ref. Such error may
-		 * result in uncertain state, but most probably ref was not updated.
-		 * <p>
-		 * This kind of error doesn't include {@link #LOCK_FAILURE}, which is a
-		 * different case.
-		 */
+		/// <summary>The ref was probably not updated/deleted because of I/O error.</summary>
+		/// <remarks>
+		/// <para>
+		/// Unexpected I/O error occurred when writing new ref. Such error may
+		/// result in uncertain state, but most probably ref was not updated.
+		/// </para><para>
+		/// This kind of error doesn't include <see cref="RefUpdate.Result.LOCK_FAILURE"/>, which is a
+		/// different case.</para>
+		/// </remarks>
 		public static readonly Result IO_FAILURE = (Result)new Result().Init("IO_FAILURE", 8);
 
-		/*
-		 * The ref was renamed from another name
-		 */
+		/// <summary>The ref was renamed from another name</summary>
 		public static readonly Result RENAMED = (Result)new Result().Init("RENAMED", 9);
 
-		/*
-		 * One or more objects aren't in the repository.
-		 * <p>
-		 * This is severe indication of either repository corruption on the
-		 * server side, or a bug in the client wherein the client did not supply
-		 * all required objects during the pack transfer.
-		 *
-		 * @since 4.9
-		 */
+		/// <summary>One or more objects aren't in the repository.</summary>
+		/// <remarks>
+		/// This is severe indication of either repository corruption on the
+		/// server side, or a bug in the client wherein the client did not supply
+		/// all required objects during the pack transfer.
+		/// </remarks>
 		public static readonly Result REJECTED_MISSING_OBJECT = (Result)new Result().Init("REJECTED_MISSING_OBJECT", 10);
 
-		/*
-		 * Rejected for some other reason not covered by another enum value.
-		 *
-		 * @since 4.9
-		 */
+		/// <summary>Rejected for some other reason not covered by another enum value.</summary>
 		public static readonly Result REJECTED_OTHER_REASON = (Result)new Result().Init("REJECTED_OTHER_REASON", 11);
 
 		private static readonly Result[] values_ = { NOT_ATTEMPTED, LOCK_FAILURE, NO_CHANGE, NEW, FORCED, FAST_FORWARD, REJECTED, REJECTED_CURRENT_BRANCH, IO_FAILURE, RENAMED, REJECTED_MISSING_OBJECT, REJECTED_OTHER_REASON };
@@ -143,63 +122,60 @@ public abstract class RefUpdate {
 		}
 	}
 
-	/* New value the caller wants this ref to have. */
+	/// <summary>New value the caller wants this ref to have.</summary>
 	private ObjectId newValue;
 
-	/* Does this specification ask for forced updated (rewind/reset)? */
+	/// <summary>Does this specification ask for forced updated (rewind/reset)?</summary>
 	private bool force;
 
-	/* Identity to record action as within the reflog. */
+	/// <summary>Identity to record action as within the reflog.</summary>
 	private PersonIdent refLogIdent;
 
-	/* Message the caller wants included in the reflog. */
+	/// <summary>Message the caller wants included in the reflog.</summary>
 	private string refLogMessage;
 
-	/* Should the Result value be appended to {@link #refLogMessage}. */
+	/// <summary>Should the Result value be appended to <c>refLogMessage</c>.</summary>
 	private bool refLogIncludeResult;
 
-	/*
-	 * Should reflogs be written even if the configured default for this ref is
-	 * not to write it.
-	 */
+	/// <summary>
+	/// Should reflogs be written even if the configured default for this ref is
+	/// not to write it.
+	/// </summary>
 	private bool forceRefLog;
 
-	/* Old value of the ref, obtained after we lock it. */
+	/// <summary>Old value of the ref, obtained after we lock it.</summary>
 	private ObjectId oldValue;
 
-	/* If non-null, the value {@link #oldValue} must have to continue. */
+	/// <summary>If non-null, the value <c>oldValue</c> must have to continue.</summary>
 	private ObjectId expValue;
 
-	/* Result of the update operation. */
+	/// <summary>Result of the update operation.</summary>
 	private RefUpdate.Result result = RefUpdate.Result.NOT_ATTEMPTED;
 
-	/* Push certificate associated with this update. */
+	/// <summary>Push certificate associated with this update.</summary>
 	private global::NGit.Transport.PushCertificate pushCert;
 
 	private readonly global::NGit.Ref @ref;
 
-	/*
-	 * Is this RefUpdate detaching a symbolic ref?
-	 *
-	 * We need this info since this.ref will normally be peeled of in case of
-	 * detaching a symbolic ref (HEAD for example).
-	 *
-	 * Without this flag we cannot decide whether the ref has to be updated or
-	 * not in case when it was a symbolic ref and the newValue == oldValue.
-	 */
+	/// <summary>
+	/// Is this RefUpdate detaching a symbolic ref?
+	///
+	/// We need this info since this.ref will normally be peeled of in case of
+	/// detaching a symbolic ref (HEAD for example).
+	///
+	/// Without this flag we cannot decide whether the ref has to be updated or
+	/// not in case when it was a symbolic ref and the newValue == oldValue.
+	/// </summary>
 	private bool detachingSymbolicRef;
 
 	private bool checkConflicting = true;
 
-	/*
-	 * Construct a new update operation for the reference.
-	 * <p>
-	 * {@code ref.getObjectId()} will be used to seed {@link #getOldObjectId()},
-	 * which callers can use as part of their own update logic.
-	 *
-	 * @param ref
-	 *            the reference that will be updated by this operation.
-	 */
+	/// <summary>Construct a new update operation for the reference.</summary>
+	/// <param name="ref">the reference that will be updated by this operation.</param>
+	/// <remarks>
+	/// <c>ref.getObjectId()</c> will be used to seed <see cref="RefUpdate.OldObjectId"/>,
+	/// which callers can use as part of their own update logic.
+	/// </remarks>
 	protected internal RefUpdate(global::NGit.Ref @ref) {
 		this.@ref = @ref;
 		oldValue = @ref.ObjectId;
@@ -207,222 +183,166 @@ public abstract class RefUpdate {
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Get the reference database this update modifies.
-	 *
-	 * @return the reference database this update modifies.
-	 */
+	/// <summary>Get the reference database this update modifies.</summary>
+	/// <value>the reference database this update modifies.</value>
 	public abstract global::NGit.RefDatabase RefDatabase { get; }
 
-	/*
-	 * Get the repository storing the database's objects.
-	 *
-	 * @return the repository storing the database's objects.
-	 */
+	/// <summary>Get the repository storing the database's objects.</summary>
+	/// <value>the repository storing the database's objects.</value>
 	protected internal abstract global::NGit.Repository Repository { get; }
 
-	/*
-	 * Try to acquire the lock on the reference.
-	 * <p>
-	 * If the locking was successful the implementor must set the current
-	 * identity value by calling {@link #setOldObjectId(ObjectId)}.
-	 *
-	 * @param deref
-	 *            true if the lock should be taken against the leaf level
-	 *            reference; false if it should be taken exactly against the
-	 *            current reference.
-	 * @return true if the lock was acquired and the reference is likely
-	 *         protected from concurrent modification; false if it failed.
-	 * @throws java.io.IOException
-	 *             the lock couldn't be taken due to an unexpected storage
-	 *             failure, and not because of a concurrent update.
-	 */
+	/// <summary>Try to acquire the lock on the reference.</summary>
+	/// <param name="deref">
+	/// true if the lock should be taken against the leaf level
+	///            reference; false if it should be taken exactly against the
+	///            current reference.
+	/// </param>
+	/// <returns>
+	/// true if the lock was acquired and the reference is likely
+	///         protected from concurrent modification; false if it failed.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// the lock couldn't be taken due to an unexpected storage
+	///             failure, and not because of a concurrent update.
+	/// </exception>
+	/// <remarks>
+	/// If the locking was successful the implementor must set the current
+	/// identity value by calling <see cref="RefUpdate.SetOldObjectId"/>.
+	/// </remarks>
 	protected internal abstract bool TryLock(bool deref);
 
-	/*
-	 * Releases the lock taken by {@link #tryLock} if it succeeded.
-	 */
+	/// <summary>Releases the lock taken by <see cref="RefUpdate.TryLock"/> if it succeeded.</summary>
 	protected internal abstract void Unlock();
 
-	/*
-	 * Do update
-	 *
-	 * @param desiredResult
-	 *            a {@link org.eclipse.jgit.lib.RefUpdate.Result} object.
-	 * @return {@code result}
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Do update</summary>
+	/// <param name="desiredResult">a <see cref="RefUpdate.Result"/> object.</param>
+	/// <returns><c>result</c></returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal abstract RefUpdate.Result DoUpdate(RefUpdate.Result desiredResult);
 
-	/*
-	 * Do delete
-	 *
-	 * @param desiredResult
-	 *            a {@link org.eclipse.jgit.lib.RefUpdate.Result} object.
-	 * @return {@code result}
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Do delete</summary>
+	/// <param name="desiredResult">a <see cref="RefUpdate.Result"/> object.</param>
+	/// <returns><c>result</c></returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal abstract RefUpdate.Result DoDelete(RefUpdate.Result desiredResult);
 
-	/*
-	 * Do link
-	 *
-	 * @param target
-	 *            a {@link java.lang.String} object.
-	 * @return {@link org.eclipse.jgit.lib.RefUpdate.Result#NEW} on success.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Do link</summary>
+	/// <param name="target">a <c>java.lang.String</c> object.</param>
+	/// <returns><see cref="RefUpdate.Result.NEW"/> on success.</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal abstract RefUpdate.Result DoLink(string target);
 
-	/*
-	 * Get the name of the ref this update will operate on.
-	 *
-	 * @return name of underlying ref.
-	 */
+	/// <summary>Get the name of the ref this update will operate on.</summary>
+	/// <value>name of underlying ref.</value>
 	public virtual string Name => Ref.Name;
 
-	/*
-	 * Get the reference this update will create or modify.
-	 *
-	 * @return the reference this update will create or modify.
-	 */
+	/// <summary>Get the reference this update will create or modify.</summary>
+	/// <value>the reference this update will create or modify.</value>
 	public virtual global::NGit.Ref Ref => @ref;
 
-	/*
-	 * Get the new value the ref will be (or was) updated to.
-	 *
-	 * @return new value. Null if the caller has not configured it.
-	 */
+	/// <summary>Get the new value the ref will be (or was) updated to.</summary>
+	/// <value>new value. Null if the caller has not configured it.</value>
 	public virtual ObjectId NewObjectId => newValue;
 
-	/*
-	 * Tells this RefUpdate that it is actually detaching a symbolic ref.
-	 */
+	/// <summary>Tells this RefUpdate that it is actually detaching a symbolic ref.</summary>
 	public virtual void SetDetachingSymbolicRef() {
 		detachingSymbolicRef = true;
 	}
 
-	/*
-	 * Return whether this update is actually detaching a symbolic ref.
-	 *
-	 * @return true if detaching a symref.
-	 * @since 4.9
-	 */
+	/// <summary>Return whether this update is actually detaching a symbolic ref.</summary>
+	/// <value>true if detaching a symref.</value>
 	public virtual bool IsDetachingSymbolicRef => detachingSymbolicRef;
 
-	/*
-	 * Set the new value the ref will update to.
-	 *
-	 * @param id
-	 *            the new value.
-	 */
+	/// <summary>Set the new value the ref will update to.</summary>
+	/// <param name="id">the new value.</param>
 	public virtual void SetNewObjectId(AnyObjectId id) {
 		newValue = id.Copy();
 	}
 
-	/*
-	 * Get the expected value of the ref after the lock is taken, but before
-	 * update occurs.
-	 *
-	 * @return the expected value of the ref after the lock is taken, but before
-	 *         update occurs. Null to avoid the compare and swap test. Use
-	 *         {@link org.eclipse.jgit.lib.ObjectId#zeroId()} to indicate
-	 *         expectation of a non-existant ref.
-	 */
+	/// <summary>
+	/// Get the expected value of the ref after the lock is taken, but before
+	/// update occurs.
+	/// </summary>
+	/// <value>
+	/// the expected value of the ref after the lock is taken, but before
+	///         update occurs. Null to avoid the compare and swap test. Use
+	///         <see cref="ObjectId.ZeroId"/> to indicate
+	///         expectation of a non-existant ref.
+	/// </value>
 	public virtual ObjectId ExpectedOldObjectId => expValue;
 
-	/*
-	 * Set the expected value of the ref after the lock is taken, but before
-	 * update occurs.
-	 *
-	 * @param id
-	 *            the expected value of the ref after the lock is taken, but
-	 *            before update occurs. Null to avoid the compare and swap test.
-	 *            Use {@link org.eclipse.jgit.lib.ObjectId#zeroId()} to indicate
-	 *            expectation of a non-existant ref.
-	 */
+	/// <summary>
+	/// Set the expected value of the ref after the lock is taken, but before
+	/// update occurs.
+	/// </summary>
+	/// <param name="id">
+	/// the expected value of the ref after the lock is taken, but
+	///            before update occurs. Null to avoid the compare and swap test.
+	///            Use <see cref="ObjectId.ZeroId"/> to indicate
+	///            expectation of a non-existant ref.
+	/// </param>
 	public virtual void SetExpectedOldObjectId(AnyObjectId id) {
 		expValue = id != null ? id.ToObjectId() : null;
 	}
 
-	/*
-	 * Check if this update wants to forcefully change the ref.
-	 *
-	 * @return true if this update should ignore merge tests.
-	 */
+	/// <summary>Check if this update wants to forcefully change the ref.</summary>
+	/// <value>true if this update should ignore merge tests.</value>
 	public virtual bool IsForceUpdate {
 		get {
 			return force;
 		}
-		/*
-		 * Set if this update wants to forcefully change the ref.
-		 *
-		 * @param b
-		 *            true if this update should ignore merge tests.
-		 */
 		set {
 			force = value;
 		}
 	}
 
-	/*
-	 * Get identity of the user making the change in the reflog.
-	 *
-	 * @return identity of the user making the change in the reflog.
-	 */
+	/// <summary>Get identity of the user making the change in the reflog.</summary>
+	/// <value>identity of the user making the change in the reflog.</value>
 	public virtual PersonIdent RefLogIdent => refLogIdent;
 
-	/*
-	 * Set the identity of the user appearing in the reflog.
-	 * <p>
-	 * The timestamp portion of the identity is ignored. A new identity with the
-	 * current timestamp will be created automatically when the update occurs
-	 * and the log record is written.
-	 *
-	 * @param pi
-	 *            identity of the user. If null the identity will be
-	 *            automatically determined based on the repository
-	 *            configuration.
-	 */
+	/// <summary>Set the identity of the user appearing in the reflog.</summary>
+	/// <param name="pi">
+	/// identity of the user. If null the identity will be
+	///            automatically determined based on the repository
+	///            configuration.
+	/// </param>
+	/// <remarks>
+	/// The timestamp portion of the identity is ignored. A new identity with the
+	/// current timestamp will be created automatically when the update occurs
+	/// and the log record is written.
+	/// </remarks>
 	public virtual void SetRefLogIdent(PersonIdent pi) {
 		refLogIdent = pi;
 	}
 
-	/*
-	 * Get the message to include in the reflog.
-	 *
-	 * @return message the caller wants to include in the reflog; null if the
-	 *         update should not be logged.
-	 */
+	/// <summary>Get the message to include in the reflog.</summary>
+	/// <value>
+	/// message the caller wants to include in the reflog; null if the
+	///         update should not be logged.
+	/// </value>
 	public virtual string RefLogMessage => refLogMessage;
 
-	/*
-	 * Whether the ref log message should show the result.
-	 *
-	 * @return {@code true} if the ref log message should show the result.
-	 */
+	/// <summary>Whether the ref log message should show the result.</summary>
+	/// <value><c>true</c> if the ref log message should show the result.</value>
 	protected internal virtual bool IsRefLogIncludingResult => refLogIncludeResult;
 
-	/*
-	 * Set the message to include in the reflog.
-	 * <p>
-	 * Repository implementations may limit which reflogs are written by default,
-	 * based on the project configuration. If a repo is not configured to write
-	 * logs for this ref by default, setting the message alone may have no effect.
-	 * To indicate that the repo should write logs for this update in spite of
-	 * configured defaults, use {@link #setForceRefLog(boolean)}.
-	 *
-	 * @param msg
-	 *            the message to describe this change. It may be null if
-	 *            appendStatus is null in order not to append to the reflog
-	 * @param appendStatus
-	 *            true if the status of the ref change (fast-forward or
-	 *            forced-update) should be appended to the user supplied
-	 *            message.
-	 */
+	/// <summary>Set the message to include in the reflog.</summary>
+	/// <param name="msg">
+	/// the message to describe this change. It may be null if
+	///            appendStatus is null in order not to append to the reflog
+	/// </param>
+	/// <param name="appendStatus">
+	/// true if the status of the ref change (fast-forward or
+	///            forced-update) should be appended to the user supplied
+	///            message.
+	/// </param>
+	/// <remarks>
+	/// Repository implementations may limit which reflogs are written by default,
+	/// based on the project configuration. If a repo is not configured to write
+	/// logs for this ref by default, setting the message alone may have no effect.
+	/// To indicate that the repo should write logs for this update in spite of
+	/// configured defaults, use <see cref="RefUpdate.SetForceRefLog"/>.
+	/// </remarks>
 	public virtual void SetRefLogMessage(string msg, bool appendStatus) {
 		if (msg == null && !appendStatus) {
 			DisableRefLog();
@@ -438,85 +358,56 @@ public abstract class RefUpdate {
 		}
 	}
 
-	/*
-	 * Don't record this update in the ref's associated reflog.
-	 */
+	/// <summary>Don't record this update in the ref's associated reflog.</summary>
 	public virtual void DisableRefLog() {
 		refLogMessage = null;
 		refLogIncludeResult = false;
 	}
 
-	/*
-	 * Force writing a reflog for the updated ref.
-	 *
-	 * @param force whether to force.
-	 * @since 4.9
-	 */
+	/// <summary>Force writing a reflog for the updated ref.</summary>
+	/// <param name="force">whether to force.</param>
 	public virtual void SetForceRefLog(bool force) {
 		forceRefLog = force;
 	}
 
-	/*
-	 * Check whether the reflog should be written regardless of repo defaults.
-	 *
-	 * @return whether force writing is enabled.
-	 * @since 4.9
-	 */
+	/// <summary>Check whether the reflog should be written regardless of repo defaults.</summary>
+	/// <value>whether force writing is enabled.</value>
 	protected internal virtual bool IsForceRefLog => forceRefLog;
 
-	/*
-	 * The old value of the ref, prior to the update being attempted.
-	 * <p>
-	 * This value may differ before and after the update method. Initially it is
-	 * populated with the value of the ref before the lock is taken, but the old
-	 * value may change if someone else modified the ref between the time we
-	 * last read it and when the ref was locked for update.
-	 *
-	 * @return the value of the ref prior to the update being attempted; null if
-	 *         the updated has not been attempted yet.
-	 */
+	/// <summary>The old value of the ref, prior to the update being attempted.</summary>
+	/// <value>
+	/// the value of the ref prior to the update being attempted; null if
+	///         the updated has not been attempted yet.
+	/// </value>
+	/// <remarks>
+	/// This value may differ before and after the update method. Initially it is
+	/// populated with the value of the ref before the lock is taken, but the old
+	/// value may change if someone else modified the ref between the time we
+	/// last read it and when the ref was locked for update.
+	/// </remarks>
 	public virtual ObjectId OldObjectId => oldValue;
 
-	/*
-	 * Set the old value of the ref.
-	 *
-	 * @param old
-	 *            the old value.
-	 */
+	/// <summary>Set the old value of the ref.</summary>
+	/// <param name="old">the old value.</param>
 	protected internal virtual void SetOldObjectId(ObjectId old) {
 		oldValue = old;
 	}
 
-	/*
-	 * Set a push certificate associated with this update.
-	 * <p>
-	 * This usually includes a command to update this ref, but is not required to.
-	 *
-	 * @param cert
-	 *            push certificate, may be null.
-	 * @since 4.1
-	 */
+	/// <summary>Set a push certificate associated with this update.</summary>
+	/// <param name="cert">push certificate, may be null.</param>
+	/// <remarks>This usually includes a command to update this ref, but is not required to.</remarks>
 	public virtual void SetPushCertificate(global::NGit.Transport.PushCertificate cert) {
 		pushCert = cert;
 	}
 
-	/*
-	 * Set the push certificate associated with this update.
-	 * <p>
-	 * This usually includes a command to update this ref, but is not required to.
-	 *
-	 * @return push certificate, may be null.
-	 * @since 4.1
-	 */
+	/// <summary>Set the push certificate associated with this update.</summary>
+	/// <value>push certificate, may be null.</value>
+	/// <remarks>This usually includes a command to update this ref, but is not required to.</remarks>
 	protected internal virtual global::NGit.Transport.PushCertificate PushCertificate => pushCert;
 
-	/*
-	 * Get the status of this update.
-	 * <p>
-	 * The same value that was previously returned from an update method.
-	 *
-	 * @return the status of the update.
-	 */
+	/// <summary>Get the status of this update.</summary>
+	/// <returns>the status of the update.</returns>
+	/// <remarks>The same value that was previously returned from an update method.</remarks>
 	public virtual RefUpdate.Result GetResult() {
 		return result;
 	}
@@ -527,36 +418,31 @@ public abstract class RefUpdate {
 		}
 	}
 
-	/*
-	 * Force the ref to take the new value.
-	 * <p>
-	 * This is just a convenient helper for setting the force flag, and as such
-	 * the merge test is performed.
-	 *
-	 * @return the result status of the update.
-	 * @throws java.io.IOException
-	 *             an unexpected IO error occurred while writing changes.
-	 */
+	/// <summary>Force the ref to take the new value.</summary>
+	/// <returns>the result status of the update.</returns>
+	/// <exception cref="System.IO.IOException">an unexpected IO error occurred while writing changes.</exception>
+	/// <remarks>
+	/// This is just a convenient helper for setting the force flag, and as such
+	/// the merge test is performed.
+	/// </remarks>
 	public virtual RefUpdate.Result ForceUpdate() {
 		force = true;
 		return Update();
 	}
 
-	/*
-	 * Gracefully update the ref to the new value.
-	 * <p>
-	 * Merge test will be performed according to {@link #isForceUpdate()}.
-	 * <p>
-	 * This is the same as:
-	 *
-	 * <pre>
-	 * return update(new RevWalk(getRepository()));
-	 * </pre>
-	 *
-	 * @return the result status of the update.
-	 * @throws java.io.IOException
-	 *             an unexpected IO error occurred while writing changes.
-	 */
+	/// <summary>Gracefully update the ref to the new value.</summary>
+	/// <returns>the result status of the update.</returns>
+	/// <exception cref="System.IO.IOException">an unexpected IO error occurred while writing changes.</exception>
+	/// <remarks>
+	/// <para>
+	/// Merge test will be performed according to <see cref="RefUpdate.IsForceUpdate"/>.
+	/// </para><para>
+	/// This is the same as:
+	///
+	/// <code>
+	/// return update(new RevWalk(getRepository()));
+	/// </code></para>
+	/// </remarks>
 	public virtual RefUpdate.Result Update() {
 		using (RevWalk rw = new RevWalk(Repository))
 		{
@@ -580,18 +466,14 @@ public abstract class RefUpdate {
 		internal readonly RefUpdate outer_;
 	}
 
-	/*
-	 * Gracefully update the ref to the new value.
-	 * <p>
-	 * Merge test will be performed according to {@link #isForceUpdate()}.
-	 *
-	 * @param walk
-	 *            a RevWalk instance this update command can borrow to perform
-	 *            the merge test. The walk will be reset to perform the test.
-	 * @return the result status of the update.
-	 * @throws java.io.IOException
-	 *             an unexpected IO error occurred while writing changes.
-	 */
+	/// <summary>Gracefully update the ref to the new value.</summary>
+	/// <param name="walk">
+	/// a RevWalk instance this update command can borrow to perform
+	///            the merge test. The walk will be reset to perform the test.
+	/// </param>
+	/// <returns>the result status of the update.</returns>
+	/// <exception cref="System.IO.IOException">an unexpected IO error occurred while writing changes.</exception>
+	/// <remarks>Merge test will be performed according to <see cref="RefUpdate.IsForceUpdate"/>.</remarks>
 	public virtual RefUpdate.Result Update(RevWalk walk) {
 		RequireCanDoUpdate();
 		try {
@@ -603,19 +485,16 @@ public abstract class RefUpdate {
 		}
 	}
 
-	/*
-	 * Delete the ref.
-	 * <p>
-	 * This is the same as:
-	 *
-	 * <pre>
-	 * return delete(new RevWalk(getRepository()));
-	 * </pre>
-	 *
-	 * @return the result status of the delete.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Delete the ref.</summary>
+	/// <returns>the result status of the delete.</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// This is the same as:
+	///
+	/// <code>
+	/// return delete(new RevWalk(getRepository()));
+	/// </code>
+	/// </remarks>
 	public virtual RefUpdate.Result Delete() {
 		using (RevWalk rw = new RevWalk(Repository))
 		{
@@ -636,16 +515,13 @@ public abstract class RefUpdate {
 		internal readonly RefUpdate outer_;
 	}
 
-	/*
-	 * Delete the ref.
-	 *
-	 * @param walk
-	 *            a RevWalk instance this delete command can borrow to perform
-	 *            the merge test. The walk will be reset to perform the test.
-	 * @return the result status of the delete.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Delete the ref.</summary>
+	/// <param name="walk">
+	/// a RevWalk instance this delete command can borrow to perform
+	///            the merge test. The walk will be reset to perform the test.
+	/// </param>
+	/// <returns>the result status of the delete.</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual RefUpdate.Result Delete(RevWalk walk) {
 		string myName = detachingSymbolicRef ? Ref.Name : Ref.Leaf.Name;
 		if (myName.StartsWithOrdinal(Constants.R_HEADS) && !Repository.IsBare) {
@@ -667,20 +543,20 @@ public abstract class RefUpdate {
 		}
 	}
 
-	/*
-	 * Replace this reference with a symbolic reference to another reference.
-	 * <p>
-	 * This exact reference (not its traversed leaf) is replaced with a symbolic
-	 * reference to the requested name.
-	 *
-	 * @param target
-	 *            name of the new target for this reference. The new target name
-	 *            must be absolute, so it must begin with {@code refs/}.
-	 * @return {@link org.eclipse.jgit.lib.RefUpdate.Result#NEW} or
-	 *         {@link org.eclipse.jgit.lib.RefUpdate.Result#FORCED} on success.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Replace this reference with a symbolic reference to another reference.</summary>
+	/// <param name="target">
+	/// name of the new target for this reference. The new target name
+	///            must be absolute, so it must begin with <c>refs/</c>.
+	/// </param>
+	/// <returns>
+	/// <see cref="RefUpdate.Result.NEW"/> or
+	///         <see cref="RefUpdate.Result.FORCED"/> on success.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// This exact reference (not its traversed leaf) is replaced with a symbolic
+	/// reference to the requested name.
+	/// </remarks>
 	public virtual RefUpdate.Result Link(string target) {
 		if (!target.StartsWithOrdinal(Constants.R_REFS)) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().illegalArgumentNotA, Constants.R_REFS));
@@ -769,14 +645,11 @@ public abstract class RefUpdate {
 		}
 	}
 
-	/*
-	 * Enable/disable the check for conflicting ref names. By default conflicts
-	 * are checked explicitly.
-	 *
-	 * @param check
-	 *            whether to enable the check for conflicting ref names.
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// Enable/disable the check for conflicting ref names. By default conflicts
+	/// are checked explicitly.
+	/// </summary>
+	/// <param name="check">whether to enable the check for conflicting ref names.</param>
 	public virtual void SetCheckConflicting(bool check) {
 		checkConflicting = check;
 	}
@@ -801,10 +674,10 @@ public abstract class RefUpdate {
 		}
 	}
 
-	/*
-	 * Handle the abstraction of storing a ref update. This is because both
-	 * updating and deleting of a ref have merge testing in common.
-	 */
+	/// <summary>
+	/// Handle the abstraction of storing a ref update. This is because both
+	/// updating and deleting of a ref have merge testing in common.
+	/// </summary>
 	internal abstract class Store {
 		internal abstract RefUpdate.Result Execute(RefUpdate.Result status);
 	}

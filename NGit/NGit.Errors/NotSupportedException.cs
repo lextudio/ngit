@@ -12,27 +12,19 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * JGit encountered a case that it knows it cannot yet handle.
- */
+/// <summary>JGit encountered a case that it knows it cannot yet handle.</summary>
 public class NotSupportedException : System.IO.IOException {
-	/*
-	 * Construct a NotSupportedException for some issue JGit cannot
-	 * yet handle.
-	 *
-	 * @param s message describing the issue
-	 */
+	/// <summary>
+	/// Construct a NotSupportedException for some issue JGit cannot
+	/// yet handle.
+	/// </summary>
+	/// <param name="s">message describing the issue</param>
 	public NotSupportedException(string s) : base(s) {
 	}
 
-	/*
-	 * Construct a NotSupportedException for some issue JGit cannot yet handle.
-	 *
-	 * @param s
-	 *            message describing the issue
-	 * @param why
-	 *            a lower level implementation specific issue.
-	 */
+	/// <summary>Construct a NotSupportedException for some issue JGit cannot yet handle.</summary>
+	/// <param name="s">message describing the issue</param>
+	/// <param name="why">a lower level implementation specific issue.</param>
 	public NotSupportedException(string s, System.Exception why) : base(s) {
 		this.InitCause(why);
 	}

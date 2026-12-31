@@ -14,6 +14,7 @@ namespace NGit.Transport;
 using Sharpen;
 using Constants = NGit.Constants;
 using ObjectId = NGit.ObjectId;
+using Repository = NGit.Repository;
 
 internal class FetchHeadRecord {
 	internal ObjectId newValue;
@@ -71,16 +72,14 @@ internal class FetchHeadRecord {
 		return true;
 	}
 
-	/*
-	 * Whether a source name is safe for the line-based FETCH_HEAD file. A
-	 * valid ref name has no control character or space (see
-	 * {@link org.eclipse.jgit.lib.Repository#isValidRefName}), which could
-	 * otherwise forge a spurious entry.
-	 *
-	 * @param name
-	 *            remote-advertised source ref name.
-	 * @return {@code true} if it is safe to write into FETCH_HEAD.
-	 */
+	/// <summary>
+	/// Whether a source name is safe for the line-based FETCH_HEAD file. A
+	/// valid ref name has no control character or space (see
+	/// <see cref="Repository.IsValidRefName"/>), which could
+	/// otherwise forge a spurious entry.
+	/// </summary>
+	/// <param name="name">remote-advertised source ref name.</param>
+	/// <returns><c>true</c> if it is safe to write into FETCH_HEAD.</returns>
 	private static bool IsSafeSourceName(string name) {
 		for (int i = 0; i < name.Length; i++) {
 			char c = name[i];

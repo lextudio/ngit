@@ -15,122 +15,84 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using StopWalkException = NGit.Errors.StopWalkException;
 
-/*
- * Selects commits based upon the commit time field.
- */
+/// <summary>Selects commits based upon the commit time field.</summary>
 public abstract class CommitTimeRevFilter : RevFilter {
-	/*
-	 * Create a new filter to select commits before a given date/time.
-	 *
-	 * @param ts
-	 *            the point in time to cut on.
-	 * @return a new filter to select commits on or before <code>ts</code>.
-	 *
-	 * @deprecated Use {@link #before(Instant)} instead.
-	 */
+	/// <summary>Create a new filter to select commits before a given date/time.</summary>
+	/// <param name="ts">the point in time to cut on.</param>
+	/// <returns>a new filter to select commits on or before <c>ts</c>.</returns>
+	/// <remarks>Deprecated. Use <see cref="CommitTimeRevFilter.DoBefore"/> instead.</remarks>
 	public static RevFilter DoBefore(Date ts) {
 		return DoBefore(ts.ToInstant());
 	}
 
-	/*
-	 * Create a new filter to select commits before a given date/time.
-	 *
-	 * @param ts
-	 *            the point in time to cut on.
-	 * @return a new filter to select commits on or before <code>ts</code>.
-	 * @since 7.2
-	 */
+	/// <summary>Create a new filter to select commits before a given date/time.</summary>
+	/// <param name="ts">the point in time to cut on.</param>
+	/// <returns>a new filter to select commits on or before <c>ts</c>.</returns>
 	public static RevFilter DoBefore(Instant ts) {
 		return new CommitTimeRevFilter.Before(ts);
 	}
 
-	/*
-	 * Create a new filter to select commits before a given date/time.
-	 *
-	 * @param ts
-	 *            the point in time to cut on, in milliseconds
-	 * @return a new filter to select commits on or before <code>ts</code>.
-	 */
+	/// <summary>Create a new filter to select commits before a given date/time.</summary>
+	/// <param name="ts">the point in time to cut on, in milliseconds</param>
+	/// <returns>a new filter to select commits on or before <c>ts</c>.</returns>
 	public static RevFilter DoBefore(long ts) {
 		return new CommitTimeRevFilter.Before(Instant.OfEpochMilli(ts));
 	}
 
-	/*
-	 * Create a new filter to select commits after a given date/time.
-	 *
-	 * @param ts
-	 *            the point in time to cut on.
-	 * @return a new filter to select commits on or after <code>ts</code>.
-	 *
-	 * @deprecated Use {@link #after(Instant)} instead.
-	 */
+	/// <summary>Create a new filter to select commits after a given date/time.</summary>
+	/// <param name="ts">the point in time to cut on.</param>
+	/// <returns>a new filter to select commits on or after <c>ts</c>.</returns>
+	/// <remarks>Deprecated. Use <see cref="CommitTimeRevFilter.DoAfter"/> instead.</remarks>
 	public static RevFilter DoAfter(Date ts) {
 		return DoAfter(ts.ToInstant());
 	}
 
-	/*
-	 * Create a new filter to select commits after a given date/time.
-	 *
-	 * @param ts
-	 *            the point in time to cut on.
-	 * @return a new filter to select commits on or after <code>ts</code>.
-	 * @since 7.2
-	 */
+	/// <summary>Create a new filter to select commits after a given date/time.</summary>
+	/// <param name="ts">the point in time to cut on.</param>
+	/// <returns>a new filter to select commits on or after <c>ts</c>.</returns>
 	public static RevFilter DoAfter(Instant ts) {
 		return new CommitTimeRevFilter.After(ts);
 	}
 
-	/*
-	 * Create a new filter to select commits after a given date/time.
-	 *
-	 * @param ts
-	 *            the point in time to cut on, in milliseconds.
-	 * @return a new filter to select commits on or after <code>ts</code>.
-	 */
+	/// <summary>Create a new filter to select commits after a given date/time.</summary>
+	/// <param name="ts">the point in time to cut on, in milliseconds.</param>
+	/// <returns>a new filter to select commits on or after <c>ts</c>.</returns>
 	public static RevFilter DoAfter(long ts) {
 		return DoAfter(Instant.OfEpochMilli(ts));
 	}
 
-	/*
-	 * Create a new filter to select commits after or equal a given date/time <code>since</code>
-	 * and before or equal a given date/time <code>until</code>.
-	 *
-	 * @param since the point in time to cut on.
-	 * @param until the point in time to cut off.
-	 * @return a new filter to select commits between the given date/times.
-	 *
-	 * @deprecated Use {@link #between(Instant, Instant)} instead.
-	 */
+	/// <summary>
+	/// Create a new filter to select commits after or equal a given date/time <c>since</c>
+	/// and before or equal a given date/time <c>until</c>.
+	/// </summary>
+	/// <param name="since">the point in time to cut on.</param>
+	/// <param name="until">the point in time to cut off.</param>
+	/// <returns>a new filter to select commits between the given date/times.</returns>
+	/// <remarks>Deprecated. Use <see cref="CommitTimeRevFilter.DoBetween"/> instead.</remarks>
 	public static RevFilter DoBetween(Date since, Date until) {
 		return DoBetween(since.ToInstant(), until.ToInstant());
 	}
 
-	/*
-	 * Create a new filter to select commits after or equal a given date/time
-	 * <code>since</code> and before or equal a given date/time
-	 * <code>until</code>.
-	 *
-	 * @param since
-	 *            the point in time to cut on.
-	 * @param until
-	 *            the point in time to cut off.
-	 * @return a new filter to select commits between the given date/times.
-	 * @since 7.2
-	 */
+	/// <summary>
+	/// Create a new filter to select commits after or equal a given date/time
+	/// <c>since</c> and before or equal a given date/time
+	/// <c>until</c>.
+	/// </summary>
+	/// <param name="since">the point in time to cut on.</param>
+	/// <param name="until">the point in time to cut off.</param>
+	/// <returns>a new filter to select commits between the given date/times.</returns>
 	public static RevFilter DoBetween(Instant since, Instant until) {
 		return new CommitTimeRevFilter.Between(since, until);
 	}
 
-	/*
-	 * Create a new filter to select commits after or equal a given date/time <code>since</code>
-	 * and before or equal a given date/time <code>until</code>.
-	 *
-	 * @param since the point in time to cut on, in milliseconds.
-	 * @param until the point in time to cut off, in millisconds.
-	 * @return a new filter to select commits between the given date/times.
-	 *
-	 * @deprecated Use {@link #between(Instant, Instant)} instead.
-	 */
+	/// <summary>
+	/// Create a new filter to select commits after or equal a given date/time <c>since</c>
+	/// and before or equal a given date/time <c>until</c>.
+	/// </summary>
+	/// <param name="since">the point in time to cut on, in milliseconds.</param>
+	/// <param name="until">the point in time to cut off, in millisconds.</param>
+	/// <returns>a new filter to select commits between the given date/times.</returns>
+	/// <remarks>Deprecated. Use <see cref="CommitTimeRevFilter.DoBetween"/> instead.</remarks>
 	public static RevFilter DoBetween(long since, long until) {
 		return new CommitTimeRevFilter.Between(Instant.OfEpochMilli(since), Instant.OfEpochMilli(until));
 	}

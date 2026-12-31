@@ -18,188 +18,163 @@ using Paths = NGit.Util.Paths;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using StringUtils = NGit.Util.StringUtils;
 
-/*
- * Verifies that an object is formatted correctly.
- * <p>
- * Verifications made by this class only check that the fields of an object are
- * formatted correctly. The ObjectId checksum of the object is not verified, and
- * connectivity links between objects are also not verified. Its assumed that
- * the caller can provide both of these validations on its own.
- * <p>
- * Instances of this class are not thread safe, but they may be reused to
- * perform multiple object validations, calling {@link #reset()} between them to
- * clear the internal state (e.g. {@link #getGitsubmodules()})
- */
+/// <summary>Verifies that an object is formatted correctly.</summary>
+/// <remarks>
+/// <para>
+/// Verifications made by this class only check that the fields of an object are
+/// formatted correctly. The ObjectId checksum of the object is not verified, and
+/// connectivity links between objects are also not verified. Its assumed that
+/// the caller can provide both of these validations on its own.
+/// </para><para>
+/// Instances of this class are not thread safe, but they may be reused to
+/// perform multiple object validations, calling <see cref="ObjectChecker.Reset"/> between them to
+/// clear the internal state (e.g. <see cref="ObjectChecker.Gitsubmodules"/>)</para>
+/// </remarks>
 public class ObjectChecker {
-	/* Header "tree " */
+	/// <summary>Header "tree "</summary>
 	public static readonly byte[] tree = Constants.EncodeASCII("tree ");
 
 	//$NON-NLS-1$
-	/* Header "parent " */
+	/// <summary>Header "parent "</summary>
 	public static readonly byte[] parent = Constants.EncodeASCII("parent ");
 
 	//$NON-NLS-1$
-	/* Header "author " */
+	/// <summary>Header "author "</summary>
 	public static readonly byte[] author = Constants.EncodeASCII("author ");
 
 	//$NON-NLS-1$
-	/* Header "committer " */
+	/// <summary>Header "committer "</summary>
 	public static readonly byte[] committer = Constants.EncodeASCII("committer ");
 
 	//$NON-NLS-1$
-	/* Header "encoding " */
+	/// <summary>Header "encoding "</summary>
 	public static readonly byte[] encoding = Constants.EncodeASCII("encoding ");
 
 	//$NON-NLS-1$
-	/* Header "object " */
+	/// <summary>Header "object "</summary>
 	public static readonly byte[] @object = Constants.EncodeASCII("object ");
 
 	//$NON-NLS-1$
-	/* Header "type " */
+	/// <summary>Header "type "</summary>
 	public static readonly byte[] type = Constants.EncodeASCII("type ");
 
 	//$NON-NLS-1$
-	/* Header "tag " */
+	/// <summary>Header "tag "</summary>
 	public static readonly byte[] tag = Constants.EncodeASCII("tag ");
 
 	//$NON-NLS-1$
-	/* Header "tagger " */
+	/// <summary>Header "tagger "</summary>
 	public static readonly byte[] tagger = Constants.EncodeASCII("tagger ");
 
 	//$NON-NLS-1$
-	/* Path ".git" */
+	/// <summary>Path ".git"</summary>
 	private static readonly byte[] dotGit = Constants.EncodeASCII(Constants.DOT_GIT);
 
-	/* Path ".gitmodules" */
+	/// <summary>Path ".gitmodules"</summary>
 	private static readonly byte[] dotGitmodules = Constants.EncodeASCII(Constants.DOT_GIT_MODULES);
 
-	/*
-	 * Potential issues identified by the checker.
-	 *
-	 * @since 4.2
-	 */
+	/// <summary>Potential issues identified by the checker.</summary>
 	public class ErrorType : Sharpen.Enum {
 		// These names match git-core so that fsck section keys also match.
 		// See https://git-scm.com/docs/git-fsck#_fsck_messages
-		/* (WARN) Tree contains entries pointing to a null sha1. */
+		/// <summary>(WARN) Tree contains entries pointing to a null sha1.</summary>
 		public static readonly ErrorType NULL_SHA1 = (ErrorType)new ErrorType().Init("NULL_SHA1", 0);
 
-		/* (ERROR) A tree contains duplicate file entries. */
+		/// <summary>(ERROR) A tree contains duplicate file entries.</summary>
 		public static readonly ErrorType DUPLICATE_ENTRIES = (ErrorType)new ErrorType().Init("DUPLICATE_ENTRIES", 1);
 
-		/* (ERROR) A tree is not properly sorted. */
+		/// <summary>(ERROR) A tree is not properly sorted.</summary>
 		public static readonly ErrorType TREE_NOT_SORTED = (ErrorType)new ErrorType().Init("TREE_NOT_SORTED", 2);
 
-		/* (WARN) Found a zero padded filemode in a tree. */
+		/// <summary>(WARN) Found a zero padded filemode in a tree.</summary>
 		public static readonly ErrorType ZERO_PADDED_FILEMODE = (ErrorType)new ErrorType().Init("ZERO_PADDED_FILEMODE", 3);
 
-		/* (WARN) A path contains an empty name. */
+		/// <summary>(WARN) A path contains an empty name.</summary>
 		public static readonly ErrorType EMPTY_NAME = (ErrorType)new ErrorType().Init("EMPTY_NAME", 4);
 
-		/* (WARN) A path contains the full path starting with "/". */
+		/// <summary>(WARN) A path contains the full path starting with "/".</summary>
 		public static readonly ErrorType FULL_PATHNAME = (ErrorType)new ErrorType().Init("FULL_PATHNAME", 5);
 
-		/* (WARN) A tree contains an entry named . */
+		/// <summary>(WARN) A tree contains an entry named .</summary>
 		public static readonly ErrorType HAS_DOT = (ErrorType)new ErrorType().Init("HAS_DOT", 6);
 
-		/* (WARN) A tree contains an entry named .. */
+		/// <summary>(WARN) A tree contains an entry named ..</summary>
 		public static readonly ErrorType HAS_DOTDOT = (ErrorType)new ErrorType().Init("HAS_DOTDOT", 7);
 
-		/* (WARN) A tree contains an entry named .git */
+		/// <summary>(WARN) A tree contains an entry named .git</summary>
 		public static readonly ErrorType HAS_DOTGIT = (ErrorType)new ErrorType().Init("HAS_DOTGIT", 8);
 
-		/* (ERROR) An object has a bad sha1. */
+		/// <summary>(ERROR) An object has a bad sha1.</summary>
 		public static readonly ErrorType BAD_OBJECT_SHA1 = (ErrorType)new ErrorType().Init("BAD_OBJECT_SHA1", 9);
 
-		/* (ERROR) A commit object has a bad parent sha1. */
+		/// <summary>(ERROR) A commit object has a bad parent sha1.</summary>
 		public static readonly ErrorType BAD_PARENT_SHA1 = (ErrorType)new ErrorType().Init("BAD_PARENT_SHA1", 10);
 
-		/* (ERROR) A tree has an invalid format. */
+		/// <summary>(ERROR) A tree has an invalid format.</summary>
 		public static readonly ErrorType BAD_TREE_SHA1 = (ErrorType)new ErrorType().Init("BAD_TREE_SHA1", 11);
 
-		/* (ERROR) Author is missing. */
+		/// <summary>(ERROR) Author is missing.</summary>
 		public static readonly ErrorType MISSING_AUTHOR = (ErrorType)new ErrorType().Init("MISSING_AUTHOR", 12);
 
-		/* (ERROR) Committer is missing. */
+		/// <summary>(ERROR) Committer is missing.</summary>
 		public static readonly ErrorType MISSING_COMMITTER = (ErrorType)new ErrorType().Init("MISSING_COMMITTER", 13);
 
-		/* (ERROR) Missing object line in tag object. */
+		/// <summary>(ERROR) Missing object line in tag object.</summary>
 		public static readonly ErrorType MISSING_OBJECT = (ErrorType)new ErrorType().Init("MISSING_OBJECT", 14);
 
-		/* (ERROR) Missing tree line in a commit object. */
+		/// <summary>(ERROR) Missing tree line in a commit object.</summary>
 		public static readonly ErrorType MISSING_TREE = (ErrorType)new ErrorType().Init("MISSING_TREE", 15);
 
-		/* (ERROR) Missing type line in a tag object. */
+		/// <summary>(ERROR) Missing type line in a tag object.</summary>
 		public static readonly ErrorType MISSING_TYPE_ENTRY = (ErrorType)new ErrorType().Init("MISSING_TYPE_ENTRY", 16);
 
-		/* (ERROR) Missing tag line in a tag object. */
+		/// <summary>(ERROR) Missing tag line in a tag object.</summary>
 		public static readonly ErrorType MISSING_TAG_ENTRY = (ErrorType)new ErrorType().Init("MISSING_TAG_ENTRY", 17);
 
-		/* (ERROR) Invalid date format in an author/committer line. */
+		/// <summary>(ERROR) Invalid date format in an author/committer line.</summary>
 		public static readonly ErrorType BAD_DATE = (ErrorType)new ErrorType().Init("BAD_DATE", 18);
 
-		/* (ERROR) Invalid email format in an author/committer line. */
+		/// <summary>(ERROR) Invalid email format in an author/committer line.</summary>
 		public static readonly ErrorType BAD_EMAIL = (ErrorType)new ErrorType().Init("BAD_EMAIL", 19);
 
-		/* (ERROR) Found an invalid time zone in an author/committer line. */
+		/// <summary>(ERROR) Found an invalid time zone in an author/committer line.</summary>
 		public static readonly ErrorType BAD_TIMEZONE = (ErrorType)new ErrorType().Init("BAD_TIMEZONE", 20);
 
-		/* (ERROR) Email is missing in an author/committer line. */
+		/// <summary>(ERROR) Email is missing in an author/committer line.</summary>
 		public static readonly ErrorType MISSING_EMAIL = (ErrorType)new ErrorType().Init("MISSING_EMAIL", 21);
 
-		/* (ERROR) Missing space before date in an author/committer line. */
+		/// <summary>(ERROR) Missing space before date in an author/committer line.</summary>
 		public static readonly ErrorType MISSING_SPACE_BEFORE_DATE = (ErrorType)new ErrorType().Init("MISSING_SPACE_BEFORE_DATE", 22);
 
-		/*
-		 * (ERROR) A non-blob found at .gitmodules.
-		 * @since 5.2
-		 */
+		/// <summary>(ERROR) A non-blob found at .gitmodules.</summary>
 		public static readonly ErrorType GITMODULES_BLOB = (ErrorType)new ErrorType().Init("GITMODULES_BLOB", 23);
 
-		/*
-		 * (ERROR) The .gitmodules file is too large to parse.
-		 * @since 5.2
-		 */
+		/// <summary>(ERROR) The .gitmodules file is too large to parse.</summary>
 		public static readonly ErrorType GITMODULES_LARGE = (ErrorType)new ErrorType().Init("GITMODULES_LARGE", 24);
 
-		/*
-		 * (ERROR) A submodule name is invalid.
-		 * @since 5.2
-		 */
+		/// <summary>(ERROR) A submodule name is invalid.</summary>
 		public static readonly ErrorType GITMODULES_NAME = (ErrorType)new ErrorType().Init("GITMODULES_NAME", 25);
 
-		/*
-		 * (INFO) Could not parse .gitmodules blob.
-		 * @since 5.2
-		 */
+		/// <summary>(INFO) Could not parse .gitmodules blob.</summary>
 		public static readonly ErrorType GITMODULES_PARSE = (ErrorType)new ErrorType().Init("GITMODULES_PARSE", 26);
 
-		/*
-		 * (ERROR) .gitmodules path is invalid.
-		 * @since 5.2
-		 */
+		/// <summary>(ERROR) .gitmodules path is invalid.</summary>
 		public static readonly ErrorType GITMODULES_PATH = (ErrorType)new ErrorType().Init("GITMODULES_PATH", 27);
 
-		/*
-		 * (ERROR) .gitmodules is a symlink.
-		 * @since 5.2
-		 */
+		/// <summary>(ERROR) .gitmodules is a symlink.</summary>
 		public static readonly ErrorType GITMODULES_SYMLINK = (ErrorType)new ErrorType().Init("GITMODULES_SYMLINK", 28);
 
-		/*
-		 * (ERROR) Found an invalid submodule url.
-		 * @since 5.2
-		 */
+		/// <summary>(ERROR) Found an invalid submodule url.</summary>
 		public static readonly ErrorType GITMODULES_URL = (ErrorType)new ErrorType().Init("GITMODULES_URL", 29);
 
-		/* (ERROR) Found an unknown object type. */
+		/// <summary>(ERROR) Found an unknown object type.</summary>
 		public static readonly ErrorType UNKNOWN_TYPE = (ErrorType)new ErrorType().Init("UNKNOWN_TYPE", 30);
 
 		// These are unique to JGit.
-		/* (ERROR) Windows: Invalid name */
+		/// <summary>(ERROR) Windows: Invalid name</summary>
 		public static readonly ErrorType WIN32_BAD_NAME = (ErrorType)new ErrorType().Init("WIN32_BAD_NAME", 31);
 
-		/* (ERROR) Byte sequence is not a valid UTF-8 character */
+		/// <summary>(ERROR) Byte sequence is not a valid UTF-8 character</summary>
 		public static readonly ErrorType BAD_UTF8 = (ErrorType)new ErrorType().Init("BAD_UTF8", 32);
 
 		private static readonly ErrorType[] values_ = { NULL_SHA1, DUPLICATE_ENTRIES, TREE_NOT_SORTED, ZERO_PADDED_FILEMODE, EMPTY_NAME, FULL_PATHNAME, HAS_DOT, HAS_DOTDOT, HAS_DOTGIT, BAD_OBJECT_SHA1, BAD_PARENT_SHA1, BAD_TREE_SHA1, MISSING_AUTHOR, MISSING_COMMITTER, MISSING_OBJECT, MISSING_TREE, MISSING_TYPE_ENTRY, MISSING_TAG_ENTRY, BAD_DATE, BAD_EMAIL, BAD_TIMEZONE, MISSING_EMAIL, MISSING_SPACE_BEFORE_DATE, GITMODULES_BLOB, GITMODULES_LARGE, GITMODULES_NAME, GITMODULES_PARSE, GITMODULES_PATH, GITMODULES_SYMLINK, GITMODULES_URL, UNKNOWN_TYPE, WIN32_BAD_NAME, BAD_UTF8 };
@@ -212,11 +187,8 @@ public class ObjectChecker {
 			return (ErrorType)Sharpen.Enum.ValueOf(typeof(ErrorType), name);
 		}
 
-		/*
-		 * Get camelCaseVersion of the name
-		 *
-		 * @return camelCaseVersion of the name.
-		 */
+		/// <summary>Get camelCaseVersion of the name</summary>
+		/// <value>camelCaseVersion of the name.</value>
 		public virtual string MessageId {
 			get {
 				string n = Name();
@@ -251,28 +223,20 @@ public class ObjectChecker {
 
 	private readonly List<GitmoduleEntry> gitsubmodules = new ArrayList<GitmoduleEntry>();
 
-	/*
-	 * Enable accepting specific malformed (but not horribly broken) objects.
-	 *
-	 * @param objects
-	 *            collection of object names known to be broken in a non-fatal
-	 *            way that should be ignored by the checker.
-	 * @return {@code this}
-	 * @since 4.2
-	 */
+	/// <summary>Enable accepting specific malformed (but not horribly broken) objects.</summary>
+	/// <param name="objects">
+	/// collection of object names known to be broken in a non-fatal
+	///            way that should be ignored by the checker.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual ObjectChecker SetSkipList(ObjectIdSet objects) {
 		skipList = objects;
 		return this;
 	}
 
-	/*
-	 * Configure error types to be ignored across all objects.
-	 *
-	 * @param ids
-	 *            error types to ignore. The caller's set is copied.
-	 * @return {@code this}
-	 * @since 4.2
-	 */
+	/// <summary>Configure error types to be ignored across all objects.</summary>
+	/// <param name="ids">error types to ignore. The caller's set is copied.</param>
+	/// <returns><c>this</c></returns>
 	public virtual ObjectChecker SetIgnore(Set<ObjectChecker.ErrorType> ids) {
 		errors = EnumSet.AllOf<ObjectChecker.ErrorType>(typeof(ObjectChecker.ErrorType));
 		if (ids != null) {
@@ -281,17 +245,13 @@ public class ObjectChecker {
 		return this;
 	}
 
-	/*
-	 * Add message type to be ignored across all objects.
-	 *
-	 * @param id
-	 *            error type to ignore.
-	 * @param ignore
-	 *            true to ignore this error; false to treat the error as an
-	 *            error and throw.
-	 * @return {@code this}
-	 * @since 4.2
-	 */
+	/// <summary>Add message type to be ignored across all objects.</summary>
+	/// <param name="id">error type to ignore.</param>
+	/// <param name="ignore">
+	/// true to ignore this error; false to treat the error as an
+	///            error and throw.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual ObjectChecker SetIgnore(ObjectChecker.ErrorType id, bool ignore) {
 		if (ignore) {
 			errors.Remove(id);
@@ -302,102 +262,82 @@ public class ObjectChecker {
 		return this;
 	}
 
-	/*
-	 * Enable accepting leading zero mode in tree entries.
-	 * <p>
-	 * Some broken Git libraries generated leading zeros in the mode part of
-	 * tree entries. This is technically incorrect but gracefully allowed by
-	 * git-core. JGit rejects such trees by default, but may need to accept
-	 * them on broken histories.
-	 * <p>
-	 * Same as {@code setIgnore(ZERO_PADDED_FILEMODE, allow)}.
-	 *
-	 * @param allow allow leading zero mode.
-	 * @return {@code this}.
-	 * @since 3.4
-	 */
+	/// <summary>Enable accepting leading zero mode in tree entries.</summary>
+	/// <param name="allow">allow leading zero mode.</param>
+	/// <returns><c>this</c>.</returns>
+	/// <remarks>
+	/// <para>
+	/// Some broken Git libraries generated leading zeros in the mode part of
+	/// tree entries. This is technically incorrect but gracefully allowed by
+	/// git-core. JGit rejects such trees by default, but may need to accept
+	/// them on broken histories.
+	/// </para><para>
+	/// Same as <c>setIgnore(ZERO_PADDED_FILEMODE, allow)</c>.</para>
+	/// </remarks>
 	public virtual ObjectChecker SetAllowLeadingZeroFileMode(bool allow) {
 		return SetIgnore(ObjectChecker.ErrorType.ZERO_PADDED_FILEMODE, allow);
 	}
 
-	/*
-	 * Enable accepting invalid author, committer and tagger identities.
-	 * <p>
-	 * Some broken Git versions/libraries allowed users to create commits and
-	 * tags with invalid formatting between the name, email and timestamp.
-	 *
-	 * @param allow
-	 *            if true accept invalid person identity strings.
-	 * @return {@code this}.
-	 * @since 4.0
-	 */
+	/// <summary>Enable accepting invalid author, committer and tagger identities.</summary>
+	/// <param name="allow">if true accept invalid person identity strings.</param>
+	/// <returns><c>this</c>.</returns>
+	/// <remarks>
+	/// Some broken Git versions/libraries allowed users to create commits and
+	/// tags with invalid formatting between the name, email and timestamp.
+	/// </remarks>
 	public virtual ObjectChecker SetAllowInvalidPersonIdent(bool allow) {
 		allowInvalidPersonIdent = allow;
 		return this;
 	}
 
-	/*
-	 * Restrict trees to only names legal on Windows platforms.
-	 * <p>
-	 * Also rejects any mixed case forms of reserved names ({@code .git}).
-	 *
-	 * @param win true if Windows name checking should be performed.
-	 * @return {@code this}.
-	 * @since 3.4
-	 */
+	/// <summary>Restrict trees to only names legal on Windows platforms.</summary>
+	/// <param name="win">true if Windows name checking should be performed.</param>
+	/// <returns><c>this</c>.</returns>
+	/// <remarks>Also rejects any mixed case forms of reserved names (<c>.git</c>).</remarks>
 	public virtual ObjectChecker SetSafeForWindows(bool win) {
 		windows = win;
 		return this;
 	}
 
-	/*
-	 * Restrict trees to only names legal on Mac OS X platforms.
-	 * <p>
-	 * Rejects any mixed case forms of reserved names ({@code .git})
-	 * for users working on HFS+ in case-insensitive (default) mode.
-	 *
-	 * @param mac true if Mac OS X name checking should be performed.
-	 * @return {@code this}.
-	 * @since 3.4
-	 */
+	/// <summary>Restrict trees to only names legal on Mac OS X platforms.</summary>
+	/// <param name="mac">true if Mac OS X name checking should be performed.</param>
+	/// <returns><c>this</c>.</returns>
+	/// <remarks>
+	/// Rejects any mixed case forms of reserved names (<c>.git</c>)
+	/// for users working on HFS+ in case-insensitive (default) mode.
+	/// </remarks>
 	public virtual ObjectChecker SetSafeForMacOS(bool mac) {
 		macosx = mac;
 		return this;
 	}
 
-	/*
-	 * Check an object for parsing errors.
-	 *
-	 * @param objType
-	 *            type of the object. Must be a valid object type code in
-	 *            {@link org.eclipse.jgit.lib.Constants}.
-	 * @param raw
-	 *            the raw data which comprises the object. This should be in the
-	 *            canonical format (that is the format used to generate the
-	 *            ObjectId of the object). The array is never modified.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             if an error is identified.
-	 */
+	/// <summary>Check an object for parsing errors.</summary>
+	/// <param name="objType">
+	/// type of the object. Must be a valid object type code in
+	///            <see cref="Constants"/>.
+	/// </param>
+	/// <param name="raw">
+	/// the raw data which comprises the object. This should be in the
+	///            canonical format (that is the format used to generate the
+	///            ObjectId of the object). The array is never modified.
+	/// </param>
+	/// <exception cref="CorruptObjectException">if an error is identified.</exception>
 	public virtual void Check(int objType, byte[] raw) {
 		Check(IdFor(objType, raw), objType, raw);
 	}
 
-	/*
-	 * Check an object for parsing errors.
-	 *
-	 * @param id
-	 *            identify of the object being checked.
-	 * @param objType
-	 *            type of the object. Must be a valid object type code in
-	 *            {@link org.eclipse.jgit.lib.Constants}.
-	 * @param raw
-	 *            the raw data which comprises the object. This should be in the
-	 *            canonical format (that is the format used to generate the
-	 *            ObjectId of the object). The array is never modified.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             if an error is identified.
-	 * @since 4.2
-	 */
+	/// <summary>Check an object for parsing errors.</summary>
+	/// <param name="id">identify of the object being checked.</param>
+	/// <param name="objType">
+	/// type of the object. Must be a valid object type code in
+	///            <see cref="Constants"/>.
+	/// </param>
+	/// <param name="raw">
+	/// the raw data which comprises the object. This should be in the
+	///            canonical format (that is the format used to generate the
+	///            ObjectId of the object). The array is never modified.
+	/// </param>
+	/// <exception cref="CorruptObjectException">if an error is identified.</exception>
 	public virtual void Check(AnyObjectId id, int objType, byte[] raw) {
 		switch (objType) {
 		case Constants.OBJ_COMMIT:
@@ -490,29 +430,17 @@ public class ObjectChecker {
 		}
 	}
 
-	/*
-	 * Check a commit for errors.
-	 *
-	 * @param raw
-	 *            the commit data. The array is never modified.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             if any error was detected.
-	 */
+	/// <summary>Check a commit for errors.</summary>
+	/// <param name="raw">the commit data. The array is never modified.</param>
+	/// <exception cref="CorruptObjectException">if any error was detected.</exception>
 	public virtual void CheckCommit(byte[] raw) {
 		CheckCommit(IdFor(Constants.OBJ_COMMIT, raw), raw);
 	}
 
-	/*
-	 * Check a commit for errors.
-	 *
-	 * @param id
-	 *            identity of the object being checked.
-	 * @param raw
-	 *            the commit data. The array is never modified.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             if any error was detected.
-	 * @since 4.2
-	 */
+	/// <summary>Check a commit for errors.</summary>
+	/// <param name="id">identity of the object being checked.</param>
+	/// <param name="raw">the commit data. The array is never modified.</param>
+	/// <exception cref="CorruptObjectException">if any error was detected.</exception>
 	public virtual void CheckCommit(AnyObjectId id, byte[] raw) {
 		bufPtr.value = 0;
 		if (!Match(raw, tree)) {
@@ -540,29 +468,17 @@ public class ObjectChecker {
 		}
 	}
 
-	/*
-	 * Check an annotated tag for errors.
-	 *
-	 * @param raw
-	 *            the tag data. The array is never modified.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             if any error was detected.
-	 */
+	/// <summary>Check an annotated tag for errors.</summary>
+	/// <param name="raw">the tag data. The array is never modified.</param>
+	/// <exception cref="CorruptObjectException">if any error was detected.</exception>
 	public virtual void CheckTag(byte[] raw) {
 		CheckTag(IdFor(Constants.OBJ_TAG, raw), raw);
 	}
 
-	/*
-	 * Check an annotated tag for errors.
-	 *
-	 * @param id
-	 *            identity of the object being checked.
-	 * @param raw
-	 *            the tag data. The array is never modified.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             if any error was detected.
-	 * @since 4.2
-	 */
+	/// <summary>Check an annotated tag for errors.</summary>
+	/// <param name="id">identity of the object being checked.</param>
+	/// <param name="raw">the tag data. The array is never modified.</param>
+	/// <exception cref="CorruptObjectException">if any error was detected.</exception>
 	public virtual void CheckTag(AnyObjectId id, byte[] raw) {
 		bufPtr.value = 0;
 		if (!Match(raw, @object)) {
@@ -624,29 +540,17 @@ public class ObjectChecker {
 		}
 	}
 
-	/*
-	 * Check a canonical formatted tree for errors.
-	 *
-	 * @param raw
-	 *            the raw tree data. The array is never modified.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             if any error was detected.
-	 */
+	/// <summary>Check a canonical formatted tree for errors.</summary>
+	/// <param name="raw">the raw tree data. The array is never modified.</param>
+	/// <exception cref="CorruptObjectException">if any error was detected.</exception>
 	public virtual void CheckTree(byte[] raw) {
 		CheckTree(IdFor(Constants.OBJ_TREE, raw), raw);
 	}
 
-	/*
-	 * Check a canonical formatted tree for errors.
-	 *
-	 * @param id
-	 *            identity of the object being checked.
-	 * @param raw
-	 *            the raw tree data. The array is never modified.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             if any error was detected.
-	 * @since 4.2
-	 */
+	/// <summary>Check a canonical formatted tree for errors.</summary>
+	/// <param name="id">identity of the object being checked.</param>
+	/// <param name="raw">the raw tree data. The array is never modified.</param>
+	/// <exception cref="CorruptObjectException">if any error was detected.</exception>
 	public virtual void CheckTree(AnyObjectId id, byte[] raw) {
 		int sz = raw.Length;
 		int ptr = 0;
@@ -751,39 +655,27 @@ public class ObjectChecker {
 		}
 	}
 
-	/*
-	 * Check tree path entry for validity.
-	 * <p>
-	 * Unlike {@link #checkPathSegment(byte[], int, int)}, this version scans a
-	 * multi-directory path string such as {@code "src/main.c"}.
-	 *
-	 * @param path
-	 *            path string to scan.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             path is invalid.
-	 * @since 3.6
-	 */
+	/// <summary>Check tree path entry for validity.</summary>
+	/// <param name="path">path string to scan.</param>
+	/// <exception cref="CorruptObjectException">path is invalid.</exception>
+	/// <remarks>
+	/// Unlike <see cref="ObjectChecker.CheckPathSegment"/>, this version scans a
+	/// multi-directory path string such as <c>"src/main.c"</c>.
+	/// </remarks>
 	public virtual void CheckPath(string path) {
 		byte[] buf = Constants.Encode(path);
 		CheckPath(buf, 0, buf.Length);
 	}
 
-	/*
-	 * Check tree path entry for validity.
-	 * <p>
-	 * Unlike {@link #checkPathSegment(byte[], int, int)}, this version scans a
-	 * multi-directory path string such as {@code "src/main.c"}.
-	 *
-	 * @param raw
-	 *            buffer to scan.
-	 * @param ptr
-	 *            offset to first byte of the name.
-	 * @param end
-	 *            offset to one past last byte of name.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             path is invalid.
-	 * @since 3.6
-	 */
+	/// <summary>Check tree path entry for validity.</summary>
+	/// <param name="raw">buffer to scan.</param>
+	/// <param name="ptr">offset to first byte of the name.</param>
+	/// <param name="end">offset to one past last byte of name.</param>
+	/// <exception cref="CorruptObjectException">path is invalid.</exception>
+	/// <remarks>
+	/// Unlike <see cref="ObjectChecker.CheckPathSegment"/>, this version scans a
+	/// multi-directory path string such as <c>"src/main.c"</c>.
+	/// </remarks>
 	public virtual void CheckPath(byte[] raw, int ptr, int end) {
 		int start = ptr;
 		for (; ptr < end; ptr++) {
@@ -795,19 +687,11 @@ public class ObjectChecker {
 		CheckPathSegment(raw, start, end);
 	}
 
-	/*
-	 * Check tree path entry for validity.
-	 *
-	 * @param raw
-	 *            buffer to scan.
-	 * @param ptr
-	 *            offset to first byte of the name.
-	 * @param end
-	 *            offset to one past last byte of name.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             name is invalid.
-	 * @since 3.4
-	 */
+	/// <summary>Check tree path entry for validity.</summary>
+	/// <param name="raw">buffer to scan.</param>
+	/// <param name="ptr">offset to first byte of the name.</param>
+	/// <param name="end">offset to one past last byte of name.</param>
+	/// <exception cref="CorruptObjectException">name is invalid.</exception>
 	public virtual void CheckPathSegment(byte[] raw, int ptr, int end) {
 		int e = ScanPathSegment(raw, ptr, end, null);
 		if (e < end && raw[e] == 0) {
@@ -1037,34 +921,27 @@ public class ObjectChecker {
 		return ToLower(buf[p]) == 'g' && ToLower(buf[p + 1]) == 'i' && ToLower(buf[p + 2]) == 't';
 	}
 
-	/*
-	 * Check if the filename contained in buf[start:end] could be read as a
-	 * .gitmodules file when checked out to the working directory.
-	 *
-	 * This ought to be a simple comparison, but some filesystems have peculiar
-	 * rules for normalizing filenames:
-	 *
-	 * NTFS has backward-compatibility support for 8.3 synonyms of long file
-	 * names (see
-	 * https://web.archive.org/web/20160318181041/https://usn.pw/blog/gen/2015/06/09/filenames/
-	 * for details). NTFS is also case-insensitive.
-	 *
-	 * MacOS's HFS+ folds away ignorable Unicode characters in addition to case
-	 * folding.
-	 *
-	 * @param buf
-	 *            byte array to decode
-	 * @param start
-	 *            position where a supposed filename is starting
-	 * @param end
-	 *            position where a supposed filename is ending
-	 * @param id
-	 *            object id for error reporting
-	 *
-	 * @return true if the filename in buf could be a ".gitmodules" file
-	 * @throws CorruptObjectException
-	 *             if an object is corrupt
-	 */
+	/// <summary>
+	/// Check if the filename contained in buf[start:end] could be read as a
+	/// .gitmodules file when checked out to the working directory.
+	///
+	/// This ought to be a simple comparison, but some filesystems have peculiar
+	/// rules for normalizing filenames:
+	///
+	/// NTFS has backward-compatibility support for 8.3 synonyms of long file
+	/// names (see
+	/// https://web.archive.org/web/20160318181041/https://usn.pw/blog/gen/2015/06/09/filenames/
+	/// for details). NTFS is also case-insensitive.
+	///
+	/// MacOS's HFS+ folds away ignorable Unicode characters in addition to case
+	/// folding.
+	/// </summary>
+	/// <param name="buf">byte array to decode</param>
+	/// <param name="start">position where a supposed filename is starting</param>
+	/// <param name="end">position where a supposed filename is ending</param>
+	/// <param name="id">object id for error reporting</param>
+	/// <returns>true if the filename in buf could be a ".gitmodules" file</returns>
+	/// <exception cref="CorruptObjectException">if an object is corrupt</exception>
 	private bool IsGitmodules(byte[] buf, int start, int end, AnyObjectId id) {
 		// Simple cases first.
 		if (end - start < 8) {
@@ -1178,49 +1055,42 @@ public class ObjectChecker {
 		return '1' <= (sbyte)b && (sbyte)b <= '9';
 	}
 
-	/*
-	 * Create a new {@link org.eclipse.jgit.lib.BlobObjectChecker}.
-	 *
-	 * @return new BlobObjectChecker or null if it's not provided.
-	 * @since 4.9
-	 * @deprecated use {@link #newBlobObjectChecker(long)} instead
-	 */
+	/// <summary>Create a new <see cref="BlobObjectChecker"/>.</summary>
+	/// <returns>new BlobObjectChecker or null if it's not provided.</returns>
+	/// <remarks>Deprecated. use <see cref="ObjectChecker.NewBlobObjectChecker"/> instead</remarks>
 	public virtual BlobObjectChecker NewBlobObjectChecker() {
 		return null;
 	}
 
-	/*
-	 * Create a new {@link org.eclipse.jgit.lib.BlobObjectChecker} for a blob of
-	 * the given uncompressed size.
-	 * <p>
-	 * By default this delegates to {@link #newBlobObjectChecker()} for
-	 * backwards compatibility with subclasses that only override the no-arg
-	 * method. Subclasses overriding this method should handle {@code -1} when
-	 * the caller does not know the size in advance.
-	 *
-	 * @param size
-	 *            uncompressed size of the blob in bytes, or {@code -1} if the
-	 *            size is not known in advance.
-	 * @return new BlobObjectChecker, or {@code null} if blob checking is not
-	 *         provided or should be skipped for this blob.
-	 * @since 8.0
-	 */
+	/// <summary>
+	/// Create a new <see cref="BlobObjectChecker"/> for a blob of
+	/// the given uncompressed size.
+	/// </summary>
+	/// <param name="size">
+	/// uncompressed size of the blob in bytes, or <c>-1</c> if the
+	///            size is not known in advance.
+	/// </param>
+	/// <returns>
+	/// new BlobObjectChecker, or <c>null</c> if blob checking is not
+	///         provided or should be skipped for this blob.
+	/// </returns>
+	/// <remarks>
+	/// By default this delegates to <see cref="ObjectChecker.NewBlobObjectChecker"/> for
+	/// backwards compatibility with subclasses that only override the no-arg
+	/// method. Subclasses overriding this method should handle <c>-1</c> when
+	/// the caller does not know the size in advance.
+	/// </remarks>
 	public virtual BlobObjectChecker NewBlobObjectChecker(long size) {
 		return NewBlobObjectChecker();
 	}
 
-	/*
-	 * Check a blob for errors.
-	 *
-	 * <p>
-	 * This may not be called from PackParser in some cases. Use
-	 * {@link #newBlobObjectChecker(long)} instead.
-	 *
-	 * @param raw
-	 *            the blob data. The array is never modified.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             if any error was detected.
-	 */
+	/// <summary>Check a blob for errors.</summary>
+	/// <param name="raw">the blob data. The array is never modified.</param>
+	/// <exception cref="CorruptObjectException">if any error was detected.</exception>
+	/// <remarks>
+	/// This may not be called from PackParser in some cases. Use
+	/// <see cref="ObjectChecker.NewBlobObjectChecker"/> instead.
+	/// </remarks>
 	public virtual void CheckBlob(byte[] raw) {
 		// We can always assume the blob is valid.
 	}
@@ -1230,28 +1100,23 @@ public class ObjectChecker {
 		return macosx ? Normalizer.Normalize(Strings.Chars(n), Normalizer.Form.NFC) : n;
 	}
 
-	/*
-	 * Get the list of ".gitmodules" files found in the pack. For each, report
-	 * its blob id (e.g. to validate its contents) and the tree where it was
-	 * found (e.g. to check if it is in the root)
-	 *
-	 * @return List of pairs of ids {@literal <tree, blob>}.
-	 *
-	 * @since 4.7.5
-	 */
+	/// <summary>
+	/// Get the list of ".gitmodules" files found in the pack. For each, report
+	/// its blob id (e.g. to validate its contents) and the tree where it was
+	/// found (e.g. to check if it is in the root)
+	/// </summary>
+	/// <value>List of pairs of ids &lt;tree, blob&gt;.</value>
 	public virtual List<GitmoduleEntry> Gitsubmodules => gitsubmodules;
 
-	/*
-	 * Reset the invocation-specific state from this instance. Specifically this
-	 * clears the list of .gitmodules files encountered (see
-	 * {@link #getGitsubmodules()})
-	 *
-	 * Configurations like errors to filter, skip lists or the specified O.S.
-	 * (set via {@link #setSafeForMacOS(boolean)} or
-	 * {@link #setSafeForWindows(boolean)}) are NOT cleared.
-	 *
-	 * @since 5.2
-	 */
+	/// <summary>
+	/// Reset the invocation-specific state from this instance. Specifically this
+	/// clears the list of .gitmodules files encountered (see
+	/// <see cref="ObjectChecker.Gitsubmodules"/>)
+	///
+	/// Configurations like errors to filter, skip lists or the specified O.S.
+	/// (set via <see cref="ObjectChecker.SetSafeForMacOS"/> or
+	/// <see cref="ObjectChecker.SetSafeForWindows"/>) are NOT cleared.
+	/// </summary>
 	public virtual void Reset() {
 		gitsubmodules.Clear();
 	}

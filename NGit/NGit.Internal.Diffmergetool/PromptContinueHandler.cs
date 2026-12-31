@@ -11,19 +11,17 @@ namespace NGit.Internal.Diffmergetool;
 
 using Sharpen;
 
-/*
- * A handler for when the diff/merge tool manager wants to prompt the user
- * whether to continue
- */
+/// <summary>
+/// A handler for when the diff/merge tool manager wants to prompt the user
+/// whether to continue
+/// </summary>
 public interface PromptContinueHandler {
-	/*
-	 * Prompt the user whether to continue with the next file by opening a given
-	 * tool.
-	 *
-	 * @param toolName
-	 *            The name of the tool to open
-	 * @return Whether the user wants to continue
-	 */
+	/// <summary>
+	/// Prompt the user whether to continue with the next file by opening a given
+	/// tool.
+	/// </summary>
+	/// <param name="toolName">The name of the tool to open</param>
+	/// <returns>Whether the user wants to continue</returns>
 	bool Prompt(string toolName);
 }
 

@@ -12,18 +12,18 @@ namespace NGit.Internal.Util;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * A class that is registered as an OSGi service via the manifest. If JGit runs
- * in OSGi, OSGi will instantiate a singleton as soon as the bundle is activated
- * since this class is an immediate OSGi component with no dependencies. OSGi
- * will then call its {@link #start()} method. If JGit is not running in OSGi,
- * {@link #getInstance()} will lazily create an instance.
- * <p>
- * An OSGi-created {@link CleanupService} will run the registered cleanup when
- * the {@code org.eclipse.jgit} bundle is deactivated. A lazily created instance
- * will register the cleanup as a JVM shutdown hook.
- * </p>
- */
+/// <summary>
+/// A class that is registered as an OSGi service via the manifest. If JGit runs
+/// in OSGi, OSGi will instantiate a singleton as soon as the bundle is activated
+/// since this class is an immediate OSGi component with no dependencies. OSGi
+/// will then call its <c>start()</c> method. If JGit is not running in OSGi,
+/// <see cref="CleanupService.GetInstance"/> will lazily create an instance.
+/// </summary>
+/// <remarks>
+/// An OSGi-created <see cref="CleanupService"/> will run the registered cleanup when
+/// the <c>org.eclipse.jgit</c> bundle is deactivated. A lazily created instance
+/// will register the cleanup as a JVM shutdown hook.
+/// </remarks>
 public sealed class CleanupService {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(CleanupService));
 
@@ -37,11 +37,11 @@ public sealed class CleanupService {
 
 	private Runnable cleanup;
 
-	/*
-	 * Public component constructor for OSGi DS. Do <em>not</em> call this
-	 * explicitly! (Unfortunately this constructor must be public because of
-	 * OSGi requirements.)
-	 */
+	/// <summary>
+	/// Public component constructor for OSGi DS. Do not call this
+	/// explicitly! (Unfortunately this constructor must be public because of
+	/// OSGi requirements.)
+	/// </summary>
 	public CleanupService() {
 		this.isOsgi = true;
 		SetInstance(this);
@@ -57,12 +57,11 @@ public sealed class CleanupService {
 		}
 	}
 
-	/*
-	 * Obtains the singleton instance of the {@link CleanupService} that knows
-	 * whether or not it is running on OSGi.
-	 *
-	 * @return the {@link CleanupService} singleton instance
-	 */
+	/// <summary>
+	/// Obtains the singleton instance of the <see cref="CleanupService"/> that knows
+	/// whether or not it is running on OSGi.
+	/// </summary>
+	/// <returns>the <see cref="CleanupService"/> singleton instance</returns>
 	public static CleanupService GetInstance() {
 		lock (LOCK) {
 			if (INSTANCE == null) {

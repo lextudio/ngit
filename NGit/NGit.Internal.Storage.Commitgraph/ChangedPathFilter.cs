@@ -11,44 +11,32 @@ namespace NGit.Internal.Storage.Commitgraph;
 
 using Sharpen;
 
-/*
- * A changed path filter for a commit.
- *
- * @since 6.7
- */
+/// <summary>A changed path filter for a commit.</summary>
 public class ChangedPathFilter {
-	/*
-	 * The number of times a path is hashed, as described in man
-	 * gitformat-commit-graph(5). The value of this constant is the only value
-	 * JGit currently supports.
-	 */
+	/// <summary>
+	/// The number of times a path is hashed, as described in man
+	/// gitformat-commit-graph(5). The value of this constant is the only value
+	/// JGit currently supports.
+	/// </summary>
 	public const int PATH_HASH_COUNT = 7;
 
-	/*
-	 * The minimum bits per entry, as described in man
-	 * gitformat-commit-graph(5). The value of this constant is the only value
-	 * JGit currently supports.
-	 */
+	/// <summary>
+	/// The minimum bits per entry, as described in man
+	/// gitformat-commit-graph(5). The value of this constant is the only value
+	/// JGit currently supports.
+	/// </summary>
 	public const int BITS_PER_ENTRY = 10;
 
-	/*
-	 * What hash version is this class computing
-	 */
+	/// <summary>What hash version is this class computing</summary>
 	public const int BLOOM_FILTER_VERSION = 2;
 
-	/*
-	 * Seed value as described in man gitformat-commit-graph(5).
-	 */
+	/// <summary>Seed value as described in man gitformat-commit-graph(5).</summary>
 	private const int SEED1 = 0x293ae76f;
 
-	/*
-	 * Seed value as described in man gitformat-commit-graph(5).
-	 */
+	/// <summary>Seed value as described in man gitformat-commit-graph(5).</summary>
 	private const int SEED2 = 0x7e646e2c;
 
-	/*
-	 * A filter that matches every path.
-	 */
+	/// <summary>A filter that matches every path.</summary>
 	public static readonly ChangedPathFilter FULL = new ChangedPathFilter(new byte[] { unchecked((byte)(0xff)) }, 0, 1);
 
 	private static readonly ChangedPathFilter EMPTY = new ChangedPathFilter(new byte[] { unchecked((byte)(0)) }, 0, 1);
@@ -59,32 +47,23 @@ public class ChangedPathFilter {
 
 	private readonly int length;
 
-	/*
-	 * Constructs a changed path filter.
-	 *
-	 * @param data
-	 *            data (possibly read from a commit graph file)
-	 * @param offset
-	 *            offset into data
-	 * @param length
-	 *            length of data
-	 */
+	/// <summary>Constructs a changed path filter.</summary>
+	/// <param name="data">data (possibly read from a commit graph file)</param>
+	/// <param name="offset">offset into data</param>
+	/// <param name="length">length of data</param>
 	private ChangedPathFilter(byte[] data, int offset, int length) {
 		this.data = data;
 		this.offset = offset;
 		this.length = length;
 	}
 
-	/*
-	 * Returns a filter that matches all given paths.
-	 * <p>
-	 * Because of the nature of Bloom filters, this filter may also match paths
-	 * not in the given set.
-	 *
-	 * @param paths
-	 *            the paths that the filter must match
-	 * @return the corresponding filter
-	 */
+	/// <summary>Returns a filter that matches all given paths.</summary>
+	/// <param name="paths">the paths that the filter must match</param>
+	/// <returns>the corresponding filter</returns>
+	/// <remarks>
+	/// Because of the nature of Bloom filters, this filter may also match paths
+	/// not in the given set.
+	/// </remarks>
 	public static ChangedPathFilter FromPaths(Set<ByteBuffer> paths) {
 		if (paths.IsEmpty()) {
 			return EMPTY;
@@ -96,18 +75,11 @@ public class ChangedPathFilter {
 		return new ChangedPathFilter(bloom, 0, bloom.Length);
 	}
 
-	/*
-	 * Returns a filter read from a file.
-	 *
-	 * @param data
-	 *            data (read from a commit graph file)
-	 * @param offset
-	 *            offset into data
-	 * @param length
-	 *            length of data
-	 *
-	 * @return the corresponding filter
-	 */
+	/// <summary>Returns a filter read from a file.</summary>
+	/// <param name="data">data (read from a commit graph file)</param>
+	/// <param name="offset">offset into data</param>
+	/// <param name="length">length of data</param>
+	/// <returns>the corresponding filter</returns>
 	public static ChangedPathFilter FromFile(byte[] data, int offset, int length) {
 		return new ChangedPathFilter(data, offset, length);
 	}
@@ -121,14 +93,12 @@ public class ChangedPathFilter {
 		}
 	}
 
-	/*
-	 * Checks if this changed path filter could contain path.
-	 *
-	 * @param path
-	 *            path to check existence of
-	 * @return true if the filter could contain path, false if the filter
-	 *         definitely does not contain path
-	 */
+	/// <summary>Checks if this changed path filter could contain path.</summary>
+	/// <param name="path">path to check existence of</param>
+	/// <returns>
+	/// true if the filter could contain path, false if the filter
+	///         definitely does not contain path
+	/// </returns>
 	public virtual bool MaybeContains(byte[] path) {
 		int hash0 = MurmurHash3.Hash32x86(path, 0, path.Length, SEED1);
 		int hash1 = MurmurHash3.Hash32x86(path, 0, path.Length, SEED2);
@@ -142,12 +112,8 @@ public class ChangedPathFilter {
 		return true;
 	}
 
-	/*
-	 * Writes this filter to the given stream.
-	 *
-	 * @param s
-	 *            stream to write to
-	 */
+	/// <summary>Writes this filter to the given stream.</summary>
+	/// <param name="s">stream to write to</param>
 	public virtual void WriteTo(ByteArrayOutputStream s) {
 		s.Write(data, offset, length);
 	}

@@ -15,9 +15,7 @@ using ObjectToPack = NGit.Internal.Storage.Pack.ObjectToPack;
 using PackOutputStream = NGit.Internal.Storage.Pack.PackOutputStream;
 using StoredObjectRepresentation = NGit.Internal.Storage.Pack.StoredObjectRepresentation;
 
-/*
- * A DfsPackFile available for reuse as-is.
- */
+/// <summary>A DfsPackFile available for reuse as-is.</summary>
 public class DfsCachedPack : CachedPack {
 	private readonly DfsPackFile pack;
 
@@ -25,18 +23,12 @@ public class DfsCachedPack : CachedPack {
 		this.pack = pack;
 	}
 
-	/*
-	 * Get pack file
-	 *
-	 * @return the pack passed to the constructor
-	 */
+	/// <summary>Get pack file</summary>
+	/// <value>the pack passed to the constructor</value>
 	public virtual DfsPackFile PackFile => pack;
 
-	/*
-	 * Get the description of the pack.
-	 *
-	 * @return the description of the pack.
-	 */
+	/// <summary>Get the description of the pack.</summary>
+	/// <value>the description of the pack.</value>
 	public virtual DfsPackDescription PackDescription => pack.PackDescription;
 
 	public override long ObjectCount => PackDescription.ObjectCount;

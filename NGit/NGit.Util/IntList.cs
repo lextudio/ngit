@@ -12,40 +12,26 @@ namespace NGit.Util;
 
 using Sharpen;
 
-/*
- * A more efficient List&lt;Integer&gt; using a primitive integer array.
- */
+/// <summary>A more efficient List&lt;Integer&gt; using a primitive integer array.</summary>
 public class IntList {
 	private int[] entries;
 
 	private int count;
 
-	/*
-	 * Create an empty list with a default capacity.
-	 */
+	/// <summary>Create an empty list with a default capacity.</summary>
 	public IntList() : this(10) {
 	}
 
-	/*
-	 * Create an empty list with the specified capacity.
-	 *
-	 * @param capacity
-	 *            number of entries the list can initially hold.
-	 */
+	/// <summary>Create an empty list with the specified capacity.</summary>
+	/// <param name="capacity">number of entries the list can initially hold.</param>
 	public IntList(int capacity) {
 		entries = new int[capacity];
 	}
 
-	/*
-	 * Create a list initialized with the values of the given range.
-	 *
-	 * @param start
-	 *            the beginning of the range, inclusive
-	 * @param end
-	 *            the end of the range, exclusive
-	 * @return the list initialized with the given range
-	 * @since 6.6
-	 */
+	/// <summary>Create a list initialized with the values of the given range.</summary>
+	/// <param name="start">the beginning of the range, inclusive</param>
+	/// <param name="end">the end of the range, exclusive</param>
+	/// <returns>the list initialized with the given range</returns>
 	public static IntList FilledWithRange(int start, int end) {
 		IntList list = new IntList(end - start);
 		for (int val = start; val < end; val++) {
@@ -54,23 +40,15 @@ public class IntList {
 		return list;
 	}
 
-	/*
-	 * Get number of entries in this list.
-	 *
-	 * @return number of entries in this list.
-	 */
+	/// <summary>Get number of entries in this list.</summary>
+	/// <returns>number of entries in this list.</returns>
 	public virtual int Size() {
 		return count;
 	}
 
-	/*
-	 * Check if an entry appears in this collection.
-	 *
-	 * @param value
-	 *            the value to search for.
-	 * @return true of {@code value} appears in this list.
-	 * @since 4.9
-	 */
+	/// <summary>Check if an entry appears in this collection.</summary>
+	/// <param name="value">the value to search for.</param>
+	/// <returns>true of <c>value</c> appears in this list.</returns>
 	public virtual bool Contains(int value) {
 		for (int i = 0; i < count; i++) {
 			if (entries[i] == value) {
@@ -80,15 +58,10 @@ public class IntList {
 		return false;
 	}
 
-	/*
-	 * Get the value at the specified index
-	 *
-	 * @param i
-	 *            index to read, must be in the range [0, {@link #size()}).
-	 * @return the number at the specified index
-	 * @throws java.lang.ArrayIndexOutOfBoundsException
-	 *             the index outside the valid range
-	 */
+	/// <summary>Get the value at the specified index</summary>
+	/// <param name="i">index to read, must be in the range [0, <see cref="IntList.Size"/>).</param>
+	/// <returns>the number at the specified index</returns>
+	/// <remarks>Throws <c>java.lang.ArrayIndexOutOfBoundsException</c> the index outside the valid range</remarks>
 	public virtual int Get(int i) {
 		if (count <= i) {
 			throw new System.IndexOutOfRangeException(Throwables.TextOf(i));
@@ -96,19 +69,13 @@ public class IntList {
 		return entries[i];
 	}
 
-	/*
-	 * Empty this list
-	 */
+	/// <summary>Empty this list</summary>
 	public virtual void Clear() {
 		count = 0;
 	}
 
-	/*
-	 * Add an entry to the end of the list.
-	 *
-	 * @param n
-	 *            the number to add.
-	 */
+	/// <summary>Add an entry to the end of the list.</summary>
+	/// <param name="n">the number to add.</param>
 	public virtual void Add(int n) {
 		if (count == entries.Length) {
 			Grow();
@@ -116,14 +83,9 @@ public class IntList {
 		entries[count++] = n;
 	}
 
-	/*
-	 * Assign an entry in the list.
-	 *
-	 * @param index
-	 *            index to set, must be in the range [0, {@link #size()}).
-	 * @param n
-	 *            value to store at the position.
-	 */
+	/// <summary>Assign an entry in the list.</summary>
+	/// <param name="index">index to set, must be in the range [0, <see cref="IntList.Size"/>).</param>
+	/// <param name="n">value to store at the position.</param>
 	public virtual void Set(int index, int n) {
 		if (count < index) {
 			throw new System.IndexOutOfRangeException(Throwables.TextOf(index));
@@ -136,46 +98,33 @@ public class IntList {
 		}
 	}
 
-	/*
-	 * Pad the list with entries.
-	 *
-	 * @param toIndex
-	 *            index position to stop filling at. 0 inserts no filler. 1
-	 *            ensures the list has a size of 1, adding <code>val</code> if
-	 *            the list is currently empty.
-	 * @param val
-	 *            value to insert into padded positions.
-	 */
+	/// <summary>Pad the list with entries.</summary>
+	/// <param name="toIndex">
+	/// index position to stop filling at. 0 inserts no filler. 1
+	///            ensures the list has a size of 1, adding <c>val</c> if
+	///            the list is currently empty.
+	/// </param>
+	/// <param name="val">value to insert into padded positions.</param>
 	public virtual void FillTo(int toIndex, int val) {
 		while (count < toIndex) {
 			Add(val);
 		}
 	}
 
-	/*
-	 * Sort the entries of the list in-place, according to the comparator.
-	 *
-	 * @param comparator
-	 *            provides the comparison values for sorting the entries
-	 * @since 6.6
-	 */
+	/// <summary>Sort the entries of the list in-place, according to the comparator.</summary>
+	/// <param name="comparator">provides the comparison values for sorting the entries</param>
 	public virtual void Sort(IntList.IntComparator comparator) {
 		QuickSort(0, count - 1, comparator);
 	}
 
-	/*
-	 * Quick sort has average time complexity of O(n log n) and O(log n) space
-	 * complexity (for recursion on the stack).
-	 * <p>
-	 * Implementation based on https://www.baeldung.com/java-quicksort.
-	 *
-	 * @param begin
-	 *            the index to begin partitioning at, inclusive
-	 * @param end
-	 *            the index to end partitioning at, inclusive
-	 * @param comparator
-	 *            provides the comparison values for sorting the entries
-	 */
+	/// <summary>
+	/// Quick sort has average time complexity of O(n log n) and O(log n) space
+	/// complexity (for recursion on the stack).
+	/// </summary>
+	/// <param name="begin">the index to begin partitioning at, inclusive</param>
+	/// <param name="end">the index to end partitioning at, inclusive</param>
+	/// <param name="comparator">provides the comparison values for sorting the entries</param>
+	/// <remarks>Implementation based on https://www.baeldung.com/java-quicksort.</remarks>
 	private void QuickSort(int begin, int end, IntList.IntComparator comparator) {
 		if (begin < end) {
 			int partitionIndex = Partition(begin, end, comparator);
@@ -221,22 +170,15 @@ public class IntList {
 		return r.ToString();
 	}
 
-	/*
-	 * A comparator of primitive ints.
-	 *
-	 * @since 6.6
-	 */
+	/// <summary>A comparator of primitive ints.</summary>
 	public interface IntComparator {
-		/*
-		 * Compares the two int arguments for order.
-		 *
-		 * @param first
-		 *            the first int to compare
-		 * @param second
-		 *            the second int to compare
-		 * @return a negative number if first &lt; second, 0 if first == second, or
-		 *         a positive number if first &gt; second
-		 */
+		/// <summary>Compares the two int arguments for order.</summary>
+		/// <param name="first">the first int to compare</param>
+		/// <param name="second">the second int to compare</param>
+		/// <returns>
+		/// a negative number if first &lt; second, 0 if first == second, or
+		///         a positive number if first &gt; second
+		/// </returns>
 		int Compare(int first, int second);
 	}
 

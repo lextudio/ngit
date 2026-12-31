@@ -12,11 +12,7 @@ namespace NGit.Transport;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Indicates a transport service may not continue execution.
- *
- * @since 2.0
- */
+/// <summary>Indicates a transport service may not continue execution.</summary>
 public class ServiceMayNotContinueException : System.IO.IOException {
 	private const int FORBIDDEN = 403;
 
@@ -24,98 +20,67 @@ public class ServiceMayNotContinueException : System.IO.IOException {
 
 	private bool output;
 
-	/*
-	 * Initialize with no message.
-	 */
+	/// <summary>Initialize with no message.</summary>
 	public ServiceMayNotContinueException() {
 		// Do not set a message.
 		statusCode = FORBIDDEN;
 	}
 
-	/*
-	 * <p>Constructor for ServiceMayNotContinueException.</p>
-	 *
-	 * @param msg
-	 *            a message explaining why it cannot continue. This message may
-	 *            be shown to an end-user.
-	 */
+	/// <summary>Constructor for ServiceMayNotContinueException.</summary>
+	/// <param name="msg">
+	/// a message explaining why it cannot continue. This message may
+	///            be shown to an end-user.
+	/// </param>
 	public ServiceMayNotContinueException(string msg) : base(msg) {
 		statusCode = FORBIDDEN;
 	}
 
-	/*
-	 * <p>Constructor for ServiceMayNotContinueException.</p>
-	 *
-	 * @param msg
-	 *            a message explaining why it cannot continue. This message may
-	 *            be shown to an end-user.
-	 * @param statusCode
-	 *            the HTTP status code.
-	 * @since 4.5
-	 */
+	/// <summary>Constructor for ServiceMayNotContinueException.</summary>
+	/// <param name="msg">
+	/// a message explaining why it cannot continue. This message may
+	///            be shown to an end-user.
+	/// </param>
+	/// <param name="statusCode">the HTTP status code.</param>
 	public ServiceMayNotContinueException(string msg, int statusCode) : base(msg) {
 		this.statusCode = statusCode;
 	}
 
-	/*
-	 * <p>Constructor for ServiceMayNotContinueException.</p>
-	 *
-	 * @param msg
-	 *            a message explaining why it cannot continue. This message may
-	 *            be shown to an end-user.
-	 * @param cause
-	 *            the cause of the exception.
-	 * @since 3.2
-	 */
+	/// <summary>Constructor for ServiceMayNotContinueException.</summary>
+	/// <param name="msg">
+	/// a message explaining why it cannot continue. This message may
+	///            be shown to an end-user.
+	/// </param>
+	/// <param name="cause">the cause of the exception.</param>
 	public ServiceMayNotContinueException(string msg, System.Exception cause) : base(msg, cause) {
 		statusCode = FORBIDDEN;
 	}
 
-	/*
-	 * <p>Constructor for ServiceMayNotContinueException.</p>
-	 *
-	 * @param msg
-	 *            a message explaining why it cannot continue. This message may
-	 *            be shown to an end-user.
-	 * @param cause
-	 *            the cause of the exception.
-	 * @param statusCode
-	 *            the HTTP status code.
-	 * @since 4.5
-	 */
+	/// <summary>Constructor for ServiceMayNotContinueException.</summary>
+	/// <param name="msg">
+	/// a message explaining why it cannot continue. This message may
+	///            be shown to an end-user.
+	/// </param>
+	/// <param name="cause">the cause of the exception.</param>
+	/// <param name="statusCode">the HTTP status code.</param>
 	public ServiceMayNotContinueException(string msg, System.Exception cause, int statusCode) : base(msg, cause) {
 		this.statusCode = statusCode;
 	}
 
-	/*
-	 * Initialize with an "internal server error" message and a cause.
-	 *
-	 * @param cause
-	 *            the cause of the exception.
-	 * @since 3.2
-	 */
+	/// <summary>Initialize with an "internal server error" message and a cause.</summary>
+	/// <param name="cause">the cause of the exception.</param>
 	public ServiceMayNotContinueException(System.Exception cause) : this(JGitText.Get().internalServerError, cause) {
 	}
 
-	/*
-	 * Whether the message was already output to the client.
-	 *
-	 * @return {@code true} if the message was already output to the client.
-	 */
+	/// <summary>Whether the message was already output to the client.</summary>
+	/// <value><c>true</c> if the message was already output to the client.</value>
 	public virtual bool IsOutput => output;
 
-	/*
-	 * Mark this message has being sent to the client.
-	 */
+	/// <summary>Mark this message has being sent to the client.</summary>
 	public virtual void SetOutput() {
 		output = true;
 	}
 
-	/*
-	 * Get status code
-	 *
-	 * @return true if the message was already output to the client.
-	 * @since 4.5
-	 */
+	/// <summary>Get status code</summary>
+	/// <value>true if the message was already output to the client.</value>
 	public virtual int StatusCode => statusCode;
 }

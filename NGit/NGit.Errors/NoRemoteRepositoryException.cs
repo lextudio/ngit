@@ -12,32 +12,18 @@ namespace NGit.Errors;
 using Sharpen;
 using URIish = NGit.Transport.URIish;
 
-/*
- * Indicates a remote repository does not exist.
- */
+/// <summary>Indicates a remote repository does not exist.</summary>
 public class NoRemoteRepositoryException : TransportException {
-	/*
-	 * Constructs an exception indicating a repository does not exist.
-	 *
-	 * @param uri
-	 *            URI used for transport
-	 * @param s
-	 *            message
-	 */
+	/// <summary>Constructs an exception indicating a repository does not exist.</summary>
+	/// <param name="uri">URI used for transport</param>
+	/// <param name="s">message</param>
 	public NoRemoteRepositoryException(URIish uri, string s) : base(uri, s) {
 	}
 
-	/*
-	 * Constructs an exception indicating a repository does not exist.
-	 *
-	 * @param uri
-	 *            URI used for transport
-	 * @param s
-	 *            message
-	 * @param cause
-	 *            root cause exception
-	 * @since 5.13.1
-	 */
+	/// <summary>Constructs an exception indicating a repository does not exist.</summary>
+	/// <param name="uri">URI used for transport</param>
+	/// <param name="s">message</param>
+	/// <param name="cause">root cause exception</param>
 	public NoRemoteRepositoryException(URIish uri, string s, System.Exception cause) : base(uri, s, cause) {
 	}
 }

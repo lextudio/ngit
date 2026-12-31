@@ -13,74 +13,68 @@ using Sharpen;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectStream = NGit.ObjectStream;
 
-/*
- * Index structure of lines/blocks in one file.
- * <p>
- * This structure can be used to compute an approximation of the similarity
- * between two files. The index is used by
- * {@link org.eclipse.jgit.diff.SimilarityRenameDetector} to compute scores
- * between files.
- * <p>
- * To save space in memory, this index uses a space efficient encoding which
- * will not exceed 1 MiB per instance. The index starts out at a smaller size
- * (closer to 2 KiB), but may grow as more distinct blocks within the scanned
- * file are discovered.
- *
- * @since 4.0
- */
+/// <summary>Index structure of lines/blocks in one file.</summary>
+/// <remarks>
+/// <para>
+/// This structure can be used to compute an approximation of the similarity
+/// between two files. The index is used by
+/// <see cref="SimilarityRenameDetector"/> to compute scores
+/// between files.
+/// </para><para>
+/// To save space in memory, this index uses a space efficient encoding which
+/// will not exceed 1 MiB per instance. The index starts out at a smaller size
+/// (closer to 2 KiB), but may grow as more distinct blocks within the scanned
+/// file are discovered.</para>
+/// </remarks>
 public class SimilarityIndex {
-	/* A special {@link TableFullException} used in place of OutOfMemoryError. */
+	/// <summary>
+	/// A special <see cref="SimilarityIndex.TableFullException"/> used in place of OutOfMemoryError.
+	/// </summary>
 	public static readonly SimilarityIndex.TableFullException TABLE_FULL_OUT_OF_MEMORY = new SimilarityIndex.TableFullException();
 
-	/*
-	 * Shift to apply before storing a key.
-	 * <p>
-	 * Within the 64 bit table record space, we leave the highest bit unset so
-	 * all values are positive. The lower 32 bits to count bytes.
-	 */
+	/// <summary>Shift to apply before storing a key.</summary>
+	/// <remarks>
+	/// Within the 64 bit table record space, we leave the highest bit unset so
+	/// all values are positive. The lower 32 bits to count bytes.
+	/// </remarks>
 	private const int KEY_SHIFT = 32;
 
-	/* Maximum value of the count field, also mask to extract the count. */
+	/// <summary>Maximum value of the count field, also mask to extract the count.</summary>
 	private const long MAX_COUNT = (1L << KEY_SHIFT) - 1;
 
-	/*
-	 * Total amount of bytes hashed into the structure, including \n. This is
-	 * usually the size of the file minus number of CRLF encounters.
-	 */
+	/// <summary>
+	/// Total amount of bytes hashed into the structure, including \n. This is
+	/// usually the size of the file minus number of CRLF encounters.
+	/// </summary>
 	private long hashedCnt;
 
-	/* Number of non-zero entries in {@link #idHash}. */
+	/// <summary>Number of non-zero entries in <c>idHash</c>.</summary>
 	private int idSize;
 
-	/* {@link #idSize} that triggers {@link #idHash} to double in size. */
+	/// <summary><c>idSize</c> that triggers <c>idHash</c> to double in size.</summary>
 	private int idGrowAt;
 
-	/*
-	 * Pairings of content keys and counters.
-	 * <p>
-	 * Slots in the table are actually two ints wedged into a single long. The
-	 * upper 32 bits stores the content key, and the remaining lower bits stores
-	 * the number of bytes associated with that key. Empty slots are denoted by
-	 * 0, which cannot occur because the count cannot be 0. Values can only be
-	 * positive, which we enforce during key addition.
-	 */
+	/// <summary>Pairings of content keys and counters.</summary>
+	/// <remarks>
+	/// Slots in the table are actually two ints wedged into a single long. The
+	/// upper 32 bits stores the content key, and the remaining lower bits stores
+	/// the number of bytes associated with that key. Empty slots are denoted by
+	/// 0, which cannot occur because the count cannot be 0. Values can only be
+	/// positive, which we enforce during key addition.
+	/// </remarks>
 	private long[] idHash;
 
-	/* {@code idHash.length == 1 << idHashBits}. */
+	/// <summary><c>idHash.length == 1 &lt;&lt; idHashBits</c>.</summary>
 	private int idHashBits;
 
-	/*
-	 * Create a new similarity index for the given object
-	 *
-	 * @param obj
-	 *            the object to hash
-	 * @return similarity index for this object
-	 * @throws java.io.IOException
-	 *             file contents cannot be read from the repository.
-	 * @throws org.eclipse.jgit.diff.SimilarityIndex.TableFullException
-	 *             object hashing overflowed the storage capacity of the
-	 *             SimilarityIndex.
-	 */
+	/// <summary>Create a new similarity index for the given object</summary>
+	/// <param name="obj">the object to hash</param>
+	/// <returns>similarity index for this object</returns>
+	/// <exception cref="System.IO.IOException">file contents cannot be read from the repository.</exception>
+	/// <exception cref="SimilarityIndex.TableFullException">
+	/// object hashing overflowed the storage capacity of the
+	///             SimilarityIndex.
+	/// </exception>
 	public static SimilarityIndex Create(ObjectLoader obj) {
 		SimilarityIndex idx = new SimilarityIndex();
 		idx.Hash(obj);
@@ -184,11 +178,8 @@ public class SimilarityIndex {
 		}
 	}
 
-	/*
-	 * Sort the internal table so it can be used for efficient scoring.
-	 * <p>
-	 * Once sorted, additional lines/blocks cannot be added to the index.
-	 */
+	/// <summary>Sort the internal table so it can be used for efficient scoring.</summary>
+	/// <remarks>Once sorted, additional lines/blocks cannot be added to the index.</remarks>
 	internal virtual void Sort() {
 		// Sort the array. All of the empty space will wind up at the front,
 		// because we forced all of the keys to always be positive. Later
@@ -197,26 +188,23 @@ public class SimilarityIndex {
 		Arrays.Sort(idHash);
 	}
 
-	/*
-	 * Compute the similarity score between this index and another.
-	 * <p>
-	 * A region of a file is defined as a line in a text file or a fixed-size
-	 * block in a binary file. To prepare an index, each region in the file is
-	 * hashed; the values and counts of hashes are retained in a sorted table.
-	 * Define the similarity fraction F as the count of matching regions
-	 * between the two files divided between the maximum count of regions in
-	 * either file. The similarity score is F multiplied by the maxScore
-	 * constant, yielding a range [0, maxScore]. It is defined as maxScore for
-	 * the degenerate case of two empty files.
-	 * <p>
-	 * The similarity score is symmetrical; i.e. a.score(b) == b.score(a).
-	 *
-	 * @param dst
-	 *            the other index
-	 * @param maxScore
-	 *            the score representing a 100% match
-	 * @return the similarity score
-	 */
+	/// <summary>Compute the similarity score between this index and another.</summary>
+	/// <param name="dst">the other index</param>
+	/// <param name="maxScore">the score representing a 100% match</param>
+	/// <returns>the similarity score</returns>
+	/// <remarks>
+	/// <para>
+	/// A region of a file is defined as a line in a text file or a fixed-size
+	/// block in a binary file. To prepare an index, each region in the file is
+	/// hashed; the values and counts of hashes are retained in a sorted table.
+	/// Define the similarity fraction F as the count of matching regions
+	/// between the two files divided between the maximum count of regions in
+	/// either file. The similarity score is F multiplied by the maxScore
+	/// constant, yielding a range [0, maxScore]. It is defined as maxScore for
+	/// the degenerate case of two empty files.
+	/// </para><para>
+	/// The similarity score is symmetrical; i.e. a.score(b) == b.score(a).</para>
+	/// </remarks>
 	public virtual int Score(SimilarityIndex dst, int maxScore) {
 		long max = JavaMath.Max(hashedCnt, dst.hashedCnt);
 		if (max == 0) {
@@ -388,7 +376,7 @@ public class SimilarityIndex {
 		return v & MAX_COUNT;
 	}
 
-	/* Thrown by {@code create()} when file is too large. */
+	/// <summary>Thrown by <c>create()</c> when file is too large.</summary>
 	public class TableFullException : System.Exception {
 	}
 }

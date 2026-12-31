@@ -11,32 +11,27 @@ namespace NGit.Internal.Transport.Sshd.Auth;
 
 using Sharpen;
 
-/*
- * Abstract base class for {@link AuthenticationHandler}s encapsulating basic
- * common things.
- *
- * @param <ParameterType>
- *            defining the parameter type for the authentication
- * @param <TokenType>
- *            defining the token type for the authentication
- */
+/// <summary>
+/// Abstract base class for <see cref="AuthenticationHandler{ParameterType,TokenType}"/>s encapsulating basic
+/// common things.
+/// </summary>
+/// <typeparam name="ParameterType">defining the parameter type for the authentication</typeparam>
+/// <typeparam name="TokenType">defining the token type for the authentication</typeparam>
 public abstract class AbstractAuthenticationHandler<ParameterType, TokenType> : AuthenticationHandler<ParameterType, TokenType> {
-	/* The {@link InetSocketAddress} or the proxy to connect to. */
+	/// <summary>The <c>InetSocketAddress</c> or the proxy to connect to.</summary>
 	protected internal InetSocketAddress proxy;
 
-	/* The last set parameters. */
+	/// <summary>The last set parameters.</summary>
 	protected internal ParameterType @params;
 
-	/* A flag telling whether this authentication is done. */
+	/// <summary>A flag telling whether this authentication is done.</summary>
 	protected internal bool done;
 
-	/*
-	 * Creates a new {@link AbstractAuthenticationHandler} to authenticate with
-	 * the given {@code proxy}.
-	 *
-	 * @param proxy
-	 *            the {@link InetSocketAddress} of the proxy to connect to
-	 */
+	/// <summary>
+	/// Creates a new <see cref="AbstractAuthenticationHandler{ParameterType,TokenType}"/> to authenticate with
+	/// the given <c>proxy</c>.
+	/// </summary>
+	/// <param name="proxy">the <c>InetSocketAddress</c> of the proxy to connect to</param>
 	public AbstractAuthenticationHandler(InetSocketAddress proxy) {
 		this.proxy = proxy;
 	}

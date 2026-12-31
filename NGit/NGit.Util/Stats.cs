@@ -11,13 +11,11 @@ namespace NGit.Util;
 
 using Sharpen;
 
-/*
- * Simple double statistics, computed incrementally, variance and standard
- * deviation using Welford's online algorithm, see
- * https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance#Welford's_online_algorithm
- *
- * @since 5.1.9
- */
+/// <summary>
+/// Simple double statistics, computed incrementally, variance and standard
+/// deviation using Welford's online algorithm, see
+/// https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance#Welford's_online_algorithm
+/// </summary>
 public class Stats {
 	private int n = 0;
 
@@ -29,12 +27,8 @@ public class Stats {
 
 	private double sum = 0.0;
 
-	/*
-	 * Add a value
-	 *
-	 * @param x
-	 *            value
-	 */
+	/// <summary>Add a value</summary>
+	/// <param name="x">value</param>
 	public virtual void Add(double x) {
 		n++;
 		min = n == 1 ? x : JavaMath.Min(min, x);
@@ -44,20 +38,14 @@ public class Stats {
 		sum += d * d * (n - 1) / n;
 	}
 
-	/*
-	 * Returns the number of added values
-	 *
-	 * @return  the number of added values
-	 */
+	/// <summary>Returns the number of added values</summary>
+	/// <returns>the number of added values</returns>
 	public virtual int Count() {
 		return n;
 	}
 
-	/*
-	 * Returns the smallest value added
-	 *
-	 * @return the smallest value added
-	 */
+	/// <summary>Returns the smallest value added</summary>
+	/// <returns>the smallest value added</returns>
 	public virtual double Min() {
 		if (n < 1) {
 			return Double.NaN;
@@ -65,11 +53,8 @@ public class Stats {
 		return min;
 	}
 
-	/*
-	 * Returns the biggest value added
-	 *
-	 * @return the biggest value added
-	 */
+	/// <summary>Returns the biggest value added</summary>
+	/// <returns>the biggest value added</returns>
 	public virtual double Max() {
 		if (n < 1) {
 			return Double.NaN;
@@ -77,11 +62,8 @@ public class Stats {
 		return max;
 	}
 
-	/*
-	 * Returns the average of the added values
-	 *
-	 * @return the average of the added values
-	 */
+	/// <summary>Returns the average of the added values</summary>
+	/// <returns>the average of the added values</returns>
 	public virtual double Avg() {
 		if (n < 1) {
 			return Double.NaN;
@@ -89,11 +71,8 @@ public class Stats {
 		return avg;
 	}
 
-	/*
-	 * Returns the variance of the added values
-	 *
-	 * @return the variance of the added values
-	 */
+	/// <summary>Returns the variance of the added values</summary>
+	/// <returns>the variance of the added values</returns>
 	public virtual double Var() {
 		if (n < 2) {
 			return Double.NaN;
@@ -101,11 +80,8 @@ public class Stats {
 		return sum / (n - 1);
 	}
 
-	/*
-	 * Returns the standard deviation of the added values
-	 *
-	 * @return the standard deviation of the added values
-	 */
+	/// <summary>Returns the standard deviation of the added values</summary>
+	/// <returns>the standard deviation of the added values</returns>
 	public virtual double Stddev() {
 		return JavaMath.Sqrt(this.Var());
 	}

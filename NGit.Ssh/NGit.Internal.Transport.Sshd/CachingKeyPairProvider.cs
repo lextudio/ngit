@@ -19,30 +19,25 @@ using NamedResource = SshdSharp.Common.NamedResource;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * A {@link FileKeyPairProvider} that uses an external {@link KeyCache}.
- */
+/// <summary>A <see cref="FileKeyPairProvider"/> that uses an external <see cref="KeyCache"/>.</summary>
 public class CachingKeyPairProvider : FileKeyPairProvider, Iterable<KeyPair> {
-	/*
-	 * An attribute set on the {@link SessionContext} recording loaded keys by
-	 * fingerprint. This enables us to provide nicer output by showing key
-	 * paths, if possible. Users can identify key identities used easier by
-	 * filename than by fingerprint.
-	 */
+	/// <summary>
+	/// An attribute set on the <see cref="SessionContext"/> recording loaded keys by
+	/// fingerprint. This enables us to provide nicer output by showing key
+	/// paths, if possible. Users can identify key identities used easier by
+	/// filename than by fingerprint.
+	/// </summary>
 	public static readonly AttributeRepository.AttributeKey<Map<string, Path>> KEY_PATHS_BY_FINGERPRINT = new AttributeRepository.AttributeKey<Map<string, Path>>();
 
 	private readonly KeyCache cache;
 
-	/*
-	 * Creates a new {@link CachingKeyPairProvider} using the given
-	 * {@link KeyCache}. If the cache is {@code null}, this is a simple
-	 * {@link FileKeyPairProvider}.
-	 *
-	 * @param paths
-	 *            to load keys from
-	 * @param cache
-	 *            to use, may be {@code null} if no external caching is desired
-	 */
+	/// <summary>
+	/// Creates a new <see cref="CachingKeyPairProvider"/> using the given
+	/// <see cref="KeyCache"/>. If the cache is <c>null</c>, this is a simple
+	/// <see cref="FileKeyPairProvider"/>.
+	/// </summary>
+	/// <param name="paths">to load keys from</param>
+	/// <param name="cache">to use, may be <c>null</c> if no external caching is desired</param>
 	public CachingKeyPairProvider(List<Path> paths, KeyCache cache) : base(paths) {
 		this.cache = cache;
 	}

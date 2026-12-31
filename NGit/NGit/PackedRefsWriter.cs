@@ -16,74 +16,58 @@ namespace NGit;
 using Sharpen;
 using RefDirectory = NGit.Internal.Storage.File.RefDirectory;
 
-/*
- * Writes out refs to {@link org.eclipse.jgit.lib.Constants#PACKED_REFS} file by
- * computing and applying all the missing traits for optimized reads.
- *
- * @since 7.7
- */
+/// <summary>
+/// Writes out refs to <see cref="Constants.PACKED_REFS"/> file by
+/// computing and applying all the missing traits for optimized reads.
+/// </summary>
 public abstract class PackedRefsWriter {
-	/* Refs to be written. */
+	/// <summary>Refs to be written.</summary>
 	protected internal Collection<Ref> refs;
 
-	/* Traits that are applicable to the refs. */
+	/// <summary>Traits that are applicable to the refs.</summary>
 	protected internal readonly EnumSet<PackedRefsTrait> traits;
 
-	/*
-	 * <p>
-	 * Constructor for PackedRefsWriter.
-	 * </p>
-	 *
-	 * @param refs
-	 *            the complete set of references. This should have been computed
-	 *            by applying updates to the advertised refs already discovered.
-	 * @param traits
-	 *            traits that are applicable to the refs. If any traits are
-	 *            missing, they would be applied before writing, but the
-	 *            specified traits are not re-computed/checked.
-	 * @param refDb
-	 *            refDb where the packed-refs file should be written.
-	 *
-	 * @throws IOException
-	 *             if it is not able to peel any of the tags.
-	 * @since 7.7
-	 */
+	/// <summary>Constructor for PackedRefsWriter.</summary>
+	/// <param name="refs">
+	/// the complete set of references. This should have been computed
+	///            by applying updates to the advertised refs already discovered.
+	/// </param>
+	/// <param name="traits">
+	/// traits that are applicable to the refs. If any traits are
+	///            missing, they would be applied before writing, but the
+	///            specified traits are not re-computed/checked.
+	/// </param>
+	/// <param name="refDb">refDb where the packed-refs file should be written.</param>
+	/// <exception cref="System.IO.IOException">if it is not able to peel any of the tags.</exception>
 	public PackedRefsWriter(Collection<Ref> refs, EnumSet<PackedRefsTrait> traits, RefDatabase refDb) : this(refs, traits) {
 		ApplyMissingTraits(refDb);
 	}
 
-	/*
-	 * <p>
-	 * Constructor for PackedRefsWriter.
-	 * </p>
-	 *
-	 * <p>
-	 * Stores the provided refs and traits without applying any missing traits.
-	 * Intended for use by subclasses that manage trait application themselves.
-	 * </p>
-	 *
-	 * @param refs
-	 *            the complete set of references. This should have been computed
-	 *            by applying updates to the advertised refs already discovered.
-	 * @param traits
-	 *            traits that are applicable to the refs.
-	 */
+	/// <summary>Constructor for PackedRefsWriter.</summary>
+	/// <param name="refs">
+	/// the complete set of references. This should have been computed
+	///            by applying updates to the advertised refs already discovered.
+	/// </param>
+	/// <param name="traits">traits that are applicable to the refs.</param>
+	/// <remarks>
+	/// Stores the provided refs and traits without applying any missing traits.
+	/// Intended for use by subclasses that manage trait application themselves.
+	/// </remarks>
 	protected internal PackedRefsWriter(Collection<Ref> refs, EnumSet<PackedRefsTrait> traits) {
 		this.refs = refs;
 		this.traits = traits;
 	}
 
-	/*
-	 * Rebuild the {@link org.eclipse.jgit.lib.Constants#INFO_REFS}.
-	 * <p>
-	 * This method rebuilds the contents of the
-	 * {@link org.eclipse.jgit.lib.Constants#INFO_REFS} file to match the passed
-	 * list of references.
-	 *
-	 * @throws java.io.IOException
-	 *             writing is not supported, or attempting to write the file
-	 *             failed, possibly due to permissions or remote disk full, etc.
-	 */
+	/// <summary>Rebuild the <see cref="Constants.INFO_REFS"/>.</summary>
+	/// <exception cref="System.IO.IOException">
+	/// writing is not supported, or attempting to write the file
+	///             failed, possibly due to permissions or remote disk full, etc.
+	/// </exception>
+	/// <remarks>
+	/// This method rebuilds the contents of the
+	/// <see cref="Constants.INFO_REFS"/> file to match the passed
+	/// list of references.
+	/// </remarks>
 	public virtual void WriteInfoRefs() {
 		StringWriter w = new StringWriter();
 		char[] tmp = new char[Constants.OBJECT_ID_STRING_LENGTH];
@@ -117,18 +101,17 @@ public abstract class PackedRefsWriter {
 		WriteFile(Constants.INFO_REFS, Constants.Encode(w.ToString()));
 	}
 
-	/*
-	 * Rebuild the {@link org.eclipse.jgit.lib.Constants#PACKED_REFS} file.
-	 * <p>
-	 * This method rebuilds the contents of the
-	 * {@link org.eclipse.jgit.lib.Constants#PACKED_REFS} file to match the
-	 * passed list of references, including only those refs that have a storage
-	 * type of {@link org.eclipse.jgit.lib.Ref.Storage#PACKED}.
-	 *
-	 * @throws java.io.IOException
-	 *             writing is not supported, or attempting to write the file
-	 *             failed, possibly due to permissions or remote disk full, etc.
-	 */
+	/// <summary>Rebuild the <see cref="Constants.PACKED_REFS"/> file.</summary>
+	/// <exception cref="System.IO.IOException">
+	/// writing is not supported, or attempting to write the file
+	///             failed, possibly due to permissions or remote disk full, etc.
+	/// </exception>
+	/// <remarks>
+	/// This method rebuilds the contents of the
+	/// <see cref="Constants.PACKED_REFS"/> file to match the
+	/// passed list of references, including only those refs that have a storage
+	/// type of <see cref="Ref.Storage.PACKED"/>.
+	/// </remarks>
 	public virtual void WritePackedRefs() {
 		StringWriter w = new StringWriter();
 		w.Write(RefDirectory.PACKED_REFS_HEADER);
@@ -161,11 +144,8 @@ public abstract class PackedRefsWriter {
 		WriteFile(Constants.PACKED_REFS, Constants.Encode(w.ToString()));
 	}
 
-	/*
-	 * Access the new refs after all the necessary traits were applied.
-	 *
-	 * @return refs with all the traits applied
-	 */
+	/// <summary>Access the new refs after all the necessary traits were applied.</summary>
+	/// <returns>refs with all the traits applied</returns>
 	public virtual global::NGit.Util.RefList<Ref> AsRefList() {
 		global::NGit.Util.RefList.Builder<Ref> builder = new global::NGit.Util.RefList.Builder<Ref>(this.refs.Size());
 		foreach (Ref each in refs) {
@@ -174,17 +154,13 @@ public abstract class PackedRefsWriter {
 		return builder.ToRefList();
 	}
 
-	/*
-	 * Handles actual writing of ref files to the git repository, which may
-	 * differ slightly depending on the destination and transport.
-	 *
-	 * @param file
-	 *            path to ref file.
-	 * @param content
-	 *            byte content of file to be written.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Handles actual writing of ref files to the git repository, which may
+	/// differ slightly depending on the destination and transport.
+	/// </summary>
+	/// <param name="file">path to ref file.</param>
+	/// <param name="content">byte content of file to be written.</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal abstract void WriteFile(string file, byte[] content);
 
 	private void ApplyMissingTraits(RefDatabase refDb) {

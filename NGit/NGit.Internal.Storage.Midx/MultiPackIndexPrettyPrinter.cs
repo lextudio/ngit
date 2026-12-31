@@ -13,18 +13,11 @@ using Sharpen;
 using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Prints a multipack index file in a human-readable format.
- *
- * @since 7.2
- */
+/// <summary>Prints a multipack index file in a human-readable format.</summary>
 public class MultiPackIndexPrettyPrinter {
-	/*
-	 * Writes to out, in human-readable format, the multipack index in rawMidx
-	 *
-	 * @param rawMidx the bytes of a multipack index
-	 * @param out a writer
-	 */
+	/// <summary>Writes to out, in human-readable format, the multipack index in rawMidx</summary>
+	/// <param name="rawMidx">the bytes of a multipack index</param>
+	/// <param name="out">a writer</param>
 	public static void PrettyPrint(byte[] rawMidx, PrintWriter @out) {
 		// Header (12 bytes)
 		@out.Println("[ 0] Magic: " + Strings.New(rawMidx, 0, 4, StandardCharsets.UTF_8));
@@ -148,12 +141,12 @@ public class MultiPackIndexPrettyPrinter {
 			this.startOffset = startOffset;
 		}
 
-		/* @return chunkName */
+		/// <returns>chunkName</returns>
 		public string ChunkName() {
 			return chunkName;
 		}
 
-		/* @return startOffset */
+		/// <returns>startOffset</returns>
 		public long StartOffset() {
 			return startOffset;
 		}

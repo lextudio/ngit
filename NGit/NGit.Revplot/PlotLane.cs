@@ -11,18 +11,12 @@ namespace NGit.Revplot;
 
 using Sharpen;
 
-/*
- * A line space within the graph.
- * <p>
- * Commits are strung onto a lane. For many UIs a lane represents a column.
- */
+/// <summary>A line space within the graph.</summary>
+/// <remarks>Commits are strung onto a lane. For many UIs a lane represents a column.</remarks>
 public class PlotLane {
 	internal int position;
 
-	/*
-	 * Logical location of this lane within the graphing plane.
-	 *
-	 * @return location of this lane, 0 through the maximum number of lanes.
-	 */
+	/// <summary>Logical location of this lane within the graphing plane.</summary>
+	/// <value>location of this lane, 0 through the maximum number of lanes.</value>
 	public virtual int Position => position;
 }

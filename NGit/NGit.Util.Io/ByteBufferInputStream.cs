@@ -12,20 +12,12 @@ namespace NGit.Util.Io;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * An {@link InputStream} backed by a {@link ByteBuffer}.
- *
- * @since 6.8
- */
+/// <summary>An <c>InputStream</c> backed by a <c>ByteBuffer</c>.</summary>
 public class ByteBufferInputStream : InputStream {
 	private ByteBuffer buf;
 
-	/*
-	 * Creates a {@link ByteBufferInputStream}
-	 *
-	 * @param buf
-	 *            the ByteBuffer backing the stream
-	 */
+	/// <summary>Creates a <see cref="ByteBufferInputStream"/></summary>
+	/// <param name="buf">the ByteBuffer backing the stream</param>
 	public ByteBufferInputStream(ByteBuffer buf) {
 		this.buf = buf;
 	}

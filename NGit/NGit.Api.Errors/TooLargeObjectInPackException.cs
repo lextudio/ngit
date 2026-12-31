@@ -39,30 +39,19 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when PackParser finds an object larger than a predefined
- * limit
- *
- * @since 4.4
- */
+/// <summary>
+/// Exception thrown when PackParser finds an object larger than a predefined
+/// limit
+/// </summary>
 public class TooLargeObjectInPackException : TransportException {
-	/*
-	 * Constructor for TooLargeObjectInPackException
-	 *
-	 * @param msg
-	 *            message describing the transport failure.
-	 */
+	/// <summary>Constructor for TooLargeObjectInPackException</summary>
+	/// <param name="msg">message describing the transport failure.</param>
 	public TooLargeObjectInPackException(string msg) : base(msg) {
 	}
 
-	/*
-	 * Constructor for TooLargeObjectInPackException
-	 *
-	 * @param msg
-	 *            message describing the transport exception.
-	 * @param cause
-	 *            why the transport failed.
-	 */
+	/// <summary>Constructor for TooLargeObjectInPackException</summary>
+	/// <param name="msg">message describing the transport exception.</param>
+	/// <param name="cause">why the transport failed.</param>
 	public TooLargeObjectInPackException(string msg, System.Exception cause) : base(msg, cause) {
 	}
 }

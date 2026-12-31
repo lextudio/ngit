@@ -13,9 +13,7 @@ using Sharpen;
 using CheckoutEntry = NGit.CheckoutEntry;
 using ReflogEntry = NGit.ReflogEntry;
 
-/*
- * Parsed information about a checkout.
- */
+/// <summary>Parsed information about a checkout.</summary>
 public class CheckoutEntryImpl : CheckoutEntry {
 	internal const string CHECKOUT_MOVING_FROM = "checkout: moving from ";
 

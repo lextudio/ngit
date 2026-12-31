@@ -11,12 +11,10 @@ namespace NGit.Transport.Sshd;
 
 using Sharpen;
 
-/*
- * A simple {@link KeyCache}. JGit uses one such cache in its
- * {@link SshdSessionFactory} to avoid loading keys multiple times.
- *
- * @since 5.2
- */
+/// <summary>
+/// A simple <see cref="KeyCache"/>. JGit uses one such cache in its
+/// <see cref="SshdSessionFactory"/> to avoid loading keys multiple times.
+/// </summary>
 public class JGitKeyCache : KeyCache {
 	private AtomicReference<Map<Path, KeyPair>> cache = new AtomicReference<Map<Path, KeyPair>>(new ConcurrentHashMap<Path, KeyPair>());
 

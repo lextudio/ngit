@@ -14,29 +14,25 @@ using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Includes tree entries only if they end with the configured path (suffix
- * match).
- * <p>
- * For example, <code>PathSuffixFilter.create(".txt")</code> will match all
- * paths ending in <code>.txt</code>.
- * <p>
- * Using this filter is recommended instead of filtering the entries using
- * {@link org.eclipse.jgit.treewalk.TreeWalk#getPathString()} and
- * <code>endsWith</code> or some other type of string match function.
- */
+/// <summary>
+/// Includes tree entries only if they end with the configured path (suffix
+/// match).
+/// </summary>
+/// <remarks>
+/// <para>
+/// For example, <c>PathSuffixFilter.create(".txt")</c> will match all
+/// paths ending in <c>.txt</c>.
+/// </para><para>
+/// Using this filter is recommended instead of filtering the entries using
+/// <see cref="TreeWalk.PathString"/> and
+/// <c>endsWith</c> or some other type of string match function.</para>
+/// </remarks>
 public class PathSuffixFilter : TreeFilter {
-	/*
-	 * Create a new tree filter for a user supplied path suffix.
-	 * <p>
-	 * Path strings use '/' to delimit directories on all platforms.
-	 *
-	 * @param path
-	 *            the path suffix to filter on. Must not be the empty string.
-	 * @return a new filter for the requested path.
-	 * @throws java.lang.IllegalArgumentException
-	 *             the path supplied was the empty string.
-	 */
+	/// <summary>Create a new tree filter for a user supplied path suffix.</summary>
+	/// <param name="path">the path suffix to filter on. Must not be the empty string.</param>
+	/// <returns>a new filter for the requested path.</returns>
+	/// <exception cref="System.ArgumentException">the path supplied was the empty string.</exception>
+	/// <remarks>Path strings use '/' to delimit directories on all platforms.</remarks>
 	public static PathSuffixFilter Create(string path) {
 		if (path.Length == 0) {
 			throw new System.ArgumentException(JGitText.Get().emptyPathNotPermitted);

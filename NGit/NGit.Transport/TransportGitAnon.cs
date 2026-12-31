@@ -16,13 +16,12 @@ using JGitText = NGit.Internal.JGitText;
 using Repository = NGit.Repository;
 using TransportException = NGit.Errors.TransportException;
 
-/*
- * Transport through a git-daemon waiting for anonymous TCP connections.
- * <p>
- * This transport supports the <code>git://</code> protocol, usually run on
- * the IANA registered port 9418. It is a popular means for distributing open
- * source projects, as there are no authentication or authorization overheads.
- */
+/// <summary>Transport through a git-daemon waiting for anonymous TCP connections.</summary>
+/// <remarks>
+/// This transport supports the <c>git://</c> protocol, usually run on
+/// the IANA registered port 9418. It is a popular means for distributing open
+/// source projects, as there are no authentication or authorization overheads.
+/// </remarks>
 internal class TransportGitAnon : TcpTransport, PackTransport {
 	internal const int GIT_PORT = Daemon.DEFAULT_PORT;
 

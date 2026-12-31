@@ -11,16 +11,10 @@ namespace NGit.Events;
 
 using Sharpen;
 
-/*
- * Receives {@link org.eclipse.jgit.events.RefsChangedEvent}s.
- */
+/// <summary>Receives <see cref="RefsChangedEvent"/>s.</summary>
 public interface RefsChangedListener : RepositoryListener {
-	/*
-	 * Invoked when any reference changes.
-	 *
-	 * @param event
-	 *            information about the changes.
-	 */
+	/// <summary>Invoked when any reference changes.</summary>
+	/// <param name="event">information about the changes.</param>
 	void OnRefsChanged(RefsChangedEvent @event);
 }
 

@@ -12,12 +12,12 @@ namespace NGit.Internal.Storage.File;
 using Sharpen;
 using NB = NGit.Util.NB;
 
-/*
- * An implementation of {@link DataOutput} that only handles
- * {@link #writeInt(int)} and {@link #writeLong(long)} using the Git conversion
- * utilities for network byte order handling. This is needed to write
- * {@link com.googlecode.javaewah.EWAHCompressedBitmap}s.
- */
+/// <summary>
+/// An implementation of <c>DataOutput</c> that only handles
+/// <c>writeInt(int)</c> and <c>writeLong(long)</c> using the Git conversion
+/// utilities for network byte order handling. This is needed to write
+/// <c>com.googlecode.javaewah.EWAHCompressedBitmap</c>s.
+/// </summary>
 internal class SimpleDataOutput : DataOutput {
 	private readonly OutputStream fd;
 

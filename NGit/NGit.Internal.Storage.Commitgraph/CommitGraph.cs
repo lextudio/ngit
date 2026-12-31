@@ -11,23 +11,26 @@ namespace NGit.Internal.Storage.Commitgraph;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
+using Constants = NGit.Constants;
 using ObjectId = NGit.ObjectId;
 
-/*
- * The CommitGraph is a supplemental data structure that accelerates commit
- * graph walks.
- * <p>
- * If a user downgrades or disables the <code>core.commitGraph</code> config
- * setting, then the existing object database is sufficient.
- * </p>
- * <p>
- * It stores the commit graph structure along with some extra metadata to speed
- * up graph walks. By listing commit OIDs in lexicographic order, we can
- * identify an integer position for each commit and refer to the parents of a
- * commit using those integer positions. We use binary search to find initial
- * commits and then use the integer positions for fast lookups during the walk.
- * </p>
- */
+/// <summary>
+/// The CommitGraph is a supplemental data structure that accelerates commit
+/// graph walks.
+/// </summary>
+/// <remarks>
+/// <para>
+/// If a user downgrades or disables the <c>core.commitGraph</c> config
+/// setting, then the existing object database is sufficient.
+/// </para>
+/// <para>
+/// It stores the commit graph structure along with some extra metadata to speed
+/// up graph walks. By listing commit OIDs in lexicographic order, we can
+/// identify an integer position for each commit and refer to the parents of a
+/// commit using those integer positions. We use binary search to find initial
+/// commits and then use the integer positions for fast lookups during the walk.
+/// </para>
+/// </remarks>
 public interface CommitGraph {
 	internal sealed class CommitGraph_1 : CommitGraph {
 		internal CommitGraph_1() {
@@ -52,100 +55,73 @@ public interface CommitGraph {
 		public long CommitCnt => 0;
 	}
 
-	/* Empty {@link CommitGraph} with no results. */
+	/// <summary>Empty <see cref="CommitGraph"/> with no results.</summary>
 	public static readonly CommitGraph EMPTY = new CommitGraph_1();
 
-	/*
-	 * Find the position in the commit-graph of the commit.
-	 * <p>
-	 * The position can only be used within the CommitGraph Instance you got it
-	 * from. That's because the graph position of the same commit may be
-	 * different in CommitGraph obtained at different times (eg., regenerated
-	 * new commit-graph).
-	 *
-	 * @param commit
-	 *            the commit for which the commit-graph position will be found.
-	 * @return the commit-graph position or -1 if the object was not found.
-	 */
+	/// <summary>Find the position in the commit-graph of the commit.</summary>
+	/// <param name="commit">the commit for which the commit-graph position will be found.</param>
+	/// <returns>the commit-graph position or -1 if the object was not found.</returns>
+	/// <remarks>
+	/// The position can only be used within the CommitGraph Instance you got it
+	/// from. That's because the graph position of the same commit may be
+	/// different in CommitGraph obtained at different times (eg., regenerated
+	/// new commit-graph).
+	/// </remarks>
 	int FindGraphPosition(AnyObjectId commit);
 
-	/*
-	 * Get the metadata of a commit。
-	 * <p>
-	 * This function runs in time O(1).
-	 * <p>
-	 * In the process of commit history traversal,
-	 * {@link CommitData#getParents()} makes us get the graphPos of the commit's
-	 * parents in advance, so that we can avoid O(logN) lookup and use O(1)
-	 * lookup instead.
-	 *
-	 * @param graphPos
-	 *            the position in the commit-graph of the object.
-	 * @return the metadata of a commit or null if it's not found.
-	 */
+	/// <summary>Get the metadata of a commit。</summary>
+	/// <param name="graphPos">the position in the commit-graph of the object.</param>
+	/// <returns>the metadata of a commit or null if it's not found.</returns>
+	/// <remarks>
+	/// <para>
+	/// This function runs in time O(1).
+	/// </para><para>
+	/// In the process of commit history traversal,
+	/// <see cref="CommitGraph.CommitData.Parents"/> makes us get the graphPos of the commit's
+	/// parents in advance, so that we can avoid O(logN) lookup and use O(1)
+	/// lookup instead.</para>
+	/// </remarks>
 	CommitGraph.CommitData GetCommitData(int graphPos);
 
-	/*
-	 * Get the object at the commit-graph position.
-	 *
-	 * @param graphPos
-	 *            the position in the commit-graph of the object.
-	 * @return the ObjectId or null if it's not found.
-	 */
+	/// <summary>Get the object at the commit-graph position.</summary>
+	/// <param name="graphPos">the position in the commit-graph of the object.</param>
+	/// <returns>the ObjectId or null if it's not found.</returns>
 	ObjectId GetObjectId(int graphPos);
 
-	/*
-	 * Get the changed path filter of the object at the commit-graph position.
-	 *
-	 * @param graphPos
-	 *            the position in the commit-graph of the object.
-	 * @return the bloom filter or null if it's not found.
-	 */
+	/// <summary>Get the changed path filter of the object at the commit-graph position.</summary>
+	/// <param name="graphPos">the position in the commit-graph of the object.</param>
+	/// <returns>the bloom filter or null if it's not found.</returns>
 	ChangedPathFilter GetChangedPathFilter(int graphPos);
 
-	/*
-	 * Obtain the total number of commits described by this commit-graph.
-	 *
-	 * @return number of commits in this commit-graph.
-	 */
+	/// <summary>Obtain the total number of commits described by this commit-graph.</summary>
+	/// <value>number of commits in this commit-graph.</value>
 	long CommitCnt { get; }
 
-	/*
-	 * Metadata of a commit in commit data chunk.
-	 */
+	/// <summary>Metadata of a commit in commit data chunk.</summary>
 	public interface CommitData {
-		/*
-		 * Get a reference to this commit's tree.
-		 *
-		 * @return tree of this commit.
-		 */
+		/// <summary>Get a reference to this commit's tree.</summary>
+		/// <value>tree of this commit.</value>
 		ObjectId Tree { get; }
 
-		/*
-		 * Obtain an array of all parents.
-		 * <p>
-		 * The method only provides the graph positions of parents in
-		 * commit-graph, call {@link CommitGraph#getObjectId(int)} to get the
-		 * real objectId.
-		 *
-		 * @return the array of parents.
-		 */
+		/// <summary>Obtain an array of all parents.</summary>
+		/// <value>the array of parents.</value>
+		/// <remarks>
+		/// The method only provides the graph positions of parents in
+		/// commit-graph, call <see cref="CommitGraph.GetObjectId"/> to get the
+		/// real objectId.
+		/// </remarks>
 		int[] Parents { get; }
 
-		/*
-		 * Time from the "committer" line.
-		 *
-		 * @return the commit time in seconds since EPOCH.
-		 */
+		/// <summary>Time from the "committer" line.</summary>
+		/// <value>the commit time in seconds since EPOCH.</value>
 		long CommitTime { get; }
 
-		/*
-		 * Get the generation number (the distance from the root) of the commit.
-		 *
-		 * @return the generation number or
-		 *         {@link org.eclipse.jgit.lib.Constants#COMMIT_GENERATION_NOT_COMPUTED}
-		 *         if the writer didn't calculate it.
-		 */
+		/// <summary>Get the generation number (the distance from the root) of the commit.</summary>
+		/// <value>
+		/// the generation number or
+		///         <see cref="Constants.COMMIT_GENERATION_NOT_COMPUTED"/>
+		///         if the writer didn't calculate it.
+		/// </value>
 		int Generation { get; }
 	}
 }

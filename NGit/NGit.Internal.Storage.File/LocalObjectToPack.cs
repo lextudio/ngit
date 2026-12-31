@@ -14,15 +14,15 @@ using AnyObjectId = NGit.AnyObjectId;
 using ObjectToPack = NGit.Internal.Storage.Pack.ObjectToPack;
 using StoredObjectRepresentation = NGit.Internal.Storage.Pack.StoredObjectRepresentation;
 
-/* {@link ObjectToPack} for {@link ObjectDirectory}. */
+/// <summary><see cref="ObjectToPack"/> for <see cref="ObjectDirectory"/>.</summary>
 internal class LocalObjectToPack : ObjectToPack {
-	/* Pack to reuse compressed data from, otherwise null. */
+	/// <summary>Pack to reuse compressed data from, otherwise null.</summary>
 	internal Pack pack;
 
-	/* Offset of the object's header in {@link #pack}. */
+	/// <summary>Offset of the object's header in <c>pack</c>.</summary>
 	internal long offset;
 
-	/* Length of the data section of the object. */
+	/// <summary>Length of the data section of the object.</summary>
 	internal long length;
 
 	internal LocalObjectToPack(AnyObjectId src, int type) : base(src, type) {

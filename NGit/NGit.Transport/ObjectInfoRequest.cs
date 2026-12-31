@@ -12,19 +12,12 @@ namespace NGit.Transport;
 using Sharpen;
 using ObjectId = NGit.ObjectId;
 
-/*
- * object-info request.
- *
- * <p>
- * This is the parsed request for an object-info call, used as input to
- * {@link ProtocolV2Hook}.
- *
- * @see <a href=
- *      "https://www.kernel.org/pub/software/scm/git/docs/technical/protocol-v2.html#_object_info">object-info
- *      documentation</a>
- *
- * @since 5.13
- */
+/// <summary>object-info request.</summary>
+/// <seealso href="https://www.kernel.org/pub/software/scm/git/docs/technical/protocol-v2.html#_object_info"/>
+/// <remarks>
+/// This is the parsed request for an object-info call, used as input to
+/// <see cref="ProtocolV2Hook"/>.
+/// </remarks>
 public sealed class ObjectInfoRequest {
 	private readonly List<ObjectId> objectIDs;
 
@@ -32,46 +25,33 @@ public sealed class ObjectInfoRequest {
 		this.objectIDs = objectIDs;
 	}
 
-	/*
-	 * Get object ids requested by the client
-	 *
-	 * @return object IDs that the client requested.
-	 */
+	/// <summary>Get object ids requested by the client</summary>
+	/// <value>object IDs that the client requested.</value>
 	public List<ObjectId> ObjectIDs => this.objectIDs;
 
-	/*
-	 * Create builder
-	 *
-	 * @return A builder of {@link ObjectInfoRequest}.
-	 */
+	/// <summary>Create builder</summary>
+	/// <returns>A builder of <see cref="ObjectInfoRequest"/>.</returns>
 	public static ObjectInfoRequest.Builder DoBuilder() {
 		return new ObjectInfoRequest.Builder();
 	}
 
-	/* A builder for {@link ObjectInfoRequest}. */
+	/// <summary>A builder for <see cref="ObjectInfoRequest"/>.</summary>
 	public sealed class Builder {
 		internal List<ObjectId> objectIDs = Collections.EmptyList<ObjectId>();
 
 		internal Builder() {
 		}
 
-		/*
-		 * Set object ids
-		 *
-		 * @param value
-		 *            of objectIds
-		 * @return the Builder
-		 */
+		/// <summary>Set object ids</summary>
+		/// <param name="value">of objectIds</param>
+		/// <returns>the Builder</returns>
 		public ObjectInfoRequest.Builder SetObjectIDs(List<ObjectId> value) {
 			objectIDs = value;
 			return this;
 		}
 
-		/*
-		 * Build the request
-		 *
-		 * @return ObjectInfoRequest the request
-		 */
+		/// <summary>Build the request</summary>
+		/// <returns>ObjectInfoRequest the request</returns>
 		public ObjectInfoRequest Build() {
 			return new ObjectInfoRequest(Collections.UnmodifiableList<ObjectId>(objectIDs));
 		}

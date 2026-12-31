@@ -11,28 +11,23 @@ namespace NGit.Transport.Sshd;
 
 using Sharpen;
 
-/*
- * A cache for {@link KeyPair}s.
- *
- * @since 5.2
- */
+/// <summary>A cache for <c>KeyPair</c>s.</summary>
 public interface KeyCache {
-	/*
-	 * Obtains a {@link KeyPair} from the cache. Implementations must be
-	 * thread-safe.
-	 *
-	 * @param path
-	 *            of the key
-	 * @param loader
-	 *            to load the key if it isn't present in the cache yet
-	 * @return the {@link KeyPair}, or {@code null} if not present and could not
-	 *         be loaded
-	 */
+	/// <summary>
+	/// Obtains a <c>KeyPair</c> from the cache. Implementations must be
+	/// thread-safe.
+	/// </summary>
+	/// <param name="path">of the key</param>
+	/// <param name="loader">to load the key if it isn't present in the cache yet</param>
+	/// <returns>
+	/// the <c>KeyPair</c>, or <c>null</c> if not present and could not
+	///         be loaded
+	/// </returns>
 	KeyPair Get(Path path, Function<Path, KeyPair> loader);
 
-	/*
-	 * Removes all {@link KeyPair} from this cache and destroys their private
-	 * keys. This cache instance must not be used anymore thereafter.
-	 */
+	/// <summary>
+	/// Removes all <c>KeyPair</c> from this cache and destroys their private
+	/// keys. This cache instance must not be used anymore thereafter.
+	/// </summary>
 	void Close();
 }

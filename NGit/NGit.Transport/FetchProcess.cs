@@ -33,28 +33,28 @@ using TransportException = NGit.Errors.TransportException;
 internal class FetchProcess {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(FetchProcess));
 
-	/* Transport we will fetch over. */
+	/// <summary>Transport we will fetch over.</summary>
 	private readonly Transport transport;
 
-	/* List of things we want to fetch from the remote repository. */
+	/// <summary>List of things we want to fetch from the remote repository.</summary>
 	private readonly Collection<RefSpec> toFetch;
 
-	/*
-	 * List of things we don't want to fetch from the remote repository or to
-	 * the local repository.
-	 */
+	/// <summary>
+	/// List of things we don't want to fetch from the remote repository or to
+	/// the local repository.
+	/// </summary>
 	private readonly Collection<RefSpec> negativeRefSpecs;
 
-	/* Set of refs we will actually wind up asking to obtain. */
+	/// <summary>Set of refs we will actually wind up asking to obtain.</summary>
 	private readonly HashMap<ObjectId, Ref> askFor = new HashMap<ObjectId, Ref>();
 
-	/* Objects we know we have locally. */
+	/// <summary>Objects we know we have locally.</summary>
 	private readonly HashSet<ObjectId> have = new HashSet<ObjectId>();
 
-	/* Updates to local tracking branches (if any). */
+	/// <summary>Updates to local tracking branches (if any).</summary>
 	private readonly ArrayList<TrackingRefUpdate> localUpdates = new ArrayList<TrackingRefUpdate>();
 
-	/* Records to be recorded into FETCH_HEAD. */
+	/// <summary>Records to be recorded into FETCH_HEAD.</summary>
 	private readonly ArrayList<FetchHeadRecord> fetchHeadUpdates = new ArrayList<FetchHeadRecord>();
 
 	private readonly ArrayList<PackLock> packLocks = new ArrayList<PackLock>();
@@ -574,17 +574,15 @@ internal class FetchProcess {
 		askFor.Put(id, new ObjectIdRef.Unpeeled(Ref.Storage.NETWORK, id.Name(), id));
 	}
 
-	/*
-	 * Whether a remote-derived fetch destination is safe to store: under
-	 * {@code refs/} and a valid ref name, matching native git's
-	 * {@code get_fetch_map()} funny-ref check. Applied to wildcard and tag
-	 * destinations, not to explicit caller-chosen ones like
-	 * {@code refs/pull/1/head:FETCH_HEAD}.
-	 *
-	 * @param name
-	 *            remote-derived local destination from a fetch refspec or tag.
-	 * @return {@code true} if it is safe to turn into a local ref update.
-	 */
+	/// <summary>
+	/// Whether a remote-derived fetch destination is safe to store: under
+	/// <c>refs/</c> and a valid ref name, matching native git's
+	/// <c>get_fetch_map()</c> funny-ref check. Applied to wildcard and tag
+	/// destinations, not to explicit caller-chosen ones like
+	/// <c>refs/pull/1/head:FETCH_HEAD</c>.
+	/// </summary>
+	/// <param name="name">remote-derived local destination from a fetch refspec or tag.</param>
+	/// <returns><c>true</c> if it is safe to turn into a local ref update.</returns>
 	private static bool IsValidFetchDestination(string name) {
 		return name.StartsWithOrdinal(Constants.R_REFS) && Repository.IsValidRefName(name);
 	}

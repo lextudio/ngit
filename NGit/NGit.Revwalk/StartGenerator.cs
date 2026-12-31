@@ -17,14 +17,13 @@ using JGitText = NGit.Internal.JGitText;
 using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 
-/*
- * Initial RevWalk generator that bootstraps a new walk.
- * <p>
- * Initially RevWalk starts with this generator as its chosen implementation.
- * The first request for a RevCommit from the RevWalk instance calls to our
- * {@link #next()} method, and we replace ourselves with the best Generator
- * implementation available based upon the current RevWalk configuration.
- */
+/// <summary>Initial RevWalk generator that bootstraps a new walk.</summary>
+/// <remarks>
+/// Initially RevWalk starts with this generator as its chosen implementation.
+/// The first request for a RevCommit from the RevWalk instance calls to our
+/// <c>next()</c> method, and we replace ourselves with the best Generator
+/// implementation available based upon the current RevWalk configuration.
+/// </remarks>
 internal class StartGenerator : Generator {
 	private readonly RevWalk walker;
 

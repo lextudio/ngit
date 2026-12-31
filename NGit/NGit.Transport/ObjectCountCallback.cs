@@ -10,30 +10,26 @@
 namespace NGit.Transport;
 
 using Sharpen;
+using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
 
-/*
- * A callback to tell caller the count of objects ASAP.
- *
- * @since 4.1
- */
+/// <summary>A callback to tell caller the count of objects ASAP.</summary>
 public interface ObjectCountCallback {
-	/*
-	 * Invoked when the
-	 * {@link org.eclipse.jgit.internal.storage.pack.PackWriter} has counted the
-	 * objects to be written to pack.
-	 * <p>
-	 * An {@code ObjectCountCallback} can use this information to decide whether
-	 * the
-	 * {@link org.eclipse.jgit.internal.storage.pack.PackWriter#writePack(ProgressMonitor, ProgressMonitor, OutputStream)}
-	 * operation should be aborted.
-	 * <p>
-	 * This callback will be called exactly once.
-	 *
-	 * @param objectCount
-	 *            the count of the objects.
-	 * @throws org.eclipse.jgit.transport.WriteAbortedException
-	 *             to indicate that the write operation should be aborted.
-	 */
+	/// <summary>
+	/// Invoked when the
+	/// <see cref="PackWriter"/> has counted the
+	/// objects to be written to pack.
+	/// </summary>
+	/// <param name="objectCount">the count of the objects.</param>
+	/// <exception cref="WriteAbortedException">to indicate that the write operation should be aborted.</exception>
+	/// <remarks>
+	/// <para>
+	/// An <c>ObjectCountCallback</c> can use this information to decide whether
+	/// the
+	/// <see cref="PackWriter.WritePack"/>
+	/// operation should be aborted.
+	/// </para><para>
+	/// This callback will be called exactly once.</para>
+	/// </remarks>
 	void SetObjectCount(long objectCount);
 }
 

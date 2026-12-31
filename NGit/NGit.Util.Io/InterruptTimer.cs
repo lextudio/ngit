@@ -12,40 +12,39 @@ namespace NGit.Util.Io;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Triggers an interrupt on the calling thread if it doesn't complete a block.
- * <p>
- * Classes can use this to trip an alarm interrupting the calling thread if it
- * doesn't complete a block within the specified timeout. Typical calling
- * pattern is:
- *
- * <pre>
- * private InterruptTimer myTimer = ...;
- * void foo() {
- *   try {
- *     myTimer.begin(timeout);
- *     // work
- *   } finally {
- *     myTimer.end();
- *   }
- * }
- * </pre>
- * <p>
- * An InterruptTimer is not recursive. To implement recursive timers,
- * independent InterruptTimer instances are required. A single InterruptTimer
- * may be shared between objects which won't recursively call each other.
- * <p>
- * Each InterruptTimer spawns one background thread to sleep the specified time
- * and interrupt the thread which called {@link #begin(int)}. It is up to the
- * caller to ensure that the operations within the work block between the
- * matched begin and end calls tests the interrupt flag (most IO operations do).
- * <p>
- * To terminate the background thread, use {@link #terminate()}. If the
- * application fails to terminate the thread, it will (eventually) terminate
- * itself when the InterruptTimer instance is garbage collected.
- *
- * @see TimeoutInputStream
- */
+/// <summary>Triggers an interrupt on the calling thread if it doesn't complete a block.</summary>
+/// <seealso cref="TimeoutInputStream"/>
+/// <remarks>
+/// <para>
+/// Classes can use this to trip an alarm interrupting the calling thread if it
+/// doesn't complete a block within the specified timeout. Typical calling
+/// pattern is:
+///
+/// <code>
+/// private InterruptTimer myTimer = ...;
+/// void foo() {
+///   try {
+///     myTimer.begin(timeout);
+///     // work
+///   } finally {
+///     myTimer.end();
+///   }
+/// }
+/// </code>
+/// </para><para>
+/// An InterruptTimer is not recursive. To implement recursive timers,
+/// independent InterruptTimer instances are required. A single InterruptTimer
+/// may be shared between objects which won't recursively call each other.
+/// </para><para>
+/// Each InterruptTimer spawns one background thread to sleep the specified time
+/// and interrupt the thread which called <see cref="InterruptTimer.Begin"/>. It is up to the
+/// caller to ensure that the operations within the work block between the
+/// matched begin and end calls tests the interrupt flag (most IO operations do).
+/// </para><para>
+/// To terminate the background thread, use <see cref="InterruptTimer.Terminate"/>. If the
+/// application fails to terminate the thread, it will (eventually) terminate
+/// itself when the InterruptTimer instance is garbage collected.</para>
+/// </remarks>
 public sealed class InterruptTimer {
 	private readonly InterruptTimer.AlarmState state;
 
@@ -53,21 +52,14 @@ public sealed class InterruptTimer {
 
 	internal readonly InterruptTimer.AutoKiller autoKiller;
 
-	/*
-	 * Create a new timer with a default thread name.
-	 */
+	/// <summary>Create a new timer with a default thread name.</summary>
 	public InterruptTimer() : this("JGit-InterruptTimer") {
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Create a new timer to signal on interrupt on the caller.
-	 * <p>
-	 * The timer thread is created in the calling thread's ThreadGroup.
-	 *
-	 * @param threadName
-	 *            name of the timer thread.
-	 */
+	/// <summary>Create a new timer to signal on interrupt on the caller.</summary>
+	/// <param name="threadName">name of the timer thread.</param>
+	/// <remarks>The timer thread is created in the calling thread's ThreadGroup.</remarks>
 	public InterruptTimer(string threadName) {
 		state = new InterruptTimer.AlarmState();
 		autoKiller = new InterruptTimer.AutoKiller(state);
@@ -75,13 +67,11 @@ public sealed class InterruptTimer {
 		thread.Start();
 	}
 
-	/*
-	 * Arm the interrupt timer before entering a blocking operation.
-	 *
-	 * @param timeout
-	 *            number of milliseconds before the interrupt should trigger.
-	 *            Must be &gt; 0.
-	 */
+	/// <summary>Arm the interrupt timer before entering a blocking operation.</summary>
+	/// <param name="timeout">
+	/// number of milliseconds before the interrupt should trigger.
+	///            Must be &gt; 0.
+	/// </param>
 	public void Begin(int timeout) {
 		if (timeout <= 0) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidTimeout, Integer.ValueOf(timeout)));
@@ -90,16 +80,12 @@ public sealed class InterruptTimer {
 		state.Begin(timeout);
 	}
 
-	/*
-	 * Disable the interrupt timer, as the operation is complete.
-	 */
+	/// <summary>Disable the interrupt timer, as the operation is complete.</summary>
 	public void End() {
 		state.End();
 	}
 
-	/*
-	 * Shutdown the timer thread, and wait for it to terminate.
-	 */
+	/// <summary>Shutdown the timer thread, and wait for it to terminate.</summary>
 	public void Terminate() {
 		state.Terminate();
 		bool interrupted = false;

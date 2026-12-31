@@ -13,74 +13,71 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 
-/*
- * Caches slices of a
- * {@link org.eclipse.jgit.internal.storage.dfs.BlockBasedFile} in memory for
- * faster read access.
- * <p>
- * The DfsBlockCache serves as a Java based "buffer cache", loading segments of
- * a BlockBasedFile into the JVM heap prior to use. As JGit often wants to do
- * reads of only tiny slices of a file, the DfsBlockCache tries to smooth out
- * these tiny reads into larger block-sized IO operations.
- * <p>
- * Its too expensive during object access to be accurate with a least recently
- * used (LRU) algorithm. Strictly ordering every read is a lot of overhead that
- * typically doesn't yield a corresponding benefit to the application.
- * <p>
- * The key tuple is passed through to methods as a pair of parameters rather
- * than as a single Object, thus reducing the transient memory allocations of
- * callers. It is more efficient to avoid the allocation, as we can't be 100%
- * sure that a JIT would be able to stack-allocate a key tuple.
- */
+/// <summary>
+/// Caches slices of a
+/// <see cref="BlockBasedFile"/> in memory for
+/// faster read access.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The DfsBlockCache serves as a Java based "buffer cache", loading segments of
+/// a BlockBasedFile into the JVM heap prior to use. As JGit often wants to do
+/// reads of only tiny slices of a file, the DfsBlockCache tries to smooth out
+/// these tiny reads into larger block-sized IO operations.
+/// </para><para>
+/// Its too expensive during object access to be accurate with a least recently
+/// used (LRU) algorithm. Strictly ordering every read is a lot of overhead that
+/// typically doesn't yield a corresponding benefit to the application.
+/// </para><para>
+/// The key tuple is passed through to methods as a pair of parameters rather
+/// than as a single Object, thus reducing the transient memory allocations of
+/// callers. It is more efficient to avoid the allocation, as we can't be 100%
+/// sure that a JIT would be able to stack-allocate a key tuple.</para>
+/// </remarks>
 public sealed class DfsBlockCache {
 	private static volatile DfsBlockCache cache;
 
-	/*
-	 * Modify the configuration of the window cache.
-	 * <p>
-	 * The new configuration is applied immediately, and the existing cache is
-	 * cleared.
-	 *
-	 * @param cfg
-	 *            the new window cache configuration.
-	 * @throws java.lang.IllegalArgumentException
-	 *             the cache configuration contains one or more invalid
-	 *             settings, usually too low of a limit.
-	 */
+	/// <summary>Modify the configuration of the window cache.</summary>
+	/// <param name="cfg">the new window cache configuration.</param>
+	/// <exception cref="System.ArgumentException">
+	/// the cache configuration contains one or more invalid
+	///             settings, usually too low of a limit.
+	/// </exception>
+	/// <remarks>
+	/// The new configuration is applied immediately, and the existing cache is
+	/// cleared.
+	/// </remarks>
 	public static void Reconfigure(DfsBlockCacheConfig cfg) {
 		cache = new DfsBlockCache(cfg);
 	}
 
-	/*
-	 * Get the currently active DfsBlockCache.
-	 *
-	 * @return the currently active DfsBlockCache.
-	 */
+	/// <summary>Get the currently active DfsBlockCache.</summary>
+	/// <returns>the currently active DfsBlockCache.</returns>
 	public static DfsBlockCache GetInstance() {
 		return cache;
 	}
 
 	private readonly DfsBlockCacheTable dfsBlockCacheTable;
 
-	/* Maximum number of bytes the cache should hold. */
+	/// <summary>Maximum number of bytes the cache should hold.</summary>
 	private readonly long maxBytes;
 
-	/* Pack files smaller than this size can be copied through the cache. */
+	/// <summary>Pack files smaller than this size can be copied through the cache.</summary>
 	private readonly long maxStreamThroughCache;
 
-	/*
-	 * Suggested block size to read from pack files in.
-	 * <p>
-	 * If a pack file does not have a native block size, this size will be used.
-	 * <p>
-	 * If a pack file has a native size, a whole multiple of the native size
-	 * will be used until it matches this size.
-	 * <p>
-	 * The value for blockSize must be a power of 2.
-	 */
+	/// <summary>Suggested block size to read from pack files in.</summary>
+	/// <remarks>
+	/// <para>
+	/// If a pack file does not have a native block size, this size will be used.
+	/// </para><para>
+	/// If a pack file has a native size, a whole multiple of the native size
+	/// will be used until it matches this size.
+	/// </para><para>
+	/// The value for blockSize must be a power of 2.</para>
+	/// </remarks>
 	private readonly int blockSize;
 
-	/* Limits of cache hot count per pack file extension. */
+	/// <summary>Limits of cache hot count per pack file extension.</summary>
 	private readonly int[] cacheHotLimits = new int[PackExt.Values().Length];
 
 	private DfsBlockCache(DfsBlockCacheConfig cfg) {
@@ -109,101 +106,75 @@ public sealed class DfsBlockCache {
 		return length <= maxStreamThroughCache;
 	}
 
-	/*
-	 * Get total number of bytes in the cache, per pack file extension.
-	 *
-	 * @return total number of bytes in the cache, per pack file extension.
-	 */
+	/// <summary>Get total number of bytes in the cache, per pack file extension.</summary>
+	/// <value>total number of bytes in the cache, per pack file extension.</value>
 	public long[] CurrentSize => AggregatedBlockCacheStats.CurrentSize;
 
-	/*
-	 * Get 0..100, defining how full the cache is.
-	 *
-	 * @return 0..100, defining how full the cache is.
-	 */
+	/// <summary>Get 0..100, defining how full the cache is.</summary>
+	/// <value>0..100, defining how full the cache is.</value>
 	public long FillPercentage => LongStream.Of(CurrentSize).Sum() * 100 / maxBytes;
 
-	/*
-	 * Get number of requests for items in the cache, per pack file extension.
-	 *
-	 * @return number of requests for items in the cache, per pack file
-	 *         extension.
-	 */
+	/// <summary>Get number of requests for items in the cache, per pack file extension.</summary>
+	/// <value>
+	/// number of requests for items in the cache, per pack file
+	///         extension.
+	/// </value>
 	public long[] HitCount => AggregatedBlockCacheStats.HitCount;
 
-	/*
-	 * Get number of requests for items not in the cache, per pack file
-	 * extension.
-	 *
-	 * @return number of requests for items not in the cache, per pack file
-	 *         extension.
-	 */
+	/// <summary>
+	/// Get number of requests for items not in the cache, per pack file
+	/// extension.
+	/// </summary>
+	/// <value>
+	/// number of requests for items not in the cache, per pack file
+	///         extension.
+	/// </value>
 	public long[] MissCount => AggregatedBlockCacheStats.MissCount;
 
-	/*
-	 * Get total number of requests (hit + miss), per pack file extension.
-	 *
-	 * @return total number of requests (hit + miss), per pack file extension.
-	 */
+	/// <summary>Get total number of requests (hit + miss), per pack file extension.</summary>
+	/// <value>total number of requests (hit + miss), per pack file extension.</value>
 	public long[] TotalRequestCount => AggregatedBlockCacheStats.TotalRequestCount;
 
-	/*
-	 * Get hit ratios
-	 *
-	 * @return hit ratios
-	 */
+	/// <summary>Get hit ratios</summary>
+	/// <value>hit ratios</value>
 	public long[] HitRatio => AggregatedBlockCacheStats.HitRatio;
 
-	/*
-	 * Get number of evictions performed due to cache being full, per pack file
-	 * extension.
-	 *
-	 * @return number of evictions performed due to cache being full, per pack
-	 *         file extension.
-	 */
+	/// <summary>
+	/// Get number of evictions performed due to cache being full, per pack file
+	/// extension.
+	/// </summary>
+	/// <value>
+	/// number of evictions performed due to cache being full, per pack
+	///         file extension.
+	/// </value>
 	public long[] Evictions => AggregatedBlockCacheStats.Evictions;
 
-	/*
-	 * Get the list of {@link BlockCacheStats} for all underlying caches.
-	 * <p>
-	 * Useful in monitoring caches with breakdown.
-	 *
-	 * @return the list of {@link BlockCacheStats} for all underlying caches.
-	 */
+	/// <summary>Get the list of <see cref="DfsBlockCacheTable.BlockCacheStats"/> for all underlying caches.</summary>
+	/// <value>the list of <see cref="DfsBlockCacheTable.BlockCacheStats"/> for all underlying caches.</value>
+	/// <remarks>Useful in monitoring caches with breakdown.</remarks>
 	public List<DfsBlockCacheTable.BlockCacheStats> AllBlockCacheStats => dfsBlockCacheTable.GetBlockCacheStats();
 
-	/*
-	 * Quickly check if the cache contains block 0 of the given stream.
-	 * <p>
-	 * This can be useful for sophisticated pre-read algorithms to quickly
-	 * determine if a file is likely already in cache, especially small
-	 * reftables which may be smaller than a typical DFS block size.
-	 *
-	 * @param key
-	 *            the file to check.
-	 * @return true if block 0 (the first block) is in the cache.
-	 */
+	/// <summary>Quickly check if the cache contains block 0 of the given stream.</summary>
+	/// <param name="key">the file to check.</param>
+	/// <returns>true if block 0 (the first block) is in the cache.</returns>
+	/// <remarks>
+	/// This can be useful for sophisticated pre-read algorithms to quickly
+	/// determine if a file is likely already in cache, especially small
+	/// reftables which may be smaller than a typical DFS block size.
+	/// </remarks>
 	public bool HasBlock0(DfsStreamKey key) {
 		return dfsBlockCacheTable.HasBlock0(key);
 	}
 
 	internal int BlockSize => blockSize;
 
-	/*
-	 * Look up a cached object, creating and loading it if it doesn't exist.
-	 *
-	 * @param file
-	 *            the pack that "contains" the cached object.
-	 * @param position
-	 *            offset within <code>pack</code> of the object.
-	 * @param ctx
-	 *            current thread's reader.
-	 * @param fileChannel
-	 *            supplier for channel to read {@code pack}.
-	 * @return the object reference.
-	 * @throws IOException
-	 *             the reference was not in the cache and could not be loaded.
-	 */
+	/// <summary>Look up a cached object, creating and loading it if it doesn't exist.</summary>
+	/// <param name="file">the pack that "contains" the cached object.</param>
+	/// <param name="position">offset within <c>pack</c> of the object.</param>
+	/// <param name="ctx">current thread's reader.</param>
+	/// <param name="fileChannel">supplier for channel to read <c>pack</c>.</param>
+	/// <returns>the object reference.</returns>
+	/// <exception cref="System.IO.IOException">the reference was not in the cache and could not be loaded.</exception>
 	internal DfsBlock GetOrLoad(BlockBasedFile file, long position, DfsReader ctx, DfsBlockCache.ReadableChannelSupplier fileChannel) {
 		return dfsBlockCacheTable.GetOrLoad(file, position, ctx, fileChannel);
 	}
@@ -212,19 +183,12 @@ public sealed class DfsBlockCache {
 		dfsBlockCacheTable.Put(v);
 	}
 
-	/*
-	 * Look up a cached object, creating and loading it if it doesn't exist.
-	 *
-	 * @param key
-	 *            the stream key of the pack.
-	 * @param position
-	 *            the position in the key. The default should be 0.
-	 * @param loader
-	 *            the function to load the reference.
-	 * @return the object reference.
-	 * @throws IOException
-	 *             the reference was not in the cache and could not be loaded.
-	 */
+	/// <summary>Look up a cached object, creating and loading it if it doesn't exist.</summary>
+	/// <param name="key">the stream key of the pack.</param>
+	/// <param name="position">the position in the key. The default should be 0.</param>
+	/// <param name="loader">the function to load the reference.</param>
+	/// <returns>the object reference.</returns>
+	/// <exception cref="System.IO.IOException">the reference was not in the cache and could not be loaded.</exception>
 	internal DfsBlockCache.Ref<T> GetOrLoadRef<T>(DfsStreamKey key, long position, DfsBlockCache.RefLoader<T> loader) {
 		return dfsBlockCacheTable.GetOrLoadRef<T>(key, position, loader);
 	}
@@ -315,17 +279,11 @@ public sealed class DfsBlockCache {
 		}
 	}
 
-	/*
-	 * Supplier for readable channel
-	 */
+	/// <summary>Supplier for readable channel</summary>
 	public interface ReadableChannelSupplier {
-		/*
-		 * Get ReadableChannel
-		 *
-		 * @return ReadableChannel
-		 * @throws IOException
-		 *             if an IO error occurred
-		 */
+		/// <summary>Get ReadableChannel</summary>
+		/// <returns>ReadableChannel</returns>
+		/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 		ReadableChannel Get();
 	}
 

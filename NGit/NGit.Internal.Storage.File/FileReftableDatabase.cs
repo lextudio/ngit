@@ -41,11 +41,11 @@ using RevTag = NGit.Revwalk.RevTag;
 using RevWalk = NGit.Revwalk.RevWalk;
 using SymbolicRef = NGit.SymbolicRef;
 
-/*
- * Implements RefDatabase using reftable for storage.
- *
- * This class is threadsafe.
- */
+/// <summary>
+/// Implements RefDatabase using reftable for storage.
+///
+/// This class is threadsafe.
+/// </summary>
 public class FileReftableDatabase : RefDatabase {
 	private readonly global::NGit.Internal.Storage.Reftable.ReftableDatabase reftableDatabase;
 
@@ -70,13 +70,9 @@ public class FileReftableDatabase : RefDatabase {
 		return reftableDatabase.GetReflogReader(refname);
 	}
 
-	/*
-	 * Whether the given repo uses reftable for refdb storage
-	 *
-	 * @param repoDir
-	 *            the repository's metadata directory
-	 * @return whether the given repo uses reftable for refdb storage.
-	 */
+	/// <summary>Whether the given repo uses reftable for refdb storage</summary>
+	/// <param name="repoDir">the repository's metadata directory</param>
+	/// <returns>whether the given repo uses reftable for refdb storage.</returns>
 	public static bool IsReftable(File repoDir) {
 		return (new File(repoDir, Constants.REFTABLE)).IsDirectory();
 	}
@@ -85,11 +81,7 @@ public class FileReftableDatabase : RefDatabase {
 		return reftableDatabase.HasFastTipsWithSha1();
 	}
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * For Reftable, all the data is compacted into a single table.
-	 */
+	/// <summary>For Reftable, all the data is compacted into a single table.</summary>
 	public override void PackRefs(ProgressMonitor pm, PackRefsCommand packRefs) {
 		pm.BeginTask(JGitText.Get().packRefs, 1);
 		try {
@@ -100,10 +92,8 @@ public class FileReftableDatabase : RefDatabase {
 		}
 	}
 
-	/*
-	 * Runs a full compaction for GC purposes.
-	 * @throws IOException on I/O errors
-	 */
+	/// <summary>Runs a full compaction for GC purposes.</summary>
+	/// <exception cref="System.IO.IOException">on I/O errors</exception>
 	public virtual void CompactFully() {
 		global::Sharpen.Lock l = reftableDatabase.Lock;
 		l.Lock();
@@ -183,23 +173,15 @@ public class FileReftableDatabase : RefDatabase {
 		return Recreate(@ref, DoPeel(oldLeaf), HasVersioning());
 	}
 
-	/*
-	 * Whether the reftable stack is auto-refreshed if it is out of date.
-	 *
-	 * @return whether the reftable stack is auto-refreshed if it is out of
-	 *         date.
-	 */
+	/// <summary>Whether the reftable stack is auto-refreshed if it is out of date.</summary>
+	/// <value>
+	/// whether the reftable stack is auto-refreshed if it is out of
+	///         date.
+	/// </value>
 	public virtual bool IsAutoRefresh {
 		get {
 			return autoRefresh;
 		}
-		/*
-		 * Whether to auto-refresh the reftable stack if it is out of date.
-		 *
-		 * @param autoRefresh
-		 *            whether to auto-refresh the reftable stack if it is out of
-		 *            date.
-		 */
 		set {
 			this.autoRefresh = value;
 		}
@@ -211,11 +193,7 @@ public class FileReftableDatabase : RefDatabase {
 		}
 	}
 
-	/*
-	 * Check if the reftable stack is up to date, and if not, reload it.
-	 * <p>
-	 * {@inheritDoc}
-	 */
+	/// <summary>Check if the reftable stack is up to date, and if not, reload it.</summary>
 	public override void Refresh() {
 		try {
 			if (!reftableStack.IsUpToDate()) {
@@ -573,16 +551,10 @@ public class FileReftableDatabase : RefDatabase {
 		return new ObjectIdRef.PeeledNonTag(Ref.Storage.PACKED, r.Name, newId);
 	}
 
-	/*
-	 * Convert FileRepository to a FileReftableDatabase
-	 *
-	 * @param repo
-	 *            the repository
-	 * @param writeLogs
-	 *            whether to write reflogs
-	 * @throws IOException
-	 *             on IO error
-	 */
+	/// <summary>Convert FileRepository to a FileReftableDatabase</summary>
+	/// <param name="repo">the repository</param>
+	/// <param name="writeLogs">whether to write reflogs</param>
+	/// <exception cref="System.IO.IOException">on IO error</exception>
 	public static void ConvertFrom(FileRepository repo, bool writeLogs) {
 		File reftableDir = new File(repo.CommonDirectory, Constants.REFTABLE);
 		if (!reftableDir.IsDirectory()) {

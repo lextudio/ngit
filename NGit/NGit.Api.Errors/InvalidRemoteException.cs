@@ -39,27 +39,16 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when a fetch command was called with an invalid remote
- */
+/// <summary>Exception thrown when a fetch command was called with an invalid remote</summary>
 public class InvalidRemoteException : GitAPIException {
-	/*
-	 * Constructor for InvalidRemoteException
-	 *
-	 * @param msg
-	 *            message describing the invalid remote.
-	 */
+	/// <summary>Constructor for InvalidRemoteException</summary>
+	/// <param name="msg">message describing the invalid remote.</param>
 	public InvalidRemoteException(string msg) : base(msg) {
 	}
 
-	/*
-	 * Constructor for InvalidRemoteException
-	 *
-	 * @param msg
-	 *            message describing the invalid remote.
-	 * @param cause
-	 *            why the remote is invalid.
-	 */
+	/// <summary>Constructor for InvalidRemoteException</summary>
+	/// <param name="msg">message describing the invalid remote.</param>
+	/// <param name="cause">why the remote is invalid.</param>
 	public InvalidRemoteException(string msg, System.Exception cause) : base(msg, cause) {
 	}
 }

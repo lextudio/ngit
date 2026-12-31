@@ -15,11 +15,9 @@ using Config = NGit.Config;
 using ConfigConstants = NGit.ConfigConstants;
 using CoreConfig = NGit.CoreConfig;
 
-/*
- * Options used by the {@link org.eclipse.jgit.treewalk.WorkingTreeIterator}.
- */
+/// <summary>Options used by the <see cref="WorkingTreeIterator"/>.</summary>
 public class WorkingTreeOptions {
-	/* Key for {@link Config#get(SectionParser)}. */
+	/// <summary>Key for <see cref="Config.Get"/>.</summary>
 	public static readonly Config.SectionParser<WorkingTreeOptions> KEY = new Config.SectionParserLambda<WorkingTreeOptions>((a0_) => new WorkingTreeOptions(a0_));
 
 	private readonly bool fileMode;
@@ -47,59 +45,37 @@ public class WorkingTreeOptions {
 	}
 
 	/* @return true if the execute bit on working files should be trusted. */
-	/*
-	 * Whether the execute bit on working files should be trusted.
-	 *
-	 * @return {@code true} if the execute bit on working files should be
-	 *         trusted.
-	 */
+	/// <summary>Whether the execute bit on working files should be trusted.</summary>
+	/// <value>
+	/// <c>true</c> if the execute bit on working files should be
+	///         trusted.
+	/// </value>
 	public virtual bool IsFileMode => fileMode;
 
-	/*
-	 * Get automatic CRLF conversion configuration.
-	 *
-	 * @return how automatic CRLF conversion has been configured.
-	 */
+	/// <summary>Get automatic CRLF conversion configuration.</summary>
+	/// <value>how automatic CRLF conversion has been configured.</value>
 	public virtual CoreConfig.AutoCRLF AutoCRLF => autoCRLF;
 
-	/*
-	 * Get how text line endings should be normalized.
-	 *
-	 * @return how text line endings should be normalized.
-	 * @since 4.3
-	 */
+	/// <summary>Get how text line endings should be normalized.</summary>
+	/// <value>how text line endings should be normalized.</value>
 	public virtual CoreConfig.EOL EOL => eol;
 
-	/*
-	 * Get how stat data is compared.
-	 *
-	 * @return how stat data is compared.
-	 * @since 3.0
-	 */
+	/// <summary>Get how stat data is compared.</summary>
+	/// <value>how stat data is compared.</value>
 	public virtual CoreConfig.CheckStat CheckStat => checkStat;
 
-	/*
-	 * Get how we handle symbolic links
-	 *
-	 * @return how we handle symbolic links
-	 * @since 3.3
-	 */
+	/// <summary>Get how we handle symbolic links</summary>
+	/// <value>how we handle symbolic links</value>
 	public virtual CoreConfig.SymLinks SymLinks => symlinks;
 
-	/*
-	 * Get how we create '.'-files (on Windows)
-	 *
-	 * @return how we create '.'-files (on Windows)
-	 * @since 3.5
-	 */
+	/// <summary>Get how we create '.'-files (on Windows)</summary>
+	/// <value>how we create '.'-files (on Windows)</value>
 	public virtual CoreConfig.HideDotFiles HideDotFiles => hideDotFiles;
 
-	/*
-	 * Whether or not we treat nested repos as directories.
-	 *
-	 * @return whether or not we treat nested repos as directories. If true,
-	 *         folders containing .git entries will not be treated as gitlinks.
-	 * @since 4.3
-	 */
+	/// <summary>Whether or not we treat nested repos as directories.</summary>
+	/// <value>
+	/// whether or not we treat nested repos as directories. If true,
+	///         folders containing .git entries will not be treated as gitlinks.
+	/// </value>
 	public virtual bool IsDirNoGitLinks => dirNoGitLinks;
 }

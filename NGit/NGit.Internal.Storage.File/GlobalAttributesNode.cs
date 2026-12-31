@@ -16,29 +16,19 @@ using CoreConfig = NGit.CoreConfig;
 using FS = NGit.Util.FS;
 using Repository = NGit.Repository;
 
-/*
- * Attribute node loaded from global system-wide file.
- */
+/// <summary>Attribute node loaded from global system-wide file.</summary>
 public class GlobalAttributesNode : AttributesNode {
 	internal readonly Repository repository;
 
-	/*
-	 * Constructor for GlobalAttributesNode.
-	 *
-	 * @param repository
-	 *            the {@link org.eclipse.jgit.lib.Repository}.
-	 */
+	/// <summary>Constructor for GlobalAttributesNode.</summary>
+	/// <param name="repository">the <see cref="Repository"/>.</param>
 	public GlobalAttributesNode(Repository repository) {
 		this.repository = repository;
 	}
 
-	/*
-	 * Load the attributes node
-	 *
-	 * @return the attributes node
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Load the attributes node</summary>
+	/// <returns>the attributes node</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual AttributesNode Load() {
 		AttributesNode r = new AttributesNode();
 		FS fs = repository.FS;

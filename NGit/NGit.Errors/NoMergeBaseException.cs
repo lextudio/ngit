@@ -11,37 +11,32 @@ namespace NGit.Errors;
 
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
+using RecursiveMerger = NGit.Merge.RecursiveMerger;
 
-/*
- * Exception thrown if a merge fails because no merge base could be determined.
- *
- * @since 3.0
- */
+/// <summary>Exception thrown if a merge fails because no merge base could be determined.</summary>
 public class NoMergeBaseException : System.IO.IOException {
 	private NoMergeBaseException.MergeBaseFailureReason reason;
 
-	/*
-	 * An enum listing the different reason why no merge base could be
-	 * determined.
-	 */
+	/// <summary>
+	/// An enum listing the different reason why no merge base could be
+	/// determined.
+	/// </summary>
 	public class MergeBaseFailureReason : Sharpen.Enum {
-		/*
-		 * Multiple merge bases have been found (e.g. the commits to be merged
-		 * have multiple common predecessors) but the merge strategy doesn't
-		 * support this (e.g. ResolveMerge)
-		 */
+		/// <summary>
+		/// Multiple merge bases have been found (e.g. the commits to be merged
+		/// have multiple common predecessors) but the merge strategy doesn't
+		/// support this (e.g. ResolveMerge)
+		/// </summary>
 		public static readonly MergeBaseFailureReason MULTIPLE_MERGE_BASES_NOT_SUPPORTED = (MergeBaseFailureReason)new MergeBaseFailureReason().Init("MULTIPLE_MERGE_BASES_NOT_SUPPORTED", 0);
 
-		/*
-		 * The number of merge bases exceeds {@link RecursiveMerger#MAX_BASES}
-		 */
+		/// <summary>The number of merge bases exceeds <see cref="RecursiveMerger.MAX_BASES"/></summary>
 		public static readonly MergeBaseFailureReason TOO_MANY_MERGE_BASES = (MergeBaseFailureReason)new MergeBaseFailureReason().Init("TOO_MANY_MERGE_BASES", 1);
 
-		/*
-		 * In order to find a single merge base it may required to merge
-		 * together multiple common predecessors. If during these merges
-		 * conflicts occur the merge fails with this reason
-		 */
+		/// <summary>
+		/// In order to find a single merge base it may required to merge
+		/// together multiple common predecessors. If during these merges
+		/// conflicts occur the merge fails with this reason
+		/// </summary>
 		public static readonly MergeBaseFailureReason CONFLICTS_DURING_MERGE_BASE_CALCULATION = (MergeBaseFailureReason)new MergeBaseFailureReason().Init("CONFLICTS_DURING_MERGE_BASE_CALCULATION", 2);
 
 		private static readonly MergeBaseFailureReason[] values_ = { MULTIPLE_MERGE_BASES_NOT_SUPPORTED, TOO_MANY_MERGE_BASES, CONFLICTS_DURING_MERGE_BASE_CALCULATION };
@@ -55,37 +50,23 @@ public class NoMergeBaseException : System.IO.IOException {
 		}
 	}
 
-	/*
-	 * Construct a NoMergeBase exception
-	 *
-	 * @param reason
-	 *            the reason why no merge base could be found
-	 * @param message
-	 *            a text describing the problem
-	 */
+	/// <summary>Construct a NoMergeBase exception</summary>
+	/// <param name="reason">the reason why no merge base could be found</param>
+	/// <param name="message">a text describing the problem</param>
 	public NoMergeBaseException(NoMergeBaseException.MergeBaseFailureReason reason, string message) : base(MessageFormat.Format(JGitText.Get().noMergeBase, reason.ToString(), message)) {
 		this.reason = reason;
 	}
 
-	/*
-	 * Construct a NoMergeBase exception
-	 *
-	 * @param reason
-	 *            the reason why no merge base could be found
-	 * @param message
-	 *            a text describing the problem
-	 * @param why
-	 *            an exception causing this error
-	 */
+	/// <summary>Construct a NoMergeBase exception</summary>
+	/// <param name="reason">the reason why no merge base could be found</param>
+	/// <param name="message">a text describing the problem</param>
+	/// <param name="why">an exception causing this error</param>
 	public NoMergeBaseException(NoMergeBaseException.MergeBaseFailureReason reason, string message, System.Exception why) : base(MessageFormat.Format(JGitText.Get().noMergeBase, reason.ToString(), message)) {
 		this.reason = reason;
 		this.InitCause(why);
 	}
 
-	/*
-	 * Get the reason why no merge base could be found
-	 *
-	 * @return the reason why no merge base could be found
-	 */
+	/// <summary>Get the reason why no merge base could be found</summary>
+	/// <value>the reason why no merge base could be found</value>
 	public virtual NoMergeBaseException.MergeBaseFailureReason Reason => reason;
 }

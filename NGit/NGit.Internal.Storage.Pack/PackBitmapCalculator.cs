@@ -20,41 +20,27 @@ using PackBitmapIndexBuilder = NGit.Internal.Storage.File.PackBitmapIndexBuilder
 using PackConfig = NGit.Storage.Pack.PackConfig;
 using ProgressMonitor = NGit.ProgressMonitor;
 
-/*
- * Helper to find out interesting commits, create their bitmaps and write them
- * into the PackBitmapIndexBuilder.
- */
+/// <summary>
+/// Helper to find out interesting commits, create their bitmaps and write them
+/// into the PackBitmapIndexBuilder.
+/// </summary>
 public class PackBitmapCalculator {
 	private readonly PackConfig config;
 
-	/*
-	 * Constructor
-	 *
-	 * @param config
-	 *            configuration
-	 */
+	/// <summary>Constructor</summary>
+	/// <param name="config">configuration</param>
 	public PackBitmapCalculator(PackConfig config) {
 		this.config = config;
 	}
 
-	/*
-	 * Choose commits, create bitmaps and send them to the builder
-	 *
-	 * @param reader
-	 *            an object reader
-	 * @param pm
-	 *            a progress monitor
-	 * @param wants
-	 *            where to start walking looking for commits to bitmap
-	 * @param numCommits
-	 *            expected number of new commits to include in the bitmap
-	 * @param excludeFromBitmapSelection
-	 *            commits to ignore
-	 * @param writeBitmaps
-	 *            store of newly created bitmaps
-	 * @throws IOException
-	 *             an error
-	 */
+	/// <summary>Choose commits, create bitmaps and send them to the builder</summary>
+	/// <param name="reader">an object reader</param>
+	/// <param name="pm">a progress monitor</param>
+	/// <param name="wants">where to start walking looking for commits to bitmap</param>
+	/// <param name="numCommits">expected number of new commits to include in the bitmap</param>
+	/// <param name="excludeFromBitmapSelection">commits to ignore</param>
+	/// <param name="writeBitmaps">store of newly created bitmaps</param>
+	/// <exception cref="System.IO.IOException">an error</exception>
 	public virtual void Calculate<T0_, T1_>(ObjectReader reader, ProgressMonitor pm, int numCommits, Set<T0_> wants, Set<T1_> excludeFromBitmapSelection, PackBitmapIndexBuilder writeBitmaps) where T0_ : ObjectId where T1_ : ObjectId {
 		PackWriterBitmapPreparer bitmapPreparer = new PackWriterBitmapPreparer(reader, writeBitmaps, pm, Collections.SetOf<ObjectId>(wants), config);
 		Collection<BitmapCommit> selectedCommits = bitmapPreparer.SelectCommits(numCommits, excludeFromBitmapSelection);

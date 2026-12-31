@@ -15,14 +15,14 @@ using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 using PackProtocolException = NGit.Errors.PackProtocolException;
 
-/*
- * Parser for git protocol versions 0 and 1.
- *
- * It reads the lines coming through the {@link PacketLineIn} and builds a
- * {@link FetchV0Request} object.
- *
- * It requires a transferConfig object to know if the server supports filters.
- */
+/// <summary>
+/// Parser for git protocol versions 0 and 1.
+///
+/// It reads the lines coming through the <see cref="PacketLineIn"/> and builds a
+/// <see cref="FetchV0Request"/> object.
+///
+/// It requires a transferConfig object to know if the server supports filters.
+/// </summary>
 internal sealed class ProtocolV0Parser {
 	private readonly TransferConfig transferConfig;
 
@@ -30,20 +30,16 @@ internal sealed class ProtocolV0Parser {
 		this.transferConfig = transferConfig;
 	}
 
-	/*
-	 * Parse an incoming protocol v1 upload request arguments from the wire.
-	 *
-	 * The incoming PacketLineIn is consumed until an END line, but the caller
-	 * is responsible for closing it (if needed).
-	 *
-	 * @param pckIn
-	 *            incoming lines. This method will read until an END line.
-	 * @return a FetchV0Request with the data received in the wire.
-	 * @throws PackProtocolException
-	 *             if a protocol occurred
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Parse an incoming protocol v1 upload request arguments from the wire.
+	///
+	/// The incoming PacketLineIn is consumed until an END line, but the caller
+	/// is responsible for closing it (if needed).
+	/// </summary>
+	/// <param name="pckIn">incoming lines. This method will read until an END line.</param>
+	/// <returns>a FetchV0Request with the data received in the wire.</returns>
+	/// <exception cref="PackProtocolException">if a protocol occurred</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	internal FetchV0Request RecvWants(PacketLineIn pckIn) {
 		FetchV0Request.Builder reqBuilder = new FetchV0Request.Builder();
 		bool isFirst = true;

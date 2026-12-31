@@ -13,11 +13,9 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * A NullProgressMonitor does not report progress anywhere.
- */
+/// <summary>A NullProgressMonitor does not report progress anywhere.</summary>
 public class NullProgressMonitor : ProgressMonitor {
-	/* Immutable instance of a null progress monitor. */
+	/// <summary>Immutable instance of a null progress monitor.</summary>
 	public static readonly NullProgressMonitor INSTANCE = new NullProgressMonitor();
 
 	private NullProgressMonitor() {

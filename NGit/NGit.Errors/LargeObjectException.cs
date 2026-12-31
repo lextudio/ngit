@@ -13,53 +13,36 @@ using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * An object is too big to load into memory as a single byte array.
- */
+/// <summary>An object is too big to load into memory as a single byte array.</summary>
 public class LargeObjectException : Sharpen.RuntimeException {
 	private global::NGit.ObjectId objectId;
 
-	/*
-	 * Create a large object exception, where the object isn't known.
-	 */
+	/// <summary>Create a large object exception, where the object isn't known.</summary>
 	public LargeObjectException() {
 		// Do nothing.
 	}
 
-	/*
-	 * Create a large object exception, where the object isn't known.
-	 *
-	 * @param cause
-	 *            the cause
-	 * @since 4.10
-	 */
+	/// <summary>Create a large object exception, where the object isn't known.</summary>
+	/// <param name="cause">the cause</param>
 	public LargeObjectException(System.Exception cause) {
 		this.InitCause(cause);
 	}
 
-	/*
-	 * Create a large object exception, naming the object that is too big.
-	 *
-	 * @param id
-	 *            identity of the object that is too big to be loaded as a byte
-	 *            array in this JVM.
-	 */
+	/// <summary>Create a large object exception, naming the object that is too big.</summary>
+	/// <param name="id">
+	/// identity of the object that is too big to be loaded as a byte
+	///            array in this JVM.
+	/// </param>
 	public LargeObjectException(AnyObjectId id) {
 		SetObjectId(id);
 	}
 
-	/*
-	 * Get identity of the object that is too large; may be null
-	 *
-	 * @return identity of the object that is too large; may be null
-	 */
+	/// <summary>Get identity of the object that is too large; may be null</summary>
+	/// <value>identity of the object that is too large; may be null</value>
 	public virtual global::NGit.ObjectId ObjectId => objectId;
 
-	/*
-	 * Get the hex encoded name of the object, or 'unknown object'
-	 *
-	 * @return either the hex encoded name of the object, or 'unknown object'
-	 */
+	/// <summary>Get the hex encoded name of the object, or 'unknown object'</summary>
+	/// <value>either the hex encoded name of the object, or 'unknown object'</value>
 	protected internal virtual string ObjectName {
 		get {
 			if (ObjectId != null) {
@@ -69,12 +52,8 @@ public class LargeObjectException : Sharpen.RuntimeException {
 		}
 	}
 
-	/*
-	 * Set the identity of the object, if its not already set.
-	 *
-	 * @param id
-	 *            the id of the object that is too large to process.
-	 */
+	/// <summary>Set the identity of the object, if its not already set.</summary>
+	/// <param name="id">the id of the object that is too large to process.</param>
 	public virtual void SetObjectId(AnyObjectId id) {
 		if (objectId == null) {
 			objectId = id.Copy();
@@ -87,14 +66,10 @@ public class LargeObjectException : Sharpen.RuntimeException {
 		}
 	}
 
-	/* An error caused by the JVM being out of heap space. */
+	/// <summary>An error caused by the JVM being out of heap space.</summary>
 	public class OutOfMemory : LargeObjectException {
-		/*
-		 * Construct a wrapper around the original OutOfMemoryError.
-		 *
-		 * @param cause
-		 *            the original root cause.
-		 */
+		/// <summary>Construct a wrapper around the original OutOfMemoryError.</summary>
+		/// <param name="cause">the original root cause.</param>
 		public OutOfMemory(System.OutOfMemoryException cause) {
 			this.InitCause(cause);
 		}
@@ -106,7 +81,7 @@ public class LargeObjectException : Sharpen.RuntimeException {
 		}
 	}
 
-	/* Object size exceeds JVM limit of 2 GiB per byte array. */
+	/// <summary>Object size exceeds JVM limit of 2 GiB per byte array.</summary>
 	public class ExceedsByteArrayLimit : LargeObjectException {
 		public override string Message {
 			get {
@@ -115,20 +90,15 @@ public class LargeObjectException : Sharpen.RuntimeException {
 		}
 	}
 
-	/* Object size exceeds the caller's upper limit. */
+	/// <summary>Object size exceeds the caller's upper limit.</summary>
 	public class ExceedsLimit : LargeObjectException {
 		internal readonly long limit;
 
 		internal readonly long size;
 
-		/*
-		 * Construct an exception for a particular size being exceeded.
-		 *
-		 * @param limit
-		 *            the limit the caller imposed on the object.
-		 * @param size
-		 *            the actual size of the object.
-		 */
+		/// <summary>Construct an exception for a particular size being exceeded.</summary>
+		/// <param name="limit">the limit the caller imposed on the object.</param>
+		/// <param name="size">the actual size of the object.</param>
 		public ExceedsLimit(long limit, long size) {
 			this.limit = limit;
 			this.size = size;

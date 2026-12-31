@@ -28,7 +28,7 @@ internal class PackIndexV1 : PackIndex {
 
 	private readonly long[] idxHeader;
 
-	/* Footer checksum applied on the bottom of the pack file. */
+	/// <summary>Footer checksum applied on the bottom of the pack file.</summary>
 	protected internal byte[] packChecksum;
 
 	internal byte[][] idxdata;
@@ -146,21 +146,21 @@ internal class PackIndexV1 : PackIndex {
 		return (int)objsBefore + ((levelTwo - 4) / RECORD_SIZE);
 	}
 
-	/*
-	 * Find position in level two data of this objectId
-	 *
-	 * Records are (offset, objectId), so to read the corresponding offset,
-	 * caller must substract from this position.
-	 *
-	 * @param objId
-	 *            ObjectId we are looking for
-	 * @param data
-	 *            Blob of second level data with a series of (offset, objectid)
-	 *            pairs where we should find objId
-	 *
-	 * @return position in the byte[] where the objectId starts. -1 if not
-	 *         found.
-	 */
+	/// <summary>
+	/// Find position in level two data of this objectId
+	///
+	/// Records are (offset, objectId), so to read the corresponding offset,
+	/// caller must substract from this position.
+	/// </summary>
+	/// <param name="objId">ObjectId we are looking for</param>
+	/// <param name="data">
+	/// Blob of second level data with a series of (offset, objectid)
+	///            pairs where we should find objId
+	/// </param>
+	/// <returns>
+	/// position in the byte[] where the objectId starts. -1 if not
+	///         found.
+	/// </returns>
 	private int LevelTwoPosition(AnyObjectId objId, byte[] data) {
 		if (data == null || data.Length == 0) {
 			return -1;

@@ -34,11 +34,9 @@ using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 using SHA1 = NGit.Util.Sha1.SHA1;
 using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 
-/*
- * Inserts objects into the DFS.
- */
+/// <summary>Inserts objects into the DFS.</summary>
 public class DfsInserter : ObjectInserter {
-	/* Always produce version 2 indexes, to get CRC data. */
+	/// <summary>Always produce version 2 indexes, to get CRC data.</summary>
 	private const int INDEX_VERSION = 2;
 
 	internal readonly DfsObjDatabase db;
@@ -63,12 +61,8 @@ public class DfsInserter : ObjectInserter {
 
 	private ObjectReader reader;
 
-	/*
-	 * Initialize a new inserter.
-	 *
-	 * @param db
-	 *            database the inserter writes to.
-	 */
+	/// <summary>Initialize a new inserter.</summary>
+	/// <param name="db">database the inserter writes to.</param>
 	protected internal DfsInserter(DfsObjDatabase db) {
 		this.db = db;
 		this.minBytesForObjectSizeIndex = db.Repository.GetConfig().GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_MIN_BYTES_OBJ_SIZE_INDEX, -1);

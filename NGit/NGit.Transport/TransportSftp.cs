@@ -20,27 +20,26 @@ using Repository = NGit.Repository;
 using SymbolicRef = NGit.SymbolicRef;
 using TransportException = NGit.Errors.TransportException;
 
-/*
- * Transport over the non-Git aware SFTP (SSH based FTP) protocol.
- * <p>
- * The SFTP transport does not require any specialized Git support on the remote
- * (server side) repository. Object files are retrieved directly through secure
- * shell's FTP protocol, making it possible to copy objects from a remote
- * repository that is available over SSH, but whose remote host does not have
- * Git installed.
- * <p>
- * Unlike the HTTP variant (see
- * {@link org.eclipse.jgit.transport.TransportHttp}) we rely upon being able to
- * list files in directories, as the SFTP protocol supports this function. By
- * listing files through SFTP we can avoid needing to have current
- * <code>objects/info/packs</code> or <code>info/refs</code> files on the remote
- * repository and access the data directly, much as Git itself would.
- * <p>
- * Concurrent pushing over this transport is not supported. Multiple concurrent
- * push operations may cause confusion in the repository state.
- *
- * @see WalkFetchConnection
- */
+/// <summary>Transport over the non-Git aware SFTP (SSH based FTP) protocol.</summary>
+/// <seealso cref="WalkFetchConnection"/>
+/// <remarks>
+/// <para>
+/// The SFTP transport does not require any specialized Git support on the remote
+/// (server side) repository. Object files are retrieved directly through secure
+/// shell's FTP protocol, making it possible to copy objects from a remote
+/// repository that is available over SSH, but whose remote host does not have
+/// Git installed.
+/// </para><para>
+/// Unlike the HTTP variant (see
+/// <see cref="TransportHttp"/>) we rely upon being able to
+/// list files in directories, as the SFTP protocol supports this function. By
+/// listing files through SFTP we can avoid needing to have current
+/// <c>objects/info/packs</c> or <c>info/refs</c> files on the remote
+/// repository and access the data directly, much as Git itself would.
+/// </para><para>
+/// Concurrent pushing over this transport is not supported. Multiple concurrent
+/// push operations may cause confusion in the repository state.</para>
+/// </remarks>
 public class TransportSftp : SshTransport, WalkTransport {
 	internal sealed class TransportProtocol_1 : TransportProtocol {
 		internal TransportProtocol_1() {

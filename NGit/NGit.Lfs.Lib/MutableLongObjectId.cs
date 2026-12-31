@@ -12,50 +12,43 @@ namespace NGit.Lfs.Lib;
 using Sharpen;
 using InvalidLongObjectIdException = NGit.Lfs.Errors.InvalidLongObjectIdException;
 using LfsText = NGit.Lfs.Internal.LfsText;
+using MutableObjectId = NGit.MutableObjectId;
 using NB = NGit.Util.NB;
 using RawParseUtils = NGit.Util.RawParseUtils;
 
-/*
- * A mutable SHA-256 abstraction.
- *
- * Ported to SHA-256 from {@link org.eclipse.jgit.lib.MutableObjectId}
- *
- * @since 4.3
- */
+/// <summary>
+/// A mutable SHA-256 abstraction.
+///
+/// Ported to SHA-256 from <see cref="MutableObjectId"/>
+/// </summary>
 public class MutableLongObjectId : AnyLongObjectId {
-	/*
-	 * Empty constructor. Initialize object with default (zeros) value.
-	 */
+	/// <summary>Empty constructor. Initialize object with default (zeros) value.</summary>
 	public MutableLongObjectId() {
 	}
 
-	/*
-	 * Copying constructor.
-	 *
-	 * @param src
-	 *            original entry, to copy id from
-	 */
+	/// <summary>Copying constructor.</summary>
+	/// <param name="src">original entry, to copy id from</param>
 	internal MutableLongObjectId(MutableLongObjectId src) {
 		FromObjectId(src);
 	}
 
-	/*
-	 * Set any byte in the id.
-	 *
-	 * @param index
-	 *            index of the byte to set in the raw form of the ObjectId. Must
-	 *            be in range [0,
-	 *            {@link org.eclipse.jgit.lfs.lib.Constants#LONG_OBJECT_ID_LENGTH}).
-	 * @param value
-	 *            the value of the specified byte at {@code index}. Values are
-	 *            unsigned and thus are in the range [0,255] rather than the
-	 *            signed byte range of [-128, 127].
-	 * @throws java.lang.ArrayIndexOutOfBoundsException
-	 *             {@code index} is less than 0, equal to
-	 *             {@link org.eclipse.jgit.lfs.lib.Constants#LONG_OBJECT_ID_LENGTH},
-	 *             or greater than
-	 *             {@link org.eclipse.jgit.lfs.lib.Constants#LONG_OBJECT_ID_LENGTH}.
-	 */
+	/// <summary>Set any byte in the id.</summary>
+	/// <param name="index">
+	/// index of the byte to set in the raw form of the ObjectId. Must
+	///            be in range [0,
+	///            <see cref="Constants.LONG_OBJECT_ID_LENGTH"/>).
+	/// </param>
+	/// <param name="value">
+	/// the value of the specified byte at <c>index</c>. Values are
+	///            unsigned and thus are in the range [0,255] rather than the
+	///            signed byte range of [-128, 127].
+	/// </param>
+	/// <remarks>
+	/// Throws <c>java.lang.ArrayIndexOutOfBoundsException</c> <c>index</c> is less than 0, equal to
+	///             <see cref="Constants.LONG_OBJECT_ID_LENGTH"/>,
+	///             or greater than
+	///             <see cref="Constants.LONG_OBJECT_ID_LENGTH"/>.
+	/// </remarks>
 	public virtual void SetByte(int index, int value) {
 		switch (index >> 3) {
 		case 0:
@@ -99,10 +92,10 @@ public class MutableLongObjectId : AnyLongObjectId {
 		}
 	}
 
-	/*
-	 * Make this id match
-	 * {@link org.eclipse.jgit.lfs.lib.LongObjectId#zeroId()}.
-	 */
+	/// <summary>
+	/// Make this id match
+	/// <see cref="LongObjectId.ZeroId"/>.
+	/// </summary>
 	public virtual void Clear() {
 		w1 = 0;
 		w2 = 0;
@@ -110,12 +103,8 @@ public class MutableLongObjectId : AnyLongObjectId {
 		w4 = 0;
 	}
 
-	/*
-	 * Copy a LongObjectId into this mutable buffer.
-	 *
-	 * @param src
-	 *            the source id to copy from.
-	 */
+	/// <summary>Copy a LongObjectId into this mutable buffer.</summary>
+	/// <param name="src">the source id to copy from.</param>
 	public virtual void FromObjectId(AnyLongObjectId src) {
 		this.w1 = src.w1;
 		this.w2 = src.w2;
@@ -123,26 +112,21 @@ public class MutableLongObjectId : AnyLongObjectId {
 		this.w4 = src.w4;
 	}
 
-	/*
-	 * Convert a LongObjectId from raw binary representation.
-	 *
-	 * @param bs
-	 *            the raw byte buffer to read from. At least 32 bytes must be
-	 *            available within this byte array.
-	 */
+	/// <summary>Convert a LongObjectId from raw binary representation.</summary>
+	/// <param name="bs">
+	/// the raw byte buffer to read from. At least 32 bytes must be
+	///            available within this byte array.
+	/// </param>
 	public virtual void FromRaw(byte[] bs) {
 		FromRaw(bs, 0);
 	}
 
-	/*
-	 * Convert a LongObjectId from raw binary representation.
-	 *
-	 * @param bs
-	 *            the raw byte buffer to read from. At least 32 bytes after p
-	 *            must be available within this byte array.
-	 * @param p
-	 *            position to read the first byte of data from.
-	 */
+	/// <summary>Convert a LongObjectId from raw binary representation.</summary>
+	/// <param name="bs">
+	/// the raw byte buffer to read from. At least 32 bytes after p
+	///            must be available within this byte array.
+	/// </param>
+	/// <param name="p">position to read the first byte of data from.</param>
 	public virtual void FromRaw(byte[] bs, int p) {
 		w1 = NB.DecodeInt64(bs, p);
 		w2 = NB.DecodeInt64(bs, p + 8);
@@ -150,26 +134,21 @@ public class MutableLongObjectId : AnyLongObjectId {
 		w4 = NB.DecodeInt64(bs, p + 24);
 	}
 
-	/*
-	 * Convert a LongObjectId from binary representation expressed in integers.
-	 *
-	 * @param longs
-	 *            the raw long buffer to read from. At least 4 longs must be
-	 *            available within this longs array.
-	 */
+	/// <summary>Convert a LongObjectId from binary representation expressed in integers.</summary>
+	/// <param name="longs">
+	/// the raw long buffer to read from. At least 4 longs must be
+	///            available within this longs array.
+	/// </param>
 	public virtual void FromRaw(long[] longs) {
 		FromRaw(longs, 0);
 	}
 
-	/*
-	 * Convert a LongObjectId from binary representation expressed in longs.
-	 *
-	 * @param longs
-	 *            the raw int buffer to read from. At least 4 longs after p must
-	 *            be available within this longs array.
-	 * @param p
-	 *            position to read the first integer of data from.
-	 */
+	/// <summary>Convert a LongObjectId from binary representation expressed in longs.</summary>
+	/// <param name="longs">
+	/// the raw int buffer to read from. At least 4 longs after p must
+	///            be available within this longs array.
+	/// </param>
+	/// <param name="p">position to read the first integer of data from.</param>
 	public virtual void FromRaw(long[] longs, int p) {
 		w1 = longs[p];
 		w2 = longs[p + 1];
@@ -177,25 +156,18 @@ public class MutableLongObjectId : AnyLongObjectId {
 		w4 = longs[p + 3];
 	}
 
-	/*
-	 * Convert a LongObjectId from hex characters (US-ASCII).
-	 *
-	 * @param buf
-	 *            the US-ASCII buffer to read from. At least 32 bytes after
-	 *            offset must be available within this byte array.
-	 * @param offset
-	 *            position to read the first character from.
-	 */
+	/// <summary>Convert a LongObjectId from hex characters (US-ASCII).</summary>
+	/// <param name="buf">
+	/// the US-ASCII buffer to read from. At least 32 bytes after
+	///            offset must be available within this byte array.
+	/// </param>
+	/// <param name="offset">position to read the first character from.</param>
 	public virtual void FromString(byte[] buf, int offset) {
 		FromHexString(buf, offset);
 	}
 
-	/*
-	 * Convert a LongObjectId from hex characters.
-	 *
-	 * @param str
-	 *            the string to read from. Must be 64 characters long.
-	 */
+	/// <summary>Convert a LongObjectId from hex characters.</summary>
+	/// <param name="str">the string to read from. Must be 64 characters long.</param>
 	public virtual void FromString(string str) {
 		if (str.Length != Constants.LONG_OBJECT_ID_STRING_LENGTH) {
 			throw new System.ArgumentException(MessageFormat.Format(LfsText.Get().invalidLongId, str));

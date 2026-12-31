@@ -12,54 +12,37 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * Util for sorting (or comparing) Ref instances by name.
- * <p>
- * Useful for command line tools or writing out refs to file.
- */
+/// <summary>Util for sorting (or comparing) Ref instances by name.</summary>
+/// <remarks>Useful for command line tools or writing out refs to file.</remarks>
 public class RefComparator : Comparator<Ref> {
-	/* Singleton instance of RefComparator */
+	/// <summary>Singleton instance of RefComparator</summary>
 	public static readonly RefComparator INSTANCE = new RefComparator();
 
 	public virtual int Compare(Ref o1, Ref o2) {
 		return CompareTo(o1, o2);
 	}
 
-	/*
-	 * Sorts the collection of refs, returning a new collection.
-	 *
-	 * @param refs
-	 *            collection to be sorted
-	 * @return sorted collection of refs
-	 */
+	/// <summary>Sorts the collection of refs, returning a new collection.</summary>
+	/// <param name="refs">collection to be sorted</param>
+	/// <returns>sorted collection of refs</returns>
 	public static Collection<Ref> Sort(Collection<Ref> refs) {
 		List<Ref> r = new ArrayList<Ref>(refs);
 		Collections.Sort<Ref>(r, INSTANCE);
 		return r;
 	}
 
-	/*
-	 * Compare a reference to a name.
-	 *
-	 * @param o1
-	 *            the reference instance.
-	 * @param o2
-	 *            the name to compare to.
-	 * @return standard Comparator result of &lt; 0, 0, &gt; 0.
-	 */
+	/// <summary>Compare a reference to a name.</summary>
+	/// <param name="o1">the reference instance.</param>
+	/// <param name="o2">the name to compare to.</param>
+	/// <returns>standard Comparator result of &lt; 0, 0, &gt; 0.</returns>
 	public static int CompareTo(Ref o1, string o2) {
 		return o1.Name.CompareToOrdinal(o2);
 	}
 
-	/*
-	 * Compare two references by name.
-	 *
-	 * @param o1
-	 *            the reference instance.
-	 * @param o2
-	 *            the other reference instance.
-	 * @return standard Comparator result of &lt; 0, 0, &gt; 0.
-	 */
+	/// <summary>Compare two references by name.</summary>
+	/// <param name="o1">the reference instance.</param>
+	/// <param name="o2">the other reference instance.</param>
+	/// <returns>standard Comparator result of &lt; 0, 0, &gt; 0.</returns>
 	public static int CompareTo(Ref o1, Ref o2) {
 		return o1.Name.CompareToOrdinal(o2.Name);
 	}

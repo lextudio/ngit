@@ -11,47 +11,29 @@ namespace NGit.Api;
 
 using Sharpen;
 
-/*
- * Encapsulates the result of a {@link org.eclipse.jgit.api.CheckoutCommand}
- */
+/// <summary>Encapsulates the result of a <see cref="CheckoutCommand"/></summary>
 public class CheckoutResult {
-	/*
-	 * The {@link Status#ERROR} result;
-	 */
+	/// <summary>The <see cref="CheckoutResult.Status.ERROR"/> result;</summary>
 	public static readonly CheckoutResult ERROR_RESULT = new CheckoutResult(CheckoutResult.Status.ERROR, null);
 
-	/*
-	 * The {@link Status#NOT_TRIED} result;
-	 */
+	/// <summary>The <see cref="CheckoutResult.Status.NOT_TRIED"/> result;</summary>
 	public static readonly CheckoutResult NOT_TRIED_RESULT = new CheckoutResult(CheckoutResult.Status.NOT_TRIED, null);
 
-	/*
-	 * The status
-	 */
+	/// <summary>The status</summary>
 	public class Status : Sharpen.Enum {
-		/*
-		 * The call() method has not yet been executed
-		 */
+		/// <summary>The call() method has not yet been executed</summary>
 		public static readonly Status NOT_TRIED = (Status)new Status().Init("NOT_TRIED", 0);
 
-		/*
-		 * Checkout completed normally
-		 */
+		/// <summary>Checkout completed normally</summary>
 		public static readonly Status OK = (Status)new Status().Init("OK", 1);
 
-		/*
-		 * Checkout has not completed because of checkout conflicts
-		 */
+		/// <summary>Checkout has not completed because of checkout conflicts</summary>
 		public static readonly Status CONFLICTS = (Status)new Status().Init("CONFLICTS", 2);
 
-		/*
-		 * Checkout has completed, but some files could not be deleted
-		 */
+		/// <summary>Checkout has completed, but some files could not be deleted</summary>
 		public static readonly Status NONDELETED = (Status)new Status().Init("NONDELETED", 3);
 
-		/*
-		 * An Exception occurred during checkout
-		 */
+		/// <summary>An Exception occurred during checkout</summary>
 		public static readonly Status ERROR = (Status)new Status().Init("ERROR", 4);
 
 		private static readonly Status[] values_ = { NOT_TRIED, OK, CONFLICTS, NONDELETED, ERROR };
@@ -75,39 +57,35 @@ public class CheckoutResult {
 
 	private readonly List<string> removedList;
 
-	/*
-	 * Create a new fail result. If status is {@link Status#CONFLICTS},
-	 * <code>fileList</code> is a list of conflicting files, if status is
-	 * {@link Status#NONDELETED}, <code>fileList</code> is a list of not deleted
-	 * files. All other values ignore <code>fileList</code>. To create a result
-	 * for {@link Status#OK}, see {@link #CheckoutResult(List, List)}.
-	 *
-	 * @param status
-	 *            the failure status
-	 * @param fileList
-	 *            the list of files to store, status has to be either
-	 *            {@link Status#CONFLICTS} or {@link Status#NONDELETED}.
-	 */
+	/// <summary>
+	/// Create a new fail result. If status is <see cref="CheckoutResult.Status.CONFLICTS"/>,
+	/// <c>fileList</c> is a list of conflicting files, if status is
+	/// <see cref="CheckoutResult.Status.NONDELETED"/>, <c>fileList</c> is a list of not deleted
+	/// files. All other values ignore <c>fileList</c>. To create a result
+	/// for <see cref="CheckoutResult.Status.OK"/>, see <c>CheckoutResult(List, List)</c>.
+	/// </summary>
+	/// <param name="status">the failure status</param>
+	/// <param name="fileList">
+	/// the list of files to store, status has to be either
+	///            <see cref="CheckoutResult.Status.CONFLICTS"/> or <see cref="CheckoutResult.Status.NONDELETED"/>.
+	/// </param>
 	internal CheckoutResult(CheckoutResult.Status status, List<string> fileList) : this(status, fileList, null, null) {
 	}
 
-	/*
-	 * Create a new fail result. If status is {@link Status#CONFLICTS},
-	 * <code>fileList</code> is a list of conflicting files, if status is
-	 * {@link Status#NONDELETED}, <code>fileList</code> is a list of not deleted
-	 * files. All other values ignore <code>fileList</code>. To create a result
-	 * for {@link Status#OK}, see {@link #CheckoutResult(List, List)}.
-	 *
-	 * @param status
-	 *            the failure status
-	 * @param fileList
-	 *            the list of files to store, status has to be either
-	 *            {@link Status#CONFLICTS} or {@link Status#NONDELETED}.
-	 * @param modified
-	 *            the modified files
-	 * @param removed
-	 *            the removed files.
-	 */
+	/// <summary>
+	/// Create a new fail result. If status is <see cref="CheckoutResult.Status.CONFLICTS"/>,
+	/// <c>fileList</c> is a list of conflicting files, if status is
+	/// <see cref="CheckoutResult.Status.NONDELETED"/>, <c>fileList</c> is a list of not deleted
+	/// files. All other values ignore <c>fileList</c>. To create a result
+	/// for <see cref="CheckoutResult.Status.OK"/>, see <c>CheckoutResult(List, List)</c>.
+	/// </summary>
+	/// <param name="status">the failure status</param>
+	/// <param name="fileList">
+	/// the list of files to store, status has to be either
+	///            <see cref="CheckoutResult.Status.CONFLICTS"/> or <see cref="CheckoutResult.Status.NONDELETED"/>.
+	/// </param>
+	/// <param name="modified">the modified files</param>
+	/// <param name="removed">the removed files.</param>
 	internal CheckoutResult(CheckoutResult.Status status, List<string> fileList, List<string> modified, List<string> removed) {
 		myStatus = status;
 		if (status == CheckoutResult.Status.CONFLICTS) {
@@ -126,14 +104,9 @@ public class CheckoutResult {
 		this.removedList = removed;
 	}
 
-	/*
-	 * Create a new OK result with modified and removed files.
-	 *
-	 * @param modified
-	 *            the modified files
-	 * @param removed
-	 *            the removed files.
-	 */
+	/// <summary>Create a new OK result with modified and removed files.</summary>
+	/// <param name="modified">the modified files</param>
+	/// <param name="removed">the removed files.</param>
 	internal CheckoutResult(List<string> modified, List<string> removed) {
 		myStatus = CheckoutResult.Status.OK;
 		this.conflictList = new ArrayList<string>(0);
@@ -142,48 +115,41 @@ public class CheckoutResult {
 		this.removedList = removed;
 	}
 
-	/*
-	 * Get status
-	 *
-	 * @return the status
-	 */
+	/// <summary>Get status</summary>
+	/// <returns>the status</returns>
 	public virtual CheckoutResult.Status GetStatus() {
 		return myStatus;
 	}
 
-	/*
-	 * Get list of file that created a checkout conflict
-	 *
-	 * @return the list of files that created a checkout conflict, or an empty
-	 *         list if {@link #getStatus()} is not
-	 *         {@link org.eclipse.jgit.api.CheckoutResult.Status#CONFLICTS};
-	 */
+	/// <summary>Get list of file that created a checkout conflict</summary>
+	/// <value>
+	/// the list of files that created a checkout conflict, or an empty
+	///         list if <see cref="CheckoutResult.GetStatus"/> is not
+	///         <see cref="CheckoutResult.Status.CONFLICTS"/>;
+	/// </value>
 	public virtual List<string> ConflictList => conflictList;
 
-	/*
-	 * Get the list of files that could not be deleted during checkout
-	 *
-	 * @return the list of files that could not be deleted during checkout, or
-	 *         an empty list if {@link #getStatus()} is not
-	 *         {@link org.eclipse.jgit.api.CheckoutResult.Status#NONDELETED};
-	 */
+	/// <summary>Get the list of files that could not be deleted during checkout</summary>
+	/// <value>
+	/// the list of files that could not be deleted during checkout, or
+	///         an empty list if <see cref="CheckoutResult.GetStatus"/> is not
+	///         <see cref="CheckoutResult.Status.NONDELETED"/>;
+	/// </value>
 	public virtual List<string> UndeletedList => undeletedList;
 
-	/*
-	 * Get the list of files that where modified during checkout
-	 *
-	 * @return the list of files that where modified during checkout, or an
-	 *         empty list if {@link #getStatus()} is not
-	 *         {@link org.eclipse.jgit.api.CheckoutResult.Status#OK}
-	 */
+	/// <summary>Get the list of files that where modified during checkout</summary>
+	/// <value>
+	/// the list of files that where modified during checkout, or an
+	///         empty list if <see cref="CheckoutResult.GetStatus"/> is not
+	///         <see cref="CheckoutResult.Status.OK"/>
+	/// </value>
 	public virtual List<string> ModifiedList => modifiedList;
 
-	/*
-	 * Get the list of files that where removed during checkout
-	 *
-	 * @return the list of files that where removed during checkout, or an empty
-	 *         list if {@link #getStatus()} is not
-	 *         {@link org.eclipse.jgit.api.CheckoutResult.Status#OK}
-	 */
+	/// <summary>Get the list of files that where removed during checkout</summary>
+	/// <value>
+	/// the list of files that where removed during checkout, or an empty
+	///         list if <see cref="CheckoutResult.GetStatus"/> is not
+	///         <see cref="CheckoutResult.Status.OK"/>
+	/// </value>
 	public virtual List<string> RemovedList => removedList;
 }

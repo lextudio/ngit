@@ -10,8 +10,10 @@
 namespace NGit.Revwalk;
 
 using Sharpen;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 
-/* Sorts commits in topological order. */
+/// <summary>Sorts commits in topological order.</summary>
 internal class TopoSortGenerator : Generator {
 	private const int TOPO_DELAY = RevWalk.TOPO_DELAY;
 
@@ -19,22 +21,16 @@ internal class TopoSortGenerator : Generator {
 
 	private readonly int outputType;
 
-	/*
-	 * Create a new sorter and completely spin the generator.
-	 * <p>
-	 * When the constructor completes the supplied generator will have no
-	 * commits remaining, as all of the commits will be held inside of this
-	 * generator's internal buffer.
-	 *
-	 * @param s
-	 *            generator to pull all commits out of, and into this buffer.
-	 * @throws MissingObjectException
-	 *             if an object is missing
-	 * @throws IncorrectObjectTypeException
-	 *             if an object has an unexpected type
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Create a new sorter and completely spin the generator.</summary>
+	/// <param name="s">generator to pull all commits out of, and into this buffer.</param>
+	/// <exception cref="MissingObjectException">if an object is missing</exception>
+	/// <exception cref="IncorrectObjectTypeException">if an object has an unexpected type</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// When the constructor completes the supplied generator will have no
+	/// commits remaining, as all of the commits will be held inside of this
+	/// generator's internal buffer.
+	/// </remarks>
 	internal TopoSortGenerator(Generator s) : base(s.firstParent) {
 		pending = new FIFORevQueue(firstParent);
 		outputType = s.OutputType() | Generator.SORT_TOPO;

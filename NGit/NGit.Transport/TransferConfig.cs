@@ -20,36 +20,29 @@ using Repository = NGit.Repository;
 using StringUtils = NGit.Util.StringUtils;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * The standard "transfer", "fetch", "protocol", "receive", and "uploadpack"
- * configuration parameters.
- */
+/// <summary>
+/// The standard "transfer", "fetch", "protocol", "receive", and "uploadpack"
+/// configuration parameters.
+/// </summary>
 public class TransferConfig {
 	private const string FSCK = "fsck";
 
 	//$NON-NLS-1$
-	/* Key for {@link Config#get(SectionParser)}. */
+	/// <summary>Key for <see cref="Config.Get"/>.</summary>
 	public static readonly Config.SectionParser<TransferConfig> KEY = new Config.SectionParserLambda<TransferConfig>((a0_) => new TransferConfig(a0_));
 
-	/*
-	 * A git configuration value for how to handle a fsck failure of a particular kind.
-	 * Used in e.g. fsck.missingEmail.
-	 * @since 4.9
-	 */
+	/// <summary>
+	/// A git configuration value for how to handle a fsck failure of a particular kind.
+	/// Used in e.g. fsck.missingEmail.
+	/// </summary>
 	public class FsckMode : Sharpen.Enum {
-		/*
-		 * Treat it as an error (the default).
-		 */
+		/// <summary>Treat it as an error (the default).</summary>
 		public static readonly FsckMode ERROR = (FsckMode)new FsckMode().Init("ERROR", 0);
 
-		/*
-		 * Issue a warning (in fact, jgit treats this like IGNORE, but git itself does warn).
-		 */
+		/// <summary>Issue a warning (in fact, jgit treats this like IGNORE, but git itself does warn).</summary>
 		public static readonly FsckMode WARN = (FsckMode)new FsckMode().Init("WARN", 1);
 
-		/*
-		 * Ignore the error.
-		 */
+		/// <summary>Ignore the error.</summary>
 		public static readonly FsckMode IGNORE = (FsckMode)new FsckMode().Init("IGNORE", 2);
 
 		private static readonly FsckMode[] values_ = { ERROR, WARN, IGNORE };
@@ -63,22 +56,16 @@ public class TransferConfig {
 		}
 	}
 
-	/*
-	 * A git configuration variable for which versions of the Git protocol to
-	 * prefer. Used in protocol.version.
-	 *
-	 * @since 5.9
-	 */
+	/// <summary>
+	/// A git configuration variable for which versions of the Git protocol to
+	/// prefer. Used in protocol.version.
+	/// </summary>
 	public class ProtocolVersion : Sharpen.Enum {
-		/*
-		 * Git wire protocol version 0 (the default).
-		 */
+		/// <summary>Git wire protocol version 0 (the default).</summary>
 		public static readonly ProtocolVersion V0 = (ProtocolVersion)new ProtocolVersion("0").Init("V0", 0);
 
 		//$NON-NLS-1$
-		/*
-		 * Git wire protocol version 2.
-		 */
+		/// <summary>Git wire protocol version 2.</summary>
 		public static readonly ProtocolVersion V2 = (ProtocolVersion)new ProtocolVersion("2").Init("V2", 1);
 
 		private static readonly ProtocolVersion[] values_ = { V0, V2 };
@@ -98,11 +85,8 @@ public class TransferConfig {
 			this.name = name;
 		}
 
-		/*
-		 * Returns version number
-		 *
-		 * @return string version
-		 */
+		/// <summary>Returns version number</summary>
+		/// <returns>string version</returns>
 		public virtual string Version() {
 			return name;
 		}
@@ -162,28 +146,24 @@ public class TransferConfig {
 
 	internal readonly string[] hideRefs;
 
-	/*
-	 * Create a configuration honoring the repository's settings.
-	 *
-	 * @param db
-	 *            the repository to read settings from. The repository is not
-	 *            retained by the new configuration, instead its settings are
-	 *            copied during the constructor.
-	 * @since 5.1.4
-	 */
+	/// <summary>Create a configuration honoring the repository's settings.</summary>
+	/// <param name="db">
+	/// the repository to read settings from. The repository is not
+	///            retained by the new configuration, instead its settings are
+	///            copied during the constructor.
+	/// </param>
 	public TransferConfig(Repository db) : this(db.GetConfig()) {
 	}
 
-	/*
-	 * Create a configuration honoring settings in a
-	 * {@link org.eclipse.jgit.lib.Config}.
-	 *
-	 * @param rc
-	 *            the source to read settings from. The source is not retained
-	 *            by the new configuration, instead its settings are copied
-	 *            during the constructor.
-	 * @since 5.1.4
-	 */
+	/// <summary>
+	/// Create a configuration honoring settings in a
+	/// <see cref="Config"/>.
+	/// </summary>
+	/// <param name="rc">
+	/// the source to read settings from. The source is not retained
+	///            by the new configuration, instead its settings are copied
+	///            during the constructor.
+	/// </param>
 	public TransferConfig(Config rc) {
 		bool fsck = rc.GetBoolean("transfer", "fsckobjects", false);
 		fetchFsck = rc.GetBoolean("fetch", "fsckobjects", fsck);
@@ -229,24 +209,20 @@ public class TransferConfig {
 		allowReceiveClientSID = rc.GetBoolean("transfer", "advertisesid", false);
 	}
 
-	/*
-	 * Create checker to verify fetched objects
-	 *
-	 * @return checker to verify fetched objects, or null if checking is not
-	 *         enabled in the repository configuration.
-	 * @since 3.6
-	 */
+	/// <summary>Create checker to verify fetched objects</summary>
+	/// <returns>
+	/// checker to verify fetched objects, or null if checking is not
+	///         enabled in the repository configuration.
+	/// </returns>
 	public virtual ObjectChecker NewObjectChecker() {
 		return NewObjectChecker(fetchFsck);
 	}
 
-	/*
-	 * Create checker to verify objects pushed into this repository
-	 *
-	 * @return checker to verify objects pushed into this repository, or null if
-	 *         checking is not enabled in the repository configuration.
-	 * @since 4.2
-	 */
+	/// <summary>Create checker to verify objects pushed into this repository</summary>
+	/// <returns>
+	/// checker to verify objects pushed into this repository, or null if
+	///         checking is not enabled in the repository configuration.
+	/// </returns>
 	public virtual ObjectChecker NewReceiveObjectChecker() {
 		return NewObjectChecker(receiveFsck);
 	}
@@ -265,85 +241,48 @@ public class TransferConfig {
 		return null;
 	}
 
-	/*
-	 * Whether to allow clients to request non-advertised tip SHA-1s
-	 *
-	 * @return allow clients to request non-advertised tip SHA-1s?
-	 * @since 3.1
-	 */
+	/// <summary>Whether to allow clients to request non-advertised tip SHA-1s</summary>
+	/// <value>allow clients to request non-advertised tip SHA-1s?</value>
 	public virtual bool IsAllowTipSha1InWant => allowTipSha1InWant;
 
-	/*
-	 * Whether to allow clients to request non-tip SHA-1s
-	 *
-	 * @return allow clients to request non-tip SHA-1s?
-	 * @since 4.1
-	 */
+	/// <summary>Whether to allow clients to request non-tip SHA-1s</summary>
+	/// <value>allow clients to request non-tip SHA-1s?</value>
 	public virtual bool IsAllowReachableSha1InWant => allowReachableSha1InWant;
 
-	/*
-	 * Whether to allow clients to request any SHA-1s
-	 *
-	 * @return allow clients to request any SHA-1s?
-	 * @since 6.5
-	 */
+	/// <summary>Whether to allow clients to request any SHA-1s</summary>
+	/// <value>allow clients to request any SHA-1s?</value>
 	public virtual bool IsAllowAnySha1InWant => allowAnySha1InWant;
 
-	/*
-	 * Whether clients are allowed to specify "filter" line
-	 *
-	 * @return true if clients are allowed to specify a "filter" line
-	 * @since 5.0
-	 */
+	/// <summary>Whether clients are allowed to specify "filter" line</summary>
+	/// <value>true if clients are allowed to specify a "filter" line</value>
 	public virtual bool IsAllowFilter => allowFilter;
 
-	/*
-	 * Whether clients are allowed to specify "want-ref" line
-	 *
-	 * @return true if clients are allowed to specify a "want-ref" line
-	 * @since 5.1
-	 */
+	/// <summary>Whether clients are allowed to specify "want-ref" line</summary>
+	/// <value>true if clients are allowed to specify a "want-ref" line</value>
 	public virtual bool IsAllowRefInWant => allowRefInWant;
 
-	/*
-	 * Whether the server accepts sideband-all requests
-	 *
-	 * @return true if the server accepts sideband-all requests (see
-	 *         {{@link #isAdvertiseSidebandAll()} for the advertisement)
-	 * @since 5.5
-	 */
+	/// <summary>Whether the server accepts sideband-all requests</summary>
+	/// <value>
+	/// true if the server accepts sideband-all requests (see
+	///         {<see cref="TransferConfig.IsAdvertiseSidebandAll"/> for the advertisement)
+	/// @since 5.5
+	/// </value>
 	public virtual bool IsAllowSidebandAll => allowSidebandAll;
 
-	/*
-	 * Whether to advertise sideband all to the clients
-	 *
-	 * @return true to advertise sideband all to the clients
-	 * @since 5.6
-	 */
+	/// <summary>Whether to advertise sideband all to the clients</summary>
+	/// <value>true to advertise sideband all to the clients</value>
 	public virtual bool IsAdvertiseSidebandAll => advertiseSidebandAll && allowSidebandAll;
 
-	/*
-	 * Whether to advertise wait-for-done all to the clients
-	 *
-	 * @return true to advertise wait-for-done all to the clients
-	 * @since 5.13
-	 */
+	/// <summary>Whether to advertise wait-for-done all to the clients</summary>
+	/// <value>true to advertise wait-for-done all to the clients</value>
 	public virtual bool IsAdvertiseWaitForDone => advertiseWaitForDone;
 
-	/*
-	 * Whether to advertise object-info to all clients
-	 *
-	 * @return true to advertise object-info to all clients
-	 * @since 5.13
-	 */
+	/// <summary>Whether to advertise object-info to all clients</summary>
+	/// <value>true to advertise object-info to all clients</value>
 	public virtual bool IsAdvertiseObjectInfo => advertiseObjectInfo;
 
-	/*
-	 * Whether to advertise and receive session-id capability
-	 *
-	 * @return true to advertise and receive session-id capability
-	 * @since 6.4
-	 */
+	/// <summary>Whether to advertise and receive session-id capability</summary>
+	/// <value>true to advertise and receive session-id capability</value>
 	public virtual bool IsAllowReceiveClientSID => allowReceiveClientSID;
 
 	internal sealed class RefFilter_1 : global::NGit.Transport.RefFilter {
@@ -375,14 +314,14 @@ public class TransferConfig {
 		internal readonly TransferConfig outer_;
 	}
 
-	/*
-	 * Get {@link org.eclipse.jgit.transport.RefFilter} respecting configured
-	 * hidden refs.
-	 *
-	 * @return {@link org.eclipse.jgit.transport.RefFilter} respecting
-	 *         configured hidden refs.
-	 * @since 3.1
-	 */
+	/// <summary>
+	/// Get <see cref="global::NGit.Transport.RefFilter"/> respecting configured
+	/// hidden refs.
+	/// </summary>
+	/// <value>
+	/// <see cref="global::NGit.Transport.RefFilter"/> respecting
+	///         configured hidden refs.
+	/// </value>
 	public virtual global::NGit.Transport.RefFilter RefFilter {
 		get {
 			if (hideRefs.Length == 0) {
@@ -392,12 +331,11 @@ public class TransferConfig {
 		}
 	}
 
-	/*
-	 * Like {@code getRefFilter() == RefFilter.DEFAULT}, but faster.
-	 *
-	 * @return {@code true} if no ref filtering is needed because there
-	 *         are no configured hidden refs.
-	 */
+	/// <summary>Like <c>getRefFilter() == RefFilter.DEFAULT</c>, but faster.</summary>
+	/// <returns>
+	/// <c>true</c> if no ref filtering is needed because there
+	///         are no configured hidden refs.
+	/// </returns>
 	internal virtual bool HasDefaultRefFilter() {
 		return hideRefs.Length == 0;
 	}

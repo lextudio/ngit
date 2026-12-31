@@ -11,6 +11,7 @@ namespace NGit.Transport;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
+using BatchRefUpdate = NGit.BatchRefUpdate;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 using RefUpdate = NGit.RefUpdate;
@@ -18,37 +19,36 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * A command being processed by
- * {@link org.eclipse.jgit.transport.ReceivePack}.
- * <p>
- * This command instance roughly translates to the server side representation of
- * the {@link org.eclipse.jgit.transport.RemoteRefUpdate} created by the client.
- */
+/// <summary>
+/// A command being processed by
+/// <see cref="ReceivePack"/>.
+/// </summary>
+/// <remarks>
+/// This command instance roughly translates to the server side representation of
+/// the <see cref="RemoteRefUpdate"/> created by the client.
+/// </remarks>
 public class ReceiveCommand {
-	/* Type of operation requested. */
+	/// <summary>Type of operation requested.</summary>
 	public class Type : Sharpen.Enum {
-		/* Create a new ref; the ref must not already exist. */
+		/// <summary>Create a new ref; the ref must not already exist.</summary>
 		public static readonly Type CREATE = (Type)new Type().Init("CREATE", 0);
 
-		/*
-		 * Update an existing ref with a fast-forward update.
-		 * <p>
-		 * During a fast-forward update no changes will be lost; only new
-		 * commits are inserted into the ref.
-		 */
+		/// <summary>Update an existing ref with a fast-forward update.</summary>
+		/// <remarks>
+		/// During a fast-forward update no changes will be lost; only new
+		/// commits are inserted into the ref.
+		/// </remarks>
 		public static readonly Type UPDATE = (Type)new Type().Init("UPDATE", 1);
 
-		/*
-		 * Update an existing ref by potentially discarding objects.
-		 * <p>
-		 * The current value of the ref is not fully reachable from the new
-		 * value of the ref, so a successful command may result in one or more
-		 * objects becoming unreachable.
-		 */
+		/// <summary>Update an existing ref by potentially discarding objects.</summary>
+		/// <remarks>
+		/// The current value of the ref is not fully reachable from the new
+		/// value of the ref, so a successful command may result in one or more
+		/// objects becoming unreachable.
+		/// </remarks>
 		public static readonly Type UPDATE_NONFASTFORWARD = (Type)new Type().Init("UPDATE_NONFASTFORWARD", 2);
 
-		/* Delete an existing ref; the ref should already exist. */
+		/// <summary>Delete an existing ref; the ref should already exist.</summary>
 		public static readonly Type DELETE = (Type)new Type().Init("DELETE", 3);
 
 		private static readonly Type[] values_ = { CREATE, UPDATE, UPDATE_NONFASTFORWARD, DELETE };
@@ -62,39 +62,38 @@ public class ReceiveCommand {
 		}
 	}
 
-	/* Result of the update command. */
+	/// <summary>Result of the update command.</summary>
 	public class Result : Sharpen.Enum {
-		/* The command has not yet been attempted by the server. */
+		/// <summary>The command has not yet been attempted by the server.</summary>
 		public static readonly Result NOT_ATTEMPTED = (Result)new Result().Init("NOT_ATTEMPTED", 0);
 
-		/* The server is configured to deny creation of this ref. */
+		/// <summary>The server is configured to deny creation of this ref.</summary>
 		public static readonly Result REJECTED_NOCREATE = (Result)new Result().Init("REJECTED_NOCREATE", 1);
 
-		/* The server is configured to deny deletion of this ref. */
+		/// <summary>The server is configured to deny deletion of this ref.</summary>
 		public static readonly Result REJECTED_NODELETE = (Result)new Result().Init("REJECTED_NODELETE", 2);
 
-		/* The update is a non-fast-forward update and isn't permitted. */
+		/// <summary>The update is a non-fast-forward update and isn't permitted.</summary>
 		public static readonly Result REJECTED_NONFASTFORWARD = (Result)new Result().Init("REJECTED_NONFASTFORWARD", 3);
 
-		/* The update affects <code>HEAD</code> and cannot be permitted. */
+		/// <summary>The update affects <c>HEAD</c> and cannot be permitted.</summary>
 		public static readonly Result REJECTED_CURRENT_BRANCH = (Result)new Result().Init("REJECTED_CURRENT_BRANCH", 4);
 
-		/*
-		 * One or more objects aren't in the repository.
-		 * <p>
-		 * This is severe indication of either repository corruption on the
-		 * server side, or a bug in the client wherein the client did not supply
-		 * all required objects during the pack transfer.
-		 */
+		/// <summary>One or more objects aren't in the repository.</summary>
+		/// <remarks>
+		/// This is severe indication of either repository corruption on the
+		/// server side, or a bug in the client wherein the client did not supply
+		/// all required objects during the pack transfer.
+		/// </remarks>
 		public static readonly Result REJECTED_MISSING_OBJECT = (Result)new Result().Init("REJECTED_MISSING_OBJECT", 5);
 
-		/* Other failure; see {@link ReceiveCommand#getMessage()}. */
+		/// <summary>Other failure; see <see cref="ReceiveCommand.Message"/>.</summary>
 		public static readonly Result REJECTED_OTHER_REASON = (Result)new Result().Init("REJECTED_OTHER_REASON", 6);
 
-		/* The ref could not be locked and updated atomically; try again. */
+		/// <summary>The ref could not be locked and updated atomically; try again.</summary>
 		public static readonly Result LOCK_FAILURE = (Result)new Result().Init("LOCK_FAILURE", 7);
 
-		/* The change was completed successfully. */
+		/// <summary>The change was completed successfully.</summary>
 		public static readonly Result OK = (Result)new Result().Init("OK", 8);
 
 		private static readonly Result[] values_ = { NOT_ATTEMPTED, REJECTED_NOCREATE, REJECTED_NODELETE, REJECTED_NONFASTFORWARD, REJECTED_CURRENT_BRANCH, REJECTED_MISSING_OBJECT, REJECTED_OTHER_REASON, LOCK_FAILURE, OK };
@@ -108,17 +107,13 @@ public class ReceiveCommand {
 		}
 	}
 
-	/*
-	 * Filter a collection of commands according to result.
-	 *
-	 * @param in
-	 *            commands to filter.
-	 * @param want
-	 *            desired status to filter by.
-	 * @return a copy of the command list containing only those commands with
-	 *         the desired status.
-	 * @since 4.2
-	 */
+	/// <summary>Filter a collection of commands according to result.</summary>
+	/// <param name="in">commands to filter.</param>
+	/// <param name="want">desired status to filter by.</param>
+	/// <returns>
+	/// a copy of the command list containing only those commands with
+	///         the desired status.
+	/// </returns>
 	public static List<ReceiveCommand> Filter(Iterable<ReceiveCommand> @in, ReceiveCommand.Result want) {
 		List<ReceiveCommand> r;
 		if (@in is Collection<ReceiveCommand> all) {
@@ -135,33 +130,25 @@ public class ReceiveCommand {
 		return r;
 	}
 
-	/*
-	 * Filter a list of commands according to result.
-	 *
-	 * @param commands
-	 *            commands to filter.
-	 * @param want
-	 *            desired status to filter by.
-	 * @return a copy of the command list containing only those commands with
-	 *         the desired status.
-	 * @since 2.0
-	 */
+	/// <summary>Filter a list of commands according to result.</summary>
+	/// <param name="commands">commands to filter.</param>
+	/// <param name="want">desired status to filter by.</param>
+	/// <returns>
+	/// a copy of the command list containing only those commands with
+	///         the desired status.
+	/// </returns>
 	public static List<ReceiveCommand> Filter(List<ReceiveCommand> commands, ReceiveCommand.Result want) {
 		return Filter((Iterable<ReceiveCommand>)commands, want);
 	}
 
-	/*
-	 * Set unprocessed commands as failed due to transaction aborted.
-	 * <p>
-	 * If a command is still
-	 * {@link org.eclipse.jgit.transport.ReceiveCommand.Result#NOT_ATTEMPTED} it
-	 * will be set to
-	 * {@link org.eclipse.jgit.transport.ReceiveCommand.Result#REJECTED_OTHER_REASON}.
-	 *
-	 * @param commands
-	 *            commands to mark as failed.
-	 * @since 4.2
-	 */
+	/// <summary>Set unprocessed commands as failed due to transaction aborted.</summary>
+	/// <param name="commands">commands to mark as failed.</param>
+	/// <remarks>
+	/// If a command is still
+	/// <see cref="ReceiveCommand.Result.NOT_ATTEMPTED"/> it
+	/// will be set to
+	/// <see cref="ReceiveCommand.Result.REJECTED_OTHER_REASON"/>.
+	/// </remarks>
 	public static void Abort(Iterable<ReceiveCommand> commands) {
 		foreach (ReceiveCommand c in commands) {
 			if (c.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED) {
@@ -170,63 +157,39 @@ public class ReceiveCommand {
 		}
 	}
 
-	/*
-	 * Check whether a command failed due to transaction aborted.
-	 *
-	 * @param cmd
-	 *            command.
-	 * @return whether the command failed due to transaction aborted, as in
-	 *         {@link #abort(Iterable)}.
-	 * @since 4.9
-	 */
+	/// <summary>Check whether a command failed due to transaction aborted.</summary>
+	/// <param name="cmd">command.</param>
+	/// <returns>
+	/// whether the command failed due to transaction aborted, as in
+	///         <see cref="ReceiveCommand.Abort"/>.
+	/// </returns>
 	public static bool IsTransactionAborted(ReceiveCommand cmd) {
 		return cmd.GetResult() == ReceiveCommand.Result.REJECTED_OTHER_REASON && cmd.Message.Equals(JGitText.Get().transactionAborted);
 	}
 
-	/*
-	 * Create a command to switch a reference from object to symbolic.
-	 *
-	 * @param oldId
-	 *            expected oldId. May be {@code zeroId} to create.
-	 * @param newTarget
-	 *            new target; must begin with {@code "refs/"}.
-	 * @param name
-	 *            name of the reference to make symbolic.
-	 * @return command instance.
-	 * @since 4.10
-	 */
+	/// <summary>Create a command to switch a reference from object to symbolic.</summary>
+	/// <param name="oldId">expected oldId. May be <c>zeroId</c> to create.</param>
+	/// <param name="newTarget">new target; must begin with <c>"refs/"</c>.</param>
+	/// <param name="name">name of the reference to make symbolic.</param>
+	/// <returns>command instance.</returns>
 	public static ReceiveCommand Link(ObjectId oldId, string newTarget, string name) {
 		return new ReceiveCommand(oldId, newTarget, name);
 	}
 
-	/*
-	 * Create a command to switch a symbolic reference's target.
-	 *
-	 * @param oldTarget
-	 *            expected old target. May be null to create.
-	 * @param newTarget
-	 *            new target; must begin with {@code "refs/"}.
-	 * @param name
-	 *            name of the reference to make symbolic.
-	 * @return command instance.
-	 * @since 4.10
-	 */
+	/// <summary>Create a command to switch a symbolic reference's target.</summary>
+	/// <param name="oldTarget">expected old target. May be null to create.</param>
+	/// <param name="newTarget">new target; must begin with <c>"refs/"</c>.</param>
+	/// <param name="name">name of the reference to make symbolic.</param>
+	/// <returns>command instance.</returns>
 	public static ReceiveCommand Link(string oldTarget, string newTarget, string name) {
 		return new ReceiveCommand(oldTarget, newTarget, name);
 	}
 
-	/*
-	 * Create a command to switch a reference from symbolic to object.
-	 *
-	 * @param oldTarget
-	 *            expected old target.
-	 * @param newId
-	 *            new object identifier. May be {@code zeroId()} to delete.
-	 * @param name
-	 *            name of the reference to convert from symbolic.
-	 * @return command instance.
-	 * @since 4.10
-	 */
+	/// <summary>Create a command to switch a reference from symbolic to object.</summary>
+	/// <param name="oldTarget">expected old target.</param>
+	/// <param name="newId">new object identifier. May be <c>zeroId()</c> to delete.</param>
+	/// <param name="name">name of the reference to convert from symbolic.</param>
+	/// <returns>command instance.</returns>
 	public static ReceiveCommand Unlink(string oldTarget, ObjectId newId, string name) {
 		return new ReceiveCommand(oldTarget, newId, name);
 	}
@@ -259,21 +222,21 @@ public class ReceiveCommand {
 
 	private bool? forceRefLog;
 
-	/*
-	 * Create a new command for
-	 * {@link org.eclipse.jgit.transport.ReceivePack}.
-	 *
-	 * @param oldId
-	 *            the expected old object id; must not be null. Use
-	 *            {@link org.eclipse.jgit.lib.ObjectId#zeroId()} to indicate a
-	 *            ref creation.
-	 * @param newId
-	 *            the new object id; must not be null. Use
-	 *            {@link org.eclipse.jgit.lib.ObjectId#zeroId()} to indicate a
-	 *            ref deletion.
-	 * @param name
-	 *            name of the ref being affected.
-	 */
+	/// <summary>
+	/// Create a new command for
+	/// <see cref="ReceivePack"/>.
+	/// </summary>
+	/// <param name="oldId">
+	/// the expected old object id; must not be null. Use
+	///            <see cref="ObjectId.ZeroId"/> to indicate a
+	///            ref creation.
+	/// </param>
+	/// <param name="newId">
+	/// the new object id; must not be null. Use
+	///            <see cref="ObjectId.ZeroId"/> to indicate a
+	///            ref deletion.
+	/// </param>
+	/// <param name="name">name of the ref being affected.</param>
 	public ReceiveCommand(ObjectId oldId, ObjectId newId, string name) {
 		if (oldId == null) {
 			throw new System.ArgumentException(JGitText.Get().oldIdMustNotBeNull);
@@ -298,29 +261,28 @@ public class ReceiveCommand {
 		}
 	}
 
-	/*
-	 * Create a new command for
-	 * {@link org.eclipse.jgit.transport.ReceivePack}.
-	 *
-	 * @param oldId
-	 *            the old object id; must not be null. Use
-	 *            {@link org.eclipse.jgit.lib.ObjectId#zeroId()} to indicate a
-	 *            ref creation.
-	 * @param newId
-	 *            the new object id; must not be null. Use
-	 *            {@link org.eclipse.jgit.lib.ObjectId#zeroId()} to indicate a
-	 *            ref deletion.
-	 * @param name
-	 *            name of the ref being affected.
-	 * @param type
-	 *            type of the command. Must be
-	 *            {@link org.eclipse.jgit.transport.ReceiveCommand.Type#CREATE}
-	 *            if {@code
-	 *            oldId} is zero, or
-	 *            {@link org.eclipse.jgit.transport.ReceiveCommand.Type#DELETE}
-	 *            if {@code newId} is zero.
-	 * @since 2.0
-	 */
+	/// <summary>
+	/// Create a new command for
+	/// <see cref="ReceivePack"/>.
+	/// </summary>
+	/// <param name="oldId">
+	/// the old object id; must not be null. Use
+	///            <see cref="ObjectId.ZeroId"/> to indicate a
+	///            ref creation.
+	/// </param>
+	/// <param name="newId">
+	/// the new object id; must not be null. Use
+	///            <see cref="ObjectId.ZeroId"/> to indicate a
+	///            ref deletion.
+	/// </param>
+	/// <param name="name">name of the ref being affected.</param>
+	/// <param name="type">
+	/// type of the command. Must be
+	///            <see cref="ReceiveCommand.Type.CREATE"/>
+	///            if <c>oldId</c> is zero, or
+	///            <see cref="ReceiveCommand.Type.DELETE"/>
+	///            if <c>newId</c> is zero.
+	/// </param>
 	public ReceiveCommand(ObjectId oldId, ObjectId newId, string name, ReceiveCommand.Type type) {
 		if (oldId == null) {
 			throw new System.ArgumentException(JGitText.Get().oldIdMustNotBeNull);
@@ -359,19 +321,16 @@ public class ReceiveCommand {
 		this.type = type;
 	}
 
-	/*
-	 * Create a command to switch a reference from object to symbolic.
-	 *
-	 * @param oldId
-	 *            the old object id; must not be null. Use
-	 *            {@link ObjectId#zeroId()} to indicate a ref creation.
-	 * @param newSymref
-	 *            new target, must begin with {@code "refs/"}. Use {@code null}
-	 *            to indicate a ref deletion.
-	 * @param name
-	 *            name of the reference to make symbolic.
-	 * @since 4.10
-	 */
+	/// <summary>Create a command to switch a reference from object to symbolic.</summary>
+	/// <param name="oldId">
+	/// the old object id; must not be null. Use
+	///            <see cref="ObjectId.ZeroId"/> to indicate a ref creation.
+	/// </param>
+	/// <param name="newSymref">
+	/// new target, must begin with <c>"refs/"</c>. Use <c>null</c>
+	///            to indicate a ref deletion.
+	/// </param>
+	/// <param name="name">name of the reference to make symbolic.</param>
 	private ReceiveCommand(ObjectId oldId, string newSymref, string name) {
 		if (oldId == null) {
 			throw new System.ArgumentException(JGitText.Get().oldIdMustNotBeNull);
@@ -396,19 +355,16 @@ public class ReceiveCommand {
 		typeIsCorrect = true;
 	}
 
-	/*
-	 * Create a command to switch a reference from symbolic to object.
-	 *
-	 * @param oldSymref
-	 *            expected old target. Use {@code null} to indicate a ref
-	 *            creation.
-	 * @param newId
-	 *            the new object id; must not be null. Use
-	 *            {@link ObjectId#zeroId()} to indicate a ref deletion.
-	 * @param name
-	 *            name of the reference to convert from symbolic.
-	 * @since 4.10
-	 */
+	/// <summary>Create a command to switch a reference from symbolic to object.</summary>
+	/// <param name="oldSymref">
+	/// expected old target. Use <c>null</c> to indicate a ref
+	///            creation.
+	/// </param>
+	/// <param name="newId">
+	/// the new object id; must not be null. Use
+	///            <see cref="ObjectId.ZeroId"/> to indicate a ref deletion.
+	/// </param>
+	/// <param name="name">name of the reference to convert from symbolic.</param>
 	private ReceiveCommand(string oldSymref, ObjectId newId, string name) {
 		if (newId == null) {
 			throw new System.ArgumentException(JGitText.Get().newIdMustNotBeNull);
@@ -433,18 +389,13 @@ public class ReceiveCommand {
 		typeIsCorrect = true;
 	}
 
-	/*
-	 * Create a command to switch a symbolic reference's target.
-	 *
-	 * @param oldTarget
-	 *            expected old target. Use {@code null} to indicate a ref
-	 *            creation.
-	 * @param newTarget
-	 *            new target. Use {@code null} to indicate a ref deletion.
-	 * @param name
-	 *            name of the reference to make symbolic.
-	 * @since 4.10
-	 */
+	/// <summary>Create a command to switch a symbolic reference's target.</summary>
+	/// <param name="oldTarget">
+	/// expected old target. Use <c>null</c> to indicate a ref
+	///            creation.
+	/// </param>
+	/// <param name="newTarget">new target. Use <c>null</c> to indicate a ref deletion.</param>
+	/// <param name="name">name of the reference to make symbolic.</param>
 	private ReceiveCommand(string oldTarget, string newTarget, string name) {
 		if (name == null || name.IsEmpty()) {
 			throw new System.ArgumentException(JGitText.Get().nameMustNotBeNullOrEmpty);
@@ -469,89 +420,59 @@ public class ReceiveCommand {
 		typeIsCorrect = true;
 	}
 
-	/*
-	 * Get the old value the client thinks the ref has.
-	 *
-	 * @return the old value the client thinks the ref has.
-	 */
+	/// <summary>Get the old value the client thinks the ref has.</summary>
+	/// <value>the old value the client thinks the ref has.</value>
 	public virtual ObjectId OldId => oldId;
 
-	/*
-	 * Get expected old target for a symbolic reference.
-	 *
-	 * @return expected old target for a symbolic reference.
-	 * @since 4.10
-	 */
+	/// <summary>Get expected old target for a symbolic reference.</summary>
+	/// <value>expected old target for a symbolic reference.</value>
 	public virtual string OldSymref => oldSymref;
 
-	/*
-	 * Get the requested new value for this ref.
-	 *
-	 * @return the requested new value for this ref.
-	 */
+	/// <summary>Get the requested new value for this ref.</summary>
+	/// <value>the requested new value for this ref.</value>
 	public virtual ObjectId NewId => newId;
 
-	/*
-	 * Get requested new target for a symbolic reference.
-	 *
-	 * @return requested new target for a symbolic reference.
-	 * @since 4.10
-	 */
+	/// <summary>Get requested new target for a symbolic reference.</summary>
+	/// <value>requested new target for a symbolic reference.</value>
 	public virtual string NewSymref => newSymref;
 
-	/*
-	 * Get the name of the ref being updated.
-	 *
-	 * @return the name of the ref being updated.
-	 */
+	/// <summary>Get the name of the ref being updated.</summary>
+	/// <value>the name of the ref being updated.</value>
 	public virtual string RefName => name;
 
-	/*
-	 * Get the type of this command; see {@link Type}.
-	 *
-	 * @return the type of this command; see {@link Type}.
-	 */
+	/// <summary>Get the type of this command; see <see cref="ReceiveCommand.Type"/>.</summary>
+	/// <returns>the type of this command; see <see cref="ReceiveCommand.Type"/>.</returns>
 	public virtual ReceiveCommand.Type GetType() {
 		return type;
 	}
 
-	/*
-	 * Get the ref, if this was advertised by the connection.
-	 *
-	 * @return the ref, if this was advertised by the connection.
-	 */
+	/// <summary>Get the ref, if this was advertised by the connection.</summary>
+	/// <value>the ref, if this was advertised by the connection.</value>
 	public virtual global::NGit.Ref Ref => @ref;
 
-	/*
-	 * Get the current status code of this command.
-	 *
-	 * @return the current status code of this command.
-	 */
+	/// <summary>Get the current status code of this command.</summary>
+	/// <returns>the current status code of this command.</returns>
 	public virtual ReceiveCommand.Result GetResult() {
 		return status;
 	}
 
-	/*
-	 * Get the message associated with a failure status.
-	 *
-	 * @return the message associated with a failure status.
-	 */
+	/// <summary>Get the message associated with a failure status.</summary>
+	/// <value>the message associated with a failure status.</value>
 	public virtual string Message => message;
 
-	/*
-	 * Set the message to include in the reflog.
-	 * <p>
-	 * Overrides the default set by {@code setRefLogMessage} on any containing
-	 * {@link org.eclipse.jgit.lib.BatchRefUpdate}.
-	 *
-	 * @param msg
-	 *            the message to describe this change. If null and appendStatus is
-	 *            false, the reflog will not be updated.
-	 * @param appendStatus
-	 *            true if the status of the ref change (fast-forward or
-	 *            forced-update) should be appended to the user supplied message.
-	 * @since 4.9
-	 */
+	/// <summary>Set the message to include in the reflog.</summary>
+	/// <param name="msg">
+	/// the message to describe this change. If null and appendStatus is
+	///            false, the reflog will not be updated.
+	/// </param>
+	/// <param name="appendStatus">
+	/// true if the status of the ref change (fast-forward or
+	///            forced-update) should be appended to the user supplied message.
+	/// </param>
+	/// <remarks>
+	/// Overrides the default set by <c>setRefLogMessage</c> on any containing
+	/// <see cref="BatchRefUpdate"/>.
+	/// </remarks>
 	public virtual void SetRefLogMessage(string msg, bool appendStatus) {
 		customRefLog = true;
 		if (msg == null && !appendStatus) {
@@ -568,119 +489,90 @@ public class ReceiveCommand {
 		}
 	}
 
-	/*
-	 * Don't record this update in the ref's associated reflog.
-	 * <p>
-	 * Equivalent to {@code setRefLogMessage(null, false)}.
-	 *
-	 * @since 4.9
-	 */
+	/// <summary>Don't record this update in the ref's associated reflog.</summary>
+	/// <remarks>Equivalent to <c>setRefLogMessage(null, false)</c>.</remarks>
 	public virtual void DisableRefLog() {
 		customRefLog = true;
 		refLogMessage = null;
 		refLogIncludeResult = false;
 	}
 
-	/*
-	 * Force writing a reflog for the updated ref.
-	 *
-	 * @param force whether to force.
-	 * @since 4.9
-	 */
+	/// <summary>Force writing a reflog for the updated ref.</summary>
+	/// <param name="force">whether to force.</param>
 	public virtual void SetForceRefLog(bool force) {
 		forceRefLog = Boolean.ValueOf(force);
 	}
 
-	/*
-	 * Check whether this command has a custom reflog message setting that should
-	 * override defaults in any containing
-	 * {@link org.eclipse.jgit.lib.BatchRefUpdate}.
-	 * <p>
-	 * Does not take into account whether {@code #setForceRefLog(boolean)} has
-	 * been called.
-	 *
-	 * @return whether a custom reflog is set.
-	 * @since 4.9
-	 */
+	/// <summary>
+	/// Check whether this command has a custom reflog message setting that should
+	/// override defaults in any containing
+	/// <see cref="BatchRefUpdate"/>.
+	/// </summary>
+	/// <returns>whether a custom reflog is set.</returns>
+	/// <remarks>
+	/// Does not take into account whether <c>#setForceRefLog(boolean)</c> has
+	/// been called.
+	/// </remarks>
 	public virtual bool HasCustomRefLog() {
 		return customRefLog;
 	}
 
-	/*
-	 * Check whether log has been disabled by {@link #disableRefLog()}.
-	 *
-	 * @return true if disabled.
-	 * @since 4.9
-	 */
+	/// <summary>Check whether log has been disabled by <see cref="ReceiveCommand.DisableRefLog"/>.</summary>
+	/// <value>true if disabled.</value>
 	public virtual bool IsRefLogDisabled => refLogMessage == null;
 
-	/*
-	 * Get the message to include in the reflog.
-	 *
-	 * @return message the caller wants to include in the reflog; null if the
-	 *         update should not be logged.
-	 * @since 4.9
-	 */
+	/// <summary>Get the message to include in the reflog.</summary>
+	/// <value>
+	/// message the caller wants to include in the reflog; null if the
+	///         update should not be logged.
+	/// </value>
 	public virtual string RefLogMessage => refLogMessage;
 
-	/*
-	 * Check whether the reflog message should include the result of the update,
-	 * such as fast-forward or force-update.
-	 *
-	 * @return true if the message should include the result.
-	 * @since 4.9
-	 */
+	/// <summary>
+	/// Check whether the reflog message should include the result of the update,
+	/// such as fast-forward or force-update.
+	/// </summary>
+	/// <value>true if the message should include the result.</value>
 	public virtual bool IsRefLogIncludingResult => refLogIncludeResult;
 
-	/*
-	 * Check whether the reflog should be written regardless of repo defaults.
-	 *
-	 * @return whether force writing is enabled; {@code null} if
-	 *         {@code #setForceRefLog(boolean)} was never called.
-	 * @since 4.9
-	 */
+	/// <summary>Check whether the reflog should be written regardless of repo defaults.</summary>
+	/// <value>
+	/// whether force writing is enabled; <c>null</c> if
+	///         <c>#setForceRefLog(boolean)</c> was never called.
+	/// </value>
 	public virtual bool? IsForceRefLog => forceRefLog;
 
-	/*
-	 * Set the status of this command.
-	 *
-	 * @param s
-	 *            the new status code for this command.
-	 */
+	/// <summary>Set the status of this command.</summary>
+	/// <param name="s">the new status code for this command.</param>
 	public virtual void SetResult(ReceiveCommand.Result s) {
 		SetResult(s, null);
 	}
 
-	/*
-	 * Set the status of this command.
-	 *
-	 * @param s
-	 *            new status code for this command.
-	 * @param m
-	 *            optional message explaining the new status.
-	 */
+	/// <summary>Set the status of this command.</summary>
+	/// <param name="s">new status code for this command.</param>
+	/// <param name="m">optional message explaining the new status.</param>
 	public virtual void SetResult(ReceiveCommand.Result s, string m) {
 		status = s;
 		message = m;
 	}
 
-	/*
-	 * Update the type of this command by checking for fast-forward.
-	 * <p>
-	 * If the command's current type is UPDATE, a merge test will be performed
-	 * using the supplied RevWalk to determine if {@link #getOldId()} is fully
-	 * merged into {@link #getNewId()}. If some commits are not merged the
-	 * update type is changed to
-	 * {@link org.eclipse.jgit.transport.ReceiveCommand.Type#UPDATE_NONFASTFORWARD}.
-	 *
-	 * @param walk
-	 *            an instance to perform the merge test with. The caller must
-	 *            allocate and release this object.
-	 * @throws java.io.IOException
-	 *             either oldId or newId is not accessible in the repository
-	 *             used by the RevWalk. This usually indicates data corruption,
-	 *             and the command cannot be processed.
-	 */
+	/// <summary>Update the type of this command by checking for fast-forward.</summary>
+	/// <param name="walk">
+	/// an instance to perform the merge test with. The caller must
+	///            allocate and release this object.
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// either oldId or newId is not accessible in the repository
+	///             used by the RevWalk. This usually indicates data corruption,
+	///             and the command cannot be processed.
+	/// </exception>
+	/// <remarks>
+	/// If the command's current type is UPDATE, a merge test will be performed
+	/// using the supplied RevWalk to determine if <see cref="ReceiveCommand.OldId"/> is fully
+	/// merged into <see cref="ReceiveCommand.NewId"/>. If some commits are not merged the
+	/// update type is changed to
+	/// <see cref="ReceiveCommand.Type.UPDATE_NONFASTFORWARD"/>.
+	/// </remarks>
 	public virtual void UpdateType(RevWalk walk) {
 		if (typeIsCorrect) {
 			return;
@@ -695,15 +587,9 @@ public class ReceiveCommand {
 		typeIsCorrect = true;
 	}
 
-	/*
-	 * Execute this command during a receive-pack session.
-	 * <p>
-	 * Sets the status of the command as a side effect.
-	 *
-	 * @param rp
-	 *            receive-pack session.
-	 * @since 5.6
-	 */
+	/// <summary>Execute this command during a receive-pack session.</summary>
+	/// <param name="rp">receive-pack session.</param>
+	/// <remarks>Sets the status of the command as a side effect.</remarks>
 	public virtual void Execute(ReceivePack rp) {
 		try {
 			string expTarget = OldSymref;
@@ -764,12 +650,8 @@ public class ReceiveCommand {
 		typeIsCorrect = true;
 	}
 
-	/*
-	 * Set the result of this command.
-	 *
-	 * @param r
-	 *            the new result code for this command.
-	 */
+	/// <summary>Set the result of this command.</summary>
+	/// <param name="r">the new result code for this command.</param>
 	public virtual void SetResult(RefUpdate.Result r) {
 		switch (r.Ordinal()) {
 		case 0 /* NOT_ATTEMPTED */:

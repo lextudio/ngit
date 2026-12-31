@@ -15,34 +15,31 @@ using Constants = NGit.Constants;
 using FS = NGit.Util.FS;
 using FileUtils = NGit.Util.FileUtils;
 using JGitText = NGit.Internal.JGitText;
+using LockFailedException = NGit.Errors.LockFailedException;
 using ObjectId = NGit.ObjectId;
 using ShutdownHook = NGit.Internal.Util.ShutdownHook;
 
-/*
- * Git style file locking and replacement.
- * <p>
- * To modify a ref file Git tries to use an atomic update approach: we write the
- * new data into a brand new file, then rename it in place over the old name.
- * This way we can just delete the temporary file if anything goes wrong, and
- * nothing has been damaged. To coordinate access from multiple processes at
- * once Git tries to atomically create the new temporary file under a well-known
- * name.
- */
+/// <summary>Git style file locking and replacement.</summary>
+/// <remarks>
+/// To modify a ref file Git tries to use an atomic update approach: we write the
+/// new data into a brand new file, then rename it in place over the old name.
+/// This way we can just delete the temporary file if anything goes wrong, and
+/// nothing has been damaged. To coordinate access from multiple processes at
+/// once Git tries to atomically create the new temporary file under a well-known
+/// name.
+/// </remarks>
 public class LockFile {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(LockFile));
 
-	/*
-	 * Unlock the given file.
-	 * <p>
-	 * This method can be used for recovering from a thrown
-	 * {@link org.eclipse.jgit.errors.LockFailedException} . This method does
-	 * not validate that the lock is or is not currently held before attempting
-	 * to unlock it.
-	 *
-	 * @param file
-	 *            a {@link java.io.File} object.
-	 * @return true if unlocked, false if unlocking failed
-	 */
+	/// <summary>Unlock the given file.</summary>
+	/// <param name="file">a <c>java.io.File</c> object.</param>
+	/// <returns>true if unlocked, false if unlocking failed</returns>
+	/// <remarks>
+	/// This method can be used for recovering from a thrown
+	/// <see cref="LockFailedException"/> . This method does
+	/// not validate that the lock is or is not currently held before attempting
+	/// to unlock it.
+	/// </remarks>
 	public static bool Unlock(File file) {
 		File lockFile = GetLockFile(file);
 		int flags = FileUtils.RETRY | FileUtils.SKIP_MISSING;
@@ -55,18 +52,14 @@ public class LockFile {
 		return !lockFile.Exists();
 	}
 
-	/*
-	 * Get the lock file corresponding to the given file.
-	 *
-	 * @param file
-	 *            given file
-	 * @return lock file
-	 */
+	/// <summary>Get the lock file corresponding to the given file.</summary>
+	/// <param name="file">given file</param>
+	/// <returns>lock file</returns>
 	internal static File GetLockFile(File file) {
 		return new File(file.GetParentFile(), file.GetName() + Constants.LOCK_SUFFIX);
 	}
 
-	/* Filter to skip over active lock files when listing a directory. */
+	/// <summary>Filter to skip over active lock files when listing a directory.</summary>
 	internal static readonly FilenameFilter FILTER = new FilenameFilterLambda((dir, name) => !name.EndsWithOrdinal(Constants.LOCK_SUFFIX));
 
 	private readonly File @ref;
@@ -93,27 +86,23 @@ public class LockFile {
 
 	private ShutdownHook.Listener shutdownListener;
 
-	/*
-	 * Create a new lock for any file.
-	 *
-	 * @param f
-	 *            the file that will be locked.
-	 */
+	/// <summary>Create a new lock for any file.</summary>
+	/// <param name="f">the file that will be locked.</param>
 	public LockFile(File f) {
 		Init_();
 		@ref = f;
 		lck = GetLockFile(@ref);
 	}
 
-	/*
-	 * Try to establish the lock.
-	 *
-	 * @return true if the lock is now held by the caller; false if it is held
-	 *         by someone else.
-	 * @throws java.io.IOException
-	 *             the temporary output file could not be created. The caller
-	 *             does not hold the lock.
-	 */
+	/// <summary>Try to establish the lock.</summary>
+	/// <returns>
+	/// true if the lock is now held by the caller; false if it is held
+	///         by someone else.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// the temporary output file could not be created. The caller
+	///             does not hold the lock.
+	/// </exception>
 	public virtual bool Lock() {
 		if (haveLck) {
 			throw new System.InvalidOperationException(MessageFormat.Format(JGitText.Get().lockAlreadyHeld, @ref));
@@ -152,15 +141,15 @@ public class LockFile {
 		return FS.DETECTED.CreateNewFileAtomic(lck);
 	}
 
-	/*
-	 * Try to establish the lock for appending.
-	 *
-	 * @return true if the lock is now held by the caller; false if it is held
-	 *         by someone else.
-	 * @throws java.io.IOException
-	 *             the temporary output file could not be created. The caller
-	 *             does not hold the lock.
-	 */
+	/// <summary>Try to establish the lock for appending.</summary>
+	/// <returns>
+	/// true if the lock is now held by the caller; false if it is held
+	///         by someone else.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// the temporary output file could not be created. The caller
+	///             does not hold the lock.
+	/// </exception>
 	public virtual bool LockForAppend() {
 		if (!Lock()) {
 			return false;
@@ -175,25 +164,26 @@ public class LockFile {
 
 	private FileOutputStream Stream => new FileOutputStream(lck, isAppend);
 
-	/*
-	 * Copy the current file content into the temporary file.
-	 * <p>
-	 * This method saves the current file content by inserting it into the
-	 * temporary file, so that the caller can safely append rather than replace
-	 * the primary file.
-	 * <p>
-	 * This method does nothing if the current file does not exist, or exists
-	 * but is empty.
-	 *
-	 * @throws java.io.IOException
-	 *             the temporary file could not be written, or a read error
-	 *             occurred while reading from the current file. The lock is
-	 *             released before throwing the underlying IO exception to the
-	 *             caller.
-	 * @throws java.lang.RuntimeException
-	 *             the temporary file could not be written. The lock is released
-	 *             before throwing the underlying exception to the caller.
-	 */
+	/// <summary>Copy the current file content into the temporary file.</summary>
+	/// <exception cref="System.IO.IOException">
+	/// the temporary file could not be written, or a read error
+	///             occurred while reading from the current file. The lock is
+	///             released before throwing the underlying IO exception to the
+	///             caller.
+	/// </exception>
+	/// <exception cref="System.Exception">
+	/// the temporary file could not be written. The lock is released
+	///             before throwing the underlying exception to the caller.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// This method saves the current file content by inserting it into the
+	/// temporary file, so that the caller can safely append rather than replace
+	/// the primary file.
+	/// </para><para>
+	/// This method does nothing if the current file does not exist, or exists
+	/// but is empty.</para>
+	/// </remarks>
 	public virtual void CopyCurrentContent() {
 		RequireLock();
 		try {
@@ -244,19 +234,19 @@ public class LockFile {
 		}
 	}
 
-	/*
-	 * Write an ObjectId and LF to the temporary file.
-	 *
-	 * @param id
-	 *            the id to store in the file. The id will be written in hex,
-	 *            followed by a sole LF.
-	 * @throws java.io.IOException
-	 *             the temporary file could not be written. The lock is released
-	 *             before throwing the underlying IO exception to the caller.
-	 * @throws java.lang.RuntimeException
-	 *             the temporary file could not be written. The lock is released
-	 *             before throwing the underlying exception to the caller.
-	 */
+	/// <summary>Write an ObjectId and LF to the temporary file.</summary>
+	/// <param name="id">
+	/// the id to store in the file. The id will be written in hex,
+	///            followed by a sole LF.
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// the temporary file could not be written. The lock is released
+	///             before throwing the underlying IO exception to the caller.
+	/// </exception>
+	/// <exception cref="System.Exception">
+	/// the temporary file could not be written. The lock is released
+	///             before throwing the underlying exception to the caller.
+	/// </exception>
 	public virtual void Write(ObjectId id) {
 		byte[] buf = new byte[Constants.OBJECT_ID_STRING_LENGTH + 1];
 		id.CopyTo(buf, 0);
@@ -264,20 +254,20 @@ public class LockFile {
 		Write(buf);
 	}
 
-	/*
-	 * Write arbitrary data to the temporary file.
-	 *
-	 * @param content
-	 *            the bytes to store in the temporary file. No additional bytes
-	 *            are added, so if the file must end with an LF it must appear
-	 *            at the end of the byte array.
-	 * @throws java.io.IOException
-	 *             the temporary file could not be written. The lock is released
-	 *             before throwing the underlying IO exception to the caller.
-	 * @throws java.lang.RuntimeException
-	 *             the temporary file could not be written. The lock is released
-	 *             before throwing the underlying exception to the caller.
-	 */
+	/// <summary>Write arbitrary data to the temporary file.</summary>
+	/// <param name="content">
+	/// the bytes to store in the temporary file. No additional bytes
+	///            are added, so if the file must end with an LF it must appear
+	///            at the end of the byte array.
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// the temporary file could not be written. The lock is released
+	///             before throwing the underlying IO exception to the caller.
+	/// </exception>
+	/// <exception cref="System.Exception">
+	/// the temporary file could not be written. The lock is released
+	///             before throwing the underlying exception to the caller.
+	/// </exception>
 	public virtual void Write(byte[] content) {
 		RequireLock();
 		try {
@@ -386,15 +376,13 @@ public class LockFile {
 		internal readonly LockFile outer_;
 	}
 
-	/*
-	 * Obtain the direct output stream for this lock.
-	 * <p>
-	 * The stream may only be accessed once, and only after {@link #lock()} has
-	 * been successfully invoked and returned true. Callers must close the
-	 * stream prior to calling {@link #commit()} to commit the change.
-	 *
-	 * @return a stream to write to the new file. The stream is unbuffered.
-	 */
+	/// <summary>Obtain the direct output stream for this lock.</summary>
+	/// <returns>a stream to write to the new file. The stream is unbuffered.</returns>
+	/// <remarks>
+	/// The stream may only be accessed once, and only after <see cref="LockFile.Lock"/> has
+	/// been successfully invoked and returned true. Callers must close the
+	/// stream prior to calling <see cref="LockFile.Commit"/> to commit the change.
+	/// </remarks>
 	public virtual OutputStream GetOutputStream() {
 		RequireLock();
 		if (written || os != null) {
@@ -410,66 +398,52 @@ public class LockFile {
 		}
 	}
 
-	/*
-	 * Request that {@link #commit()} remember modification time.
-	 * <p>
-	 * This is an alias for {@code setNeedSnapshot(true)}.
-	 *
-	 * @param on
-	 *            true if the commit method must remember the modification time.
-	 */
+	/// <summary>Request that <see cref="LockFile.Commit"/> remember modification time.</summary>
+	/// <param name="on">true if the commit method must remember the modification time.</param>
+	/// <remarks>This is an alias for <c>setNeedSnapshot(true)</c>.</remarks>
 	public virtual void SetNeedStatInformation(bool on) {
 		SetNeedSnapshot(on);
 	}
 
-	/*
-	 * Request that {@link #commit()} remember the
-	 * {@link org.eclipse.jgit.internal.storage.file.FileSnapshot}.
-	 *
-	 * @param on
-	 *            true if the commit method must remember the FileSnapshot.
-	 */
+	/// <summary>
+	/// Request that <see cref="LockFile.Commit"/> remember the
+	/// <see cref="FileSnapshot"/>.
+	/// </summary>
+	/// <param name="on">true if the commit method must remember the FileSnapshot.</param>
 	public virtual void SetNeedSnapshot(bool on) {
 		needSnapshot = on;
 	}
 
-	/*
-	 * Request that {@link #commit()} remember the
-	 * {@link org.eclipse.jgit.internal.storage.file.FileSnapshot} without using
-	 * config file to get filesystem timestamp resolution.
-	 * This method should be invoked before the file is accessed.
-	 * It is used by FileBasedConfig to avoid endless recursion.
-	 *
-	 * @param on
-	 *            true if the commit method must remember the FileSnapshot.
-	 */
+	/// <summary>
+	/// Request that <see cref="LockFile.Commit"/> remember the
+	/// <see cref="FileSnapshot"/> without using
+	/// config file to get filesystem timestamp resolution.
+	/// This method should be invoked before the file is accessed.
+	/// It is used by FileBasedConfig to avoid endless recursion.
+	/// </summary>
+	/// <param name="on">true if the commit method must remember the FileSnapshot.</param>
 	public virtual void SetNeedSnapshotNoConfig(bool on) {
 		needSnapshot = on;
 		snapshotNoConfig = on;
 	}
 
-	/*
-	 * Request that {@link #commit()} force dirty data to the drive.
-	 *
-	 * @param on
-	 *            true if dirty data should be forced to the drive.
-	 */
+	/// <summary>Request that <see cref="LockFile.Commit"/> force dirty data to the drive.</summary>
+	/// <param name="on">true if dirty data should be forced to the drive.</param>
 	public virtual void SetFSync(bool on) {
 		fsync = on;
 	}
 
-	/*
-	 * Wait until the lock file information differs from the old file.
-	 * <p>
-	 * This method tests the last modification date. If both are the same, this
-	 * method sleeps until it can force the new lock file's modification date to
-	 * be later than the target file.
-	 *
-	 * @throws java.lang.InterruptedException
-	 *             the thread was interrupted before the last modified date of
-	 *             the lock file was different from the last modified date of
-	 *             the target file.
-	 */
+	/// <summary>Wait until the lock file information differs from the old file.</summary>
+	/// <exception cref="System.Threading.ThreadInterruptedException">
+	/// the thread was interrupted before the last modified date of
+	///             the lock file was different from the last modified date of
+	///             the target file.
+	/// </exception>
+	/// <remarks>
+	/// This method tests the last modification date. If both are the same, this
+	/// method sleeps until it can force the new lock file's modification date to
+	/// be later than the target file.
+	/// </remarks>
 	public virtual void WaitForStatChange() {
 		FileSnapshot o = FileSnapshot.Save(@ref);
 		FileSnapshot n = FileSnapshot.Save(lck);
@@ -486,17 +460,14 @@ public class LockFile {
 		}
 	}
 
-	/*
-	 * Commit this change and release the lock.
-	 * <p>
-	 * If this method fails (returns false) the lock is still released.
-	 *
-	 * @return true if the commit was successful and the file contains the new
-	 *         data; false if the commit failed and the file remains with the
-	 *         old data.
-	 * @throws java.lang.IllegalStateException
-	 *             the lock is not held.
-	 */
+	/// <summary>Commit this change and release the lock.</summary>
+	/// <returns>
+	/// true if the commit was successful and the file contains the new
+	///         data; false if the commit failed and the file remains with the
+	///         old data.
+	/// </returns>
+	/// <exception cref="System.InvalidOperationException">the lock is not held.</exception>
+	/// <remarks>If this method fails (returns false) the lock is still released.</remarks>
 	public virtual bool Commit() {
 		ShutdownHook.INSTANCE.Unregister(shutdownListener);
 		if (os != null) {
@@ -531,35 +502,25 @@ public class LockFile {
 		}
 	}
 
-	/*
-	 * Get the modification time of the output file when it was committed.
-	 *
-	 * @return modification time of the lock file right before we committed it.
-	 */
+	/// <summary>Get the modification time of the output file when it was committed.</summary>
+	/// <value>modification time of the lock file right before we committed it.</value>
 	public virtual Instant CommitLastModifiedInstant => commitSnapshot.LastModifiedInstant();
 
-	/*
-	 * Get the {@link FileSnapshot} just before commit.
-	 *
-	 * @return get the {@link FileSnapshot} just before commit.
-	 */
+	/// <summary>Get the <see cref="FileSnapshot"/> just before commit.</summary>
+	/// <value>get the <see cref="FileSnapshot"/> just before commit.</value>
 	public virtual FileSnapshot CommitSnapshot => commitSnapshot;
 
-	/*
-	 * Update the commit snapshot {@link #getCommitSnapshot()} before commit.
-	 * <p>
-	 * This may be necessary if you need time stamp before commit occurs, e.g
-	 * while writing the index.
-	 */
+	/// <summary>Update the commit snapshot <see cref="LockFile.CommitSnapshot"/> before commit.</summary>
+	/// <remarks>
+	/// This may be necessary if you need time stamp before commit occurs, e.g
+	/// while writing the index.
+	/// </remarks>
 	public virtual void CreateCommitSnapshot() {
 		SaveStatInformation();
 	}
 
-	/*
-	 * Unlock this file and abort this change.
-	 * <p>
-	 * The temporary file (if created) is deleted before returning.
-	 */
+	/// <summary>Unlock this file and abort this change.</summary>
+	/// <remarks>The temporary file (if created) is deleted before returning.</remarks>
 	public virtual void Unlock() {
 		ShutdownHook.INSTANCE.Unregister(shutdownListener);
 		if (os != null) {

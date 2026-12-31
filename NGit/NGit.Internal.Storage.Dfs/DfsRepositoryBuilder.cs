@@ -13,47 +13,31 @@ using Sharpen;
 using BaseRepositoryBuilder = NGit.BaseRepositoryBuilder;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Constructs a {@link org.eclipse.jgit.internal.storage.dfs.DfsRepository}.
- */
+/// <summary>Constructs a <see cref="DfsRepository"/>.</summary>
 public abstract class DfsRepositoryBuilder : BaseRepositoryBuilder {
 	private DfsReaderOptions readerOptions;
 
 	private DfsRepositoryDescription repoDesc;
 
-	/*
-	 * Get options used by readers accessing the repository.
-	 *
-	 * @return options used by readers accessing the repository.
-	 */
+	/// <summary>Get options used by readers accessing the repository.</summary>
+	/// <value>options used by readers accessing the repository.</value>
 	public virtual DfsReaderOptions ReaderOptions => readerOptions;
 
-	/*
-	 * Set the reader options.
-	 *
-	 * @param opt
-	 *            new reader options object.
-	 * @return {@code this}
-	 */
+	/// <summary>Set the reader options.</summary>
+	/// <param name="opt">new reader options object.</param>
+	/// <returns><c>this</c></returns>
 	public virtual DfsRepositoryBuilder SetReaderOptions(DfsReaderOptions opt) {
 		readerOptions = opt;
 		return this;
 	}
 
-	/*
-	 * Get the description of the repository.
-	 *
-	 * @return the description of the repository.
-	 */
+	/// <summary>Get the description of the repository.</summary>
+	/// <value>the description of the repository.</value>
 	public virtual DfsRepositoryDescription RepositoryDescription => repoDesc;
 
-	/*
-	 * Set the repository description.
-	 *
-	 * @param desc
-	 *            new repository description object.
-	 * @return {@code this}
-	 */
+	/// <summary>Set the repository description.</summary>
+	/// <param name="desc">new repository description object.</param>
+	/// <returns><c>this</c></returns>
 	public virtual DfsRepositoryBuilder SetRepositoryDescription(DfsRepositoryDescription desc) {
 		repoDesc = desc;
 		return this;
@@ -70,15 +54,12 @@ public abstract class DfsRepositoryBuilder : BaseRepositoryBuilder {
 		return this;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Create a repository matching the configuration in this builder.
-	 * <p>
-	 * If an option was not set, the build method will try to default the option
-	 * based on other options. If insufficient information is available, an
-	 * exception is thrown to the caller.
-	 */
+	/// <summary>Create a repository matching the configuration in this builder.</summary>
+	/// <remarks>
+	/// If an option was not set, the build method will try to default the option
+	/// based on other options. If insufficient information is available, an
+	/// exception is thrown to the caller.
+	/// </remarks>
 	public abstract override DfsRepository Build();
 
 	// We don't support local file IO and thus shouldn't permit these to set.

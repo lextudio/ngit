@@ -12,9 +12,7 @@ namespace NGit.Revwalk;
 
 using Sharpen;
 
-/*
- * A queue of commits sorted by commit time order.
- */
+/// <summary>A queue of commits sorted by commit time order.</summary>
 public class DateRevQueue : AbstractRevQueue {
 	private const int REBUILD_INDEX_COUNT = 1000;
 
@@ -32,16 +30,12 @@ public class DateRevQueue : AbstractRevQueue {
 
 	private int last = -1;
 
-	/* Create an empty DateRevQueue. */
+	/// <summary>Create an empty DateRevQueue.</summary>
 	public DateRevQueue() : base(false) {
 	}
 
-	/*
-	 * Create an empty DateRevQueue.
-	 *
-	 * @param firstParent
-	 *            treat first element as a parent
-	 */
+	/// <summary>Create an empty DateRevQueue.</summary>
+	/// <param name="firstParent">treat first element as a parent</param>
 	internal DateRevQueue(bool firstParent) : base(firstParent) {
 	}
 
@@ -129,11 +123,8 @@ public class DateRevQueue : AbstractRevQueue {
 		last = ii - 1;
 	}
 
-	/*
-	 * Peek at the next commit, without removing it.
-	 *
-	 * @return the next available commit; null if there are no commits left.
-	 */
+	/// <summary>Peek at the next commit, without removing it.</summary>
+	/// <returns>the next available commit; null if there are no commits left.</returns>
 	public virtual RevCommit Peek() {
 		return head != null ? head.commit : null;
 	}

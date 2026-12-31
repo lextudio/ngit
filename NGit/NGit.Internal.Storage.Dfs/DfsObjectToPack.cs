@@ -14,17 +14,17 @@ using AnyObjectId = NGit.AnyObjectId;
 using ObjectToPack = NGit.Internal.Storage.Pack.ObjectToPack;
 using StoredObjectRepresentation = NGit.Internal.Storage.Pack.StoredObjectRepresentation;
 
-/* {@link ObjectToPack} for {@link DfsObjDatabase}. */
+/// <summary><see cref="ObjectToPack"/> for <see cref="DfsObjDatabase"/>.</summary>
 public class DfsObjectToPack : ObjectToPack {
 	private const int FLAG_FOUND = 1 << 0;
 
-	/* Pack to reuse compressed data from, otherwise null. */
+	/// <summary>Pack to reuse compressed data from, otherwise null.</summary>
 	internal DfsPackFile pack;
 
-	/* Offset of the object's header in {@link #pack}. */
+	/// <summary>Offset of the object's header in <c>pack</c>.</summary>
 	internal long offset;
 
-	/* Length of the data section of the object. */
+	/// <summary>Length of the data section of the object.</summary>
 	internal long length;
 
 	internal DfsObjectToPack(AnyObjectId src, int type) : base(src, type) {

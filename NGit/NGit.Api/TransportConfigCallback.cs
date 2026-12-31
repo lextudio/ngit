@@ -12,28 +12,26 @@ namespace NGit.Api;
 using Sharpen;
 using Transport = NGit.Transport.Transport;
 
-/*
- * Receives a callback allowing type-specific configuration to be set
- * on the Transport instance after it's been created.
- * <p>
- * This allows consumers of the JGit command API to perform custom
- * configuration that would be difficult anticipate and expose on the
- * API command builders.
- * <p>
- * For instance, if a client needs to replace the SshSessionFactorys
- * on any SSHTransport used (eg to control available SSH identities),
- * they can set the TransportConfigCallback on the JGit API command -
- * once the transport has been created by the command, the callback
- * will be invoked and passed the transport instance, which the
- * client can then inspect and configure as necessary.
- */
+/// <summary>
+/// Receives a callback allowing type-specific configuration to be set
+/// on the Transport instance after it's been created.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This allows consumers of the JGit command API to perform custom
+/// configuration that would be difficult anticipate and expose on the
+/// API command builders.
+/// </para><para>
+/// For instance, if a client needs to replace the SshSessionFactorys
+/// on any SSHTransport used (eg to control available SSH identities),
+/// they can set the TransportConfigCallback on the JGit API command -
+/// once the transport has been created by the command, the callback
+/// will be invoked and passed the transport instance, which the
+/// client can then inspect and configure as necessary.</para>
+/// </remarks>
 public interface TransportConfigCallback {
-	/*
-	 * Add any additional transport-specific configuration required.
-	 *
-	 * @param transport
-	 *            a {@link org.eclipse.jgit.transport.Transport} object.
-	 */
+	/// <summary>Add any additional transport-specific configuration required.</summary>
+	/// <param name="transport">a <see cref="Transport"/> object.</param>
 	void Configure(Transport transport);
 }
 

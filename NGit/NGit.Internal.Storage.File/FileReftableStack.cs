@@ -21,11 +21,11 @@ using ReftableReader = NGit.Internal.Storage.Reftable.ReftableReader;
 using ReftableWriter = NGit.Internal.Storage.Reftable.ReftableWriter;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * A mutable stack of reftables on local filesystem storage. Not thread-safe.
- * This is an AutoCloseable because this object owns the file handles to the
- * open reftables.
- */
+/// <summary>
+/// A mutable stack of reftables on local filesystem storage. Not thread-safe.
+/// This is an AutoCloseable because this object owns the file handles to the
+/// open reftables.
+/// </summary>
 public class FileReftableStack : AutoCloseable {
 	internal class StackEntry {
 		internal string name;
@@ -79,18 +79,11 @@ public class FileReftableStack : AutoCloseable {
 
 	private readonly CoreConfig.TrustStat trustTablesListStat;
 
-	/*
-	 * Creates a stack corresponding to the list of reftables in the argument
-	 *
-	 * @param reftableDir
-	 *            the dir holding the tables.
-	 * @param onChange
-	 *            hook to call if we notice a new write
-	 * @param configSupplier
-	 *            Config supplier
-	 * @throws IOException
-	 *             on I/O problems
-	 */
+	/// <summary>Creates a stack corresponding to the list of reftables in the argument</summary>
+	/// <param name="reftableDir">the dir holding the tables.</param>
+	/// <param name="onChange">hook to call if we notice a new write</param>
+	/// <param name="configSupplier">Config supplier</param>
+	/// <exception cref="System.IO.IOException">on I/O problems</exception>
 	public FileReftableStack(File reftableDir, Runnable onChange, Supplier<Config> configSupplier) {
 		this.tablesListFile = new File(reftableDir, Constants.TABLES_LIST);
 		this.reftableDir = reftableDir;
@@ -106,16 +99,10 @@ public class FileReftableStack : AutoCloseable {
 
 	internal virtual FileReftableStack.CompactionStats Stats => stats;
 
-	/*
-	 * Reloads the stack, potentially reusing opened reftableReaders.
-	 *
-	 * @param names
-	 *            holds the names of the tables to load.
-	 * @throws FileNotFoundException
-	 *             load must be retried.
-	 * @throws IOException
-	 *             on other IO errors.
-	 */
+	/// <summary>Reloads the stack, potentially reusing opened reftableReaders.</summary>
+	/// <param name="names">holds the names of the tables to load.</param>
+	/// <exception cref="System.IO.FileNotFoundException">load must be retried.</exception>
+	/// <exception cref="System.IO.IOException">on other IO errors.</exception>
 	private void ReloadOnce(List<string> names) {
 		Map<string, ReftableReader> current = stack.Stream().Collect<Map<string, ReftableReader>, object>(Collectors.ToMap<FileReftableStack.StackEntry, string, ReftableReader>(new FunctionLambda<FileReftableStack.StackEntry, string>((e) => e.name), new FunctionLambda<FileReftableStack.StackEntry, ReftableReader>((e) => e.reftableReader)));
 		List<ReftableReader> newTables = new ArrayList<ReftableReader>();
@@ -211,27 +198,19 @@ public class FileReftableStack : AutoCloseable {
 		lastNextUpdateIndex = curr;
 	}
 
-	/*
-	 * Get merged reftable
-	 *
-	 * @return the merged reftable
-	 */
+	/// <summary>Get merged reftable</summary>
+	/// <value>the merged reftable</value>
 	public virtual global::NGit.Internal.Storage.Reftable.MergedReftable MergedReftable => mergedReftable;
 
-	/*
-	 * Writer is a callable that writes data to a reftable under construction.
-	 * It should set the min/max update index, and then write refs and/or logs.
-	 * It should not call finish() on the writer.
-	 */
+	/// <summary>
+	/// Writer is a callable that writes data to a reftable under construction.
+	/// It should set the min/max update index, and then write refs and/or logs.
+	/// It should not call finish() on the writer.
+	/// </summary>
 	public interface Writer {
-		/*
-		 * Write data to reftable
-		 *
-		 * @param w
-		 *            writer to use
-		 * @throws IOException
-		 *             if an IO error occurred
-		 */
+		/// <summary>Write data to reftable</summary>
+		/// <param name="w">writer to use</param>
+		/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 		void Call(ReftableWriter w);
 	}
 
@@ -264,11 +243,8 @@ public class FileReftableStack : AutoCloseable {
 		return names;
 	}
 
-	/*
-	 * @return true if the on-disk file corresponds to the in-memory data.
-	 * @throws IOException
-	 *             on IO problem
-	 */
+	/// <returns>true if the on-disk file corresponds to the in-memory data.</returns>
+	/// <exception cref="System.IO.IOException">on IO problem</exception>
 	internal virtual bool IsUpToDate() {
 		try {
 			switch (trustTablesListStat.Ordinal()) {
@@ -314,9 +290,7 @@ public class FileReftableStack : AutoCloseable {
 		return true;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 */
+	/// <inheritdoc/>
 	public virtual void Close() {
 		foreach (FileReftableStack.StackEntry entry in stack) {
 			try {
@@ -337,17 +311,14 @@ public class FileReftableStack : AutoCloseable {
 		return Strings.Format("%012x-%012x-%08x", Long.ValueOf(low), Long.ValueOf(high), Integer.ValueOf(random.NextInt()));
 	}
 
-	/*
-	 * Tries to add a new reftable to the stack. Returns true if it succeeded,
-	 * or false if there was a lock failure, due to races with other processes.
-	 * This is package private so FileReftableDatabase can call into here.
-	 *
-	 * @param w
-	 *            writer to write data to a reftable under construction
-	 * @return true if the transaction was successful.
-	 * @throws IOException
-	 *             on I/O problems
-	 */
+	/// <summary>
+	/// Tries to add a new reftable to the stack. Returns true if it succeeded,
+	/// or false if there was a lock failure, due to races with other processes.
+	/// This is package private so FileReftableDatabase can call into here.
+	/// </summary>
+	/// <param name="w">writer to write data to a reftable under construction</param>
+	/// <returns>true if the transaction was successful.</returns>
+	/// <exception cref="System.IO.IOException">on I/O problems</exception>
 	public virtual bool AddReftable(FileReftableStack.Writer w) {
 		LockFile @lock = new LockFile(tablesListFile);
 		try {
@@ -393,17 +364,11 @@ public class FileReftableStack : AutoCloseable {
 		return new global::NGit.Internal.Storage.Reftable.ReftableConfig(configSupplier.Get());
 	}
 
-	/*
-	 * Write the reftable for the given range into a temp file.
-	 *
-	 * @param first
-	 *            index of first stack entry to be written
-	 * @param last
-	 *            index of last stack entry to be written
-	 * @return the file holding the replacement table.
-	 * @throws IOException
-	 *             on I/O problem
-	 */
+	/// <summary>Write the reftable for the given range into a temp file.</summary>
+	/// <param name="first">index of first stack entry to be written</param>
+	/// <param name="last">index of last stack entry to be written</param>
+	/// <returns>the file holding the replacement table.</returns>
+	/// <exception cref="System.IO.IOException">on I/O problem</exception>
 	private File CompactLocked(int first, int last) {
 		string fn = Filename(first, last);
 		File tmpTable = File.CreateTempFile(fn + "_", ".ref", reftableDir);
@@ -429,18 +394,14 @@ public class FileReftableStack : AutoCloseable {
 		return tmpTable;
 	}
 
-	/*
-	 * Compacts a range of the stack, following the file locking protocol
-	 * documented in the spec.
-	 *
-	 * @param first
-	 *            index of first stack entry to be considered in compaction
-	 * @param last
-	 *            index of last stack entry to be considered in compaction
-	 * @return true if a compaction was successfully applied.
-	 * @throws IOException
-	 *             on I/O problem
-	 */
+	/// <summary>
+	/// Compacts a range of the stack, following the file locking protocol
+	/// documented in the spec.
+	/// </summary>
+	/// <param name="first">index of first stack entry to be considered in compaction</param>
+	/// <param name="last">index of last stack entry to be considered in compaction</param>
+	/// <returns>true if a compaction was successfully applied.</returns>
+	/// <exception cref="System.IO.IOException">on I/O problem</exception>
 	internal virtual bool CompactRange(int first, int last) {
 		if (first >= last) {
 			return true;
@@ -530,13 +491,9 @@ public class FileReftableStack : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Calculate an approximate log2.
-	 *
-	 * @param sz
-	 *            the number to compute an approximate log2 for
-	 * @return log2
-	 */
+	/// <summary>Calculate an approximate log2.</summary>
+	/// <param name="sz">the number to compute an approximate log2 for</param>
+	/// <returns>log2</returns>
 	internal static int Log(long sz) {
 		long @base = 2;
 		if (sz <= 0) {
@@ -551,10 +508,10 @@ public class FileReftableStack : AutoCloseable {
 		return l - 1;
 	}
 
-	/*
-	 * A segment is a consecutive list of reftables of the same approximate
-	 * size.
-	 */
+	/// <summary>
+	/// A segment is a consecutive list of reftables of the same approximate
+	/// size.
+	/// </summary>
 	internal class Segment {
 		// the approximate log_2 of the size.
 		internal int log;
@@ -650,13 +607,11 @@ public class FileReftableStack : AutoCloseable {
 		return Optional.Of<FileReftableStack.Segment>(smallCollected);
 	}
 
-	/*
-	 * Heuristically tries to compact the stack if the stack has a suitable
-	 * shape.
-	 *
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Heuristically tries to compact the stack if the stack has a suitable
+	/// shape.
+	/// </summary>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private void AutoCompact() {
 		Optional<FileReftableStack.Segment> cand = AutoCompactCandidate(TableSizes());
 		if (cand.IsPresent()) {

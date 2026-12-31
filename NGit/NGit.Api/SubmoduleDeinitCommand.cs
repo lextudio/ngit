@@ -29,40 +29,28 @@ using StoredConfig = NGit.StoredConfig;
 using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
 using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 
-/*
- * A class used to execute a submodule deinit command.
- * <p>
- * This will remove the module(s) from the working tree, but won't affect
- * .git/modules.
- *
- * @since 4.10
- * @see <a href=
- *      "http://www.kernel.org/pub/software/scm/git/docs/git-submodule.html"
- *      >Git documentation about submodules</a>
- */
+/// <summary>A class used to execute a submodule deinit command.</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-submodule.html"/>
+/// <remarks>
+/// This will remove the module(s) from the working tree, but won't affect
+/// .git/modules.
+/// </remarks>
 public class SubmoduleDeinitCommand : GitCommand<Collection<SubmoduleDeinitResult>> {
 	private readonly Collection<string> paths;
 
 	private bool force;
 
-	/*
-	 * Constructor of SubmoduleDeinitCommand
-	 *
-	 * @param repo
-	 *            repository this command works on
-	 */
+	/// <summary>Constructor of SubmoduleDeinitCommand</summary>
+	/// <param name="repo">repository this command works on</param>
 	public SubmoduleDeinitCommand(global::NGit.Repository repo) : base(repo) {
 		paths = new ArrayList<string>();
 	}
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * @return the set of repositories successfully deinitialized.
-	 * @throws NoSuchSubmoduleException
-	 *             if any of the submodules which we might want to deinitialize
-	 *             don't exist
-	 */
+	/// <returns>the set of repositories successfully deinitialized.</returns>
+	/// <exception cref="SubmoduleDeinitCommand.NoSuchSubmoduleException">
+	/// if any of the submodules which we might want to deinitialize
+	///             don't exist
+	/// </exception>
 	public override Collection<SubmoduleDeinitResult> Call() {
 		CheckCallable();
 		try {
@@ -113,15 +101,12 @@ public class SubmoduleDeinitCommand : GitCommand<Collection<SubmoduleDeinitResul
 		}
 	}
 
-	/*
-	 * Recursively delete the *contents* of path, but leave path as an empty
-	 * directory
-	 *
-	 * @param path
-	 *            the path to clean
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Recursively delete the *contents* of path, but leave path as an empty
+	/// directory
+	/// </summary>
+	/// <param name="path">the path to clean</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private void Deinit(string path) {
 		File dir = new File(repo.WorkTree, path);
 		if (!dir.IsDirectory()) {
@@ -135,22 +120,17 @@ public class SubmoduleDeinitCommand : GitCommand<Collection<SubmoduleDeinitResul
 		}
 	}
 
-	/*
-	 * Check if a submodule is dirty. A submodule is dirty if there are local
-	 * changes to the submodule relative to its HEAD, including untracked files.
-	 * It is also dirty if the HEAD of the submodule does not match the value in
-	 * the parent repo's index or HEAD.
-	 *
-	 * @param revWalk
-	 *            used to walk commit graph
-	 * @param path
-	 *            path of the submodule
-	 * @return status of the command
-	 * @throws GitAPIException
-	 *             if JGit API failed
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Check if a submodule is dirty. A submodule is dirty if there are local
+	/// changes to the submodule relative to its HEAD, including untracked files.
+	/// It is also dirty if the HEAD of the submodule does not match the value in
+	/// the parent repo's index or HEAD.
+	/// </summary>
+	/// <param name="revWalk">used to walk commit graph</param>
+	/// <param name="path">path of the submodule</param>
+	/// <returns>status of the command</returns>
+	/// <exception cref="GitAPIException">if JGit API failed</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private SubmoduleDeinitCommand.SubmoduleDeinitStatus CheckDirty(RevWalk revWalk, string path) {
 		Ref head = repo.ExactRef("HEAD");
 		//$NON-NLS-1$
@@ -193,18 +173,16 @@ public class SubmoduleDeinitCommand : GitCommand<Collection<SubmoduleDeinitResul
 		}
 	}
 
-	/*
-	 * Check if this path is a submodule by checking the index, which is what
-	 * git submodule deinit checks.
-	 *
-	 * @param path
-	 *            path of the submodule
-	 *
-	 * @return {@code true} if path exists and is a submodule in index,
-	 *         {@code false} otherwise
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Check if this path is a submodule by checking the index, which is what
+	/// git submodule deinit checks.
+	/// </summary>
+	/// <param name="path">path of the submodule</param>
+	/// <returns>
+	/// <c>true</c> if path exists and is a submodule in index,
+	///         <c>false</c> otherwise
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private bool SubmoduleExists(string path) {
 		TreeFilter filter = PathFilter.Create(path);
 		using (SubmoduleWalk w = SubmoduleWalk.ForIndex(repo))
@@ -213,68 +191,48 @@ public class SubmoduleDeinitCommand : GitCommand<Collection<SubmoduleDeinitResul
 		}
 	}
 
-	/*
-	 * Add repository-relative submodule path to deinitialize
-	 *
-	 * @param path
-	 *            (with <code>/</code> as separator)
-	 * @return this command
-	 */
+	/// <summary>Add repository-relative submodule path to deinitialize</summary>
+	/// <param name="path">(with <c>/</c> as separator)</param>
+	/// <returns>this command</returns>
 	public virtual SubmoduleDeinitCommand AddPath(string path) {
 		paths.Add(path);
 		return this;
 	}
 
-	/*
-	 * If {@code true}, call() will deinitialize modules with local changes;
-	 * else it will refuse to do so.
-	 *
-	 * @param force
-	 *            execute the command forcefully if there are local modifications
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// If <c>true</c>, call() will deinitialize modules with local changes;
+	/// else it will refuse to do so.
+	/// </summary>
+	/// <param name="force">execute the command forcefully if there are local modifications</param>
+	/// <returns><c>this</c></returns>
 	public virtual SubmoduleDeinitCommand SetForce(bool force) {
 		this.force = force;
 		return this;
 	}
 
-	/*
-	 * The user tried to deinitialize a submodule that doesn't exist in the
-	 * index.
-	 */
+	/// <summary>
+	/// The user tried to deinitialize a submodule that doesn't exist in the
+	/// index.
+	/// </summary>
 	public class NoSuchSubmoduleException : GitAPIException {
-		/*
-		 * Constructor of NoSuchSubmoduleException
-		 *
-		 * @param path
-		 *            path of non-existing submodule
-		 */
+		/// <summary>Constructor of NoSuchSubmoduleException</summary>
+		/// <param name="path">path of non-existing submodule</param>
 		public NoSuchSubmoduleException(string path) : base(MessageFormat.Format(JGitText.Get().noSuchSubmodule, path)) {
 		}
 	}
 
-	/*
-	 * The effect of a submodule deinit command for a given path
-	 */
+	/// <summary>The effect of a submodule deinit command for a given path</summary>
 	public class SubmoduleDeinitStatus : Sharpen.Enum {
-		/*
-		 * The submodule was not initialized in the first place
-		 */
+		/// <summary>The submodule was not initialized in the first place</summary>
 		public static readonly SubmoduleDeinitStatus ALREADY_DEINITIALIZED = (SubmoduleDeinitStatus)new SubmoduleDeinitStatus().Init("ALREADY_DEINITIALIZED", 0);
 
-		/*
-		 * The submodule was deinitialized
-		 */
+		/// <summary>The submodule was deinitialized</summary>
 		public static readonly SubmoduleDeinitStatus SUCCESS = (SubmoduleDeinitStatus)new SubmoduleDeinitStatus().Init("SUCCESS", 1);
 
-		/*
-		 * The submodule had local changes, but was deinitialized successfully
-		 */
+		/// <summary>The submodule had local changes, but was deinitialized successfully</summary>
 		public static readonly SubmoduleDeinitStatus FORCED = (SubmoduleDeinitStatus)new SubmoduleDeinitStatus().Init("FORCED", 2);
 
-		/*
-		 * The submodule had local changes and force was false
-		 */
+		/// <summary>The submodule had local changes and force was false</summary>
 		public static readonly SubmoduleDeinitStatus DIRTY = (SubmoduleDeinitStatus)new SubmoduleDeinitStatus().Init("DIRTY", 3);
 
 		private static readonly SubmoduleDeinitStatus[] values_ = { ALREADY_DEINITIALIZED, SUCCESS, FORCED, DIRTY };

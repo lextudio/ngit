@@ -11,9 +11,7 @@ namespace NGit.Ignore.Internal;
 
 using Sharpen;
 
-/*
- * Matcher for simple patterns ending with an asterisk, e.g. "Makefile.*"
- */
+/// <summary>Matcher for simple patterns ending with an asterisk, e.g. "Makefile.*"</summary>
 public class TrailingAsteriskMatcher : NameMatcher {
 	internal TrailingAsteriskMatcher(string pattern, char? pathSeparator, bool dirOnly) : base(pattern, pathSeparator, dirOnly, true) {
 		if (subPattern[subPattern.Length - 1] != '*') {

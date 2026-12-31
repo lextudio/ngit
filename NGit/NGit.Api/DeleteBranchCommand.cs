@@ -25,19 +25,16 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using StoredConfig = NGit.StoredConfig;
 
-/*
- * Used to delete one or several branches.
- *
- * The result of {@link #call()} is a list with the (full) names of the deleted
- * branches.
- *
- * Note that we don't have a setter corresponding to the -r option; remote
- * tracking branches are simply deleted just like local branches.
- *
- * @see <a
- *      href="http://www.kernel.org/pub/software/scm/git/docs/git-branch.html"
- *      >Git documentation about Branch</a>
- */
+/// <summary>
+/// Used to delete one or several branches.
+///
+/// The result of <c>call()</c> is a list with the (full) names of the deleted
+/// branches.
+///
+/// Note that we don't have a setter corresponding to the -r option; remote
+/// tracking branches are simply deleted just like local branches.
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-branch.html"/>
 public class DeleteBranchCommand : GitCommand<List<string>> {
 	private readonly Set<string> branchNames = new HashSet<string>();
 
@@ -45,12 +42,8 @@ public class DeleteBranchCommand : GitCommand<List<string>> {
 
 	private bool force;
 
-	/*
-	 * Constructor for DeleteBranchCommand
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for DeleteBranchCommand</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal DeleteBranchCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
@@ -197,14 +190,12 @@ public class DeleteBranchCommand : GitCommand<List<string>> {
 		}
 	}
 
-	/*
-	 * Set the names of the branches to delete
-	 *
-	 * @param branchnames
-	 *            the names of the branches to delete; if not set, this will do
-	 *            nothing; invalid branch names will simply be ignored
-	 * @return this instance
-	 */
+	/// <summary>Set the names of the branches to delete</summary>
+	/// <param name="branchnames">
+	/// the names of the branches to delete; if not set, this will do
+	///            nothing; invalid branch names will simply be ignored
+	/// </param>
+	/// <returns>this instance</returns>
 	public virtual DeleteBranchCommand SetBranchNames(params string[] branchnames) {
 		CheckCallable();
 		this.branchNames.Clear();
@@ -212,15 +203,12 @@ public class DeleteBranchCommand : GitCommand<List<string>> {
 		return this;
 	}
 
-	/*
-	 * Sets the names of the branches to delete
-	 *
-	 * @param branchNames
-	 *            the names of the branches to delete; if not set, this will do
-	 *            nothing; invalid branch names will simply be ignored
-	 * @return {@code this}
-	 * @since 6.8
-	 */
+	/// <summary>Sets the names of the branches to delete</summary>
+	/// <param name="branchNames">
+	/// the names of the branches to delete; if not set, this will do
+	///            nothing; invalid branch names will simply be ignored
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual DeleteBranchCommand SetBranchNames(Collection<string> branchNames) {
 		CheckCallable();
 		this.branchNames.Clear();
@@ -228,41 +216,32 @@ public class DeleteBranchCommand : GitCommand<List<string>> {
 		return this;
 	}
 
-	/*
-	 * Set whether to forcefully delete branches
-	 *
-	 * @param force
-	 *            <code>true</code> corresponds to the -D option,
-	 *            <code>false</code> to the -d option (default) <br>
-	 *            if <code>false</code> a check will be performed whether the
-	 *            branch to be deleted is already merged into the current branch
-	 *            and deletion will be refused in this case
-	 * @return this instance
-	 */
+	/// <summary>Set whether to forcefully delete branches</summary>
+	/// <param name="force">
+	/// <c>true</c> corresponds to the -D option,
+	///            <c>false</c> to the -d option (default)
+	///            if <c>false</c> a check will be performed whether the
+	///            branch to be deleted is already merged into the current branch
+	///            and deletion will be refused in this case
+	/// </param>
+	/// <returns>this instance</returns>
 	public virtual DeleteBranchCommand SetForce(bool force) {
 		CheckCallable();
 		this.force = force;
 		return this;
 	}
 
-	/*
-	 * Retrieves the progress monitor.
-	 *
-	 * @return the {@link ProgressMonitor} for the delete operation
-	 * @since 6.8
-	 */
+	/// <summary>Retrieves the progress monitor.</summary>
+	/// <value>the <see cref="global::NGit.ProgressMonitor"/> for the delete operation</value>
 	public virtual global::NGit.ProgressMonitor ProgressMonitor => monitor;
 
-	/*
-	 * Sets the progress monitor associated with the delete operation. By
-	 * default, this is set to <code>NullProgressMonitor</code>
-	 *
-	 * @see NullProgressMonitor
-	 * @param monitor
-	 *            a {@link ProgressMonitor}
-	 * @return {@code this}
-	 * @since 6.8
-	 */
+	/// <summary>
+	/// Sets the progress monitor associated with the delete operation. By
+	/// default, this is set to <c>NullProgressMonitor</c>
+	/// </summary>
+	/// <seealso cref="NullProgressMonitor"/>
+	/// <param name="monitor">a <see cref="global::NGit.ProgressMonitor"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual DeleteBranchCommand SetProgressMonitor(global::NGit.ProgressMonitor monitor) {
 		CheckCallable();
 		if (monitor == null) {

@@ -12,15 +12,14 @@ namespace NGit.Revwalk;
 
 using Sharpen;
 
-/*
- * Filters out commits marked {@link RevWalk#UNINTERESTING}.
- * <p>
- * This generator is only in front of another generator that has fully buffered
- * commits, such that we are called only after the {@link PendingGenerator} has
- * exhausted its input queue and given up. It skips over any uninteresting
- * commits that may have leaked out of the PendingGenerator due to clock skew
- * being detected in the commit objects.
- */
+/// <summary>Filters out commits marked <c>RevWalk.UNINTERESTING</c>.</summary>
+/// <remarks>
+/// This generator is only in front of another generator that has fully buffered
+/// commits, such that we are called only after the <see cref="PendingGenerator"/> has
+/// exhausted its input queue and given up. It skips over any uninteresting
+/// commits that may have leaked out of the PendingGenerator due to clock skew
+/// being detected in the commit objects.
+/// </remarks>
 internal sealed class FixUninterestingGenerator : Generator {
 	private readonly Generator pending;
 

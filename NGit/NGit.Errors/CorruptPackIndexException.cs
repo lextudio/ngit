@@ -11,27 +11,23 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when encounters a corrupt pack index file.
- *
- * @since 4.9
- */
+/// <summary>Exception thrown when encounters a corrupt pack index file.</summary>
 public class CorruptPackIndexException : System.Exception {
-	/* The error type of a corrupt index file. */
+	/// <summary>The error type of a corrupt index file.</summary>
 	public class ErrorType : Sharpen.Enum {
-		/* Offset does not match index in pack file. */
+		/// <summary>Offset does not match index in pack file.</summary>
 		public static readonly ErrorType MISMATCH_OFFSET = (ErrorType)new ErrorType().Init("MISMATCH_OFFSET", 0);
 
-		/* CRC does not match CRC of the object data in pack file. */
+		/// <summary>CRC does not match CRC of the object data in pack file.</summary>
 		public static readonly ErrorType MISMATCH_CRC = (ErrorType)new ErrorType().Init("MISMATCH_CRC", 1);
 
-		/* CRC is not present in index file. */
+		/// <summary>CRC is not present in index file.</summary>
 		public static readonly ErrorType MISSING_CRC = (ErrorType)new ErrorType().Init("MISSING_CRC", 2);
 
-		/* Object in pack is not present in index file. */
+		/// <summary>Object in pack is not present in index file.</summary>
 		public static readonly ErrorType MISSING_OBJ = (ErrorType)new ErrorType().Init("MISSING_OBJ", 3);
 
-		/* Object in index file is not present in pack file. */
+		/// <summary>Object in index file is not present in pack file.</summary>
 		public static readonly ErrorType UNKNOWN_OBJ = (ErrorType)new ErrorType().Init("UNKNOWN_OBJ", 4);
 
 		private static readonly ErrorType[] values_ = { MISMATCH_OFFSET, MISMATCH_CRC, MISSING_CRC, MISSING_OBJ, UNKNOWN_OBJ };
@@ -47,23 +43,15 @@ public class CorruptPackIndexException : System.Exception {
 
 	private CorruptPackIndexException.ErrorType errorType;
 
-	/*
-	 * Report a specific error condition discovered in an index file.
-	 *
-	 * @param message
-	 *            the error message.
-	 * @param errorType
-	 *            the error type of corruption.
-	 */
+	/// <summary>Report a specific error condition discovered in an index file.</summary>
+	/// <param name="message">the error message.</param>
+	/// <param name="errorType">the error type of corruption.</param>
 	public CorruptPackIndexException(string message, CorruptPackIndexException.ErrorType errorType) : base(message) {
 		this.errorType = errorType;
 	}
 
-	/*
-	 * Specific the reason of the corrupt index file.
-	 *
-	 * @return error condition or null.
-	 */
+	/// <summary>Specific the reason of the corrupt index file.</summary>
+	/// <returns>error condition or null.</returns>
 	public virtual CorruptPackIndexException.ErrorType GetErrorType() {
 		return errorType;
 	}

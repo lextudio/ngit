@@ -12,47 +12,27 @@ namespace NGit.Errors;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Indicates a local repository does not exist.
- */
+/// <summary>Indicates a local repository does not exist.</summary>
 public class RepositoryNotFoundException : TransportException {
-	/*
-	 * Constructs an exception indicating a local repository does not exist.
-	 *
-	 * @param location
-	 *            description of the repository not found, usually file path.
-	 */
+	/// <summary>Constructs an exception indicating a local repository does not exist.</summary>
+	/// <param name="location">description of the repository not found, usually file path.</param>
 	public RepositoryNotFoundException(File location) : this(location.GetPath()) {
 	}
 
-	/*
-	 * Constructs an exception indicating a local repository does not exist.
-	 *
-	 * @param location
-	 *            description of the repository not found, usually file path.
-	 * @param why
-	 *            why the repository does not exist.
-	 */
+	/// <summary>Constructs an exception indicating a local repository does not exist.</summary>
+	/// <param name="location">description of the repository not found, usually file path.</param>
+	/// <param name="why">why the repository does not exist.</param>
 	public RepositoryNotFoundException(File location, System.Exception why) : this(location.GetPath(), why) {
 	}
 
-	/*
-	 * Constructs an exception indicating a local repository does not exist.
-	 *
-	 * @param location
-	 *            description of the repository not found, usually file path.
-	 */
+	/// <summary>Constructs an exception indicating a local repository does not exist.</summary>
+	/// <param name="location">description of the repository not found, usually file path.</param>
 	public RepositoryNotFoundException(string location) : base(Message(location)) {
 	}
 
-	/*
-	 * Constructs an exception indicating a local repository does not exist.
-	 *
-	 * @param location
-	 *            description of the repository not found, usually file path.
-	 * @param why
-	 *            why the repository does not exist.
-	 */
+	/// <summary>Constructs an exception indicating a local repository does not exist.</summary>
+	/// <param name="location">description of the repository not found, usually file path.</param>
+	/// <param name="why">why the repository does not exist.</param>
 	public RepositoryNotFoundException(string location, System.Exception why) : base(Message(location), why) {
 	}
 

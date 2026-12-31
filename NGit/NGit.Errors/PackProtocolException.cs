@@ -14,55 +14,37 @@ namespace NGit.Errors;
 using Sharpen;
 using URIish = NGit.Transport.URIish;
 
-/*
- * Indicates a protocol error has occurred while fetching/pushing objects.
- */
+/// <summary>Indicates a protocol error has occurred while fetching/pushing objects.</summary>
 public class PackProtocolException : TransportException {
-	/*
-	 * Constructs an PackProtocolException with the specified detail message
-	 * prefixed with provided URI.
-	 *
-	 * @param uri
-	 *            URI used for transport
-	 * @param s
-	 *            message, which may be shown to an end-user.
-	 */
+	/// <summary>
+	/// Constructs an PackProtocolException with the specified detail message
+	/// prefixed with provided URI.
+	/// </summary>
+	/// <param name="uri">URI used for transport</param>
+	/// <param name="s">message, which may be shown to an end-user.</param>
 	public PackProtocolException(URIish uri, string s) : base(uri + ": " + s) {
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Constructs an PackProtocolException with the specified detail message
-	 * prefixed with provided URI.
-	 *
-	 * @param uri
-	 *            URI used for transport
-	 * @param s
-	 *            message, which may be shown to an end-user.
-	 * @param cause
-	 *            root cause exception
-	 */
+	/// <summary>
+	/// Constructs an PackProtocolException with the specified detail message
+	/// prefixed with provided URI.
+	/// </summary>
+	/// <param name="uri">URI used for transport</param>
+	/// <param name="s">message, which may be shown to an end-user.</param>
+	/// <param name="cause">root cause exception</param>
 	public PackProtocolException(URIish uri, string s, System.Exception cause) : this(uri + ": " + s, cause) {
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Constructs an PackProtocolException with the specified detail message.
-	 *
-	 * @param s
-	 *            message, which may be shown to an end-user.
-	 */
+	/// <summary>Constructs an PackProtocolException with the specified detail message.</summary>
+	/// <param name="s">message, which may be shown to an end-user.</param>
 	public PackProtocolException(string s) : base(s) {
 	}
 
-	/*
-	 * Constructs an PackProtocolException with the specified detail message.
-	 *
-	 * @param s
-	 *            message, which may be shown to an end-user.
-	 * @param cause
-	 *            root cause exception
-	 */
+	/// <summary>Constructs an PackProtocolException with the specified detail message.</summary>
+	/// <param name="s">message, which may be shown to an end-user.</param>
+	/// <param name="cause">root cause exception</param>
 	public PackProtocolException(string s, System.Exception cause) : base(s) {
 		this.InitCause(cause);
 	}

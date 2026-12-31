@@ -13,29 +13,19 @@ using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using ObjectId = NGit.ObjectId;
 
-/*
- * In-memory representation of a single note attached to one object.
- */
+/// <summary>In-memory representation of a single note attached to one object.</summary>
 public class Note : ObjectId {
 	private ObjectId data;
 
-	/*
-	 * A Git note about the object referenced by {@code noteOn}.
-	 *
-	 * @param noteOn
-	 *            the object that has a note attached to it.
-	 * @param noteData
-	 *            the actual note data contained in this note
-	 */
+	/// <summary>A Git note about the object referenced by <c>noteOn</c>.</summary>
+	/// <param name="noteOn">the object that has a note attached to it.</param>
+	/// <param name="noteData">the actual note data contained in this note</param>
 	public Note(AnyObjectId noteOn, ObjectId noteData) : base(noteOn) {
 		data = noteData;
 	}
 
-	/*
-	 * Get the note content.
-	 *
-	 * @return the note content.
-	 */
+	/// <summary>Get the note content.</summary>
+	/// <value>the note content.</value>
 	public virtual ObjectId Data => data;
 
 	internal virtual void SetData(ObjectId newData) {

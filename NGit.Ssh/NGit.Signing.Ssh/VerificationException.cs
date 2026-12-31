@@ -11,26 +11,19 @@ namespace NGit.Signing.Ssh;
 
 using Sharpen;
 
-/*
- * An exception giving details about a failed
- * {@link SigningKeyDatabase#isAllowed(org.eclipse.jgit.lib.Repository, org.eclipse.jgit.lib.GpgConfig, java.security.PublicKey, String, org.eclipse.jgit.lib.PersonIdent)}
- * validation.
- *
- * @since 7.1
- */
+/// <summary>
+/// An exception giving details about a failed
+/// <see cref="SigningKeyDatabase.IsAllowed"/>
+/// validation.
+/// </summary>
 public class VerificationException : System.Exception {
 	private readonly bool expired;
 
 	private readonly string reason;
 
-	/*
-	 * Creates a new instance.
-	 *
-	 * @param expired
-	 *            whether the checked public key or certificate was expired
-	 * @param reason
-	 *            describing the check failure
-	 */
+	/// <summary>Creates a new instance.</summary>
+	/// <param name="expired">whether the checked public key or certificate was expired</param>
+	/// <param name="reason">describing the check failure</param>
 	public VerificationException(bool expired, string reason) {
 		this.expired = expired;
 		this.reason = reason;
@@ -42,18 +35,14 @@ public class VerificationException : System.Exception {
 		}
 	}
 
-	/*
-	 * Tells whether the check failed because the public key was expired.
-	 *
-	 * @return {@code true} if the check failed because the public key was
-	 *         expired, {@code false} otherwise
-	 */
+	/// <summary>Tells whether the check failed because the public key was expired.</summary>
+	/// <value>
+	/// <c>true</c> if the check failed because the public key was
+	///         expired, <c>false</c> otherwise
+	/// </value>
 	public virtual bool IsExpired => expired;
 
-	/*
-	 * Retrieves the check failure reason.
-	 *
-	 * @return the reason description
-	 */
+	/// <summary>Retrieves the check failure reason.</summary>
+	/// <value>the reason description</value>
 	public virtual string Reason => reason;
 }

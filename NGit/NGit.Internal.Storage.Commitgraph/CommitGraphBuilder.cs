@@ -13,9 +13,7 @@ using Sharpen;
 using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Builder for {@link CommitGraph}.
- */
+/// <summary>Builder for <see cref="CommitGraph"/>.</summary>
 internal class CommitGraphBuilder {
 	private readonly int hashLength;
 
@@ -31,11 +29,8 @@ internal class CommitGraphBuilder {
 
 	private byte[] bloomFilterData;
 
-	/*
-	 * Create builder
-	 *
-	 * @return A builder of {@link CommitGraph}.
-	 */
+	/// <summary>Create builder</summary>
+	/// <returns>A builder of <see cref="CommitGraph"/>.</returns>
 	internal static CommitGraphBuilder Builder() {
 		return new CommitGraphBuilder(Constants.OBJECT_ID_LENGTH);
 	}

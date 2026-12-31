@@ -11,33 +11,22 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * A structure for holding GPG signature together with additional related data.
- *
- * @since 5.3
- */
+/// <summary>A structure for holding GPG signature together with additional related data.</summary>
 public class GpgSignature {
 	private byte[] signature;
 
-	/*
-	 * Creates a new instance with the specified signature
-	 *
-	 * @param signature
-	 *            the signature
-	 */
+	/// <summary>Creates a new instance with the specified signature</summary>
+	/// <param name="signature">the signature</param>
 	public GpgSignature(byte[] signature) {
 		this.signature = signature;
 	}
 
-	/*
-	 * Format for Git storage.
-	 * <p>
-	 * This returns the ASCII Armor as per
-	 * https://tools.ietf.org/html/rfc4880#section-6.2.
-	 * </p>
-	 *
-	 * @return a string of the signature ready to be embedded in a Git object
-	 */
+	/// <summary>Format for Git storage.</summary>
+	/// <returns>a string of the signature ready to be embedded in a Git object</returns>
+	/// <remarks>
+	/// This returns the ASCII Armor as per
+	/// https://tools.ietf.org/html/rfc4880#section-6.2.
+	/// </remarks>
 	public virtual string ToExternalString() {
 		return Strings.New(signature, StandardCharsets.US_ASCII);
 	}

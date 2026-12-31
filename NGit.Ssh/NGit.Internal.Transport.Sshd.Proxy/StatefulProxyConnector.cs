@@ -14,44 +14,35 @@ using ClientProxyConnector = SshdSharp.Client.Session.ClientProxyConnector;
 using IoSession = SshdSharp.Common.Io.IoSession;
 using Readable = SshdSharp.Common.Util.Readable;
 
-/*
- * Some proxy connections are stateful and require the exchange of multiple
- * request-reply messages. The default {@link ClientProxyConnector} has only
- * support for sending a message; replies get routed through the Ssh session,
- * and don't get back to this proxy connector. Augment the interface so that the
- * session can know when to route messages received to the proxy connector, and
- * when to start handling them itself.
- */
+/// <summary>
+/// Some proxy connections are stateful and require the exchange of multiple
+/// request-reply messages. The default <see cref="ClientProxyConnector"/> has only
+/// support for sending a message; replies get routed through the Ssh session,
+/// and don't get back to this proxy connector. Augment the interface so that the
+/// session can know when to route messages received to the proxy connector, and
+/// when to start handling them itself.
+/// </summary>
 public interface StatefulProxyConnector : ClientProxyConnector {
-	/*
-	 * A property key for a session property defining the timeout for setting up
-	 * the proxy connection.
-	 */
+	/// <summary>
+	/// A property key for a session property defining the timeout for setting up
+	/// the proxy connection.
+	/// </summary>
 	public static readonly string TIMEOUT_PROPERTY = (typeof(StatefulProxyConnector)).GetName() + "-timeout";
 
 	//$NON-NLS-1$
-	/*
-	 * Handle a received message.
-	 *
-	 * @param session
-	 *            to use for writing data
-	 * @param buffer
-	 *            received data
-	 * @throws Exception
-	 *             if data cannot be read, or the connection attempt fails
-	 */
+	/// <summary>Handle a received message.</summary>
+	/// <param name="session">to use for writing data</param>
+	/// <param name="buffer">received data</param>
+	/// <exception cref="System.Exception">if data cannot be read, or the connection attempt fails</exception>
 	void MessageReceived(IoSession session, Readable buffer);
 
-	/*
-	 * Runs {@code command} once the proxy connection is established. May be
-	 * called multiple times; commands are run sequentially. If the proxy
-	 * connection is already established, {@code command} is executed directly
-	 * synchronously.
-	 *
-	 * @param command
-	 *            operation to run
-	 * @throws Exception
-	 *             if the operation is run synchronously and throws an exception
-	 */
+	/// <summary>
+	/// Runs <c>command</c> once the proxy connection is established. May be
+	/// called multiple times; commands are run sequentially. If the proxy
+	/// connection is already established, <c>command</c> is executed directly
+	/// synchronously.
+	/// </summary>
+	/// <param name="command">operation to run</param>
+	/// <exception cref="System.Exception">if the operation is run synchronously and throws an exception</exception>
 	void RunWhenDone(Callable<object> command);
 }

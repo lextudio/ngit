@@ -11,23 +11,24 @@ namespace NGit.Revwalk;
 
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
+using RevFilter = NGit.Revwalk.Filter.RevFilter;
 
-/*
- * Computes the merge base(s) of the starting commits.
- * <p>
- * This generator is selected if the RevFilter is only
- * {@link org.eclipse.jgit.revwalk.filter.RevFilter#MERGE_BASE}.
- * <p>
- * To compute the merge base we assign a temporary flag to each of the starting
- * commits. The maximum number of starting commits is bounded by the number of
- * free flags available in the RevWalk when the generator is initialized. These
- * flags will be automatically released on the next reset of the RevWalk, but
- * not until then, as they are assigned to commits throughout the history.
- * <p>
- * Several internal flags are reused here for a different purpose, but this
- * should not have any impact as this generator should be run alone, and without
- * any other generators wrapped around it.
- */
+/// <summary>Computes the merge base(s) of the starting commits.</summary>
+/// <remarks>
+/// <para>
+/// This generator is selected if the RevFilter is only
+/// <see cref="RevFilter.MERGE_BASE"/>.
+/// </para><para>
+/// To compute the merge base we assign a temporary flag to each of the starting
+/// commits. The maximum number of starting commits is bounded by the number of
+/// free flags available in the RevWalk when the generator is initialized. These
+/// flags will be automatically released on the next reset of the RevWalk, but
+/// not until then, as they are assigned to commits throughout the history.
+/// </para><para>
+/// Several internal flags are reused here for a different purpose, but this
+/// should not have any impact as this generator should be run alone, and without
+/// any other generators wrapped around it.</para>
+/// </remarks>
 internal class MergeBaseGenerator : Generator {
 	private const int PARSED = RevWalk.PARSED;
 

@@ -11,16 +11,13 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * A simple spinner connected to an {@code OutputStream}.
- * <p>
- * This is class is not thread-safe. The update method may only be used from a
- * single thread. Updates are sent only as frequently as {@link #update()} is
- * invoked by the caller, and are capped at no more than 2 times per second by
- * requiring at least 500 milliseconds between updates.
- *
- * @since 4.2
- */
+/// <summary>A simple spinner connected to an <c>OutputStream</c>.</summary>
+/// <remarks>
+/// This is class is not thread-safe. The update method may only be used from a
+/// single thread. Updates are sent only as frequently as <see cref="ProgressSpinner.Update"/> is
+/// invoked by the caller, and are capped at no more than 2 times per second by
+/// requiring at least 500 milliseconds between updates.
+/// </remarks>
 public class ProgressSpinner {
 	private const long MIN_REFRESH_MILLIS = 500;
 
@@ -38,27 +35,17 @@ public class ProgressSpinner {
 
 	private long nextUpdateMillis;
 
-	/*
-	 * Initialize a new spinner.
-	 *
-	 * @param out
-	 *            where to send output to.
-	 */
+	/// <summary>Initialize a new spinner.</summary>
+	/// <param name="out">where to send output to.</param>
 	public ProgressSpinner(OutputStream @out) {
 		this.@out = @out;
 		this.write = true;
 	}
 
-	/*
-	 * Begin a time consuming task.
-	 *
-	 * @param title
-	 *            description of the task, suitable for human viewing.
-	 * @param delay
-	 *            delay to wait before displaying anything at all.
-	 * @param delayUnits
-	 *            unit for {@code delay}.
-	 */
+	/// <summary>Begin a time consuming task.</summary>
+	/// <param name="title">description of the task, suitable for human viewing.</param>
+	/// <param name="delay">delay to wait before displaying anything at all.</param>
+	/// <param name="delayUnits">unit for <c>delay</c>.</param>
 	public virtual void BeginTask(string title, long delay, TimeUnit delayUnits) {
 		msg = title;
 		state = 0;
@@ -72,9 +59,7 @@ public class ProgressSpinner {
 		}
 	}
 
-	/*
-	 * Update the spinner if it is showing.
-	 */
+	/// <summary>Update the spinner if it is showing.</summary>
 	public virtual void Update() {
 		long now = JavaSystem.CurrentTimeMillis();
 		if (now >= nextUpdateMillis) {
@@ -95,13 +80,11 @@ public class ProgressSpinner {
 		nextUpdateMillis = now + MIN_REFRESH_MILLIS;
 	}
 
-	/*
-	 * Denote the current task completed.
-	 *
-	 * @param result
-	 *            text to print after the task's title
-	 *            {@code "$title ... $result"}.
-	 */
+	/// <summary>Denote the current task completed.</summary>
+	/// <param name="result">
+	/// text to print after the task's title
+	///            <c>"$title ... $result"</c>.
+	/// </param>
 	public virtual void EndTask(string result) {
 		if (shown) {
 			Write('\r' + msg + "... " + result + "\n");

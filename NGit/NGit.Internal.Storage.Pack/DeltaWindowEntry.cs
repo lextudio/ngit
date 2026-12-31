@@ -18,10 +18,10 @@ internal sealed class DeltaWindowEntry {
 
 	internal ObjectToPack @object;
 
-	/* Complete contents of this object. Lazily loaded. */
+	/// <summary>Complete contents of this object. Lazily loaded.</summary>
 	internal byte[] buffer;
 
-	/* Index of this object's content, to encode other deltas. Lazily loaded. */
+	/// <summary>Index of this object's content, to encode other deltas. Lazily loaded.</summary>
 	internal DeltaIndex index;
 
 	internal void Set(ObjectToPack @object) {
@@ -30,38 +30,26 @@ internal sealed class DeltaWindowEntry {
 		this.buffer = null;
 	}
 
-	/*
-	 * Get delta chain depth
-	 *
-	 * @return current delta chain depth of this object.
-	 */
+	/// <summary>Get delta chain depth</summary>
+	/// <returns>current delta chain depth of this object.</returns>
 	internal int Depth() {
 		return @object.DeltaDepth;
 	}
 
-	/*
-	 * Get object type in this window entry
-	 *
-	 * @return type of the object in this window entry.
-	 */
+	/// <summary>Get object type in this window entry</summary>
+	/// <returns>type of the object in this window entry.</returns>
 	internal int Type() {
 		return @object.Type;
 	}
 
-	/*
-	 * Get estimated unpacked object size
-	 *
-	 * @return estimated unpacked size of the object, in bytes .
-	 */
+	/// <summary>Get estimated unpacked object size</summary>
+	/// <returns>estimated unpacked size of the object, in bytes .</returns>
 	internal int Size() {
 		return @object.Weight;
 	}
 
-	/*
-	 * Whether the entry is empty
-	 *
-	 * @return true if there is no object stored in this entry.
-	 */
+	/// <summary>Whether the entry is empty</summary>
+	/// <returns>true if there is no object stored in this entry.</returns>
 	internal bool Empty() {
 		return @object == null;
 	}

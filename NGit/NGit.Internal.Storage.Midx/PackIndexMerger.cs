@@ -17,19 +17,19 @@ using PackIndex = NGit.Internal.Storage.File.PackIndex;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 using ProgressMonitor = NGit.ProgressMonitor;
 
-/*
- * Collect the stats and offers an iterator over the union of n-pack indexes.
- * <p>
- * The multipack index is a list of (sha1, packid, offset) ordered by sha1. We
- * can build it from the individual pack indexes (sha1, offset) ordered by sha1,
- * with a simple merge ignoring duplicates.
- * <p>
- * This class encapsulates the merging logic and precalculates the stats that
- * the index needs (like total count of objects). To limit memory consumption,
- * it does the merge as it goes during the iteration and iterators use mutable
- * entries. The stats of the combined index are calculated in an iteration at
- * construction time.
- */
+/// <summary>Collect the stats and offers an iterator over the union of n-pack indexes.</summary>
+/// <remarks>
+/// <para>
+/// The multipack index is a list of (sha1, packid, offset) ordered by sha1. We
+/// can build it from the individual pack indexes (sha1, offset) ordered by sha1,
+/// with a simple merge ignoring duplicates.
+/// </para><para>
+/// This class encapsulates the merging logic and precalculates the stats that
+/// the index needs (like total count of objects). To limit memory consumption,
+/// it does the merge as it goes during the iteration and iterators use mutable
+/// entries. The stats of the combined index are calculated in an iteration at
+/// construction time.</para>
+/// </remarks>
 public class PackIndexMerger {
 	private const int LIMIT_31_BITS = unchecked((1 << 31) - 1);
 
@@ -51,20 +51,15 @@ public class PackIndexMerger {
 
 	private readonly List<PackIndexMerger.ObjectTypeLookup> objectTypeLookups;
 
-	/*
-	 * Lookup for the git object type of an entry at a given offset in a pack.
-	 */
+	/// <summary>Lookup for the git object type of an entry at a given offset in a pack.</summary>
 	public interface ObjectTypeLookup {
-		/*
-		 * Return the git object type (e.g. {@code OBJ_COMMIT}) for the object
-		 * at {@code offset}.
-		 *
-		 * @param offset
-		 *            offset within the pack
-		 * @return object type constant
-		 * @throws IOException
-		 *             an error reading the object type
-		 */
+		/// <summary>
+		/// Return the git object type (e.g. <c>OBJ_COMMIT</c>) for the object
+		/// at <c>offset</c>.
+		/// </summary>
+		/// <param name="offset">offset within the pack</param>
+		/// <returns>object type constant</returns>
+		/// <exception cref="System.IO.IOException">an error reading the object type</exception>
 		int GetObjectType(long offset);
 	}
 
@@ -74,12 +69,11 @@ public class PackIndexMerger {
 		}
 	}
 
-	/*
-	 * Builder collecting the inputs for the merger.
-	 * <p>
-	 * Order matters. In case of duplicates, the merger chooses the object in
-	 * the first pack it appears.
-	 */
+	/// <summary>Builder collecting the inputs for the merger.</summary>
+	/// <remarks>
+	/// Order matters. In case of duplicates, the merger chooses the object in
+	/// the first pack it appears.
+	/// </remarks>
 	public class Builder {
 		internal readonly List<MultiPackIndex.MidxIterator> packIndexes = new ArrayList<MultiPackIndex.MidxIterator>();
 
@@ -87,63 +81,48 @@ public class PackIndexMerger {
 
 		internal ProgressMonitor pm = NullProgressMonitor.INSTANCE;
 
-		/*
-		 * Add a regular pack to the midx
-		 *
-		 * @param name
-		 *            name of the pack
-		 * @param idx
-		 *            primary index of the pack
-		 * @return this builder
-		 */
+		/// <summary>Add a regular pack to the midx</summary>
+		/// <param name="name">name of the pack</param>
+		/// <param name="idx">primary index of the pack</param>
+		/// <returns>this builder</returns>
 		public virtual PackIndexMerger.Builder AddPack(string name, PackIndex idx) {
 			return AddPack(name, idx, null);
 		}
 
-		/*
-		 * Add a regular pack to the midx with object type lookup
-		 *
-		 * @param name
-		 *            name of the pack
-		 * @param idx
-		 *            primary index of the pack
-		 * @param objectTypeLookup
-		 *            lookup function for object types by offset (needed for
-		 *            {@link #toObjectsToPack})
-		 * @return this builder
-		 */
+		/// <summary>Add a regular pack to the midx with object type lookup</summary>
+		/// <param name="name">name of the pack</param>
+		/// <param name="idx">primary index of the pack</param>
+		/// <param name="objectTypeLookup">
+		/// lookup function for object types by offset (needed for
+		///            <c>toObjectsToPack</c>)
+		/// </param>
+		/// <returns>this builder</returns>
 		public virtual PackIndexMerger.Builder AddPack(string name, PackIndex idx, PackIndexMerger.ObjectTypeLookup objectTypeLookup) {
 			packIndexes.Add(MidxIterators.FromPackIndexIterator(name, idx));
 			objectTypeLookups.Add(objectTypeLookup);
 			return this;
 		}
 
-		/*
-		 * Add an in-memory pack (represented by its SHA-1 sorted objects) to
-		 * the midx.
-		 *
-		 * @param name
-		 *            name of the pack
-		 * @param objects
-		 *            objects in the pack, sorted in SHA-1 order, with offsets
-		 *            and types populated
-		 * @return this builder
-		 */
+		/// <summary>
+		/// Add an in-memory pack (represented by its SHA-1 sorted objects) to
+		/// the midx.
+		/// </summary>
+		/// <param name="name">name of the pack</param>
+		/// <param name="objects">
+		/// objects in the pack, sorted in SHA-1 order, with offsets
+		///            and types populated
+		/// </param>
+		/// <returns>this builder</returns>
 		public virtual PackIndexMerger.Builder AddPack<T0_>(string name, List<T0_> objects) where T0_ : PackedObjectInfo {
 			packIndexes.Add(MidxIterators.FromObjectsToPack(name, objects));
 			objectTypeLookups.Add(new PackIndexMerger.PackedObjectTypeLookup(Collections.ListOf<PackedObjectInfo>(objects)));
 			return this;
 		}
 
-		/*
-		 * Add data from this midx iterator to the merge
-		 * <p>
-		 * Packs are kept in the order of the iterator.
-		 *
-		 * @param midx
-		 *            a midx iterator
-		 * @return this builder
-		 */
+		/// <summary>Add data from this midx iterator to the merge</summary>
+		/// <param name="midx">a midx iterator</param>
+		/// <returns>this builder</returns>
+		/// <remarks>Packs are kept in the order of the iterator.</remarks>
 		public virtual PackIndexMerger.Builder AddMidx(MultiPackIndex.MidxIterator midx) {
 			packIndexes.Add(midx);
 			for (int i = 0; i < midx.PackNames.Size(); i++) {
@@ -152,51 +131,36 @@ public class PackIndexMerger {
 			return this;
 		}
 
-		/*
-		 * Add a progress monitor to the build process
-		 * <p>
-		 * Give visibility over the first iteration of the packs calculating the
-		 * data needed for midx headers (unique object count, if large offsets
-		 * are needed...)
-		 *
-		 * @param pm
-		 *            a progress monitor
-		 * @return this builder
-		 */
+		/// <summary>Add a progress monitor to the build process</summary>
+		/// <param name="pm">a progress monitor</param>
+		/// <returns>this builder</returns>
+		/// <remarks>
+		/// Give visibility over the first iteration of the packs calculating the
+		/// data needed for midx headers (unique object count, if large offsets
+		/// are needed...)
+		/// </remarks>
 		public virtual PackIndexMerger.Builder SetProgressMonitor(ProgressMonitor pm) {
 			this.pm = pm;
 			return this;
 		}
 
-		/*
-		 * Build the merger instance
-		 *
-		 * @return a merger instance
-		 */
+		/// <summary>Build the merger instance</summary>
+		/// <returns>a merger instance</returns>
 		public virtual PackIndexMerger Build() {
 			return new PackIndexMerger(MidxIterators.Dedup(MidxIterators.Join(packIndexes)), objectTypeLookups, pm);
 		}
 	}
 
-	/*
-	 * Create a builder
-	 *
-	 * @return an empty builder
-	 */
+	/// <summary>Create a builder</summary>
+	/// <returns>an empty builder</returns>
 	public static PackIndexMerger.Builder DoBuilder() {
 		return new PackIndexMerger.Builder();
 	}
 
-	/*
-	 * A common view of the input pack indexes
-	 *
-	 * @param midxIterator
-	 *            MidxIterator built by deduping union of all pack indexes
-	 * @param objectTypeLookups
-	 *            lookup functions for object types per pack
-	 * @param pm
-	 *            a progress monitor
-	 */
+	/// <summary>A common view of the input pack indexes</summary>
+	/// <param name="midxIterator">MidxIterator built by deduping union of all pack indexes</param>
+	/// <param name="objectTypeLookups">lookup functions for object types per pack</param>
+	/// <param name="pm">a progress monitor</param>
 	private PackIndexMerger(MultiPackIndex.MidxIterator midxIterator, List<PackIndexMerger.ObjectTypeLookup> objectTypeLookups, ProgressMonitor pm) {
 		this.midxIterator = midxIterator;
 		this.packnames = midxIterator.PackNames;
@@ -238,91 +202,73 @@ public class PackIndexMerger {
 		pm.EndTask();
 	}
 
-	/*
-	 * Object count of the merged index (i.e. without duplicates)
-	 *
-	 * @return object count of the merged index
-	 */
+	/// <summary>Object count of the merged index (i.e. without duplicates)</summary>
+	/// <value>object count of the merged index</value>
 	public virtual int UniqueObjectCount => uniqueObjectCount;
 
-	/*
-	 * If any object in any of the indexes has an offset over 2^32-1
-	 *
-	 * @return true if there is any object with offset > 2^32 -1
-	 */
+	/// <summary>If any object in any of the indexes has an offset over 2^32-1</summary>
+	/// <returns>true if there is any object with offset &gt; 2^32 -1</returns>
 	internal virtual bool NeedsLargeOffsetsChunk() {
 		return needsLargeOffsetsChunk;
 	}
 
-	/*
-	 * How many object have offsets over 2^31-1
-	 * <p>
-	 * Per multipack index spec, IF there is large offset chunk, all this
-	 * offsets should be there.
-	 *
-	 * @return number of objects with offsets over 2^31-1
-	 */
+	/// <summary>How many object have offsets over 2^31-1</summary>
+	/// <value>number of objects with offsets over 2^31-1</value>
+	/// <remarks>
+	/// Per multipack index spec, IF there is large offset chunk, all this
+	/// offsets should be there.
+	/// </remarks>
 	internal virtual int OffsetsOver31BitsCount => offsetsOver31BitsCount;
 
-	/*
-	 * Number of objects selected for the midx per pack id
-	 *
-	 * @return array where position n contains the amount of objects selected
-	 *         for pack id n
-	 */
+	/// <summary>Number of objects selected for the midx per pack id</summary>
+	/// <value>
+	/// array where position n contains the amount of objects selected
+	///         for pack id n
+	/// </value>
 	internal virtual int[] ObjectsPerPack => objectsPerPack;
 
-	/*
-	 * List of pack names in alphabetical order.
-	 * <p>
-	 * Order matters: In case of duplicates, the multipack index prefers the
-	 * first package with it. This is in the same order we are using to
-	 * prioritize duplicates.
-	 *
-	 * @return List of pack names, in the order used by the merge.
-	 */
+	/// <summary>List of pack names in alphabetical order.</summary>
+	/// <value>List of pack names, in the order used by the merge.</value>
+	/// <remarks>
+	/// Order matters: In case of duplicates, the multipack index prefers the
+	/// first package with it. This is in the same order we are using to
+	/// prioritize duplicates.
+	/// </remarks>
 	internal virtual List<string> PackNames => packnames;
 
-	/*
-	 * How many packs are being merged
-	 *
-	 * @return count of packs merged
-	 */
+	/// <summary>How many packs are being merged</summary>
+	/// <returns>count of packs merged</returns>
 	internal virtual int GetPackCount() {
 		return packnames.Size();
 	}
 
-	/*
-	 * Iterator over the merged indexes in sha1 order without duplicates
-	 * <p>
-	 * This always returns the same iterator resetted. We don't support two
-	 * iterators over this merged data.
-	 * <p>
-	 * The returned entry in the iterator is mutable, callers should NOT keep a
-	 * reference to it.
-	 *
-	 * @return an iterator in sha1 order without duplicates.
-	 */
+	/// <summary>Iterator over the merged indexes in sha1 order without duplicates</summary>
+	/// <returns>an iterator in sha1 order without duplicates.</returns>
+	/// <remarks>
+	/// <para>
+	/// This always returns the same iterator resetted. We don't support two
+	/// iterators over this merged data.
+	/// </para><para>
+	/// The returned entry in the iterator is mutable, callers should NOT keep a
+	/// reference to it.</para>
+	/// </remarks>
 	public virtual MultiPackIndex.MidxIterator BySha1Iterator() {
 		midxIterator.Reset();
 		return midxIterator;
 	}
 
-	/*
-	 * Convert the merged index entries into a list of {@link ObjectToPack} in
-	 * SHA-1 order.
-	 * <p>
-	 * Each returned {@link ObjectToPack} has a synthetic offset assigned so
-	 * that sorting by offset orders objects by {@code (packId, offset)}.
-	 *
-	 * @param pm
-	 *            progress monitor
-	 * @param byId
-	 *            map populated with the created {@link ObjectToPack} instances
-	 * @return list of {@link ObjectToPack} in SHA-1 order
-	 * @throws IOException
-	 *             an error reading object types
-	 */
+	/// <summary>
+	/// Convert the merged index entries into a list of <see cref="ObjectToPack"/> in
+	/// SHA-1 order.
+	/// </summary>
+	/// <param name="pm">progress monitor</param>
+	/// <param name="byId">map populated with the created <see cref="ObjectToPack"/> instances</param>
+	/// <returns>list of <see cref="ObjectToPack"/> in SHA-1 order</returns>
+	/// <exception cref="System.IO.IOException">an error reading object types</exception>
+	/// <remarks>
+	/// Each returned <see cref="ObjectToPack"/> has a synthetic offset assigned so
+	/// that sorting by offset orders objects by <c>(packId, offset)</c>.
+	/// </remarks>
 	public virtual List<ObjectToPack> ToObjectsToPack(ProgressMonitor pm, global::NGit.ObjectIdOwnerMap<ObjectToPack> byId) {
 		long[] accPackSize = new long[packnames.Size()];
 		for (int i = 1; i < packnames.Size(); i++) {

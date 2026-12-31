@@ -11,38 +11,21 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * Thrown when a thread executing a diff is interrupted
- *
- * @see org.eclipse.jgit.diff.MyersDiff
- * @since 4.0
- */
+/// <summary>Thrown when a thread executing a diff is interrupted</summary>
+/// <seealso cref="global::NGit.Diff.MyersDiff{S}"/>
 public class DiffInterruptedException : Sharpen.RuntimeException {
-	/*
-	 * Constructor for DiffInterruptedException
-	 *
-	 * @param message
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable}
-	 * @since 4.1
-	 */
+	/// <summary>Constructor for DiffInterruptedException</summary>
+	/// <param name="message">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c></param>
 	public DiffInterruptedException(string message, System.Exception cause) : base(message, cause) {
 	}
 
-	/*
-	 * Constructor for DiffInterruptedException
-	 *
-	 * @param message
-	 *            error message
-	 * @since 4.1
-	 */
+	/// <summary>Constructor for DiffInterruptedException</summary>
+	/// <param name="message">error message</param>
 	public DiffInterruptedException(string message) : base(message) {
 	}
 
-	/*
-	 * Indicates that the thread computing a diff was interrupted.
-	 */
+	/// <summary>Indicates that the thread computing a diff was interrupted.</summary>
 	public DiffInterruptedException() {
 	}
 }

@@ -11,49 +11,40 @@ namespace NGit.Transport.Sshd.Agent;
 
 using Sharpen;
 
-/*
- * Simple interface for connecting to something and making RPC-style
- * request-reply calls.
- *
- * @see ConnectorFactory
- * @since 6.0
- */
+/// <summary>
+/// Simple interface for connecting to something and making RPC-style
+/// request-reply calls.
+/// </summary>
+/// <seealso cref="ConnectorFactory"/>
 public interface Connector : Closeable {
-	/*
-	 * Connects to an SSH agent if there is one running. If called when already
-	 * connected just returns {@code true}.
-	 *
-	 * @return {@code true} if an SSH agent is available and connected,
-	 *         {@code false} if no SSH agent is available
-	 * @throws IOException
-	 *             if connecting to the SSH agent failed
-	 */
+	/// <summary>
+	/// Connects to an SSH agent if there is one running. If called when already
+	/// connected just returns <c>true</c>.
+	/// </summary>
+	/// <returns>
+	/// <c>true</c> if an SSH agent is available and connected,
+	///         <c>false</c> if no SSH agent is available
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if connecting to the SSH agent failed</exception>
 	bool Connect();
 
-	/*
-	 * Performs a remote call to the SSH agent and returns the result.
-	 *
-	 * @param command
-	 *            to send
-	 * @param message
-	 *            to send; must have at least 5 bytes, and must have 5 unused
-	 *            bytes at the front.
-	 * @return the result received
-	 * @throws IOException
-	 *             if an error occurs
-	 */
+	/// <summary>Performs a remote call to the SSH agent and returns the result.</summary>
+	/// <param name="command">to send</param>
+	/// <param name="message">
+	/// to send; must have at least 5 bytes, and must have 5 unused
+	///            bytes at the front.
+	/// </param>
+	/// <returns>the result received</returns>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	byte[] Rpc(byte command, byte[] message);
 
-	/*
-	 * Performs a remote call sending only a command without any parameters to
-	 * the SSH agent and returns the result.
-	 *
-	 * @param command
-	 *            to send
-	 * @return the result received
-	 * @throws IOException
-	 *             if an error occurs
-	 */
+	/// <summary>
+	/// Performs a remote call sending only a command without any parameters to
+	/// the SSH agent and returns the result.
+	/// </summary>
+	/// <param name="command">to send</param>
+	/// <returns>the result received</returns>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	byte[] Rpc(byte command) {
 		return Rpc(command, new byte[5]);
 	}

@@ -17,43 +17,42 @@ internal class MultiPackIndexConstants {
 	/* MIDX */
 	internal const byte MIDX_VERSION = 1;
 
-	/*
-	 * We infer the length of object IDs (OIDs) from this value:
-	 *
-	 * <pre>
-	 * 1 => SHA-1
-	 * 2 => SHA-256
-	 * </pre>
-	 */
+	/// <summary>We infer the length of object IDs (OIDs) from this value:</summary>
+	/// <remarks>
+	/// <code>
+	/// 1 =&gt; SHA-1
+	/// 2 =&gt; SHA-256
+	/// </code>
+	/// </remarks>
 	internal const byte OID_HASH_VERSION = 1;
 
 	internal const int MULTIPACK_INDEX_FANOUT_SIZE = 4 * 256;
 
-	/*
-	 * First 4 bytes describe the chunk id. Value 0 is a terminating label.
-	 * Other 8 bytes provide the byte-offset in current file for chunk to start.
-	 */
+	/// <summary>
+	/// First 4 bytes describe the chunk id. Value 0 is a terminating label.
+	/// Other 8 bytes provide the byte-offset in current file for chunk to start.
+	/// </summary>
 	internal const int CHUNK_LOOKUP_WIDTH = 12;
 
-	/* "PNAM" chunk */
+	/// <summary>"PNAM" chunk</summary>
 	internal const int MIDX_CHUNKID_PACKNAMES = 0x504e414d;
 
-	/* "OIDF" chunk */
+	/// <summary>"OIDF" chunk</summary>
 	internal const int MIDX_CHUNKID_OIDFANOUT = 0x4f494446;
 
-	/* "OIDL" chunk */
+	/// <summary>"OIDL" chunk</summary>
 	internal const int MIDX_CHUNKID_OIDLOOKUP = 0x4f49444c;
 
-	/* "OOFF" chunk */
+	/// <summary>"OOFF" chunk</summary>
 	internal const int MIDX_CHUNKID_OBJECTOFFSETS = 0x4f4f4646;
 
-	/* "LOFF" chunk */
+	/// <summary>"LOFF" chunk</summary>
 	internal const int MIDX_CHUNKID_LARGEOFFSETS = 0x4c4f4646;
 
-	/* "RIDX" chunk */
+	/// <summary>"RIDX" chunk</summary>
 	internal const int MIDX_CHUNKID_REVINDEX = 0x52494458;
 
-	/* "BTMP" chunk */
+	/// <summary>"BTMP" chunk</summary>
 	internal const int MIDX_CHUNKID_BITMAPPEDPACKS = 0x42544D50;
 
 	private MultiPackIndexConstants() {

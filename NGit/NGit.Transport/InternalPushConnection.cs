@@ -19,21 +19,15 @@ using TransportException = NGit.Errors.TransportException;
 internal class InternalPushConnection<C> : BasePackPushConnection {
 	internal Thread worker;
 
-	/*
-	 * Constructor for InternalPushConnection.
-	 *
-	 * @param transport
-	 *            a {@link org.eclipse.jgit.transport.PackTransport}
-	 * @param receivePackFactory
-	 *            a
-	 *            {@link org.eclipse.jgit.transport.resolver.ReceivePackFactory}
-	 * @param req
-	 *            a request
-	 * @param remote
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             if any.
-	 */
+	/// <summary>Constructor for InternalPushConnection.</summary>
+	/// <param name="transport">a <see cref="PackTransport"/></param>
+	/// <param name="receivePackFactory">
+	/// a
+	///            <see cref="global::NGit.Transport.Resolver.ReceivePackFactory{C}"/>
+	/// </param>
+	/// <param name="req">a request</param>
+	/// <param name="remote">the <see cref="Repository"/></param>
+	/// <exception cref="TransportException">if any.</exception>
 	public InternalPushConnection(PackTransport transport, global::NGit.Transport.Resolver.ReceivePackFactory<C> receivePackFactory, C req, Repository remote) : base(transport) {
 		PipedInputStream in_r;
 		PipedOutputStream in_w;

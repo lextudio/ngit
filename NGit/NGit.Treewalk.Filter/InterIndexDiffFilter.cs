@@ -14,18 +14,16 @@ using DirCacheEntry = NGit.Dircache.DirCacheEntry;
 using DirCacheIterator = NGit.Dircache.DirCacheIterator;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * A filter for extracting changes between two versions of the dircache. In
- * addition to what {@link org.eclipse.jgit.treewalk.filter.TreeFilter#ANY_DIFF}
- * would do, it also detects changes that will affect decorations and show up in
- * an attempt to commit.
- */
+/// <summary>
+/// A filter for extracting changes between two versions of the dircache. In
+/// addition to what <see cref="TreeFilter.ANY_DIFF"/>
+/// would do, it also detects changes that will affect decorations and show up in
+/// an attempt to commit.
+/// </summary>
 public sealed class InterIndexDiffFilter : TreeFilter {
 	private const int baseTree = 0;
 
-	/*
-	 * Predefined InterIndexDiffFilter for finding changes between two dircaches
-	 */
+	/// <summary>Predefined InterIndexDiffFilter for finding changes between two dircaches</summary>
 	public static readonly TreeFilter INSTANCE = new InterIndexDiffFilter();
 
 	public override bool Include(TreeWalk walker) {

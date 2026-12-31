@@ -11,12 +11,10 @@ namespace NGit.Transport.Sshd;
 
 using Sharpen;
 
-/*
- * A default implementation of a {@link ProxyDataFactory} based on the standard
- * {@link java.net.ProxySelector}.
- *
- * @since 5.2
- */
+/// <summary>
+/// A default implementation of a <see cref="ProxyDataFactory"/> based on the standard
+/// <c>java.net.ProxySelector</c>.
+/// </summary>
 public class DefaultProxyDataFactory : ProxyDataFactory {
 	public virtual ProxyData Get(InetSocketAddress remoteAddress) {
 		try {

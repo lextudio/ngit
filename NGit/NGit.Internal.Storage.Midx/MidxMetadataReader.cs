@@ -16,33 +16,25 @@ using JGitText = NGit.Internal.JGitText;
 using NB = NGit.Util.NB;
 using SilentFileInputStream = NGit.Util.Io.SilentFileInputStream;
 
-/*
- * Read only basic metadata from the midx without loading the whole file in
- * memory.
- * <p>
- * In some cases we need only a bit of information from the midx and we do not
- * need it yet fully loaded in memory. For example:
- * <ul>
- * <li>We need the checksum of the previous midx to delete its bitmaps</li>
- * <li>When opening the repo, we need the names of packs referenced by the midx
- * to check they exist</li>
- * </ul>
- */
+/// <summary>
+/// Read only basic metadata from the midx without loading the whole file in
+/// memory.
+/// </summary>
+/// <remarks>
+/// <para>
+/// In some cases we need only a bit of information from the midx and we do not
+/// need it yet fully loaded in memory. For example:
+/// </para><list type="bullet">
+/// <item><description>We need the checksum of the previous midx to delete its bitmaps</description></item>
+/// <item><description>When opening the repo, we need the names of packs referenced by the midx
+/// to check they exist</description></item>
+/// </list>
+/// </remarks>
 public class MidxMetadataReader {
 	private MidxMetadataReader() {
 	}
 
-	/*
-	 * Metadata useful before loading the full midx
-	 *
-	 * @param packNames
-	 *            list of packs in this midx (in midx order).
-	 * @param checksumB64
-	 *            checksum of the midx, encoded in Base64
-	 * @param hasReverseIndex
-	 *            whether the midx carries a reverse-index (RIDX) chunk, which a
-	 *            midx bitmap needs to be resolvable
-	 */
+	/// <summary>Metadata useful before loading the full midx</summary>
 	public sealed class MidxMetadata {
 		internal readonly List<string> packNames;
 
@@ -56,26 +48,23 @@ public class MidxMetadataReader {
 			this.hasReverseIndex = hasReverseIndex;
 		}
 
-		/*
-		 * Return the checksum as byte[]
-		 *
-		 * @return checksum in byte[] format
-		 */
+		/// <summary>Return the checksum as byte[]</summary>
+		/// <returns>checksum in byte[] format</returns>
 		public byte[] Checksum() {
 			return Base64.Decode(checksumB64);
 		}
 
-		/* @return packNames */
+		/// <returns>packNames</returns>
 		public List<string> PackNames() {
 			return packNames;
 		}
 
-		/* @return checksumB64 */
+		/// <returns>checksumB64</returns>
 		public string ChecksumB64() {
 			return checksumB64;
 		}
 
-		/* @return hasReverseIndex */
+		/// <returns>hasReverseIndex</returns>
 		public bool HasReverseIndex() {
 			return hasReverseIndex;
 		}
@@ -97,20 +86,15 @@ public class MidxMetadataReader {
 		}
 	}
 
-	/*
-	 * Open an existing MultiPackIndex file and read its metadata
-	 *
-	 * @param midxFile
-	 *            existing multi-pack-index to read.
-	 * @return the metadata
-	 * @throws FileNotFoundException
-	 *             the file does not exist.
-	 * @throws MultiPackIndexFormatException
-	 *             MultiPackIndex file's format is different from we expected.
-	 * @throws java.io.IOException
-	 *             the file exists but could not be read due to security errors
-	 *             or unexpected data corruption.
-	 */
+	/// <summary>Open an existing MultiPackIndex file and read its metadata</summary>
+	/// <param name="midxFile">existing multi-pack-index to read.</param>
+	/// <returns>the metadata</returns>
+	/// <exception cref="System.IO.FileNotFoundException">the file does not exist.</exception>
+	/// <exception cref="MidxMetadataReader.MultiPackIndexFormatException">MultiPackIndex file's format is different from we expected.</exception>
+	/// <exception cref="System.IO.IOException">
+	/// the file exists but could not be read due to security errors
+	///             or unexpected data corruption.
+	/// </exception>
 	public static MidxMetadataReader.MidxMetadata Read(File midxFile) {
 		using (SilentFileInputStream fd = new SilentFileInputStream(midxFile))
 		using (InputStream @in = new BufferedInputStream(fd))
@@ -127,20 +111,18 @@ public class MidxMetadataReader {
 		}
 	}
 
-	/*
-	 * Read metadata from an existing MultiPackIndex from a buffered stream.
-	 *
-	 * @param fd
-	 *            stream to read the multipack-index file from. The stream must
-	 *            be buffered as some small IOs are performed against the
-	 *            stream. The caller is responsible for closing the stream.
-	 * @return the metadata
-	 * @throws MultiPackIndexFormatException
-	 *             the MultiPackIndex file's format is different from we
-	 *             expected.
-	 * @throws java.io.IOException
-	 *             the stream cannot be read.
-	 */
+	/// <summary>Read metadata from an existing MultiPackIndex from a buffered stream.</summary>
+	/// <param name="fd">
+	/// stream to read the multipack-index file from. The stream must
+	///            be buffered as some small IOs are performed against the
+	///            stream. The caller is responsible for closing the stream.
+	/// </param>
+	/// <returns>the metadata</returns>
+	/// <exception cref="MidxMetadataReader.MultiPackIndexFormatException">
+	/// the MultiPackIndex file's format is different from we
+	///             expected.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">the stream cannot be read.</exception>
 	public static MidxMetadataReader.MidxMetadata Read(InputStream fd) {
 		byte[] hdr = new byte[12];
 		IO.ReadFully(fd, hdr, 0, hdr.Length);
@@ -216,11 +198,8 @@ public class MidxMetadataReader {
 			this.byteSize = bytesRead;
 		}
 
-		/*
-		 * Bytes read from the stream while reading the chunks
-		 *
-		 * @return number of bytes consumed from the stream
-		 */
+		/// <summary>Bytes read from the stream while reading the chunks</summary>
+		/// <value>number of bytes consumed from the stream</value>
 		internal int BytesRead => byteSize;
 
 		internal bool HasChunk(int chunkId) {
@@ -272,12 +251,12 @@ public class MidxMetadataReader {
 			this.offset = offset;
 		}
 
-		/* @return id */
+		/// <returns>id</returns>
 		public int Id() {
 			return id;
 		}
 
-		/* @return offset */
+		/// <returns>offset</returns>
 		public long Offset() {
 			return offset;
 		}
@@ -299,16 +278,10 @@ public class MidxMetadataReader {
 		}
 	}
 
-	/*
-	 * Thrown if a MultiPackIndex doesn't have the expected file format
-	 */
+	/// <summary>Thrown if a MultiPackIndex doesn't have the expected file format</summary>
 	public class MultiPackIndexFormatException : System.IO.IOException {
-		/*
-		 * Construct an exception.
-		 *
-		 * @param why
-		 *            description of the type of error.
-		 */
+		/// <summary>Construct an exception.</summary>
+		/// <param name="why">description of the type of error.</param>
 		internal MultiPackIndexFormatException(string why) : base(why) {
 		}
 	}

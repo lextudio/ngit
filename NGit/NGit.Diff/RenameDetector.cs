@@ -20,9 +20,7 @@ using PackConfig = NGit.Storage.Pack.PackConfig;
 using ProgressMonitor = NGit.ProgressMonitor;
 using Repository = NGit.Repository;
 
-/*
- * Detect and resolve object renames.
- */
+/// <summary>Detect and resolve object renames.</summary>
 public class RenameDetector {
 	private const int EXACT_RENAME_SCORE = 100;
 
@@ -77,82 +75,58 @@ public class RenameDetector {
 
 	private readonly ObjectReader objectReader;
 
-	/* Similarity score required to pair an add/delete as a rename. */
+	/// <summary>Similarity score required to pair an add/delete as a rename.</summary>
 	private int renameScore = 60;
 
-	/*
-	 * Similarity score required to keep modified file pairs together. Any
-	 * modified file pairs with a similarity score below this will be broken
-	 * apart.
-	 */
+	/// <summary>
+	/// Similarity score required to keep modified file pairs together. Any
+	/// modified file pairs with a similarity score below this will be broken
+	/// apart.
+	/// </summary>
 	private int breakScore = -1;
 
-	/* Limit in the number of files to consider for renames. */
+	/// <summary>Limit in the number of files to consider for renames.</summary>
 	private int renameLimit;
 
-	/*
-	 * File size threshold (in bytes) for detecting renames. Files larger
-	 * than this size will not be processed for renames.
-	 */
+	/// <summary>
+	/// File size threshold (in bytes) for detecting renames. Files larger
+	/// than this size will not be processed for renames.
+	/// </summary>
 	private int bigFileThreshold = PackConfig.DEFAULT_BIG_FILE_THRESHOLD;
 
-	/*
-	 * Skip detecting content renames for binary files. Content renames are
-	 * those that are not exact, that is with a slight content modification
-	 * between the two files.
-	 */
+	/// <summary>
+	/// Skip detecting content renames for binary files. Content renames are
+	/// those that are not exact, that is with a slight content modification
+	/// between the two files.
+	/// </summary>
 	private bool skipContentRenamesForBinaryFiles = false;
 
-	/* Set if the number of adds or deletes was over the limit. */
+	/// <summary>Set if the number of adds or deletes was over the limit.</summary>
 	private bool overRenameLimit;
 
-	/*
-	 * Create a new rename detector for the given repository
-	 *
-	 * @param repo
-	 *            the repository to use for rename detection
-	 */
+	/// <summary>Create a new rename detector for the given repository</summary>
+	/// <param name="repo">the repository to use for rename detection</param>
 	public RenameDetector(Repository repo) : this(repo.NewObjectReader(), repo.GetConfig().Get<DiffConfig>(DiffConfig.KEY)) {
 	}
 
-	/*
-	 * Create a new rename detector with a specified reader and diff config.
-	 *
-	 * @param reader
-	 *            reader to obtain objects from the repository with.
-	 * @param cfg
-	 *            diff config specifying rename detection options.
-	 * @since 3.0
-	 */
+	/// <summary>Create a new rename detector with a specified reader and diff config.</summary>
+	/// <param name="reader">reader to obtain objects from the repository with.</param>
+	/// <param name="cfg">diff config specifying rename detection options.</param>
 	public RenameDetector(ObjectReader reader, DiffConfig cfg) {
 		objectReader = reader.NewReader();
 		renameLimit = cfg.RenameLimit;
 		Reset();
 	}
 
-	/*
-	 * Get rename score
-	 *
-	 * @return minimum score required to pair an add/delete as a rename. The
-	 *         score ranges are within the bounds of (0, 100).
-	 */
+	/// <summary>Get rename score</summary>
+	/// <value>
+	/// minimum score required to pair an add/delete as a rename. The
+	///         score ranges are within the bounds of (0, 100).
+	/// </value>
 	public virtual int RenameScore {
 		get {
 			return renameScore;
 		}
-		/*
-		 * Set the minimum score required to pair an add/delete as a rename.
-		 * <p>
-		 * When comparing two files together their score must be greater than or
-		 * equal to the rename score for them to be considered a rename match. The
-		 * score is computed based on content similarity, so a score of 60 implies
-		 * that approximately 60% of the bytes in the files are identical.
-		 *
-		 * @param score
-		 *            new rename score, must be within [0, 100].
-		 * @throws java.lang.IllegalArgumentException
-		 *             the score was not within [0, 100].
-		 */
 		set {
 			if (value < 0 || value > 100) {
 				throw new System.ArgumentException(JGitText.Get().similarityScoreMustBeWithinBounds);
@@ -161,115 +135,69 @@ public class RenameDetector {
 		}
 	}
 
-	/*
-	 * Get break score
-	 *
-	 * @return the similarity score required to keep modified file pairs
-	 *         together. Any modify pairs that score below this will be broken
-	 *         apart into separate add/deletes. Values less than or equal to
-	 *         zero indicate that no modifies will be broken apart. Values over
-	 *         100 cause all modify pairs to be broken.
-	 */
+	/// <summary>Get break score</summary>
+	/// <value>
+	/// the similarity score required to keep modified file pairs
+	///         together. Any modify pairs that score below this will be broken
+	///         apart into separate add/deletes. Values less than or equal to
+	///         zero indicate that no modifies will be broken apart. Values over
+	///         100 cause all modify pairs to be broken.
+	/// </value>
 	public virtual int BreakScore {
 		get {
 			return breakScore;
 		}
-		/*
-		 * Set break score
-		 *
-		 * @param breakScore
-		 *            the similarity score required to keep modified file pairs
-		 *            together. Any modify pairs that score below this will be
-		 *            broken apart into separate add/deletes. Values less than or
-		 *            equal to zero indicate that no modifies will be broken apart.
-		 *            Values over 100 cause all modify pairs to be broken.
-		 */
 		set {
 			this.breakScore = value;
 		}
 	}
 
-	/*
-	 * Get rename limit
-	 *
-	 * @return limit on number of paths to perform inexact rename detection
-	 */
+	/// <summary>Get rename limit</summary>
+	/// <value>limit on number of paths to perform inexact rename detection</value>
 	public virtual int RenameLimit {
 		get {
 			return renameLimit;
 		}
-		/*
-		 * Set the limit on the number of files to perform inexact rename detection.
-		 * <p>
-		 * The rename detector has to build a square matrix of the rename limit on
-		 * each side, then perform that many file compares to determine similarity.
-		 * If 1000 files are added, and 1000 files are deleted, a 1000*1000 matrix
-		 * must be allocated, and 1,000,000 file compares may need to be performed.
-		 *
-		 * @param limit
-		 *            new file limit. 0 means no limit; a negative number means no
-		 *            inexact rename detection will be performed, only exact rename
-		 *            detection.
-		 */
 		set {
 			renameLimit = value;
 		}
 	}
 
-	/*
-	 * Get file size threshold for detecting renames. Files larger
-	 * than this size will not be processed for rename detection.
-	 *
-	 * @return threshold in bytes of the file size.
-	 * @since 5.12
-	 */
+	/// <summary>
+	/// Get file size threshold for detecting renames. Files larger
+	/// than this size will not be processed for rename detection.
+	/// </summary>
+	/// <value>threshold in bytes of the file size.</value>
 	public virtual int BigFileThreshold {
 		get {
 			return bigFileThreshold;
 		}
-		/*
-		 * Set the file size threshold for detecting renames. Files larger than this
-		 * threshold will be skipped during rename detection computation.
-		 *
-		 * @param threshold file size threshold in bytes.
-		 * @since 5.12
-		 */
 		set {
 			this.bigFileThreshold = value;
 		}
 	}
 
-	/*
-	 * Get skipping detecting content renames for binary files.
-	 *
-	 * @return true if content renames should be skipped for binary files, false otherwise.
-	 * @since 5.12
-	 */
+	/// <summary>Get skipping detecting content renames for binary files.</summary>
+	/// <value>true if content renames should be skipped for binary files, false otherwise.</value>
 	public virtual bool SkipContentRenamesForBinaryFiles {
 		get {
 			return skipContentRenamesForBinaryFiles;
 		}
-		/*
-		 * Sets skipping detecting content renames for binary files.
-		 *
-		 * @param value true if content renames should be skipped for binary files, false otherwise.
-		 * @since 5.12
-		 */
 		set {
 			this.skipContentRenamesForBinaryFiles = value;
 		}
 	}
 
-	/*
-	 * Check if the detector is over the rename limit.
-	 * <p>
-	 * This method can be invoked either before or after {@code getEntries} has
-	 * been used to perform rename detection.
-	 *
-	 * @return true if the detector has more file additions or removals than the
-	 *         rename limit is currently set to. In such configurations the
-	 *         detector will skip expensive computation.
-	 */
+	/// <summary>Check if the detector is over the rename limit.</summary>
+	/// <returns>
+	/// true if the detector has more file additions or removals than the
+	///         rename limit is currently set to. In such configurations the
+	///         detector will skip expensive computation.
+	/// </returns>
+	/// <remarks>
+	/// This method can be invoked either before or after <c>getEntries</c> has
+	/// been used to perform rename detection.
+	/// </remarks>
 	public virtual bool IsOverRenameLimit() {
 		if (done) {
 			return overRenameLimit;
@@ -278,14 +206,9 @@ public class RenameDetector {
 		return RenameLimit != 0 && RenameLimit < cnt;
 	}
 
-	/*
-	 * Add entries to be considered for rename detection.
-	 *
-	 * @param entriesToAdd
-	 *            one or more entries to add.
-	 * @throws java.lang.IllegalStateException
-	 *             if {@code getEntries} was already invoked.
-	 */
+	/// <summary>Add entries to be considered for rename detection.</summary>
+	/// <param name="entriesToAdd">one or more entries to add.</param>
+	/// <exception cref="System.InvalidOperationException">if <c>getEntries</c> was already invoked.</exception>
 	public virtual void AddAll(Collection<DiffEntry> entriesToAdd) {
 		if (done) {
 			throw new System.InvalidOperationException(JGitText.Get().renamesAlreadyFound);
@@ -317,29 +240,20 @@ public class RenameDetector {
 		}
 	}
 
-	/*
-	 * Add an entry to be considered for rename detection.
-	 *
-	 * @param entry
-	 *            to add.
-	 * @throws java.lang.IllegalStateException
-	 *             if {@code getEntries} was already invoked.
-	 */
+	/// <summary>Add an entry to be considered for rename detection.</summary>
+	/// <param name="entry">to add.</param>
+	/// <exception cref="System.InvalidOperationException">if <c>getEntries</c> was already invoked.</exception>
 	public virtual void Add(DiffEntry entry) {
 		AddAll(Collections.SingletonList<DiffEntry>(entry));
 	}
 
-	/*
-	 * Detect renames in the current file set.
-	 * <p>
-	 * This convenience function runs without a progress monitor.
-	 * </p>
-	 *
-	 * @return an unmodifiable list of {@link org.eclipse.jgit.diff.DiffEntry}s
-	 *         representing all files that have been changed.
-	 * @throws java.io.IOException
-	 *             file contents cannot be read from the repository.
-	 */
+	/// <summary>Detect renames in the current file set.</summary>
+	/// <returns>
+	/// an unmodifiable list of <see cref="DiffEntry"/>s
+	///         representing all files that have been changed.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">file contents cannot be read from the repository.</exception>
+	/// <remarks>This convenience function runs without a progress monitor.</remarks>
 	public virtual List<DiffEntry> Compute() {
 		try {
 			return Compute(NullProgressMonitor.INSTANCE);
@@ -350,18 +264,14 @@ public class RenameDetector {
 		}
 	}
 
-	/*
-	 * Detect renames in the current file set.
-	 *
-	 * @param pm
-	 *            report progress during the detection phases.
-	 * @return an unmodifiable list of {@link org.eclipse.jgit.diff.DiffEntry}s
-	 *         representing all files that have been changed.
-	 * @throws java.io.IOException
-	 *             file contents cannot be read from the repository.
-	 * @throws CanceledException
-	 *             if rename detection was cancelled
-	 */
+	/// <summary>Detect renames in the current file set.</summary>
+	/// <param name="pm">report progress during the detection phases.</param>
+	/// <returns>
+	/// an unmodifiable list of <see cref="DiffEntry"/>s
+	///         representing all files that have been changed.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">file contents cannot be read from the repository.</exception>
+	/// <exception cref="CanceledException">if rename detection was cancelled</exception>
 	public virtual List<DiffEntry> Compute(ProgressMonitor pm) {
 		if (!done) {
 			try {
@@ -374,39 +284,29 @@ public class RenameDetector {
 		return Collections.UnmodifiableList<DiffEntry>(entries);
 	}
 
-	/*
-	 * Detect renames in the current file set.
-	 *
-	 * @param reader
-	 *            reader to obtain objects from the repository with.
-	 * @param pm
-	 *            report progress during the detection phases.
-	 * @return an unmodifiable list of {@link org.eclipse.jgit.diff.DiffEntry}s
-	 *         representing all files that have been changed.
-	 * @throws java.io.IOException
-	 *             file contents cannot be read from the repository.
-	 * @throws CanceledException
-	 *             if rename detection was cancelled
-	 */
+	/// <summary>Detect renames in the current file set.</summary>
+	/// <param name="reader">reader to obtain objects from the repository with.</param>
+	/// <param name="pm">report progress during the detection phases.</param>
+	/// <returns>
+	/// an unmodifiable list of <see cref="DiffEntry"/>s
+	///         representing all files that have been changed.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">file contents cannot be read from the repository.</exception>
+	/// <exception cref="CanceledException">if rename detection was cancelled</exception>
 	public virtual List<DiffEntry> Compute(ObjectReader reader, ProgressMonitor pm) {
 		ContentSource cs = ContentSource.Create(reader);
 		return Compute(new ContentSource.Pair(cs, cs), pm);
 	}
 
-	/*
-	 * Detect renames in the current file set.
-	 *
-	 * @param reader
-	 *            reader to obtain objects from the repository with.
-	 * @param pm
-	 *            report progress during the detection phases.
-	 * @return an unmodifiable list of {@link org.eclipse.jgit.diff.DiffEntry}s
-	 *         representing all files that have been changed.
-	 * @throws java.io.IOException
-	 *             file contents cannot be read from the repository.
-	 * @throws CanceledException
-	 *             if rename detection was cancelled
-	 */
+	/// <summary>Detect renames in the current file set.</summary>
+	/// <param name="reader">reader to obtain objects from the repository with.</param>
+	/// <param name="pm">report progress during the detection phases.</param>
+	/// <returns>
+	/// an unmodifiable list of <see cref="DiffEntry"/>s
+	///         representing all files that have been changed.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">file contents cannot be read from the repository.</exception>
+	/// <exception cref="CanceledException">if rename detection was cancelled</exception>
 	public virtual List<DiffEntry> Compute(ContentSource.Pair reader, ProgressMonitor pm) {
 		if (!done) {
 			done = true;
@@ -434,9 +334,7 @@ public class RenameDetector {
 		return Collections.UnmodifiableList<DiffEntry>(entries);
 	}
 
-	/*
-	 * Reset this rename detector for another rename detection pass.
-	 */
+	/// <summary>Reset this rename detector for another rename detection pass.</summary>
 	public virtual void Reset() {
 		entries = new ArrayList<DiffEntry>();
 		deleted = new ArrayList<DiffEntry>();
@@ -692,19 +590,18 @@ public class RenameDetector {
 		pm.EndTask();
 	}
 
-	/*
-	 * Find the best match by file path for a given DiffEntry from a list of
-	 * DiffEntrys. The returned DiffEntry will be of the same type as
-	 * &lt;src&gt;. If no DiffEntry can be found that has the same type, this
-	 * method will return null.
-	 *
-	 * @param src
-	 *            the DiffEntry to try to find a match for
-	 * @param list
-	 *            a list of DiffEntrys to search through
-	 * @return the DiffEntry from &lt;list&gt; who's file path best matches
-	 *         &lt;src&gt;
-	 */
+	/// <summary>
+	/// Find the best match by file path for a given DiffEntry from a list of
+	/// DiffEntrys. The returned DiffEntry will be of the same type as
+	/// &lt;src&gt;. If no DiffEntry can be found that has the same type, this
+	/// method will return null.
+	/// </summary>
+	/// <param name="src">the DiffEntry to try to find a match for</param>
+	/// <param name="list">a list of DiffEntrys to search through</param>
+	/// <returns>
+	/// the DiffEntry from &lt;list&gt; who's file path best matches
+	///         &lt;src&gt;
+	/// </returns>
 	private static DiffEntry BestPathMatch(DiffEntry src, List<DiffEntry> list) {
 		DiffEntry best = null;
 		int score = -1;

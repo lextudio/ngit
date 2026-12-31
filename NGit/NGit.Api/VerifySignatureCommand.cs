@@ -22,32 +22,26 @@ using SignatureVerifier = NGit.SignatureVerifier;
 using SignatureVerifiers = NGit.SignatureVerifiers;
 using WrongObjectTypeException = NGit.Api.Errors.WrongObjectTypeException;
 
-/*
- * A command to verify GPG signatures on tags or commits.
- *
- * @since 5.11
- */
+/// <summary>A command to verify GPG signatures on tags or commits.</summary>
 public class VerifySignatureCommand : GitCommand<Map<string, VerificationResult>> {
-	/*
-	 * Describes what kind of objects shall be handled by a
-	 * {@link VerifySignatureCommand}.
-	 */
+	/// <summary>
+	/// Describes what kind of objects shall be handled by a
+	/// <see cref="VerifySignatureCommand"/>.
+	/// </summary>
 	public class VerifyMode : Sharpen.Enum {
-		/*
-		 * Handle any object type, ignore anything that is not a commit or tag.
-		 */
+		/// <summary>Handle any object type, ignore anything that is not a commit or tag.</summary>
 		public static readonly VerifyMode ANY = (VerifyMode)new VerifyMode().Init("ANY", 0);
 
-		/*
-		 * Handle only commits; throw a {@link WrongObjectTypeException} for
-		 * anything else.
-		 */
+		/// <summary>
+		/// Handle only commits; throw a <see cref="WrongObjectTypeException"/> for
+		/// anything else.
+		/// </summary>
 		public static readonly VerifyMode COMMITS = (VerifyMode)new VerifyMode().Init("COMMITS", 1);
 
-		/*
-		 * Handle only tags; throw a {@link WrongObjectTypeException} for
-		 * anything else.
-		 */
+		/// <summary>
+		/// Handle only tags; throw a <see cref="WrongObjectTypeException"/> for
+		/// anything else.
+		/// </summary>
 		public static readonly VerifyMode TAGS = (VerifyMode)new VerifyMode().Init("TAGS", 2);
 
 		private static readonly VerifyMode[] values_ = { ANY, COMMITS, TAGS };
@@ -67,106 +61,95 @@ public class VerifySignatureCommand : GitCommand<Map<string, VerificationResult>
 
 	private GpgConfig config;
 
-	/*
-	 * Creates a new {@link VerifySignatureCommand} for the given {@link Repository}.
-	 *
-	 * @param repo
-	 *            to operate on
-	 */
+	/// <summary>
+	/// Creates a new <see cref="VerifySignatureCommand"/> for the given <see cref="global::NGit.Repository"/>.
+	/// </summary>
+	/// <param name="repo">to operate on</param>
 	public VerifySignatureCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	/*
-	 * Add a name of an object (SHA-1, ref name; anything that can be
-	 * {@link Repository#resolve(String) resolved}) to the command to have its
-	 * signature verified.
-	 *
-	 * @param name
-	 *            to add
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Add a name of an object (SHA-1, ref name; anything that can be
+	/// <see cref="global::NGit.Repository.Resolve">resolved</see>) to the command to have its
+	/// signature verified.
+	/// </summary>
+	/// <param name="name">to add</param>
+	/// <returns><c>this</c></returns>
 	public virtual VerifySignatureCommand AddName(string name) {
 		CheckCallable();
 		namesToCheck.Add(name);
 		return this;
 	}
 
-	/*
-	 * Add names of objects (SHA-1, ref name; anything that can be
-	 * {@link Repository#resolve(String) resolved}) to the command to have their
-	 * signatures verified.
-	 *
-	 * @param names
-	 *            to add; duplicates will be ignored
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Add names of objects (SHA-1, ref name; anything that can be
+	/// <see cref="global::NGit.Repository.Resolve">resolved</see>) to the command to have their
+	/// signatures verified.
+	/// </summary>
+	/// <param name="names">to add; duplicates will be ignored</param>
+	/// <returns><c>this</c></returns>
 	public virtual VerifySignatureCommand AddNames(params string[] names) {
 		CheckCallable();
 		namesToCheck.AddAll(Arrays.AsList<string>(names));
 		return this;
 	}
 
-	/*
-	 * Add names of objects (SHA-1, ref name; anything that can be
-	 * {@link Repository#resolve(String) resolved}) to the command to have their
-	 * signatures verified.
-	 *
-	 * @param names
-	 *            to add; duplicates will be ignored
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Add names of objects (SHA-1, ref name; anything that can be
+	/// <see cref="global::NGit.Repository.Resolve">resolved</see>) to the command to have their
+	/// signatures verified.
+	/// </summary>
+	/// <param name="names">to add; duplicates will be ignored</param>
+	/// <returns><c>this</c></returns>
 	public virtual VerifySignatureCommand AddNames(Collection<string> names) {
 		CheckCallable();
 		namesToCheck.AddAll(names);
 		return this;
 	}
 
-	/*
-	 * Sets the mode of operation for this command.
-	 *
-	 * @param mode
-	 *            the {@link VerifyMode} to set
-	 * @return {@code this}
-	 */
+	/// <summary>Sets the mode of operation for this command.</summary>
+	/// <param name="mode">the <see cref="VerifySignatureCommand.VerifyMode"/> to set</param>
+	/// <returns><c>this</c></returns>
 	public virtual VerifySignatureCommand SetMode(VerifySignatureCommand.VerifyMode mode) {
 		CheckCallable();
 		this.mode = mode;
 		return this;
 	}
 
-	/*
-	 * Sets an external {@link GpgConfig} to use.
-	 *
-	 * @param config
-	 *            to set; if {@code null}, the config will be loaded from the
-	 *            git config of the repository
-	 * @return {@code this}
-	 * @since 5.11
-	 */
+	/// <summary>Sets an external <see cref="GpgConfig"/> to use.</summary>
+	/// <param name="config">
+	/// to set; if <c>null</c>, the config will be loaded from the
+	///            git config of the repository
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual VerifySignatureCommand SetGpgConfig(GpgConfig config) {
 		CheckCallable();
 		this.config = config;
 		return this;
 	}
 
-	/*
-	 * {@link Repository#resolve(String) Resolves} all names added to the
-	 * command to git objects and verifies their signature. Non-existing objects
-	 * are ignored.
-	 * <p>
-	 * Depending on the {@link #setMode(VerifyMode)}, only tags or commits or
-	 * any kind of objects are allowed.
-	 * </p>
-	 * <p>
-	 * Unsigned objects are silently skipped.
-	 * </p>
-	 *
-	 * @return a map of the given names to the corresponding
-	 *         {@link VerificationResult}, excluding ignored or skipped objects.
-	 * @throws WrongObjectTypeException
-	 *             if a name resolves to an object of a type not allowed by the
-	 *             {@link #setMode(VerifyMode)} mode
-	 */
+	/// <summary>
+	/// <see cref="global::NGit.Repository.Resolve">Resolves</see> all names added to the
+	/// command to git objects and verifies their signature. Non-existing objects
+	/// are ignored.
+	/// </summary>
+	/// <returns>
+	/// a map of the given names to the corresponding
+	///         <see cref="VerificationResult"/>, excluding ignored or skipped objects.
+	/// </returns>
+	/// <exception cref="WrongObjectTypeException">
+	/// if a name resolves to an object of a type not allowed by the
+	///             <see cref="VerifySignatureCommand.SetMode"/> mode
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// Depending on the <see cref="VerifySignatureCommand.SetMode"/>, only tags or commits or
+	/// any kind of objects are allowed.
+	/// </para>
+	/// <para>
+	/// Unsigned objects are silently skipped.
+	/// </para>
+	/// </remarks>
 	public override Map<string, VerificationResult> Call() {
 		CheckCallable();
 		SetCallable(false);

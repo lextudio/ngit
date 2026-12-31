@@ -25,19 +25,17 @@ using RefUpdate = NGit.RefUpdate;
 using ReflogEntry = NGit.ReflogEntry;
 using Repository = NGit.Repository;
 
-/*
- * Utility for writing reflog entries using the traditional one-file-per-log
- * format.
- */
+/// <summary>
+/// Utility for writing reflog entries using the traditional one-file-per-log
+/// format.
+/// </summary>
 public class ReflogWriter {
-	/*
-	 * Get the ref name to be used for when locking a ref's log for rewriting.
-	 *
-	 * @param name
-	 *            name of the ref, relative to the Git repository top level
-	 *            directory (so typically starts with refs/).
-	 * @return the name of the ref's lock ref.
-	 */
+	/// <summary>Get the ref name to be used for when locking a ref's log for rewriting.</summary>
+	/// <param name="name">
+	/// name of the ref, relative to the Git repository top level
+	///            directory (so typically starts with refs/).
+	/// </param>
+	/// <returns>the name of the ref's lock ref.</returns>
 	public static string RefLockFor(string name) {
 		return name + Constants.LOCK_SUFFIX;
 	}
@@ -46,38 +44,31 @@ public class ReflogWriter {
 
 	private readonly bool forceWrite;
 
-	/*
-	 * Create writer for ref directory.
-	 *
-	 * @param refdb
-	 *            a {@link org.eclipse.jgit.internal.storage.file.RefDirectory}
-	 *            object.
-	 */
+	/// <summary>Create writer for ref directory.</summary>
+	/// <param name="refdb">
+	/// a <see cref="RefDirectory"/>
+	///            object.
+	/// </param>
 	public ReflogWriter(RefDirectory refdb) : this(refdb, false) {
 	}
 
-	/*
-	 * Create writer for ref directory.
-	 *
-	 * @param refdb
-	 *            a {@link org.eclipse.jgit.internal.storage.file.RefDirectory}
-	 *            object.
-	 * @param forceWrite
-	 *            true to write to disk all entries logged, false to respect the
-	 *            repository's config and current log file status.
-	 */
+	/// <summary>Create writer for ref directory.</summary>
+	/// <param name="refdb">
+	/// a <see cref="RefDirectory"/>
+	///            object.
+	/// </param>
+	/// <param name="forceWrite">
+	/// true to write to disk all entries logged, false to respect the
+	///            repository's config and current log file status.
+	/// </param>
 	public ReflogWriter(RefDirectory refdb, bool forceWrite) {
 		this.refdb = refdb;
 		this.forceWrite = forceWrite;
 	}
 
-	/*
-	 * Create the log directories.
-	 *
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @return this writer.
-	 */
+	/// <summary>Create the log directories.</summary>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <returns>this writer.</returns>
 	public virtual ReflogWriter Create() {
 		FileUtils.Mkdir(refdb.logsDir);
 		FileUtils.Mkdir(refdb.logsRefsDir);
@@ -85,56 +76,34 @@ public class ReflogWriter {
 		return this;
 	}
 
-	/*
-	 * Write the given entry to the ref's log.
-	 *
-	 * @param refName
-	 *            a {@link java.lang.String} object.
-	 * @param entry
-	 *            a {@link org.eclipse.jgit.lib.ReflogEntry} object.
-	 * @return this writer
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Write the given entry to the ref's log.</summary>
+	/// <param name="refName">a <c>java.lang.String</c> object.</param>
+	/// <param name="entry">a <see cref="ReflogEntry"/> object.</param>
+	/// <returns>this writer</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual ReflogWriter Log(string refName, ReflogEntry entry) {
 		return Log(refName, entry.OldId, entry.NewId, entry.Who, entry.Comment);
 	}
 
-	/*
-	 * Write the given entry information to the ref's log
-	 *
-	 * @param refName
-	 *            ref name
-	 * @param oldId
-	 *            old object id
-	 * @param newId
-	 *            new object id
-	 * @param ident
-	 *            a {@link org.eclipse.jgit.lib.PersonIdent}
-	 * @param message
-	 *            reflog message
-	 * @return this writer
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Write the given entry information to the ref's log</summary>
+	/// <param name="refName">ref name</param>
+	/// <param name="oldId">old object id</param>
+	/// <param name="newId">new object id</param>
+	/// <param name="ident">a <see cref="PersonIdent"/></param>
+	/// <param name="message">reflog message</param>
+	/// <returns>this writer</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual ReflogWriter Log(string refName, ObjectId oldId, ObjectId newId, PersonIdent ident, string message) {
 		byte[] encoded = Encode(oldId, newId, ident, message);
 		return Log(refName, encoded);
 	}
 
-	/*
-	 * Write the given ref update to the ref's log.
-	 *
-	 * @param update
-	 *            a {@link org.eclipse.jgit.lib.RefUpdate}
-	 * @param msg
-	 *            reflog message
-	 * @param deref
-	 *            whether to dereference symbolic refs
-	 * @return this writer
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Write the given ref update to the ref's log.</summary>
+	/// <param name="update">a <see cref="RefUpdate"/></param>
+	/// <param name="msg">reflog message</param>
+	/// <param name="deref">whether to dereference symbolic refs</param>
+	/// <returns>this writer</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual ReflogWriter Log(RefUpdate update, string msg, bool deref) {
 		ObjectId oldId = update.OldObjectId;
 		ObjectId newId = update.NewObjectId;

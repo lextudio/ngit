@@ -11,20 +11,20 @@ namespace NGit.Diff;
 
 using Sharpen;
 
-/*
- * Wraps a {@link org.eclipse.jgit.diff.Sequence} to assign hash codes to
- * elements.
- * <p>
- * This sequence acts as a proxy for the real sequence, caching element hash
- * codes so they don't need to be recomputed each time. Sequences of this type
- * must be used with a {@link org.eclipse.jgit.diff.HashedSequenceComparator}.
- * <p>
- * To construct an instance of this type use
- * {@link org.eclipse.jgit.diff.HashedSequencePair}.
- *
- * @param <S>
- *            the base sequence type.
- */
+/// <summary>
+/// Wraps a <see cref="Sequence"/> to assign hash codes to
+/// elements.
+/// </summary>
+/// <typeparam name="S">the base sequence type.</typeparam>
+/// <remarks>
+/// <para>
+/// This sequence acts as a proxy for the real sequence, caching element hash
+/// codes so they don't need to be recomputed each time. Sequences of this type
+/// must be used with a <see cref="HashedSequenceComparator{S}"/>.
+/// </para><para>
+/// To construct an instance of this type use
+/// <see cref="HashedSequencePair{S}"/>.</para>
+/// </remarks>
 public sealed class HashedSequence<S> : Sequence where S : Sequence {
 	internal readonly S @base;
 

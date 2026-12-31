@@ -11,10 +11,10 @@ namespace NGit.Internal.Storage.File;
 
 using Sharpen;
 
-/*
- * A random access BitSet to supports efficient conversions to
- * EWAHCompressedBitmap.
- */
+/// <summary>
+/// A random access BitSet to supports efficient conversions to
+/// EWAHCompressedBitmap.
+/// </summary>
 internal sealed class BitSet {
 	private long[] words;
 

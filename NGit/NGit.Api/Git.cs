@@ -17,71 +17,66 @@ using RepositoryBuilder = NGit.RepositoryBuilder;
 using RepositoryCache = NGit.RepositoryCache;
 using WorkQueue = NGit.Internal.WorkQueue;
 
-/*
- * Offers a "GitPorcelain"-like API to interact with a git repository.
- * <p>
- * The GitPorcelain commands are described in the <a href=
- * "http://www.kernel.org/pub/software/scm/git/docs/git.html#_high_level_commands_porcelain"
- * >Git Documentation</a>.
- * <p>
- * This class only offers methods to construct so-called command classes. Each
- * GitPorcelain command is represented by one command class.<br>
- * Example: this class offers a {@code commit()} method returning an instance of
- * the {@code CommitCommand} class. The {@code CommitCommand} class has setters
- * for all the arguments and options. The {@code CommitCommand} class also has a
- * {@code call} method to actually execute the commit. The following code show's
- * how to do a simple commit:
- *
- * <pre>
- * Git git = new Git(myRepo);
- * git.commit().setMessage(&quot;Fix393&quot;).setAuthor(developerIdent).call();
- * </pre>
- *
- * All mandatory parameters for commands have to be specified in the methods of
- * this class, the optional parameters have to be specified by the
- * setter-methods of the Command class.
- * <p>
- * This class is intended to be used internally (e.g. by JGit tests) or by
- * external components (EGit, third-party tools) when they need exactly the
- * functionality of a GitPorcelain command. There are use-cases where this class
- * is not optimal and where you should use the more low-level JGit classes. The
- * methods in this class may for example offer too much functionality or they
- * offer the functionality with the wrong arguments.
- */
+/// <summary>Offers a "GitPorcelain"-like API to interact with a git repository.</summary>
+/// <remarks>
+/// <para>
+/// The GitPorcelain commands are described in the <see href="http://www.kernel.org/pub/software/scm/git/docs/git.html#_high_level_commands_porcelain">Git Documentation</see>.
+/// </para><para>
+/// This class only offers methods to construct so-called command classes. Each
+/// GitPorcelain command is represented by one command class.
+/// Example: this class offers a <c>commit()</c> method returning an instance of
+/// the <c>CommitCommand</c> class. The <c>CommitCommand</c> class has setters
+/// for all the arguments and options. The <c>CommitCommand</c> class also has a
+/// <c>call</c> method to actually execute the commit. The following code show's
+/// how to do a simple commit:
+///
+/// <code>
+/// Git git = new Git(myRepo);
+/// git.commit().setMessage(&quot;Fix393&quot;).setAuthor(developerIdent).call();
+/// </code>
+///
+/// All mandatory parameters for commands have to be specified in the methods of
+/// this class, the optional parameters have to be specified by the
+/// setter-methods of the Command class.
+/// </para><para>
+/// This class is intended to be used internally (e.g. by JGit tests) or by
+/// external components (EGit, third-party tools) when they need exactly the
+/// functionality of a GitPorcelain command. There are use-cases where this class
+/// is not optimal and where you should use the more low-level JGit classes. The
+/// methods in this class may for example offer too much functionality or they
+/// offer the functionality with the wrong arguments.</para>
+/// </remarks>
 public class Git : AutoCloseable {
-	/* The git repository this class is interacting with */
+	/// <summary>The git repository this class is interacting with</summary>
 	private readonly global::NGit.Repository repo;
 
 	private readonly bool closeRepo;
 
-	/*
-	 * Open repository
-	 *
-	 * @param dir
-	 *            the repository to open. May be either the GIT_DIR, or the
-	 *            working tree directory that contains {@code .git}.
-	 * @return a {@link org.eclipse.jgit.api.Git} object for the existing git
-	 *         repository
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Open repository</summary>
+	/// <param name="dir">
+	/// the repository to open. May be either the GIT_DIR, or the
+	///            working tree directory that contains <c>.git</c>.
+	/// </param>
+	/// <returns>
+	/// a <see cref="Git"/> object for the existing git
+	///         repository
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static Git Open(File dir) {
 		return Open(dir, FS.DETECTED);
 	}
 
-	/*
-	 * Open repository
-	 *
-	 * @param dir
-	 *            the repository to open. May be either the GIT_DIR, or the
-	 *            working tree directory that contains {@code .git}.
-	 * @param fs
-	 *            filesystem abstraction to use when accessing the repository.
-	 * @return a {@link org.eclipse.jgit.api.Git} object for the existing git
-	 *         repository. Closing this instance will close the repo.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Open repository</summary>
+	/// <param name="dir">
+	/// the repository to open. May be either the GIT_DIR, or the
+	///            working tree directory that contains <c>.git</c>.
+	/// </param>
+	/// <param name="fs">filesystem abstraction to use when accessing the repository.</param>
+	/// <returns>
+	/// a <see cref="Git"/> object for the existing git
+	///         repository. Closing this instance will close the repo.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static Git Open(File dir, FS fs) {
 		RepositoryCache.FileKey key;
 		key = RepositoryCache.FileKey.Lenient(dir, fs);
@@ -89,726 +84,555 @@ public class Git : AutoCloseable {
 		return new Git(db, true);
 	}
 
-	/*
-	 * Wrap repository
-	 *
-	 * @param repo
-	 *            the git repository this class is interacting with;
-	 *            {@code null} is not allowed.
-	 * @return a {@link org.eclipse.jgit.api.Git} object for the existing git
-	 *         repository. The caller is responsible for closing the repository;
-	 *         {@link #close()} on this instance does not close the repo.
-	 */
+	/// <summary>Wrap repository</summary>
+	/// <param name="repo">
+	/// the git repository this class is interacting with;
+	///            <c>null</c> is not allowed.
+	/// </param>
+	/// <returns>
+	/// a <see cref="Git"/> object for the existing git
+	///         repository. The caller is responsible for closing the repository;
+	///         <c>close()</c> on this instance does not close the repo.
+	/// </returns>
 	public static Git Wrap(global::NGit.Repository repo) {
 		return new Git(repo);
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Free resources associated with this instance.
-	 * <p>
-	 * If the repository was opened by a static factory method in this class,
-	 * then this method calls {@link Repository#close()} on the underlying
-	 * repository instance. (Whether this actually releases underlying
-	 * resources, such as file handles, may vary; see {@link Repository} for
-	 * more details.)
-	 * <p>
-	 * If the repository was created by a caller and passed into
-	 * {@link #Git(Repository)} or a static factory method in this class, then
-	 * this method does not call close on the underlying repository.
-	 * <p>
-	 * In all cases, after calling this method you should not use this
-	 * {@link Git} instance anymore.
-	 *
-	 * @since 3.2
-	 */
+	/// <summary>Free resources associated with this instance.</summary>
+	/// <remarks>
+	/// <para>
+	/// If the repository was opened by a static factory method in this class,
+	/// then this method calls <c>Repository.close()</c> on the underlying
+	/// repository instance. (Whether this actually releases underlying
+	/// resources, such as file handles, may vary; see <see cref="global::NGit.Repository"/> for
+	/// more details.)
+	/// </para><para>
+	/// If the repository was created by a caller and passed into
+	/// <see cref="Git"/> or a static factory method in this class, then
+	/// this method does not call close on the underlying repository.
+	/// </para><para>
+	/// In all cases, after calling this method you should not use this
+	/// <see cref="Git"/> instance anymore.</para>
+	/// </remarks>
 	public virtual void Close() {
 		if (closeRepo) {
 			repo.Close();
 		}
 	}
 
-	/*
-	 * Return a command object to execute a {@code clone} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-clone.html"
-	 *      >Git documentation about clone</a>
-	 * @return a {@link org.eclipse.jgit.api.CloneCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code clone}
-	 *         command
-	 */
+	/// <summary>Return a command object to execute a <c>clone</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-clone.html"/>
+	/// <returns>
+	/// a <see cref="CloneCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>clone</c>
+	///         command
+	/// </returns>
 	public static CloneCommand CloneRepository() {
 		return new CloneCommand();
 	}
 
-	/*
-	 * Return a command to list remote branches/tags without a local repository.
-	 *
-	 * @return a {@link org.eclipse.jgit.api.LsRemoteCommand}
-	 * @since 3.1
-	 */
+	/// <summary>Return a command to list remote branches/tags without a local repository.</summary>
+	/// <returns>a <see cref="LsRemoteCommand"/></returns>
 	public static LsRemoteCommand LsRemoteRepository() {
 		return new LsRemoteCommand(null);
 	}
 
-	/*
-	 * Return a command object to execute a {@code init} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-init.html" >Git
-	 *      documentation about init</a>
-	 * @return a {@link org.eclipse.jgit.api.InitCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code init}
-	 *         command
-	 */
+	/// <summary>Return a command object to execute a <c>init</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-init.html"/>
+	/// <returns>
+	/// a <see cref="InitCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>init</c>
+	///         command
+	/// </returns>
 	public static InitCommand Init() {
 		return new InitCommand();
 	}
 
-	/*
-	 * Shutdown JGit and release resources it holds like NLS and thread pools
-	 * @since 5.8
-	 */
+	/// <summary>Shutdown JGit and release resources it holds like NLS and thread pools</summary>
 	public static void Shutdown() {
 		WorkQueue.GetExecutor().ShutdownNow();
 		NLS.Clear();
 	}
 
-	/*
-	 * Construct a new {@link org.eclipse.jgit.api.Git} object which can
-	 * interact with the specified git repository.
-	 * <p>
-	 * All command classes returned by methods of this class will always
-	 * interact with this git repository.
-	 * <p>
-	 * The caller is responsible for closing the repository; {@link #close()} on
-	 * this instance does not close the repo.
-	 *
-	 * @param repo
-	 *            the git repository this class is interacting with;
-	 *            {@code null} is not allowed.
-	 */
+	/// <summary>
+	/// Construct a new <see cref="Git"/> object which can
+	/// interact with the specified git repository.
+	/// </summary>
+	/// <param name="repo">
+	/// the git repository this class is interacting with;
+	///            <c>null</c> is not allowed.
+	/// </param>
+	/// <remarks>
+	/// <para>
+	/// All command classes returned by methods of this class will always
+	/// interact with this git repository.
+	/// </para><para>
+	/// The caller is responsible for closing the repository; <c>close()</c> on
+	/// this instance does not close the repo.</para>
+	/// </remarks>
 	public Git(global::NGit.Repository repo) : this(repo, false) {
 	}
 
-	/*
-	 * Construct a new {@link org.eclipse.jgit.api.Git} object which can
-	 * interact with the specified git repository.
-	 * <p>
-	 * All command classes returned by methods of this class will always
-	 * interact with this git repository.
-	 * <p>
-	 * If {@code closeRepo = false} the caller is responsible for closing the
-	 * repository.
-	 *
-	 * @param repo
-	 *            the git repository this class is interacting with;
-	 *            {@code null} is not allowed.
-	 * @param closeRepo
-	 *            whether to close the repository when this instance is closed
-	 * @since 7.4
-	 */
+	/// <summary>
+	/// Construct a new <see cref="Git"/> object which can
+	/// interact with the specified git repository.
+	/// </summary>
+	/// <param name="repo">
+	/// the git repository this class is interacting with;
+	///            <c>null</c> is not allowed.
+	/// </param>
+	/// <param name="closeRepo">whether to close the repository when this instance is closed</param>
+	/// <remarks>
+	/// <para>
+	/// All command classes returned by methods of this class will always
+	/// interact with this git repository.
+	/// </para><para>
+	/// If <c>closeRepo = false</c> the caller is responsible for closing the
+	/// repository.</para>
+	/// </remarks>
 	public Git(global::NGit.Repository repo, bool closeRepo) {
 		this.repo = Objects.RequireNonNull<global::NGit.Repository>(repo);
 		this.closeRepo = closeRepo;
 	}
 
-	/*
-	 * Return a command object to execute a {@code Commit} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-commit.html"
-	 *      >Git documentation about Commit</a>
-	 * @return a {@link org.eclipse.jgit.api.CommitCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code Commit}
-	 *         command
-	 */
+	/// <summary>Return a command object to execute a <c>Commit</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-commit.html"/>
+	/// <returns>
+	/// a <see cref="CommitCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>Commit</c>
+	///         command
+	/// </returns>
 	public virtual CommitCommand Commit() {
 		return new CommitCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code Log} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-log.html" >Git
-	 *      documentation about Log</a>
-	 * @return a {@link org.eclipse.jgit.api.LogCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code Log}
-	 *         command
-	 */
+	/// <summary>Return a command object to execute a <c>Log</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-log.html"/>
+	/// <returns>
+	/// a <see cref="LogCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>Log</c>
+	///         command
+	/// </returns>
 	public virtual LogCommand Log() {
 		return new LogCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code Merge} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-merge.html"
-	 *      >Git documentation about Merge</a>
-	 * @return a {@link org.eclipse.jgit.api.MergeCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code Merge}
-	 *         command
-	 */
+	/// <summary>Return a command object to execute a <c>Merge</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-merge.html"/>
+	/// <returns>
+	/// a <see cref="MergeCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>Merge</c>
+	///         command
+	/// </returns>
 	public virtual MergeCommand Merge() {
 		return new MergeCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code Pull} command
-	 *
-	 * @return a {@link org.eclipse.jgit.api.PullCommand}
-	 */
+	/// <summary>Return a command object to execute a <c>Pull</c> command</summary>
+	/// <returns>a <see cref="PullCommand"/></returns>
 	public virtual PullCommand Pull() {
 		return new PullCommand(repo);
 	}
 
-	/*
-	 * Return a command object used to create branches
-	 *
-	 * @return a {@link org.eclipse.jgit.api.CreateBranchCommand}
-	 */
+	/// <summary>Return a command object used to create branches</summary>
+	/// <returns>a <see cref="CreateBranchCommand"/></returns>
 	public virtual CreateBranchCommand BranchCreate() {
 		return new CreateBranchCommand(repo);
 	}
 
-	/*
-	 * Return a command object used to delete branches
-	 *
-	 * @return a {@link org.eclipse.jgit.api.DeleteBranchCommand}
-	 */
+	/// <summary>Return a command object used to delete branches</summary>
+	/// <returns>a <see cref="DeleteBranchCommand"/></returns>
 	public virtual DeleteBranchCommand BranchDelete() {
 		return new DeleteBranchCommand(repo);
 	}
 
-	/*
-	 * Return a command object used to list branches
-	 *
-	 * @return a {@link org.eclipse.jgit.api.ListBranchCommand}
-	 */
+	/// <summary>Return a command object used to list branches</summary>
+	/// <returns>a <see cref="ListBranchCommand"/></returns>
 	public virtual ListBranchCommand BranchList() {
 		return new ListBranchCommand(repo);
 	}
 
-	/*
-	 *
-	 * Return a command object used to list tags
-	 *
-	 * @return a {@link org.eclipse.jgit.api.ListTagCommand}
-	 */
+	/// <summary>Return a command object used to list tags</summary>
+	/// <returns>a <see cref="ListTagCommand"/></returns>
 	public virtual ListTagCommand TagList() {
 		return new ListTagCommand(repo);
 	}
 
-	/*
-	 * Return a command object used to rename branches
-	 *
-	 * @return a {@link org.eclipse.jgit.api.RenameBranchCommand}
-	 */
+	/// <summary>Return a command object used to rename branches</summary>
+	/// <returns>a <see cref="RenameBranchCommand"/></returns>
 	public virtual RenameBranchCommand BranchRename() {
 		return new RenameBranchCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code Add} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-add.html" >Git
-	 *      documentation about Add</a>
-	 * @return a {@link org.eclipse.jgit.api.AddCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code Add}
-	 *         command
-	 */
+	/// <summary>Return a command object to execute a <c>Add</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-add.html"/>
+	/// <returns>
+	/// a <see cref="AddCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>Add</c>
+	///         command
+	/// </returns>
 	public virtual AddCommand Add() {
 		return new AddCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code Tag} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-tag.html" >Git
-	 *      documentation about Tag</a>
-	 * @return a {@link org.eclipse.jgit.api.TagCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code Tag}
-	 *         command
-	 */
+	/// <summary>Return a command object to execute a <c>Tag</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-tag.html"/>
+	/// <returns>
+	/// a <see cref="TagCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>Tag</c>
+	///         command
+	/// </returns>
 	public virtual TagCommand Tag() {
 		return new TagCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code Fetch} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-fetch.html"
-	 *      >Git documentation about Fetch</a>
-	 * @return a {@link org.eclipse.jgit.api.FetchCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code Fetch}
-	 *         command
-	 */
+	/// <summary>Return a command object to execute a <c>Fetch</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-fetch.html"/>
+	/// <returns>
+	/// a <see cref="FetchCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>Fetch</c>
+	///         command
+	/// </returns>
 	public virtual FetchCommand Fetch() {
 		return new FetchCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code Push} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-push.html" >Git
-	 *      documentation about Push</a>
-	 * @return a {@link org.eclipse.jgit.api.PushCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code Push}
-	 *         command
-	 */
+	/// <summary>Return a command object to execute a <c>Push</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-push.html"/>
+	/// <returns>
+	/// a <see cref="PushCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>Push</c>
+	///         command
+	/// </returns>
 	public virtual PushCommand Push() {
 		return new PushCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code cherry-pick} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-cherry-pick.html"
-	 *      >Git documentation about cherry-pick</a>
-	 * @return a {@link org.eclipse.jgit.api.CherryPickCommand} used to collect
-	 *         all optional parameters and to finally execute the
-	 *         {@code cherry-pick} command
-	 */
+	/// <summary>Return a command object to execute a <c>cherry-pick</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-cherry-pick.html"/>
+	/// <returns>
+	/// a <see cref="CherryPickCommand"/> used to collect
+	///         all optional parameters and to finally execute the
+	///         <c>cherry-pick</c> command
+	/// </returns>
 	public virtual CherryPickCommand CherryPick() {
 		return new CherryPickCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code revert} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-revert.html"
-	 *      >Git documentation about reverting changes</a>
-	 * @return a {@link org.eclipse.jgit.api.RevertCommand} used to collect all
-	 *         optional parameters and to finally execute the
-	 *         {@code cherry-pick} command
-	 */
+	/// <summary>Return a command object to execute a <c>revert</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-revert.html"/>
+	/// <returns>
+	/// a <see cref="RevertCommand"/> used to collect all
+	///         optional parameters and to finally execute the
+	///         <c>cherry-pick</c> command
+	/// </returns>
 	public virtual RevertCommand Revert() {
 		return new RevertCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code Rebase} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-rebase.html"
-	 *      >Git documentation about rebase</a>
-	 * @return a {@link org.eclipse.jgit.api.RebaseCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code rebase}
-	 *         command
-	 */
+	/// <summary>Return a command object to execute a <c>Rebase</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-rebase.html"/>
+	/// <returns>
+	/// a <see cref="RebaseCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>rebase</c>
+	///         command
+	/// </returns>
 	public virtual RebaseCommand Rebase() {
 		return new RebaseCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code rm} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-rm.html" >Git
-	 *      documentation about rm</a>
-	 * @return a {@link org.eclipse.jgit.api.RmCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code rm} command
-	 */
+	/// <summary>Return a command object to execute a <c>rm</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-rm.html"/>
+	/// <returns>
+	/// a <see cref="RmCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>rm</c> command
+	/// </returns>
 	public virtual RmCommand Rm() {
 		return new RmCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code checkout} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-checkout.html"
-	 *      >Git documentation about checkout</a>
-	 * @return a {@link org.eclipse.jgit.api.CheckoutCommand} used to collect
-	 *         all optional parameters and to finally execute the
-	 *         {@code checkout} command
-	 */
+	/// <summary>Return a command object to execute a <c>checkout</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-checkout.html"/>
+	/// <returns>
+	/// a <see cref="CheckoutCommand"/> used to collect
+	///         all optional parameters and to finally execute the
+	///         <c>checkout</c> command
+	/// </returns>
 	public virtual CheckoutCommand Checkout() {
 		return new CheckoutCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code reset} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-reset.html"
-	 *      >Git documentation about reset</a>
-	 * @return a {@link org.eclipse.jgit.api.ResetCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code reset}
-	 *         command
-	 */
+	/// <summary>Return a command object to execute a <c>reset</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-reset.html"/>
+	/// <returns>
+	/// a <see cref="ResetCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>reset</c>
+	///         command
+	/// </returns>
 	public virtual ResetCommand Reset() {
 		return new ResetCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code status} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-status.html"
-	 *      >Git documentation about status</a>
-	 * @return a {@link org.eclipse.jgit.api.StatusCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code status}
-	 *         command
-	 */
+	/// <summary>Return a command object to execute a <c>status</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-status.html"/>
+	/// <returns>
+	/// a <see cref="StatusCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>status</c>
+	///         command
+	/// </returns>
 	public virtual StatusCommand Status() {
 		return new StatusCommand(repo);
 	}
 
-	/*
-	 * Return a command to create an archive from a tree
-	 *
-	 * @return a {@link org.eclipse.jgit.api.ArchiveCommand}
-	 * @since 3.1
-	 */
+	/// <summary>Return a command to create an archive from a tree</summary>
+	/// <returns>a <see cref="ArchiveCommand"/></returns>
 	public virtual ArchiveCommand Archive() {
 		return new ArchiveCommand(repo);
 	}
 
-	/*
-	 * Return a command to add notes to an object
-	 *
-	 * @return a {@link org.eclipse.jgit.api.AddNoteCommand}
-	 */
+	/// <summary>Return a command to add notes to an object</summary>
+	/// <returns>a <see cref="AddNoteCommand"/></returns>
 	public virtual AddNoteCommand NotesAdd() {
 		return new AddNoteCommand(repo);
 	}
 
-	/*
-	 * Return a command to remove notes on an object
-	 *
-	 * @return a {@link org.eclipse.jgit.api.RemoveNoteCommand}
-	 */
+	/// <summary>Return a command to remove notes on an object</summary>
+	/// <returns>a <see cref="RemoveNoteCommand"/></returns>
 	public virtual RemoveNoteCommand NotesRemove() {
 		return new RemoveNoteCommand(repo);
 	}
 
-	/*
-	 * Return a command to list all notes
-	 *
-	 * @return a {@link org.eclipse.jgit.api.ListNotesCommand}
-	 */
+	/// <summary>Return a command to list all notes</summary>
+	/// <returns>a <see cref="ListNotesCommand"/></returns>
 	public virtual ListNotesCommand NotesList() {
 		return new ListNotesCommand(repo);
 	}
 
-	/*
-	 * Return a command to show notes on an object
-	 *
-	 * @return a {@link org.eclipse.jgit.api.ShowNoteCommand}
-	 */
+	/// <summary>Return a command to show notes on an object</summary>
+	/// <returns>a <see cref="ShowNoteCommand"/></returns>
 	public virtual ShowNoteCommand NotesShow() {
 		return new ShowNoteCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code ls-remote} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-ls-remote.html"
-	 *      >Git documentation about ls-remote</a>
-	 * @return a {@link org.eclipse.jgit.api.LsRemoteCommand} used to collect
-	 *         all optional parameters and to finally execute the {@code status}
-	 *         command
-	 */
+	/// <summary>Return a command object to execute a <c>ls-remote</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-ls-remote.html"/>
+	/// <returns>
+	/// a <see cref="LsRemoteCommand"/> used to collect
+	///         all optional parameters and to finally execute the <c>status</c>
+	///         command
+	/// </returns>
 	public virtual LsRemoteCommand LsRemote() {
 		return new LsRemoteCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code clean} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-clean.html"
-	 *      >Git documentation about Clean</a>
-	 * @return a {@link org.eclipse.jgit.api.CleanCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code clean}
-	 *         command
-	 */
+	/// <summary>Return a command object to execute a <c>clean</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-clean.html"/>
+	/// <returns>
+	/// a <see cref="CleanCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>clean</c>
+	///         command
+	/// </returns>
 	public virtual CleanCommand Clean() {
 		return new CleanCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code blame} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-blame.html"
-	 *      >Git documentation about Blame</a>
-	 * @return a {@link org.eclipse.jgit.api.BlameCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code blame}
-	 *         command
-	 */
+	/// <summary>Return a command object to execute a <c>blame</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-blame.html"/>
+	/// <returns>
+	/// a <see cref="BlameCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>blame</c>
+	///         command
+	/// </returns>
 	public virtual BlameCommand Blame() {
 		return new BlameCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code reflog} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-reflog.html"
-	 *      >Git documentation about reflog</a>
-	 * @return a {@link org.eclipse.jgit.api.ReflogCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code reflog}
-	 *         command
-	 */
+	/// <summary>Return a command object to execute a <c>reflog</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-reflog.html"/>
+	/// <returns>
+	/// a <see cref="ReflogCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>reflog</c>
+	///         command
+	/// </returns>
 	public virtual ReflogCommand Reflog() {
 		return new ReflogCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code diff} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-diff.html" >Git
-	 *      documentation about diff</a>
-	 * @return a {@link org.eclipse.jgit.api.DiffCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code diff}
-	 *         command
-	 */
+	/// <summary>Return a command object to execute a <c>diff</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-diff.html"/>
+	/// <returns>
+	/// a <see cref="DiffCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>diff</c>
+	///         command
+	/// </returns>
 	public virtual DiffCommand Diff() {
 		return new DiffCommand(repo);
 	}
 
-	/*
-	 * Return a command object used to delete tags
-	 *
-	 * @return a {@link org.eclipse.jgit.api.DeleteTagCommand}
-	 */
+	/// <summary>Return a command object used to delete tags</summary>
+	/// <returns>a <see cref="DeleteTagCommand"/></returns>
 	public virtual DeleteTagCommand TagDelete() {
 		return new DeleteTagCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code submodule add} command
-	 *
-	 * @return a {@link org.eclipse.jgit.api.SubmoduleAddCommand} used to add a
-	 *         new submodule to a parent repository
-	 */
+	/// <summary>Return a command object to execute a <c>submodule add</c> command</summary>
+	/// <returns>
+	/// a <see cref="SubmoduleAddCommand"/> used to add a
+	///         new submodule to a parent repository
+	/// </returns>
 	public virtual SubmoduleAddCommand SubmoduleAdd() {
 		return new SubmoduleAddCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code submodule init} command
-	 *
-	 * @return a {@link org.eclipse.jgit.api.SubmoduleInitCommand} used to
-	 *         initialize the repository's config with settings from the
-	 *         .gitmodules file in the working tree
-	 */
+	/// <summary>Return a command object to execute a <c>submodule init</c> command</summary>
+	/// <returns>
+	/// a <see cref="SubmoduleInitCommand"/> used to
+	///         initialize the repository's config with settings from the
+	///         .gitmodules file in the working tree
+	/// </returns>
 	public virtual SubmoduleInitCommand SubmoduleInit() {
 		return new SubmoduleInitCommand(repo);
 	}
 
-	/*
-	 * Returns a command object to execute a {@code submodule deinit} command
-	 *
-	 * @return a {@link org.eclipse.jgit.api.SubmoduleDeinitCommand} used to
-	 *         remove a submodule's working tree manifestation
-	 * @since 4.10
-	 */
+	/// <summary>Returns a command object to execute a <c>submodule deinit</c> command</summary>
+	/// <returns>
+	/// a <see cref="SubmoduleDeinitCommand"/> used to
+	///         remove a submodule's working tree manifestation
+	/// </returns>
 	public virtual SubmoduleDeinitCommand SubmoduleDeinit() {
 		return new SubmoduleDeinitCommand(repo);
 	}
 
-	/*
-	 * Returns a command object to execute a {@code submodule status} command
-	 *
-	 * @return a {@link org.eclipse.jgit.api.SubmoduleStatusCommand} used to
-	 *         report the status of a repository's configured submodules
-	 */
+	/// <summary>Returns a command object to execute a <c>submodule status</c> command</summary>
+	/// <returns>
+	/// a <see cref="SubmoduleStatusCommand"/> used to
+	///         report the status of a repository's configured submodules
+	/// </returns>
 	public virtual SubmoduleStatusCommand SubmoduleStatus() {
 		return new SubmoduleStatusCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code submodule sync} command
-	 *
-	 * @return a {@link org.eclipse.jgit.api.SubmoduleSyncCommand} used to
-	 *         update the URL of a submodule from the parent repository's
-	 *         .gitmodules file
-	 */
+	/// <summary>Return a command object to execute a <c>submodule sync</c> command</summary>
+	/// <returns>
+	/// a <see cref="SubmoduleSyncCommand"/> used to
+	///         update the URL of a submodule from the parent repository's
+	///         .gitmodules file
+	/// </returns>
 	public virtual SubmoduleSyncCommand SubmoduleSync() {
 		return new SubmoduleSyncCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code submodule update} command
-	 *
-	 * @return a {@link org.eclipse.jgit.api.SubmoduleUpdateCommand} used to
-	 *         update the submodules in a repository to the configured revision
-	 */
+	/// <summary>Return a command object to execute a <c>submodule update</c> command</summary>
+	/// <returns>
+	/// a <see cref="SubmoduleUpdateCommand"/> used to
+	///         update the submodules in a repository to the configured revision
+	/// </returns>
 	public virtual SubmoduleUpdateCommand SubmoduleUpdate() {
 		return new SubmoduleUpdateCommand(repo);
 	}
 
-	/*
-	 * Return a command object used to list stashed commits
-	 *
-	 * @return a {@link org.eclipse.jgit.api.StashListCommand}
-	 */
+	/// <summary>Return a command object used to list stashed commits</summary>
+	/// <returns>a <see cref="StashListCommand"/></returns>
 	public virtual StashListCommand StashList() {
 		return new StashListCommand(repo);
 	}
 
-	/*
-	 * Return a command object used to create a stashed commit
-	 *
-	 * @return a {@link org.eclipse.jgit.api.StashCreateCommand}
-	 * @since 2.0
-	 */
+	/// <summary>Return a command object used to create a stashed commit</summary>
+	/// <returns>a <see cref="StashCreateCommand"/></returns>
 	public virtual StashCreateCommand StashCreate() {
 		return new StashCreateCommand(repo);
 	}
 
-	/*
-	 * Returs a command object used to apply a stashed commit
-	 *
-	 * @return a {@link org.eclipse.jgit.api.StashApplyCommand}
-	 * @since 2.0
-	 */
+	/// <summary>Returs a command object used to apply a stashed commit</summary>
+	/// <returns>a <see cref="StashApplyCommand"/></returns>
 	public virtual StashApplyCommand StashApply() {
 		return new StashApplyCommand(repo);
 	}
 
-	/*
-	 * Return a command object used to drop a stashed commit
-	 *
-	 * @return a {@link org.eclipse.jgit.api.StashDropCommand}
-	 * @since 2.0
-	 */
+	/// <summary>Return a command object used to drop a stashed commit</summary>
+	/// <returns>a <see cref="StashDropCommand"/></returns>
 	public virtual StashDropCommand StashDrop() {
 		return new StashDropCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code apply} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-apply.html"
-	 *      >Git documentation about apply</a>
-	 * @return a {@link org.eclipse.jgit.api.ApplyCommand} used to collect all
-	 *         optional parameters and to finally execute the {@code apply}
-	 *         command
-	 * @since 2.0
-	 */
+	/// <summary>Return a command object to execute a <c>apply</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-apply.html"/>
+	/// <returns>
+	/// a <see cref="ApplyCommand"/> used to collect all
+	///         optional parameters and to finally execute the <c>apply</c>
+	///         command
+	/// </returns>
 	public virtual ApplyCommand Apply() {
 		return new ApplyCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code gc} command
-	 *
-	 * @see <a href=
-	 *      "http://www.kernel.org/pub/software/scm/git/docs/git-gc.html" >Git
-	 *      documentation about gc</a>
-	 * @return a {@link org.eclipse.jgit.api.GarbageCollectCommand} used to
-	 *         collect all optional parameters and to finally execute the
-	 *         {@code gc} command
-	 * @since 2.2
-	 */
+	/// <summary>Return a command object to execute a <c>gc</c> command</summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-gc.html"/>
+	/// <returns>
+	/// a <see cref="GarbageCollectCommand"/> used to
+	///         collect all optional parameters and to finally execute the
+	///         <c>gc</c> command
+	/// </returns>
 	public virtual GarbageCollectCommand Gc() {
 		return new GarbageCollectCommand(repo);
 	}
 
-	/*
-	 * Return a command object to execute a {@code PackRefs} command
-	 *
-	 * @return a {@link org.eclipse.jgit.api.PackRefsCommand}
-	 * @since 7.1
-	 */
+	/// <summary>Return a command object to execute a <c>PackRefs</c> command</summary>
+	/// <returns>a <see cref="PackRefsCommand"/></returns>
 	public virtual PackRefsCommand PackRefs() {
 		return new PackRefsCommand(repo);
 	}
 
-	/*
-	 * Return a command object to find human-readable names of revisions.
-	 *
-	 * @return a {@link org.eclipse.jgit.api.NameRevCommand}.
-	 * @since 3.0
-	 */
+	/// <summary>Return a command object to find human-readable names of revisions.</summary>
+	/// <returns>a <see cref="NameRevCommand"/>.</returns>
 	public virtual NameRevCommand NameRev() {
 		return new NameRevCommand(repo);
 	}
 
-	/*
-	 * Return a command object to come up with a short name that describes a
-	 * commit in terms of the nearest git tag.
-	 *
-	 * @return a {@link org.eclipse.jgit.api.DescribeCommand}.
-	 * @since 3.2
-	 */
+	/// <summary>
+	/// Return a command object to come up with a short name that describes a
+	/// commit in terms of the nearest git tag.
+	/// </summary>
+	/// <returns>a <see cref="DescribeCommand"/>.</returns>
 	public virtual DescribeCommand Describe() {
 		return new DescribeCommand(repo);
 	}
 
-	/*
-	 * Return a command used to list the available remotes.
-	 *
-	 * @return a {@link org.eclipse.jgit.api.RemoteListCommand}
-	 * @since 4.2
-	 */
+	/// <summary>Return a command used to list the available remotes.</summary>
+	/// <returns>a <see cref="RemoteListCommand"/></returns>
 	public virtual RemoteListCommand RemoteList() {
 		return new RemoteListCommand(repo);
 	}
 
-	/*
-	 * Return a command used to add a new remote.
-	 *
-	 * @return a {@link org.eclipse.jgit.api.RemoteAddCommand}
-	 * @since 4.2
-	 */
+	/// <summary>Return a command used to add a new remote.</summary>
+	/// <returns>a <see cref="RemoteAddCommand"/></returns>
 	public virtual RemoteAddCommand RemoteAdd() {
 		return new RemoteAddCommand(repo);
 	}
 
-	/*
-	 * Return a command used to remove an existing remote.
-	 *
-	 * @return a {@link org.eclipse.jgit.api.RemoteRemoveCommand}
-	 * @since 4.2
-	 */
+	/// <summary>Return a command used to remove an existing remote.</summary>
+	/// <returns>a <see cref="RemoteRemoveCommand"/></returns>
 	public virtual RemoteRemoveCommand RemoteRemove() {
 		return new RemoteRemoveCommand(repo);
 	}
 
-	/*
-	 * Return a command used to change the URL of an existing remote.
-	 *
-	 * @return a {@link org.eclipse.jgit.api.RemoteSetUrlCommand}
-	 * @since 4.2
-	 */
+	/// <summary>Return a command used to change the URL of an existing remote.</summary>
+	/// <returns>a <see cref="RemoteSetUrlCommand"/></returns>
 	public virtual RemoteSetUrlCommand RemoteSetUrl() {
 		return new RemoteSetUrlCommand(repo);
 	}
 
-	/*
-	 * Return a command to verify signatures of tags or commits.
-	 *
-	 * @return a {@link VerifySignatureCommand}
-	 * @since 5.11
-	 */
+	/// <summary>Return a command to verify signatures of tags or commits.</summary>
+	/// <returns>a <see cref="VerifySignatureCommand"/></returns>
 	public virtual VerifySignatureCommand VerifySignature() {
 		return new VerifySignatureCommand(repo);
 	}
 
-	/*
-	 * Get repository
-	 *
-	 * @return the git repository this class is interacting with; see
-	 *         {@link #close()} for notes on closing this repository.
-	 */
+	/// <summary>Get repository</summary>
+	/// <value>
+	/// the git repository this class is interacting with; see
+	///         <c>close()</c> for notes on closing this repository.
+	/// </value>
 	public virtual global::NGit.Repository Repository => repo;
 
 	public override string ToString() {

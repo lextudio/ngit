@@ -11,15 +11,13 @@ namespace NGit.Revwalk;
 
 using Sharpen;
 
-/*
- * A queue of commits in FIFO order.
- */
+/// <summary>A queue of commits in FIFO order.</summary>
 public class FIFORevQueue : BlockRevQueue {
 	private BlockRevQueue.Block head;
 
 	private BlockRevQueue.Block tail;
 
-	/* Create an empty FIFO queue. */
+	/// <summary>Create an empty FIFO queue.</summary>
 	public FIFORevQueue() : base(false) {
 	}
 
@@ -46,12 +44,8 @@ public class FIFORevQueue : BlockRevQueue {
 		b.Add(c);
 	}
 
-	/*
-	 * Insert the commit pointer at the front of the queue.
-	 *
-	 * @param c
-	 *            the commit to insert into the queue.
-	 */
+	/// <summary>Insert the commit pointer at the front of the queue.</summary>
+	/// <param name="c">the commit to insert into the queue.</param>
 	public virtual void Unpop(RevCommit c) {
 		BlockRevQueue.Block b = head;
 		if (b == null) {

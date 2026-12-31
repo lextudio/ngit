@@ -12,9 +12,7 @@ namespace NGit.Transport;
 using Sharpen;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Fetch request in the V0/V1 protocol.
- */
+/// <summary>Fetch request in the V0/V1 protocol.</summary>
 internal sealed class FetchV0Request : FetchRequest {
 	internal FetchV0Request(Set<ObjectId> wantIds, int depth, Set<ObjectId> clientShallowCommits, global::NGit.Transport.FilterSpec filterSpec, Set<string> clientCapabilities, int deepenSince, List<string> deepenNotRefs, string agent, string clientSID) : base(wantIds, depth, clientShallowCommits, filterSpec, clientCapabilities, deepenSince, deepenNotRefs, agent, clientSID) {
 	}
@@ -38,136 +36,99 @@ internal sealed class FetchV0Request : FetchRequest {
 
 		internal string clientSID;
 
-		/*
-		 * Add wantId
-		 *
-		 * @param objectId
-		 *            object id received in a "want" line
-		 * @return this builder
-		 */
+		/// <summary>Add wantId</summary>
+		/// <param name="objectId">object id received in a "want" line</param>
+		/// <returns>this builder</returns>
 		internal FetchV0Request.Builder AddWantId(ObjectId objectId) {
 			wantIds.Add(objectId);
 			return this;
 		}
 
-		/*
-		 * Set depth
-		 *
-		 * @param d
-		 *            depth set in a "deepen" line
-		 * @return this builder
-		 */
+		/// <summary>Set depth</summary>
+		/// <param name="d">depth set in a "deepen" line</param>
+		/// <returns>this builder</returns>
 		internal FetchV0Request.Builder SetDepth(int d) {
 			depth = d;
 			return this;
 		}
 
-		/*
-		 * Get depth
-		 *
-		 * @return depth set in the request (via a "deepen" line). Defaulting to
-		 *         0 if not set.
-		 */
+		/// <summary>Get depth</summary>
+		/// <value>
+		/// depth set in the request (via a "deepen" line). Defaulting to
+		///         0 if not set.
+		/// </value>
 		internal int Depth => depth;
 
-		/*
-		 * Whether there's at least one "deepen not" line
-		 *
-		 * @return true if there has been at least one "deepen not" line in the
-		 *         request so far
-		 */
+		/// <summary>Whether there's at least one "deepen not" line</summary>
+		/// <returns>
+		/// true if there has been at least one "deepen not" line in the
+		///         request so far
+		/// </returns>
 		internal bool HasDeepenNots() {
 			return !deepenNots.IsEmpty();
 		}
 
-		/*
-		 * Add "deepen not"
-		 *
-		 * @param deepenNot
-		 *            reference received in a "deepen not" line
-		 * @return this builder
-		 */
+		/// <summary>Add "deepen not"</summary>
+		/// <param name="deepenNot">reference received in a "deepen not" line</param>
+		/// <returns>this builder</returns>
 		internal FetchV0Request.Builder AddDeepenNot(string deepenNot) {
 			deepenNots.Add(deepenNot);
 			return this;
 		}
 
-		/*
-		 * Set "deepen since"
-		 *
-		 * @param value
-		 *            Unix timestamp received in a "deepen since" line
-		 * @return this builder
-		 */
+		/// <summary>Set "deepen since"</summary>
+		/// <param name="value">Unix timestamp received in a "deepen since" line</param>
+		/// <returns>this builder</returns>
 		internal FetchV0Request.Builder SetDeepenSince(int value) {
 			deepenSince = value;
 			return this;
 		}
 
-		/*
-		 * Get "deepen since
-		 *
-		 * @return shallow since value, sent before in a "deepen since" line. 0
-		 *         by default.
-		 */
+		/// <summary>Get "deepen since</summary>
+		/// <value>
+		/// shallow since value, sent before in a "deepen since" line. 0
+		///         by default.
+		/// </value>
 		internal int DeepenSince => deepenSince;
 
-		/*
-		 * Add client shallow commit
-		 *
-		 * @param shallowOid
-		 *            object id received in a "shallow" line
-		 * @return this builder
-		 */
+		/// <summary>Add client shallow commit</summary>
+		/// <param name="shallowOid">object id received in a "shallow" line</param>
+		/// <returns>this builder</returns>
 		internal FetchV0Request.Builder AddClientShallowCommit(ObjectId shallowOid) {
 			clientShallowCommits.Add(shallowOid);
 			return this;
 		}
 
-		/*
-		 * Add client capabilities
-		 *
-		 * @param clientCapabilities
-		 *            client capabilities sent by the client in the first want
-		 *            line of the request
-		 * @return this builder
-		 */
+		/// <summary>Add client capabilities</summary>
+		/// <param name="clientCapabilities">
+		/// client capabilities sent by the client in the first want
+		///            line of the request
+		/// </param>
+		/// <returns>this builder</returns>
 		internal FetchV0Request.Builder AddClientCapabilities(Collection<string> clientCapabilities) {
 			clientCaps.AddAll(clientCapabilities);
 			return this;
 		}
 
-		/*
-		 * Set agent
-		 *
-		 * @param clientAgent
-		 *            agent line sent by the client in the request body
-		 * @return this builder
-		 */
+		/// <summary>Set agent</summary>
+		/// <param name="clientAgent">agent line sent by the client in the request body</param>
+		/// <returns>this builder</returns>
 		internal FetchV0Request.Builder SetAgent(string clientAgent) {
 			agent = clientAgent;
 			return this;
 		}
 
-		/*
-		 * Set client session id
-		 *
-		 * @param clientSID
-		 *            session-id line sent by the client in the request body
-		 * @return this builder
-		 */
+		/// <summary>Set client session id</summary>
+		/// <param name="clientSID">session-id line sent by the client in the request body</param>
+		/// <returns>this builder</returns>
 		internal FetchV0Request.Builder SetClientSID(string clientSID) {
 			this.clientSID = clientSID;
 			return this;
 		}
 
-		/*
-		 * Set filter spec
-		 *
-		 * @param filter
-		 *            the filter set in a filter line
-		 * @return this builder
-		 */
+		/// <summary>Set filter spec</summary>
+		/// <param name="filter">the filter set in a filter line</param>
+		/// <returns>this builder</returns>
 		internal FetchV0Request.Builder SetFilterSpec(global::NGit.Transport.FilterSpec filter) {
 			filterSpec = Objects.RequireNonNull<global::NGit.Transport.FilterSpec>(filter);
 			return this;

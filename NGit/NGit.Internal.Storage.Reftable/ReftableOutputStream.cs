@@ -16,12 +16,11 @@ using JGitText = NGit.Internal.JGitText;
 using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Wrapper to assist formatting a reftable to an {@link OutputStream}.
- * <p>
- * Internally buffers at block size boundaries, flushing only complete blocks to
- * the {@code OutputStream}.
- */
+/// <summary>Wrapper to assist formatting a reftable to an <c>OutputStream</c>.</summary>
+/// <remarks>
+/// Internally buffers at block size boundaries, flushing only complete blocks to
+/// the <c>OutputStream</c>.
+/// </remarks>
 internal class ReftableOutputStream : OutputStream {
 	private readonly byte[] tmp = new byte[10];
 
@@ -79,11 +78,8 @@ internal class ReftableOutputStream : OutputStream {
 		return paddingUsed;
 	}
 
-	/*
-	 * Get size
-	 *
-	 * @return bytes flushed; excludes {@link #bytesWrittenInBlock()}.
-	 */
+	/// <summary>Get size</summary>
+	/// <returns>bytes flushed; excludes <c>bytesWrittenInBlock()</c>.</returns>
 	internal virtual long Size() {
 		return @out.Count;
 	}

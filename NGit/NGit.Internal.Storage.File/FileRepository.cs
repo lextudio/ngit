@@ -48,30 +48,31 @@ using StoredConfig = NGit.StoredConfig;
 using StringUtils = NGit.Util.StringUtils;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * Represents a Git repository. A repository holds all objects and refs used for
- * managing source code (could by any type of file, but source code is what
- * SCM's are typically used for).
- *
- * In Git terms all data is stored in GIT_DIR, typically a directory called
- * .git. A work tree is maintained unless the repository is a bare repository.
- * Typically the .git directory is located at the root of the work dir.
- *
- * <ul>
- * <li>GIT_DIR
- * 	<ul>
- * 		<li>objects/ - objects</li>
- * 		<li>refs/ - tags and heads</li>
- * 		<li>config - configuration</li>
- * 		<li>info/ - more configurations</li>
- * 	</ul>
- * </li>
- * </ul>
- * <p>
- * This class is thread-safe.
- * <p>
- * This implementation only handles a subtly undocumented subset of git features.
- */
+/// <summary>
+/// Represents a Git repository. A repository holds all objects and refs used for
+/// managing source code (could by any type of file, but source code is what
+/// SCM's are typically used for).
+///
+/// In Git terms all data is stored in GIT_DIR, typically a directory called
+/// .git. A work tree is maintained unless the repository is a bare repository.
+/// Typically the .git directory is located at the root of the work dir.
+/// </summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item><description>GIT_DIR
+/// 	<list type="bullet">
+/// 		<item><description>objects/ - objects</description></item>
+/// 		<item><description>refs/ - tags and heads</description></item>
+/// 		<item><description>config - configuration</description></item>
+/// 		<item><description>info/ - more configurations</description></item>
+/// 	</list>
+/// </description></item>
+/// </list>
+/// <para>
+/// This class is thread-safe.
+/// </para><para>
+/// This implementation only handles a subtly undocumented subset of git features.</para>
+/// </remarks>
 public class FileRepository : Repository {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(FileRepository));
 
@@ -89,51 +90,43 @@ public class FileRepository : Repository {
 	// protected by snapshotLock
 	private FileSnapshot snapshot;
 
-	/*
-	 * Construct a representation of a Git repository.
-	 * <p>
-	 * The work tree, object directory, alternate object directories and index
-	 * file locations are deduced from the given git directory and the default
-	 * rules by running
-	 * {@link org.eclipse.jgit.storage.file.FileRepositoryBuilder}. This
-	 * constructor is the same as saying:
-	 *
-	 * <pre>
-	 * new FileRepositoryBuilder().setGitDir(gitDir).build()
-	 * </pre>
-	 *
-	 * @param gitDir
-	 *            GIT_DIR (the location of the repository metadata).
-	 * @throws java.io.IOException
-	 *             the repository appears to already exist but cannot be
-	 *             accessed.
-	 * @see FileRepositoryBuilder
-	 */
+	/// <summary>Construct a representation of a Git repository.</summary>
+	/// <param name="gitDir">GIT_DIR (the location of the repository metadata).</param>
+	/// <exception cref="System.IO.IOException">
+	/// the repository appears to already exist but cannot be
+	///             accessed.
+	/// </exception>
+	/// <seealso cref="FileRepositoryBuilder"/>
+	/// <remarks>
+	/// The work tree, object directory, alternate object directories and index
+	/// file locations are deduced from the given git directory and the default
+	/// rules by running
+	/// <see cref="FileRepositoryBuilder"/>. This
+	/// constructor is the same as saying:
+	///
+	/// <code>
+	/// new FileRepositoryBuilder().setGitDir(gitDir).build()
+	/// </code>
+	/// </remarks>
 	public FileRepository(File gitDir) : this((new FileRepositoryBuilder()).SetGitDir(gitDir).Setup()) {
 	}
 
-	/*
-	 * A convenience API for {@link #FileRepository(File)}.
-	 *
-	 * @param gitDir
-	 *            GIT_DIR (the location of the repository metadata).
-	 * @throws java.io.IOException
-	 *             the repository appears to already exist but cannot be
-	 *             accessed.
-	 * @see FileRepositoryBuilder
-	 */
+	/// <summary>A convenience API for <see cref="FileRepository"/>.</summary>
+	/// <param name="gitDir">GIT_DIR (the location of the repository metadata).</param>
+	/// <exception cref="System.IO.IOException">
+	/// the repository appears to already exist but cannot be
+	///             accessed.
+	/// </exception>
+	/// <seealso cref="FileRepositoryBuilder"/>
 	public FileRepository(string gitDir) : this(new File(gitDir)) {
 	}
 
-	/*
-	 * Create a repository using the local file system.
-	 *
-	 * @param options
-	 *            description of the repository's important paths.
-	 * @throws java.io.IOException
-	 *             the user configuration file or repository configuration file
-	 *             cannot be accessed.
-	 */
+	/// <summary>Create a repository using the local file system.</summary>
+	/// <param name="options">description of the repository's important paths.</param>
+	/// <exception cref="System.IO.IOException">
+	/// the user configuration file or repository configuration file
+	///             cannot be accessed.
+	/// </exception>
 	public FileRepository(BaseRepositoryBuilder options) : base(options) {
 		StoredConfig userConfig = null;
 		try {
@@ -233,28 +226,24 @@ public class FileRepository : Repository {
 		return FileUtils.PathToString(relPath);
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Create a new Git repository initializing the necessary files and
-	 * directories.
-	 */
+	/// <summary>
+	/// Create a new Git repository initializing the necessary files and
+	/// directories.
+	/// </summary>
 	public override void Create(bool bare) {
 		Create(bare, false);
 	}
 
-	/*
-	 * Create a new Git repository initializing the necessary files and
-	 * directories.
-	 *
-	 * @param bare
-	 *            if true, a bare repository (a repository without a working
-	 *            directory) is created.
-	 * @param relativePaths
-	 *            if true, relative paths are used for GIT_DIR and GIT_WORK_TREE
-	 * @throws IOException
-	 *             in case of IO problem
-	 */
+	/// <summary>
+	/// Create a new Git repository initializing the necessary files and
+	/// directories.
+	/// </summary>
+	/// <param name="bare">
+	/// if true, a bare repository (a repository without a working
+	///            directory) is created.
+	/// </param>
+	/// <param name="relativePaths">if true, relative paths are used for GIT_DIR and GIT_WORK_TREE</param>
+	/// <exception cref="System.IO.IOException">in case of IO problem</exception>
 	public virtual void Create(bool bare, bool relativePaths) {
 		FileBasedConfig cfg = GetConfig();
 		if (cfg.File.Exists()) {
@@ -366,11 +355,8 @@ public class FileRepository : Repository {
 		cfg.Save();
 	}
 
-	/*
-	 * Get the directory containing the objects owned by this repository
-	 *
-	 * @return the directory containing the objects owned by this repository.
-	 */
+	/// <summary>Get the directory containing the objects owned by this repository</summary>
+	/// <value>the directory containing the objects owned by this repository.</value>
 	public virtual File ObjectsDirectory => objectDatabase.Directory;
 
 	public override ObjectDirectory ObjectDatabase => objectDatabase;
@@ -456,38 +442,28 @@ public class FileRepository : Repository {
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Objects known to exist but not expressed by {@code #getAllRefs()}.
-	 * <p>
-	 * When a repository borrows objects from another repository, it can
-	 * advertise that it safely has that other repository's references, without
-	 * exposing any other details about the other repository. This may help a
-	 * client trying to push changes avoid pushing more than it needs to.
-	 *
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Objects known to exist but not expressed by <c>#getAllRefs()</c>.</summary>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// When a repository borrows objects from another repository, it can
+	/// advertise that it safely has that other repository's references, without
+	/// exposing any other details about the other repository. This may help a
+	/// client trying to push changes avoid pushing more than it needs to.
+	/// </remarks>
 	public override Set<ObjectId> GetAdditionalHaves() {
 		return GetAdditionalHaves(null);
 	}
 
-	/*
-	 * Objects known to exist but not expressed by {@code #getAllRefs()}.
-	 * <p>
-	 * When a repository borrows objects from another repository, it can
-	 * advertise that it safely has that other repository's references, without
-	 * exposing any other details about the other repository. This may help a
-	 * client trying to push changes avoid pushing more than it needs to.
-	 *
-	 * @param skips
-	 *            Set of AlternateHandle Ids already seen
-	 *
-	 * @return unmodifiable collection of other known objects.
-	 * @throws IOException
-	 *             if getting refs hits an IO error
-	 */
+	/// <summary>Objects known to exist but not expressed by <c>#getAllRefs()</c>.</summary>
+	/// <param name="skips">Set of AlternateHandle Ids already seen</param>
+	/// <returns>unmodifiable collection of other known objects.</returns>
+	/// <exception cref="System.IO.IOException">if getting refs hits an IO error</exception>
+	/// <remarks>
+	/// When a repository borrows objects from another repository, it can
+	/// advertise that it safely has that other repository's references, without
+	/// exposing any other details about the other repository. This may help a
+	/// client trying to push changes avoid pushing more than it needs to.
+	/// </remarks>
 	private Set<ObjectId> GetAdditionalHaves(Set<ObjectDirectory.AlternateHandle.Id> skips) {
 		HashSet<ObjectId> r = new HashSet<ObjectId>();
 		skips = objectDatabase.AddMe(skips);
@@ -509,15 +485,12 @@ public class FileRepository : Repository {
 		return r;
 	}
 
-	/*
-	 * Add a single existing pack to the list of available pack files.
-	 *
-	 * @param pack
-	 *            path of the pack file to open.
-	 * @throws java.io.IOException
-	 *             index file could not be opened, read, or is not recognized as
-	 *             a Git pack file index.
-	 */
+	/// <summary>Add a single existing pack to the list of available pack files.</summary>
+	/// <param name="pack">path of the pack file to open.</param>
+	/// <exception cref="System.IO.IOException">
+	/// index file could not be opened, read, or is not recognized as
+	///             a Git pack file index.
+	/// </exception>
 	public virtual void OpenPack(File pack) {
 		objectDatabase.OpenPack(pack);
 	}
@@ -528,7 +501,7 @@ public class FileRepository : Repository {
 		DetectIndexChanges();
 	}
 
-	/* Detect index changes. */
+	/// <summary>Detect index changes.</summary>
 	private void DetectIndexChanges() {
 		if (IsBare) {
 			return;
@@ -557,24 +530,17 @@ public class FileRepository : Repository {
 		return new FileRepository.AttributesNodeProviderImpl(this);
 	}
 
-	/*
-	 * Implementation a {@link AttributesNodeProvider} for a
-	 * {@link FileRepository}.
-	 *
-	 * @author <a href="mailto:arthur.daussy@obeo.fr">Arthur Daussy</a>
-	 *
-	 */
+	/// <summary>
+	/// Implementation a <see cref="AttributesNodeProvider"/> for a
+	/// <see cref="FileRepository"/>.
+	/// </summary>
 	internal class AttributesNodeProviderImpl : AttributesNodeProvider {
 		internal AttributesNode infoAttributesNode;
 
 		internal AttributesNode globalAttributesNode;
 
-		/*
-		 * Constructor.
-		 *
-		 * @param repo
-		 *            {@link Repository} that will provide the attribute nodes.
-		 */
+		/// <summary>Constructor.</summary>
+		/// <param name="repo"><see cref="Repository"/> that will provide the attribute nodes.</param>
 		protected internal AttributesNodeProviderImpl(Repository repo) {
 			infoAttributesNode = new global::NGit.Internal.Storage.File.InfoAttributesNode(repo);
 			globalAttributesNode = new global::NGit.Internal.Storage.File.GlobalAttributesNode(repo);
@@ -631,21 +597,19 @@ public class FileRepository : Repository {
 		}
 	}
 
-	/*
-	 * Converts the RefDatabase from reftable to RefDirectory. This operation is
-	 * not atomic.
-	 *
-	 * @param writeLogs
-	 *            whether to write reflogs
-	 * @param backup
-	 *            whether to rename or delete the old storage files. If set to
-	 *            {@code true}, the reftable list is left in {@code refs.old},
-	 *            and the {@code reftable/} dir is left alone. If set to
-	 *            {@code false}, the {@code reftable/} dir is removed, and
-	 *            {@code refs} file is removed.
-	 * @throws IOException
-	 *             on IO problem
-	 */
+	/// <summary>
+	/// Converts the RefDatabase from reftable to RefDirectory. This operation is
+	/// not atomic.
+	/// </summary>
+	/// <param name="writeLogs">whether to write reflogs</param>
+	/// <param name="backup">
+	/// whether to rename or delete the old storage files. If set to
+	///            <c>true</c>, the reftable list is left in <c>refs.old</c>,
+	///            and the <c>reftable/</c> dir is left alone. If set to
+	///            <c>false</c>, the <c>reftable/</c> dir is removed, and
+	///            <c>refs</c> file is removed.
+	/// </param>
+	/// <exception cref="System.IO.IOException">on IO problem</exception>
 	internal virtual void ConvertToPackedRefs(bool writeLogs, bool backup) {
 		File commonDirectory = CommonDirectory;
 		List<Ref> all = FileReftableDatabase.GetRefsForConversion(refs);
@@ -726,23 +690,21 @@ public class FileRepository : Repository {
 		repoConfig.Save();
 	}
 
-	/*
-	 * Converts the RefDatabase from RefDirectory to reftable. This operation is
-	 * not atomic.
-	 *
-	 * @param writeLogs
-	 *            whether to write reflogs
-	 * @param backup
-	 *            whether to rename or delete the old storage files. If set to
-	 *            {@code true}, the loose refs are left in {@code refs.old}, the
-	 *            packed-refs in {@code packed-refs.old} and reflogs in
-	 *            {@code refs.old/}. HEAD is left in {@code HEAD.old} and also
-	 *            {@code .log} is appended to additional refs. If set to
-	 *            {@code false}, the {@code refs/} and {@code logs/} directories
-	 *            and {@code HEAD} and additional symbolic refs are removed.
-	 * @throws IOException
-	 *             on IO problem
-	 */
+	/// <summary>
+	/// Converts the RefDatabase from RefDirectory to reftable. This operation is
+	/// not atomic.
+	/// </summary>
+	/// <param name="writeLogs">whether to write reflogs</param>
+	/// <param name="backup">
+	/// whether to rename or delete the old storage files. If set to
+	///            <c>true</c>, the loose refs are left in <c>refs.old</c>, the
+	///            packed-refs in <c>packed-refs.old</c> and reflogs in
+	///            <c>refs.old/</c>. HEAD is left in <c>HEAD.old</c> and also
+	///            <c>.log</c> is appended to additional refs. If set to
+	///            <c>false</c>, the <c>refs/</c> and <c>logs/</c> directories
+	///            and <c>HEAD</c> and additional symbolic refs are removed.
+	/// </param>
+	/// <exception cref="System.IO.IOException">on IO problem</exception>
 	internal virtual void ConvertToReftable(bool writeLogs, bool backup) {
 		File commonDirectory = CommonDirectory;
 		File directory = Directory;
@@ -788,14 +750,12 @@ public class FileRepository : Repository {
 		refs = new FileReftableDatabase(this);
 	}
 
-	/*
-	 * Writes the backward-compatibility layout for a reftable repository: a
-	 * {@code refs/} directory, a dummy {@code HEAD}, and a {@code refs/heads}
-	 * blocker file. The real HEAD and refs live in the reftable.
-	 *
-	 * @throws IOException
-	 *             on IO problem
-	 */
+	/// <summary>
+	/// Writes the backward-compatibility layout for a reftable repository: a
+	/// <c>refs/</c> directory, a dummy <c>HEAD</c>, and a <c>refs/heads</c>
+	/// blocker file. The real HEAD and refs live in the reftable.
+	/// </summary>
+	/// <exception cref="System.IO.IOException">on IO problem</exception>
 	private void CreateReftableCompatLayout() {
 		File commonDirectory = CommonDirectory;
 		File refsFile = new File(commonDirectory, "refs");
@@ -815,19 +775,14 @@ public class FileRepository : Repository {
 		}
 	}
 
-	/*
-	 * Converts between ref storage formats.
-	 *
-	 * @param format
-	 *            the format to convert to, either "reftable" or "files".
-	 *            "refdir" is accepted as a legacy alias for "files".
-	 * @param writeLogs
-	 *            whether to write reflogs
-	 * @param backup
-	 *            whether to make a backup of the old data
-	 * @throws IOException
-	 *             on I/O problems.
-	 */
+	/// <summary>Converts between ref storage formats.</summary>
+	/// <param name="format">
+	/// the format to convert to, either "reftable" or "files".
+	///            "refdir" is accepted as a legacy alias for "files".
+	/// </param>
+	/// <param name="writeLogs">whether to write reflogs</param>
+	/// <param name="backup">whether to make a backup of the old data</param>
+	/// <exception cref="System.IO.IOException">on I/O problems.</exception>
 	public virtual void ConvertRefStorage(string format, bool writeLogs, bool backup) {
 		if (format.Equals("reftable")) {
 			//$NON-NLS-1$
@@ -846,22 +801,15 @@ public class FileRepository : Repository {
 		}
 	}
 
-	/*
-	 * Convert the ref storage of this repository to the given format.
-	 * <p>
-	 * Type-safe variant of
-	 * {@link #convertRefStorage(String, boolean, boolean)}.
-	 *
-	 * @param format
-	 *            target ref storage format.
-	 * @param writeLogs
-	 *            whether to write reflogs to the new storage.
-	 * @param backup
-	 *            whether to keep a backup of the old ref storage.
-	 * @throws IOException
-	 *             on I/O problems.
-	 * @since 8.0
-	 */
+	/// <summary>Convert the ref storage of this repository to the given format.</summary>
+	/// <param name="format">target ref storage format.</param>
+	/// <param name="writeLogs">whether to write reflogs to the new storage.</param>
+	/// <param name="backup">whether to keep a backup of the old ref storage.</param>
+	/// <exception cref="System.IO.IOException">on I/O problems.</exception>
+	/// <remarks>
+	/// Type-safe variant of
+	/// <see cref="FileRepository.ConvertRefStorage"/>.
+	/// </remarks>
 	public virtual void ConvertRefStorage(RefStorageFormat format, bool writeLogs, bool backup) {
 		ConvertRefStorage(format.ToConfigValue(), writeLogs, backup);
 	}

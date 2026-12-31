@@ -23,6 +23,7 @@ using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using JGitSshClient = NGit.Internal.Transport.Sshd.JGitSshClient;
 using OpenSshConfigFile = NGit.Internal.Transport.Ssh.OpenSshConfigFile;
 using PortForwardingTracker = SshdSharp.Client.Session.Forward.PortForwardingTracker;
+using RemoteSession = NGit.Transport.RemoteSession;
 using RemoteSession2 = NGit.Transport.RemoteSession2;
 using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 using SftpClientFactory = SshdSharp.Sftp.Client.SftpClientFactory;
@@ -37,12 +38,9 @@ using StringUtils = NGit.Util.StringUtils;
 using TransportException = NGit.Errors.TransportException;
 using URIish = NGit.Transport.URIish;
 
-/*
- * An implementation of {@link org.eclipse.jgit.transport.RemoteSession
- * RemoteSession} based on Apache MINA sshd.
- *
- * @since 5.2
- */
+/// <summary>
+/// An implementation of <see cref="RemoteSession">RemoteSession</see> based on Apache MINA sshd.
+/// </summary>
 public class SshdSession : RemoteSession2 {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SshdSession));
 
@@ -239,24 +237,20 @@ public class SshdSession : RemoteSession2 {
 		return result;
 	}
 
-	/*
-	 * Adds a {@link SessionCloseListener} to this session. Has no effect if the
-	 * given {@code listener} is already registered with this session.
-	 *
-	 * @param listener
-	 *            to add
-	 */
+	/// <summary>
+	/// Adds a <see cref="SessionCloseListener"/> to this session. Has no effect if the
+	/// given <c>listener</c> is already registered with this session.
+	/// </summary>
+	/// <param name="listener">to add</param>
 	public virtual void AddCloseListener(SessionCloseListener listener) {
 		listeners.AddIfAbsent(listener);
 	}
 
-	/*
-	 * Removes the given {@code listener}; has no effect if the listener is not
-	 * currently registered with this session.
-	 *
-	 * @param listener
-	 *            to remove
-	 */
+	/// <summary>
+	/// Removes the given <c>listener</c>; has no effect if the listener is not
+	/// currently registered with this session.
+	/// </summary>
+	/// <param name="listener">to remove</param>
 	public virtual void RemoveCloseListener(SessionCloseListener listener) {
 		listeners.Remove(listener);
 	}
@@ -311,10 +305,10 @@ public class SshdSession : RemoteSession2 {
 		return new SshdSession.SshdExecProcess(exec, commandName);
 	}
 
-	/*
-	 * Obtain an {@link FtpChannel} to perform SFTP operations in this
-	 * {@link SshdSession}.
-	 */
+	/// <summary>
+	/// Obtain an <see cref="global::NGit.Transport.FtpChannel"/> to perform SFTP operations in this
+	/// <see cref="SshdSession"/>.
+	/// </summary>
 	public virtual global::NGit.Transport.FtpChannel FtpChannel => new SshdSession.SshdFtpChannel(this);
 
 	public virtual void Disconnect() {
@@ -394,7 +388,7 @@ public class SshdSession : RemoteSession2 {
 	internal class SshdFtpChannel : global::NGit.Transport.FtpChannel {
 		internal SftpClient ftp;
 
-		/* Current working directory. */
+		/// <summary>Current working directory.</summary>
 		internal string cwd = "";
 
 		//$NON-NLS-1$

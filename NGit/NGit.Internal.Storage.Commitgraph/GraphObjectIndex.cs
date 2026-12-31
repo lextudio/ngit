@@ -15,13 +15,13 @@ using JGitText = NGit.Internal.JGitText;
 using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 
-/*
- * The index which are used by the commit-graph to:
- * <ul>
- * <li>Get the object in commit-graph by using a specific position.</li>
- * <li>Get the position of a specific object in commit-graph.</li>
- * </ul>
- */
+/// <summary>The index which are used by the commit-graph to:</summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item><description>Get the object in commit-graph by using a specific position.</description></item>
+/// <item><description>Get the position of a specific object in commit-graph.</description></item>
+/// </list>
+/// </remarks>
 internal class GraphObjectIndex {
 	private const int FANOUT = 256;
 
@@ -33,18 +33,11 @@ internal class GraphObjectIndex {
 
 	private readonly long commitCnt;
 
-	/*
-	 * Initialize the GraphObjectIndex.
-	 *
-	 * @param hashLength
-	 *            length of object hash.
-	 * @param oidFanout
-	 *            content of OID Fanout Chunk.
-	 * @param oidLookup
-	 *            content of OID Lookup Chunk.
-	 * @throws CommitGraphFormatException
-	 *             commit-graph file's format is different from we expected.
-	 */
+	/// <summary>Initialize the GraphObjectIndex.</summary>
+	/// <param name="hashLength">length of object hash.</param>
+	/// <param name="oidFanout">content of OID Fanout Chunk.</param>
+	/// <param name="oidLookup">content of OID Lookup Chunk.</param>
+	/// <exception cref="CommitGraphFormatException">commit-graph file's format is different from we expected.</exception>
 	internal GraphObjectIndex(int hashLength, byte[] oidFanout, byte[] oidLookup) {
 		this.hashLength = hashLength;
 		this.oidLookup = oidLookup;
@@ -61,13 +54,9 @@ internal class GraphObjectIndex {
 		this.commitCnt = table[FANOUT - 1];
 	}
 
-	/*
-	 * Find the position in the commit-graph of the specified id.
-	 *
-	 * @param id
-	 *            the id for which the commit-graph position will be found.
-	 * @return the commit-graph position or -1 if the object was not found.
-	 */
+	/// <summary>Find the position in the commit-graph of the specified id.</summary>
+	/// <param name="id">the id for which the commit-graph position will be found.</param>
+	/// <returns>the commit-graph position or -1 if the object was not found.</returns>
 	internal virtual int FindGraphPosition(AnyObjectId id) {
 		int levelOne = id.FirstByte;
 		int high = fanoutTable[levelOne];
@@ -92,13 +81,9 @@ internal class GraphObjectIndex {
 		return -1;
 	}
 
-	/*
-	 * Get the object at the commit-graph position.
-	 *
-	 * @param graphPos
-	 *            the position in the commit-graph of the object.
-	 * @return the ObjectId or null if it's not found.
-	 */
+	/// <summary>Get the object at the commit-graph position.</summary>
+	/// <param name="graphPos">the position in the commit-graph of the object.</param>
+	/// <returns>the ObjectId or null if it's not found.</returns>
 	internal virtual ObjectId GetObjectId(int graphPos) {
 		if (graphPos < 0 || graphPos >= commitCnt) {
 			return null;

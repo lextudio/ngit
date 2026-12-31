@@ -11,230 +11,195 @@ namespace NGit.Internal.Diffmergetool;
 
 using Sharpen;
 
-/*
- * Pre-defined merge tools.
- *
- * Adds same merge tools as also pre-defined in C-Git see "git-core\mergetools\"
- * see links to command line parameter description for the tools
- *
- * <pre>
- * araxis
- * bc
- * bc3
- * codecompare
- * deltawalker
- * diffmerge
- * diffuse
- * ecmerge
- * emerge
- * examdiff
- * guiffy
- * gvimdiff
- * gvimdiff2
- * gvimdiff3
- * kdiff3
- * kompare
- * meld
- * opendiff
- * p4merge
- * tkdiff
- * tortoisemerge
- * vimdiff
- * vimdiff2
- * vimdiff3
- * winmerge
- * xxdiff
- * </pre>
- *
- */
+/// <summary>
+/// Pre-defined merge tools.
+///
+/// Adds same merge tools as also pre-defined in C-Git see "git-core\mergetools\"
+/// see links to command line parameter description for the tools
+/// </summary>
+/// <remarks>
+/// <code>
+/// araxis
+/// bc
+/// bc3
+/// codecompare
+/// deltawalker
+/// diffmerge
+/// diffuse
+/// ecmerge
+/// emerge
+/// examdiff
+/// guiffy
+/// gvimdiff
+/// gvimdiff2
+/// gvimdiff3
+/// kdiff3
+/// kompare
+/// meld
+/// opendiff
+/// p4merge
+/// tkdiff
+/// tortoisemerge
+/// vimdiff
+/// vimdiff2
+/// vimdiff3
+/// winmerge
+/// xxdiff
+/// </code>
+/// </remarks>
 public class CommandLineMergeTool : Sharpen.Enum {
-	/*
-	 * See: <a href=
-	 * "https://www.araxis.com/merge/documentation-windows/command-line.en">https://www.araxis.com/merge/documentation-windows/command-line.en</a>
-	 */
+	/// <summary>
+	/// See: <see href="https://www.araxis.com/merge/documentation-windows/command-line.en">https://www.araxis.com/merge/documentation-windows/command-line.en</see>
+	/// </summary>
 	public static readonly CommandLineMergeTool araxis = (CommandLineMergeTool)new CommandLineMergeTool("compare", "-wait -merge -3 -a1 \"$BASE\" \"$LOCAL\" \"$REMOTE\" \"$MERGED\"", "-wait -2 \"$LOCAL\" \"$REMOTE\" \"$MERGED\"", false).Init("araxis", 0);
 
-	/*
-	 * See: <a href=
-	 * "https://www.scootersoftware.com/v4help/index.html?command_line_reference.html">https://www.scootersoftware.com/v4help/index.html?command_line_reference.html</a>
-	 */
+	/// <summary>
+	/// See: <see href="https://www.scootersoftware.com/v4help/index.html?command_line_reference.html">https://www.scootersoftware.com/v4help/index.html?command_line_reference.html</see>
+	/// </summary>
 	public static readonly CommandLineMergeTool bc = (CommandLineMergeTool)new CommandLineMergeTool("bcomp", "\"$LOCAL\" \"$REMOTE\" \"$BASE\" --mergeoutput=\"$MERGED\"", "\"$LOCAL\" \"$REMOTE\" --mergeoutput=\"$MERGED\"", false).Init("bc", 1);
 
-	/*
-	 * See: <a href=
-	 * "https://www.scootersoftware.com/v4help/index.html?command_line_reference.html">https://www.scootersoftware.com/v4help/index.html?command_line_reference.html</a>
-	 */
+	/// <summary>
+	/// See: <see href="https://www.scootersoftware.com/v4help/index.html?command_line_reference.html">https://www.scootersoftware.com/v4help/index.html?command_line_reference.html</see>
+	/// </summary>
 	public static readonly CommandLineMergeTool bc3 = (CommandLineMergeTool)new CommandLineMergeTool("bcompare", bc).Init("bc3", 2);
 
-	/*
-	 * See: <a href=
-	 * "https://www.devart.com/codecompare/docs/index.html?merging_via_command_line.htm">https://www.devart.com/codecompare/docs/index.html?merging_via_command_line.htm</a>
-	 */
+	/// <summary>
+	/// See: <see href="https://www.devart.com/codecompare/docs/index.html?merging_via_command_line.htm">https://www.devart.com/codecompare/docs/index.html?merging_via_command_line.htm</see>
+	/// </summary>
 	public static readonly CommandLineMergeTool codecompare = (CommandLineMergeTool)new CommandLineMergeTool("CodeMerge", "-MF=\"$LOCAL\" -TF=\"$REMOTE\" -BF=\"$BASE\" -RF=\"$MERGED\"", "-MF=\"$LOCAL\" -TF=\"$REMOTE\" -RF=\"$MERGED\"", false).Init("codecompare", 3);
 
-	/*
-	 * See: <a href=
-	 * "https://www.deltawalker.com/integrate/command-line">https://www.deltawalker.com/integrate/command-line</a>
-	 * <p>
-	 * Hint: $(pwd) command must be defined
-	 * </p>
-	 */
+	/// <summary>
+	/// See: <see href="https://www.deltawalker.com/integrate/command-line">https://www.deltawalker.com/integrate/command-line</see>
+	/// </summary>
+	/// <remarks>Hint: $(pwd) command must be defined</remarks>
 	public static readonly CommandLineMergeTool deltawalker = (CommandLineMergeTool)new CommandLineMergeTool("DeltaWalker", "\"$LOCAL\" \"$REMOTE\" \"$BASE\" -pwd=\"$(pwd)\" -merged=\"$MERGED\"", "\"$LOCAL\" \"$REMOTE\" -pwd=\"$(pwd)\" -merged=\"$MERGED\"", true).Init("deltawalker", 4);
 
-	/*
-	 * See: <a href=
-	 * "https://sourcegear.com/diffmerge/webhelp/sec__clargs__diff.html">https://sourcegear.com/diffmerge/webhelp/sec__clargs__diff.html</a>
-	 */
+	/// <summary>
+	/// See: <see href="https://sourcegear.com/diffmerge/webhelp/sec__clargs__diff.html">https://sourcegear.com/diffmerge/webhelp/sec__clargs__diff.html</see>
+	/// </summary>
 	public static readonly CommandLineMergeTool diffmerge = (CommandLineMergeTool)new CommandLineMergeTool("diffmerge", "--merge --result=\"$MERGED\" \"$LOCAL\" \"$BASE\" \"$REMOTE\"", "--merge --result=\"$MERGED\" \"$LOCAL\" \"$REMOTE\"", true).Init("diffmerge", 5);
 
-	/*
-	 * See: <a href=
-	 * "http://diffuse.sourceforge.net/manual.html#introduction-usage">http://diffuse.sourceforge.net/manual.html#introduction-usage</a>
-	 * <p>
-	 * Hint: check the ' | cat' for the call
-	 * </p>
-	 */
+	/// <summary>
+	/// See: <see href="http://diffuse.sourceforge.net/manual.html#introduction-usage">http://diffuse.sourceforge.net/manual.html#introduction-usage</see>
+	/// </summary>
+	/// <remarks>Hint: check the ' | cat' for the call</remarks>
 	public static readonly CommandLineMergeTool diffuse = (CommandLineMergeTool)new CommandLineMergeTool("diffuse", "\"$LOCAL\" \"$MERGED\" \"$REMOTE\" \"$BASE\"", "\"$LOCAL\" \"$MERGED\" \"$REMOTE\"", false).Init("diffuse", 6);
 
-	/*
-	 * See: <a href=
-	 * "http://www.elliecomputing.com/en/OnlineDoc/ecmerge_en/44205167.asp">http://www.elliecomputing.com/en/OnlineDoc/ecmerge_en/44205167.asp</a>
-	 */
+	/// <summary>
+	/// See: <see href="http://www.elliecomputing.com/en/OnlineDoc/ecmerge_en/44205167.asp">http://www.elliecomputing.com/en/OnlineDoc/ecmerge_en/44205167.asp</see>
+	/// </summary>
 	public static readonly CommandLineMergeTool ecmerge = (CommandLineMergeTool)new CommandLineMergeTool("ecmerge", "--default --mode=merge3 \"$BASE\" \"$LOCAL\" \"$REMOTE\" --to=\"$MERGED\"", "--default --mode=merge2 \"$LOCAL\" \"$REMOTE\" --to=\"$MERGED\"", false).Init("ecmerge", 7);
 
-	/*
-	 * See: <a href=
-	 * "https://www.gnu.org/software/emacs/manual/html_node/emacs/Overview-of-Emerge.html">https://www.gnu.org/software/emacs/manual/html_node/emacs/Overview-of-Emerge.html</a>
-	 * <p>
-	 * Hint: $(basename) command must be defined
-	 * </p>
-	 */
+	/// <summary>
+	/// See: <see href="https://www.gnu.org/software/emacs/manual/html_node/emacs/Overview-of-Emerge.html">https://www.gnu.org/software/emacs/manual/html_node/emacs/Overview-of-Emerge.html</see>
+	/// </summary>
+	/// <remarks>Hint: $(basename) command must be defined</remarks>
 	public static readonly CommandLineMergeTool emerge = (CommandLineMergeTool)new CommandLineMergeTool("emacs", "-f emerge-files-with-ancestor-command \"$LOCAL\" \"$REMOTE\" \"$BASE\" \"$(basename \"$MERGED\")\"", "-f emerge-files-command \"$LOCAL\" \"$REMOTE\" \"$(basename \"$MERGED\")\"", true).Init("emerge", 8);
 
-	/*
-	 * See: <a href=
-	 * "https://www.prestosoft.com/ps.asp?page=htmlhelp/edp/command_line_options">https://www.prestosoft.com/ps.asp?page=htmlhelp/edp/command_line_options</a>
-	 */
+	/// <summary>
+	/// See: <see href="https://www.prestosoft.com/ps.asp?page=htmlhelp/edp/command_line_options">https://www.prestosoft.com/ps.asp?page=htmlhelp/edp/command_line_options</see>
+	/// </summary>
 	public static readonly CommandLineMergeTool examdiff = (CommandLineMergeTool)new CommandLineMergeTool("ExamDiff", "-merge \"$LOCAL\" \"$BASE\" \"$REMOTE\" -o:\"$MERGED\" -nh", "-merge \"$LOCAL\" \"$REMOTE\" -o:\"$MERGED\" -nh", false).Init("examdiff", 9);
 
-	/*
-	 * See: <a href=
-	 * "https://www.guiffy.com/help/GuiffyHelp/GuiffyCmd.html">https://www.guiffy.com/help/GuiffyHelp/GuiffyCmd.html</a>
-	 */
+	/// <summary>
+	/// See: <see href="https://www.guiffy.com/help/GuiffyHelp/GuiffyCmd.html">https://www.guiffy.com/help/GuiffyHelp/GuiffyCmd.html</see>
+	/// </summary>
 	public static readonly CommandLineMergeTool guiffy = (CommandLineMergeTool)new CommandLineMergeTool("guiffy", "-s \"$LOCAL\" \"$REMOTE\" \"$BASE\" \"$MERGED\"", "-m \"$LOCAL\" \"$REMOTE\" \"$MERGED\"", true).Init("guiffy", 10);
 
-	/*
-	 * See: <a href=
-	 * "http://vimdoc.sourceforge.net/htmldoc/diff.html">http://vimdoc.sourceforge.net/htmldoc/diff.html</a>
-	 */
+	/// <summary>
+	/// See: <see href="http://vimdoc.sourceforge.net/htmldoc/diff.html">http://vimdoc.sourceforge.net/htmldoc/diff.html</see>
+	/// </summary>
 	public static readonly CommandLineMergeTool gvimdiff = (CommandLineMergeTool)new CommandLineMergeTool("gvim", "-f -d -c '4wincmd w | wincmd J' \"$LOCAL\" \"$BASE\" \"$REMOTE\" \"$MERGED\"", "-f -d -c 'wincmd l' \"$LOCAL\" \"$MERGED\" \"$REMOTE\"", true).Init("gvimdiff", 11);
 
-	/*
-	 * See: <a href=
-	 * "http://vimdoc.sourceforge.net/htmldoc/diff.html">http://vimdoc.sourceforge.net/htmldoc/diff.html</a>
-	 */
+	/// <summary>
+	/// See: <see href="http://vimdoc.sourceforge.net/htmldoc/diff.html">http://vimdoc.sourceforge.net/htmldoc/diff.html</see>
+	/// </summary>
 	public static readonly CommandLineMergeTool gvimdiff2 = (CommandLineMergeTool)new CommandLineMergeTool("gvim", "-f -d -c 'wincmd l' \"$LOCAL\" \"$MERGED\" \"$REMOTE\"", "-f -d -c 'wincmd l' \"$LOCAL\" \"$MERGED\" \"$REMOTE\"", true).Init("gvimdiff2", 12);
 
-	/*
-	 * See: <a href= "http://vimdoc.sourceforge.net/htmldoc/diff.html"></a>
-	 */
+	/// <summary>See: <see href="http://vimdoc.sourceforge.net/htmldoc/diff.html"></see></summary>
 	public static readonly CommandLineMergeTool gvimdiff3 = (CommandLineMergeTool)new CommandLineMergeTool("gvim", "-f -d -c 'hid | hid | hid' \"$LOCAL\" \"$REMOTE\" \"$BASE\" \"$MERGED\"", "-f -d -c 'hid | hid' \"$LOCAL\" \"$REMOTE\" \"$MERGED\"", true).Init("gvimdiff3", 13);
 
-	/*
-	 * See: <a href=
-	 * "http://kdiff3.sourceforge.net/doc/documentation.html">http://kdiff3.sourceforge.net/doc/documentation.html</a>
-	 */
+	/// <summary>
+	/// See: <see href="http://kdiff3.sourceforge.net/doc/documentation.html">http://kdiff3.sourceforge.net/doc/documentation.html</see>
+	/// </summary>
 	public static readonly CommandLineMergeTool kdiff3 = (CommandLineMergeTool)new CommandLineMergeTool("kdiff3", "--auto --L1 \"$MERGED (Base)\" --L2 \"$MERGED (Local)\" --L3 \"$MERGED (Remote)\" -o \"$MERGED\" \"$BASE\" \"$LOCAL\" \"$REMOTE\"", "--auto --L1 \"$MERGED (Local)\" --L2 \"$MERGED (Remote)\" -o \"$MERGED\" \"$LOCAL\" \"$REMOTE\"", true).Init("kdiff3", 14);
 
-	/*
-	 * See: <a href=
-	 * "http://meldmerge.org/help/file-mode.html">http://meldmerge.org/help/file-mode.html</a>
-	 * <p>
-	 * Hint: use meld with output option only (new versions)
-	 * </p>
-	 */
+	/// <summary>
+	/// See: <see href="http://meldmerge.org/help/file-mode.html">http://meldmerge.org/help/file-mode.html</see>
+	/// </summary>
+	/// <remarks>Hint: use meld with output option only (new versions)</remarks>
 	public static readonly CommandLineMergeTool meld = (CommandLineMergeTool)new CommandLineMergeTool("meld", "--output=\"$MERGED\" \"$LOCAL\" \"$BASE\" \"$REMOTE\"", "\"$LOCAL\" \"$MERGED\" \"$REMOTE\"", false).Init("meld", 15);
 
-	/*
-	 * See: <a href=
-	 * "http://www.manpagez.com/man/1/opendiff/">http://www.manpagez.com/man/1/opendiff/</a>
-	 * <p>
-	 * Hint: check the ' | cat' for the call
-	 * </p>
-	 */
+	/// <summary>
+	/// See: <see href="http://www.manpagez.com/man/1/opendiff/">http://www.manpagez.com/man/1/opendiff/</see>
+	/// </summary>
+	/// <remarks>Hint: check the ' | cat' for the call</remarks>
 	public static readonly CommandLineMergeTool opendiff = (CommandLineMergeTool)new CommandLineMergeTool("opendiff", "\"$LOCAL\" \"$REMOTE\" -ancestor \"$BASE\" -merge \"$MERGED\"", "\"$LOCAL\" \"$REMOTE\" -merge \"$MERGED\"", false).Init("opendiff", 16);
 
-	/*
-	 * See: <a href=
-	 * "https://www.perforce.com/manuals/v15.1/cmdref/p4_merge.html">https://www.perforce.com/manuals/v15.1/cmdref/p4_merge.html</a>
-	 * <p>
-	 * Hint: check how to fix "no base present" / create_virtual_base problem
-	 * </p>
-	 */
+	/// <summary>
+	/// See: <see href="https://www.perforce.com/manuals/v15.1/cmdref/p4_merge.html">https://www.perforce.com/manuals/v15.1/cmdref/p4_merge.html</see>
+	/// </summary>
+	/// <remarks>Hint: check how to fix "no base present" / create_virtual_base problem</remarks>
 	public static readonly CommandLineMergeTool p4merge = (CommandLineMergeTool)new CommandLineMergeTool("p4merge", "\"$BASE\" \"$REMOTE\" \"$LOCAL\" \"$MERGED\"", "\"$REMOTE\" \"$LOCAL\" \"$MERGED\"", false).Init("p4merge", 17);
 
-	/*
-	 * See: <a href=
-	 * "http://linux.math.tifr.res.in/manuals/man/tkdiff.html">http://linux.math.tifr.res.in/manuals/man/tkdiff.html</a>
-	 */
+	/// <summary>
+	/// See: <see href="http://linux.math.tifr.res.in/manuals/man/tkdiff.html">http://linux.math.tifr.res.in/manuals/man/tkdiff.html</see>
+	/// </summary>
 	public static readonly CommandLineMergeTool tkdiff = (CommandLineMergeTool)new CommandLineMergeTool("tkdiff", "-a \"$BASE\" -o \"$MERGED\" \"$LOCAL\" \"$REMOTE\"", "-o \"$MERGED\" \"$LOCAL\" \"$REMOTE\"", true).Init("tkdiff", 18);
 
-	/*
-	 * See: <a href=
-	 * "https://tortoisegit.org/docs/tortoisegitmerge/tme-automation.html#tme-automation-basics">https://tortoisegit.org/docs/tortoisegitmerge/tme-automation.html#tme-automation-basics</a>
-	 * <p>
-	 * Hint: merge without base is not supported
-	 * </p>
-	 * <p>
-	 * Hint: cannot diff
-	 * </p>
-	 */
+	/// <summary>
+	/// See: <see href="https://tortoisegit.org/docs/tortoisegitmerge/tme-automation.html#tme-automation-basics">https://tortoisegit.org/docs/tortoisegitmerge/tme-automation.html#tme-automation-basics</see>
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Hint: merge without base is not supported
+	/// </para>
+	/// <para>
+	/// Hint: cannot diff
+	/// </para>
+	/// </remarks>
 	public static readonly CommandLineMergeTool tortoisegitmerge = (CommandLineMergeTool)new CommandLineMergeTool("tortoisegitmerge", "-base \"$BASE\" -mine \"$LOCAL\" -theirs \"$REMOTE\" -merged \"$MERGED\"", null, false).Init("tortoisegitmerge", 19);
 
-	/*
-	 * See: <a href=
-	 * "https://tortoisegit.org/docs/tortoisegitmerge/tme-automation.html#tme-automation-basics">https://tortoisegit.org/docs/tortoisegitmerge/tme-automation.html#tme-automation-basics</a>
-	 * <p>
-	 * Hint: merge without base is not supported
-	 * </p>
-	 * <p>
-	 * Hint: cannot diff
-	 * </p>
-	 */
+	/// <summary>
+	/// See: <see href="https://tortoisegit.org/docs/tortoisegitmerge/tme-automation.html#tme-automation-basics">https://tortoisegit.org/docs/tortoisegitmerge/tme-automation.html#tme-automation-basics</see>
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Hint: merge without base is not supported
+	/// </para>
+	/// <para>
+	/// Hint: cannot diff
+	/// </para>
+	/// </remarks>
 	public static readonly CommandLineMergeTool tortoisemerge = (CommandLineMergeTool)new CommandLineMergeTool("tortoisemerge", "-base:\"$BASE\" -mine:\"$LOCAL\" -theirs:\"$REMOTE\" -merged:\"$MERGED\"", null, false).Init("tortoisemerge", 20);
 
-	/*
-	 * See: <a href=
-	 * "http://vimdoc.sourceforge.net/htmldoc/diff.html">http://vimdoc.sourceforge.net/htmldoc/diff.html</a>
-	 */
+	/// <summary>
+	/// See: <see href="http://vimdoc.sourceforge.net/htmldoc/diff.html">http://vimdoc.sourceforge.net/htmldoc/diff.html</see>
+	/// </summary>
 	public static readonly CommandLineMergeTool vimdiff = (CommandLineMergeTool)new CommandLineMergeTool("vim", gvimdiff).Init("vimdiff", 21);
 
-	/*
-	 * See: <a href=
-	 * "http://vimdoc.sourceforge.net/htmldoc/diff.html">http://vimdoc.sourceforge.net/htmldoc/diff.html</a>
-	 */
+	/// <summary>
+	/// See: <see href="http://vimdoc.sourceforge.net/htmldoc/diff.html">http://vimdoc.sourceforge.net/htmldoc/diff.html</see>
+	/// </summary>
 	public static readonly CommandLineMergeTool vimdiff2 = (CommandLineMergeTool)new CommandLineMergeTool("vim", gvimdiff2).Init("vimdiff2", 22);
 
-	/*
-	 * See: <a href=
-	 * "http://vimdoc.sourceforge.net/htmldoc/diff.html">http://vimdoc.sourceforge.net/htmldoc/diff.html</a>
-	 */
+	/// <summary>
+	/// See: <see href="http://vimdoc.sourceforge.net/htmldoc/diff.html">http://vimdoc.sourceforge.net/htmldoc/diff.html</see>
+	/// </summary>
 	public static readonly CommandLineMergeTool vimdiff3 = (CommandLineMergeTool)new CommandLineMergeTool("vim", gvimdiff3).Init("vimdiff3", 23);
 
-	/*
-	 * See: <a href=
-	 * "http://manual.winmerge.org/Command_line.html">http://manual.winmerge.org/Command_line.html</a>
-	 * <p>
-	 * Hint: check how 'mergetool_find_win32_cmd "WinMergeU.exe" "WinMerge"'
-	 * works
-	 * </p>
-	 */
+	/// <summary>
+	/// See: <see href="http://manual.winmerge.org/Command_line.html">http://manual.winmerge.org/Command_line.html</see>
+	/// </summary>
+	/// <remarks>
+	/// Hint: check how 'mergetool_find_win32_cmd "WinMergeU.exe" "WinMerge"'
+	/// works
+	/// </remarks>
 	public static readonly CommandLineMergeTool winmerge = (CommandLineMergeTool)new CommandLineMergeTool("WinMergeU", "-u -e -dl Local -dr Remote \"$LOCAL\" \"$REMOTE\" \"$MERGED\"", "-u -e -dl Local -dr Remote \"$LOCAL\" \"$REMOTE\" \"$MERGED\"", false).Init("winmerge", 24);
 
-	/*
-	 * See: <a href=
-	 * "http://furius.ca/xxdiff/doc/xxdiff-doc.html">http://furius.ca/xxdiff/doc/xxdiff-doc.html</a>
-	 */
+	/// <summary>
+	/// See: <see href="http://furius.ca/xxdiff/doc/xxdiff-doc.html">http://furius.ca/xxdiff/doc/xxdiff-doc.html</see>
+	/// </summary>
 	public static readonly CommandLineMergeTool xxdiff = (CommandLineMergeTool)new CommandLineMergeTool("xxdiff", "-X --show-merged-pane -R 'Accel.SaveAsMerged: \"Ctrl+S\"' -R 'Accel.Search: \"Ctrl+F\"' -R 'Accel.SearchForward: \"Ctrl+G\"' --merged-file \"$MERGED\" \"$LOCAL\" \"$BASE\" \"$REMOTE\"", "-X -R 'Accel.SaveAsMerged: \"Ctrl+S\"' -R 'Accel.Search: \"Ctrl+F\"' -R 'Accel.SearchForward: \"Ctrl+G\"' --merged-file \"$MERGED\" \"$LOCAL\" \"$REMOTE\"", false).Init("xxdiff", 25);
 
 	private static readonly CommandLineMergeTool[] values_ = { araxis, bc, bc3, codecompare, deltawalker, diffmerge, diffuse, ecmerge, emerge, examdiff, guiffy, gvimdiff, gvimdiff2, gvimdiff3, kdiff3, meld, opendiff, p4merge, tkdiff, tortoisegitmerge, tortoisemerge, vimdiff, vimdiff2, vimdiff3, winmerge, xxdiff };
@@ -265,20 +230,13 @@ public class CommandLineMergeTool : Sharpen.Enum {
 
 	private readonly bool exitCodeTrustable;
 
-	/*
-	 * Get path
-	 *
-	 * @return path
-	 */
+	/// <summary>Get path</summary>
+	/// <value>path</value>
 	public virtual string Path => path;
 
-	/*
-	 * Get parameters
-	 *
-	 * @param withBase
-	 *            return parameters with base present?
-	 * @return parameters with or without base present
-	 */
+	/// <summary>Get parameters</summary>
+	/// <param name="withBase">return parameters with base present?</param>
+	/// <returns>parameters with or without base present</returns>
 	public virtual string GetParameters(bool withBase) {
 		if (withBase) {
 			return parametersWithBase;
@@ -286,18 +244,12 @@ public class CommandLineMergeTool : Sharpen.Enum {
 		return parametersWithoutBase;
 	}
 
-	/*
-	 * Whether exit code can be trusted
-	 *
-	 * @return parameters
-	 */
+	/// <summary>Whether exit code can be trusted</summary>
+	/// <value>parameters</value>
 	public virtual bool IsExitCodeTrustable => exitCodeTrustable;
 
-	/*
-	 * Whether command with with base present is valid
-	 *
-	 * @return true if command with base present is valid, false otherwise
-	 */
+	/// <summary>Whether command with with base present is valid</summary>
+	/// <returns>true if command with base present is valid, false otherwise</returns>
 	public virtual bool CanMergeWithoutBasePresent() {
 		return parametersWithoutBase != null;
 	}

@@ -11,62 +11,57 @@ namespace NGit.Internal.Storage.Pack;
 
 using Sharpen;
 
-/*
- * Describes a pack file
- * {@link org.eclipse.jgit.internal.storage.pack.ObjectReuseAsIs} can append
- * onto a stream.
- */
+/// <summary>
+/// Describes a pack file
+/// <see cref="ObjectReuseAsIs"/> can append
+/// onto a stream.
+/// </summary>
 public abstract class CachedPack {
-	/*
-	 * Get the number of objects in this pack.
-	 *
-	 * @return the total object count for the pack.
-	 * @throws java.io.IOException
-	 *             if the object count cannot be read.
-	 */
+	/// <summary>Get the number of objects in this pack.</summary>
+	/// <value>the total object count for the pack.</value>
+	/// <exception cref="System.IO.IOException">if the object count cannot be read.</exception>
 	public abstract long ObjectCount { get; }
 
-	/*
-	 * Get the number of delta objects stored in this pack.
-	 * <p>
-	 * This is an optional method, not every cached pack storage system knows
-	 * the precise number of deltas stored within the pack. This number must be
-	 * smaller than {@link #getObjectCount()} as deltas are not supposed to span
-	 * across pack files.
-	 * <p>
-	 * This method must be fast, if the only way to determine delta counts is to
-	 * scan the pack file's contents one object at a time, implementors should
-	 * return 0 and avoid the high cost of the scan.
-	 *
-	 * @return the number of deltas; 0 if the number is not known or there are
-	 *         no deltas.
-	 * @throws java.io.IOException
-	 *             if the delta count cannot be read.
-	 */
+	/// <summary>Get the number of delta objects stored in this pack.</summary>
+	/// <value>
+	/// the number of deltas; 0 if the number is not known or there are
+	///         no deltas.
+	/// </value>
+	/// <exception cref="System.IO.IOException">if the delta count cannot be read.</exception>
+	/// <remarks>
+	/// <para>
+	/// This is an optional method, not every cached pack storage system knows
+	/// the precise number of deltas stored within the pack. This number must be
+	/// smaller than <see cref="CachedPack.ObjectCount"/> as deltas are not supposed to span
+	/// across pack files.
+	/// </para><para>
+	/// This method must be fast, if the only way to determine delta counts is to
+	/// scan the pack file's contents one object at a time, implementors should
+	/// return 0 and avoid the high cost of the scan.</para>
+	/// </remarks>
 	public virtual long DeltaCount => 0;
 
-	/*
-	 * Determine if this pack contains the object representation given.
-	 * <p>
-	 * PackWriter uses this method during the finding sources phase to prune
-	 * away any objects from the leading thin-pack that already appear within
-	 * this pack and should not be sent twice.
-	 * <p>
-	 * Implementors are strongly encouraged to rely on looking at {@code rep}
-	 * only and using its internal state to decide if this object is within this
-	 * pack. Implementors should ensure a representation from this cached pack
-	 * is tested as part of
-	 * {@link org.eclipse.jgit.internal.storage.pack.ObjectReuseAsIs#selectObjectRepresentation(PackWriter, org.eclipse.jgit.lib.ProgressMonitor, Iterable)}
-	 * , ensuring this method would eventually return true if the object would
-	 * be included by this cached pack.
-	 *
-	 * @param obj
-	 *            the object being packed. Can be used as an ObjectId.
-	 * @param rep
-	 *            representation from the
-	 *            {@link org.eclipse.jgit.internal.storage.pack.ObjectReuseAsIs}
-	 *            instance that originally supplied this CachedPack.
-	 * @return true if this pack contains this object.
-	 */
+	/// <summary>Determine if this pack contains the object representation given.</summary>
+	/// <param name="obj">the object being packed. Can be used as an ObjectId.</param>
+	/// <param name="rep">
+	/// representation from the
+	///            <see cref="ObjectReuseAsIs"/>
+	///            instance that originally supplied this CachedPack.
+	/// </param>
+	/// <returns>true if this pack contains this object.</returns>
+	/// <remarks>
+	/// <para>
+	/// PackWriter uses this method during the finding sources phase to prune
+	/// away any objects from the leading thin-pack that already appear within
+	/// this pack and should not be sent twice.
+	/// </para><para>
+	/// Implementors are strongly encouraged to rely on looking at <c>rep</c>
+	/// only and using its internal state to decide if this object is within this
+	/// pack. Implementors should ensure a representation from this cached pack
+	/// is tested as part of
+	/// <see cref="ObjectReuseAsIs.SelectObjectRepresentation"/>
+	/// , ensuring this method would eventually return true if the object would
+	/// be included by this cached pack.</para>
+	/// </remarks>
 	public abstract bool HasObject(ObjectToPack obj, StoredObjectRepresentation rep);
 }

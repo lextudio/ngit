@@ -22,60 +22,58 @@ using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectReader = NGit.ObjectReader;
 using RawParseUtils = NGit.Util.RawParseUtils;
+using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Iterate a {@link org.eclipse.jgit.dircache.DirCache} as part of a
- * <code>TreeWalk</code>.
- * <p>
- * This is an iterator to adapt a loaded <code>DirCache</code> instance (such as
- * read from an existing <code>.git/index</code> file) to the tree structure
- * used by a <code>TreeWalk</code>, making it possible for applications to walk
- * over any combination of tree objects already in the object database, index
- * files, or working directories.
- *
- * @see org.eclipse.jgit.treewalk.TreeWalk
- */
+/// <summary>
+/// Iterate a <see cref="DirCache"/> as part of a
+/// <c>TreeWalk</c>.
+/// </summary>
+/// <seealso cref="TreeWalk"/>
+/// <remarks>
+/// This is an iterator to adapt a loaded <c>DirCache</c> instance (such as
+/// read from an existing <c>.git/index</c> file) to the tree structure
+/// used by a <c>TreeWalk</c>, making it possible for applications to walk
+/// over any combination of tree objects already in the object database, index
+/// files, or working directories.
+/// </remarks>
 public class DirCacheIterator : AbstractTreeIterator {
-	/* Byte array holding ".gitattributes" string */
+	/// <summary>Byte array holding ".gitattributes" string</summary>
 	private static readonly byte[] DOT_GIT_ATTRIBUTES_BYTES = Constants.DOT_GIT_ATTRIBUTES.GetBytes(StandardCharsets.UTF_8);
 
-	/* The cache this iterator was created to walk. */
+	/// <summary>The cache this iterator was created to walk.</summary>
 	protected internal readonly DirCache cache;
 
-	/* The tree this iterator is walking. */
+	/// <summary>The tree this iterator is walking.</summary>
 	private readonly DirCacheTree tree;
 
-	/* First position in this tree. */
+	/// <summary>First position in this tree.</summary>
 	private readonly int treeStart;
 
-	/* Last position in this tree. */
+	/// <summary>Last position in this tree.</summary>
 	private readonly int treeEnd;
 
-	/* Special buffer to hold the ObjectId of {@link #currentSubtree}. */
+	/// <summary>Special buffer to hold the ObjectId of <see cref="DirCacheIterator.currentSubtree"/>.</summary>
 	private readonly byte[] subtreeId;
 
-	/* Index of entry within {@link #cache}. */
+	/// <summary>Index of entry within <see cref="DirCacheIterator.cache"/>.</summary>
 	protected internal int ptr;
 
-	/* Next subtree to consider within {@link #tree}. */
+	/// <summary>Next subtree to consider within <c>tree</c>.</summary>
 	private int nextSubtreePos;
 
-	/* The current file entry from {@link #cache}. */
+	/// <summary>The current file entry from <see cref="DirCacheIterator.cache"/>.</summary>
 	protected internal global::NGit.Dircache.DirCacheEntry currentEntry;
 
-	/* The subtree containing {@link #currentEntry} if this is first entry. */
+	/// <summary>The subtree containing <see cref="DirCacheIterator.currentEntry"/> if this is first entry.</summary>
 	protected internal DirCacheTree currentSubtree;
 
-	/*
-	 * Create a new iterator for an already loaded DirCache instance.
-	 * <p>
-	 * The iterator implementation may copy part of the cache's data during
-	 * construction, so the cache must be read in prior to creating the
-	 * iterator.
-	 *
-	 * @param dc
-	 *            the cache to walk. It must be already loaded into memory.
-	 */
+	/// <summary>Create a new iterator for an already loaded DirCache instance.</summary>
+	/// <param name="dc">the cache to walk. It must be already loaded into memory.</param>
+	/// <remarks>
+	/// The iterator implementation may copy part of the cache's data during
+	/// construction, so the cache must be read in prior to creating the
+	/// iterator.
+	/// </remarks>
 	public DirCacheIterator(DirCache dc) {
 		cache = dc;
 		tree = dc.GetCacheTree(true);
@@ -232,27 +230,26 @@ public class DirCacheIterator : AbstractTreeIterator {
 		}
 	}
 
-	/*
-	 * Get the DirCacheEntry for the current file.
-	 *
-	 * @return the current cache entry, if this iterator is positioned on a
-	 *         non-tree.
-	 */
+	/// <summary>Get the DirCacheEntry for the current file.</summary>
+	/// <value>
+	/// the current cache entry, if this iterator is positioned on a
+	///         non-tree.
+	/// </value>
 	public virtual global::NGit.Dircache.DirCacheEntry DirCacheEntry => currentSubtree == null ? currentEntry : null;
 
-	/*
-	 * Retrieves the {@link org.eclipse.jgit.attributes.AttributesNode} for the
-	 * current entry.
-	 *
-	 * @param reader
-	 *            {@link org.eclipse.jgit.lib.ObjectReader} used to parse the
-	 *            .gitattributes entry.
-	 * @return {@link org.eclipse.jgit.attributes.AttributesNode} for the
-	 *         current entry.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 3.7
-	 */
+	/// <summary>
+	/// Retrieves the <see cref="AttributesNode"/> for the
+	/// current entry.
+	/// </summary>
+	/// <param name="reader">
+	/// <see cref="ObjectReader"/> used to parse the
+	///            .gitattributes entry.
+	/// </param>
+	/// <returns>
+	/// <see cref="AttributesNode"/> for the
+	///         current entry.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual AttributesNode GetEntryAttributesNode(ObjectReader reader) {
 		if (attributesNode is DirCacheIterator.LazyLoadingAttributesNode) {
 			attributesNode = ((DirCacheIterator.LazyLoadingAttributesNode)attributesNode).Load(reader);
@@ -260,10 +257,10 @@ public class DirCacheIterator : AbstractTreeIterator {
 		return attributesNode;
 	}
 
-	/*
-	 * {@link AttributesNode} implementation that provides lazy loading
-	 * facilities.
-	 */
+	/// <summary>
+	/// <see cref="AttributesNode"/> implementation that provides lazy loading
+	/// facilities.
+	/// </summary>
 	internal class LazyLoadingAttributesNode : AttributesNode {
 		internal readonly ObjectId objectId;
 

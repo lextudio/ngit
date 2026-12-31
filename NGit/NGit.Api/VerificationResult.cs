@@ -13,35 +13,24 @@ using Sharpen;
 using RevObject = NGit.Revwalk.RevObject;
 using SignatureVerifier = NGit.SignatureVerifier;
 
-/*
- * A {@code VerificationResult} describes the outcome of a signature
- * verification.
- *
- * @see VerifySignatureCommand
- *
- * @since 5.11
- */
+/// <summary>
+/// A <c>VerificationResult</c> describes the outcome of a signature
+/// verification.
+/// </summary>
+/// <seealso cref="VerifySignatureCommand"/>
 public interface VerificationResult {
-	/*
-	 * If an error occurred during signature verification, this retrieves the
-	 * exception.
-	 *
-	 * @return the exception, or {@code null} if none occurred
-	 */
+	/// <summary>
+	/// If an error occurred during signature verification, this retrieves the
+	/// exception.
+	/// </summary>
+	/// <value>the exception, or <c>null</c> if none occurred</value>
 	System.Exception Exception { get; }
 
-	/*
-	 * Retrieves the signature verification result.
-	 *
-	 * @return the result, or {@code null} if none was computed
-	 * @since 7.0
-	 */
+	/// <summary>Retrieves the signature verification result.</summary>
+	/// <value>the result, or <c>null</c> if none was computed</value>
 	SignatureVerifier.SignatureVerification Verification { get; }
 
-	/*
-	 * Retrieves the git object of which the signature was verified.
-	 *
-	 * @return the git object
-	 */
+	/// <summary>Retrieves the git object of which the signature was verified.</summary>
+	/// <value>the git object</value>
 	RevObject Object { get; }
 }

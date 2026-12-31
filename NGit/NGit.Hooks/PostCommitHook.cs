@@ -10,47 +10,38 @@
 namespace NGit.Hooks;
 
 using Sharpen;
+using AbortedByHookException = NGit.Api.Errors.AbortedByHookException;
 using ProcessResult = NGit.Util.ProcessResult;
 
-/*
- * The <code>post-commit</code> hook implementation. This hook is run after the
- * commit was successfully executed.
- *
- * @since 4.5
- */
+/// <summary>
+/// The <c>post-commit</c> hook implementation. This hook is run after the
+/// commit was successfully executed.
+/// </summary>
 public class PostCommitHook : GitHook<object> {
-	/* The post-commit hook name. */
+	/// <summary>The post-commit hook name.</summary>
 	public const string NAME = "post-commit";
 
 	//$NON-NLS-1$
-	/*
-	 * Constructor for PostCommitHook
-	 * <p>
-	 * This constructor will use the default error stream.
-	 * </p>
-	 *
-	 * @param repo
-	 *            The repository
-	 * @param outputStream
-	 *            The output stream the hook must use. {@code null} is allowed,
-	 *            in which case the hook will use {@code System.out}.
-	 */
+	/// <summary>Constructor for PostCommitHook</summary>
+	/// <param name="repo">The repository</param>
+	/// <param name="outputStream">
+	/// The output stream the hook must use. <c>null</c> is allowed,
+	///            in which case the hook will use <c>System.out</c>.
+	/// </param>
+	/// <remarks>This constructor will use the default error stream.</remarks>
 	protected internal PostCommitHook(global::NGit.Repository repo, PrintStream outputStream) : base(repo, outputStream) {
 	}
 
-	/*
-	 * Constructor for PostCommitHook
-	 *
-	 * @param repo
-	 *            The repository
-	 * @param outputStream
-	 *            The output stream the hook must use. {@code null} is allowed,
-	 *            in which case the hook will use {@code System.out}.
-	 * @param errorStream
-	 *            The error stream the hook must use. {@code null} is allowed,
-	 *            in which case the hook will use {@code System.err}.
-	 * @since 5.6
-	 */
+	/// <summary>Constructor for PostCommitHook</summary>
+	/// <param name="repo">The repository</param>
+	/// <param name="outputStream">
+	/// The output stream the hook must use. <c>null</c> is allowed,
+	///            in which case the hook will use <c>System.out</c>.
+	/// </param>
+	/// <param name="errorStream">
+	/// The error stream the hook must use. <c>null</c> is allowed,
+	///            in which case the hook will use <c>System.err</c>.
+	/// </param>
 	protected internal PostCommitHook(global::NGit.Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
 	}
 
@@ -61,11 +52,11 @@ public class PostCommitHook : GitHook<object> {
 
 	public override string HookName => NAME;
 
-	/*
-	 * Overwrites the default implementation to never throw an
-	 * {@link AbortedByHookException}, as the commit has already been done and
-	 * the exit code of the post-commit hook has no effect.
-	 */
+	/// <summary>
+	/// Overwrites the default implementation to never throw an
+	/// <see cref="AbortedByHookException"/>, as the commit has already been done and
+	/// the exit code of the post-commit hook has no effect.
+	/// </summary>
 	protected internal override void HandleError(string message, ProcessResult result) {
 		// Do nothing as the exit code of the post-commit hook has no effect.
 	}

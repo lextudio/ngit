@@ -15,9 +15,7 @@ using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 using URIish = NGit.Transport.URIish;
 
-/*
- * Indicates a base/common object was required, but is not found.
- */
+/// <summary>Indicates a base/common object was required, but is not found.</summary>
 public class MissingBundlePrerequisiteException : TransportException {
 	private static string Format(Map<ObjectId, string> missingCommits) {
 		StringBuilder r = new StringBuilder();
@@ -34,15 +32,12 @@ public class MissingBundlePrerequisiteException : TransportException {
 		return r.ToString();
 	}
 
-	/*
-	 * Constructs a MissingBundlePrerequisiteException for a set of objects.
-	 *
-	 * @param uri
-	 *            URI used for transport
-	 * @param missingCommits
-	 *            the Map of the base/common object(s) we don't have. Keys are
-	 *            ids of the missing objects and values are short descriptions.
-	 */
+	/// <summary>Constructs a MissingBundlePrerequisiteException for a set of objects.</summary>
+	/// <param name="uri">URI used for transport</param>
+	/// <param name="missingCommits">
+	/// the Map of the base/common object(s) we don't have. Keys are
+	///            ids of the missing objects and values are short descriptions.
+	/// </param>
 	public MissingBundlePrerequisiteException(URIish uri, Map<ObjectId, string> missingCommits) : base(uri, Format(missingCommits)) {
 	}
 }

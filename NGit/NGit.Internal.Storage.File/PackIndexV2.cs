@@ -19,7 +19,7 @@ using MissingObjectException = NGit.Errors.MissingObjectException;
 using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 
-/* Support for the pack index v2 format. */
+/// <summary>Support for the pack index v2 format.</summary>
 internal class PackIndexV2 : PackIndex {
 	private const long IS_O64 = 1L << 31;
 
@@ -29,23 +29,23 @@ internal class PackIndexV2 : PackIndex {
 
 	private static readonly byte[] NO_BYTES = new byte[] {  };
 
-	/* Footer checksum applied on the bottom of the pack file. */
+	/// <summary>Footer checksum applied on the bottom of the pack file.</summary>
 	protected internal byte[] packChecksum;
 
 	private long objectCnt;
 
 	private readonly long[] fanoutTable;
 
-	/* 256 arrays of contiguous object names. */
+	/// <summary>256 arrays of contiguous object names.</summary>
 	internal int[][] names;
 
-	/* 256 arrays of the 32 bit offset data, matching {@link #names}. */
+	/// <summary>256 arrays of the 32 bit offset data, matching <c>names</c>.</summary>
 	internal byte[][] offset32;
 
-	/* 256 arrays of the CRC-32 of objects, matching {@link #names}. */
+	/// <summary>256 arrays of the CRC-32 of objects, matching <c>names</c>.</summary>
 	private byte[][] crc32;
 
-	/* 64 bit offset table. */
+	/// <summary>64 bit offset table.</summary>
 	internal byte[] offset64;
 
 	internal PackIndexV2(InputStream fd) {

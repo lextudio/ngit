@@ -21,103 +21,99 @@ using RawParseUtils = NGit.Util.RawParseUtils;
 using References = NGit.Util.References;
 using StringUtils = NGit.Util.StringUtils;
 
-/*
- * This URI like construct used for referencing Git archives over the net, as
- * well as locally stored archives. It is similar to RFC 2396 URI's, but also
- * support SCP and the malformed file://&lt;path&gt; syntax (as opposed to the correct
- * file:&lt;path&gt; syntax.
- */
+/// <summary>
+/// This URI like construct used for referencing Git archives over the net, as
+/// well as locally stored archives. It is similar to RFC 2396 URI's, but also
+/// support SCP and the malformed file://&lt;path&gt; syntax (as opposed to the correct
+/// file:&lt;path&gt; syntax.
+/// </summary>
 public class URIish {
-	/*
-	 * Part of a pattern which matches the scheme part (git, http, ...) of an
-	 * URI. Defines one capturing group containing the scheme without the
-	 * trailing colon and slashes
-	 */
+	/// <summary>
+	/// Part of a pattern which matches the scheme part (git, http, ...) of an
+	/// URI. Defines one capturing group containing the scheme without the
+	/// trailing colon and slashes
+	/// </summary>
 	private const string SCHEME_P = "([a-z][a-z0-9+-]+)://";
 
 	//$NON-NLS-1$
-	/*
-	 * Part of a pattern which matches the optional user/password part (e.g.
-	 * root:pwd@ in git://root:pwd@host.xyz/a.git) of URIs. Defines two
-	 * capturing groups: the first containing the user and the second containing
-	 * the password
-	 */
+	/// <summary>
+	/// Part of a pattern which matches the optional user/password part (e.g.
+	/// root:pwd@ in git://root:pwd@host.xyz/a.git) of URIs. Defines two
+	/// capturing groups: the first containing the user and the second containing
+	/// the password
+	/// </summary>
 	private const string OPT_USER_PWD_P = "(?:([^/:]+)(?::([^\\\\/]+))?@)?";
 
 	//$NON-NLS-1$
-	/*
-	 * Part of a pattern which matches the host part of URIs. Defines one
-	 * capturing group containing the host name.
-	 */
+	/// <summary>
+	/// Part of a pattern which matches the host part of URIs. Defines one
+	/// capturing group containing the host name.
+	/// </summary>
 	private const string HOST_P = "((?:[^\\\\/:]+)|(?:\\[[0-9a-f:]+\\]))";
 
 	//$NON-NLS-1$
-	/*
-	 * Part of a pattern which matches the optional port part of URIs. Defines
-	 * one capturing group containing the port without the preceding colon.
-	 */
+	/// <summary>
+	/// Part of a pattern which matches the optional port part of URIs. Defines
+	/// one capturing group containing the port without the preceding colon.
+	/// </summary>
 	private const string OPT_PORT_P = "(?::(\\d*))?";
 
 	//$NON-NLS-1$
-	/*
-	 * Part of a pattern which matches the ~username part (e.g. /~root in
-	 * git://host.xyz/~root/a.git) of URIs. Defines no capturing group.
-	 */
+	/// <summary>
+	/// Part of a pattern which matches the ~username part (e.g. /~root in
+	/// git://host.xyz/~root/a.git) of URIs. Defines no capturing group.
+	/// </summary>
 	private const string USER_HOME_P = "(?:/~(?:[^\\\\/]+))";
 
 	//$NON-NLS-1$
-	/*
-	 * Part of a pattern which matches the optional drive letter in paths (e.g.
-	 * D: in file:///D:/a.txt). Defines no capturing group.
-	 */
+	/// <summary>
+	/// Part of a pattern which matches the optional drive letter in paths (e.g.
+	/// D: in file:///D:/a.txt). Defines no capturing group.
+	/// </summary>
 	private const string OPT_DRIVE_LETTER_P = "(?:[A-Za-z]:)?";
 
 	//$NON-NLS-1$
-	/*
-	 * Part of a pattern which matches a relative path. Relative paths don't
-	 * start with slash or drive letters. Defines no capturing group.
-	 */
+	/// <summary>
+	/// Part of a pattern which matches a relative path. Relative paths don't
+	/// start with slash or drive letters. Defines no capturing group.
+	/// </summary>
 	private const string RELATIVE_PATH_P = "(?:(?:[^\\\\/]+[\\\\/]+)*+[^\\\\/]*)";
 
 	//$NON-NLS-1$
-	/*
-	 * Part of a pattern which matches a relative or absolute path. Defines no
-	 * capturing group.
-	 */
+	/// <summary>
+	/// Part of a pattern which matches a relative or absolute path. Defines no
+	/// capturing group.
+	/// </summary>
 	private const string PATH_P = "((?:[A-Za-z]:)?[\\\\/]?(?:(?:[^\\\\/]+[\\\\/]+)*+[^\\\\/]*))";
 
 	//$NON-NLS-1$
-	/*
-	 * A pattern matching standard URI: <br>
-	 * <code>scheme "://" user_password? hostname? portnumber? path</code>
-	 */
+	/// <summary>
+	/// A pattern matching standard URI:
+	/// <c>scheme "://" user_password? hostname? portnumber? path</c>
+	/// </summary>
 	private static readonly Pattern FULL_URI;
 
 	//$NON-NLS-1$
-	/*
-	 * A pattern matching the reference to a local file. This may be an absolute
-	 * path (maybe even containing windows drive-letters) or a relative path.
-	 */
+	/// <summary>
+	/// A pattern matching the reference to a local file. This may be an absolute
+	/// path (maybe even containing windows drive-letters) or a relative path.
+	/// </summary>
 	private static readonly Pattern LOCAL_FILE;
 
 	//$NON-NLS-1$
-	/*
-	 * A pattern matching a URI for the scheme 'file' which has only ':/' as
-	 * separator between scheme and path. Standard file URIs have '://' as
-	 * separator, but java.io.File.toURI() constructs those URIs.
-	 */
+	/// <summary>
+	/// A pattern matching a URI for the scheme 'file' which has only ':/' as
+	/// separator between scheme and path. Standard file URIs have '://' as
+	/// separator, but java.io.File.toURI() constructs those URIs.
+	/// </summary>
 	private static readonly Pattern SINGLE_SLASH_FILE_URI;
 
 	//$NON-NLS-1$
-	/*
-	 * A pattern matching a SCP URI's of the form user@host:path/to/repo.git
-	 */
+	/// <summary>A pattern matching a SCP URI's of the form user@host:path/to/repo.git</summary>
 	private static readonly Pattern RELATIVE_SCP_URI;
 
 	//$NON-NLS-1$
-	/*
-	 * A pattern matching a SCP URI's of the form user@host:/path/to/repo.git
-	 */
+	/// <summary>A pattern matching a SCP URI's of the form user@host:/path/to/repo.git</summary>
 	private static readonly Pattern ABSOLUTE_SCP_URI;
 
 	//$NON-NLS-1$
@@ -135,15 +131,12 @@ public class URIish {
 
 	private string host;
 
-	/*
-	 * Parse and construct an {@link org.eclipse.jgit.transport.URIish} from a
-	 * string
-	 *
-	 * @param s
-	 *            a {@link java.lang.String} object.
-	 * @throws java.net.URISyntaxException
-	 *             if {@code s} was null or couldn't be parsed
-	 */
+	/// <summary>
+	/// Parse and construct an <see cref="URIish"/> from a
+	/// string
+	/// </summary>
+	/// <param name="s">a <c>java.lang.String</c> object.</param>
+	/// <remarks>Throws <c>java.net.URISyntaxException</c> if <c>s</c> was null or couldn't be parsed</remarks>
 	public URIish(string s) {
 		if (StringUtils.IsEmptyOrNull(s)) {
 			throw new URISyntaxException("The uri was empty or null", JGitText.Get().cannotParseGitURIish);
@@ -205,12 +198,8 @@ public class URIish {
 		throw new URISyntaxException(s, JGitText.Get().cannotParseGitURIish);
 	}
 
-	/*
-	 * Construct a URIish from a standard URL.
-	 *
-	 * @param u
-	 *            the source URL to convert from.
-	 */
+	/// <summary>Construct a URIish from a standard URL.</summary>
+	/// <param name="u">the source URL to convert from.</param>
 	public URIish(URL u) {
 		scheme = u.GetProtocol();
 		path = u.GetPath();
@@ -233,9 +222,7 @@ public class URIish {
 		host = u.GetHost();
 	}
 
-	/*
-	 * Create an empty, non-configured URI.
-	 */
+	/// <summary>Create an empty, non-configured URI.</summary>
 	public URIish() {
 		// Configure nothing.
 	}
@@ -293,17 +280,11 @@ public class URIish {
 
 	private static readonly BitSet reservedChars;
 
-	/*
-	 * Escape unprintable characters optionally URI-reserved characters
-	 *
-	 * @param s
-	 *            The Java String to encode (may contain any character)
-	 * @param escapeReservedChars
-	 *            true to escape URI reserved characters
-	 * @param encodeNonAscii
-	 *            encode any non-ASCII characters
-	 * @return a URI-encoded string
-	 */
+	/// <summary>Escape unprintable characters optionally URI-reserved characters</summary>
+	/// <param name="s">The Java String to encode (may contain any character)</param>
+	/// <param name="escapeReservedChars">true to escape URI reserved characters</param>
+	/// <param name="encodeNonAscii">encode any non-ASCII characters</param>
+	/// <returns>a URI-encoded string</returns>
 	private static string Escape(string s, bool escapeReservedChars, bool encodeNonAscii) {
 		if (s == null) {
 			return null;
@@ -345,74 +326,47 @@ public class URIish {
 		}
 	}
 
-	/*
-	 * Whether this URI references a repository on another system.
-	 *
-	 * @return true if this URI references a repository on another system.
-	 */
+	/// <summary>Whether this URI references a repository on another system.</summary>
+	/// <value>true if this URI references a repository on another system.</value>
 	public virtual bool IsRemote => Host != null;
 
-	/*
-	 * Get host name part.
-	 *
-	 * @return host name part or null
-	 */
+	/// <summary>Get host name part.</summary>
+	/// <value>host name part or null</value>
 	public virtual string Host => host;
 
-	/*
-	 * Return a new URI matching this one, but with a different host.
-	 *
-	 * @param n
-	 *            the new value for host.
-	 * @return a new URI with the updated value.
-	 */
+	/// <summary>Return a new URI matching this one, but with a different host.</summary>
+	/// <param name="n">the new value for host.</param>
+	/// <returns>a new URI with the updated value.</returns>
 	public virtual URIish SetHost(string n) {
 		URIish r = new URIish(this);
 		r.host = n;
 		return r;
 	}
 
-	/*
-	 * Get protocol name
-	 *
-	 * @return protocol name or null for local references
-	 */
+	/// <summary>Get protocol name</summary>
+	/// <value>protocol name or null for local references</value>
 	public virtual string Scheme => scheme;
 
-	/*
-	 * Return a new URI matching this one, but with a different scheme.
-	 *
-	 * @param n
-	 *            the new value for scheme.
-	 * @return a new URI with the updated value.
-	 */
+	/// <summary>Return a new URI matching this one, but with a different scheme.</summary>
+	/// <param name="n">the new value for scheme.</param>
+	/// <returns>a new URI with the updated value.</returns>
 	public virtual URIish SetScheme(string n) {
 		URIish r = new URIish(this);
 		r.scheme = n;
 		return r;
 	}
 
-	/*
-	 * Get path name component
-	 *
-	 * @return path name component
-	 */
+	/// <summary>Get path name component</summary>
+	/// <value>path name component</value>
 	public virtual string Path => path;
 
-	/*
-	 * Get path name component
-	 *
-	 * @return path name component
-	 */
+	/// <summary>Get path name component</summary>
+	/// <value>path name component</value>
 	public virtual string RawPath => rawPath;
 
-	/*
-	 * Return a new URI matching this one, but with a different path.
-	 *
-	 * @param n
-	 *            the new value for path.
-	 * @return a new URI with the updated value.
-	 */
+	/// <summary>Return a new URI matching this one, but with a different path.</summary>
+	/// <param name="n">the new value for path.</param>
+	/// <returns>a new URI with the updated value.</returns>
 	public virtual URIish SetPath(string n) {
 		URIish r = new URIish(this);
 		r.path = n;
@@ -420,15 +374,10 @@ public class URIish {
 		return r;
 	}
 
-	/*
-	 * Return a new URI matching this one, but with a different (raw) path.
-	 *
-	 * @param n
-	 *            the new value for path.
-	 * @return a new URI with the updated value.
-	 * @throws java.net.URISyntaxException
-	 *             if URI couldn't be parsed from String
-	 */
+	/// <summary>Return a new URI matching this one, but with a different (raw) path.</summary>
+	/// <param name="n">the new value for path.</param>
+	/// <returns>a new URI with the updated value.</returns>
+	/// <remarks>Throws <c>java.net.URISyntaxException</c> if URI couldn't be parsed from String</remarks>
 	public virtual URIish SetRawPath(string n) {
 		URIish r = new URIish(this);
 		r.path = Unescape(n);
@@ -436,60 +385,39 @@ public class URIish {
 		return r;
 	}
 
-	/*
-	 * Get user name requested for transfer
-	 *
-	 * @return user name requested for transfer or null
-	 */
+	/// <summary>Get user name requested for transfer</summary>
+	/// <value>user name requested for transfer or null</value>
 	public virtual string User => user;
 
-	/*
-	 * Return a new URI matching this one, but with a different user.
-	 *
-	 * @param n
-	 *            the new value for user.
-	 * @return a new URI with the updated value.
-	 */
+	/// <summary>Return a new URI matching this one, but with a different user.</summary>
+	/// <param name="n">the new value for user.</param>
+	/// <returns>a new URI with the updated value.</returns>
 	public virtual URIish SetUser(string n) {
 		URIish r = new URIish(this);
 		r.user = n;
 		return r;
 	}
 
-	/*
-	 * Get password requested for transfer
-	 *
-	 * @return password requested for transfer or null
-	 */
+	/// <summary>Get password requested for transfer</summary>
+	/// <value>password requested for transfer or null</value>
 	public virtual string Pass => pass;
 
-	/*
-	 * Return a new URI matching this one, but with a different password.
-	 *
-	 * @param n
-	 *            the new value for password.
-	 * @return a new URI with the updated value.
-	 */
+	/// <summary>Return a new URI matching this one, but with a different password.</summary>
+	/// <param name="n">the new value for password.</param>
+	/// <returns>a new URI with the updated value.</returns>
 	public virtual URIish SetPass(string n) {
 		URIish r = new URIish(this);
 		r.pass = n;
 		return r;
 	}
 
-	/*
-	 * Get port number requested for transfer or -1 if not explicit
-	 *
-	 * @return port number requested for transfer or -1 if not explicit
-	 */
+	/// <summary>Get port number requested for transfer or -1 if not explicit</summary>
+	/// <value>port number requested for transfer or -1 if not explicit</value>
 	public virtual int Port => port;
 
-	/*
-	 * Return a new URI matching this one, but with a different port.
-	 *
-	 * @param n
-	 *            the new value for port.
-	 * @return a new URI with the updated value.
-	 */
+	/// <summary>Return a new URI matching this one, but with a different port.</summary>
+	/// <param name="n">the new value for port.</param>
+	/// <returns>a new URI with the updated value.</returns>
 	public virtual URIish SetPort(int n) {
 		URIish r = new URIish(this);
 		r.port = n > 0 ? n : -1;
@@ -558,11 +486,8 @@ public class URIish {
 		return a.Equals(b);
 	}
 
-	/*
-	 * Obtain the string form of the URI, with the password included.
-	 *
-	 * @return the URI, including its password field, if any.
-	 */
+	/// <summary>Obtain the string form of the URI, with the password included.</summary>
+	/// <returns>the URI, including its password field, if any.</returns>
 	public virtual string ToPrivateString() {
 		return Format(true, false);
 	}
@@ -619,65 +544,58 @@ public class URIish {
 		return r.ToString();
 	}
 
-	/*
-	 * Get the URI as an ASCII string.
-	 *
-	 * @return the URI as an ASCII string. Password is not included.
-	 */
+	/// <summary>Get the URI as an ASCII string.</summary>
+	/// <returns>the URI as an ASCII string. Password is not included.</returns>
 	public virtual string ToASCIIString() {
 		return Format(false, true);
 	}
 
-	/*
-	 * Convert the URI including password, formatted with only ASCII characters
-	 * such that it will be valid for use over the network.
-	 *
-	 * @return the URI including password, formatted with only ASCII characters
-	 *         such that it will be valid for use over the network.
-	 */
+	/// <summary>
+	/// Convert the URI including password, formatted with only ASCII characters
+	/// such that it will be valid for use over the network.
+	/// </summary>
+	/// <returns>
+	/// the URI including password, formatted with only ASCII characters
+	///         such that it will be valid for use over the network.
+	/// </returns>
 	public virtual string ToPrivateASCIIString() {
 		return Format(true, true);
 	}
 
-	/*
-	 * Get the "humanish" part of the path. Some examples of a 'humanish' part
-	 * for a full path:
-	 * <table border="1">
-	 * <caption>path vs. humanish path</caption>
-	 * <tr>
-	 * <th>Path</th>
-	 * <th>Humanish part</th>
-	 * </tr>
-	 * <tr>
-	 * <td><code>/path/to/repo.git</code></td>
-	 * <td rowspan="4"><code>repo</code></td>
-	 * </tr>
-	 * <tr>
-	 * <td><code>/path/to/repo.git/</code></td>
-	 * </tr>
-	 * <tr>
-	 * <td><code>/path/to/repo/.git</code></td>
-	 * </tr>
-	 * <tr>
-	 * <td><code>/path/to/repo/</code></td>
-	 * </tr>
-	 * <tr>
-	 * <td><code>localhost</code></td>
-	 * <td><code>ssh://localhost/</code></td>
-	 * </tr>
-	 * <tr>
-	 * <td><code>/path//to</code></td>
-	 * <td>an empty string</td>
-	 * </tr>
-	 * </table>
-	 *
-	 * @return the "humanish" part of the path. May be an empty string. Never
-	 *         {@code null}.
-	 * @throws java.lang.IllegalArgumentException
-	 *             if it's impossible to determine a humanish part, or path is
-	 *             {@code null} or empty
-	 * @see #getPath
-	 */
+	/// <summary>
+	/// Get the "humanish" part of the path. Some examples of a 'humanish' part
+	/// for a full path:
+	/// </summary>
+	/// <value>
+	/// the "humanish" part of the path. May be an empty string. Never
+	///         <c>null</c>.
+	/// </value>
+	/// <exception cref="System.ArgumentException">
+	/// if it's impossible to determine a humanish part, or path is
+	///             <c>null</c> or empty
+	/// </exception>
+	/// <seealso cref="URIish.Path"/>
+	/// <remarks>
+	/// path vs. humanish path
+	///
+	/// Path
+	/// Humanish part
+	///
+	/// <c>/path/to/repo.git</c>
+	/// <c>repo</c>
+	///
+	/// <c>/path/to/repo.git/</c>
+	///
+	/// <c>/path/to/repo/.git</c>
+	///
+	/// <c>/path/to/repo/</c>
+	///
+	/// <c>localhost</c>
+	/// <c>ssh://localhost/</c>
+	///
+	/// <c>/path//to</c>
+	/// an empty string
+	/// </remarks>
 	public virtual string HumanishName {
 		get {
 			string s = Path;

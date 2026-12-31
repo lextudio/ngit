@@ -16,6 +16,7 @@ using Git = NGit.Api.Git;
 using GitAPIException = NGit.Api.Errors.GitAPIException;
 using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
 using JGitText = NGit.Internal.JGitText;
+using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using PersonIdent = NGit.PersonIdent;
 using ProgressMonitor = NGit.ProgressMonitor;
@@ -25,23 +26,21 @@ using RepoText = NGit.Gitrepo.Internal.RepoText;
 using RevCommit = NGit.Revwalk.RevCommit;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * A class used to execute a repo command.
- *
- * This will parse a repo XML manifest, convert it into .gitmodules file and the
- * repository config file.
- *
- * If called against a bare repository, it will replace all the existing content
- * of the repository with the contents populated from the manifest.
- *
- * repo manifest allows projects overlapping, e.g. one project's manifestPath is
- * &quot;foo&quot; and another project's manifestPath is &quot;foo/bar&quot;. This won't
- * work in git submodule, so we'll skip all the sub projects
- * (&quot;foo/bar&quot; in the example) while converting.
- *
- * @see <a href="https://gerrit.googlesource.com/git-repo/">git-repo project page</a>
- * @since 3.4
- */
+/// <summary>
+/// A class used to execute a repo command.
+///
+/// This will parse a repo XML manifest, convert it into .gitmodules file and the
+/// repository config file.
+///
+/// If called against a bare repository, it will replace all the existing content
+/// of the repository with the contents populated from the manifest.
+///
+/// repo manifest allows projects overlapping, e.g. one project's manifestPath is
+/// &quot;foo&quot; and another project's manifestPath is &quot;foo/bar&quot;. This won't
+/// work in git submodule, so we'll skip all the sub projects
+/// (&quot;foo/bar&quot; in the example) while converting.
+/// </summary>
+/// <seealso href="https://gerrit.googlesource.com/git-repo/"/>
 public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 	private string manifestPath;
 
@@ -69,98 +68,82 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 
 	private readonly List<BareSuperprojectWriter.ExtraContent> extraContents = new ArrayList<BareSuperprojectWriter.ExtraContent>();
 
-	/*
-	 * A callback to get ref sha1 of a repository from its uri.
-	 *
-	 * We provided a default implementation {@link DefaultRemoteReader} to
-	 * use ls-remote command to read the sha1 from the repository and clone the
-	 * repository to read the file. Callers may have their own quicker
-	 * implementation.
-	 *
-	 * @since 3.4
-	 */
+	/// <summary>
+	/// A callback to get ref sha1 of a repository from its uri.
+	///
+	/// We provided a default implementation <see cref="RepoCommand.DefaultRemoteReader"/> to
+	/// use ls-remote command to read the sha1 from the repository and clone the
+	/// repository to read the file. Callers may have their own quicker
+	/// implementation.
+	/// </summary>
 	public interface RemoteReader {
-		/*
-		 * Read a remote ref sha1.
-		 *
-		 * @param uri
-		 *            The URI of the remote repository
-		 * @param ref
-		 *            Name of the ref to lookup. May be a short-hand form, e.g.
-		 *            "master" which is automatically expanded to
-		 *            "refs/heads/master" if "refs/heads/master" already exists.
-		 * @return the sha1 of the remote repository, or null if the ref does
-		 *         not exist.
-		 * @throws GitAPIException
-		 *             a JGit API exception
-		 */
+		/// <summary>Read a remote ref sha1.</summary>
+		/// <param name="uri">The URI of the remote repository</param>
+		/// <param name="ref">
+		/// Name of the ref to lookup. May be a short-hand form, e.g.
+		///            "master" which is automatically expanded to
+		///            "refs/heads/master" if "refs/heads/master" already exists.
+		/// </param>
+		/// <returns>
+		/// the sha1 of the remote repository, or null if the ref does
+		///         not exist.
+		/// </returns>
+		/// <exception cref="GitAPIException">a JGit API exception</exception>
 		ObjectId Sha1(string uri, string @ref);
 
-		/*
-		 * Read contents and mode (i.e. permissions) of the file from a remote
-		 * repository.
-		 *
-		 * @param uri
-		 *            The URI of the remote repository
-		 * @param ref
-		 *            Name of the ref to lookup. May be a short-hand form, e.g.
-		 *            "master" which is automatically expanded to
-		 *            "refs/heads/master" if "refs/heads/master" already exists.
-		 * @param path
-		 *            The relative path (inside the repo) to the file to read
-		 * @return The contents and file mode of the file in the given
-		 *         repository and branch. Never null.
-		 * @throws GitAPIException
-		 *             If the ref have an invalid or ambiguous name, or it does
-		 *             not exist in the repository,
-		 * @throws IOException
-		 *             If the object does not exist or is too large
-		 * @since 5.2
-		 */
+		/// <summary>
+		/// Read contents and mode (i.e. permissions) of the file from a remote
+		/// repository.
+		/// </summary>
+		/// <param name="uri">The URI of the remote repository</param>
+		/// <param name="ref">
+		/// Name of the ref to lookup. May be a short-hand form, e.g.
+		///            "master" which is automatically expanded to
+		///            "refs/heads/master" if "refs/heads/master" already exists.
+		/// </param>
+		/// <param name="path">The relative path (inside the repo) to the file to read</param>
+		/// <returns>
+		/// The contents and file mode of the file in the given
+		///         repository and branch. Never null.
+		/// </returns>
+		/// <exception cref="GitAPIException">
+		/// If the ref have an invalid or ambiguous name, or it does
+		///             not exist in the repository,
+		/// </exception>
+		/// <exception cref="System.IO.IOException">If the object does not exist or is too large</exception>
 		RepoCommand.RemoteFile ReadFileWithMode(string uri, string @ref, string path);
 	}
 
-	/*
-	 * Read-only view of contents and file mode (i.e. permissions) for a file in
-	 * a remote repository.
-	 *
-	 * @since 5.2
-	 */
+	/// <summary>
+	/// Read-only view of contents and file mode (i.e. permissions) for a file in
+	/// a remote repository.
+	/// </summary>
 	public sealed class RemoteFile {
 		internal readonly byte[] contents;
 
 		internal readonly global::NGit.FileMode fileMode;
 
-		/*
-		 * @param contents
-		 *            Raw contents of the file.
-		 * @param fileMode
-		 *            Git file mode for this file (e.g. executable or regular)
-		 */
+		/// <param name="contents">Raw contents of the file.</param>
+		/// <param name="fileMode">Git file mode for this file (e.g. executable or regular)</param>
 		public RemoteFile(byte[] contents, global::NGit.FileMode fileMode) {
 			this.contents = Objects.RequireNonNull<byte[]>(contents);
 			this.fileMode = Objects.RequireNonNull<global::NGit.FileMode>(fileMode);
 		}
 
-		/*
-		 * Contents of the file.
-		 * <p>
-		 * Callers who receive this reference must not modify its contents (as
-		 * it can point to internal cached data).
-		 *
-		 * @return Raw contents of the file. Do not modify it.
-		 */
+		/// <summary>Contents of the file.</summary>
+		/// <value>Raw contents of the file. Do not modify it.</value>
+		/// <remarks>
+		/// Callers who receive this reference must not modify its contents (as
+		/// it can point to internal cached data).
+		/// </remarks>
 		public byte[] Contents => contents;
 
-		/*
-		 * Get file mode
-		 *
-		 * @return Git file mode for this file (e.g. executable or regular)
-		 */
+		/// <summary>Get file mode</summary>
+		/// <value>Git file mode for this file (e.g. executable or regular)</value>
 		public global::NGit.FileMode FileMode => fileMode;
 	}
 
-	/* A default implementation of {@link RemoteReader} callback. */
+	/// <summary>A default implementation of <see cref="RepoCommand.RemoteReader"/> callback.</summary>
 	public class DefaultRemoteReader : RepoCommand.RemoteReader {
 		public virtual ObjectId Sha1(string uri, string @ref) {
 			Map<string, Ref> map = Git.LsRemoteRepository().SetRemote(uri).CallAsMap();
@@ -203,69 +186,52 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 		}
 	}
 
-	/*
-	 * Constructor for RepoCommand
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for RepoCommand</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	public RepoCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	/*
-	 * Set path to the manifest XML file.
-	 * <p>
-	 * Calling {@link #setInputStream} will ignore the path set here.
-	 *
-	 * @param path
-	 *            (with <code>/</code> as separator)
-	 * @return this command
-	 */
+	/// <summary>Set path to the manifest XML file.</summary>
+	/// <param name="path">(with <c>/</c> as separator)</param>
+	/// <returns>this command</returns>
+	/// <remarks>Calling <see cref="RepoCommand.SetInputStream"/> will ignore the path set here.</remarks>
 	public virtual RepoCommand SetPath(string path) {
 		this.manifestPath = path;
 		return this;
 	}
 
-	/*
-	 * Set the input stream to the manifest XML.
-	 * <p>
-	 * Setting inputStream will ignore the path set. It will be closed in
-	 * {@link #call}.
-	 *
-	 * @param inputStream a {@link java.io.InputStream} object.
-	 * @return this command
-	 * @since 3.5
-	 */
+	/// <summary>Set the input stream to the manifest XML.</summary>
+	/// <param name="inputStream">a <c>java.io.InputStream</c> object.</param>
+	/// <returns>this command</returns>
+	/// <remarks>
+	/// Setting inputStream will ignore the path set. It will be closed in
+	/// <c>call</c>.
+	/// </remarks>
 	public virtual RepoCommand SetInputStream(InputStream inputStream) {
 		this.inputStream = inputStream;
 		return this;
 	}
 
-	/*
-	 * Set base URI of the paths inside the XML. This is typically the name of
-	 * the directory holding the manifest repository, eg. for
-	 * https://android.googlesource.com/platform/manifest, this should be
-	 * /platform (if you would run this on android.googlesource.com) or
-	 * https://android.googlesource.com/platform elsewhere.
-	 *
-	 * @param uri
-	 *            the base URI
-	 * @return this command
-	 */
+	/// <summary>
+	/// Set base URI of the paths inside the XML. This is typically the name of
+	/// the directory holding the manifest repository, eg. for
+	/// https://android.googlesource.com/platform/manifest, this should be
+	/// /platform (if you would run this on android.googlesource.com) or
+	/// https://android.googlesource.com/platform elsewhere.
+	/// </summary>
+	/// <param name="uri">the base URI</param>
+	/// <returns>this command</returns>
 	public virtual RepoCommand SetURI(string uri) {
 		this.baseUri = uri;
 		return this;
 	}
 
-	/*
-	 * Set the URI of the superproject (this repository), so the .gitmodules
-	 * file can specify the submodule URLs relative to the superproject.
-	 *
-	 * @param uri
-	 *            the URI of the repository holding the superproject.
-	 * @return this command
-	 * @since 4.8
-	 */
+	/// <summary>
+	/// Set the URI of the superproject (this repository), so the .gitmodules
+	/// file can specify the submodule URLs relative to the superproject.
+	/// </summary>
+	/// <param name="uri">the URI of the repository holding the superproject.</param>
+	/// <returns>this command</returns>
 	public virtual RepoCommand SetTargetURI(string uri) {
 		// The repo name is interpreted as a directory, for example
 		// Gerrit (http://gerrit.googlesource.com/gerrit) has a
@@ -276,196 +242,162 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 		return this;
 	}
 
-	/*
-	 * Set groups to sync
-	 *
-	 * @param groups groups separated by comma, examples: default|all|G1,-G2,-G3
-	 * @return this command
-	 */
+	/// <summary>Set groups to sync</summary>
+	/// <param name="groups">groups separated by comma, examples: default|all|G1,-G2,-G3</param>
+	/// <returns>this command</returns>
 	public virtual RepoCommand SetGroups(string groups) {
 		this.groupsParam = groups;
 		return this;
 	}
 
-	/*
-	 * Set default branch.
-	 * <p>
-	 * This is generally the name of the branch the manifest file was in. If
-	 * there's no default revision (branch) specified in manifest and no
-	 * revision specified in project, this branch will be used.
-	 *
-	 * @param branch
-	 *            a branch name
-	 * @return this command
-	 */
+	/// <summary>Set default branch.</summary>
+	/// <param name="branch">a branch name</param>
+	/// <returns>this command</returns>
+	/// <remarks>
+	/// This is generally the name of the branch the manifest file was in. If
+	/// there's no default revision (branch) specified in manifest and no
+	/// revision specified in project, this branch will be used.
+	/// </remarks>
 	public virtual RepoCommand SetBranch(string branch) {
 		this.branch = branch;
 		return this;
 	}
 
-	/*
-	 * Set target branch.
-	 * <p>
-	 * This is the target branch of the super project to be updated. If not set,
-	 * default is HEAD.
-	 * <p>
-	 * For non-bare repositories, HEAD will always be used and this will be
-	 * ignored.
-	 *
-	 * @param branch
-	 *            branch name
-	 * @return this command
-	 * @since 4.1
-	 */
+	/// <summary>Set target branch.</summary>
+	/// <param name="branch">branch name</param>
+	/// <returns>this command</returns>
+	/// <remarks>
+	/// <para>
+	/// This is the target branch of the super project to be updated. If not set,
+	/// default is HEAD.
+	/// </para><para>
+	/// For non-bare repositories, HEAD will always be used and this will be
+	/// ignored.</para>
+	/// </remarks>
 	public virtual RepoCommand SetTargetBranch(string branch) {
 		this.targetBranch = Constants.R_HEADS + branch;
 		return this;
 	}
 
-	/*
-	 * Set whether the branch name should be recorded in .gitmodules.
-	 * <p>
-	 * Submodule entries in .gitmodules can include a "branch" field
-	 * to indicate what remote branch each submodule tracks.
-	 * <p>
-	 * That field is used by "git submodule update --remote" to update
-	 * to the tip of the tracked branch when asked and by Gerrit to
-	 * update the superproject when a change on that branch is merged.
-	 * <p>
-	 * Subprojects that request a specific commit or tag will not have
-	 * a branch name recorded.
-	 * <p>
-	 * Not implemented for non-bare repositories.
-	 *
-	 * @param enable Whether to record the branch name
-	 * @return this command
-	 * @since 4.2
-	 */
+	/// <summary>Set whether the branch name should be recorded in .gitmodules.</summary>
+	/// <param name="enable">Whether to record the branch name</param>
+	/// <returns>this command</returns>
+	/// <remarks>
+	/// <para>
+	/// Submodule entries in .gitmodules can include a "branch" field
+	/// to indicate what remote branch each submodule tracks.
+	/// </para><para>
+	/// That field is used by "git submodule update --remote" to update
+	/// to the tip of the tracked branch when asked and by Gerrit to
+	/// update the superproject when a change on that branch is merged.
+	/// </para><para>
+	/// Subprojects that request a specific commit or tag will not have
+	/// a branch name recorded.
+	/// </para><para>
+	/// Not implemented for non-bare repositories.</para>
+	/// </remarks>
 	public virtual RepoCommand SetRecordRemoteBranch(bool enable) {
 		this.bareWriterConfig.recordRemoteBranch = enable;
 		return this;
 	}
 
-	/*
-	 * Set whether the labels field should be recorded as a label in
-	 * .gitattributes.
-	 * <p>
-	 * Not implemented for non-bare repositories.
-	 *
-	 * @param enable Whether to record the labels in the .gitattributes
-	 * @return this command
-	 * @since 4.4
-	 */
+	/// <summary>
+	/// Set whether the labels field should be recorded as a label in
+	/// .gitattributes.
+	/// </summary>
+	/// <param name="enable">Whether to record the labels in the .gitattributes</param>
+	/// <returns>this command</returns>
+	/// <remarks>Not implemented for non-bare repositories.</remarks>
 	public virtual RepoCommand SetRecordSubmoduleLabels(bool enable) {
 		this.bareWriterConfig.recordSubmoduleLabels = enable;
 		return this;
 	}
 
-	/*
-	 * Set whether the clone-depth field should be recorded as a shallow
-	 * recommendation in .gitmodules.
-	 * <p>
-	 * Not implemented for non-bare repositories.
-	 *
-	 * @param enable Whether to record the shallow recommendation.
-	 * @return this command
-	 * @since 4.4
-	 */
+	/// <summary>
+	/// Set whether the clone-depth field should be recorded as a shallow
+	/// recommendation in .gitmodules.
+	/// </summary>
+	/// <param name="enable">Whether to record the shallow recommendation.</param>
+	/// <returns>this command</returns>
+	/// <remarks>Not implemented for non-bare repositories.</remarks>
 	public virtual RepoCommand SetRecommendShallow(bool enable) {
 		this.bareWriterConfig.recordShallowSubmodules = enable;
 		return this;
 	}
 
-	/*
-	 * The progress monitor associated with the clone operation. By default,
-	 * this is set to <code>NullProgressMonitor</code>
-	 *
-	 * @see org.eclipse.jgit.lib.NullProgressMonitor
-	 * @param monitor
-	 *            a {@link org.eclipse.jgit.lib.ProgressMonitor}
-	 * @return this command
-	 */
+	/// <summary>
+	/// The progress monitor associated with the clone operation. By default,
+	/// this is set to <c>NullProgressMonitor</c>
+	/// </summary>
+	/// <seealso cref="NullProgressMonitor"/>
+	/// <param name="monitor">a <see cref="ProgressMonitor"/></param>
+	/// <returns>this command</returns>
 	public virtual RepoCommand SetProgressMonitor(ProgressMonitor monitor) {
 		this.monitor = monitor;
 		return this;
 	}
 
-	/*
-	 * Set whether to skip projects whose commits don't exist remotely.
-	 * <p>
-	 * When set to true, we'll just skip the manifest entry and continue
-	 * on to the next one.
-	 * <p>
-	 * When set to false (default), we'll throw an error when remote
-	 * failures occur.
-	 * <p>
-	 * Not implemented for non-bare repositories.
-	 *
-	 * @param ignore Whether to ignore the remote failures.
-	 * @return this command
-	 * @since 4.3
-	 */
+	/// <summary>Set whether to skip projects whose commits don't exist remotely.</summary>
+	/// <param name="ignore">Whether to ignore the remote failures.</param>
+	/// <returns>this command</returns>
+	/// <remarks>
+	/// <para>
+	/// When set to true, we'll just skip the manifest entry and continue
+	/// on to the next one.
+	/// </para><para>
+	/// When set to false (default), we'll throw an error when remote
+	/// failures occur.
+	/// </para><para>
+	/// Not implemented for non-bare repositories.</para>
+	/// </remarks>
 	public virtual RepoCommand SetIgnoreRemoteFailures(bool ignore) {
 		this.bareWriterConfig.ignoreRemoteFailures = ignore;
 		return this;
 	}
 
-	/*
-	 * Set the author/committer for the bare repository commit.
-	 * <p>
-	 * For non-bare repositories, the current user will be used and this will be
-	 * ignored.
-	 *
-	 * @param author
-	 *            the author's {@link org.eclipse.jgit.lib.PersonIdent}
-	 * @return this command
-	 */
+	/// <summary>Set the author/committer for the bare repository commit.</summary>
+	/// <param name="author">the author's <see cref="PersonIdent"/></param>
+	/// <returns>this command</returns>
+	/// <remarks>
+	/// For non-bare repositories, the current user will be used and this will be
+	/// ignored.
+	/// </remarks>
 	public virtual RepoCommand SetAuthor(PersonIdent author) {
 		this.author = author;
 		return this;
 	}
 
-	/*
-	 * Set the GetHeadFromUri callback.
-	 *
-	 * This is only used in bare repositories.
-	 *
-	 * @param callback
-	 *            a {@link org.eclipse.jgit.gitrepo.RepoCommand.RemoteReader}
-	 *            object.
-	 * @return this command
-	 */
+	/// <summary>
+	/// Set the GetHeadFromUri callback.
+	///
+	/// This is only used in bare repositories.
+	/// </summary>
+	/// <param name="callback">
+	/// a <see cref="RepoCommand.RemoteReader"/>
+	///            object.
+	/// </param>
+	/// <returns>this command</returns>
 	public virtual RepoCommand SetRemoteReader(RepoCommand.RemoteReader callback) {
 		this.callback = callback;
 		return this;
 	}
 
-	/*
-	 * Set the IncludedFileReader callback.
-	 *
-	 * @param reader
-	 *            a
-	 *            {@link org.eclipse.jgit.gitrepo.ManifestParser.IncludedFileReader}
-	 *            object.
-	 * @return this command
-	 * @since 4.0
-	 */
+	/// <summary>Set the IncludedFileReader callback.</summary>
+	/// <param name="reader">
+	/// a
+	///            <see cref="ManifestParser.IncludedFileReader"/>
+	///            object.
+	/// </param>
+	/// <returns>this command</returns>
 	public virtual RepoCommand SetIncludedFileReader(ManifestParser.IncludedFileReader reader) {
 		this.includedReader = reader;
 		return this;
 	}
 
-	/*
-	 * Create a file with the given content in the destination repository
-	 *
-	 * @param path
-	 *            where to create the file in the destination repository
-	 * @param contents
-	 *            content for the create file
-	 * @return this command
-	 *
-	 * @since 6.1
-	 */
+	/// <summary>Create a file with the given content in the destination repository</summary>
+	/// <param name="path">where to create the file in the destination repository</param>
+	/// <param name="contents">content for the create file</param>
+	/// <returns>this command</returns>
 	public virtual RepoCommand AddToDestination(string path, string contents) {
 		this.extraContents.Add(new BareSuperprojectWriter.ExtraContent(path, contents));
 		return this;
@@ -514,13 +446,9 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 		return writer_1.Write(filteredProjects);
 	}
 
-	/*
-	 * Rename the projects if there's a conflict when converted to submodules.
-	 *
-	 * @param projects
-	 *            parsed projects
-	 * @return projects that are renamed if necessary
-	 */
+	/// <summary>Rename the projects if there's a conflict when converted to submodules.</summary>
+	/// <param name="projects">parsed projects</param>
+	/// <returns>projects that are renamed if necessary</returns>
 	private List<RepoProject> RenameProjects(List<RepoProject> projects) {
 		Map<string, List<RepoProject>> m = new TreeMap<string, List<RepoProject>>();
 		foreach (RepoProject proj in projects) {

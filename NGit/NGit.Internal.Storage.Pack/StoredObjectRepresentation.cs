@@ -12,60 +12,60 @@ namespace NGit.Internal.Storage.Pack;
 using Sharpen;
 using ObjectId = NGit.ObjectId;
 
-/*
- * An object representation
- * {@link org.eclipse.jgit.internal.storage.pack.PackWriter} can consider for
- * packing.
- */
+/// <summary>
+/// An object representation
+/// <see cref="PackWriter"/> can consider for
+/// packing.
+/// </summary>
 public class StoredObjectRepresentation {
-	/* Special unknown value for {@link #getWeight()}. */
+	/// <summary>Special unknown value for <see cref="StoredObjectRepresentation.Weight"/>.</summary>
 	public const int WEIGHT_UNKNOWN = Integer.MAX_VALUE;
 
-	/* Stored in pack format, as a delta to another object. */
+	/// <summary>Stored in pack format, as a delta to another object.</summary>
 	public const int PACK_DELTA = 0;
 
-	/* Stored in pack format, without delta. */
+	/// <summary>Stored in pack format, without delta.</summary>
 	public const int PACK_WHOLE = 1;
 
-	/* Only available after inflating to canonical format. */
+	/// <summary>Only available after inflating to canonical format.</summary>
 	public const int FORMAT_OTHER = 2;
 
-	/*
-	 * Get relative size of this object's packed form.
-	 *
-	 * @return relative size of this object's packed form. The special value
-	 *         {@link #WEIGHT_UNKNOWN} can be returned to indicate the
-	 *         implementation doesn't know, or cannot supply the weight up
-	 *         front.
-	 */
+	/// <summary>Get relative size of this object's packed form.</summary>
+	/// <value>
+	/// relative size of this object's packed form. The special value
+	///         <see cref="StoredObjectRepresentation.WEIGHT_UNKNOWN"/> can be returned to indicate the
+	///         implementation doesn't know, or cannot supply the weight up
+	///         front.
+	/// </value>
 	public virtual int Weight => WEIGHT_UNKNOWN;
 
-	/*
-	 * Get the storage format type
-	 *
-	 * @return the storage format type, which must be one of
-	 *         {@link #PACK_DELTA}, {@link #PACK_WHOLE}, or
-	 *         {@link #FORMAT_OTHER}.
-	 */
+	/// <summary>Get the storage format type</summary>
+	/// <value>
+	/// the storage format type, which must be one of
+	///         <see cref="StoredObjectRepresentation.PACK_DELTA"/>, <see cref="StoredObjectRepresentation.PACK_WHOLE"/>, or
+	///         <see cref="StoredObjectRepresentation.FORMAT_OTHER"/>.
+	/// </value>
 	public virtual int Format => FORMAT_OTHER;
 
-	/*
-	 * Get identity of the object this delta applies to in order to recover the
-	 * original object content.
-	 *
-	 * @return identity of the object this delta applies to in order to recover
-	 *         the original object content. This method should only be called if
-	 *         {@link #getFormat()} returned {@link #PACK_DELTA}.
-	 */
+	/// <summary>
+	/// Get identity of the object this delta applies to in order to recover the
+	/// original object content.
+	/// </summary>
+	/// <value>
+	/// identity of the object this delta applies to in order to recover
+	///         the original object content. This method should only be called if
+	///         <see cref="StoredObjectRepresentation.Format"/> returned <see cref="StoredObjectRepresentation.PACK_DELTA"/>.
+	/// </value>
 	public virtual ObjectId DeltaBase => null;
 
-	/*
-	 * Whether the current representation of the object has had delta
-	 * compression attempted on it.
-	 *
-	 * @return whether the current representation of the object has had delta
-	 *         compression attempted on it.
-	 */
+	/// <summary>
+	/// Whether the current representation of the object has had delta
+	/// compression attempted on it.
+	/// </summary>
+	/// <returns>
+	/// whether the current representation of the object has had delta
+	///         compression attempted on it.
+	/// </returns>
 	public virtual bool WasDeltaAttempted() {
 		int fmt = Format;
 		return fmt == PACK_DELTA || fmt == PACK_WHOLE;

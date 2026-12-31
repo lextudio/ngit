@@ -12,15 +12,11 @@ namespace NGit.Revwalk;
 
 using Sharpen;
 
-/*
- * A queue of commits in LIFO order.
- */
+/// <summary>A queue of commits in LIFO order.</summary>
 public class LIFORevQueue : BlockRevQueue {
 	private BlockRevQueue.Block head;
 
-	/*
-	 * Create an empty LIFO queue.
-	 */
+	/// <summary>Create an empty LIFO queue.</summary>
 	public LIFORevQueue() : base(false) {
 	}
 

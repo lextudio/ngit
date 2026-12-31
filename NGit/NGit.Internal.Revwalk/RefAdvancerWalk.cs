@@ -18,27 +18,18 @@ using RevObject = NGit.Revwalk.RevObject;
 using RevSort = NGit.Revwalk.RevSort;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Walk from some commits and find where to they enter a pack
- */
+/// <summary>Walk from some commits and find where to they enter a pack</summary>
 public class RefAdvancerWalk {
 	private readonly Repository db;
 
 	private readonly RefAdvancerWalk.InPackPredicate includeP;
 
-	/*
-	 * True when the commit is in the target set
-	 */
+	/// <summary>True when the commit is in the target set</summary>
 	public interface InPackPredicate {
-		/*
-		 * Check if the commit belongs to the "pack" (target set of objects)
-		 *
-		 * @param c
-		 *            a commit
-		 * @return true if the commit is in the set
-		 * @throws IOException
-		 *             an error reading data
-		 */
+		/// <summary>Check if the commit belongs to the "pack" (target set of objects)</summary>
+		/// <param name="c">a commit</param>
+		/// <returns>true if the commit is in the set</returns>
+		/// <exception cref="System.IO.IOException">an error reading data</exception>
 		bool Test(RevCommit c);
 	}
 
@@ -48,14 +39,9 @@ public class RefAdvancerWalk {
 		}
 	}
 
-	/*
-	 * Constructor
-	 *
-	 * @param db
-	 *            a repository
-	 * @param include
-	 *            predicate telling if a commit in the target set
-	 */
+	/// <summary>Constructor</summary>
+	/// <param name="db">a repository</param>
+	/// <param name="include">predicate telling if a commit in the target set</param>
 	public RefAdvancerWalk(Repository db, RefAdvancerWalk.InPackPredicate include) {
 		this.db = db;
 		this.includeP = include;
@@ -68,19 +54,16 @@ public class RefAdvancerWalk {
 		return rw;
 	}
 
-	/*
-	 * Advance the tips to their first commit inside the pack
-	 *
-	 * @param allTips
-	 *            tips of interesting refs
-	 * @return first commit(s) where the tips enter the pack. A tips may
-	 *         translate into 0 commits (it doesn't enter the pack in its
-	 *         history), 1 commit (a linear history) or n commits (merges lead
-	 *         to multiple histories into the pack). A tip already inside the
-	 *         pack is returned as it is.
-	 * @throws IOException
-	 *             error browsing history
-	 */
+	/// <summary>Advance the tips to their first commit inside the pack</summary>
+	/// <param name="allTips">tips of interesting refs</param>
+	/// <returns>
+	/// first commit(s) where the tips enter the pack. A tips may
+	///         translate into 0 commits (it doesn't enter the pack in its
+	///         history), 1 commit (a linear history) or n commits (merges lead
+	///         to multiple histories into the pack). A tip already inside the
+	///         pack is returned as it is.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">error browsing history</exception>
 	public virtual Set<RevCommit> Advance(List<ObjectId> allTips) {
 		Set<RevCommit> tipsInMidx = new HashSet<RevCommit>(allTips.Size());
 		using (RevWalk rw = CreateRevWalk())

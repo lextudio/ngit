@@ -11,103 +11,101 @@ namespace NGit.Internal.Storage.Dfs;
 
 using Sharpen;
 
-/*
- * IO statistics for a {@link org.eclipse.jgit.internal.storage.dfs.DfsReader}.
- */
+/// <summary>IO statistics for a <see cref="DfsReader"/>.</summary>
 public class DfsReaderIoStats {
-	/* POJO to accumulate IO statistics. */
+	/// <summary>POJO to accumulate IO statistics.</summary>
 	public class Accumulator {
-		/* Number of times the reader explicitly called scanPacks. */
+		/// <summary>Number of times the reader explicitly called scanPacks.</summary>
 		internal long scanPacks;
 
-		/* Total number of cache hits for pack indexes. */
+		/// <summary>Total number of cache hits for pack indexes.</summary>
 		internal long idxCacheHit;
 
-		/* Total number of cache hits for reverse indexes. */
+		/// <summary>Total number of cache hits for reverse indexes.</summary>
 		internal long ridxCacheHit;
 
-		/* Total number of cache hits for bitmap indexes. */
+		/// <summary>Total number of cache hits for bitmap indexes.</summary>
 		internal long bitmapCacheHit;
 
-		/* Total number of cache hits for commit graphs. */
+		/// <summary>Total number of cache hits for commit graphs.</summary>
 		internal long commitGraphCacheHit;
 
-		/* Total number of cache hits for object size indexes. */
+		/// <summary>Total number of cache hits for object size indexes.</summary>
 		internal long objectSizeIndexCacheHit;
 
-		/* Total number of complete pack indexes read into memory. */
+		/// <summary>Total number of complete pack indexes read into memory.</summary>
 		internal long readIdx;
 
-		/* Total number of reverse indexes added into memory. */
+		/// <summary>Total number of reverse indexes added into memory.</summary>
 		internal long readReverseIdx;
 
-		/* Total number of complete bitmap indexes read into memory. */
+		/// <summary>Total number of complete bitmap indexes read into memory.</summary>
 		internal long readBitmap;
 
-		/* Total number of complete commit graphs read into memory. */
+		/// <summary>Total number of complete commit graphs read into memory.</summary>
 		internal long readCommitGraph;
 
-		/* Total number of object size indexes added into memory. */
+		/// <summary>Total number of object size indexes added into memory.</summary>
 		internal long readObjectSizeIndex;
 
-		/* Total number of bytes read from pack indexes. */
+		/// <summary>Total number of bytes read from pack indexes.</summary>
 		internal long readIdxBytes;
 
-		/* Total number of bytes read from bitmap indexes. */
+		/// <summary>Total number of bytes read from bitmap indexes.</summary>
 		internal long readBitmapIdxBytes;
 
-		/* Total number of bytes read from commit graphs. */
+		/// <summary>Total number of bytes read from commit graphs.</summary>
 		internal long readCommitGraphBytes;
 
-		/* Total numer of bytes read from object size index */
+		/// <summary>Total numer of bytes read from object size index</summary>
 		internal long readObjectSizeIndexBytes;
 
-		/* Total microseconds spent reading pack indexes. */
+		/// <summary>Total microseconds spent reading pack indexes.</summary>
 		internal long readIdxMicros;
 
-		/* Total microseconds spent creating reverse indexes. */
+		/// <summary>Total microseconds spent creating reverse indexes.</summary>
 		internal long readReverseIdxMicros;
 
-		/* Total microseconds spent reading bitmap indexes. */
+		/// <summary>Total microseconds spent reading bitmap indexes.</summary>
 		internal long readBitmapIdxMicros;
 
-		/* Total microseconds spent creating commit graphs. */
+		/// <summary>Total microseconds spent creating commit graphs.</summary>
 		internal long readCommitGraphMicros;
 
-		/* Total microseconds spent creating object size indexes */
+		/// <summary>Total microseconds spent creating object size indexes</summary>
 		internal long readObjectSizeIndexMicros;
 
-		/* Total number of block cache hits. */
+		/// <summary>Total number of block cache hits.</summary>
 		internal long blockCacheHit;
 
-		/*
-		 * Total number of discrete blocks actually read from pack file(s), that is,
-		 * block cache misses.
-		 */
+		/// <summary>
+		/// Total number of discrete blocks actually read from pack file(s), that is,
+		/// block cache misses.
+		/// </summary>
 		internal long readBlock;
 
-		/*
-		 * Total number of compressed bytes read during cache misses, as block sized
-		 * units.
-		 */
+		/// <summary>
+		/// Total number of compressed bytes read during cache misses, as block sized
+		/// units.
+		/// </summary>
 		internal long readBlockBytes;
 
-		/* Total microseconds spent reading {@link #readBlock} blocks. */
+		/// <summary>Total microseconds spent reading <c>readBlock</c> blocks.</summary>
 		internal long readBlockMicros;
 
-		/* Total number of bytes decompressed. */
+		/// <summary>Total number of bytes decompressed.</summary>
 		internal long inflatedBytes;
 
-		/* Total microseconds spent inflating compressed bytes. */
+		/// <summary>Total microseconds spent inflating compressed bytes.</summary>
 		internal long inflationMicros;
 
-		/* Count of queries for the size of an object via #isNotLargerThan */
+		/// <summary>Count of queries for the size of an object via #isNotLargerThan</summary>
 		internal long isNotLargerThanCallCount;
 
-		/* Object was below threshold in the object size index */
+		/// <summary>Object was below threshold in the object size index</summary>
 		internal long objectSizeIndexMiss;
 
-		/* Object size found in the object size index */
+		/// <summary>Object size found in the object size index</summary>
 		internal long objectSizeIndexHit;
 
 		internal Accumulator() {
@@ -120,218 +118,140 @@ public class DfsReaderIoStats {
 		this.stats = stats;
 	}
 
-	/*
-	 * Get number of times the reader explicitly called scanPacks.
-	 *
-	 * @return number of times the reader explicitly called scanPacks.
-	 */
+	/// <summary>Get number of times the reader explicitly called scanPacks.</summary>
+	/// <value>number of times the reader explicitly called scanPacks.</value>
 	public virtual long ScanPacks => stats.scanPacks;
 
-	/*
-	 * Get total number of pack index cache hits.
-	 *
-	 * @return total number of pack index cache hits.
-	 */
+	/// <summary>Get total number of pack index cache hits.</summary>
+	/// <value>total number of pack index cache hits.</value>
 	public virtual long PackIndexCacheHits => stats.idxCacheHit;
 
-	/*
-	 * Get total number of reverse index cache hits.
-	 *
-	 * @return total number of reverse index cache hits.
-	 */
+	/// <summary>Get total number of reverse index cache hits.</summary>
+	/// <value>total number of reverse index cache hits.</value>
 	public virtual long ReverseIndexCacheHits => stats.ridxCacheHit;
 
-	/*
-	 * Get total number of bitmap index cache hits.
-	 *
-	 * @return total number of bitmap index cache hits.
-	 */
+	/// <summary>Get total number of bitmap index cache hits.</summary>
+	/// <value>total number of bitmap index cache hits.</value>
 	public virtual long BitmapIndexCacheHits => stats.bitmapCacheHit;
 
-	/*
-	 * Get total number of commit graph cache hits.
-	 *
-	 * @return total number of commit graph cache hits.
-	 */
+	/// <summary>Get total number of commit graph cache hits.</summary>
+	/// <value>total number of commit graph cache hits.</value>
 	public virtual long CommitGraphCacheHits => stats.commitGraphCacheHit;
 
-	/*
-	 * Get total number of object size index cache hits.
-	 *
-	 * @return total number of object size index cache hits.
-	 */
+	/// <summary>Get total number of object size index cache hits.</summary>
+	/// <value>total number of object size index cache hits.</value>
 	public virtual long ObjectSizeIndexCacheHits => stats.objectSizeIndexCacheHit;
 
-	/*
-	 * Get total number of complete pack indexes read into memory.
-	 *
-	 * @return total number of complete pack indexes read into memory.
-	 */
+	/// <summary>Get total number of complete pack indexes read into memory.</summary>
+	/// <value>total number of complete pack indexes read into memory.</value>
 	public virtual long ReadPackIndexCount => stats.readIdx;
 
-	/*
-	 * Get total number of times the reverse index was computed.
-	 *
-	 * @return total number of reverse index was computed.
-	 */
+	/// <summary>Get total number of times the reverse index was computed.</summary>
+	/// <value>total number of reverse index was computed.</value>
 	public virtual long ReadReverseIndexCount => stats.readReverseIdx;
 
-	/*
-	 * Get total number of complete bitmap indexes read into memory.
-	 *
-	 * @return total number of complete bitmap indexes read into memory.
-	 */
+	/// <summary>Get total number of complete bitmap indexes read into memory.</summary>
+	/// <value>total number of complete bitmap indexes read into memory.</value>
 	public virtual long ReadBitmapIndexCount => stats.readBitmap;
 
-	/*
-	 * Get total number of times the commit graph read into memory.
-	 *
-	 * @return total number of commit graph read into memory.
-	 */
+	/// <summary>Get total number of times the commit graph read into memory.</summary>
+	/// <value>total number of commit graph read into memory.</value>
 	public virtual long ReadCommitGraphCount => stats.readCommitGraph;
 
-	/*
-	 * Get total number of complete object size indexes read into memory.
-	 *
-	 * @return total number of complete object size indexes read into memory.
-	 */
+	/// <summary>Get total number of complete object size indexes read into memory.</summary>
+	/// <value>total number of complete object size indexes read into memory.</value>
 	public virtual long ReadObjectSizeIndexCount => stats.readObjectSizeIndex;
 
-	/*
-	 * Get total number of bytes read from pack indexes.
-	 *
-	 * @return total number of bytes read from pack indexes.
-	 */
+	/// <summary>Get total number of bytes read from pack indexes.</summary>
+	/// <value>total number of bytes read from pack indexes.</value>
 	public virtual long ReadIndexBytes => stats.readIdxBytes;
 
-	/*
-	 * Get total number of bytes read from bitmap indexes.
-	 *
-	 * @return total number of bytes read from bitmap indexes.
-	 */
+	/// <summary>Get total number of bytes read from bitmap indexes.</summary>
+	/// <value>total number of bytes read from bitmap indexes.</value>
 	public virtual long ReadBitmapIndexBytes => stats.readBitmapIdxBytes;
 
-	/*
-	 * Get total number of bytes read from commit graphs.
-	 *
-	 * @return total number of bytes read from commit graphs.
-	 */
+	/// <summary>Get total number of bytes read from commit graphs.</summary>
+	/// <value>total number of bytes read from commit graphs.</value>
 	public virtual long CommitGraphBytes => stats.readCommitGraphBytes;
 
-	/*
-	 * Get total number of bytes read from object size indexes.
-	 *
-	 * @return total number of bytes read from object size indexes.
-	 */
+	/// <summary>Get total number of bytes read from object size indexes.</summary>
+	/// <value>total number of bytes read from object size indexes.</value>
 	public virtual long ObjectSizeIndexBytes => stats.readObjectSizeIndexBytes;
 
-	/*
-	 * Get total microseconds spent reading pack indexes.
-	 *
-	 * @return total microseconds spent reading pack indexes.
-	 */
+	/// <summary>Get total microseconds spent reading pack indexes.</summary>
+	/// <value>total microseconds spent reading pack indexes.</value>
 	public virtual long ReadIndexMicros => stats.readIdxMicros;
 
-	/*
-	 * Get total microseconds spent creating reverse indexes.
-	 *
-	 * @return total microseconds spent creating reverse indexes.
-	 */
+	/// <summary>Get total microseconds spent creating reverse indexes.</summary>
+	/// <value>total microseconds spent creating reverse indexes.</value>
 	public virtual long ReadReverseIndexMicros => stats.readReverseIdxMicros;
 
-	/*
-	 * Get total microseconds spent reading bitmap indexes.
-	 *
-	 * @return total microseconds spent reading bitmap indexes.
-	 */
+	/// <summary>Get total microseconds spent reading bitmap indexes.</summary>
+	/// <value>total microseconds spent reading bitmap indexes.</value>
 	public virtual long ReadBitmapIndexMicros => stats.readBitmapIdxMicros;
 
-	/*
-	 * Get total microseconds spent reading commit graphs.
-	 *
-	 * @return total microseconds spent reading commit graphs.
-	 */
+	/// <summary>Get total microseconds spent reading commit graphs.</summary>
+	/// <value>total microseconds spent reading commit graphs.</value>
 	public virtual long ReadCommitGraphMicros => stats.readCommitGraphMicros;
 
-	/*
-	 * Get total microseconds spent reading object size indexes.
-	 *
-	 * @return total microseconds spent reading object size indexes.
-	 */
+	/// <summary>Get total microseconds spent reading object size indexes.</summary>
+	/// <value>total microseconds spent reading object size indexes.</value>
 	public virtual long ReadObjectSizeIndexMicros => stats.readObjectSizeIndexMicros;
 
-	/*
-	 * Get total number of block cache hits.
-	 *
-	 * @return total number of block cache hits.
-	 */
+	/// <summary>Get total number of block cache hits.</summary>
+	/// <value>total number of block cache hits.</value>
 	public virtual long BlockCacheHits => stats.blockCacheHit;
 
-	/*
-	 * Get total number of discrete blocks actually read from pack file(s), that
-	 * is, block cache misses.
-	 *
-	 * @return total number of discrete blocks read from pack file(s).
-	 */
+	/// <summary>
+	/// Get total number of discrete blocks actually read from pack file(s), that
+	/// is, block cache misses.
+	/// </summary>
+	/// <value>total number of discrete blocks read from pack file(s).</value>
 	public virtual long ReadBlocksCount => stats.readBlock;
 
-	/*
-	 * Get total number of compressed bytes read during cache misses, as block
-	 * sized units.
-	 *
-	 * @return total number of compressed bytes read as block sized units.
-	 */
+	/// <summary>
+	/// Get total number of compressed bytes read during cache misses, as block
+	/// sized units.
+	/// </summary>
+	/// <value>total number of compressed bytes read as block sized units.</value>
 	public virtual long ReadBlocksBytes => stats.readBlockBytes;
 
-	/*
-	 * Get total microseconds spent reading blocks during cache misses.
-	 *
-	 * @return total microseconds spent reading blocks.
-	 */
+	/// <summary>Get total microseconds spent reading blocks during cache misses.</summary>
+	/// <value>total microseconds spent reading blocks.</value>
 	public virtual long ReadBlocksMicros => stats.readBlockMicros;
 
-	/*
-	 * Get total number of bytes decompressed.
-	 *
-	 * @return total number of bytes decompressed.
-	 */
+	/// <summary>Get total number of bytes decompressed.</summary>
+	/// <value>total number of bytes decompressed.</value>
 	public virtual long InflatedBytes => stats.inflatedBytes;
 
-	/*
-	 * Get total microseconds spent inflating compressed bytes.
-	 *
-	 * @return total microseconds inflating compressed bytes.
-	 */
+	/// <summary>Get total microseconds spent inflating compressed bytes.</summary>
+	/// <value>total microseconds inflating compressed bytes.</value>
 	public virtual long InflationMicros => stats.inflationMicros;
 
-	/*
-	 * Get count of invocations to
-	 * {@link DfsReader#isNotLargerThan(AnyObjectId, int, long)}
-	 * <p>
-	 * Each call could use the object-size index or not.
-	 *
-	 * @return how many times the size of an object was checked with
-	 *         {@link DfsReader#isNotLargerThan(AnyObjectId, int, long)}
-	 */
+	/// <summary>
+	/// Get count of invocations to
+	/// <see cref="DfsReader.IsNotLargerThan"/>
+	/// </summary>
+	/// <value>
+	/// how many times the size of an object was checked with
+	///         <see cref="DfsReader.IsNotLargerThan"/>
+	/// </value>
+	/// <remarks>Each call could use the object-size index or not.</remarks>
 	public virtual long IsNotLargerThanCallCount => stats.isNotLargerThanCallCount;
 
-	/*
-	 * Get number of times the size of a blob was found in the object size
-	 * index.
-	 * <p>
-	 * This counts only queries for blobs on packs with object size index.
-	 *
-	 * @return count of object size index hits
-	 */
+	/// <summary>
+	/// Get number of times the size of a blob was found in the object size
+	/// index.
+	/// </summary>
+	/// <value>count of object size index hits</value>
+	/// <remarks>This counts only queries for blobs on packs with object size index.</remarks>
 	public virtual long ObjectSizeIndexHits => stats.objectSizeIndexHit;
 
-	/*
-	 * Get number of times the size of an object was not found in the object
-	 * size index. This usually means it was below the threshold.
-	 * <p>
-	 * This counts only queries for blobs on packs with object size index.
-	 *
-	 * @return count of object size index misses.
-	 */
+	/// <summary>
+	/// Get number of times the size of an object was not found in the object
+	/// size index. This usually means it was below the threshold.
+	/// </summary>
+	/// <value>count of object size index misses.</value>
+	/// <remarks>This counts only queries for blobs on packs with object size index.</remarks>
 	public virtual long ObjectSizeIndexMisses => stats.objectSizeIndexMiss;
 }

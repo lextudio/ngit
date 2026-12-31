@@ -12,41 +12,37 @@ namespace NGit.Merge;
 
 using Sharpen;
 
-/*
- * One chunk from a merge result. Each chunk contains a range from a
- * single sequence. In case of conflicts multiple chunks are reported for one
- * conflict. The conflictState tells when conflicts start and end.
- */
+/// <summary>
+/// One chunk from a merge result. Each chunk contains a range from a
+/// single sequence. In case of conflicts multiple chunks are reported for one
+/// conflict. The conflictState tells when conflicts start and end.
+/// </summary>
 public class MergeChunk {
-	/*
-	 * A state telling whether a MergeChunk belongs to a conflict or not. The
-	 * first chunk of a conflict is reported with a special state to be able to
-	 * distinguish the border between two consecutive conflicts
-	 */
+	/// <summary>
+	/// A state telling whether a MergeChunk belongs to a conflict or not. The
+	/// first chunk of a conflict is reported with a special state to be able to
+	/// distinguish the border between two consecutive conflicts
+	/// </summary>
 	public class ConflictState : Sharpen.Enum {
-		/*
-		 * This chunk does not belong to a conflict
-		 */
+		/// <summary>This chunk does not belong to a conflict</summary>
 		public static readonly ConflictState NO_CONFLICT = (ConflictState)new ConflictState().Init("NO_CONFLICT", 0);
 
-		/*
-		 * This chunk does belong to a conflict and is the ours section of the
-		 * conflicting chunks
-		 */
+		/// <summary>
+		/// This chunk does belong to a conflict and is the ours section of the
+		/// conflicting chunks
+		/// </summary>
 		public static readonly ConflictState FIRST_CONFLICTING_RANGE = (ConflictState)new ConflictState().Init("FIRST_CONFLICTING_RANGE", 1);
 
-		/*
-		 * This chunk does belong to a conflict and is the base section of the
-		 * conflicting chunks
-		 *
-		 * @since 6.7
-		 */
+		/// <summary>
+		/// This chunk does belong to a conflict and is the base section of the
+		/// conflicting chunks
+		/// </summary>
 		public static readonly ConflictState BASE_CONFLICTING_RANGE = (ConflictState)new ConflictState().Init("BASE_CONFLICTING_RANGE", 2);
 
-		/*
-		 * This chunk does belong to a conflict and is the theirs section of
-		 * the conflicting chunks. It's a subsequent one.
-		 */
+		/// <summary>
+		/// This chunk does belong to a conflict and is the theirs section of
+		/// the conflicting chunks. It's a subsequent one.
+		/// </summary>
 		public static readonly ConflictState NEXT_CONFLICTING_RANGE = (ConflictState)new ConflictState().Init("NEXT_CONFLICTING_RANGE", 3);
 
 		private static readonly ConflictState[] values_ = { NO_CONFLICT, FIRST_CONFLICTING_RANGE, BASE_CONFLICTING_RANGE, NEXT_CONFLICTING_RANGE };
@@ -68,24 +64,25 @@ public class MergeChunk {
 
 	private readonly MergeChunk.ConflictState conflictState;
 
-	/*
-	 * Creates a new empty MergeChunk
-	 *
-	 * @param sequenceIndex
-	 *            determines to which sequence this chunks belongs to. Same as
-	 *            in {@link org.eclipse.jgit.merge.MergeResult#add}
-	 * @param begin
-	 *            the first element from the specified sequence which should be
-	 *            included in the merge result. Indexes start with 0.
-	 * @param end
-	 *            specifies the end of the range to be added. The element this
-	 *            index points to is the first element which not added to the
-	 *            merge result. All elements between begin (including begin) and
-	 *            this element are added.
-	 * @param conflictState
-	 *            the state of this chunk. See
-	 *            {@link org.eclipse.jgit.merge.MergeChunk.ConflictState}
-	 */
+	/// <summary>Creates a new empty MergeChunk</summary>
+	/// <param name="sequenceIndex">
+	/// determines to which sequence this chunks belongs to. Same as
+	///            in <see cref="MergeResult.Add"/>
+	/// </param>
+	/// <param name="begin">
+	/// the first element from the specified sequence which should be
+	///            included in the merge result. Indexes start with 0.
+	/// </param>
+	/// <param name="end">
+	/// specifies the end of the range to be added. The element this
+	///            index points to is the first element which not added to the
+	///            merge result. All elements between begin (including begin) and
+	///            this element are added.
+	/// </param>
+	/// <param name="conflictState">
+	/// the state of this chunk. See
+	///            <see cref="MergeChunk.ConflictState"/>
+	/// </param>
 	protected internal MergeChunk(int sequenceIndex, int begin, int end, MergeChunk.ConflictState conflictState) {
 		this.sequenceIndex = sequenceIndex;
 		this.begin = begin;
@@ -93,39 +90,37 @@ public class MergeChunk {
 		this.conflictState = conflictState;
 	}
 
-	/*
-	 * Get the index of the sequence to which this sequence chunks belongs to.
-	 *
-	 * @return the index of the sequence to which this sequence chunks belongs
-	 *         to. Same as in {@link org.eclipse.jgit.merge.MergeResult#add}
-	 */
+	/// <summary>Get the index of the sequence to which this sequence chunks belongs to.</summary>
+	/// <value>
+	/// the index of the sequence to which this sequence chunks belongs
+	///         to. Same as in <see cref="MergeResult.Add"/>
+	/// </value>
 	public virtual int SequenceIndex => sequenceIndex;
 
-	/*
-	 * Get the first element from the specified sequence which should be
-	 * included in the merge result.
-	 *
-	 * @return the first element from the specified sequence which should be
-	 *         included in the merge result. Indexes start with 0.
-	 */
+	/// <summary>
+	/// Get the first element from the specified sequence which should be
+	/// included in the merge result.
+	/// </summary>
+	/// <value>
+	/// the first element from the specified sequence which should be
+	///         included in the merge result. Indexes start with 0.
+	/// </value>
 	public virtual int Begin => begin;
 
-	/*
-	 * Get the end of the range of this chunk.
-	 *
-	 * @return the end of the range of this chunk. The element this index points
-	 *         to is the first element which not added to the merge result. All
-	 *         elements between begin (including begin) and this element are
-	 *         added.
-	 */
+	/// <summary>Get the end of the range of this chunk.</summary>
+	/// <value>
+	/// the end of the range of this chunk. The element this index points
+	///         to is the first element which not added to the merge result. All
+	///         elements between begin (including begin) and this element are
+	///         added.
+	/// </value>
 	public virtual int End => end;
 
-	/*
-	 * Get the state of this chunk.
-	 *
-	 * @return the state of this chunk. See
-	 *         {@link org.eclipse.jgit.merge.MergeChunk.ConflictState}
-	 */
+	/// <summary>Get the state of this chunk.</summary>
+	/// <returns>
+	/// the state of this chunk. See
+	///         <see cref="MergeChunk.ConflictState"/>
+	/// </returns>
 	public virtual MergeChunk.ConflictState GetConflictState() {
 		return conflictState;
 	}

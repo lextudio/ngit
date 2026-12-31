@@ -12,6 +12,7 @@
 namespace NGit;
 
 using Sharpen;
+using ConfigInvalidException = NGit.Errors.ConfigInvalidException;
 using JGitText = NGit.Internal.JGitText;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using RevCommit = NGit.Revwalk.RevCommit;
@@ -19,23 +20,17 @@ using RevTree = NGit.Revwalk.RevTree;
 using RevWalk = NGit.Revwalk.RevWalk;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Configuration file based on the blobs stored in the repository.
- *
- * This implementation currently only provides reading support, and is primarily
- * useful for supporting the {@code .gitmodules} file.
- */
+/// <summary>
+/// Configuration file based on the blobs stored in the repository.
+///
+/// This implementation currently only provides reading support, and is primarily
+/// useful for supporting the <c>.gitmodules</c> file.
+/// </summary>
 public class BlobBasedConfig : Config {
-	/*
-	 * Parse a configuration from a byte array.
-	 *
-	 * @param base
-	 *            the base configuration file
-	 * @param blob
-	 *            the byte array, should be UTF-8 encoded text.
-	 * @throws org.eclipse.jgit.errors.ConfigInvalidException
-	 *             the byte array is not a valid configuration format.
-	 */
+	/// <summary>Parse a configuration from a byte array.</summary>
+	/// <param name="base">the base configuration file</param>
+	/// <param name="blob">the byte array, should be UTF-8 encoded text.</param>
+	/// <exception cref="ConfigInvalidException">the byte array is not a valid configuration format.</exception>
 	public BlobBasedConfig(Config @base, byte[] blob) : base(@base) {
 		string decoded;
 		if (IsUtf8(blob)) {
@@ -47,41 +42,23 @@ public class BlobBasedConfig : Config {
 		FromText(decoded);
 	}
 
-	/*
-	 * Load a configuration file from a blob.
-	 *
-	 * @param base
-	 *            the base configuration file
-	 * @param db
-	 *            the repository
-	 * @param objectId
-	 *            the object identifier
-	 * @throws java.io.IOException
-	 *             the blob cannot be read from the repository.
-	 * @throws org.eclipse.jgit.errors.ConfigInvalidException
-	 *             the blob is not a valid configuration format.
-	 */
+	/// <summary>Load a configuration file from a blob.</summary>
+	/// <param name="base">the base configuration file</param>
+	/// <param name="db">the repository</param>
+	/// <param name="objectId">the object identifier</param>
+	/// <exception cref="System.IO.IOException">the blob cannot be read from the repository.</exception>
+	/// <exception cref="ConfigInvalidException">the blob is not a valid configuration format.</exception>
 	public BlobBasedConfig(Config @base, Repository db, AnyObjectId objectId) : this(@base, Read(db, objectId)) {
 	}
 
-	/*
-	 * Load a configuration file from a blob stored in a specific commit.
-	 *
-	 * @param base
-	 *            the base configuration file
-	 * @param db
-	 *            the repository containing the objects.
-	 * @param treeish
-	 *            the tree (or commit) that contains the object
-	 * @param path
-	 *            the path within the tree
-	 * @throws java.io.FileNotFoundException
-	 *             the path does not exist in the commit's tree.
-	 * @throws java.io.IOException
-	 *             the tree and/or blob cannot be accessed.
-	 * @throws org.eclipse.jgit.errors.ConfigInvalidException
-	 *             the blob is not a valid configuration format.
-	 */
+	/// <summary>Load a configuration file from a blob stored in a specific commit.</summary>
+	/// <param name="base">the base configuration file</param>
+	/// <param name="db">the repository containing the objects.</param>
+	/// <param name="treeish">the tree (or commit) that contains the object</param>
+	/// <param name="path">the path within the tree</param>
+	/// <exception cref="System.IO.FileNotFoundException">the path does not exist in the commit's tree.</exception>
+	/// <exception cref="System.IO.IOException">the tree and/or blob cannot be accessed.</exception>
+	/// <exception cref="ConfigInvalidException">the blob is not a valid configuration format.</exception>
 	public BlobBasedConfig(Config @base, Repository db, AnyObjectId treeish, string path) : this(@base, Read(db, treeish, path)) {
 	}
 

@@ -29,9 +29,7 @@ using RawParseUtils = NGit.Util.RawParseUtils;
 using RefSpec = NGit.Transport.RefSpec;
 using StringUtils = NGit.Util.StringUtils;
 
-/*
- * Git style {@code .config}, {@code .gitconfig}, {@code .gitmodules} file.
- */
+/// <summary>Git style <c>.config</c>, <c>.gitconfig</c>, <c>.gitmodules</c> file.</summary>
 public class Config {
 	private static readonly string[] EMPTY_STRING_ARRAY = new string[] {  };
 
@@ -41,86 +39,63 @@ public class Config {
 
 	private static TypedConfigGetter typedGetter = DEFAULT_GETTER;
 
-	/* the change listeners */
+	/// <summary>the change listeners</summary>
 	private readonly ListenerList listeners = new ListenerList();
 
-	/*
-	 * Immutable current state of the configuration data.
-	 * <p>
-	 * This state is copy-on-write. It should always contain an immutable list
-	 * of the configuration keys/values.
-	 */
+	/// <summary>Immutable current state of the configuration data.</summary>
+	/// <remarks>
+	/// This state is copy-on-write. It should always contain an immutable list
+	/// of the configuration keys/values.
+	/// </remarks>
 	private readonly AtomicReference<ConfigSnapshot> state;
 
 	private readonly Config baseConfig;
 
-	/*
-	 * Magic value indicating a missing entry.
-	 * <p>
-	 * This value is tested for reference equality in some contexts, so we
-	 * must ensure it is a special copy of the empty string.  It also must
-	 * be treated like the empty string.
-	 */
+	/// <summary>Magic value indicating a missing entry.</summary>
+	/// <remarks>
+	/// This value is tested for reference equality in some contexts, so we
+	/// must ensure it is a special copy of the empty string.  It also must
+	/// be treated like the empty string.
+	/// </remarks>
 	private static readonly string MISSING_ENTRY = Strings.New();
 
-	/*
-	 * Create a configuration with no default fallback.
-	 */
+	/// <summary>Create a configuration with no default fallback.</summary>
 	public Config() : this(null) {
 	}
 
-	/*
-	 * Create an empty configuration with a fallback for missing keys.
-	 *
-	 * @param defaultConfig
-	 *            the base configuration to be consulted when a key is missing
-	 *            from this configuration instance.
-	 */
+	/// <summary>Create an empty configuration with a fallback for missing keys.</summary>
+	/// <param name="defaultConfig">
+	/// the base configuration to be consulted when a key is missing
+	///            from this configuration instance.
+	/// </param>
 	public Config(Config defaultConfig) {
 		baseConfig = defaultConfig;
 		state = new AtomicReference<ConfigSnapshot>(NewState());
 	}
 
-	/*
-	 * Retrieves this config's base config.
-	 *
-	 * @return the base configuration of this config.
-	 *
-	 * @since 5.5.2
-	 */
+	/// <summary>Retrieves this config's base config.</summary>
+	/// <value>the base configuration of this config.</value>
 	public virtual Config BaseConfig => baseConfig;
 
-	/*
-	 * Check if a given string is the "missing" value.
-	 *
-	 * @param value
-	 *            string to be checked.
-	 * @return true if the given string is the "missing" value.
-	 * @since 5.4
-	 */
+	/// <summary>Check if a given string is the "missing" value.</summary>
+	/// <param name="value">string to be checked.</param>
+	/// <returns>true if the given string is the "missing" value.</returns>
 	public static bool IsMissing(string value) {
 		return ReferenceEquals(value, MISSING_ENTRY);
 	}
 
-	/*
-	 * Globally sets a {@link org.eclipse.jgit.lib.TypedConfigGetter} that is
-	 * subsequently used to read typed values from all git configs.
-	 *
-	 * @param getter
-	 *            to use; if {@code null} use the default getter.
-	 * @since 4.9
-	 */
+	/// <summary>
+	/// Globally sets a <see cref="TypedConfigGetter"/> that is
+	/// subsequently used to read typed values from all git configs.
+	/// </summary>
+	/// <param name="getter">to use; if <c>null</c> use the default getter.</param>
 	public static void SetTypedConfigGetter(TypedConfigGetter getter) {
 		typedGetter = getter == null ? DEFAULT_GETTER : getter;
 	}
 
-	/*
-	 * Escape the value before saving
-	 *
-	 * @param x
-	 *            the value to escape
-	 * @return the escaped value
-	 */
+	/// <summary>Escape the value before saving</summary>
+	/// <param name="x">the value to escape</param>
+	/// <returns>the escaped value</returns>
 	internal static string EscapeValue(string x) {
 		if (x.IsEmpty()) {
 			return "";
@@ -206,304 +181,206 @@ public class Config {
 		return r.Append('"').ToString();
 	}
 
-	/*
-	 * Obtain an integer value from the configuration.
-	 *
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param name
-	 *            name of the key to get.
-	 * @param defaultValue
-	 *            default value to return if no value was present.
-	 * @return an integer value from the configuration, or defaultValue.
-	 */
+	/// <summary>Obtain an integer value from the configuration.</summary>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <param name="defaultValue">default value to return if no value was present.</param>
+	/// <returns>an integer value from the configuration, or defaultValue.</returns>
 	public virtual int GetInt(string section, string name, int defaultValue) {
 		return GetInt(section, null, name, defaultValue);
 	}
 
-	/*
-	 * Obtain an integer value from the configuration.
-	 *
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param name
-	 *            name of the key to get.
-	 * @return an integer value from the configuration, or {@code null} if not
-	 *         set.
-	 * @since 7.2
-	 */
+	/// <summary>Obtain an integer value from the configuration.</summary>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <returns>
+	/// an integer value from the configuration, or <c>null</c> if not
+	///         set.
+	/// </returns>
 	public virtual int? GetInt(string section, string name) {
 		return GetInt(section, null, name);
 	}
 
-	/*
-	 * Obtain an integer value from the configuration.
-	 *
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param subsection
-	 *            subsection name, such a remote or branch name.
-	 * @param name
-	 *            name of the key to get.
-	 * @param defaultValue
-	 *            default value to return if no value was present.
-	 * @return an integer value from the configuration, or defaultValue.
-	 */
+	/// <summary>Obtain an integer value from the configuration.</summary>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="subsection">subsection name, such a remote or branch name.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <param name="defaultValue">default value to return if no value was present.</param>
+	/// <returns>an integer value from the configuration, or defaultValue.</returns>
 	public virtual int GetInt(string section, string subsection, string name, int defaultValue) {
 		int? v = typedGetter.GetInt(this, section, subsection, name, Integer.ValueOf(defaultValue));
 		return v == null ? defaultValue : v.IntValue();
 	}
 
-	/*
-	 * Obtain an integer value from the configuration.
-	 *
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param subsection
-	 *            subsection name, such a remote or branch name.
-	 * @param name
-	 *            name of the key to get.
-	 * @return an integer value from the configuration, or {@code null} if not
-	 *         set.
-	 * @since 7.2
-	 */
+	/// <summary>Obtain an integer value from the configuration.</summary>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="subsection">subsection name, such a remote or branch name.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <returns>
+	/// an integer value from the configuration, or <c>null</c> if not
+	///         set.
+	/// </returns>
 	public virtual int? GetInt(string section, string subsection, string name) {
 		return typedGetter.GetInt(this, section, subsection, name, null);
 	}
 
-	/*
-	 * Obtain an integer value from the configuration which must be inside given
-	 * range.
-	 *
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param name
-	 *            name of the key to get.
-	 * @param minValue
-	 *            minimum value
-	 * @param maxValue
-	 *            maximum value
-	 * @param defaultValue
-	 *            default value to return if no value was present.
-	 * @return an integer value from the configuration, or defaultValue.
-	 * @since 6.1
-	 */
+	/// <summary>
+	/// Obtain an integer value from the configuration which must be inside given
+	/// range.
+	/// </summary>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <param name="minValue">minimum value</param>
+	/// <param name="maxValue">maximum value</param>
+	/// <param name="defaultValue">default value to return if no value was present.</param>
+	/// <returns>an integer value from the configuration, or defaultValue.</returns>
 	public virtual int GetIntInRange(string section, string name, int minValue, int maxValue, int defaultValue) {
 		return GetIntInRange(section, null, name, minValue, maxValue, defaultValue);
 	}
 
-	/*
-	 * Obtain an integer value from the configuration which must be inside given
-	 * range.
-	 *
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param name
-	 *            name of the key to get.
-	 * @param minValue
-	 *            minimum value
-	 * @param maxValue
-	 *            maximum value
-	 * @return an integer value from the configuration, or {@code null} if not
-	 *         set.
-	 * @since 7.2
-	 */
+	/// <summary>
+	/// Obtain an integer value from the configuration which must be inside given
+	/// range.
+	/// </summary>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <param name="minValue">minimum value</param>
+	/// <param name="maxValue">maximum value</param>
+	/// <returns>
+	/// an integer value from the configuration, or <c>null</c> if not
+	///         set.
+	/// </returns>
 	public virtual int? GetIntInRange(string section, string name, int minValue, int maxValue) {
 		return GetIntInRange(section, null, name, minValue, maxValue);
 	}
 
-	/*
-	 * Obtain an integer value from the configuration which must be inside given
-	 * range.
-	 *
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param subsection
-	 *            subsection name, such a remote or branch name.
-	 * @param name
-	 *            name of the key to get.
-	 * @param minValue
-	 *            minimum value
-	 * @param maxValue
-	 *            maximum value
-	 * @param defaultValue
-	 *            default value to return if no value was present.
-	 * @return an integer value from the configuration, or defaultValue.
-	 * @since 6.1
-	 */
+	/// <summary>
+	/// Obtain an integer value from the configuration which must be inside given
+	/// range.
+	/// </summary>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="subsection">subsection name, such a remote or branch name.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <param name="minValue">minimum value</param>
+	/// <param name="maxValue">maximum value</param>
+	/// <param name="defaultValue">default value to return if no value was present.</param>
+	/// <returns>an integer value from the configuration, or defaultValue.</returns>
 	public virtual int GetIntInRange(string section, string subsection, string name, int minValue, int maxValue, int defaultValue) {
 		int? v = typedGetter.GetIntInRange(this, section, subsection, name, minValue, maxValue, Integer.ValueOf(defaultValue));
 		return v == null ? defaultValue : v.IntValue();
 	}
 
-	/*
-	 * Obtain an integer value from the configuration which must be inside given
-	 * range.
-	 *
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param subsection
-	 *            subsection name, such a remote or branch name.
-	 * @param name
-	 *            name of the key to get.
-	 * @param minValue
-	 *            minimum value
-	 * @param maxValue
-	 *            maximum value
-	 * @return an integer value from the configuration, or {@code null} if not
-	 *         set.
-	 * @since 7.2
-	 */
+	/// <summary>
+	/// Obtain an integer value from the configuration which must be inside given
+	/// range.
+	/// </summary>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="subsection">subsection name, such a remote or branch name.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <param name="minValue">minimum value</param>
+	/// <param name="maxValue">maximum value</param>
+	/// <returns>
+	/// an integer value from the configuration, or <c>null</c> if not
+	///         set.
+	/// </returns>
 	public virtual int? GetIntInRange(string section, string subsection, string name, int minValue, int maxValue) {
 		return typedGetter.GetIntInRange(this, section, subsection, name, minValue, maxValue, null);
 	}
 
-	/*
-	 * Obtain an integer value from the configuration.
-	 *
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param name
-	 *            name of the key to get.
-	 * @param defaultValue
-	 *            default value to return if no value was present.
-	 * @return an integer value from the configuration, or defaultValue.
-	 */
+	/// <summary>Obtain an integer value from the configuration.</summary>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <param name="defaultValue">default value to return if no value was present.</param>
+	/// <returns>an integer value from the configuration, or defaultValue.</returns>
 	public virtual long GetLong(string section, string name, long defaultValue) {
 		return GetLong(section, null, name, defaultValue);
 	}
 
-	/*
-	 * Obtain an integer value from the configuration.
-	 *
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param name
-	 *            name of the key to get.
-	 * @return an integer value from the configuration, or {@code null} if not
-	 *         set.
-	 * @since 7.2
-	 */
+	/// <summary>Obtain an integer value from the configuration.</summary>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <returns>
+	/// an integer value from the configuration, or <c>null</c> if not
+	///         set.
+	/// </returns>
 	public virtual long? GetLong(string section, string name) {
 		return GetLong(section, null, name);
 	}
 
-	/*
-	 * Obtain an integer value from the configuration.
-	 *
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param subsection
-	 *            subsection name, such a remote or branch name.
-	 * @param name
-	 *            name of the key to get.
-	 * @param defaultValue
-	 *            default value to return if no value was present.
-	 * @return an integer value from the configuration, or defaultValue.
-	 */
+	/// <summary>Obtain an integer value from the configuration.</summary>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="subsection">subsection name, such a remote or branch name.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <param name="defaultValue">default value to return if no value was present.</param>
+	/// <returns>an integer value from the configuration, or defaultValue.</returns>
 	public virtual long GetLong(string section, string subsection, string name, long defaultValue) {
 		long? v = typedGetter.GetLong(this, section, subsection, name, Long.ValueOf(defaultValue));
 		return v == null ? defaultValue : v.LongValue();
 	}
 
-	/*
-	 * Obtain an integer value from the configuration.
-	 *
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param subsection
-	 *            subsection name, such a remote or branch name.
-	 * @param name
-	 *            name of the key to get.
-	 * @return an integer value from the configuration, or {@code null} if not
-	 *         set.
-	 * @since 7.2
-	 */
+	/// <summary>Obtain an integer value from the configuration.</summary>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="subsection">subsection name, such a remote or branch name.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <returns>
+	/// an integer value from the configuration, or <c>null</c> if not
+	///         set.
+	/// </returns>
 	public virtual long? GetLong(string section, string subsection, string name) {
 		return typedGetter.GetLong(this, section, subsection, name, null);
 	}
 
-	/*
-	 * Get a boolean value from the git config
-	 *
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param name
-	 *            name of the key to get.
-	 * @param defaultValue
-	 *            default value to return if no value was present.
-	 * @return true if any value or defaultValue is true, false for missing or
-	 *         explicit false
-	 */
+	/// <summary>Get a boolean value from the git config</summary>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <param name="defaultValue">default value to return if no value was present.</param>
+	/// <returns>
+	/// true if any value or defaultValue is true, false for missing or
+	///         explicit false
+	/// </returns>
 	public virtual bool GetBoolean(string section, string name, bool defaultValue) {
 		bool? v = typedGetter.GetBoolean(this, section, null, name, Boolean.ValueOf(defaultValue));
 		return v == null ? defaultValue : v.BooleanValue();
 	}
 
-	/*
-	 * Get a boolean value from the git config
-	 *
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param name
-	 *            name of the key to get.
-	 * @return configured boolean value, or {@code null} if not set.
-	 * @since 7.2
-	 */
+	/// <summary>Get a boolean value from the git config</summary>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <returns>configured boolean value, or <c>null</c> if not set.</returns>
 	public virtual bool? GetBoolean(string section, string name) {
 		return GetBoolean(section, null, name);
 	}
 
-	/*
-	 * Get a boolean value from the git config
-	 *
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param subsection
-	 *            subsection name, such a remote or branch name.
-	 * @param name
-	 *            name of the key to get.
-	 * @param defaultValue
-	 *            default value to return if no value was present.
-	 * @return true if any value or defaultValue is true, false for missing or
-	 *         explicit false
-	 */
+	/// <summary>Get a boolean value from the git config</summary>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="subsection">subsection name, such a remote or branch name.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <param name="defaultValue">default value to return if no value was present.</param>
+	/// <returns>
+	/// true if any value or defaultValue is true, false for missing or
+	///         explicit false
+	/// </returns>
 	public virtual bool GetBoolean(string section, string subsection, string name, bool defaultValue) {
 		bool? v = typedGetter.GetBoolean(this, section, subsection, name, Boolean.ValueOf(defaultValue));
 		return v == null ? defaultValue : v.BooleanValue();
 	}
 
-	/*
-	 * Get a boolean value from the git config
-	 *
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param subsection
-	 *            subsection name, such a remote or branch name.
-	 * @param name
-	 *            name of the key to get.
-	 * @return configured boolean value, or {@code null} if not set.
-	 * @since 7.2
-	 */
+	/// <summary>Get a boolean value from the git config</summary>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="subsection">subsection name, such a remote or branch name.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <returns>configured boolean value, or <c>null</c> if not set.</returns>
 	public virtual bool? GetBoolean(string section, string subsection, string name) {
 		return typedGetter.GetBoolean(this, section, subsection, name, null);
 	}
 
-	/*
-	 * Parse an enumeration from the configuration.
-	 *
-	 * @param <T>
-	 *            type of the returned enum
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param subsection
-	 *            subsection name, such a remote or branch name.
-	 * @param name
-	 *            name of the key to get.
-	 * @param defaultValue
-	 *            default value to return if no value was present.
-	 * @return the selected enumeration value, or {@code defaultValue}.
-	 */
+	/// <summary>Parse an enumeration from the configuration.</summary>
+	/// <typeparam name="T">type of the returned enum</typeparam>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="subsection">subsection name, such a remote or branch name.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <param name="defaultValue">default value to return if no value was present.</param>
+	/// <returns>the selected enumeration value, or <c>defaultValue</c>.</returns>
 	public virtual T GetEnum<T>(string section, string subsection, string name, T defaultValue) where T : Sharpen.Enum {
 		T[] all = AllValuesOf<T>(defaultValue);
 		return typedGetter.GetEnum<T>(this, all, section, subsection, name, defaultValue);
@@ -521,80 +398,57 @@ public class Config {
 		}
 	}
 
-	/*
-	 * Parse an enumeration from the configuration.
-	 *
-	 * @param <T>
-	 *            type of the returned enum
-	 * @param all
-	 *            all possible values in the enumeration which should be
-	 *            recognized. Typically {@code EnumType.values()}.
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param subsection
-	 *            subsection name, such a remote or branch name.
-	 * @param name
-	 *            name of the key to get.
-	 * @param defaultValue
-	 *            default value to return if no value was present.
-	 * @return the selected enumeration value, or {@code defaultValue}.
-	 * @deprecated use {@link #getEnum(String, String, String, Enum)} or
-	 *             {{@link #getEnum(Enum[], String, String, String)}} instead.
-	 */
+	/// <summary>Parse an enumeration from the configuration.</summary>
+	/// <typeparam name="T">type of the returned enum</typeparam>
+	/// <param name="all">
+	/// all possible values in the enumeration which should be
+	///            recognized. Typically <c>EnumType.values()</c>.
+	/// </param>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="subsection">subsection name, such a remote or branch name.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <param name="defaultValue">default value to return if no value was present.</param>
+	/// <returns>the selected enumeration value, or <c>defaultValue</c>.</returns>
+	/// <remarks>
+	/// Deprecated. use <see cref="Config.GetEnum"/> or
+	///             {<see cref="Config.GetEnum"/>} instead.
+	/// </remarks>
 	public virtual T GetEnum<T>(T[] all, string section, string subsection, string name, T defaultValue) where T : Sharpen.Enum {
 		return typedGetter.GetEnum<T>(this, all, section, subsection, name, defaultValue);
 	}
 
-	/*
-	 * Parse an enumeration from the configuration.
-	 *
-	 * @param <T>
-	 *            type of the returned enum
-	 * @param all
-	 *            all possible values in the enumeration which should be
-	 *            recognized. Typically {@code EnumType.values()}.
-	 * @param section
-	 *            section the key is grouped within.
-	 * @param subsection
-	 *            subsection name, such a remote or branch name.
-	 * @param name
-	 *            name of the key to get.
-	 * @return the selected enumeration value, or {@code null} if not set.
-	 * @since 7.2
-	 */
+	/// <summary>Parse an enumeration from the configuration.</summary>
+	/// <typeparam name="T">type of the returned enum</typeparam>
+	/// <param name="all">
+	/// all possible values in the enumeration which should be
+	///            recognized. Typically <c>EnumType.values()</c>.
+	/// </param>
+	/// <param name="section">section the key is grouped within.</param>
+	/// <param name="subsection">subsection name, such a remote or branch name.</param>
+	/// <param name="name">name of the key to get.</param>
+	/// <returns>the selected enumeration value, or <c>null</c> if not set.</returns>
 	public virtual T GetEnum<T>(T[] all, string section, string subsection, string name) where T : Sharpen.Enum {
 		return typedGetter.GetEnum<T>(this, all, section, subsection, name, default);
 	}
 
-	/*
-	 * Get string value or null if not found.
-	 *
-	 * @param section
-	 *            the section
-	 * @param subsection
-	 *            the subsection for the value
-	 * @param name
-	 *            the key name
-	 * @return a String value from the config, <code>null</code> if not found
-	 */
+	/// <summary>Get string value or null if not found.</summary>
+	/// <param name="section">the section</param>
+	/// <param name="subsection">the subsection for the value</param>
+	/// <param name="name">the key name</param>
+	/// <returns>a String value from the config, <c>null</c> if not found</returns>
 	public virtual string GetString(string section, string subsection, string name) {
 		return GetRawString(section, subsection, name);
 	}
 
-	/*
-	 * Get a list of string values
-	 * <p>
-	 * If this instance was created with a base, the base's values are returned
-	 * first (if any).
-	 *
-	 * @param section
-	 *            the section
-	 * @param subsection
-	 *            the subsection for the value
-	 * @param name
-	 *            the key name
-	 * @return array of zero or more values from the configuration.
-	 */
+	/// <summary>Get a list of string values</summary>
+	/// <param name="section">the section</param>
+	/// <param name="subsection">the subsection for the value</param>
+	/// <param name="name">the key name</param>
+	/// <returns>array of zero or more values from the configuration.</returns>
+	/// <remarks>
+	/// If this instance was created with a base, the base's values are returned
+	/// first (if any).
+	/// </remarks>
 	public virtual string[] GetStringList(string section, string subsection, string name) {
 		string[] @base;
 		if (baseConfig != null) {
@@ -617,192 +471,152 @@ public class Config {
 		return res;
 	}
 
-	/*
-	 * Parse a numerical time unit, such as "1 minute", from the configuration.
-	 *
-	 * @param section
-	 *            section the key is in.
-	 * @param subsection
-	 *            subsection the key is in, or null if not in a subsection.
-	 * @param name
-	 *            the key name.
-	 * @param defaultValue
-	 *            default value to return if no value was present.
-	 * @param wantUnit
-	 *            the units of {@code defaultValue} and the return value, as
-	 *            well as the units to assume if the value does not contain an
-	 *            indication of the units.
-	 * @return the value, or {@code defaultValue} if not set, expressed in
-	 *         {@code units}.
-	 * @since 4.5
-	 */
+	/// <summary>Parse a numerical time unit, such as "1 minute", from the configuration.</summary>
+	/// <param name="section">section the key is in.</param>
+	/// <param name="subsection">subsection the key is in, or null if not in a subsection.</param>
+	/// <param name="name">the key name.</param>
+	/// <param name="defaultValue">default value to return if no value was present.</param>
+	/// <param name="wantUnit">
+	/// the units of <c>defaultValue</c> and the return value, as
+	///            well as the units to assume if the value does not contain an
+	///            indication of the units.
+	/// </param>
+	/// <returns>
+	/// the value, or <c>defaultValue</c> if not set, expressed in
+	///         <c>units</c>.
+	/// </returns>
 	public virtual long GetTimeUnit(string section, string subsection, string name, long defaultValue, TimeUnit wantUnit) {
 		long? v = typedGetter.GetTimeUnit(this, section, subsection, name, Long.ValueOf(defaultValue), wantUnit);
 		return v == null ? defaultValue : v.LongValue();
 	}
 
-	/*
-	 * Parse a numerical time unit, such as "1 minute", from the configuration.
-	 *
-	 * @param section
-	 *            section the key is in.
-	 * @param subsection
-	 *            subsection the key is in, or null if not in a subsection.
-	 * @param name
-	 *            the key name.
-	 * @param wantUnit
-	 *            the units of {@code defaultValue} and the return value, as
-	 *            well as the units to assume if the value does not contain an
-	 *            indication of the units.
-	 * @return the value, or {@code null} if not set, expressed in
-	 *         {@code units}.
-	 * @since 7.2
-	 */
+	/// <summary>Parse a numerical time unit, such as "1 minute", from the configuration.</summary>
+	/// <param name="section">section the key is in.</param>
+	/// <param name="subsection">subsection the key is in, or null if not in a subsection.</param>
+	/// <param name="name">the key name.</param>
+	/// <param name="wantUnit">
+	/// the units of <c>defaultValue</c> and the return value, as
+	///            well as the units to assume if the value does not contain an
+	///            indication of the units.
+	/// </param>
+	/// <returns>
+	/// the value, or <c>null</c> if not set, expressed in
+	///         <c>units</c>.
+	/// </returns>
 	public virtual long? GetTimeUnit(string section, string subsection, string name, TimeUnit wantUnit) {
 		return typedGetter.GetTimeUnit(this, section, subsection, name, null, wantUnit);
 	}
 
-	/*
-	 * Parse a string value and treat it as a file path, replacing a ~/ prefix
-	 * by the user's home directory.
-	 * <p>
-	 * <b>Note:</b> this may throw {@link InvalidPathException} if the string is
-	 * not a valid path.
-	 * </p>
-	 *
-	 * @param section
-	 *            section the key is in.
-	 * @param subsection
-	 *            subsection the key is in, or null if not in a subsection.
-	 * @param name
-	 *            the key name.
-	 * @param fs
-	 *            to use to convert the string into a path.
-	 * @param resolveAgainst
-	 *            directory to resolve the path against if it is a relative
-	 *            path; {@code null} to use the Java process's current
-	 *            directory.
-	 * @param defaultValue
-	 *            to return if no value was present
-	 * @return the {@link Path}, or {@code defaultValue} if not set
-	 * @since 5.10
-	 */
+	/// <summary>
+	/// Parse a string value and treat it as a file path, replacing a ~/ prefix
+	/// by the user's home directory.
+	/// </summary>
+	/// <param name="section">section the key is in.</param>
+	/// <param name="subsection">subsection the key is in, or null if not in a subsection.</param>
+	/// <param name="name">the key name.</param>
+	/// <param name="fs">to use to convert the string into a path.</param>
+	/// <param name="resolveAgainst">
+	/// directory to resolve the path against if it is a relative
+	///            path; <c>null</c> to use the Java process's current
+	///            directory.
+	/// </param>
+	/// <param name="defaultValue">to return if no value was present</param>
+	/// <returns>the <c>Path</c>, or <c>defaultValue</c> if not set</returns>
+	/// <remarks>
+	/// Note: this may throw <c>InvalidPathException</c> if the string is
+	/// not a valid path.
+	/// </remarks>
 	public virtual Path GetPath(string section, string subsection, string name, FS fs, File resolveAgainst, Path defaultValue) {
 		return typedGetter.GetPath(this, section, subsection, name, fs, resolveAgainst, defaultValue);
 	}
 
-	/*
-	 * Parse a list of {@link org.eclipse.jgit.transport.RefSpec}s from the
-	 * configuration.
-	 *
-	 * @param section
-	 *            section the key is in.
-	 * @param subsection
-	 *            subsection the key is in, or null if not in a subsection.
-	 * @param name
-	 *            the key name.
-	 * @return a possibly empty list of
-	 *         {@link org.eclipse.jgit.transport.RefSpec}s
-	 * @since 4.9
-	 */
+	/// <summary>
+	/// Parse a list of <see cref="RefSpec"/>s from the
+	/// configuration.
+	/// </summary>
+	/// <param name="section">section the key is in.</param>
+	/// <param name="subsection">subsection the key is in, or null if not in a subsection.</param>
+	/// <param name="name">the key name.</param>
+	/// <returns>
+	/// a possibly empty list of
+	///         <see cref="RefSpec"/>s
+	/// </returns>
 	public virtual List<RefSpec> GetRefSpecs(string section, string subsection, string name) {
 		return typedGetter.GetRefSpecs(this, section, subsection, name);
 	}
 
-	/*
-	 * Get set of all subsections of specified section within this configuration
-	 * and its base configuration
-	 *
-	 * @param section
-	 *            section to search for.
-	 * @return set of all subsections of specified section within this
-	 *         configuration and its base configuration; may be empty if no
-	 *         subsection exists. The set's iterator returns sections in the
-	 *         order they are declared by the configuration starting from this
-	 *         instance and progressing through the base.
-	 */
+	/// <summary>
+	/// Get set of all subsections of specified section within this configuration
+	/// and its base configuration
+	/// </summary>
+	/// <param name="section">section to search for.</param>
+	/// <returns>
+	/// set of all subsections of specified section within this
+	///         configuration and its base configuration; may be empty if no
+	///         subsection exists. The set's iterator returns sections in the
+	///         order they are declared by the configuration starting from this
+	///         instance and progressing through the base.
+	/// </returns>
 	public virtual Set<string> GetSubsections(string section) {
 		return State.GetSubsections(section);
 	}
 
-	/*
-	 * Get the sections defined in this {@link org.eclipse.jgit.lib.Config}.
-	 *
-	 * @return the sections defined in this {@link org.eclipse.jgit.lib.Config}.
-	 *         The set's iterator returns sections in the order they are
-	 *         declared by the configuration starting from this instance and
-	 *         progressing through the base.
-	 */
+	/// <summary>Get the sections defined in this <see cref="Config"/>.</summary>
+	/// <value>
+	/// the sections defined in this <see cref="Config"/>.
+	///         The set's iterator returns sections in the order they are
+	///         declared by the configuration starting from this instance and
+	///         progressing through the base.
+	/// </value>
 	public virtual Set<string> Sections => State.Sections;
 
-	/*
-	 * Get the list of names defined for this section
-	 *
-	 * @param section
-	 *            the section
-	 * @return the list of names defined for this section
-	 */
+	/// <summary>Get the list of names defined for this section</summary>
+	/// <param name="section">the section</param>
+	/// <returns>the list of names defined for this section</returns>
 	public virtual Set<string> GetNames(string section) {
 		return GetNames(section, null);
 	}
 
-	/*
-	 * Get the list of names defined for this subsection
-	 *
-	 * @param section
-	 *            the section
-	 * @param subsection
-	 *            the subsection
-	 * @return the list of names defined for this subsection
-	 */
+	/// <summary>Get the list of names defined for this subsection</summary>
+	/// <param name="section">the section</param>
+	/// <param name="subsection">the subsection</param>
+	/// <returns>the list of names defined for this subsection</returns>
 	public virtual Set<string> GetNames(string section, string subsection) {
 		return State.GetNames(section, subsection);
 	}
 
-	/*
-	 * Get the list of names defined for this section
-	 *
-	 * @param section
-	 *            the section
-	 * @param recursive
-	 *            if {@code true} recursively adds the names defined in all base
-	 *            configurations
-	 * @return the list of names defined for this section
-	 * @since 3.2
-	 */
+	/// <summary>Get the list of names defined for this section</summary>
+	/// <param name="section">the section</param>
+	/// <param name="recursive">
+	/// if <c>true</c> recursively adds the names defined in all base
+	///            configurations
+	/// </param>
+	/// <returns>the list of names defined for this section</returns>
 	public virtual Set<string> GetNames(string section, bool recursive) {
 		return State.GetNames(section, null, recursive);
 	}
 
-	/*
-	 * Get the list of names defined for this section
-	 *
-	 * @param section
-	 *            the section
-	 * @param subsection
-	 *            the subsection
-	 * @param recursive
-	 *            if {@code true} recursively adds the names defined in all base
-	 *            configurations
-	 * @return the list of names defined for this subsection
-	 * @since 3.2
-	 */
+	/// <summary>Get the list of names defined for this section</summary>
+	/// <param name="section">the section</param>
+	/// <param name="subsection">the subsection</param>
+	/// <param name="recursive">
+	/// if <c>true</c> recursively adds the names defined in all base
+	///            configurations
+	/// </param>
+	/// <returns>the list of names defined for this subsection</returns>
 	public virtual Set<string> GetNames(string section, string subsection, bool recursive) {
 		return State.GetNames(section, subsection, recursive);
 	}
 
-	/*
-	 * Obtain a handle to a parsed set of configuration values.
-	 *
-	 * @param <T>
-	 *            type of configuration model to return.
-	 * @param parser
-	 *            parser which can create the model if it is not already
-	 *            available in this configuration file. The parser is also used
-	 *            as the key into a cache and must obey the hashCode and equals
-	 *            contract in order to reuse a parsed model.
-	 * @return the parsed object instance, which is cached inside this config.
-	 */
+	/// <summary>Obtain a handle to a parsed set of configuration values.</summary>
+	/// <typeparam name="T">type of configuration model to return.</typeparam>
+	/// <param name="parser">
+	/// parser which can create the model if it is not already
+	///            available in this configuration file. The parser is also used
+	///            as the key into a cache and must obey the hashCode and equals
+	///            contract in order to reuse a parsed model.
+	/// </param>
+	/// <returns>the parsed object instance, which is cached inside this config.</returns>
 	public virtual T Get<T>(Config.SectionParser<T> parser) {
 		ConfigSnapshot myState = State;
 		T obj = (T)(object)myState.cache.Get(parser);
@@ -813,54 +627,45 @@ public class Config {
 		return obj;
 	}
 
-	/*
-	 * Remove a cached configuration object.
-	 * <p>
-	 * If the associated configuration object has not yet been cached, this
-	 * method has no effect.
-	 *
-	 * @param parser
-	 *            parser used to obtain the configuration object.
-	 * @see #get(SectionParser)
-	 */
+	/// <summary>Remove a cached configuration object.</summary>
+	/// <param name="parser">parser used to obtain the configuration object.</param>
+	/// <seealso cref="Config.Get"/>
+	/// <remarks>
+	/// If the associated configuration object has not yet been cached, this
+	/// method has no effect.
+	/// </remarks>
 	public virtual void Uncache<T>(Config.SectionParser<T> parser) {
 		state.Get().cache.Remove(parser);
 	}
 
-	/*
-	 * Adds a listener to be notified about changes.
-	 * <p>
-	 * Clients are supposed to remove the listeners after they are done with
-	 * them using the {@link org.eclipse.jgit.events.ListenerHandle#remove()}
-	 * method
-	 *
-	 * @param listener
-	 *            the listener
-	 * @return the handle to the registered listener
-	 */
+	/// <summary>Adds a listener to be notified about changes.</summary>
+	/// <param name="listener">the listener</param>
+	/// <returns>the handle to the registered listener</returns>
+	/// <remarks>
+	/// Clients are supposed to remove the listeners after they are done with
+	/// them using the <see cref="ListenerHandle.Remove"/>
+	/// method
+	/// </remarks>
 	public virtual ListenerHandle AddChangeListener(ConfigChangedListener listener) {
 		return listeners.AddConfigChangedListener(listener);
 	}
 
-	/*
-	 * Determine whether to issue change events for transient changes.
-	 * <p>
-	 * If <code>true</code> is returned (which is the default behavior),
-	 * {@link #fireConfigChangedEvent()} will be called upon each change.
-	 * <p>
-	 * Subclasses that override this to return <code>false</code> are
-	 * responsible for issuing {@link #fireConfigChangedEvent()} calls
-	 * themselves.
-	 *
-	 * @return whether to issue change events for transient changes
-	 */
+	/// <summary>Determine whether to issue change events for transient changes.</summary>
+	/// <returns>whether to issue change events for transient changes</returns>
+	/// <remarks>
+	/// <para>
+	/// If <c>true</c> is returned (which is the default behavior),
+	/// <see cref="Config.FireConfigChangedEvent"/> will be called upon each change.
+	/// </para><para>
+	/// Subclasses that override this to return <c>false</c> are
+	/// responsible for issuing <see cref="Config.FireConfigChangedEvent"/> calls
+	/// themselves.</para>
+	/// </remarks>
 	protected internal virtual bool NotifyUponTransientChanges() {
 		return true;
 	}
 
-	/*
-	 * Notifies the listeners
-	 */
+	/// <summary>Notifies the listeners</summary>
 	protected internal virtual void FireConfigChangedEvent() {
 		listeners.Dispatch<ConfigChangedListener>(new ConfigChangedEvent());
 	}
@@ -900,93 +705,76 @@ public class Config {
 
 	private ConfigSnapshot BaseState => baseConfig != null ? baseConfig.State : null;
 
-	/*
-	 * Add or modify a configuration value. The parameters will result in a
-	 * configuration entry like this.
-	 *
-	 * <pre>
-	 * [section &quot;subsection&quot;]
-	 *         name = value
-	 * </pre>
-	 *
-	 * @param section
-	 *            section name, e.g "branch"
-	 * @param subsection
-	 *            optional subsection value, e.g. a branch name
-	 * @param name
-	 *            parameter name, e.g. "filemode"
-	 * @param value
-	 *            parameter value
-	 */
+	/// <summary>
+	/// Add or modify a configuration value. The parameters will result in a
+	/// configuration entry like this.
+	/// </summary>
+	/// <param name="section">section name, e.g "branch"</param>
+	/// <param name="subsection">optional subsection value, e.g. a branch name</param>
+	/// <param name="name">parameter name, e.g. "filemode"</param>
+	/// <param name="value">parameter value</param>
+	/// <remarks>
+	/// <code>
+	/// [section &quot;subsection&quot;]
+	///         name = value
+	/// </code>
+	/// </remarks>
 	public virtual void SetInt(string section, string subsection, string name, int value) {
 		SetLong(section, subsection, name, value);
 	}
 
-	/*
-	 * Add or modify a configuration value. The parameters will result in a
-	 * configuration entry like this.
-	 *
-	 * <pre>
-	 * [section &quot;subsection&quot;]
-	 *         name = value
-	 * </pre>
-	 *
-	 * @param section
-	 *            section name, e.g "branch"
-	 * @param subsection
-	 *            optional subsection value, e.g. a branch name
-	 * @param name
-	 *            parameter name, e.g. "filemode"
-	 * @param value
-	 *            parameter value
-	 */
+	/// <summary>
+	/// Add or modify a configuration value. The parameters will result in a
+	/// configuration entry like this.
+	/// </summary>
+	/// <param name="section">section name, e.g "branch"</param>
+	/// <param name="subsection">optional subsection value, e.g. a branch name</param>
+	/// <param name="name">parameter name, e.g. "filemode"</param>
+	/// <param name="value">parameter value</param>
+	/// <remarks>
+	/// <code>
+	/// [section &quot;subsection&quot;]
+	///         name = value
+	/// </code>
+	/// </remarks>
 	public virtual void SetLong(string section, string subsection, string name, long value) {
 		SetString(section, subsection, name, StringUtils.FormatWithSuffix(value));
 	}
 
-	/*
-	 * Add or modify a configuration value. The parameters will result in a
-	 * configuration entry like this.
-	 *
-	 * <pre>
-	 * [section &quot;subsection&quot;]
-	 *         name = value
-	 * </pre>
-	 *
-	 * @param section
-	 *            section name, e.g "branch"
-	 * @param subsection
-	 *            optional subsection value, e.g. a branch name
-	 * @param name
-	 *            parameter name, e.g. "filemode"
-	 * @param value
-	 *            parameter value
-	 */
+	/// <summary>
+	/// Add or modify a configuration value. The parameters will result in a
+	/// configuration entry like this.
+	/// </summary>
+	/// <param name="section">section name, e.g "branch"</param>
+	/// <param name="subsection">optional subsection value, e.g. a branch name</param>
+	/// <param name="name">parameter name, e.g. "filemode"</param>
+	/// <param name="value">parameter value</param>
+	/// <remarks>
+	/// <code>
+	/// [section &quot;subsection&quot;]
+	///         name = value
+	/// </code>
+	/// </remarks>
 	public virtual void SetBoolean(string section, string subsection, string name, bool value) {
 		SetString(section, subsection, name, value ? "true" : "false");
 		//$NON-NLS-1$ //$NON-NLS-2$
 	}
 
-	/*
-	 * Add or modify a configuration value. The parameters will result in a
-	 * configuration entry like this.
-	 *
-	 * <pre>
-	 * [section &quot;subsection&quot;]
-	 *         name = value
-	 * </pre>
-	 *
-	 * @param <T>
-	 *            type of the enum to set
-	 * @param section
-	 *            section name, e.g "branch"
-	 * @param subsection
-	 *            optional subsection value, e.g. a branch name
-	 * @param name
-	 *            parameter name, e.g. "filemode"
-	 * @param value
-	 *            parameter value
-	 */
+	/// <summary>
+	/// Add or modify a configuration value. The parameters will result in a
+	/// configuration entry like this.
+	/// </summary>
+	/// <typeparam name="T">type of the enum to set</typeparam>
+	/// <param name="section">section name, e.g "branch"</param>
+	/// <param name="subsection">optional subsection value, e.g. a branch name</param>
+	/// <param name="name">parameter name, e.g. "filemode"</param>
+	/// <param name="value">parameter value</param>
+	/// <remarks>
+	/// <code>
+	/// [section &quot;subsection&quot;]
+	///         name = value
+	/// </code>
+	/// </remarks>
 	public virtual void SetEnum<T>(string section, string subsection, string name, T value) where T : Sharpen.Enum {
 		string n;
 		if (value is Config.ConfigEnum) {
@@ -998,66 +786,47 @@ public class Config {
 		SetString(section, subsection, name, n);
 	}
 
-	/*
-	 * Add or modify a configuration value. The parameters will result in a
-	 * configuration entry like this.
-	 *
-	 * <pre>
-	 * [section &quot;subsection&quot;]
-	 *         name = value
-	 * </pre>
-	 *
-	 * @param section
-	 *            section name, e.g "branch"
-	 * @param subsection
-	 *            optional subsection value, e.g. a branch name
-	 * @param name
-	 *            parameter name, e.g. "filemode"
-	 * @param value
-	 *            parameter value, e.g. "true"
-	 */
+	/// <summary>
+	/// Add or modify a configuration value. The parameters will result in a
+	/// configuration entry like this.
+	/// </summary>
+	/// <param name="section">section name, e.g "branch"</param>
+	/// <param name="subsection">optional subsection value, e.g. a branch name</param>
+	/// <param name="name">parameter name, e.g. "filemode"</param>
+	/// <param name="value">parameter value, e.g. "true"</param>
+	/// <remarks>
+	/// <code>
+	/// [section &quot;subsection&quot;]
+	///         name = value
+	/// </code>
+	/// </remarks>
 	public virtual void SetString(string section, string subsection, string name, string value) {
 		SetStringList(section, subsection, name, Collections.SingletonList<string>(value));
 	}
 
-	/*
-	 * Remove a configuration value.
-	 *
-	 * @param section
-	 *            section name, e.g "branch"
-	 * @param subsection
-	 *            optional subsection value, e.g. a branch name
-	 * @param name
-	 *            parameter name, e.g. "filemode"
-	 */
+	/// <summary>Remove a configuration value.</summary>
+	/// <param name="section">section name, e.g "branch"</param>
+	/// <param name="subsection">optional subsection value, e.g. a branch name</param>
+	/// <param name="name">parameter name, e.g. "filemode"</param>
 	public virtual void Unset(string section, string subsection, string name) {
 		SetStringList(section, subsection, name, Collections.EmptyList<string>());
 	}
 
-	/*
-	 * Remove all configuration values under a single section.
-	 *
-	 * @param section
-	 *            section name, e.g "branch"
-	 * @param subsection
-	 *            optional subsection value, e.g. a branch name
-	 */
+	/// <summary>Remove all configuration values under a single section.</summary>
+	/// <param name="section">section name, e.g "branch"</param>
+	/// <param name="subsection">optional subsection value, e.g. a branch name</param>
 	public virtual void UnsetSection(string section, string subsection) {
 		RemoveSection(section, subsection);
 	}
 
-	/*
-	 * Removes all configuration values under a single section.
-	 *
-	 * @param section
-	 *            section name, e.g "branch"
-	 * @param subsection
-	 *            optional subsection value, e.g. a branch name
-	 * @return {@code true} if a section was present and was removed;
-	 *         {@code false} if the config was not changed (i.e., no such
-	 *         section was present)
-	 * @since 6.8
-	 */
+	/// <summary>Removes all configuration values under a single section.</summary>
+	/// <param name="section">section name, e.g "branch"</param>
+	/// <param name="subsection">optional subsection value, e.g. a branch name</param>
+	/// <returns>
+	/// <c>true</c> if a section was present and was removed;
+	///         <c>false</c> if the config was not changed (i.e., no such
+	///         section was present)
+	/// </returns>
 	public virtual bool RemoveSection(string section, string subsection) {
 		ConfigSnapshot src;
 		ConfigSnapshot res;
@@ -1094,24 +863,18 @@ public class Config {
 		return NewState(r);
 	}
 
-	/*
-	 * Set a configuration value.
-	 *
-	 * <pre>
-	 * [section &quot;subsection&quot;]
-	 *         name = value1
-	 *         name = value2
-	 * </pre>
-	 *
-	 * @param section
-	 *            section name, e.g "branch"
-	 * @param subsection
-	 *            optional subsection value, e.g. a branch name
-	 * @param name
-	 *            parameter name, e.g. "filemode"
-	 * @param values
-	 *            list of zero or more values for this key.
-	 */
+	/// <summary>Set a configuration value.</summary>
+	/// <param name="section">section name, e.g "branch"</param>
+	/// <param name="subsection">optional subsection value, e.g. a branch name</param>
+	/// <param name="name">parameter name, e.g. "filemode"</param>
+	/// <param name="values">list of zero or more values for this key.</param>
+	/// <remarks>
+	/// <code>
+	/// [section &quot;subsection&quot;]
+	///         name = value1
+	///         name = value2
+	/// </code>
+	/// </remarks>
 	public virtual void SetStringList(string section, string subsection, string name, List<string> values) {
 		ConfigSnapshot src;
 		ConfigSnapshot res;
@@ -1214,11 +977,8 @@ public class Config {
 		return -1;
 	}
 
-	/*
-	 * Get this configuration, formatted as a Git style text file.
-	 *
-	 * @return this configuration, formatted as a Git style text file.
-	 */
+	/// <summary>Get this configuration, formatted as a Git style text file.</summary>
+	/// <returns>this configuration, formatted as a Git style text file.</returns>
 	public virtual string ToText() {
 		StringBuilder @out = new StringBuilder();
 		foreach (ConfigLine e in state.Get().entryList) {
@@ -1272,15 +1032,12 @@ public class Config {
 		return @out.ToString();
 	}
 
-	/*
-	 * Clear this configuration and reset to the contents of the parsed string.
-	 *
-	 * @param text
-	 *            Git style text file listing configuration properties.
-	 * @throws org.eclipse.jgit.errors.ConfigInvalidException
-	 *             the text supplied is not formatted correctly. No changes were
-	 *             made to {@code this}.
-	 */
+	/// <summary>Clear this configuration and reset to the contents of the parsed string.</summary>
+	/// <param name="text">Git style text file listing configuration properties.</param>
+	/// <exception cref="ConfigInvalidException">
+	/// the text supplied is not formatted correctly. No changes were
+	///             made to <c>this</c>.
+	/// </exception>
 	public virtual void FromText(string text) {
 		state.Set(NewState(FromTextRecurse(text, 1, null)));
 	}
@@ -1361,17 +1118,13 @@ public class Config {
 		return newEntries;
 	}
 
-	/*
-	 * Read the included config from the specified (possibly) relative path
-	 *
-	 * @param relPath
-	 *            possibly relative path to the included config, as specified in
-	 *            this config
-	 * @return the read bytes, or null if the included config should be ignored
-	 * @throws org.eclipse.jgit.errors.ConfigInvalidException
-	 *             if something went wrong while reading the config
-	 * @since 4.10
-	 */
+	/// <summary>Read the included config from the specified (possibly) relative path</summary>
+	/// <param name="relPath">
+	/// possibly relative path to the included config, as specified in
+	///            this config
+	/// </param>
+	/// <returns>the read bytes, or null if the included config should be ignored</returns>
+	/// <exception cref="ConfigInvalidException">if something went wrong while reading the config</exception>
 	protected internal virtual byte[] ReadIncludedConfig(string relPath) {
 		return null;
 	}
@@ -1407,21 +1160,14 @@ public class Config {
 		return new ConfigSnapshot(Collections.UnmodifiableList<ConfigLine>(entries), BaseState);
 	}
 
-	/*
-	 * Clear the configuration file
-	 */
+	/// <summary>Clear the configuration file</summary>
 	public virtual void Clear() {
 		state.Set(NewState());
 	}
 
-	/*
-	 * Check if bytes should be treated as UTF-8 or not.
-	 *
-	 * @param bytes
-	 *            the bytes to check encoding for.
-	 * @return true if bytes should be treated as UTF-8, false otherwise.
-	 * @since 4.4
-	 */
+	/// <summary>Check if bytes should be treated as UTF-8 or not.</summary>
+	/// <param name="bytes">the bytes to check encoding for.</param>
+	/// <returns>true if bytes should be treated as UTF-8, false otherwise.</returns>
 	protected internal virtual bool IsUtf8(byte[] bytes) {
 		return bytes.Length >= 3 && bytes[0] == unchecked((byte)(0xEF)) && bytes[1] == unchecked((byte)(0xBB)) && bytes[2] == unchecked((byte)(0xBF));
 	}
@@ -1682,28 +1428,22 @@ public class Config {
 		return Strings.Format("\\u%04x", Integer.ValueOf(c));
 	}
 
-	/*
-	 * Parses a section of the configuration into an application model object.
-	 * <p>
-	 * Instances must implement hashCode and equals such that model objects can
-	 * be cached by using the {@code SectionParser} as a key of a HashMap.
-	 * <p>
-	 * As the {@code SectionParser} itself is used as the key of the internal
-	 * HashMap applications should be careful to ensure the SectionParser key
-	 * does not retain unnecessary application state which may cause memory to
-	 * be held longer than expected.
-	 *
-	 * @param <T>
-	 *            type of the application model created by the parser.
-	 */
+	/// <summary>Parses a section of the configuration into an application model object.</summary>
+	/// <typeparam name="T">type of the application model created by the parser.</typeparam>
+	/// <remarks>
+	/// <para>
+	/// Instances must implement hashCode and equals such that model objects can
+	/// be cached by using the <c>SectionParser</c> as a key of a HashMap.
+	/// </para><para>
+	/// As the <c>SectionParser</c> itself is used as the key of the internal
+	/// HashMap applications should be careful to ensure the SectionParser key
+	/// does not retain unnecessary application state which may cause memory to
+	/// be held longer than expected.</para>
+	/// </remarks>
 	public interface SectionParser<out T> {
-		/*
-		 * Create a model object from a configuration.
-		 *
-		 * @param cfg
-		 *            the configuration to read values from.
-		 * @return the application model instance.
-		 */
+		/// <summary>Create a model object from a configuration.</summary>
+		/// <param name="cfg">the configuration to read values from.</param>
+		/// <returns>the application model instance.</returns>
 		T Parse(Config cfg);
 	}
 
@@ -1734,26 +1474,18 @@ public class Config {
 		}
 	}
 
-	/*
-	 * Converts enumeration values into configuration options and vice-versa,
-	 * allowing to match a config option with an enum value.
-	 *
-	 */
+	/// <summary>
+	/// Converts enumeration values into configuration options and vice-versa,
+	/// allowing to match a config option with an enum value.
+	/// </summary>
 	public interface ConfigEnum {
-		/*
-		 * Converts enumeration value into a string to be save in config.
-		 *
-		 * @return the enum value as config string
-		 */
+		/// <summary>Converts enumeration value into a string to be save in config.</summary>
+		/// <returns>the enum value as config string</returns>
 		string ToConfigValue();
 
-		/*
-		 * Checks if the given string matches with enum value.
-		 *
-		 * @param in
-		 *            the string to match
-		 * @return true if the given string matches enum value, false otherwise
-		 */
+		/// <summary>Checks if the given string matches with enum value.</summary>
+		/// <param name="in">the string to match</param>
+		/// <returns>true if the given string matches enum value, false otherwise</returns>
 		bool MatchConfigValue(string @in);
 	}
 }

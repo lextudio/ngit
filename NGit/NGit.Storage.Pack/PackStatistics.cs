@@ -46,50 +46,43 @@ using CachedPack = NGit.Internal.Storage.Pack.CachedPack;
 using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
+using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
 
-/*
- * Statistics about {@link org.eclipse.jgit.internal.storage.pack.PackWriter}
- * pack creation.
- *
- * @since 4.1
- */
+/// <summary>
+/// Statistics about <see cref="PackWriter"/>
+/// pack creation.
+/// </summary>
 public class PackStatistics {
-	/*
-	 * Statistics about a single type of object (commits, tags, trees and
-	 * blobs).
-	 */
+	/// <summary>
+	/// Statistics about a single type of object (commits, tags, trees and
+	/// blobs).
+	/// </summary>
 	public class ObjectType {
-		/*
-		 * POJO for accumulating the ObjectType statistics.
-		 */
+		/// <summary>POJO for accumulating the ObjectType statistics.</summary>
 		public class Accumulator {
-			/* Count of objects of this type. */
+			/// <summary>Count of objects of this type.</summary>
 			public long cntObjects;
 
-			/* Count of deltas of this type. */
+			/// <summary>Count of deltas of this type.</summary>
 			public long cntDeltas;
 
-			/* Count of reused objects of this type. */
+			/// <summary>Count of reused objects of this type.</summary>
 			public long reusedObjects;
 
-			/* Count of reused deltas of this type. */
+			/// <summary>Count of reused deltas of this type.</summary>
 			public long reusedDeltas;
 
-			/* Count of bytes for all objects of this type. */
+			/// <summary>Count of bytes for all objects of this type.</summary>
 			public long bytes;
 
-			/* Count of delta bytes for objects of this type. */
+			/// <summary>Count of delta bytes for objects of this type.</summary>
 			public long deltaBytes;
 		}
 
 		internal PackStatistics.ObjectType.Accumulator objectType;
 
-		/*
-		 * Creates a new {@link ObjectType} object from the accumulator.
-		 *
-		 * @param accumulator
-		 *            the accumulator of the statistics
-		 */
+		/// <summary>Creates a new <see cref="PackStatistics.ObjectType"/> object from the accumulator.</summary>
+		/// <param name="accumulator">the accumulator of the statistics</param>
 		public ObjectType(PackStatistics.ObjectType.Accumulator accumulator) {
 			/*
 			 * For efficiency this wraps and serves up the Accumulator object
@@ -100,201 +93,165 @@ public class PackStatistics {
 			objectType = accumulator;
 		}
 
-		/*
-		 * Get total number of objects output
-		 *
-		 * @return total number of objects output. This total includes the value
-		 *         of {@link #getDeltas()}.
-		 */
+		/// <summary>Get total number of objects output</summary>
+		/// <value>
+		/// total number of objects output. This total includes the value
+		///         of <see cref="PackStatistics.ObjectType.Deltas"/>.
+		/// </value>
 		public virtual long Objects => objectType.cntObjects;
 
-		/*
-		 * Get total number of deltas output
-		 *
-		 * @return total number of deltas output. This may be lower than the
-		 *         actual number of deltas if a cached pack was reused.
-		 */
+		/// <summary>Get total number of deltas output</summary>
+		/// <value>
+		/// total number of deltas output. This may be lower than the
+		///         actual number of deltas if a cached pack was reused.
+		/// </value>
 		public virtual long Deltas => objectType.cntDeltas;
 
-		/*
-		 * Get number of objects whose existing representation was reused in the
-		 * output
-		 *
-		 * @return number of objects whose existing representation was reused in
-		 *         the output. This count includes {@link #getReusedDeltas()}.
-		 */
+		/// <summary>
+		/// Get number of objects whose existing representation was reused in the
+		/// output
+		/// </summary>
+		/// <value>
+		/// number of objects whose existing representation was reused in
+		///         the output. This count includes <see cref="PackStatistics.ObjectType.ReusedDeltas"/>.
+		/// </value>
 		public virtual long ReusedObjects => objectType.reusedObjects;
 
-		/*
-		 * Get number of deltas whose existing representation was reused in the
-		 * output
-		 *
-		 * @return number of deltas whose existing representation was reused in
-		 *         the output, as their base object was also output or was
-		 *         assumed present for a thin pack. This may be lower than the
-		 *         actual number of reused deltas if a cached pack was reused.
-		 */
+		/// <summary>
+		/// Get number of deltas whose existing representation was reused in the
+		/// output
+		/// </summary>
+		/// <value>
+		/// number of deltas whose existing representation was reused in
+		///         the output, as their base object was also output or was
+		///         assumed present for a thin pack. This may be lower than the
+		///         actual number of reused deltas if a cached pack was reused.
+		/// </value>
 		public virtual long ReusedDeltas => objectType.reusedDeltas;
 
-		/*
-		 * Get total number of bytes written
-		 *
-		 * @return total number of bytes written. This size includes the object
-		 *         headers as well as the compressed data. This size also
-		 *         includes all of {@link #getDeltaBytes()}.
-		 */
+		/// <summary>Get total number of bytes written</summary>
+		/// <value>
+		/// total number of bytes written. This size includes the object
+		///         headers as well as the compressed data. This size also
+		///         includes all of <see cref="PackStatistics.ObjectType.DeltaBytes"/>.
+		/// </value>
 		public virtual long Bytes => objectType.bytes;
 
-		/*
-		 * Get number of delta bytes written
-		 *
-		 * @return number of delta bytes written. This size includes the object
-		 *         headers for the delta objects.
-		 */
+		/// <summary>Get number of delta bytes written</summary>
+		/// <value>
+		/// number of delta bytes written. This size includes the object
+		///         headers for the delta objects.
+		/// </value>
 		public virtual long DeltaBytes => objectType.deltaBytes;
 	}
 
-	/*
-	 * POJO for accumulating the statistics.
-	 */
+	/// <summary>POJO for accumulating the statistics.</summary>
 	public class Accumulator {
-		/*
-		 * The count of references in the ref advertisement.
-		 *
-		 * @since 4.11
-		 */
+		/// <summary>The count of references in the ref advertisement.</summary>
 		public long advertised;
 
-		/*
-		 * The count of client wants.
-		 *
-		 * @since 4.11
-		 */
+		/// <summary>The count of client wants.</summary>
 		public long wants;
 
-		/*
-		 * The count of client haves.
-		 *
-		 * @since 4.11
-		 */
+		/// <summary>The count of client haves.</summary>
 		public long haves;
 
-		/*
-		 * The count of wants that were not advertised by the server.
-		 *
-		 * @since 5.10
-		 */
+		/// <summary>The count of wants that were not advertised by the server.</summary>
 		public long notAdvertisedWants;
 
-		/*
-		 * Time in ms spent in the negotiation phase. For non-bidirectional
-		 * transports (e.g., HTTP), this is only for the final request that
-		 * sends back the pack file.
-		 *
-		 * @since 4.11
-		 */
+		/// <summary>
+		/// Time in ms spent in the negotiation phase. For non-bidirectional
+		/// transports (e.g., HTTP), this is only for the final request that
+		/// sends back the pack file.
+		/// </summary>
 		public long timeNegotiating;
 
-		/* The set of objects to be included in the pack. */
+		/// <summary>The set of objects to be included in the pack.</summary>
 		public Set<ObjectId> interestingObjects;
 
-		/* The set of objects to be excluded from the pack. */
+		/// <summary>The set of objects to be excluded from the pack.</summary>
 		public Set<ObjectId> uninterestingObjects;
 
-		/* The set of shallow commits on the client. */
+		/// <summary>The set of shallow commits on the client.</summary>
 		public Set<ObjectId> clientShallowCommits;
 
-		/* The collection of reused packs in the upload. */
+		/// <summary>The collection of reused packs in the upload.</summary>
 		public List<CachedPack> reusedPacks;
 
-		/* Commits with no parents. */
+		/// <summary>Commits with no parents.</summary>
 		public Set<ObjectId> rootCommits;
 
-		/* If a shallow pack, the depth in commits. */
+		/// <summary>If a shallow pack, the depth in commits.</summary>
 		public int depth;
 
-		/*
-		 * The count of objects in the pack that went through the delta search
-		 * process in order to find a potential delta base.
-		 */
+		/// <summary>
+		/// The count of objects in the pack that went through the delta search
+		/// process in order to find a potential delta base.
+		/// </summary>
 		public int deltaSearchNonEdgeObjects;
 
-		/*
-		 * The count of objects in the pack that went through delta base search
-		 * and found a suitable base. This is a subset of
-		 * deltaSearchNonEdgeObjects.
-		 */
+		/// <summary>
+		/// The count of objects in the pack that went through delta base search
+		/// and found a suitable base. This is a subset of
+		/// deltaSearchNonEdgeObjects.
+		/// </summary>
 		public int deltasFound;
 
-		/* The total count of objects in the pack. */
+		/// <summary>The total count of objects in the pack.</summary>
 		public long totalObjects;
 
-		/*
-		 * The count of objects that needed to be discovered through an object
-		 * walk because they were not found in bitmap indices.
-		 */
+		/// <summary>
+		/// The count of objects that needed to be discovered through an object
+		/// walk because they were not found in bitmap indices.
+		/// </summary>
 		public long bitmapIndexMisses;
 
-		/* The total count of deltas output. */
+		/// <summary>The total count of deltas output.</summary>
 		public long totalDeltas;
 
-		/* The count of reused objects in the pack. */
+		/// <summary>The count of reused objects in the pack.</summary>
 		public long reusedObjects;
 
-		/* The count of reused deltas in the pack. */
+		/// <summary>The count of reused deltas in the pack.</summary>
 		public long reusedDeltas;
 
-		/* The count of total bytes in the pack. */
+		/// <summary>The count of total bytes in the pack.</summary>
 		public long totalBytes;
 
-		/* The size of the thin pack in bytes, if a thin pack was generated. */
+		/// <summary>The size of the thin pack in bytes, if a thin pack was generated.</summary>
 		public long thinPackBytes;
 
-		/* Time in ms spent counting the objects that will go into the pack. */
+		/// <summary>Time in ms spent counting the objects that will go into the pack.</summary>
 		public long timeCounting;
 
-		/* Time in ms spent searching for objects to reuse. */
+		/// <summary>Time in ms spent searching for objects to reuse.</summary>
 		public long timeSearchingForReuse;
 
-		/* Time in ms spent searching for sizes of objects. */
+		/// <summary>Time in ms spent searching for sizes of objects.</summary>
 		public long timeSearchingForSizes;
 
-		/* Time in ms spent compressing the pack. */
+		/// <summary>Time in ms spent compressing the pack.</summary>
 		public long timeCompressing;
 
-		/* Time in ms spent writing the pack. */
+		/// <summary>Time in ms spent writing the pack.</summary>
 		public long timeWriting;
 
-		/* Time in ms spent checking reachability.
-		 *
-		 * @since 5.10
-		 */
+		/// <summary>Time in ms spent checking reachability.</summary>
 		public long reachabilityCheckDuration;
 
-		/* Number of trees traversed in the walk when writing the pack.
-		 *
-		 * @since 5.4
-		 */
+		/// <summary>Number of trees traversed in the walk when writing the pack.</summary>
 		public long treesTraversed;
 
-		/*
-		 * Amount of packfile uris sent to the client to download via HTTP.
-		 *
-		 * @since 5.6
-		 */
+		/// <summary>Amount of packfile uris sent to the client to download via HTTP.</summary>
 		public long offloadedPackfiles;
 
-		/*
-		 * Total size (in bytes) offloaded to HTTP downloads.
-		 *
-		 * @since 5.6
-		 */
+		/// <summary>Total size (in bytes) offloaded to HTTP downloads.</summary>
 		public long offloadedPackfileSize;
 
-		/*
-		 * Statistics about each object type in the pack (commits, tags, trees
-		 * and blobs.)
-		 */
+		/// <summary>
+		/// Statistics about each object type in the pack (commits, tags, trees
+		/// and blobs.)
+		/// </summary>
 		public PackStatistics.ObjectType.Accumulator[] objectTypes;
 
 		public Accumulator() {
@@ -314,13 +271,11 @@ public class PackStatistics {
 
 	private PackStatistics.Accumulator statistics;
 
-	/*
-	 * Creates a new {@link org.eclipse.jgit.storage.pack.PackStatistics} object
-	 * from the accumulator.
-	 *
-	 * @param accumulator
-	 *            the accumulator of the statistics
-	 */
+	/// <summary>
+	/// Creates a new <see cref="PackStatistics"/> object
+	/// from the accumulator.
+	/// </summary>
+	/// <param name="accumulator">the accumulator of the statistics</param>
 	public PackStatistics(PackStatistics.Accumulator accumulator) {
 		/*
 		 * For efficiency this wraps and serves up the Accumulator object rather
@@ -331,310 +286,261 @@ public class PackStatistics {
 		statistics = accumulator;
 	}
 
-	/*
-	 * Get the count of references in the ref advertisement.
-	 *
-	 * @return count of refs in the ref advertisement.
-	 * @since 4.11
-	 */
+	/// <summary>Get the count of references in the ref advertisement.</summary>
+	/// <value>count of refs in the ref advertisement.</value>
 	public virtual long Advertised => statistics.advertised;
 
-	/*
-	 * Get the count of client wants.
-	 *
-	 * @return count of client wants.
-	 * @since 4.11
-	 */
+	/// <summary>Get the count of client wants.</summary>
+	/// <value>count of client wants.</value>
 	public virtual long Wants => statistics.wants;
 
-	/*
-	 * Get the count of client haves.
-	 *
-	 * @return count of client haves.
-	 * @since 4.11
-	 */
+	/// <summary>Get the count of client haves.</summary>
+	/// <value>count of client haves.</value>
 	public virtual long Haves => statistics.haves;
 
-	/*
-	 * Get the count of client wants that were not advertised by the server.
-	 *
-	 * @return count of client wants that were not advertised by the server.
-	 * @since 5.10
-	 */
+	/// <summary>Get the count of client wants that were not advertised by the server.</summary>
+	/// <value>count of client wants that were not advertised by the server.</value>
 	public virtual long NotAdvertisedWants => statistics.notAdvertisedWants;
 
-	/*
-	 * Time in ms spent in the negotiation phase. For non-bidirectional
-	 * transports (e.g., HTTP), this is only for the final request that sends
-	 * back the pack file.
-	 *
-	 * @return time for ref advertisement in ms.
-	 * @since 4.11
-	 */
+	/// <summary>
+	/// Time in ms spent in the negotiation phase. For non-bidirectional
+	/// transports (e.g., HTTP), this is only for the final request that sends
+	/// back the pack file.
+	/// </summary>
+	/// <value>time for ref advertisement in ms.</value>
 	public virtual long TimeNegotiating => statistics.timeNegotiating;
 
-	/*
-	 * Get unmodifiable collection of objects to be included in the pack.
-	 *
-	 * @return unmodifiable collection of objects to be included in the pack.
-	 *         May be {@code null} if the pack was hand-crafted in a unit test.
-	 */
+	/// <summary>Get unmodifiable collection of objects to be included in the pack.</summary>
+	/// <value>
+	/// unmodifiable collection of objects to be included in the pack.
+	///         May be <c>null</c> if the pack was hand-crafted in a unit test.
+	/// </value>
 	public virtual Set<ObjectId> InterestingObjects => statistics.interestingObjects;
 
-	/*
-	 * Get unmodifiable collection of objects that should be excluded from the
-	 * pack
-	 *
-	 * @return unmodifiable collection of objects that should be excluded from
-	 *         the pack, as the peer that will receive the pack already has
-	 *         these objects.
-	 */
+	/// <summary>
+	/// Get unmodifiable collection of objects that should be excluded from the
+	/// pack
+	/// </summary>
+	/// <value>
+	/// unmodifiable collection of objects that should be excluded from
+	///         the pack, as the peer that will receive the pack already has
+	///         these objects.
+	/// </value>
 	public virtual Set<ObjectId> UninterestingObjects => statistics.uninterestingObjects;
 
-	/*
-	 * Get unmodifiable collection of objects that were shallow commits on the
-	 * client.
-	 *
-	 * @return unmodifiable collection of objects that were shallow commits on
-	 *         the client.
-	 */
+	/// <summary>
+	/// Get unmodifiable collection of objects that were shallow commits on the
+	/// client.
+	/// </summary>
+	/// <value>
+	/// unmodifiable collection of objects that were shallow commits on
+	///         the client.
+	/// </value>
 	public virtual Set<ObjectId> ClientShallowCommits => statistics.clientShallowCommits;
 
-	/*
-	 * Get unmodifiable list of the cached packs that were reused in the output
-	 *
-	 * @return unmodifiable list of the cached packs that were reused in the
-	 *         output, if any were selected for reuse.
-	 */
+	/// <summary>Get unmodifiable list of the cached packs that were reused in the output</summary>
+	/// <value>
+	/// unmodifiable list of the cached packs that were reused in the
+	///         output, if any were selected for reuse.
+	/// </value>
 	public virtual List<CachedPack> ReusedPacks => statistics.reusedPacks;
 
-	/*
-	 * Get unmodifiable collection of the root commits of the history.
-	 *
-	 * @return unmodifiable collection of the root commits of the history.
-	 */
+	/// <summary>Get unmodifiable collection of the root commits of the history.</summary>
+	/// <value>unmodifiable collection of the root commits of the history.</value>
 	public virtual Set<ObjectId> RootCommits => statistics.rootCommits;
 
-	/*
-	 * Get number of objects in the output pack that went through the delta
-	 * search process in order to find a potential delta base.
-	 *
-	 * @return number of objects in the output pack that went through the delta
-	 *         search process in order to find a potential delta base.
-	 */
+	/// <summary>
+	/// Get number of objects in the output pack that went through the delta
+	/// search process in order to find a potential delta base.
+	/// </summary>
+	/// <value>
+	/// number of objects in the output pack that went through the delta
+	///         search process in order to find a potential delta base.
+	/// </value>
 	public virtual int DeltaSearchNonEdgeObjects => statistics.deltaSearchNonEdgeObjects;
 
-	/*
-	 * Get number of objects in the output pack that went through delta base
-	 * search and found a suitable base.
-	 *
-	 * @return number of objects in the output pack that went through delta base
-	 *         search and found a suitable base. This is a subset of
-	 *         {@link #getDeltaSearchNonEdgeObjects()}.
-	 */
+	/// <summary>
+	/// Get number of objects in the output pack that went through delta base
+	/// search and found a suitable base.
+	/// </summary>
+	/// <value>
+	/// number of objects in the output pack that went through delta base
+	///         search and found a suitable base. This is a subset of
+	///         <see cref="PackStatistics.DeltaSearchNonEdgeObjects"/>.
+	/// </value>
 	public virtual int DeltasFound => statistics.deltasFound;
 
-	/*
-	 * Get total number of objects output.
-	 *
-	 * @return total number of objects output. This total includes the value of
-	 *         {@link #getTotalDeltas()}.
-	 */
+	/// <summary>Get total number of objects output.</summary>
+	/// <value>
+	/// total number of objects output. This total includes the value of
+	///         <see cref="PackStatistics.TotalDeltas"/>.
+	/// </value>
 	public virtual long TotalObjects => statistics.totalObjects;
 
-	/*
-	 * Get the count of objects that needed to be discovered through an object
-	 * walk because they were not found in bitmap indices.
-	 *
-	 * @return the count of objects that needed to be discovered through an
-	 *         object walk because they were not found in bitmap indices.
-	 *         Returns -1 if no bitmap indices were found.
-	 */
+	/// <summary>
+	/// Get the count of objects that needed to be discovered through an object
+	/// walk because they were not found in bitmap indices.
+	/// </summary>
+	/// <value>
+	/// the count of objects that needed to be discovered through an
+	///         object walk because they were not found in bitmap indices.
+	///         Returns -1 if no bitmap indices were found.
+	/// </value>
 	public virtual long BitmapIndexMisses => statistics.bitmapIndexMisses;
 
-	/*
-	 * Get total number of deltas output.
-	 *
-	 * @return total number of deltas output. This may be lower than the actual
-	 *         number of deltas if a cached pack was reused.
-	 */
+	/// <summary>Get total number of deltas output.</summary>
+	/// <value>
+	/// total number of deltas output. This may be lower than the actual
+	///         number of deltas if a cached pack was reused.
+	/// </value>
 	public virtual long TotalDeltas => statistics.totalDeltas;
 
-	/*
-	 * Get number of objects whose existing representation was reused in the
-	 * output.
-	 *
-	 * @return number of objects whose existing representation was reused in the
-	 *         output. This count includes {@link #getReusedDeltas()}.
-	 */
+	/// <summary>
+	/// Get number of objects whose existing representation was reused in the
+	/// output.
+	/// </summary>
+	/// <value>
+	/// number of objects whose existing representation was reused in the
+	///         output. This count includes <see cref="PackStatistics.ReusedDeltas"/>.
+	/// </value>
 	public virtual long ReusedObjects => statistics.reusedObjects;
 
-	/*
-	 * Get number of deltas whose existing representation was reused in the
-	 * output.
-	 *
-	 * @return number of deltas whose existing representation was reused in the
-	 *         output, as their base object was also output or was assumed
-	 *         present for a thin pack. This may be lower than the actual number
-	 *         of reused deltas if a cached pack was reused.
-	 */
+	/// <summary>
+	/// Get number of deltas whose existing representation was reused in the
+	/// output.
+	/// </summary>
+	/// <value>
+	/// number of deltas whose existing representation was reused in the
+	///         output, as their base object was also output or was assumed
+	///         present for a thin pack. This may be lower than the actual number
+	///         of reused deltas if a cached pack was reused.
+	/// </value>
 	public virtual long ReusedDeltas => statistics.reusedDeltas;
 
-	/*
-	 * Get total number of bytes written.
-	 *
-	 * @return total number of bytes written. This size includes the pack
-	 *         header, trailer, thin pack, and reused cached pack(s).
-	 */
+	/// <summary>Get total number of bytes written.</summary>
+	/// <value>
+	/// total number of bytes written. This size includes the pack
+	///         header, trailer, thin pack, and reused cached pack(s).
+	/// </value>
 	public virtual long TotalBytes => statistics.totalBytes;
 
-	/*
-	 * Get size of the thin pack in bytes.
-	 *
-	 * @return size of the thin pack in bytes, if a thin pack was generated. A
-	 *         thin pack is created when the client already has objects and some
-	 *         deltas are created against those objects, or if a cached pack is
-	 *         being used and some deltas will reference objects in the cached
-	 *         pack. This size does not include the pack header or trailer.
-	 */
+	/// <summary>Get size of the thin pack in bytes.</summary>
+	/// <value>
+	/// size of the thin pack in bytes, if a thin pack was generated. A
+	///         thin pack is created when the client already has objects and some
+	///         deltas are created against those objects, or if a cached pack is
+	///         being used and some deltas will reference objects in the cached
+	///         pack. This size does not include the pack header or trailer.
+	/// </value>
 	public virtual long ThinPackBytes => statistics.thinPackBytes;
 
-	/*
-	 * Get information about this type of object in the pack.
-	 *
-	 * @param typeCode
-	 *            object type code, e.g. OBJ_COMMIT or OBJ_TREE.
-	 * @return information about this type of object in the pack.
-	 */
+	/// <summary>Get information about this type of object in the pack.</summary>
+	/// <param name="typeCode">object type code, e.g. OBJ_COMMIT or OBJ_TREE.</param>
+	/// <returns>information about this type of object in the pack.</returns>
 	public virtual PackStatistics.ObjectType ByObjectType(int typeCode) {
 		return new PackStatistics.ObjectType(statistics.objectTypes[typeCode]);
 	}
 
-	/*
-	 * Whether the resulting pack file was a shallow pack.
-	 *
-	 * @return {@code true} if the resulting pack file was a shallow pack.
-	 */
+	/// <summary>Whether the resulting pack file was a shallow pack.</summary>
+	/// <value><c>true</c> if the resulting pack file was a shallow pack.</value>
 	public virtual bool IsShallow => statistics.depth > 0;
 
-	/*
-	 * Get depth (in commits) the pack includes if shallow.
-	 *
-	 * @return depth (in commits) the pack includes if shallow.
-	 */
+	/// <summary>Get depth (in commits) the pack includes if shallow.</summary>
+	/// <value>depth (in commits) the pack includes if shallow.</value>
 	public virtual int Depth => statistics.depth;
 
-	/*
-	 * Get time in milliseconds spent enumerating the objects that need to be
-	 * included in the output.
-	 *
-	 * @return time in milliseconds spent enumerating the objects that need to
-	 *         be included in the output. This time includes any restarts that
-	 *         occur when a cached pack is selected for reuse.
-	 */
+	/// <summary>
+	/// Get time in milliseconds spent enumerating the objects that need to be
+	/// included in the output.
+	/// </summary>
+	/// <value>
+	/// time in milliseconds spent enumerating the objects that need to
+	///         be included in the output. This time includes any restarts that
+	///         occur when a cached pack is selected for reuse.
+	/// </value>
 	public virtual long TimeCounting => statistics.timeCounting;
 
-	/*
-	 * Get time in milliseconds spent matching existing representations against
-	 * objects that will be transmitted.
-	 *
-	 * @return time in milliseconds spent matching existing representations
-	 *         against objects that will be transmitted, or that the client can
-	 *         be assumed to already have.
-	 */
+	/// <summary>
+	/// Get time in milliseconds spent matching existing representations against
+	/// objects that will be transmitted.
+	/// </summary>
+	/// <value>
+	/// time in milliseconds spent matching existing representations
+	///         against objects that will be transmitted, or that the client can
+	///         be assumed to already have.
+	/// </value>
 	public virtual long TimeSearchingForReuse => statistics.timeSearchingForReuse;
 
-	/*
-	 * Get time in milliseconds spent finding the sizes of all objects that will
-	 * enter the delta compression search window.
-	 *
-	 * @return time in milliseconds spent finding the sizes of all objects that
-	 *         will enter the delta compression search window. The sizes need to
-	 *         be known to better match similar objects together and improve
-	 *         delta compression ratios.
-	 */
+	/// <summary>
+	/// Get time in milliseconds spent finding the sizes of all objects that will
+	/// enter the delta compression search window.
+	/// </summary>
+	/// <value>
+	/// time in milliseconds spent finding the sizes of all objects that
+	///         will enter the delta compression search window. The sizes need to
+	///         be known to better match similar objects together and improve
+	///         delta compression ratios.
+	/// </value>
 	public virtual long TimeSearchingForSizes => statistics.timeSearchingForSizes;
 
-	/*
-	 * Get time in milliseconds spent on delta compression.
-	 *
-	 * @return time in milliseconds spent on delta compression. This is observed
-	 *         wall-clock time and does not accurately track CPU time used when
-	 *         multiple threads were used to perform the delta compression.
-	 */
+	/// <summary>Get time in milliseconds spent on delta compression.</summary>
+	/// <value>
+	/// time in milliseconds spent on delta compression. This is observed
+	///         wall-clock time and does not accurately track CPU time used when
+	///         multiple threads were used to perform the delta compression.
+	/// </value>
 	public virtual long TimeCompressing => statistics.timeCompressing;
 
-	/*
-	 * Get time in milliseconds spent writing the pack output, from start of
-	 * header until end of trailer.
-	 *
-	 * @return time in milliseconds spent writing the pack output, from start of
-	 *         header until end of trailer. The transfer speed can be
-	 *         approximated by dividing {@link #getTotalBytes()} by this value.
-	 */
+	/// <summary>
+	/// Get time in milliseconds spent writing the pack output, from start of
+	/// header until end of trailer.
+	/// </summary>
+	/// <value>
+	/// time in milliseconds spent writing the pack output, from start of
+	///         header until end of trailer. The transfer speed can be
+	///         approximated by dividing <see cref="PackStatistics.TotalBytes"/> by this value.
+	/// </value>
 	public virtual long TimeWriting => statistics.timeWriting;
 
-	/*
-	 * Get time in milliseconds spent checking if the client has access to the
-	 * commits they are requesting.
-	 *
-	 * @return time in milliseconds spent checking if the client has access to the
-	 * commits they are requesting.
-	 * @since 5.10
-	 */
+	/// <summary>
+	/// Get time in milliseconds spent checking if the client has access to the
+	/// commits they are requesting.
+	/// </summary>
+	/// <value>
+	/// time in milliseconds spent checking if the client has access to the
+	/// commits they are requesting.
+	/// </value>
 	public virtual long ReachabilityCheckDuration => statistics.reachabilityCheckDuration;
 
-	/*
-	 * Get number of trees traversed
-	 *
-	 * @return number of trees traversed in the walk when writing the pack.
-	 * @since 5.4
-	 */
+	/// <summary>Get number of trees traversed</summary>
+	/// <value>number of trees traversed in the walk when writing the pack.</value>
 	public virtual long TreesTraversed => statistics.treesTraversed;
 
-	/*
-	 * Get amount of packfiles offloaded
-	 *
-	 * @return amount of packfiles offloaded (sent as "packfile-uri")/
-	 * @since 5.6
-	 */
+	/// <summary>Get amount of packfiles offloaded</summary>
+	/// <value>amount of packfiles offloaded (sent as "packfile-uri")/</value>
 	public virtual long OffloadedPackfiles => statistics.offloadedPackfiles;
 
-	/*
-	 * Get total size (in bytes) offloaded
-	 *
-	 * @return total size (in bytes) offloaded to HTTP downloads.
-	 * @since 5.6
-	 */
+	/// <summary>Get total size (in bytes) offloaded</summary>
+	/// <value>total size (in bytes) offloaded to HTTP downloads.</value>
 	public virtual long OffloadedPackfilesSize => statistics.offloadedPackfileSize;
 
-	/*
-	 * Get total time spent processing this pack.
-	 *
-	 * @return total time spent processing this pack.
-	 */
+	/// <summary>Get total time spent processing this pack.</summary>
+	/// <value>total time spent processing this pack.</value>
 	public virtual long TimeTotal => statistics.timeNegotiating + statistics.timeCounting + statistics.timeSearchingForReuse + statistics.timeSearchingForSizes + statistics.timeCompressing + statistics.timeWriting;
 
-	/*
-	 * Get the average output speed in terms of bytes-per-second.
-	 *
-	 * @return the average output speed in terms of bytes-per-second.
-	 *         {@code getTotalBytes() / (getTimeWriting() / 1000.0)}.
-	 */
+	/// <summary>Get the average output speed in terms of bytes-per-second.</summary>
+	/// <value>
+	/// the average output speed in terms of bytes-per-second.
+	///         <c>getTotalBytes() / (getTimeWriting() / 1000.0)</c>.
+	/// </value>
 	public virtual double TransferRate => TotalBytes / (TimeWriting / 1000.0);
 
-	/*
-	 * Get formatted message string for display to clients.
-	 *
-	 * @return formatted message string for display to clients.
-	 */
+	/// <summary>Get formatted message string for display to clients.</summary>
+	/// <value>formatted message string for display to clients.</value>
 	public virtual string Message => MessageFormat.Format(JGitText.Get().packWriterStatistics, Long.ValueOf(statistics.totalObjects), Long.ValueOf(statistics.totalDeltas), Long.ValueOf(statistics.reusedObjects), Long.ValueOf(statistics.reusedDeltas));
 
-	/*
-	 * Get a map containing ObjectType statistics.
-	 *
-	 * @return a map containing ObjectType statistics.
-	 */
+	/// <summary>Get a map containing ObjectType statistics.</summary>
+	/// <value>a map containing ObjectType statistics.</value>
 	public virtual Map<int?, PackStatistics.ObjectType> ObjectTypes {
 		get {
 			HashMap<int?, PackStatistics.ObjectType> map = new HashMap<int?, PackStatistics.ObjectType>();

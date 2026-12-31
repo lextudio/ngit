@@ -18,12 +18,11 @@ using LongList = NGit.Util.LongList;
 using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Reads a reftable formatted file.
- * <p>
- * {@code ReftableReader} is not thread-safe. Concurrent readers need their own
- * instance to read from the same file.
- */
+/// <summary>Reads a reftable formatted file.</summary>
+/// <remarks>
+/// <c>ReftableReader</c> is not thread-safe. Concurrent readers need their own
+/// instance to read from the same file.
+/// </remarks>
 public class ReftableReader : Reftable, AutoCloseable {
 	private readonly BlockSource src;
 
@@ -59,26 +58,20 @@ public class ReftableReader : Reftable, AutoCloseable {
 
 	private global::NGit.Util.LongMap<BlockReader> indexCache;
 
-	/*
-	 * Initialize a new reftable reader.
-	 *
-	 * @param src
-	 *            the file content to read.
-	 */
+	/// <summary>Initialize a new reftable reader.</summary>
+	/// <param name="src">the file content to read.</param>
 	public ReftableReader(BlockSource src) {
 		this.src = src;
 	}
 
-	/*
-	 * Get the block size in bytes chosen for this file by the writer.
-	 *
-	 * @return the block size in bytes chosen for this file by the writer. Most
-	 *         reads from the
-	 *         {@link org.eclipse.jgit.internal.storage.io.BlockSource} will be
-	 *         aligned to the block size.
-	 * @throws java.io.IOException
-	 *             file cannot be read.
-	 */
+	/// <summary>Get the block size in bytes chosen for this file by the writer.</summary>
+	/// <returns>
+	/// the block size in bytes chosen for this file by the writer. Most
+	///         reads from the
+	///         <see cref="BlockSource"/> will be
+	///         aligned to the block size.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">file cannot be read.</exception>
 	public virtual int BlockSize() {
 		if (blockSize == -1) {
 			ReadFileHeader();
@@ -94,9 +87,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 		return (objPosition > 0 || refEnd == 24 || refIndexPosition == 0);
 	}
 
-	/*
-	 * {@inheritDoc}
-	 */
+	/// <inheritdoc/>
 	public override long MinUpdateIndex() {
 		if (blockSize == -1) {
 			ReadFileHeader();
@@ -104,9 +95,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 		return minUpdateIndex;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 */
+	/// <inheritdoc/>
 	public override long MaxUpdateIndex() {
 		if (blockSize == -1) {
 			ReadFileHeader();
@@ -414,13 +403,9 @@ public class ReftableReader : Reftable, AutoCloseable {
 		return end % blockSize == 0 ? blocks : (blocks + 1);
 	}
 
-	/*
-	 * Get size of the reftable, in bytes.
-	 *
-	 * @return size of the reftable, in bytes.
-	 * @throws java.io.IOException
-	 *             size cannot be obtained.
-	 */
+	/// <summary>Get size of the reftable, in bytes.</summary>
+	/// <returns>size of the reftable, in bytes.</returns>
+	/// <exception cref="System.IO.IOException">size cannot be obtained.</exception>
 	public virtual long Size() {
 		return src.Size();
 	}
@@ -508,14 +493,9 @@ public class ReftableReader : Reftable, AutoCloseable {
 
 		internal BlockReader block;
 
-		/*
-		 * Scans logs from this table until scanEnd position.
-		 *
-		 * @param scanEnd
-		 *            end of the log data in the reftable.
-		 * @param match
-		 *            if non-null, limits the scan to precisely that refname.
-		 */
+		/// <summary>Scans logs from this table until scanEnd position.</summary>
+		/// <param name="scanEnd">end of the log data in the reftable.</param>
+		/// <param name="match">if non-null, limits the scan to precisely that refname.</param>
 		internal LogCursorImpl(ReftableReader outer_, long scanEnd, byte[] match) {
 			this.outer_ = outer_;
 			this.scanEnd = scanEnd;

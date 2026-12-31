@@ -26,26 +26,15 @@ using Ref = NGit.Ref;
 using RefAdvancerWalk = NGit.Internal.Revwalk.RefAdvancerWalk;
 using RevCommit = NGit.Revwalk.RevCommit;
 
-/*
- * Create a pack with a multipack index, setting the required fields in the
- * description.
- */
+/// <summary>
+/// Create a pack with a multipack index, setting the required fields in the
+/// description.
+/// </summary>
 public class DfsMidxWriter {
 	private DfsMidxWriter() {
 	}
 
-	/*
-	 * Timing statistics collected during a single multipack index write.
-	 *
-	 * @param timeWritingMidx
-	 *            time spent writing the multipack index file, in milliseconds
-	 * @param timePreparingBitmaps
-	 *            time spent preparing bitmap inputs, in milliseconds
-	 * @param timeBuildingBitmaps
-	 *            time spent calculating bitmaps, in milliseconds
-	 * @param timeWritingBitmaps
-	 *            time spent writing the bitmap index file, in milliseconds
-	 */
+	/// <summary>Timing statistics collected during a single multipack index write.</summary>
 	public sealed class Stats {
 		internal readonly long timeWritingMidx;
 
@@ -62,22 +51,22 @@ public class DfsMidxWriter {
 			this.timeWritingBitmaps = timeWritingBitmaps;
 		}
 
-		/* @return timeWritingMidx */
+		/// <returns>timeWritingMidx</returns>
 		public long TimeWritingMidx() {
 			return timeWritingMidx;
 		}
 
-		/* @return timePreparingBitmaps */
+		/// <returns>timePreparingBitmaps</returns>
 		public long TimePreparingBitmaps() {
 			return timePreparingBitmaps;
 		}
 
-		/* @return timeBuildingBitmaps */
+		/// <returns>timeBuildingBitmaps</returns>
 		public long TimeBuildingBitmaps() {
 			return timeBuildingBitmaps;
 		}
 
-		/* @return timeWritingBitmaps */
+		/// <returns>timeWritingBitmaps</returns>
 		public long TimeWritingBitmaps() {
 			return timeWritingBitmaps;
 		}
@@ -114,17 +103,17 @@ public class DfsMidxWriter {
 
 		internal static readonly DfsMidxWriter.BitmapStats ZERO = new DfsMidxWriter.BitmapStats(0, 0, 0);
 
-		/* @return timePreparing */
+		/// <returns>timePreparing</returns>
 		public long TimePreparing() {
 			return timePreparing;
 		}
 
-		/* @return timeBuilding */
+		/// <returns>timeBuilding</returns>
 		public long TimeBuilding() {
 			return timeBuilding;
 		}
 
-		/* @return timeWriting */
+		/// <returns>timeWriting</returns>
 		public long TimeWriting() {
 			return timeWriting;
 		}
@@ -146,25 +135,20 @@ public class DfsMidxWriter {
 		}
 	}
 
-	/*
-	 * Create a pack with the multipack index
-	 *
-	 * @param pm
-	 *            a progress monitor
-	 * @param objdb
-	 *            an object database
-	 * @param packs
-	 *            the packs to cover
-	 * @param base
-	 *            parent of this midx in the chain (if any).
-	 * @param packConfig
-	 *            pack config with parameter to build bitmaps. Null to disable
-	 *            bitmaps.
-	 * @return a pack (uncommitted) with the multipack index of the packs passed
-	 *         as parameter.
-	 * @throws IOException
-	 *             an error opening the packs or writing the stream.
-	 */
+	/// <summary>Create a pack with the multipack index</summary>
+	/// <param name="pm">a progress monitor</param>
+	/// <param name="objdb">an object database</param>
+	/// <param name="packs">the packs to cover</param>
+	/// <param name="base">parent of this midx in the chain (if any).</param>
+	/// <param name="packConfig">
+	/// pack config with parameter to build bitmaps. Null to disable
+	///            bitmaps.
+	/// </param>
+	/// <returns>
+	/// a pack (uncommitted) with the multipack index of the packs passed
+	///         as parameter.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">an error opening the packs or writing the stream.</exception>
 	public static DfsPackDescription WriteMidx(ProgressMonitor pm, DfsObjDatabase objdb, List<DfsPackFile> packs, DfsPackDescription @base, PackConfig packConfig) {
 		using (DfsReader ctx = objdb.NewReader())
 		{
@@ -184,27 +168,21 @@ public class DfsMidxWriter {
 		}
 	}
 
-	/*
-	 * Create a pack with the multipack index from pre-merged index data
-	 *
-	 * @param pm
-	 *            a progress monitor
-	 * @param objdb
-	 *            an object database
-	 * @param data
-	 *            merged pack index data
-	 * @param packs
-	 *            descriptions of the covered packs
-	 * @param base
-	 *            parent of this midx in the chain (if any).
-	 * @param packConfig
-	 *            pack config with parameter to build bitmaps. Null to disable
-	 *            bitmaps.
-	 * @return a pack (uncommitted) with the multipack index of the packs passed
-	 *         as parameter.
-	 * @throws IOException
-	 *             an error writing the stream.
-	 */
+	/// <summary>Create a pack with the multipack index from pre-merged index data</summary>
+	/// <param name="pm">a progress monitor</param>
+	/// <param name="objdb">an object database</param>
+	/// <param name="data">merged pack index data</param>
+	/// <param name="packs">descriptions of the covered packs</param>
+	/// <param name="base">parent of this midx in the chain (if any).</param>
+	/// <param name="packConfig">
+	/// pack config with parameter to build bitmaps. Null to disable
+	///            bitmaps.
+	/// </param>
+	/// <returns>
+	/// a pack (uncommitted) with the multipack index of the packs passed
+	///         as parameter.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">an error writing the stream.</exception>
 	public static DfsPackDescription WriteMidx(ProgressMonitor pm, DfsObjDatabase objdb, PackIndexMerger data, List<DfsPackDescription> packs, DfsPackDescription @base, PackConfig packConfig) {
 		byte[] checksum;
 		DfsPackDescription midxPackDesc = objdb.NewPack(DfsObjDatabase.PackSource.GC);

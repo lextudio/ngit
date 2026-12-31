@@ -11,6 +11,7 @@ namespace NGit.Internal.Transport.Http;
 
 using Sharpen;
 using Constants = NGit.Constants;
+using FileBasedConfig = NGit.Storage.File.FileBasedConfig;
 using FileSnapshot = NGit.Internal.Storage.File.FileSnapshot;
 using FileUtils = NGit.Util.FileUtils;
 using IO = NGit.Util.IO;
@@ -18,32 +19,25 @@ using JGitText = NGit.Internal.JGitText;
 using LockFile = NGit.Internal.Storage.File.LockFile;
 using RawParseUtils = NGit.Util.RawParseUtils;
 
-/*
- * Wraps all cookies persisted in a <strong>Netscape Cookie File Format</strong>
- * being referenced via the git config <a href=
- * "https://git-scm.com/docs/git-config#git-config-httpcookieFile">http.cookieFile</a>.
- * <p>
- * It will only load the cookies lazily, i.e. before calling
- * {@link #getCookies(boolean)} the file is not evaluated. This class also
- * allows persisting cookies in that file format.
- * <p>
- * In general this class is not thread-safe. So any consumer needs to take care
- * of synchronization!
- *
- * @see <a href="https://curl.se/docs/http-cookies.html">Cookie file format</a>
- * @see <a href="http://www.cookiecentral.com/faq/#3.5">Netscape Cookie File
- *      Format</a>
- * @see <a href=
- *      "https://unix.stackexchange.com/questions/36531/format-of-cookies-when-using-wget">Cookie
- *      format for wget</a>
- * @see <a href=
- *      "https://github.com/curl/curl/blob/07ebaf837843124ee670e5b8c218b80b92e06e47/lib/cookie.c#L745">libcurl
- *      Cookie file parsing</a>
- * @see <a href=
- *      "https://github.com/curl/curl/blob/07ebaf837843124ee670e5b8c218b80b92e06e47/lib/cookie.c#L1417">libcurl
- *      Cookie file writing</a>
- * @see NetscapeCookieFileCache
- */
+/// <summary>
+/// Wraps all cookies persisted in a Netscape Cookie File Format
+/// being referenced via the git config <see href="https://git-scm.com/docs/git-config#git-config-httpcookieFile">http.cookieFile</see>.
+/// </summary>
+/// <seealso href="https://curl.se/docs/http-cookies.html"/>
+/// <seealso href="http://www.cookiecentral.com/faq/#3.5"/>
+/// <seealso href="https://unix.stackexchange.com/questions/36531/format-of-cookies-when-using-wget"/>
+/// <seealso href="https://github.com/curl/curl/blob/07ebaf837843124ee670e5b8c218b80b92e06e47/lib/cookie.c#L745"/>
+/// <seealso href="https://github.com/curl/curl/blob/07ebaf837843124ee670e5b8c218b80b92e06e47/lib/cookie.c#L1417"/>
+/// <seealso cref="NetscapeCookieFileCache"/>
+/// <remarks>
+/// <para>
+/// It will only load the cookies lazily, i.e. before calling
+/// <see cref="NetscapeCookieFile.GetCookies"/> the file is not evaluated. This class also
+/// allows persisting cookies in that file format.
+/// </para><para>
+/// In general this class is not thread-safe. So any consumer needs to take care
+/// of synchronization!</para>
+/// </remarks>
 public sealed class NetscapeCookieFile {
 	private const string HTTP_ONLY_PREAMBLE = "#HttpOnly_";
 
@@ -54,16 +48,16 @@ public sealed class NetscapeCookieFile {
 	private const string LINE_SEPARATOR = "\n";
 
 	//$NON-NLS-1$
-	/*
-	 * Maximum number of retries to acquire the lock for writing to the
-	 * underlying file.
-	 */
+	/// <summary>
+	/// Maximum number of retries to acquire the lock for writing to the
+	/// underlying file.
+	/// </summary>
 	private const int LOCK_ACQUIRE_MAX_RETRY_COUNT = 4;
 
-	/*
-	 * Sleep time in milliseconds between retries to acquire the lock for
-	 * writing to the underlying file.
-	 */
+	/// <summary>
+	/// Sleep time in milliseconds between retries to acquire the lock for
+	/// writing to the underlying file.
+	/// </summary>
 	private const int LOCK_ACQUIRE_RETRY_SLEEP = 500;
 
 	private readonly global::Sharpen.Path path;
@@ -78,10 +72,7 @@ public sealed class NetscapeCookieFile {
 
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(NetscapeCookieFile));
 
-	/*
-	 * @param path
-	 *            where to find the cookie file
-	 */
+	/// <param name="path">where to find the cookie file</param>
 	public NetscapeCookieFile(global::Sharpen.Path path) : this(path, Instant.Now()) {
 	}
 
@@ -91,29 +82,26 @@ public sealed class NetscapeCookieFile {
 		this.createdAt = createdAt;
 	}
 
-	/*
-	 * Path to the underlying cookie file.
-	 *
-	 * @return the path
-	 */
+	/// <summary>Path to the underlying cookie file.</summary>
+	/// <value>the path</value>
 	public global::Sharpen.Path Path => path;
 
-	/*
-	 * Return all cookies from the underlying cookie file.
-	 *
-	 * @param refresh
-	 *            if {@code true} updates the list from the underlying cookie
-	 *            file if it has been modified since the last read otherwise
-	 *            returns the current transient state. In case the cookie file
-	 *            has never been read before will always read from the
-	 *            underlying file disregarding the value of this parameter.
-	 * @return all cookies (may contain session cookies as well). This does not
-	 *         return a copy of the list but rather the original one. Every
-	 *         addition to the returned list can afterwards be persisted via
-	 *         {@link #write(URL)}. Errors in the underlying file will not lead
-	 *         to exceptions but rather to an empty set being returned and the
-	 *         underlying error being logged.
-	 */
+	/// <summary>Return all cookies from the underlying cookie file.</summary>
+	/// <param name="refresh">
+	/// if <c>true</c> updates the list from the underlying cookie
+	///            file if it has been modified since the last read otherwise
+	///            returns the current transient state. In case the cookie file
+	///            has never been read before will always read from the
+	///            underlying file disregarding the value of this parameter.
+	/// </param>
+	/// <returns>
+	/// all cookies (may contain session cookies as well). This does not
+	///         return a copy of the list but rather the original one. Every
+	///         addition to the returned list can afterwards be persisted via
+	///         <see cref="NetscapeCookieFile.Write"/>. Errors in the underlying file will not lead
+	///         to exceptions but rather to an empty set being returned and the
+	///         underlying error being logged.
+	/// </returns>
 	public Set<HttpCookie> GetCookies(bool refresh) {
 		if (cookies == null || refresh) {
 			try {
@@ -143,22 +131,19 @@ public sealed class NetscapeCookieFile {
 		return cookies;
 	}
 
-	/*
-	 * Parses the given file and extracts all cookie information from it.
-	 *
-	 * @param input
-	 *            the file content to parse
-	 * @param createdAt
-	 *            cookie creation time; used to calculate the maxAge based on
-	 *            the expiration date given within the file
-	 * @return the set of parsed cookies from the given file (even expired
-	 *         ones). If there is more than one cookie with the same name in
-	 *         this file the last one overwrites the first one!
-	 * @throws IOException
-	 *             if the given file could not be read for some reason
-	 * @throws IllegalArgumentException
-	 *             if the given file does not have a proper format
-	 */
+	/// <summary>Parses the given file and extracts all cookie information from it.</summary>
+	/// <param name="input">the file content to parse</param>
+	/// <param name="createdAt">
+	/// cookie creation time; used to calculate the maxAge based on
+	///            the expiration date given within the file
+	/// </param>
+	/// <returns>
+	/// the set of parsed cookies from the given file (even expired
+	///         ones). If there is more than one cookie with the same name in
+	///         this file the last one overwrites the first one!
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if the given file could not be read for some reason</exception>
+	/// <exception cref="System.ArgumentException">if the given file does not have a proper format</exception>
 	private static Set<HttpCookie> ParseCookieFile(byte[] input, Instant createdAt) {
 		string decoded = RawParseUtils.Decode(StandardCharsets.US_ASCII, input);
 		Set<HttpCookie> cookies = new LinkedHashSet<HttpCookie>();
@@ -220,20 +205,20 @@ public sealed class NetscapeCookieFile {
 		return cookie;
 	}
 
-	/*
-	 * Read the underlying file and return its content but only in case it has
-	 * been modified since the last access.
-	 * <p>
-	 * Internally calculates the hash and maintains {@link FileSnapshot}s to
-	 * prevent issues described as <a href=
-	 * "https://github.com/git/git/blob/master/Documentation/technical/racy-git.txt">"Racy
-	 * Git problem"</a>. Inspired by {@link FileBasedConfig#load()}.
-	 *
-	 * @return the file contents in case the file has been modified since the
-	 *         last access, otherwise {@code null}
-	 * @throws IOException
-	 *             if the file is not found or cannot be read
-	 */
+	/// <summary>
+	/// Read the underlying file and return its content but only in case it has
+	/// been modified since the last access.
+	/// </summary>
+	/// <value>
+	/// the file contents in case the file has been modified since the
+	///         last access, otherwise <c>null</c>
+	/// </value>
+	/// <exception cref="System.IO.IOException">if the file is not found or cannot be read</exception>
+	/// <remarks>
+	/// Internally calculates the hash and maintains <see cref="FileSnapshot"/>s to
+	/// prevent issues described as <see href="https://github.com/git/git/blob/master/Documentation/technical/racy-git.txt">"Racy
+	/// Git problem"</see>. Inspired by <see cref="FileBasedConfig.Load"/>.
+	/// </remarks>
 	private byte[] FileContentIfModified {
 		get {
 			int maxStaleRetries = 5;
@@ -284,21 +269,20 @@ public sealed class NetscapeCookieFile {
 		return Constants.NewMessageDigest().Digest(@in);
 	}
 
-	/*
-	 * Writes all the cookies being maintained in the set being returned by
-	 * {@link #getCookies(boolean)} to the underlying file.
-	 * <p>
-	 * Session-cookies will not be persisted.
-	 *
-	 * @param url
-	 *            url for which to write the cookies (important to derive
-	 *            default values for non-explicitly set attributes)
-	 * @throws IOException
-	 *             if the underlying cookie file could not be read or written or
-	 *             a problem with the lock file
-	 * @throws InterruptedException
-	 *             if the thread is interrupted while waiting for the lock
-	 */
+	/// <summary>
+	/// Writes all the cookies being maintained in the set being returned by
+	/// <see cref="NetscapeCookieFile.GetCookies"/> to the underlying file.
+	/// </summary>
+	/// <param name="url">
+	/// url for which to write the cookies (important to derive
+	///            default values for non-explicitly set attributes)
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// if the underlying cookie file could not be read or written or
+	///             a problem with the lock file
+	/// </exception>
+	/// <exception cref="System.Threading.ThreadInterruptedException">if the thread is interrupted while waiting for the lock</exception>
+	/// <remarks>Session-cookies will not be persisted.</remarks>
 	public void Write(URL url) {
 		try {
 			byte[] cookieFileContent = FileContentIfModified;
@@ -337,23 +321,21 @@ public sealed class NetscapeCookieFile {
 		throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().cannotLock, lockFile));
 	}
 
-	/*
-	 * Writes the given cookies to the file in the Netscape Cookie File Format
-	 * (also used by curl).
-	 *
-	 * @param writer
-	 *            the writer to use to persist the cookies
-	 * @param cookies
-	 *            the cookies to write into the file
-	 * @param url
-	 *            the url for which to write the cookie (to derive the default
-	 *            values for certain cookie attributes)
-	 * @param createdAt
-	 *            cookie creation time; used to calculate a cookie's expiration
-	 *            time
-	 * @throws IOException
-	 *             if an I/O error occurs
-	 */
+	/// <summary>
+	/// Writes the given cookies to the file in the Netscape Cookie File Format
+	/// (also used by curl).
+	/// </summary>
+	/// <param name="writer">the writer to use to persist the cookies</param>
+	/// <param name="cookies">the cookies to write into the file</param>
+	/// <param name="url">
+	/// the url for which to write the cookie (to derive the default
+	///            values for certain cookie attributes)
+	/// </param>
+	/// <param name="createdAt">
+	/// cookie creation time; used to calculate a cookie's expiration
+	///            time
+	/// </param>
+	/// <exception cref="System.IO.IOException">if an I/O error occurs</exception>
 	internal static void Write(Writer writer, Collection<HttpCookie> cookies, URL url, Instant createdAt) {
 		foreach (HttpCookie cookie in cookies) {
 			WriteCookie(writer, cookie, url, createdAt);
@@ -400,19 +382,15 @@ public sealed class NetscapeCookieFile {
 		writer.Write(LINE_SEPARATOR);
 	}
 
-	/*
-	 * Merge the given sets in the following way. All cookies from
-	 * {@code cookies1} and {@code cookies2} are contained in the resulting set
-	 * which have unique names. If there is a duplicate entry for one name only
-	 * the entry from set {@code cookies1} ends up in the resulting set.
-	 *
-	 * @param cookies1
-	 *            first set of cookies
-	 * @param cookies2
-	 *            second set of cookies
-	 *
-	 * @return the merged cookies
-	 */
+	/// <summary>
+	/// Merge the given sets in the following way. All cookies from
+	/// <c>cookies1</c> and <c>cookies2</c> are contained in the resulting set
+	/// which have unique names. If there is a duplicate entry for one name only
+	/// the entry from set <c>cookies1</c> ends up in the resulting set.
+	/// </summary>
+	/// <param name="cookies1">first set of cookies</param>
+	/// <param name="cookies2">second set of cookies</param>
+	/// <returns>the merged cookies</returns>
 	internal static Set<HttpCookie> MergeCookies(Set<HttpCookie> cookies1, Set<HttpCookie> cookies2) {
 		Set<HttpCookie> mergedCookies = new LinkedHashSet<HttpCookie>(cookies1);
 		if (cookies2 != null) {

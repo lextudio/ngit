@@ -18,45 +18,41 @@ using MutableObjectId = NGit.MutableObjectId;
 using PackProtocolException = NGit.Errors.PackProtocolException;
 using RawParseUtils = NGit.Util.RawParseUtils;
 
-/*
- * Read Git style pkt-line formatting from an input stream.
- * <p>
- * This class is not thread safe and may issue multiple reads to the underlying
- * stream for each method call made.
- * <p>
- * This class performs no buffering on its own. This makes it suitable to
- * interleave reads performed by this class with reads performed directly
- * against the underlying InputStream.
- */
+/// <summary>Read Git style pkt-line formatting from an input stream.</summary>
+/// <remarks>
+/// <para>
+/// This class is not thread safe and may issue multiple reads to the underlying
+/// stream for each method call made.
+/// </para><para>
+/// This class performs no buffering on its own. This makes it suitable to
+/// interleave reads performed by this class with reads performed directly
+/// against the underlying InputStream.</para>
+/// </remarks>
 public class PacketLineIn {
 	private static readonly Logger log = LoggerFactory.GetLogger(typeof(PacketLineIn));
 
-	/*
-	 * Magic return from {@link #readString()} when a flush packet is found.
-	 */
+	/// <summary>Magic return from <see cref="PacketLineIn.ReadString"/> when a flush packet is found.</summary>
 	private static readonly string END = Strings.New();
 
 	/* must not string pool */
-	/*
-	 * Magic return from {@link #readString()} when a delim packet is found.
-	 */
+	/// <summary>Magic return from <see cref="PacketLineIn.ReadString"/> when a delim packet is found.</summary>
 	private static readonly string DELIM = Strings.New();
 
 	/* must not string pool */
 	internal class AckNackResult : Sharpen.Enum {
-		/* NAK */
+		/// <summary>NAK</summary>
 		public static readonly AckNackResult NAK = (AckNackResult)new AckNackResult().Init("NAK", 0);
 
-		/* ACK */
+		/// <summary>ACK</summary>
 		public static readonly AckNackResult ACK = (AckNackResult)new AckNackResult().Init("ACK", 1);
 
-		/* ACK + continue */
+		/// <summary>ACK + continue</summary>
 		public static readonly AckNackResult ACK_CONTINUE = (AckNackResult)new AckNackResult().Init("ACK_CONTINUE", 2);
 
-		/* ACK + common */
+		/// <summary>ACK + common</summary>
 		public static readonly AckNackResult ACK_COMMON = (AckNackResult)new AckNackResult().Init("ACK_COMMON", 3);
 
-		/* ACK + ready */
+		/// <summary>ACK + ready</summary>
 		public static readonly AckNackResult ACK_READY = (AckNackResult)new AckNackResult().Init("ACK_READY", 4);
 
 		private static readonly AckNackResult[] values_ = { NAK, ACK, ACK_CONTINUE, ACK_COMMON, ACK_READY };
@@ -76,42 +72,28 @@ public class PacketLineIn {
 
 	private long limit;
 
-	/*
-	 * Create a new packet line reader.
-	 *
-	 * @param in
-	 *            the input stream to consume.
-	 */
+	/// <summary>Create a new packet line reader.</summary>
+	/// <param name="in">the input stream to consume.</param>
 	public PacketLineIn(InputStream @in) : this(@in, 0) {
 	}
 
-	/*
-	 * Create a new packet line reader.
-	 *
-	 * @param in
-	 *            the input stream to consume.
-	 * @param limit
-	 *            bytes to read from the input; unlimited if set to 0.
-	 * @since 4.7
-	 */
+	/// <summary>Create a new packet line reader.</summary>
+	/// <param name="in">the input stream to consume.</param>
+	/// <param name="limit">bytes to read from the input; unlimited if set to 0.</param>
 	public PacketLineIn(InputStream @in, long limit) {
 		this.@in = @in;
 		this.limit = limit;
 	}
 
-	/*
-	 * Parses a ACK/NAK line in protocol V2.
-	 *
-	 * @param line
-	 *            to parse
-	 * @param returnedId
-	 *            in case of {@link AckNackResult#ACK_COMMON ACK_COMMON}
-	 * @return one of {@link AckNackResult#NAK NAK},
-	 *         {@link AckNackResult#ACK_COMMON ACK_COMMON}, or
-	 *         {@link AckNackResult#ACK_READY ACK_READY}
-	 * @throws IOException
-	 *             on protocol or transport errors
-	 */
+	/// <summary>Parses a ACK/NAK line in protocol V2.</summary>
+	/// <param name="line">to parse</param>
+	/// <param name="returnedId">in case of <see cref="PacketLineIn.AckNackResult.ACK_COMMON">ACK_COMMON</see></param>
+	/// <returns>
+	/// one of <see cref="PacketLineIn.AckNackResult.NAK">NAK</see>,
+	///         <see cref="PacketLineIn.AckNackResult.ACK_COMMON">ACK_COMMON</see>, or
+	///         <see cref="PacketLineIn.AckNackResult.ACK_READY">ACK_READY</see>
+	/// </returns>
+	/// <exception cref="System.IO.IOException">on protocol or transport errors</exception>
 	internal static PacketLineIn.AckNackResult ParseACKv2(string line, MutableObjectId returnedId) {
 		if ("NAK".Equals(line)) {
 			//$NON-NLS-1$
@@ -168,19 +150,18 @@ public class PacketLineIn {
 		throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedACKNAKGot, line));
 	}
 
-	/*
-	 * Read a single UTF-8 encoded string packet from the input stream.
-	 * <p>
-	 * If the string ends with an LF, it will be removed before returning the
-	 * value to the caller. If this automatic trimming behavior is not desired,
-	 * use {@link #readStringRaw()} instead.
-	 *
-	 * @return the string. {@link #END} if the string was the magic flush
-	 *         packet, {@link #DELIM} if the string was the magic DELIM
-	 *         packet.
-	 * @throws java.io.IOException
-	 *             the stream cannot be read.
-	 */
+	/// <summary>Read a single UTF-8 encoded string packet from the input stream.</summary>
+	/// <returns>
+	/// the string. <c>END</c> if the string was the magic flush
+	///         packet, <c>DELIM</c> if the string was the magic DELIM
+	///         packet.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the stream cannot be read.</exception>
+	/// <remarks>
+	/// If the string ends with an LF, it will be removed before returning the
+	/// value to the caller. If this automatic trimming behavior is not desired,
+	/// use <see cref="PacketLineIn.ReadStringRaw"/> instead.
+	/// </remarks>
 	public virtual string ReadString() {
 		int len = ReadLength();
 		if (len == 0) {
@@ -218,30 +199,23 @@ public class PacketLineIn {
 		return s;
 	}
 
-	/*
-	 * Get an iterator to read strings from the input stream.
-	 *
-	 * @return an iterator that calls {@link #readString()} until {@link #END}
-	 *         is encountered.
-	 *
-	 * @throws IOException
-	 *             on failure to read the initial packet line.
-	 * @since 5.4
-	 */
+	/// <summary>Get an iterator to read strings from the input stream.</summary>
+	/// <returns>
+	/// an iterator that calls <see cref="PacketLineIn.ReadString"/> until <c>END</c>
+	///         is encountered.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">on failure to read the initial packet line.</exception>
 	public virtual PacketLineIn.PacketLineInIterator ReadStrings() {
 		return new PacketLineIn.PacketLineInIterator(this);
 	}
 
-	/*
-	 * Read a single UTF-8 encoded string packet from the input stream.
-	 * <p>
-	 * Unlike {@link #readString()} a trailing LF will be retained.
-	 *
-	 * @return the string. {@link #END} if the string was the magic flush
-	 *         packet.
-	 * @throws java.io.IOException
-	 *             the stream cannot be read.
-	 */
+	/// <summary>Read a single UTF-8 encoded string packet from the input stream.</summary>
+	/// <returns>
+	/// the string. <c>END</c> if the string was the magic flush
+	///         packet.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the stream cannot be read.</exception>
+	/// <remarks>Unlike <see cref="PacketLineIn.ReadString"/> a trailing LF will be retained.</remarks>
 	public virtual string ReadStringRaw() {
 		int len = ReadLength();
 		if (len == 0) {
@@ -265,48 +239,30 @@ public class PacketLineIn {
 		return s;
 	}
 
-	/*
-	 * Check if a string is the delimiter marker.
-	 *
-	 * @param s
-	 *            the string to check
-	 * @return true if the given string is {@link #DELIM}, otherwise false.
-	 * @since 5.4
-	 */
+	/// <summary>Check if a string is the delimiter marker.</summary>
+	/// <param name="s">the string to check</param>
+	/// <returns>true if the given string is <c>DELIM</c>, otherwise false.</returns>
 	public static bool IsDelimiter(string s) {
 		return ReferenceEquals(s, DELIM);
 	}
 
-	/*
-	 * Get the delimiter marker.
-	 * <p>
-	 * Intended for use only in tests.
-	 *
-	 * @return The delimiter marker.
-	 */
+	/// <summary>Get the delimiter marker.</summary>
+	/// <returns>The delimiter marker.</returns>
+	/// <remarks>Intended for use only in tests.</remarks>
 	internal static string Delimiter() {
 		return DELIM;
 	}
 
-	/*
-	 * Get the end marker.
-	 * <p>
-	 * Intended for use only in tests.
-	 *
-	 * @return The end marker.
-	 */
+	/// <summary>Get the end marker.</summary>
+	/// <returns>The end marker.</returns>
+	/// <remarks>Intended for use only in tests.</remarks>
 	internal static string End() {
 		return END;
 	}
 
-	/*
-	 * Check if a string is the packet end marker.
-	 *
-	 * @param s
-	 *            the string to check
-	 * @return true if the given string is {@link #END}, otherwise false.
-	 * @since 5.4
-	 */
+	/// <summary>Check if a string is the packet end marker.</summary>
+	/// <param name="s">the string to check</param>
+	/// <returns>true if the given string is <c>END</c>, otherwise false.</returns>
 	public static bool IsEnd(string s) {
 		return ReferenceEquals(s, END);
 	}
@@ -367,23 +323,15 @@ public class PacketLineIn {
 		return ioe;
 	}
 
-	/*
-	 * IOException thrown by read when the configured input limit is exceeded.
-	 *
-	 * @since 4.7
-	 */
+	/// <summary>IOException thrown by read when the configured input limit is exceeded.</summary>
 	public class InputOverLimitIOException : System.IO.IOException {
 	}
 
-	/*
-	 * Iterator over packet lines.
-	 * <p>
-	 * Calls {@link #readString()} on the {@link PacketLineIn} until
-	 * {@link #END} is encountered.
-	 *
-	 * @since 5.4
-	 *
-	 */
+	/// <summary>Iterator over packet lines.</summary>
+	/// <remarks>
+	/// Calls <see cref="PacketLineIn.ReadString"/> on the <see cref="PacketLineIn"/> until
+	/// <c>END</c> is encountered.
+	/// </remarks>
 	public class PacketLineInIterator : Iterable<string> {
 		internal PacketLineIn @in;
 

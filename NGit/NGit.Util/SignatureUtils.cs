@@ -14,30 +14,20 @@ using JGitText = NGit.Internal.JGitText;
 using PersonIdent = NGit.PersonIdent;
 using SignatureVerifier = NGit.SignatureVerifier;
 
-/*
- * Utilities for signature verification.
- *
- * @since 5.11
- */
+/// <summary>Utilities for signature verification.</summary>
 public sealed class SignatureUtils {
 	private SignatureUtils() {
 		// No instantiation
 	}
 
-	/*
-	 * Writes information about a signature verification to a string.
-	 *
-	 * @param verification
-	 *            to show
-	 * @param creator
-	 *            of the object verified; used for time zone information
-	 * @param formatter
-	 *            to use for dates
-	 * @return a textual representation of the {@link SignatureVerification},
-	 *         using LF as line separator
-	 *
-	 * @since 7.0
-	 */
+	/// <summary>Writes information about a signature verification to a string.</summary>
+	/// <param name="verification">to show</param>
+	/// <param name="creator">of the object verified; used for time zone information</param>
+	/// <param name="formatter">to use for dates</param>
+	/// <returns>
+	/// a textual representation of the <see cref="SignatureVerifier.SignatureVerification"/>,
+	///         using LF as line separator
+	/// </returns>
 	public static string ToString(SignatureVerifier.SignatureVerification verification, PersonIdent creator, GitDateFormatter formatter) {
 		StringBuilder result = new StringBuilder();
 		if (verification.CreationDate() != null) {

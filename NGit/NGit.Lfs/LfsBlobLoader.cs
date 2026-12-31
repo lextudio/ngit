@@ -17,12 +17,10 @@ using ObjectLoader = NGit.ObjectLoader;
 using ObjectStream = NGit.ObjectStream;
 using PackConfig = NGit.Storage.Pack.PackConfig;
 
-/*
- * An {@link ObjectLoader} implementation that reads a media file from the LFS
- * storage.
- *
- * @since 4.11
- */
+/// <summary>
+/// An <see cref="ObjectLoader"/> implementation that reads a media file from the LFS
+/// storage.
+/// </summary>
 public class LfsBlobLoader : ObjectLoader {
 	private Path mediaFile;
 
@@ -30,14 +28,9 @@ public class LfsBlobLoader : ObjectLoader {
 
 	private byte[] cached;
 
-	/*
-	 * Create a loader for the LFS media file at the given path.
-	 *
-	 * @param mediaFile
-	 *            path to the file
-	 * @throws IOException
-	 *             in case of an error reading attributes
-	 */
+	/// <summary>Create a loader for the LFS media file at the given path.</summary>
+	/// <param name="mediaFile">path to the file</param>
+	/// <exception cref="System.IO.IOException">in case of an error reading attributes</exception>
 	public LfsBlobLoader(Path mediaFile) {
 		this.mediaFile = mediaFile;
 		this.attributes = Files.ReadAttributes<BasicFileAttributes>(mediaFile, typeof(BasicFileAttributes));

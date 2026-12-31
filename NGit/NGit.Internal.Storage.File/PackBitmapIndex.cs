@@ -11,44 +11,38 @@ namespace NGit.Internal.Storage.File;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
+using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 using SilentFileInputStream = NGit.Util.Io.SilentFileInputStream;
 
-/*
- * Logical representation of the bitmap data stored in the pack index.
- * {@link org.eclipse.jgit.lib.ObjectId}s are encoded as a single integer in the
- * range [0, {@link #getObjectCount()}). Compressed bitmaps are available at
- * certain {@code ObjectId}s, which represent all of the objects reachable from
- * that {@code ObjectId} (include the {@code ObjectId} itself). The meaning of
- * the positions in the bitmaps can be decoded using {@link #getObject(int)} and
- * {@link #ofObjectType(EWAHCompressedBitmap, int)}. Furthermore,
- * {@link #findPosition(AnyObjectId)} can be used to build other bitmaps that a
- * compatible with the encoded bitmaps available from the index.
- */
+/// <summary>
+/// Logical representation of the bitmap data stored in the pack index.
+/// <see cref="ObjectId"/>s are encoded as a single integer in the
+/// range [0, <see cref="PackBitmapIndex.GetObjectCount"/>). Compressed bitmaps are available at
+/// certain <c>ObjectId</c>s, which represent all of the objects reachable from
+/// that <c>ObjectId</c> (include the <c>ObjectId</c> itself). The meaning of
+/// the positions in the bitmaps can be decoded using <see cref="PackBitmapIndex.GetObject"/> and
+/// <see cref="PackBitmapIndex.OfObjectType"/>. Furthermore,
+/// <see cref="PackBitmapIndex.FindPosition"/> can be used to build other bitmaps that a
+/// compatible with the encoded bitmaps available from the index.
+/// </summary>
 public interface PackBitmapIndex {
-	/* Flag bit denoting the bitmap should be reused during index creation. */
+	/// <summary>Flag bit denoting the bitmap should be reused during index creation.</summary>
 	public const int FLAG_REUSE = 1;
 
-	/*
-	 * Read an existing pack bitmap index file from a buffered stream.
-	 * <p>
-	 * The format of the file will be automatically detected and a proper access
-	 * implementation for that format will be constructed and returned to the
-	 * caller. The file may or may not be held open by the returned instance.
-	 *
-	 * @param idxFile
-	 *            existing pack .bitmap to read.
-	 * @param packIndex
-	 *            the pack index for the corresponding pack file.
-	 * @param reverseIndex
-	 *            the pack reverse index for the corresponding pack file.
-	 * @return a copy of the index in-memory.
-	 * @throws java.io.IOException
-	 *             the stream cannot be read.
-	 * @throws CorruptObjectException
-	 *             the stream does not contain a valid pack bitmap index.
-	 */
+	/// <summary>Read an existing pack bitmap index file from a buffered stream.</summary>
+	/// <param name="idxFile">existing pack .bitmap to read.</param>
+	/// <param name="packIndex">the pack index for the corresponding pack file.</param>
+	/// <param name="reverseIndex">the pack reverse index for the corresponding pack file.</param>
+	/// <returns>a copy of the index in-memory.</returns>
+	/// <exception cref="System.IO.IOException">the stream cannot be read.</exception>
+	/// <exception cref="CorruptObjectException">the stream does not contain a valid pack bitmap index.</exception>
+	/// <remarks>
+	/// The format of the file will be automatically detected and a proper access
+	/// implementation for that format will be constructed and returned to the
+	/// caller. The file may or may not be held open by the returned instance.
+	/// </remarks>
 	public static PackBitmapIndex Open(File idxFile, PackIndex packIndex, PackReverseIndex reverseIndex) {
 		using (SilentFileInputStream fd = new SilentFileInputStream(idxFile))
 		{
@@ -61,177 +55,139 @@ public interface PackBitmapIndex {
 		}
 	}
 
-	/*
-	 * Read an existing pack bitmap index file from a buffered stream.
-	 * <p>
-	 * The format of the file will be automatically detected and a proper access
-	 * implementation for that format will be constructed and returned to the
-	 * caller. The file may or may not be held open by the returned instance.
-	 *
-	 * @param fd
-	 *            stream to read the bitmap index file from. The stream must be
-	 *            buffered as some small IOs are performed against the stream.
-	 *            The caller is responsible for closing the stream.
-	 * @param packIndex
-	 *            the pack index for the corresponding pack file.
-	 * @param reverseIndex
-	 *            the pack reverse index for the corresponding pack file.
-	 * @return a copy of the index in-memory.
-	 * @throws java.io.IOException
-	 *             the stream cannot be read.
-	 * @throws CorruptObjectException
-	 *             the stream does not contain a valid pack bitmap index.
-	 */
+	/// <summary>Read an existing pack bitmap index file from a buffered stream.</summary>
+	/// <param name="fd">
+	/// stream to read the bitmap index file from. The stream must be
+	///            buffered as some small IOs are performed against the stream.
+	///            The caller is responsible for closing the stream.
+	/// </param>
+	/// <param name="packIndex">the pack index for the corresponding pack file.</param>
+	/// <param name="reverseIndex">the pack reverse index for the corresponding pack file.</param>
+	/// <returns>a copy of the index in-memory.</returns>
+	/// <exception cref="System.IO.IOException">the stream cannot be read.</exception>
+	/// <exception cref="CorruptObjectException">the stream does not contain a valid pack bitmap index.</exception>
+	/// <remarks>
+	/// The format of the file will be automatically detected and a proper access
+	/// implementation for that format will be constructed and returned to the
+	/// caller. The file may or may not be held open by the returned instance.
+	/// </remarks>
 	public static PackBitmapIndex Read(InputStream fd, PackIndex packIndex, PackReverseIndex reverseIndex) {
 		return new PackBitmapIndexV1(fd, packIndex, reverseIndex);
 	}
 
-	/*
-	 * Read an existing pack bitmap index file from a buffered stream.
-	 * <p>
-	 * The format of the file will be automatically detected and a proper access
-	 * implementation for that format will be constructed and returned to the
-	 * caller. The file may or may not be held open by the returned instance.
-	 *
-	 * @param fd
-	 *            stream to read the bitmap index file from. The stream must be
-	 *            buffered as some small IOs are performed against the stream.
-	 *            The caller is responsible for closing the stream.
-	 * @param packIndexSupplier
-	 *            the supplier for pack index for the corresponding pack file.
-	 * @param reverseIndexSupplier
-	 *            the supplier for pack reverse index for the corresponding pack
-	 *            file.
-	 * @param loadParallelRevIndex
-	 *            whether reverse index should be loaded in parallel
-	 * @return a copy of the index in-memory.
-	 * @throws java.io.IOException
-	 *             the stream cannot be read.
-	 * @throws CorruptObjectException
-	 *             the stream does not contain a valid pack bitmap index.
-	 */
+	/// <summary>Read an existing pack bitmap index file from a buffered stream.</summary>
+	/// <param name="fd">
+	/// stream to read the bitmap index file from. The stream must be
+	///            buffered as some small IOs are performed against the stream.
+	///            The caller is responsible for closing the stream.
+	/// </param>
+	/// <param name="packIndexSupplier">the supplier for pack index for the corresponding pack file.</param>
+	/// <param name="reverseIndexSupplier">
+	/// the supplier for pack reverse index for the corresponding pack
+	///            file.
+	/// </param>
+	/// <param name="loadParallelRevIndex">whether reverse index should be loaded in parallel</param>
+	/// <returns>a copy of the index in-memory.</returns>
+	/// <exception cref="System.IO.IOException">the stream cannot be read.</exception>
+	/// <exception cref="CorruptObjectException">the stream does not contain a valid pack bitmap index.</exception>
+	/// <remarks>
+	/// The format of the file will be automatically detected and a proper access
+	/// implementation for that format will be constructed and returned to the
+	/// caller. The file may or may not be held open by the returned instance.
+	/// </remarks>
 	public static PackBitmapIndex Read(InputStream fd, PackBitmapIndex.SupplierWithIOException<PackIndex> packIndexSupplier, PackBitmapIndex.SupplierWithIOException<PackReverseIndex> reverseIndexSupplier, bool loadParallelRevIndex) {
 		return new PackBitmapIndexV1(fd, packIndexSupplier, reverseIndexSupplier, loadParallelRevIndex);
 	}
 
-	/*
-	 * Footer checksum applied on the bottom of the pack file.
-	 *
-	 * @return checksum as a byte array
-	 */
+	/// <summary>Footer checksum applied on the bottom of the pack file.</summary>
+	/// <value>checksum as a byte array</value>
 	byte[] PackChecksum => null;
 
-	/*
-	 * Finds the position in the bitmap of the object.
-	 *
-	 * @param objectId
-	 *            the id for which the bitmap position will be found.
-	 * @return the bitmap id or -1 if the object was not found.
-	 */
+	/// <summary>Finds the position in the bitmap of the object.</summary>
+	/// <param name="objectId">the id for which the bitmap position will be found.</param>
+	/// <returns>the bitmap id or -1 if the object was not found.</returns>
 	int FindPosition(AnyObjectId objectId);
 
-	/*
-	 * Get the object at the bitmap position.
-	 *
-	 * @param position
-	 *            the offset in the bitmap which corresponds to an object of
-	 *            interest. This position is the same as the order of the object
-	 *            in the {@link PackFile}.
-	 * @return the ObjectId.
-	 * @throws java.lang.IllegalArgumentException
-	 *             when the item is not found.
-	 */
+	/// <summary>Get the object at the bitmap position.</summary>
+	/// <param name="position">
+	/// the offset in the bitmap which corresponds to an object of
+	///            interest. This position is the same as the order of the object
+	///            in the <see cref="PackFile"/>.
+	/// </param>
+	/// <returns>the ObjectId.</returns>
+	/// <exception cref="System.ArgumentException">when the item is not found.</exception>
 	ObjectId GetObject(int position);
 
-	/*
-	 * Returns a bitmap containing positions for objects that have the given Git
-	 * type.
-	 *
-	 * @param bitmap
-	 *            the object bitmap.
-	 * @param type
-	 *            the Git type.
-	 * @return the object bitmap with only objects of the Git type.
-	 */
+	/// <summary>
+	/// Returns a bitmap containing positions for objects that have the given Git
+	/// type.
+	/// </summary>
+	/// <param name="bitmap">the object bitmap.</param>
+	/// <param name="type">the Git type.</param>
+	/// <returns>the object bitmap with only objects of the Git type.</returns>
 	EWAHCompressedBitmap OfObjectType(EWAHCompressedBitmap bitmap, int type);
 
-	/*
-	 * Returns the previously constructed bitmap for the object.
-	 *
-	 * @param objectId
-	 *            the id for which the bitmap will be found.
-	 * @return the bitmap or null if the object was not found.
-	 */
+	/// <summary>Returns the previously constructed bitmap for the object.</summary>
+	/// <param name="objectId">the id for which the bitmap will be found.</param>
+	/// <returns>the bitmap or null if the object was not found.</returns>
 	EWAHCompressedBitmap GetBitmap(AnyObjectId objectId);
 
-	/*
-	 * Obtain the total number of objects described by this index.
-	 * {@code getObjectCount() - 1} is the largest bit that will be set in a
-	 * bitmap.
-	 *
-	 * @return number of objects in this index, and likewise in the associated
-	 *         pack that this index was generated from.
-	 */
+	/// <summary>
+	/// Obtain the total number of objects described by this index.
+	/// <c>getObjectCount() - 1</c> is the largest bit that will be set in a
+	/// bitmap.
+	/// </summary>
+	/// <returns>
+	/// number of objects in this index, and likewise in the associated
+	///         pack that this index was generated from.
+	/// </returns>
 	int GetObjectCount();
 
-	/*
-	 * Returns the number of bitmaps in this bitmap index.
-	 *
-	 * @return the number of bitmaps in this bitmap index.
-	 */
+	/// <summary>Returns the number of bitmaps in this bitmap index.</summary>
+	/// <returns>the number of bitmaps in this bitmap index.</returns>
 	int GetBitmapCount();
 
-	/*
-	 * Returns the number of bitmaps in this bitmap index ready to use, not
-	 * XOR'ed against other entries.
-	 *
-	 * @return the number of bitmaps in this bitmap index ready to use.
-	 */
+	/// <summary>
+	/// Returns the number of bitmaps in this bitmap index ready to use, not
+	/// XOR'ed against other entries.
+	/// </summary>
+	/// <value>the number of bitmaps in this bitmap index ready to use.</value>
 	int BaseBitmapCount { get; }
 
-	/*
-	 * Current size in bytes of all base bitmaps in the index.
-	 *
-	 * Resolving xors for bitmaps can affect this size.
-	 *
-	 * @return Current size (in bytes) of all base bitmaps in this index.
-	 */
+	/// <summary>
+	/// Current size in bytes of all base bitmaps in the index.
+	///
+	/// Resolving xors for bitmaps can affect this size.
+	/// </summary>
+	/// <value>Current size (in bytes) of all base bitmaps in this index.</value>
 	long BaseBitmapSizeInBytes { get; }
 
-	/*
-	 * Returns the number of bitmaps in this bitmap index XOR'ed against other
-	 * entries.
-	 *
-	 * @return the number of bitmaps in this bitmap index represented as XOR
-	 *         masks.
-	 */
+	/// <summary>
+	/// Returns the number of bitmaps in this bitmap index XOR'ed against other
+	/// entries.
+	/// </summary>
+	/// <value>
+	/// the number of bitmaps in this bitmap index represented as XOR
+	///         masks.
+	/// </value>
 	int XorBitmapCount { get; }
 
-	/*
-	 * Current size in bytes of all XOR'ed bitmaps in the index.
-	 *
-	 * Resolving xors for bitmaps can affect this size.
-	 *
-	 * @return Current size (in bytes) of all xor bitmaps in this index.
-	 */
+	/// <summary>
+	/// Current size in bytes of all XOR'ed bitmaps in the index.
+	///
+	/// Resolving xors for bitmaps can affect this size.
+	/// </summary>
+	/// <value>Current size (in bytes) of all xor bitmaps in this index.</value>
 	long XorBitmapSizeInBytes { get; }
 
-	/*
-	 * Supplier that propagates IOException.
-	 *
-	 * @param <T>
-	 *            the return type which is expected from {@link #get()}
-	 */
+	/// <summary>Supplier that propagates IOException.</summary>
+	/// <typeparam name="T">
+	/// the return type which is expected from <see cref="PackBitmapIndex.SupplierWithIOException{T}.Get"/>
+	/// </typeparam>
 	public interface SupplierWithIOException<out T> {
-		/*
-		 * Get result.
-		 *
-		 * @see Supplier#get()
-		 *
-		 * @return result
-		 * @throws IOException
-		 *             if an IO error occurred
-		 */
+		/// <summary>Get result.</summary>
+		/// <returns>result</returns>
+		/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 		T Get();
 	}
 

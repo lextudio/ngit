@@ -16,40 +16,32 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * An abstraction of a remote "session" for executing remote commands.
- */
+/// <summary>An abstraction of a remote "session" for executing remote commands.</summary>
 public interface RemoteSession {
-	/*
-	 * Creates a new remote {@link Process} to execute the given command. The
-	 * returned process's streams exist and are connected, and execution of the
-	 * process is already started.
-	 *
-	 * @param commandName
-	 *            command to execute
-	 * @param timeout
-	 *            timeout value, in seconds, for creating the remote process
-	 * @return a new remote process, already started
-	 * @throws java.io.IOException
-	 *             may be thrown in several cases. For example, on problems
-	 *             opening input or output streams or on problems connecting or
-	 *             communicating with the remote host. For the latter two cases,
-	 *             a TransportException may be thrown (a subclass of
-	 *             java.io.IOException).
-	 */
+	/// <summary>
+	/// Creates a new remote <c>Process</c> to execute the given command. The
+	/// returned process's streams exist and are connected, and execution of the
+	/// process is already started.
+	/// </summary>
+	/// <param name="commandName">command to execute</param>
+	/// <param name="timeout">timeout value, in seconds, for creating the remote process</param>
+	/// <returns>a new remote process, already started</returns>
+	/// <exception cref="System.IO.IOException">
+	/// may be thrown in several cases. For example, on problems
+	///             opening input or output streams or on problems connecting or
+	///             communicating with the remote host. For the latter two cases,
+	///             a TransportException may be thrown (a subclass of
+	///             java.io.IOException).
+	/// </exception>
 	Process Exec(string commandName, int timeout);
 
-	/*
-	 * Obtains an {@link FtpChannel} for performing FTP operations over this
-	 * {@link RemoteSession}. The default implementation returns {@code null}.
-	 *
-	 * @return the {@link FtpChannel}
-	 * @since 5.2
-	 */
+	/// <summary>
+	/// Obtains an <see cref="global::NGit.Transport.FtpChannel"/> for performing FTP operations over this
+	/// <see cref="RemoteSession"/>. The default implementation returns <c>null</c>.
+	/// </summary>
+	/// <value>the <see cref="global::NGit.Transport.FtpChannel"/></value>
 	global::NGit.Transport.FtpChannel FtpChannel => null;
 
-	/*
-	 * Disconnects the remote session.
-	 */
+	/// <summary>Disconnects the remote session.</summary>
 	void Disconnect();
 }

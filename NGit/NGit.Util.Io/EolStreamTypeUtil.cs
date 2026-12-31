@@ -11,48 +11,53 @@ namespace NGit.Util.Io;
 
 using Sharpen;
 using Attributes = NGit.Attributes.Attributes;
+using Config = NGit.Config;
 using CoreConfig = NGit.CoreConfig;
 using SystemReader = NGit.Util.SystemReader;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using WorkingTreeOptions = NGit.Treewalk.WorkingTreeOptions;
 
-/*
- * Utility used to create input and output stream wrappers for
- * {@link org.eclipse.jgit.lib.CoreConfig.EolStreamType}
- *
- * @since 4.3
- */
+/// <summary>
+/// Utility used to create input and output stream wrappers for
+/// <see cref="CoreConfig.EolStreamType"/>
+/// </summary>
 public sealed class EolStreamTypeUtil {
 	private EolStreamTypeUtil() {
 	}
 
-	/*
-	 * Convenience method used to detect if CRLF conversion has been configured
-	 * using the
-	 * <ul>
-	 * <li>global repo options</li>
-	 * <li>global attributes</li>
-	 * <li>info attributes</li>
-	 * <li>working tree .gitattributes</li>
-	 * </ul>
-	 *
-	 * @param op
-	 *            is the
-	 *            {@link org.eclipse.jgit.treewalk.TreeWalk.OperationType} of
-	 *            the current traversal
-	 * @param options
-	 *            are the {@link org.eclipse.jgit.lib.Config} options with key
-	 *            {@link org.eclipse.jgit.treewalk.WorkingTreeOptions#KEY}
-	 * @param attrs
-	 *            are the {@link org.eclipse.jgit.attributes.Attributes} of the
-	 *            file for which the
-	 *            {@link org.eclipse.jgit.lib.CoreConfig.EolStreamType} is to be
-	 *            detected
-	 * @return the stream conversion
-	 *         {@link org.eclipse.jgit.lib.CoreConfig.EolStreamType} to be
-	 *         performed for the selected
-	 *         {@link org.eclipse.jgit.treewalk.TreeWalk.OperationType}
-	 */
+	/// <summary>
+	/// Convenience method used to detect if CRLF conversion has been configured
+	/// using the
+	/// </summary>
+	/// <param name="op">
+	/// is the
+	///            <see cref="TreeWalk.OperationType"/> of
+	///            the current traversal
+	/// </param>
+	/// <param name="options">
+	/// are the <see cref="Config"/> options with key
+	///            <see cref="WorkingTreeOptions.KEY"/>
+	/// </param>
+	/// <param name="attrs">
+	/// are the <see cref="Attributes"/> of the
+	///            file for which the
+	///            <see cref="CoreConfig.EolStreamType"/> is to be
+	///            detected
+	/// </param>
+	/// <returns>
+	/// the stream conversion
+	///         <see cref="CoreConfig.EolStreamType"/> to be
+	///         performed for the selected
+	///         <see cref="TreeWalk.OperationType"/>
+	/// </returns>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>global repo options</description></item>
+	/// <item><description>global attributes</description></item>
+	/// <item><description>info attributes</description></item>
+	/// <item><description>working tree .gitattributes</description></item>
+	/// </list>
+	/// </remarks>
 	public static CoreConfig.EolStreamType DetectStreamType(TreeWalk.OperationType op, WorkingTreeOptions options, Attributes attrs) {
 		switch (op.Ordinal()) {
 		case 1 /* CHECKIN_OP */:
@@ -65,35 +70,31 @@ public sealed class EolStreamTypeUtil {
 		}
 	}
 
-	/*
-	 * Wrap the input stream depending on
-	 * {@link org.eclipse.jgit.lib.CoreConfig.EolStreamType}.
-	 *
-	 * @param in
-	 *            original stream
-	 * @param conversion
-	 *            to be performed
-	 * @return the converted stream depending on
-	 *         {@link org.eclipse.jgit.lib.CoreConfig.EolStreamType}
-	 */
+	/// <summary>
+	/// Wrap the input stream depending on
+	/// <see cref="CoreConfig.EolStreamType"/>.
+	/// </summary>
+	/// <param name="in">original stream</param>
+	/// <param name="conversion">to be performed</param>
+	/// <returns>
+	/// the converted stream depending on
+	///         <see cref="CoreConfig.EolStreamType"/>
+	/// </returns>
 	public static InputStream WrapInputStream(InputStream @in, CoreConfig.EolStreamType conversion) {
 		return WrapInputStream(@in, conversion, false);
 	}
 
-	/*
-	 * Wrap the input stream depending on
-	 * {@link org.eclipse.jgit.lib.CoreConfig.EolStreamType}.
-	 *
-	 * @param in
-	 *            original stream
-	 * @param conversion
-	 *            to be performed
-	 * @param forCheckout
-	 *            whether the stream is for checking out from the repository
-	 * @return the converted stream depending on
-	 *         {@link org.eclipse.jgit.lib.CoreConfig.EolStreamType}
-	 * @since 5.9
-	 */
+	/// <summary>
+	/// Wrap the input stream depending on
+	/// <see cref="CoreConfig.EolStreamType"/>.
+	/// </summary>
+	/// <param name="in">original stream</param>
+	/// <param name="conversion">to be performed</param>
+	/// <param name="forCheckout">whether the stream is for checking out from the repository</param>
+	/// <returns>
+	/// the converted stream depending on
+	///         <see cref="CoreConfig.EolStreamType"/>
+	/// </returns>
 	public static InputStream WrapInputStream(InputStream @in, CoreConfig.EolStreamType conversion, bool forCheckout) {
 		switch (conversion.Ordinal()) {
 		case 0 /* TEXT_CRLF */:
@@ -110,17 +111,16 @@ public sealed class EolStreamTypeUtil {
 		}
 	}
 
-	/*
-	 * Wrap the output stream depending on
-	 * {@link org.eclipse.jgit.lib.CoreConfig.EolStreamType}.
-	 *
-	 * @param out
-	 *            original stream
-	 * @param conversion
-	 *            to be performed
-	 * @return the converted stream depending on
-	 *         {@link org.eclipse.jgit.lib.CoreConfig.EolStreamType}
-	 */
+	/// <summary>
+	/// Wrap the output stream depending on
+	/// <see cref="CoreConfig.EolStreamType"/>.
+	/// </summary>
+	/// <param name="out">original stream</param>
+	/// <param name="conversion">to be performed</param>
+	/// <returns>
+	/// the converted stream depending on
+	///         <see cref="CoreConfig.EolStreamType"/>
+	/// </returns>
 	public static OutputStream WrapOutputStream(OutputStream @out, CoreConfig.EolStreamType conversion) {
 		switch (conversion.Ordinal()) {
 		case 0 /* TEXT_CRLF */:

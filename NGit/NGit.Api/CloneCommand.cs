@@ -11,6 +11,7 @@ namespace NGit.Api;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
+using BaseRepositoryBuilder = NGit.BaseRepositoryBuilder;
 using BranchConfig = NGit.BranchConfig;
 using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
@@ -30,6 +31,7 @@ using Ref = NGit.Ref;
 using RefSpec = NGit.Transport.RefSpec;
 using RefUpdate = NGit.RefUpdate;
 using RemoteConfig = NGit.Transport.RemoteConfig;
+using RepositoryBuilder = NGit.RepositoryBuilder;
 using RepositoryBuilderFactory = NGit.RepositoryBuilderFactory;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -38,12 +40,8 @@ using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
 using TagOpt = NGit.Transport.TagOpt;
 using URIish = NGit.Transport.URIish;
 
-/*
- * Clone a repository into a new working directory
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-clone.html"
- *      >Git documentation about Clone</a>
- */
+/// <summary>Clone a repository into a new working directory</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-clone.html"/>
 public class CloneCommand : TransportCommand<CloneCommand, Git> {
 	private string uri;
 
@@ -111,65 +109,40 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		}
 	}
 
-	/*
-	 * Callback for status of clone operation.
-	 *
-	 * @since 4.8
-	 */
+	/// <summary>Callback for status of clone operation.</summary>
 	public interface Callback {
-		/*
-		 * Notify initialized submodules.
-		 *
-		 * @param submodules
-		 *            the submodules
-		 *
-		 */
+		/// <summary>Notify initialized submodules.</summary>
+		/// <param name="submodules">the submodules</param>
 		void InitializedSubmodules(Collection<string> submodules);
 
-		/*
-		 * Notify starting to clone a submodule.
-		 *
-		 * @param path
-		 *            the submodule path
-		 */
+		/// <summary>Notify starting to clone a submodule.</summary>
+		/// <param name="path">the submodule path</param>
 		void CloningSubmodule(string path);
 
-		/*
-		 * Notify checkout of commit
-		 *
-		 * @param commit
-		 *            the id of the commit being checked out
-		 * @param path
-		 *            the submodule path
-		 */
+		/// <summary>Notify checkout of commit</summary>
+		/// <param name="commit">the id of the commit being checked out</param>
+		/// <param name="path">the submodule path</param>
 		void CheckingOut(AnyObjectId commit, string path);
 	}
 
-	/*
-	 * Create clone command with no repository set
-	 */
+	/// <summary>Create clone command with no repository set</summary>
 	public CloneCommand() : base(null) {
 		Init_();
 	}
 
-	/*
-	 * Get the git directory. This is primarily used for tests.
-	 *
-	 * @return the git directory
-	 */
+	/// <summary>Get the git directory. This is primarily used for tests.</summary>
+	/// <value>the git directory</value>
 	internal virtual File Directory => directory;
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code Clone} command.
-	 *
-	 * The Git instance returned by this command needs to be closed by the
-	 * caller to free resources held by the underlying {@link Repository}
-	 * instance. It is recommended to call this method as soon as you don't need
-	 * a reference to this {@link Git} instance and the underlying
-	 * {@link Repository} instance anymore.
-	 */
+	/// <summary>
+	/// Executes the <c>Clone</c> command.
+	///
+	/// The Git instance returned by this command needs to be closed by the
+	/// caller to free resources held by the underlying <see cref="global::NGit.Repository"/>
+	/// instance. It is recommended to call this method as soon as you don't need
+	/// a reference to this <see cref="Git"/> instance and the underlying
+	/// <see cref="global::NGit.Repository"/> instance anymore.
+	/// </summary>
 	public override Git Call() {
 		URIish u = null;
 		try {
@@ -475,136 +448,124 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		return commit;
 	}
 
-	/*
-	 * Set the URI to clone from
-	 *
-	 * @param uri
-	 *            the URI to clone from, or {@code null} to unset the URI. The
-	 *            URI must be set before {@link #call} is called.
-	 * @return this instance
-	 */
+	/// <summary>Set the URI to clone from</summary>
+	/// <param name="uri">
+	/// the URI to clone from, or <c>null</c> to unset the URI. The
+	///            URI must be set before <c>call</c> is called.
+	/// </param>
+	/// <returns>this instance</returns>
 	public virtual CloneCommand SetURI(string uri) {
 		this.uri = uri;
 		return this;
 	}
 
-	/*
-	 * The optional directory associated with the clone operation. If the
-	 * directory isn't set, a name associated with the source uri will be used.
-	 *
-	 * @see URIish#getHumanishName()
-	 * @param directory
-	 *            the directory to clone to, or {@code null} if the directory
-	 *            name should be taken from the source uri
-	 * @return this instance
-	 * @throws java.lang.IllegalStateException
-	 *             if the combination of directory, gitDir and bare is illegal.
-	 *             E.g. if for a non-bare repository directory and gitDir point
-	 *             to the same directory of if for a bare repository both
-	 *             directory and gitDir are specified
-	 */
+	/// <summary>
+	/// The optional directory associated with the clone operation. If the
+	/// directory isn't set, a name associated with the source uri will be used.
+	/// </summary>
+	/// <seealso cref="URIish.HumanishName"/>
+	/// <param name="directory">
+	/// the directory to clone to, or <c>null</c> if the directory
+	///            name should be taken from the source uri
+	/// </param>
+	/// <returns>this instance</returns>
+	/// <exception cref="System.InvalidOperationException">
+	/// if the combination of directory, gitDir and bare is illegal.
+	///             E.g. if for a non-bare repository directory and gitDir point
+	///             to the same directory of if for a bare repository both
+	///             directory and gitDir are specified
+	/// </exception>
 	public virtual CloneCommand SetDirectory(File directory) {
 		ValidateDirs(directory, gitDir, bare);
 		this.directory = directory;
 		return this;
 	}
 
-	/*
-	 * Set the repository meta directory (.git)
-	 *
-	 * @param gitDir
-	 *            the repository meta directory, or {@code null} to choose one
-	 *            automatically at clone time
-	 * @return this instance
-	 * @throws java.lang.IllegalStateException
-	 *             if the combination of directory, gitDir and bare is illegal.
-	 *             E.g. if for a non-bare repository directory and gitDir point
-	 *             to the same directory of if for a bare repository both
-	 *             directory and gitDir are specified
-	 * @since 3.6
-	 */
+	/// <summary>Set the repository meta directory (.git)</summary>
+	/// <param name="gitDir">
+	/// the repository meta directory, or <c>null</c> to choose one
+	///            automatically at clone time
+	/// </param>
+	/// <returns>this instance</returns>
+	/// <exception cref="System.InvalidOperationException">
+	/// if the combination of directory, gitDir and bare is illegal.
+	///             E.g. if for a non-bare repository directory and gitDir point
+	///             to the same directory of if for a bare repository both
+	///             directory and gitDir are specified
+	/// </exception>
 	public virtual CloneCommand SetGitDir(File gitDir) {
 		ValidateDirs(directory, gitDir, bare);
 		this.gitDir = gitDir;
 		return this;
 	}
 
-	/*
-	 * Set whether the cloned repository shall be bare
-	 *
-	 * @param bare
-	 *            whether the cloned repository is bare or not
-	 * @return this instance
-	 * @throws java.lang.IllegalStateException
-	 *             if the combination of directory, gitDir and bare is illegal.
-	 *             E.g. if for a non-bare repository directory and gitDir point
-	 *             to the same directory of if for a bare repository both
-	 *             directory and gitDir are specified
-	 */
+	/// <summary>Set whether the cloned repository shall be bare</summary>
+	/// <param name="bare">whether the cloned repository is bare or not</param>
+	/// <returns>this instance</returns>
+	/// <exception cref="System.InvalidOperationException">
+	/// if the combination of directory, gitDir and bare is illegal.
+	///             E.g. if for a non-bare repository directory and gitDir point
+	///             to the same directory of if for a bare repository both
+	///             directory and gitDir are specified
+	/// </exception>
 	public virtual CloneCommand SetBare(bool bare) {
 		ValidateDirs(directory, gitDir, bare);
 		this.bare = bare;
 		return this;
 	}
 
-	/*
-	 * Set whether the cloned repository shall use relative paths for GIT_DIR
-	 * and GIT_WORK_TREE
-	 *
-	 * @param relativePaths
-	 *            if true, use relative paths for GIT_DIR and GIT_WORK_TREE
-	 * @return this instance
-	 * @since 7.2
-	 */
+	/// <summary>
+	/// Set whether the cloned repository shall use relative paths for GIT_DIR
+	/// and GIT_WORK_TREE
+	/// </summary>
+	/// <param name="relativePaths">if true, use relative paths for GIT_DIR and GIT_WORK_TREE</param>
+	/// <returns>this instance</returns>
 	public virtual CloneCommand SetRelativePaths(bool relativePaths) {
 		this.relativePaths = relativePaths;
 		return this;
 	}
 
-	/*
-	 * Set the file system abstraction to be used for repositories created by
-	 * this command.
-	 *
-	 * @param fs
-	 *            the abstraction.
-	 * @return {@code this} (for chaining calls).
-	 * @since 4.10
-	 */
+	/// <summary>
+	/// Set the file system abstraction to be used for repositories created by
+	/// this command.
+	/// </summary>
+	/// <param name="fs">the abstraction.</param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
 	public virtual CloneCommand SetFs(FS fs) {
 		this.fs = fs;
 		return this;
 	}
 
-	/*
-	 * Set the {@link RepositoryBuilderFactory} used to create the
-	 * {@link org.eclipse.jgit.lib.BaseRepositoryBuilder} for the cloned
-	 * repository.
-	 * <p>
-	 * Applies only to the cloned repository itself and not to submodules cloned
-	 * via {@link #setCloneSubmodules(boolean)}.
-	 *
-	 * @param factory
-	 *            the factory to use, or {@code null} to use the default
-	 *            {@link org.eclipse.jgit.lib.RepositoryBuilder}
-	 * @return {@code this} (for chaining calls).
-	 * @since 8.1
-	 */
+	/// <summary>
+	/// Set the <see cref="RepositoryBuilderFactory"/> used to create the
+	/// <see cref="BaseRepositoryBuilder"/> for the cloned
+	/// repository.
+	/// </summary>
+	/// <param name="factory">
+	/// the factory to use, or <c>null</c> to use the default
+	///            <see cref="RepositoryBuilder"/>
+	/// </param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
+	/// <remarks>
+	/// Applies only to the cloned repository itself and not to submodules cloned
+	/// via <see cref="CloneCommand.SetCloneSubmodules"/>.
+	/// </remarks>
 	public virtual CloneCommand SetRepositoryBuilderFactory(RepositoryBuilderFactory factory) {
 		this.repositoryBuilderFactory = factory;
 		return this;
 	}
 
-	/*
-	 * The remote name used to keep track of the upstream repository for the
-	 * clone operation. If no remote name is set, the default value of
-	 * <code>Constants.DEFAULT_REMOTE_NAME</code> will be used.
-	 *
-	 * @see Constants#DEFAULT_REMOTE_NAME
-	 * @param remote
-	 *            name that keeps track of the upstream repository.
-	 *            {@code null} means to use DEFAULT_REMOTE_NAME.
-	 * @return this instance
-	 */
+	/// <summary>
+	/// The remote name used to keep track of the upstream repository for the
+	/// clone operation. If no remote name is set, the default value of
+	/// <c>Constants.DEFAULT_REMOTE_NAME</c> will be used.
+	/// </summary>
+	/// <seealso cref="Constants.DEFAULT_REMOTE_NAME"/>
+	/// <param name="remote">
+	/// name that keeps track of the upstream repository.
+	///            <c>null</c> means to use DEFAULT_REMOTE_NAME.
+	/// </param>
+	/// <returns>this instance</returns>
 	public virtual CloneCommand SetRemote(string remote) {
 		if (remote == null) {
 			remote = Constants.DEFAULT_REMOTE_NAME;
@@ -613,18 +574,16 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		return this;
 	}
 
-	/*
-	 * Set the initial branch
-	 *
-	 * @param branch
-	 *            the initial branch to check out when cloning the repository.
-	 *            Can be specified as ref name (<code>refs/heads/master</code>),
-	 *            branch name (<code>master</code>) or tag name
-	 *            (<code>v1.2.3</code>). The default is to use the branch
-	 *            pointed to by the cloned repository's HEAD and can be
-	 *            requested by passing {@code null} or <code>HEAD</code>.
-	 * @return this instance
-	 */
+	/// <summary>Set the initial branch</summary>
+	/// <param name="branch">
+	/// the initial branch to check out when cloning the repository.
+	///            Can be specified as ref name (<c>refs/heads/master</c>),
+	///            branch name (<c>master</c>) or tag name
+	///            (<c>v1.2.3</c>). The default is to use the branch
+	///            pointed to by the cloned repository's HEAD and can be
+	///            requested by passing <c>null</c> or <c>HEAD</c>.
+	/// </param>
+	/// <returns>this instance</returns>
 	public virtual CloneCommand SetBranch(string branch) {
 		if (branch == null) {
 			branch = Constants.HEAD;
@@ -633,15 +592,13 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		return this;
 	}
 
-	/*
-	 * The progress monitor associated with the clone operation. By default,
-	 * this is set to <code>NullProgressMonitor</code>
-	 *
-	 * @see NullProgressMonitor
-	 * @param monitor
-	 *            a {@link org.eclipse.jgit.lib.ProgressMonitor}
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// The progress monitor associated with the clone operation. By default,
+	/// this is set to <c>NullProgressMonitor</c>
+	/// </summary>
+	/// <seealso cref="NullProgressMonitor"/>
+	/// <param name="monitor">a <see cref="ProgressMonitor"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual CloneCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.INSTANCE;
@@ -650,137 +607,108 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		return this;
 	}
 
-	/*
-	 * Set whether all branches have to be fetched.
-	 * <p>
-	 * If {@code false}, use {@link #setBranchesToClone(Collection)} to define
-	 * what will be cloned. If neither are set, all branches will be cloned.
-	 * </p>
-	 *
-	 * @param cloneAllBranches
-	 *            {@code true} when all branches have to be fetched (indicates
-	 *            wildcard in created fetch refspec), {@code false} otherwise.
-	 * @return {@code this}
-	 */
+	/// <summary>Set whether all branches have to be fetched.</summary>
+	/// <param name="cloneAllBranches">
+	/// <c>true</c> when all branches have to be fetched (indicates
+	///            wildcard in created fetch refspec), <c>false</c> otherwise.
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// If <c>false</c>, use <see cref="CloneCommand.SetBranchesToClone"/> to define
+	/// what will be cloned. If neither are set, all branches will be cloned.
+	/// </remarks>
 	public virtual CloneCommand SetCloneAllBranches(bool cloneAllBranches) {
 		this.cloneAllBranches = cloneAllBranches;
 		return this;
 	}
 
-	/*
-	 * Set up a mirror of the source repository. This implies that a bare
-	 * repository will be created. Compared to {@link #setBare},
-	 * {@code #setMirror} not only maps local branches of the source to local
-	 * branches of the target, it maps all refs (including remote-tracking
-	 * branches, notes etc.) and sets up a refspec configuration such that all
-	 * these refs are overwritten by a git remote update in the target
-	 * repository.
-	 *
-	 * @param mirror
-	 *            whether to mirror all refs from the source repository
-	 *
-	 * @return {@code this}
-	 * @since 5.6
-	 */
+	/// <summary>
+	/// Set up a mirror of the source repository. This implies that a bare
+	/// repository will be created. Compared to <see cref="CloneCommand.SetBare"/>,
+	/// <c>#setMirror</c> not only maps local branches of the source to local
+	/// branches of the target, it maps all refs (including remote-tracking
+	/// branches, notes etc.) and sets up a refspec configuration such that all
+	/// these refs are overwritten by a git remote update in the target
+	/// repository.
+	/// </summary>
+	/// <param name="mirror">whether to mirror all refs from the source repository</param>
+	/// <returns><c>this</c></returns>
 	public virtual CloneCommand SetMirror(bool mirror) {
 		this.mirror = mirror;
 		return this;
 	}
 
-	/*
-	 * Set whether to clone submodules
-	 *
-	 * @param cloneSubmodules
-	 *            true to initialize and update submodules. Ignored when
-	 *            {@link #setBare(boolean)} is set to true.
-	 * @return {@code this}
-	 */
+	/// <summary>Set whether to clone submodules</summary>
+	/// <param name="cloneSubmodules">
+	/// true to initialize and update submodules. Ignored when
+	///            <see cref="CloneCommand.SetBare"/> is set to true.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual CloneCommand SetCloneSubmodules(bool cloneSubmodules) {
 		this.cloneSubmodules = cloneSubmodules;
 		return this;
 	}
 
-	/*
-	 * Set the branches or tags to clone.
-	 * <p>
-	 * This is ignored if {@link #setCloneAllBranches(boolean)
-	 * setCloneAllBranches(true)} or {@link #setMirror(boolean) setMirror(true)}
-	 * is used. If {@code branchesToClone} is {@code null} or empty, it's also
-	 * ignored.
-	 * </p>
-	 *
-	 * @param branchesToClone
-	 *            collection of branches to clone. Must be specified as full ref
-	 *            names (e.g. {@code refs/heads/master} or
-	 *            {@code refs/tags/v1.0.0}).
-	 * @return {@code this}
-	 */
+	/// <summary>Set the branches or tags to clone.</summary>
+	/// <param name="branchesToClone">
+	/// collection of branches to clone. Must be specified as full ref
+	///            names (e.g. <c>refs/heads/master</c> or
+	///            <c>refs/tags/v1.0.0</c>).
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// This is ignored if <see cref="CloneCommand.SetCloneAllBranches">setCloneAllBranches(true)</see> or <see cref="CloneCommand.SetMirror">setMirror(true)</see>
+	/// is used. If <c>branchesToClone</c> is <c>null</c> or empty, it's also
+	/// ignored.
+	/// </remarks>
 	public virtual CloneCommand SetBranchesToClone(Collection<string> branchesToClone) {
 		this.branchesToClone = branchesToClone;
 		return this;
 	}
 
-	/*
-	 * Set the tag option used for the remote configuration explicitly.
-	 *
-	 * @param tagOption
-	 *            tag option to be used for the remote config
-	 * @return {@code this}
-	 * @since 5.8
-	 */
+	/// <summary>Set the tag option used for the remote configuration explicitly.</summary>
+	/// <param name="tagOption">tag option to be used for the remote config</param>
+	/// <returns><c>this</c></returns>
 	public virtual CloneCommand SetTagOption(TagOpt tagOption) {
 		this.tagOption = tagOption;
 		return this;
 	}
 
-	/*
-	 * Set the --no-tags option. Tags are not cloned now and the remote
-	 * configuration is initialized with the --no-tags option as well.
-	 *
-	 * @return {@code this}
-	 * @since 5.8
-	 */
+	/// <summary>
+	/// Set the --no-tags option. Tags are not cloned now and the remote
+	/// configuration is initialized with the --no-tags option as well.
+	/// </summary>
+	/// <returns><c>this</c></returns>
 	public virtual CloneCommand SetNoTags() {
 		return SetTagOption(TagOpt.NO_TAGS);
 	}
 
-	/*
-	 * Set whether to skip checking out a branch
-	 *
-	 * @param noCheckout
-	 *            if set to <code>true</code> no branch will be checked out
-	 *            after the clone. This enhances performance of the clone
-	 *            command when there is no need for a checked out branch.
-	 * @return {@code this}
-	 */
+	/// <summary>Set whether to skip checking out a branch</summary>
+	/// <param name="noCheckout">
+	/// if set to <c>true</c> no branch will be checked out
+	///            after the clone. This enhances performance of the clone
+	///            command when there is no need for a checked out branch.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual CloneCommand SetNoCheckout(bool noCheckout) {
 		this.noCheckout = noCheckout;
 		return this;
 	}
 
-	/*
-	 * Register a progress callback.
-	 *
-	 * @param callback
-	 *            the callback
-	 * @return {@code this}
-	 * @since 4.8
-	 */
+	/// <summary>Register a progress callback.</summary>
+	/// <param name="callback">the callback</param>
+	/// <returns><c>this</c></returns>
 	public virtual CloneCommand SetCallback(CloneCommand.Callback callback) {
 		this.callback = callback;
 		return this;
 	}
 
-	/*
-	 * Creates a shallow clone with a history truncated to the specified number
-	 * of commits.
-	 *
-	 * @param depth
-	 *            the depth
-	 * @return {@code this}
-	 *
-	 * @since 6.3
-	 */
+	/// <summary>
+	/// Creates a shallow clone with a history truncated to the specified number
+	/// of commits.
+	/// </summary>
+	/// <param name="depth">the depth</param>
+	/// <returns><c>this</c></returns>
 	public virtual CloneCommand SetDepth(int depth) {
 		if (depth < 1) {
 			throw new System.ArgumentException(JGitText.Get().depthMustBeAt1);
@@ -789,59 +717,39 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		return this;
 	}
 
-	/*
-	 * Creates a shallow clone with a history after the specified time.
-	 *
-	 * @param shallowSince
-	 *            the timestammp; must not be {@code null}
-	 * @return {@code this}
-	 *
-	 * @since 6.3
-	 */
+	/// <summary>Creates a shallow clone with a history after the specified time.</summary>
+	/// <param name="shallowSince">the timestammp; must not be <c>null</c></param>
+	/// <returns><c>this</c></returns>
 	public virtual CloneCommand SetShallowSince(OffsetDateTime shallowSince) {
 		this.shallowSince = shallowSince.ToInstant();
 		return this;
 	}
 
-	/*
-	 * Creates a shallow clone with a history after the specified time.
-	 *
-	 * @param shallowSince
-	 *            the timestammp; must not be {@code null}
-	 * @return {@code this}
-	 *
-	 * @since 6.3
-	 */
+	/// <summary>Creates a shallow clone with a history after the specified time.</summary>
+	/// <param name="shallowSince">the timestammp; must not be <c>null</c></param>
+	/// <returns><c>this</c></returns>
 	public virtual CloneCommand SetShallowSince(Instant shallowSince) {
 		this.shallowSince = shallowSince;
 		return this;
 	}
 
-	/*
-	 * Creates a shallow clone with a history, excluding commits reachable from
-	 * a specified remote branch or tag.
-	 *
-	 * @param shallowExclude
-	 *            the ref or commit; must not be {@code null}
-	 * @return {@code this}
-	 *
-	 * @since 6.3
-	 */
+	/// <summary>
+	/// Creates a shallow clone with a history, excluding commits reachable from
+	/// a specified remote branch or tag.
+	/// </summary>
+	/// <param name="shallowExclude">the ref or commit; must not be <c>null</c></param>
+	/// <returns><c>this</c></returns>
 	public virtual CloneCommand AddShallowExclude(string shallowExclude) {
 		shallowExcludes.Add(shallowExclude);
 		return this;
 	}
 
-	/*
-	 * Creates a shallow clone with a history, excluding commits reachable from
-	 * a specified remote branch or tag.
-	 *
-	 * @param shallowExclude
-	 *            the commit; must not be {@code null}
-	 * @return {@code this}
-	 *
-	 * @since 6.3
-	 */
+	/// <summary>
+	/// Creates a shallow clone with a history, excluding commits reachable from
+	/// a specified remote branch or tag.
+	/// </summary>
+	/// <param name="shallowExclude">the commit; must not be <c>null</c></param>
+	/// <returns><c>this</c></returns>
 	public virtual CloneCommand AddShallowExclude(ObjectId shallowExclude) {
 		shallowExcludes.Add(shallowExclude.Name());
 		return this;

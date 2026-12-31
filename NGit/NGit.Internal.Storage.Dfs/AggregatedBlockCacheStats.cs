@@ -12,9 +12,7 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 
-/*
- * Aggregates values for all given {@link BlockCacheStats}.
- */
+/// <summary>Aggregates values for all given <see cref="DfsBlockCacheTable.BlockCacheStats"/>.</summary>
 internal class AggregatedBlockCacheStats : DfsBlockCacheTable.BlockCacheStats {
 	private readonly List<DfsBlockCacheTable.BlockCacheStats> blockCacheStats;
 

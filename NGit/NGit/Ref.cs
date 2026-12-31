@@ -11,59 +11,52 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * Pairing of a name and the {@link org.eclipse.jgit.lib.ObjectId} it currently
- * has.
- * <p>
- * A ref in Git is (more or less) a variable that holds a single object
- * identifier. The object identifier can be any valid Git object (blob, tree,
- * commit, annotated tag, ...).
- * <p>
- * The ref name has the attributes of the ref that was asked for as well as the
- * ref it was resolved to for symbolic refs plus the object id it points to and
- * (for tags) the peeled target object id, i.e. the tag resolved recursively
- * until a non-tag object is referenced.
- */
+/// <summary>
+/// Pairing of a name and the <see cref="ObjectId"/> it currently
+/// has.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A ref in Git is (more or less) a variable that holds a single object
+/// identifier. The object identifier can be any valid Git object (blob, tree,
+/// commit, annotated tag, ...).
+/// </para><para>
+/// The ref name has the attributes of the ref that was asked for as well as the
+/// ref it was resolved to for symbolic refs plus the object id it points to and
+/// (for tags) the peeled target object id, i.e. the tag resolved recursively
+/// until a non-tag object is referenced.</para>
+/// </remarks>
 public interface Ref {
-	/* Location where a {@link Ref} is stored. */
+	/// <summary>Location where a <see cref="Ref"/> is stored.</summary>
 	public class Storage : Sharpen.Enum {
-		/*
-		 * The ref does not exist yet, updating it may create it.
-		 * <p>
-		 * Creation is likely to choose {@link #LOOSE} storage.
-		 */
+		/// <summary>The ref does not exist yet, updating it may create it.</summary>
+		/// <remarks>Creation is likely to choose <see cref="Ref.Storage.LOOSE"/> storage.</remarks>
 		public static readonly Storage NEW = (Storage)new Storage(true, false).Init("NEW", 0);
 
-		/*
-		 * The ref is stored in a file by itself.
-		 * <p>
-		 * Updating this ref affects only this ref.
-		 */
+		/// <summary>The ref is stored in a file by itself.</summary>
+		/// <remarks>Updating this ref affects only this ref.</remarks>
 		public static readonly Storage LOOSE = (Storage)new Storage(true, false).Init("LOOSE", 1);
 
-		/*
-		 * The ref is stored in the <code>packed-refs</code> file, with others.
-		 * <p>
-		 * Updating this ref requires rewriting the file, with perhaps many
-		 * other refs being included at the same time.
-		 */
+		/// <summary>The ref is stored in the <c>packed-refs</c> file, with others.</summary>
+		/// <remarks>
+		/// Updating this ref requires rewriting the file, with perhaps many
+		/// other refs being included at the same time.
+		/// </remarks>
 		public static readonly Storage PACKED = (Storage)new Storage(false, true).Init("PACKED", 2);
 
-		/*
-		 * The ref is both {@link #LOOSE} and {@link #PACKED}.
-		 * <p>
-		 * Updating this ref requires only updating the loose file, but deletion
-		 * requires updating both the loose file and the packed refs file.
-		 */
+		/// <summary>The ref is both <see cref="Ref.Storage.LOOSE"/> and <see cref="Ref.Storage.PACKED"/>.</summary>
+		/// <remarks>
+		/// Updating this ref requires only updating the loose file, but deletion
+		/// requires updating both the loose file and the packed refs file.
+		/// </remarks>
 		public static readonly Storage LOOSE_PACKED = (Storage)new Storage(true, true).Init("LOOSE_PACKED", 3);
 
-		/*
-		 * The ref came from a network advertisement and storage is unknown.
-		 * <p>
-		 * This ref cannot be updated without Git-aware support on the remote
-		 * side, as Git-aware code consolidate the remote refs and reported them
-		 * to this process.
-		 */
+		/// <summary>The ref came from a network advertisement and storage is unknown.</summary>
+		/// <remarks>
+		/// This ref cannot be updated without Git-aware support on the remote
+		/// side, as Git-aware code consolidate the remote refs and reported them
+		/// to this process.
+		/// </remarks>
 		public static readonly Storage NETWORK = (Storage)new Storage(false, false).Init("NETWORK", 4);
 
 		private static readonly Storage[] values_ = { NEW, LOOSE, PACKED, LOOSE_PACKED, NETWORK };
@@ -85,134 +78,113 @@ public interface Ref {
 			packed = p;
 		}
 
-		/*
-		 * Whether this storage has a loose file
-		 *
-		 * @return true if this storage has a loose file.
-		 */
+		/// <summary>Whether this storage has a loose file</summary>
+		/// <value>true if this storage has a loose file.</value>
 		public virtual bool IsLoose => loose;
 
-		/*
-		 * Whether this storage is inside the packed file
-		 *
-		 * @return true if this storage is inside the packed file.
-		 */
+		/// <summary>Whether this storage is inside the packed file</summary>
+		/// <value>true if this storage is inside the packed file.</value>
 		public virtual bool IsPacked => packed;
 	}
 
-	/*
-	 * Update index value when a reference doesn't have one
-	 *
-	 * @since 5.4
-	 */
+	/// <summary>Update index value when a reference doesn't have one</summary>
 	public const long UNDEFINED_UPDATE_INDEX = -1L;
 
-	/*
-	 * What this ref is called within the repository.
-	 *
-	 * @return name of this ref.
-	 */
+	/// <summary>What this ref is called within the repository.</summary>
+	/// <value>name of this ref.</value>
 	string Name { get; }
 
-	/*
-	 * Test if this reference is a symbolic reference.
-	 * <p>
-	 * A symbolic reference does not have its own
-	 * {@link org.eclipse.jgit.lib.ObjectId} value, but instead points to
-	 * another {@code Ref} in the same database and always uses that other
-	 * reference's value as its own.
-	 *
-	 * @return true if this is a symbolic reference; false if this reference
-	 *         contains its own ObjectId.
-	 */
+	/// <summary>Test if this reference is a symbolic reference.</summary>
+	/// <value>
+	/// true if this is a symbolic reference; false if this reference
+	///         contains its own ObjectId.
+	/// </value>
+	/// <remarks>
+	/// A symbolic reference does not have its own
+	/// <see cref="global::NGit.ObjectId"/> value, but instead points to
+	/// another <c>Ref</c> in the same database and always uses that other
+	/// reference's value as its own.
+	/// </remarks>
 	bool IsSymbolic { get; }
 
-	/*
-	 * Traverse target references until {@link #isSymbolic()} is false.
-	 * <p>
-	 * If {@link #isSymbolic()} is false, returns {@code this}.
-	 * <p>
-	 * If {@link #isSymbolic()} is true, this method recursively traverses
-	 * {@link #getTarget()} until {@link #isSymbolic()} returns false.
-	 * <p>
-	 * This method is effectively
-	 *
-	 * <pre>
-	 * return isSymbolic() ? getTarget().getLeaf() : this;
-	 * </pre>
-	 *
-	 * @return the reference that actually stores the ObjectId value.
-	 */
+	/// <summary>Traverse target references until <see cref="Ref.IsSymbolic"/> is false.</summary>
+	/// <value>the reference that actually stores the ObjectId value.</value>
+	/// <remarks>
+	/// <para>
+	/// If <see cref="Ref.IsSymbolic"/> is false, returns <c>this</c>.
+	/// </para><para>
+	/// If <see cref="Ref.IsSymbolic"/> is true, this method recursively traverses
+	/// <see cref="Ref.Target"/> until <see cref="Ref.IsSymbolic"/> returns false.
+	/// </para><para>
+	/// This method is effectively
+	///
+	/// <code>
+	/// return isSymbolic() ? getTarget().getLeaf() : this;
+	/// </code></para>
+	/// </remarks>
 	Ref Leaf { get; }
 
-	/*
-	 * Get the reference this reference points to, or {@code this}.
-	 * <p>
-	 * If {@link #isSymbolic()} is true this method returns the reference it
-	 * directly names, which might not be the leaf reference, but could be
-	 * another symbolic reference.
-	 * <p>
-	 * If this is a leaf level reference that contains its own ObjectId,this
-	 * method returns {@code this}.
-	 *
-	 * @return the target reference, or {@code this}.
-	 */
+	/// <summary>Get the reference this reference points to, or <c>this</c>.</summary>
+	/// <value>the target reference, or <c>this</c>.</value>
+	/// <remarks>
+	/// <para>
+	/// If <see cref="Ref.IsSymbolic"/> is true this method returns the reference it
+	/// directly names, which might not be the leaf reference, but could be
+	/// another symbolic reference.
+	/// </para><para>
+	/// If this is a leaf level reference that contains its own ObjectId,this
+	/// method returns <c>this</c>.</para>
+	/// </remarks>
 	Ref Target { get; }
 
-	/*
-	 * Cached value of this ref.
-	 *
-	 * @return the value of this ref at the last time we read it. May be
-	 *         {@code null} to indicate a ref that does not exist yet or a
-	 *         symbolic ref pointing to an unborn branch.
-	 */
+	/// <summary>Cached value of this ref.</summary>
+	/// <value>
+	/// the value of this ref at the last time we read it. May be
+	///         <c>null</c> to indicate a ref that does not exist yet or a
+	///         symbolic ref pointing to an unborn branch.
+	/// </value>
 	global::NGit.ObjectId ObjectId { get; }
 
-	/*
-	 * Cached value of <code>ref^{}</code> (the ref peeled to commit).
-	 *
-	 * @return if this ref is an annotated tag the id of the commit (or tree or
-	 *         blob) that the annotated tag refers to; {@code null} if this ref
-	 *         does not refer to an annotated tag.
-	 */
+	/// <summary>Cached value of <c>ref^{}</c> (the ref peeled to commit).</summary>
+	/// <value>
+	/// if this ref is an annotated tag the id of the commit (or tree or
+	///         blob) that the annotated tag refers to; <c>null</c> if this ref
+	///         does not refer to an annotated tag.
+	/// </value>
 	global::NGit.ObjectId PeeledObjectId { get; }
 
-	/*
-	 * Whether the Ref represents a peeled tag.
-	 *
-	 * @return whether the Ref represents a peeled tag.
-	 */
+	/// <summary>Whether the Ref represents a peeled tag.</summary>
+	/// <value>whether the Ref represents a peeled tag.</value>
 	bool IsPeeled { get; }
 
-	/*
-	 * How was this ref obtained?
-	 * <p>
-	 * The current storage model of a Ref may influence how the ref must be
-	 * updated or deleted from the repository.
-	 *
-	 * @return type of ref.
-	 */
+	/// <summary>How was this ref obtained?</summary>
+	/// <returns>type of ref.</returns>
+	/// <remarks>
+	/// The current storage model of a Ref may influence how the ref must be
+	/// updated or deleted from the repository.
+	/// </remarks>
 	Ref.Storage GetStorage();
 
-	/*
-	 * Indicator of the relative order between updates of a specific reference
-	 * name. A number that increases when a reference is updated.
-	 * <p>
-	 * With symbolic references, the update index refers to updates of the
-	 * symbolic reference itself. For example, if HEAD points to
-	 * refs/heads/master, then the update index for exactRef("HEAD") will only
-	 * increase when HEAD changes to point to another ref, regardless of how
-	 * many times refs/heads/master is updated.
-	 * <p>
-	 * Should not be used unless the {@code RefDatabase} that instantiated the
-	 * ref supports versioning (see {@link RefDatabase#hasVersioning()})
-	 *
-	 * @return the update index (i.e. version) of this reference.
-	 * @throws UnsupportedOperationException
-	 *             if the creator of the instance (e.g. {@link RefDatabase})
-	 *             doesn't support versioning and doesn't override this method
-	 * @since 5.3
-	 */
+	/// <summary>
+	/// Indicator of the relative order between updates of a specific reference
+	/// name. A number that increases when a reference is updated.
+	/// </summary>
+	/// <value>the update index (i.e. version) of this reference.</value>
+	/// <exception cref="System.NotSupportedException">
+	/// if the creator of the instance (e.g. <see cref="RefDatabase"/>)
+	///             doesn't support versioning and doesn't override this method
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// With symbolic references, the update index refers to updates of the
+	/// symbolic reference itself. For example, if HEAD points to
+	/// refs/heads/master, then the update index for exactRef("HEAD") will only
+	/// increase when HEAD changes to point to another ref, regardless of how
+	/// many times refs/heads/master is updated.
+	/// </para><para>
+	/// Should not be used unless the <c>RefDatabase</c> that instantiated the
+	/// ref supports versioning (see <see cref="RefDatabase.HasVersioning"/>)</para>
+	/// </remarks>
 	long UpdateIndex {
 		get {
 			throw new System.NotSupportedException();

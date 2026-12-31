@@ -30,32 +30,32 @@ using RevWalk = NGit.Revwalk.RevWalk;
 using SkipRevFilter = NGit.Revwalk.Filter.SkipRevFilter;
 using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 
-/*
- * A class used to execute a {@code Log} command. It has setters for all
- * supported options and arguments of this command and a {@link #call()} method
- * to finally execute the command. Each instance of this class should only be
- * used for one invocation of the command (means: one call to {@link #call()})
- * <p>
- * Examples (<code>git</code> is a {@link org.eclipse.jgit.api.Git} instance):
- * <p>
- * Get newest 10 commits, starting from the current branch:
- *
- * <pre>
- * ObjectId head = repository.resolve(Constants.HEAD);
- *
- * Iterable&lt;RevCommit&gt; commits = git.log().add(head).setMaxCount(10).call();
- * </pre>
- * <p>
- *
- * Get commits only for a specific file:
- *
- * <pre>
- * git.log().add(head).addPath(&quot;dir/filename.txt&quot;).call();
- * </pre>
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-log.html"
- *      >Git documentation about Log</a>
- */
+/// <summary>
+/// A class used to execute a <c>Log</c> command. It has setters for all
+/// supported options and arguments of this command and a <c>call()</c> method
+/// to finally execute the command. Each instance of this class should only be
+/// used for one invocation of the command (means: one call to <c>call()</c>)
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-log.html"/>
+/// <remarks>
+/// <para>
+/// Examples (<c>git</c> is a <see cref="Git"/> instance):
+/// </para><para>
+/// Get newest 10 commits, starting from the current branch:
+///
+/// <code>
+/// ObjectId head = repository.resolve(Constants.HEAD);
+///
+/// Iterable&lt;RevCommit&gt; commits = git.log().add(head).setMaxCount(10).call();
+/// </code>
+/// </para><para>
+///
+/// Get commits only for a specific file:
+///
+/// <code>
+/// git.log().add(head).addPath(&quot;dir/filename.txt&quot;).call();
+/// </code></para>
+/// </remarks>
 public class LogCommand : GitCommand<Iterable<RevCommit>> {
 	private RevWalk walk;
 
@@ -71,25 +71,19 @@ public class LogCommand : GitCommand<Iterable<RevCommit>> {
 
 	private int skip = -1;
 
-	/*
-	 * Constructor for LogCommand.
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for LogCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal LogCommand(global::NGit.Repository repo) : base(repo) {
 		walk = new RevWalk(repo);
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code Log} command with all the options and parameters
-	 * collected by the setter methods (e.g. {@link #add(AnyObjectId)},
-	 * {@link #not(AnyObjectId)}, ..) of this class. Each instance of this class
-	 * should only be used for one invocation of the command. Don't call this
-	 * method twice on an instance.
-	 */
+	/// <summary>
+	/// Executes the <c>Log</c> command with all the options and parameters
+	/// collected by the setter methods (e.g. <see cref="LogCommand.Add"/>,
+	/// <see cref="LogCommand.Not"/>, ..) of this class. Each instance of this class
+	/// should only be used for one invocation of the command. Don't call this
+	/// method twice on an instance.
+	/// </summary>
 	public override Iterable<RevCommit> Call() {
 		CheckCallable();
 		List<TreeFilter> filters = new ArrayList<TreeFilter>();
@@ -139,107 +133,99 @@ public class LogCommand : GitCommand<Iterable<RevCommit>> {
 		return walk;
 	}
 
-	/*
-	 * Mark a commit to start graph traversal from.
-	 *
-	 * @see RevWalk#markStart(RevCommit)
-	 * @param start
-	 *            the id of the commit to start from
-	 * @return {@code this}
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the commit supplied is not available from the object
-	 *             database. This usually indicates the supplied commit is
-	 *             invalid, but the reference was constructed during an earlier
-	 *             invocation to
-	 *             {@link org.eclipse.jgit.revwalk.RevWalk#lookupCommit(AnyObjectId)}.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             the object was not parsed yet and it was discovered during
-	 *             parsing that it is not actually a commit. This usually
-	 *             indicates the caller supplied a non-commit SHA-1 to
-	 *             {@link org.eclipse.jgit.revwalk.RevWalk#lookupCommit(AnyObjectId)}.
-	 * @throws JGitInternalException
-	 *             a low-level exception of JGit has occurred. The original
-	 *             exception can be retrieved by calling
-	 *             {@link java.lang.Exception#getCause()}. Expect only
-	 *             {@code IOException's} to be wrapped. Subclasses of
-	 *             {@link java.io.IOException} (e.g.
-	 *             {@link org.eclipse.jgit.errors.MissingObjectException}) are
-	 *             typically not wrapped here but thrown as original exception
-	 */
+	/// <summary>Mark a commit to start graph traversal from.</summary>
+	/// <seealso cref="RevWalk.MarkStart"/>
+	/// <param name="start">the id of the commit to start from</param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="MissingObjectException">
+	/// the commit supplied is not available from the object
+	///             database. This usually indicates the supplied commit is
+	///             invalid, but the reference was constructed during an earlier
+	///             invocation to
+	///             <see cref="RevWalk.LookupCommit"/>.
+	/// </exception>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// the object was not parsed yet and it was discovered during
+	///             parsing that it is not actually a commit. This usually
+	///             indicates the caller supplied a non-commit SHA-1 to
+	///             <see cref="RevWalk.LookupCommit"/>.
+	/// </exception>
+	/// <exception cref="JGitInternalException">
+	/// a low-level exception of JGit has occurred. The original
+	///             exception can be retrieved by calling
+	///             <c>java.lang.Exception.getCause()</c>. Expect only
+	///             <c>IOException's</c> to be wrapped. Subclasses of
+	///             <see cref="System.IO.IOException"/> (e.g.
+	///             <see cref="MissingObjectException"/>) are
+	///             typically not wrapped here but thrown as original exception
+	/// </exception>
 	public virtual LogCommand Add(AnyObjectId start) {
 		return Add(true, start);
 	}
 
-	/*
-	 * Same as {@code --not start}, or {@code ^start}
-	 *
-	 * @param start
-	 *            a {@link org.eclipse.jgit.lib.AnyObjectId}
-	 * @return {@code this}
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the commit supplied is not available from the object
-	 *             database. This usually indicates the supplied commit is
-	 *             invalid, but the reference was constructed during an earlier
-	 *             invocation to
-	 *             {@link org.eclipse.jgit.revwalk.RevWalk#lookupCommit(AnyObjectId)}.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             the object was not parsed yet and it was discovered during
-	 *             parsing that it is not actually a commit. This usually
-	 *             indicates the caller supplied a non-commit SHA-1 to
-	 *             {@link org.eclipse.jgit.revwalk.RevWalk#lookupCommit(AnyObjectId)}.
-	 * @throws JGitInternalException
-	 *             a low-level exception of JGit has occurred. The original
-	 *             exception can be retrieved by calling
-	 *             {@link java.lang.Exception#getCause()}. Expect only
-	 *             {@code IOException's} to be wrapped. Subclasses of
-	 *             {@link java.io.IOException} (e.g.
-	 *             {@link org.eclipse.jgit.errors.MissingObjectException}) are
-	 *             typically not wrapped here but thrown as original exception
-	 */
+	/// <summary>Same as <c>--not start</c>, or <c>^start</c></summary>
+	/// <param name="start">a <see cref="AnyObjectId"/></param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="MissingObjectException">
+	/// the commit supplied is not available from the object
+	///             database. This usually indicates the supplied commit is
+	///             invalid, but the reference was constructed during an earlier
+	///             invocation to
+	///             <see cref="RevWalk.LookupCommit"/>.
+	/// </exception>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// the object was not parsed yet and it was discovered during
+	///             parsing that it is not actually a commit. This usually
+	///             indicates the caller supplied a non-commit SHA-1 to
+	///             <see cref="RevWalk.LookupCommit"/>.
+	/// </exception>
+	/// <exception cref="JGitInternalException">
+	/// a low-level exception of JGit has occurred. The original
+	///             exception can be retrieved by calling
+	///             <c>java.lang.Exception.getCause()</c>. Expect only
+	///             <c>IOException's</c> to be wrapped. Subclasses of
+	///             <see cref="System.IO.IOException"/> (e.g.
+	///             <see cref="MissingObjectException"/>) are
+	///             typically not wrapped here but thrown as original exception
+	/// </exception>
 	public virtual LogCommand Not(AnyObjectId start) {
 		return Add(false, start);
 	}
 
-	/*
-	 * Adds the range {@code since..until}
-	 *
-	 * @param since
-	 *            a {@link org.eclipse.jgit.lib.AnyObjectId} object.
-	 * @param until
-	 *            a {@link org.eclipse.jgit.lib.AnyObjectId} object.
-	 * @return {@code this}
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the commit supplied is not available from the object
-	 *             database. This usually indicates the supplied commit is
-	 *             invalid, but the reference was constructed during an earlier
-	 *             invocation to
-	 *             {@link org.eclipse.jgit.revwalk.RevWalk#lookupCommit(AnyObjectId)}.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             the object was not parsed yet and it was discovered during
-	 *             parsing that it is not actually a commit. This usually
-	 *             indicates the caller supplied a non-commit SHA-1 to
-	 *             {@link org.eclipse.jgit.revwalk.RevWalk#lookupCommit(AnyObjectId)}.
-	 * @throws JGitInternalException
-	 *             a low-level exception of JGit has occurred. The original
-	 *             exception can be retrieved by calling
-	 *             {@link java.lang.Exception#getCause()}. Expect only
-	 *             {@code IOException's} to be wrapped. Subclasses of
-	 *             {@link java.io.IOException} (e.g.
-	 *             {@link org.eclipse.jgit.errors.MissingObjectException}) are
-	 *             typically not wrapped here but thrown as original exception
-	 */
+	/// <summary>Adds the range <c>since..until</c></summary>
+	/// <param name="since">a <see cref="AnyObjectId"/> object.</param>
+	/// <param name="until">a <see cref="AnyObjectId"/> object.</param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="MissingObjectException">
+	/// the commit supplied is not available from the object
+	///             database. This usually indicates the supplied commit is
+	///             invalid, but the reference was constructed during an earlier
+	///             invocation to
+	///             <see cref="RevWalk.LookupCommit"/>.
+	/// </exception>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// the object was not parsed yet and it was discovered during
+	///             parsing that it is not actually a commit. This usually
+	///             indicates the caller supplied a non-commit SHA-1 to
+	///             <see cref="RevWalk.LookupCommit"/>.
+	/// </exception>
+	/// <exception cref="JGitInternalException">
+	/// a low-level exception of JGit has occurred. The original
+	///             exception can be retrieved by calling
+	///             <c>java.lang.Exception.getCause()</c>. Expect only
+	///             <c>IOException's</c> to be wrapped. Subclasses of
+	///             <see cref="System.IO.IOException"/> (e.g.
+	///             <see cref="MissingObjectException"/>) are
+	///             typically not wrapped here but thrown as original exception
+	/// </exception>
 	public virtual LogCommand AddRange(AnyObjectId since, AnyObjectId until) {
 		return Not(since).Add(until);
 	}
 
-	/*
-	 * Add all refs as commits to start the graph traversal from.
-	 *
-	 * @see #add(AnyObjectId)
-	 * @return {@code this}
-	 * @throws java.io.IOException
-	 *             the references could not be accessed
-	 */
+	/// <summary>Add all refs as commits to start the graph traversal from.</summary>
+	/// <seealso cref="LogCommand.Add"/>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="System.IO.IOException">the references could not be accessed</exception>
 	public virtual LogCommand All() {
 		foreach (Ref @ref_each in Repository.RefDatabase.GetRefs()) {
 			Ref @ref = @ref_each;
@@ -273,59 +259,46 @@ public class LogCommand : GitCommand<Iterable<RevCommit>> {
 		return this;
 	}
 
-	/*
-	 * Show only commits that affect any of the specified paths. The path must
-	 * either name a file or a directory exactly and use <code>/</code> (slash)
-	 * as separator. Note that regex expressions or wildcards are not supported.
-	 *
-	 * @param path
-	 *            a repository-relative path (with <code>/</code> as separator)
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Show only commits that affect any of the specified paths. The path must
+	/// either name a file or a directory exactly and use <c>/</c> (slash)
+	/// as separator. Note that regex expressions or wildcards are not supported.
+	/// </summary>
+	/// <param name="path">a repository-relative path (with <c>/</c> as separator)</param>
+	/// <returns><c>this</c></returns>
 	public virtual LogCommand AddPath(string path) {
 		CheckCallable();
 		pathFilters.Add(PathFilter.Create(path));
 		return this;
 	}
 
-	/*
-	 * Show all commits that are not within any of the specified paths. The path
-	 * must either name a file or a directory exactly and use <code>/</code>
-	 * (slash) as separator. Note that regular expressions or wildcards are not
-	 * yet supported. If a path is both added and excluded from the search, then
-	 * the exclusion wins.
-	 *
-	 * @param path
-	 *            a repository-relative path (with <code>/</code> as separator)
-	 * @return {@code this}
-	 * @since 5.6
-	 */
+	/// <summary>
+	/// Show all commits that are not within any of the specified paths. The path
+	/// must either name a file or a directory exactly and use <c>/</c>
+	/// (slash) as separator. Note that regular expressions or wildcards are not
+	/// yet supported. If a path is both added and excluded from the search, then
+	/// the exclusion wins.
+	/// </summary>
+	/// <param name="path">a repository-relative path (with <c>/</c> as separator)</param>
+	/// <returns><c>this</c></returns>
 	public virtual LogCommand ExcludePath(string path) {
 		CheckCallable();
 		excludeTreeFilters.Add(PathFilter.Create(path).Negate());
 		return this;
 	}
 
-	/*
-	 * Skip the number of commits before starting to show the commit output.
-	 *
-	 * @param skip
-	 *            the number of commits to skip
-	 * @return {@code this}
-	 */
+	/// <summary>Skip the number of commits before starting to show the commit output.</summary>
+	/// <param name="skip">the number of commits to skip</param>
+	/// <returns><c>this</c></returns>
 	public virtual LogCommand SetSkip(int skip) {
 		CheckCallable();
 		this.skip = skip;
 		return this;
 	}
 
-	/*
-	 * Limit the number of commits to output.
-	 *
-	 * @param maxCount
-	 *            the limit
-	 * @return {@code this}
-	 */
+	/// <summary>Limit the number of commits to output.</summary>
+	/// <param name="maxCount">the limit</param>
+	/// <returns><c>this</c></returns>
 	public virtual LogCommand SetMaxCount(int maxCount) {
 		CheckCallable();
 		this.maxCount = maxCount;
@@ -355,15 +328,12 @@ public class LogCommand : GitCommand<Iterable<RevCommit>> {
 		}
 	}
 
-	/*
-	 * Set a filter for the <code>LogCommand</code>.
-	 *
-	 * @param aFilter
-	 *            the filter that this instance of <code>LogCommand</code>
-	 *            should use
-	 * @return {@code this}
-	 * @since 4.4
-	 */
+	/// <summary>Set a filter for the <c>LogCommand</c>.</summary>
+	/// <param name="aFilter">
+	/// the filter that this instance of <c>LogCommand</c>
+	///            should use
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual LogCommand SetRevFilter(RevFilter aFilter) {
 		CheckCallable();
 		this.revFilter = aFilter;

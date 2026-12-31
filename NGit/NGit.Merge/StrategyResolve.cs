@@ -15,9 +15,7 @@ using Config = NGit.Config;
 using ObjectInserter = NGit.ObjectInserter;
 using Repository = NGit.Repository;
 
-/*
- * A three-way merge strategy performing a content-merge if necessary
- */
+/// <summary>A three-way merge strategy performing a content-merge if necessary</summary>
 public class StrategyResolve : ThreeWayMergeStrategy {
 	public override ThreeWayMerger NewMerger(Repository db) {
 		return new ResolveMerger(db, false);

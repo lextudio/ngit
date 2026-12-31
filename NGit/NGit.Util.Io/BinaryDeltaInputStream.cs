@@ -12,32 +12,30 @@ namespace NGit.Util.Io;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * An {@link InputStream} that applies a binary delta to a base on the fly.
- * <p>
- * Delta application to a base needs random access to the base data. The delta
- * is expressed as a sequence of copy and insert instructions. A copy
- * instruction has the form "COPY fromOffset length" and says "copy length bytes
- * from the base, starting at offset fromOffset, to the result". An insert
- * instruction has the form "INSERT length" followed by length bytes and says
- * "copy the next length bytes from the delta to the result".
- * </p>
- * <p>
- * These instructions are generated using a content-defined chunking algorithm
- * (currently C git uses the standard Rabin variant; but there are others that
- * could be used) that identifies equal chunks. It is entirely possible that a
- * later copy instruction has a fromOffset that is before the fromOffset of an
- * earlier copy instruction.
- * </p>
- * <p>
- * This makes it impossible to stream the base.
- * </p>
- * <p>
- * JGit is limited to 2GB maximum size for the base since array indices are
- * signed 32bit values.
- *
- * @since 5.12
- */
+/// <summary>An <c>InputStream</c> that applies a binary delta to a base on the fly.</summary>
+/// <remarks>
+/// <para>
+/// Delta application to a base needs random access to the base data. The delta
+/// is expressed as a sequence of copy and insert instructions. A copy
+/// instruction has the form "COPY fromOffset length" and says "copy length bytes
+/// from the base, starting at offset fromOffset, to the result". An insert
+/// instruction has the form "INSERT length" followed by length bytes and says
+/// "copy the next length bytes from the delta to the result".
+/// </para>
+/// <para>
+/// These instructions are generated using a content-defined chunking algorithm
+/// (currently C git uses the standard Rabin variant; but there are others that
+/// could be used) that identifies equal chunks. It is entirely possible that a
+/// later copy instruction has a fromOffset that is before the fromOffset of an
+/// earlier copy instruction.
+/// </para>
+/// <para>
+/// This makes it impossible to stream the base.
+/// </para>
+/// <para>
+/// JGit is limited to 2GB maximum size for the base since array indices are
+/// signed 32bit values.</para>
+/// </remarks>
 public class BinaryDeltaInputStream : InputStream {
 	private readonly byte[] @base;
 
@@ -53,15 +51,12 @@ public class BinaryDeltaInputStream : InputStream {
 
 	private int baseOffset = -1;
 
-	/*
-	 * Creates a new {@link BinaryDeltaInputStream} that applies {@code delta}
-	 * to {@code base}.
-	 *
-	 * @param base
-	 *            data to apply the delta to
-	 * @param delta
-	 *            {@link InputStream} delivering the delta to apply
-	 */
+	/// <summary>
+	/// Creates a new <see cref="BinaryDeltaInputStream"/> that applies <c>delta</c>
+	/// to <c>base</c>.
+	/// </summary>
+	/// <param name="base">data to apply the delta to</param>
+	/// <param name="delta"><c>InputStream</c> delivering the delta to apply</param>
 	public BinaryDeltaInputStream(byte[] @base, InputStream delta) {
 		this.@base = @base;
 		this.delta = delta;
@@ -163,13 +158,9 @@ public class BinaryDeltaInputStream : InputStream {
 		return val;
 	}
 
-	/*
-	 * Tells the expected size of the final result.
-	 *
-	 * @return the size
-	 * @throws IOException
-	 *             if the size cannot be determined from {@code delta}
-	 */
+	/// <summary>Tells the expected size of the final result.</summary>
+	/// <value>the size</value>
+	/// <exception cref="System.IO.IOException">if the size cannot be determined from <c>delta</c></exception>
 	public virtual long ExpectedResultSize {
 		get {
 			if (baseOffset < 0) {
@@ -179,13 +170,12 @@ public class BinaryDeltaInputStream : InputStream {
 		}
 	}
 
-	/*
-	 * Tells whether the delta has been fully consumed, and the expected number
-	 * of bytes for the combined result have been read from this
-	 * {@link BinaryDeltaInputStream}.
-	 *
-	 * @return whether delta application was successful
-	 */
+	/// <summary>
+	/// Tells whether the delta has been fully consumed, and the expected number
+	/// of bytes for the combined result have been read from this
+	/// <see cref="BinaryDeltaInputStream"/>.
+	/// </summary>
+	/// <returns>whether delta application was successful</returns>
 	public virtual bool IsFullyConsumed() {
 		try {
 			return toDeliver == 0 && delta.Read() < 0;

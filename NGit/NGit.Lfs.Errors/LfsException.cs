@@ -11,18 +11,10 @@ namespace NGit.Lfs.Errors;
 
 using Sharpen;
 
-/*
- * Thrown when an error occurs during LFS operation.
- *
- * @since 4.5
- */
+/// <summary>Thrown when an error occurs during LFS operation.</summary>
 public class LfsException : System.Exception {
-	/*
-	 * <p>Constructor for LfsException.</p>
-	 *
-	 * @param message
-	 *            error message, which may be shown to an end-user.
-	 */
+	/// <summary>Constructor for LfsException.</summary>
+	/// <param name="message">error message, which may be shown to an end-user.</param>
 	public LfsException(string message) : base(message) {
 	}
 }

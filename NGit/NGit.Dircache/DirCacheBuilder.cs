@@ -17,51 +17,46 @@ using FileMode = NGit.FileMode;
 using JGitText = NGit.Internal.JGitText;
 using ObjectReader = NGit.ObjectReader;
 
-/*
- * Updates a {@link org.eclipse.jgit.dircache.DirCache} by adding individual
- * {@link org.eclipse.jgit.dircache.DirCacheEntry}s.
- * <p>
- * A builder always starts from a clean slate and appends in every single
- * <code>DirCacheEntry</code> which the final updated index must have to reflect
- * its new content.
- * <p>
- * For maximum performance applications should add entries in path name order.
- * Adding entries out of order is permitted, however a final sorting pass will
- * be implicitly performed during {@link #finish()} to correct any out-of-order
- * entries. Duplicate detection is also delayed until the sorting is complete.
- *
- * @see DirCacheEditor
- */
+/// <summary>
+/// Updates a <see cref="DirCache"/> by adding individual
+/// <see cref="DirCacheEntry"/>s.
+/// </summary>
+/// <seealso cref="DirCacheEditor"/>
+/// <remarks>
+/// <para>
+/// A builder always starts from a clean slate and appends in every single
+/// <c>DirCacheEntry</c> which the final updated index must have to reflect
+/// its new content.
+/// </para><para>
+/// For maximum performance applications should add entries in path name order.
+/// Adding entries out of order is permitted, however a final sorting pass will
+/// be implicitly performed during <see cref="DirCacheBuilder.Finish"/> to correct any out-of-order
+/// entries. Duplicate detection is also delayed until the sorting is complete.</para>
+/// </remarks>
 public class DirCacheBuilder : BaseDirCacheEditor {
 	private bool sorted;
 
-	/*
-	 * Construct a new builder.
-	 *
-	 * @param dc
-	 *            the cache this builder will eventually update.
-	 * @param ecnt
-	 *            estimated number of entries the builder will have upon
-	 *            completion. This sizes the initial entry table.
-	 */
+	/// <summary>Construct a new builder.</summary>
+	/// <param name="dc">the cache this builder will eventually update.</param>
+	/// <param name="ecnt">
+	/// estimated number of entries the builder will have upon
+	///            completion. This sizes the initial entry table.
+	/// </param>
 	protected internal DirCacheBuilder(global::NGit.Dircache.DirCache dc, int ecnt) : base(dc, ecnt) {
 	}
 
-	/*
-	 * Append one entry into the resulting entry list.
-	 * <p>
-	 * The entry is placed at the end of the entry list. If the entry causes the
-	 * list to now be incorrectly sorted a final sorting phase will be
-	 * automatically enabled within {@link #finish()}.
-	 * <p>
-	 * The internal entry table is automatically expanded if there is
-	 * insufficient space for the new addition.
-	 *
-	 * @param newEntry
-	 *            the new entry to add.
-	 * @throws java.lang.IllegalArgumentException
-	 *             If the FileMode of the entry was not set by the caller.
-	 */
+	/// <summary>Append one entry into the resulting entry list.</summary>
+	/// <param name="newEntry">the new entry to add.</param>
+	/// <exception cref="System.ArgumentException">If the FileMode of the entry was not set by the caller.</exception>
+	/// <remarks>
+	/// <para>
+	/// The entry is placed at the end of the entry list. If the entry causes the
+	/// list to now be incorrectly sorted a final sorting phase will be
+	/// automatically enabled within <see cref="DirCacheBuilder.Finish"/>.
+	/// </para><para>
+	/// The internal entry table is automatically expanded if there is
+	/// insufficient space for the new addition.</para>
+	/// </remarks>
 	public virtual void Add(DirCacheEntry newEntry) {
 		if (newEntry.RawMode == 0) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().fileModeNotSetForPath, newEntry.PathString));
@@ -70,60 +65,57 @@ public class DirCacheBuilder : BaseDirCacheEditor {
 		FastAdd(newEntry);
 	}
 
-	/*
-	 * Add a range of existing entries from the destination cache.
-	 * <p>
-	 * The entries are placed at the end of the entry list. If any of the
-	 * entries causes the list to now be incorrectly sorted a final sorting
-	 * phase will be automatically enabled within {@link #finish()}.
-	 * <p>
-	 * This method copies from the destination cache, which has not yet been
-	 * updated with this editor's new table. So all offsets into the destination
-	 * cache are not affected by any updates that may be currently taking place
-	 * in this editor.
-	 * <p>
-	 * The internal entry table is automatically expanded if there is
-	 * insufficient space for the new additions.
-	 *
-	 * @param pos
-	 *            first entry to copy from the destination cache.
-	 * @param cnt
-	 *            number of entries to copy.
-	 */
+	/// <summary>Add a range of existing entries from the destination cache.</summary>
+	/// <param name="pos">first entry to copy from the destination cache.</param>
+	/// <param name="cnt">number of entries to copy.</param>
+	/// <remarks>
+	/// <para>
+	/// The entries are placed at the end of the entry list. If any of the
+	/// entries causes the list to now be incorrectly sorted a final sorting
+	/// phase will be automatically enabled within <see cref="DirCacheBuilder.Finish"/>.
+	/// </para><para>
+	/// This method copies from the destination cache, which has not yet been
+	/// updated with this editor's new table. So all offsets into the destination
+	/// cache are not affected by any updates that may be currently taking place
+	/// in this editor.
+	/// </para><para>
+	/// The internal entry table is automatically expanded if there is
+	/// insufficient space for the new additions.</para>
+	/// </remarks>
 	public virtual void Keep(int pos, int cnt) {
 		BeforeAdd(cache.GetEntry(pos));
 		FastKeep(pos, cnt);
 	}
 
-	/*
-	 * Recursively add an entire tree into this builder.
-	 * <p>
-	 * If pathPrefix is "a/b" and the tree contains file "c" then the resulting
-	 * DirCacheEntry will have the path "a/b/c".
-	 * <p>
-	 * All entries are inserted at stage 0, therefore assuming that the
-	 * application will not insert any other paths with the same pathPrefix.
-	 *
-	 * @param pathPrefix
-	 *            UTF-8 encoded prefix to mount the tree's entries at. If the
-	 *            path does not end with '/' one will be automatically inserted
-	 *            as necessary.
-	 * @param stage
-	 *            stage of the entries when adding them.
-	 * @param reader
-	 *            reader the tree(s) will be read from during recursive
-	 *            traversal. This must be the same repository that the resulting
-	 *            DirCache would be written out to (or used in) otherwise the
-	 *            caller is simply asking for deferred MissingObjectExceptions.
-	 *            Caller is responsible for releasing this reader when done.
-	 * @param tree
-	 *            the tree to recursively add. This tree's contents will appear
-	 *            under <code>pathPrefix</code>. The ObjectId must be that of a
-	 *            tree; the caller is responsible for dereferencing a tag or
-	 *            commit (if necessary).
-	 * @throws java.io.IOException
-	 *             a tree cannot be read to iterate through its entries.
-	 */
+	/// <summary>Recursively add an entire tree into this builder.</summary>
+	/// <param name="pathPrefix">
+	/// UTF-8 encoded prefix to mount the tree's entries at. If the
+	///            path does not end with '/' one will be automatically inserted
+	///            as necessary.
+	/// </param>
+	/// <param name="stage">stage of the entries when adding them.</param>
+	/// <param name="reader">
+	/// reader the tree(s) will be read from during recursive
+	///            traversal. This must be the same repository that the resulting
+	///            DirCache would be written out to (or used in) otherwise the
+	///            caller is simply asking for deferred MissingObjectExceptions.
+	///            Caller is responsible for releasing this reader when done.
+	/// </param>
+	/// <param name="tree">
+	/// the tree to recursively add. This tree's contents will appear
+	///            under <c>pathPrefix</c>. The ObjectId must be that of a
+	///            tree; the caller is responsible for dereferencing a tag or
+	///            commit (if necessary).
+	/// </param>
+	/// <exception cref="System.IO.IOException">a tree cannot be read to iterate through its entries.</exception>
+	/// <remarks>
+	/// <para>
+	/// If pathPrefix is "a/b" and the tree contains file "c" then the resulting
+	/// DirCacheEntry will have the path "a/b/c".
+	/// </para><para>
+	/// All entries are inserted at stage 0, therefore assuming that the
+	/// application will not insert any other paths with the same pathPrefix.</para>
+	/// </remarks>
 	public virtual void AddTree(byte[] pathPrefix, int stage, ObjectReader reader, AnyObjectId tree) {
 		CanonicalTreeParser p = CreateTreeParser(pathPrefix, reader, tree);
 		while (!p.Eof()) {

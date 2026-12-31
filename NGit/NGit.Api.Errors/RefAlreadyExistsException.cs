@@ -10,44 +10,29 @@
 namespace NGit.Api.Errors;
 
 using Sharpen;
+using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
 
-/*
- * Thrown when trying to create a {@link org.eclipse.jgit.lib.Ref} with the same
- * name as an existing one
- */
+/// <summary>
+/// Thrown when trying to create a <see cref="Ref"/> with the same
+/// name as an existing one
+/// </summary>
 public class RefAlreadyExistsException : GitAPIException {
 	private readonly RefUpdate.Result updateResult;
 
-	/*
-	 * Creates a new instance with the given message.
-	 *
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Creates a new instance with the given message.</summary>
+	/// <param name="message">error message</param>
 	public RefAlreadyExistsException(string message) : this(message, null) {
 	}
 
-	/*
-	 * Constructor for RefAlreadyExistsException
-	 *
-	 * @param message
-	 *            error message
-	 * @param updateResult
-	 *            that caused the exception; may be {@code null}
-	 * @since 5.11
-	 */
+	/// <summary>Constructor for RefAlreadyExistsException</summary>
+	/// <param name="message">error message</param>
+	/// <param name="updateResult">that caused the exception; may be <c>null</c></param>
 	public RefAlreadyExistsException(string message, RefUpdate.Result updateResult) : base(message) {
 		this.updateResult = updateResult;
 	}
 
-	/*
-	 * Retrieves the {@link org.eclipse.jgit.lib.RefUpdate.Result
-	 * RefUpdate.Result} that caused the exception.
-	 *
-	 * @return the {@link org.eclipse.jgit.lib.RefUpdate.Result
-	 *         RefUpdate.Result} or {@code null} if unknown
-	 * @since 5.11
-	 */
+	/// <summary>Retrieves the <see cref="RefUpdate.Result">RefUpdate.Result</see> that caused the exception.</summary>
+	/// <value>the <see cref="RefUpdate.Result">RefUpdate.Result</see> or <c>null</c> if unknown</value>
 	public virtual RefUpdate.Result UpdateResult => updateResult;
 }

@@ -39,29 +39,16 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when the server rejected a too large pack
- *
- * @since 4.0
- */
+/// <summary>Exception thrown when the server rejected a too large pack</summary>
 public class TooLargePackException : TransportException {
-	/*
-	 * Constructor for TooLargePackException
-	 *
-	 * @param msg
-	 *            message describing the transport failure.
-	 */
+	/// <summary>Constructor for TooLargePackException</summary>
+	/// <param name="msg">message describing the transport failure.</param>
 	public TooLargePackException(string msg) : base(msg) {
 	}
 
-	/*
-	 * Constructor for TooLargePackException
-	 *
-	 * @param msg
-	 *            message describing the transport exception.
-	 * @param cause
-	 *            why the transport failed.
-	 */
+	/// <summary>Constructor for TooLargePackException</summary>
+	/// <param name="msg">message describing the transport exception.</param>
+	/// <param name="cause">why the transport failed.</param>
 	public TooLargePackException(string msg, System.Exception cause) : base(msg, cause) {
 	}
 }

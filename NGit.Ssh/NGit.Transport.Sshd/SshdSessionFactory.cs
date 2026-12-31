@@ -17,6 +17,7 @@ using BuiltinSignatures = SshdSharp.Common.Signature.BuiltinSignatures;
 using CachingKeyPairProvider = NGit.Internal.Transport.Sshd.CachingKeyPairProvider;
 using ClientBuilder = SshdSharp.Client.ClientBuilder;
 using Compression = SshdSharp.Common.Compression.Compression;
+using Connector = NGit.Transport.Sshd.Agent.Connector;
 using CredentialsProvider = NGit.Transport.CredentialsProvider;
 using FS = NGit.Util.FS;
 using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
@@ -45,13 +46,11 @@ using UserAuthFactory = SshdSharp.Client.Auth.UserAuthFactory;
 using UserAuthKeyboardInteractiveFactory = SshdSharp.Client.Auth.Keyboard.UserAuthKeyboardInteractiveFactory;
 using UserAuthPasswordFactory = SshdSharp.Client.Auth.Password.UserAuthPasswordFactory;
 
-/*
- * A {@link SshSessionFactory} that uses Apache MINA sshd. Classes from Apache
- * MINA sshd are kept private to avoid API evolution problems when Apache MINA
- * sshd interfaces change.
- *
- * @since 5.2
- */
+/// <summary>
+/// A <see cref="SshSessionFactory"/> that uses Apache MINA sshd. Classes from Apache
+/// MINA sshd are kept private to avoid API evolution problems when Apache MINA
+/// sshd interfaces change.
+/// </summary>
 public class SshdSessionFactory : SshSessionFactory, Closeable {
 	private const string MINA_SSHD = "mina-sshd";
 
@@ -74,51 +73,53 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 
 	private File homeDirectory;
 
-	/*
-	 * Creates a new {@link SshdSessionFactory} without key cache and a
-	 * {@link DefaultProxyDataFactory}.
-	 */
+	/// <summary>
+	/// Creates a new <see cref="SshdSessionFactory"/> without key cache and a
+	/// <see cref="DefaultProxyDataFactory"/>.
+	/// </summary>
 	public SshdSessionFactory() : this(null, new DefaultProxyDataFactory()) {
 	}
 
-	/*
-	 * Creates a new {@link SshdSessionFactory} using the given {@link KeyCache}
-	 * and {@link ProxyDataFactory}. The {@code keyCache} is used for all
-	 * sessions created through this session factory; cached keys are destroyed
-	 * when the session factory is {@link #close() closed}.
-	 * <p>
-	 * Caching ssh keys in memory for an extended period of time is generally
-	 * considered bad practice, but there may be circumstances where using a
-	 * {@link KeyCache} is still the right choice, for instance to avoid that a
-	 * user gets prompted several times for the same password for the same key.
-	 * In general, however, it is preferable <em>not</em> to use a key cache but
-	 * to use a {@link #createKeyPasswordProvider(CredentialsProvider)
-	 * KeyPasswordProvider} that has access to some secure storage and can save
-	 * and retrieve passwords from there without user interaction. Another
-	 * approach is to use an SSH agent.
-	 * </p>
-	 * <p>
-	 * Note that the underlying ssh library (Apache MINA sshd) may or may not
-	 * keep ssh keys in memory for unspecified periods of time irrespective of
-	 * the use of a {@link KeyCache}.
-	 * </p>
-	 * <p>
-	 * By default, the factory uses the {@link java.util.ServiceLoader} to find
-	 * a {@link ConnectorFactory} for creating a {@link Connector} to connect to
-	 * a running SSH agent. If it finds one, the SSH agent is used in publickey
-	 * authentication. If there is none, no SSH agent will ever be contacted.
-	 * Note that one can define {@code IdentitiesOnly yes} for a host entry in
-	 * the {@code ~/.ssh/config} file to bypass the SSH agent in any case.
-	 * </p>
-	 *
-	 * @param keyCache
-	 *            {@link KeyCache} to use for caching ssh keys, or {@code null}
-	 *            to not use a key cache
-	 * @param proxies
-	 *            {@link ProxyDataFactory} to use, or {@code null} to not use a
-	 *            proxy database (in which case connections through proxies will
-	 *            not be possible)
-	 */
+	/// <summary>
+	/// Creates a new <see cref="SshdSessionFactory"/> using the given <see cref="global::NGit.Transport.Sshd.KeyCache"/>
+	/// and <see cref="ProxyDataFactory"/>. The <c>keyCache</c> is used for all
+	/// sessions created through this session factory; cached keys are destroyed
+	/// when the session factory is <c>closed</c>.
+	/// </summary>
+	/// <param name="keyCache">
+	/// <see cref="global::NGit.Transport.Sshd.KeyCache"/> to use for caching ssh keys, or <c>null</c>
+	///            to not use a key cache
+	/// </param>
+	/// <param name="proxies">
+	/// <see cref="ProxyDataFactory"/> to use, or <c>null</c> to not use a
+	///            proxy database (in which case connections through proxies will
+	///            not be possible)
+	/// </param>
+	/// <remarks>
+	/// <para>
+	/// Caching ssh keys in memory for an extended period of time is generally
+	/// considered bad practice, but there may be circumstances where using a
+	/// <see cref="global::NGit.Transport.Sshd.KeyCache"/> is still the right choice, for instance to avoid that a
+	/// user gets prompted several times for the same password for the same key.
+	/// In general, however, it is preferable not to use a key cache but
+	/// to use a <see cref="SshdSessionFactory.CreateKeyPasswordProvider">KeyPasswordProvider</see> that has access to some secure storage and can save
+	/// and retrieve passwords from there without user interaction. Another
+	/// approach is to use an SSH agent.
+	/// </para>
+	/// <para>
+	/// Note that the underlying ssh library (Apache MINA sshd) may or may not
+	/// keep ssh keys in memory for unspecified periods of time irrespective of
+	/// the use of a <see cref="global::NGit.Transport.Sshd.KeyCache"/>.
+	/// </para>
+	/// <para>
+	/// By default, the factory uses the <c>java.util.ServiceLoader</c> to find
+	/// a <see cref="global::NGit.Transport.Sshd.Agent.ConnectorFactory"/> for creating a <see cref="Connector"/> to connect to
+	/// a running SSH agent. If it finds one, the SSH agent is used in publickey
+	/// authentication. If there is none, no SSH agent will ever be contacted.
+	/// Note that one can define <c>IdentitiesOnly yes</c> for a host entry in
+	/// the <c>~/.ssh/config</c> file to bypass the SSH agent in any case.
+	/// </para>
+	/// </remarks>
 	public SshdSessionFactory(global::NGit.Transport.Sshd.KeyCache keyCache, ProxyDataFactory proxies) {
 		this.keyCache = keyCache;
 		this.proxies = proxies;
@@ -131,7 +132,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 
 	public override string Type => MINA_SSHD;
 
-	/* A simple general map key. */
+	/// <summary>A simple general map key.</summary>
 	internal sealed class Tuple {
 		internal object[] objects;
 
@@ -273,21 +274,12 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 		}
 	}
 
-	/*
-	 * Retrieves the global user home directory
-	 *
-	 * @return the directory, or {@code null} if not set
-	 */
+	/// <summary>Retrieves the global user home directory</summary>
+	/// <value>the directory, or <c>null</c> if not set</value>
 	public virtual File HomeDirectory {
 		get {
 			return homeDirectory;
 		}
-		/*
-		 * Set a global directory to use as the user's home directory
-		 *
-		 * @param homeDir
-		 *            to use
-		 */
 		set {
 			if (value.IsAbsolute()) {
 				homeDirectory = value;
@@ -298,21 +290,12 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 		}
 	}
 
-	/*
-	 * Retrieves the global .ssh directory
-	 *
-	 * @return the directory, or {@code null} if not set
-	 */
+	/// <summary>Retrieves the global .ssh directory</summary>
+	/// <value>the directory, or <c>null</c> if not set</value>
 	public virtual File SshDirectory {
 		get {
 			return sshDirectory;
 		}
-		/*
-		 * Set a global directory to use as the .ssh directory
-		 *
-		 * @param sshDir
-		 *            to use
-		 */
 		set {
 			if (value.IsAbsolute()) {
 				sshDirectory = value;
@@ -323,161 +306,135 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 		}
 	}
 
-	/*
-	 * Obtain a {@link HostConfigEntryResolver} to read the ssh config file and
-	 * to determine host entries for connections.
-	 *
-	 * @param homeDir
-	 *            home directory to use for ~ replacement
-	 * @param sshDir
-	 *            to use for looking for the config file
-	 * @return the resolver
-	 */
+	/// <summary>
+	/// Obtain a <see cref="HostConfigEntryResolver"/> to read the ssh config file and
+	/// to determine host entries for connections.
+	/// </summary>
+	/// <param name="homeDir">home directory to use for ~ replacement</param>
+	/// <param name="sshDir">to use for looking for the config file</param>
+	/// <returns>the resolver</returns>
 	private HostConfigEntryResolver GetHostConfigEntryResolver(File homeDir, File sshDir) {
 		return defaultHostConfigEntryResolver.ComputeIfAbsent(new SshdSessionFactory.Tuple(new object[] { homeDir, sshDir }), new FunctionLambda<SshdSessionFactory.Tuple, HostConfigEntryResolver>((_) => new JGitSshConfig(CreateSshConfigStore(homeDir, GetSshConfig(sshDir), SshSessionFactory.GetLocalUserName()))));
 	}
 
-	/*
-	 * Determines the ssh config file. The default implementation returns
-	 * ~/.ssh/config. If the file does not exist and is created later it will be
-	 * picked up. To not use a config file at all, return {@code null}.
-	 *
-	 * @param sshDir
-	 *            representing ~/.ssh/
-	 * @return the file (need not exist), or {@code null} if no config file
-	 *         shall be used
-	 * @since 5.5
-	 */
+	/// <summary>
+	/// Determines the ssh config file. The default implementation returns
+	/// ~/.ssh/config. If the file does not exist and is created later it will be
+	/// picked up. To not use a config file at all, return <c>null</c>.
+	/// </summary>
+	/// <param name="sshDir">representing ~/.ssh/</param>
+	/// <returns>
+	/// the file (need not exist), or <c>null</c> if no config file
+	///         shall be used
+	/// </returns>
 	protected internal virtual File GetSshConfig(File sshDir) {
 		return new File(sshDir, SshConstants.CONFIG);
 	}
 
-	/*
-	 * Obtains a {@link SshConfigStore}, or {@code null} if no SSH config is to
-	 * be used. The default implementation returns {@code null} if
-	 * {@code configFile == null} and otherwise an OpenSSH-compatible store
-	 * reading host entries from the given file.
-	 *
-	 * @param homeDir
-	 *            may be used for ~-replacements by the returned config store
-	 * @param configFile
-	 *            to use, or {@code null} if none
-	 * @param localUserName
-	 *            user name of the current user on the local OS
-	 * @return A {@link SshConfigStore}, or {@code null} if none is to be used
-	 *
-	 * @since 5.8
-	 */
+	/// <summary>
+	/// Obtains a <see cref="SshConfigStore"/>, or <c>null</c> if no SSH config is to
+	/// be used. The default implementation returns <c>null</c> if
+	/// <c>configFile == null</c> and otherwise an OpenSSH-compatible store
+	/// reading host entries from the given file.
+	/// </summary>
+	/// <param name="homeDir">may be used for ~-replacements by the returned config store</param>
+	/// <param name="configFile">to use, or <c>null</c> if none</param>
+	/// <param name="localUserName">user name of the current user on the local OS</param>
+	/// <returns>A <see cref="SshConfigStore"/>, or <c>null</c> if none is to be used</returns>
 	protected internal virtual SshConfigStore CreateSshConfigStore(File homeDir, File configFile, string localUserName) {
 		return configFile == null ? null : new OpenSshConfigFile(homeDir, configFile, localUserName);
 	}
 
-	/*
-	 * Obtains a {@link ServerKeyDatabase} to verify server host keys. The
-	 * default implementation returns a {@link ServerKeyDatabase} that
-	 * recognizes the two openssh standard files {@code ~/.ssh/known_hosts} and
-	 * {@code ~/.ssh/known_hosts2} as well as any files configured via the
-	 * {@code UserKnownHostsFile} option in the ssh config file.
-	 *
-	 * @param homeDir
-	 *            home directory to use for ~ replacement
-	 * @param sshDir
-	 *            representing ~/.ssh/
-	 * @return the {@link ServerKeyDatabase}
-	 * @since 5.5
-	 */
+	/// <summary>
+	/// Obtains a <see cref="ServerKeyDatabase"/> to verify server host keys. The
+	/// default implementation returns a <see cref="ServerKeyDatabase"/> that
+	/// recognizes the two openssh standard files <c>~/.ssh/known_hosts</c> and
+	/// <c>~/.ssh/known_hosts2</c> as well as any files configured via the
+	/// <c>UserKnownHostsFile</c> option in the ssh config file.
+	/// </summary>
+	/// <param name="homeDir">home directory to use for ~ replacement</param>
+	/// <param name="sshDir">representing ~/.ssh/</param>
+	/// <returns>the <see cref="ServerKeyDatabase"/></returns>
 	protected internal virtual ServerKeyDatabase GetServerKeyDatabase(File homeDir, File sshDir) {
 		return defaultServerKeyDatabase.ComputeIfAbsent(new SshdSessionFactory.Tuple(new object[] { homeDir, sshDir }), new FunctionLambda<SshdSessionFactory.Tuple, ServerKeyDatabase>((_) => CreateServerKeyDatabase(homeDir, sshDir)));
 	}
 
-	/*
-	 * Creates a {@link ServerKeyDatabase} to verify server host keys. The
-	 * default implementation returns a {@link ServerKeyDatabase} that
-	 * recognizes the two openssh standard files {@code ~/.ssh/known_hosts} and
-	 * {@code ~/.ssh/known_hosts2} as well as any files configured via the
-	 * {@code UserKnownHostsFile} option in the ssh config file.
-	 *
-	 * @param homeDir
-	 *            home directory to use for ~ replacement
-	 * @param sshDir
-	 *            representing ~/.ssh/
-	 * @return the {@link ServerKeyDatabase}
-	 * @since 5.8
-	 */
+	/// <summary>
+	/// Creates a <see cref="ServerKeyDatabase"/> to verify server host keys. The
+	/// default implementation returns a <see cref="ServerKeyDatabase"/> that
+	/// recognizes the two openssh standard files <c>~/.ssh/known_hosts</c> and
+	/// <c>~/.ssh/known_hosts2</c> as well as any files configured via the
+	/// <c>UserKnownHostsFile</c> option in the ssh config file.
+	/// </summary>
+	/// <param name="homeDir">home directory to use for ~ replacement</param>
+	/// <param name="sshDir">representing ~/.ssh/</param>
+	/// <returns>the <see cref="ServerKeyDatabase"/></returns>
 	protected internal virtual ServerKeyDatabase CreateServerKeyDatabase(File homeDir, File sshDir) {
 		return new OpenSshServerKeyDatabase(true, GetDefaultKnownHostsFiles(sshDir));
 	}
 
-	/*
-	 * Gets a {@link ConnectorFactory}. If this returns {@code null}, SSH agents
-	 * are not supported.
-	 * <p>
-	 * The default implementation uses {@link ConnectorFactory#getDefault()}
-	 * </p>
-	 *
-	 * @return the factory, or {@code null} if no SSH agent support is desired
-	 * @since 6.0
-	 */
+	/// <summary>
+	/// Gets a <see cref="global::NGit.Transport.Sshd.Agent.ConnectorFactory"/>. If this returns <c>null</c>, SSH agents
+	/// are not supported.
+	/// </summary>
+	/// <value>the factory, or <c>null</c> if no SSH agent support is desired</value>
+	/// <remarks>
+	/// The default implementation uses <see cref="global::NGit.Transport.Sshd.Agent.ConnectorFactory.GetDefault"/>
+	/// </remarks>
 	protected internal virtual global::NGit.Transport.Sshd.Agent.ConnectorFactory ConnectorFactory => global::NGit.Transport.Sshd.Agent.ConnectorFactory.GetDefault();
 
-	/*
-	 * Gets the list of default user known hosts files. The default returns
-	 * ~/.ssh/known_hosts and ~/.ssh/known_hosts2. The ssh config
-	 * {@code UserKnownHostsFile} overrides this default.
-	 *
-	 * @param sshDir
-	 *            directory containing ssh configurations
-	 * @return the possibly empty list of default known host file paths.
-	 */
+	/// <summary>
+	/// Gets the list of default user known hosts files. The default returns
+	/// ~/.ssh/known_hosts and ~/.ssh/known_hosts2. The ssh config
+	/// <c>UserKnownHostsFile</c> overrides this default.
+	/// </summary>
+	/// <param name="sshDir">directory containing ssh configurations</param>
+	/// <returns>the possibly empty list of default known host file paths.</returns>
 	protected internal virtual List<Path> GetDefaultKnownHostsFiles(File sshDir) {
 		return Arrays.AsList<Path>(sshDir.ToPath().Resolve(SshConstants.KNOWN_HOSTS), sshDir.ToPath().Resolve(SshConstants.KNOWN_HOSTS + '2'));
 	}
 
-	/*
-	 * Determines the default keys. The default implementation will lazy load
-	 * the {@link #getDefaultIdentities(File) default identity files}.
-	 * <p>
-	 * Subclasses may override and return an {@link Iterable} of whatever keys
-	 * are appropriate. If the returned iterable lazily loads keys, it should be
-	 * an instance of
-	 * {@link org.apache.sshd.common.keyprovider.AbstractResourceKeyPairProvider
-	 * AbstractResourceKeyPairProvider} so that the session can later pass it
-	 * the {@link #createKeyPasswordProvider(CredentialsProvider) password
-	 * provider} wrapped as a {@link FilePasswordProvider} via
-	 * {@link org.apache.sshd.common.keyprovider.AbstractResourceKeyPairProvider#setPasswordFinder(FilePasswordProvider)
-	 * AbstractResourceKeyPairProvider#setPasswordFinder(FilePasswordProvider)}
-	 * so that encrypted, password-protected keys can be loaded.
-	 * </p>
-	 * <p>
-	 * The default implementation uses exactly this mechanism; class
-	 * {@link CachingKeyPairProvider} may serve as a model for a customized
-	 * lazy-loading {@link Iterable} implementation
-	 * </p>
-	 * <p>
-	 * If the {@link Iterable} returned has the keys already pre-loaded or
-	 * otherwise doesn't need to decrypt encrypted keys, it can be any
-	 * {@link Iterable}, for instance a simple {@link java.util.List List}.
-	 * </p>
-	 *
-	 * @param sshDir
-	 *            to look in for keys
-	 * @return an {@link Iterable} over the default keys
-	 * @since 5.3
-	 */
+	/// <summary>
+	/// Determines the default keys. The default implementation will lazy load
+	/// the <see cref="SshdSessionFactory.GetDefaultIdentities">default identity files</see>.
+	/// </summary>
+	/// <param name="sshDir">to look in for keys</param>
+	/// <returns>an <c>Iterable</c> over the default keys</returns>
+	/// <remarks>
+	/// <para>
+	/// Subclasses may override and return an <c>Iterable</c> of whatever keys
+	/// are appropriate. If the returned iterable lazily loads keys, it should be
+	/// an instance of
+	/// <see cref="global::SshdSharp.Common.Keyprovider.AbstractResourceKeyPairProvider{R}">AbstractResourceKeyPairProvider</see> so that the session can later pass it
+	/// the <see cref="SshdSessionFactory.CreateKeyPasswordProvider">password provider</see> wrapped as a <see cref="FilePasswordProvider"/> via
+	/// <see cref="global::SshdSharp.Common.Keyprovider.AbstractResourceKeyPairProvider{R}.PasswordFinder">AbstractResourceKeyPairProvider#setPasswordFinder(FilePasswordProvider)</see>
+	/// so that encrypted, password-protected keys can be loaded.
+	/// </para>
+	/// <para>
+	/// The default implementation uses exactly this mechanism; class
+	/// <see cref="CachingKeyPairProvider"/> may serve as a model for a customized
+	/// lazy-loading <c>Iterable</c> implementation
+	/// </para>
+	/// <para>
+	/// If the <c>Iterable</c> returned has the keys already pre-loaded or
+	/// otherwise doesn't need to decrypt encrypted keys, it can be any
+	/// <c>Iterable</c>, for instance a simple <c>List</c>.
+	/// </para>
+	/// </remarks>
 	protected internal virtual Iterable<KeyPair> GetDefaultKeys(File sshDir) {
 		List<Path> defaultIdentities = GetDefaultIdentities(sshDir);
 		return defaultKeys.ComputeIfAbsent(new SshdSessionFactory.Tuple(defaultIdentities.ToArray<Path>(new Path[0])), new FunctionLambda<SshdSessionFactory.Tuple, Iterable<KeyPair>>((_) => new CachingKeyPairProvider(defaultIdentities, KeyCache)));
 	}
 
-	/*
-	 * Converts an {@link Iterable} of {link KeyPair}s into a
-	 * {@link KeyIdentityProvider}.
-	 *
-	 * @param keys
-	 *            to provide via the returned {@link KeyIdentityProvider}
-	 * @return a {@link KeyIdentityProvider} that provides the given
-	 *         {@code keys}
-	 */
+	/// <summary>
+	/// Converts an <c>Iterable</c> of {link KeyPair}s into a
+	/// <see cref="KeyIdentityProvider"/>.
+	/// </summary>
+	/// <param name="keys">to provide via the returned <see cref="KeyIdentityProvider"/></param>
+	/// <returns>
+	/// a <see cref="KeyIdentityProvider"/> that provides the given
+	///         <c>keys</c>
+	/// </returns>
 	private KeyIdentityProvider ToKeyIdentityProvider(Iterable<KeyPair> keys) {
 		if (keys is KeyIdentityProvider) {
 			return (KeyIdentityProvider)(object)keys;
@@ -485,37 +442,34 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 		return new KeyIdentityProviderLambda((_) => keys);
 	}
 
-	/*
-	 * Gets a list of default identities, i.e., private key files that shall
-	 * always be tried for public key authentication. Typically those are
-	 * ~/.ssh/id_dsa, ~/.ssh/id_rsa, and so on. The default implementation
-	 * returns the files defined in {@link SshConstants#DEFAULT_IDENTITIES}.
-	 *
-	 * @param sshDir
-	 *            the directory that represents ~/.ssh/
-	 * @return a possibly empty list of paths containing default identities
-	 *         (private keys)
-	 */
+	/// <summary>
+	/// Gets a list of default identities, i.e., private key files that shall
+	/// always be tried for public key authentication. Typically those are
+	/// ~/.ssh/id_dsa, ~/.ssh/id_rsa, and so on. The default implementation
+	/// returns the files defined in <see cref="SshConstants.DEFAULT_IDENTITIES"/>.
+	/// </summary>
+	/// <param name="sshDir">the directory that represents ~/.ssh/</param>
+	/// <returns>
+	/// a possibly empty list of paths containing default identities
+	///         (private keys)
+	/// </returns>
 	protected internal virtual List<Path> GetDefaultIdentities(File sshDir) {
 		return Arrays.AsList<string>(SshConstants.DEFAULT_IDENTITIES).Stream().Map<Path>(new FunctionLambda<string, Path>((s) => (new File(sshDir, s)).ToPath())).Filter(new PredicateLambda<Path>((a0_) => Files.Exists(a0_))).Collect<List<Path>, object>(Collectors.ToList<Path>());
 	}
 
-	/*
-	 * Obtains the {@link KeyCache} to use to cache loaded keys.
-	 *
-	 * @return the {@link KeyCache}, or {@code null} if none.
-	 */
+	/// <summary>Obtains the <see cref="global::NGit.Transport.Sshd.KeyCache"/> to use to cache loaded keys.</summary>
+	/// <value>the <see cref="global::NGit.Transport.Sshd.KeyCache"/>, or <c>null</c> if none.</value>
 	protected internal global::NGit.Transport.Sshd.KeyCache KeyCache => keyCache;
 
-	/*
-	 * Creates a {@link KeyPasswordProvider} for a new session.
-	 *
-	 * @param provider
-	 *            the {@link CredentialsProvider} to delegate to for user
-	 *            interactions
-	 * @return a new {@link KeyPasswordProvider}, or {@code null} to use the
-	 *         global {@link KeyPasswordProviderFactory}
-	 */
+	/// <summary>Creates a <see cref="KeyPasswordProvider"/> for a new session.</summary>
+	/// <param name="provider">
+	/// the <see cref="CredentialsProvider"/> to delegate to for user
+	///            interactions
+	/// </param>
+	/// <returns>
+	/// a new <see cref="KeyPasswordProvider"/>, or <c>null</c> to use the
+	///         global <see cref="KeyPasswordProviderFactory"/>
+	/// </returns>
 	protected internal virtual KeyPasswordProvider CreateKeyPasswordProvider(CredentialsProvider provider) {
 		return null;
 	}
@@ -530,26 +484,21 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 		});
 	}
 
-	/*
-	 * Creates a {@link FilePasswordProvider} for a new session.
-	 *
-	 * @param providerFactory
-	 *            providing the {@link KeyPasswordProvider} to delegate to
-	 * @return a new {@link FilePasswordProvider}
-	 */
+	/// <summary>Creates a <see cref="FilePasswordProvider"/> for a new session.</summary>
+	/// <param name="providerFactory">providing the <see cref="KeyPasswordProvider"/> to delegate to</param>
+	/// <returns>a new <see cref="FilePasswordProvider"/></returns>
 	private FilePasswordProvider CreateFilePasswordProvider(Supplier<KeyPasswordProvider> providerFactory) {
 		return new PasswordProviderWrapper(providerFactory);
 	}
 
-	/*
-	 * Gets the user authentication mechanisms (or rather, factories for them).
-	 * By default this returns public-key, password, and
-	 * keyboard-interactive, in that order. The order is only significant if the
-	 * ssh config does <em>not</em> set {@code PreferredAuthentications}; if it
-	 * is set, the order defined there will be taken.
-	 *
-	 * @return the non-empty list of factories.
-	 */
+	/// <summary>
+	/// Gets the user authentication mechanisms (or rather, factories for them).
+	/// By default this returns public-key, password, and
+	/// keyboard-interactive, in that order. The order is only significant if the
+	/// ssh config does not set <c>PreferredAuthentications</c>; if it
+	/// is set, the order defined there will be taken.
+	/// </summary>
+	/// <value>the non-empty list of factories.</value>
 	private List<UserAuthFactory> UserAuthFactories {
 		get {
 			// About the order of password and keyboard-interactive, see upstream
@@ -559,32 +508,30 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 		}
 	}
 
-	/*
-	 * Gets the list of default preferred authentication mechanisms. If
-	 * {@code null} is returned the openssh default list will be in effect. If
-	 * the ssh config defines {@code PreferredAuthentications} the value from
-	 * the ssh config takes precedence.
-	 *
-	 * @return a comma-separated list of mechanism names, or {@code null} if
-	 *         none
-	 */
+	/// <summary>
+	/// Gets the list of default preferred authentication mechanisms. If
+	/// <c>null</c> is returned the openssh default list will be in effect. If
+	/// the ssh config defines <c>PreferredAuthentications</c> the value from
+	/// the ssh config takes precedence.
+	/// </summary>
+	/// <value>
+	/// a comma-separated list of mechanism names, or <c>null</c> if
+	///         none
+	/// </value>
 	protected internal virtual string DefaultPreferredAuthentications => null;
 
-	/*
-	 * Returns listeners to be notified of lifecycle, negotiation, disconnect,
-	 * and failure events for SSH sessions created by this factory.
-	 *
-	 * @return a non-null list of {@link SshdSessionListener} instances
-	 * @since 8.1
-	 */
+	/// <summary>
+	/// Returns listeners to be notified of lifecycle, negotiation, disconnect,
+	/// and failure events for SSH sessions created by this factory.
+	/// </summary>
+	/// <value>a non-null list of <see cref="SshdSessionListener"/> instances</value>
 	protected internal virtual List<SshdSessionListener> SessionListeners => Collections.EmptyList<SshdSessionListener>();
 
-	/*
-	 * Apache MINA sshd 2.6.0 has removed DSA, DSA_CERT and RSA_CERT. We have to
-	 * set it up explicitly to still allow users to connect with DSA keys.
-	 *
-	 * @return a list of supported signature factories
-	 */
+	/// <summary>
+	/// Apache MINA sshd 2.6.0 has removed DSA, DSA_CERT and RSA_CERT. We have to
+	/// set it up explicitly to still allow users to connect with DSA keys.
+	/// </summary>
+	/// <returns>a list of supported signature factories</returns>
 	private static List<global::SshdSharp.Common.NamedFactory<Signature>> GetSignatureFactories() {
 		// @formatter:off
 		return Arrays.AsList<global::SshdSharp.Common.NamedFactory<Signature>>(BuiltinSignatures.nistp256_cert, BuiltinSignatures.nistp384_cert, BuiltinSignatures.nistp521_cert, BuiltinSignatures.ed25519_cert, BuiltinSignatures.rsaSHA512_cert, BuiltinSignatures.rsaSHA256_cert, BuiltinSignatures.rsa_cert, BuiltinSignatures.nistp256, BuiltinSignatures.nistp384, BuiltinSignatures.nistp521, BuiltinSignatures.ed25519, BuiltinSignatures.sk_ecdsa_sha2_nistp256, BuiltinSignatures.sk_ssh_ed25519, BuiltinSignatures.rsaSHA512, BuiltinSignatures.rsaSHA256, BuiltinSignatures.rsa, BuiltinSignatures.dsa_cert, BuiltinSignatures.dsa);

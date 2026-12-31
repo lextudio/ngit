@@ -17,13 +17,9 @@ using MergeStrategy = NGit.Merge.MergeStrategy;
 using ObjectId = NGit.ObjectId;
 using ResolveMerger = NGit.Merge.ResolveMerger;
 
-/*
- * Encapsulates the result of a {@link org.eclipse.jgit.api.MergeCommand}.
- */
+/// <summary>Encapsulates the result of a <see cref="MergeCommand"/>.</summary>
 public class MergeResult {
-	/*
-	 * The status the merge resulted in.
-	 */
+	/// <summary>The status the merge resulted in.</summary>
 	public abstract class MergeStatus : Sharpen.Enum {
 		internal sealed class MergeStatus_1 : MergeResult.MergeStatus {
 			internal MergeStatus_1() {
@@ -37,9 +33,7 @@ public class MergeResult {
 			public override bool IsSuccessful => true;
 		}
 
-		/*
-		 * Merge is a fast-forward
-		 */
+		/// <summary>Merge is a fast-forward</summary>
 		public static readonly MergeStatus FAST_FORWARD = (MergeStatus)new MergeStatus_1().Init("FAST_FORWARD", 0);
 
 		internal sealed class MergeStatus_2 : MergeResult.MergeStatus {
@@ -54,11 +48,7 @@ public class MergeResult {
 			public override bool IsSuccessful => true;
 		}
 
-		/*
-		 * Merge is a fast-forward, squashed
-		 *
-		 * @since 2.0
-		 */
+		/// <summary>Merge is a fast-forward, squashed</summary>
 		public static readonly MergeStatus FAST_FORWARD_SQUASHED = (MergeStatus)new MergeStatus_2().Init("FAST_FORWARD_SQUASHED", 1);
 
 		internal sealed class MergeStatus_3 : MergeResult.MergeStatus {
@@ -73,9 +63,7 @@ public class MergeResult {
 			public override bool IsSuccessful => true;
 		}
 
-		/*
-		 * Already up to date, merge was a no-op
-		 */
+		/// <summary>Already up to date, merge was a no-op</summary>
 		public static readonly MergeStatus ALREADY_UP_TO_DATE = (MergeStatus)new MergeStatus_3().Init("ALREADY_UP_TO_DATE", 2);
 
 		internal sealed class MergeStatus_4 : MergeResult.MergeStatus {
@@ -90,9 +78,7 @@ public class MergeResult {
 			public override bool IsSuccessful => false;
 		}
 
-		/*
-		 * Merge failed
-		 */
+		/// <summary>Merge failed</summary>
 		public static readonly MergeStatus FAILED = (MergeStatus)new MergeStatus_4().Init("FAILED", 3);
 
 		internal sealed class MergeStatus_5 : MergeResult.MergeStatus {
@@ -107,9 +93,7 @@ public class MergeResult {
 			public override bool IsSuccessful => true;
 		}
 
-		/*
-		 * Merged
-		 */
+		/// <summary>Merged</summary>
 		public static readonly MergeStatus MERGED = (MergeStatus)new MergeStatus_5().Init("MERGED", 4);
 
 		internal sealed class MergeStatus_6 : MergeResult.MergeStatus {
@@ -124,11 +108,7 @@ public class MergeResult {
 			public override bool IsSuccessful => true;
 		}
 
-		/*
-		 * Merged, squashed, not updating HEAD
-		 *
-		 * @since 2.0
-		 */
+		/// <summary>Merged, squashed, not updating HEAD</summary>
 		public static readonly MergeStatus MERGED_SQUASHED = (MergeStatus)new MergeStatus_6().Init("MERGED_SQUASHED", 5);
 
 		internal sealed class MergeStatus_7 : MergeResult.MergeStatus {
@@ -143,11 +123,7 @@ public class MergeResult {
 			public override bool IsSuccessful => true;
 		}
 
-		/*
-		 * Merged, squashed, not committed
-		 *
-		 * @since 3.0
-		 */
+		/// <summary>Merged, squashed, not committed</summary>
 		public static readonly MergeStatus MERGED_SQUASHED_NOT_COMMITTED = (MergeStatus)new MergeStatus_7().Init("MERGED_SQUASHED_NOT_COMMITTED", 6);
 
 		internal sealed class MergeStatus_8 : MergeResult.MergeStatus {
@@ -162,9 +138,7 @@ public class MergeResult {
 			public override bool IsSuccessful => false;
 		}
 
-		/*
-		 * Merge raised conflicts to be resolved
-		 */
+		/// <summary>Merge raised conflicts to be resolved</summary>
 		public static readonly MergeStatus CONFLICTING = (MergeStatus)new MergeStatus_8().Init("CONFLICTING", 7);
 
 		internal sealed class MergeStatus_9 : MergeResult.MergeStatus {
@@ -179,11 +153,7 @@ public class MergeResult {
 			public override bool IsSuccessful => false;
 		}
 
-		/*
-		 * Merge was aborted
-		 *
-		 * @since 2.2
-		 */
+		/// <summary>Merge was aborted</summary>
 		public static readonly MergeStatus ABORTED = (MergeStatus)new MergeStatus_9().Init("ABORTED", 8);
 
 		internal sealed class MergeStatus_10 : MergeResult.MergeStatus {
@@ -198,11 +168,7 @@ public class MergeResult {
 			public override bool IsSuccessful => true;
 		}
 
-		/*
-		 * Merged, not committed
-		 *
-		 * @since 3.0
-		 **/
+		/// <summary>Merged, not committed</summary>
 		public static readonly MergeStatus MERGED_NOT_COMMITTED = (MergeStatus)new MergeStatus_10().Init("MERGED_NOT_COMMITTED", 9);
 
 		internal sealed class MergeStatus_11 : MergeResult.MergeStatus {
@@ -217,7 +183,7 @@ public class MergeResult {
 			public override bool IsSuccessful => false;
 		}
 
-		/* Not yet supported */
+		/// <summary>Not yet supported</summary>
 		public static readonly MergeStatus NOT_SUPPORTED = (MergeStatus)new MergeStatus_11().Init("NOT_SUPPORTED", 10);
 
 		internal sealed class MergeStatus_12 : MergeResult.MergeStatus {
@@ -232,11 +198,11 @@ public class MergeResult {
 			public override bool IsSuccessful => false;
 		}
 
-		/*
-		 * Status representing a checkout conflict, meaning that nothing could
-		 * be merged, as the pre-scan for the trees already failed for certain
-		 * files (i.e. local modifications prevent checkout of files).
-		 */
+		/// <summary>
+		/// Status representing a checkout conflict, meaning that nothing could
+		/// be merged, as the pre-scan for the trees already failed for certain
+		/// files (i.e. local modifications prevent checkout of files).
+		/// </summary>
 		public static readonly MergeStatus CHECKOUT_CONFLICT = (MergeStatus)new MergeStatus_12().Init("CHECKOUT_CONFLICT", 11);
 
 		private static readonly MergeStatus[] values_ = { FAST_FORWARD, FAST_FORWARD_SQUASHED, ALREADY_UP_TO_DATE, FAILED, MERGED, MERGED_SQUASHED, MERGED_SQUASHED_NOT_COMMITTED, CONFLICTING, ABORTED, MERGED_NOT_COMMITTED, NOT_SUPPORTED, CHECKOUT_CONFLICT };
@@ -249,11 +215,8 @@ public class MergeResult {
 			return (MergeStatus)Sharpen.Enum.ValueOf(typeof(MergeStatus), name);
 		}
 
-		/*
-		 * Whether the merge was successful
-		 *
-		 * @return whether the status indicates a successful result
-		 */
+		/// <summary>Whether the merge was successful</summary>
+		/// <value>whether the status indicates a successful result</value>
 		public abstract bool IsSuccessful { get; }
 	}
 
@@ -275,77 +238,60 @@ public class MergeResult {
 
 	private List<string> checkoutConflicts;
 
-	/*
-	 * Constructor for MergeResult.
-	 *
-	 * @param newHead
-	 *            the object the head points at after the merge
-	 * @param base
-	 *            the common base which was used to produce a content-merge. May
-	 *            be <code>null</code> if the merge-result was produced without
-	 *            computing a common base
-	 * @param mergedCommits
-	 *            all the commits which have been merged together
-	 * @param mergeStatus
-	 *            the status the merge resulted in
-	 * @param mergeStrategy
-	 *            the used {@link org.eclipse.jgit.merge.MergeStrategy}
-	 * @param lowLevelResults
-	 *            merge results as returned by
-	 *            {@link org.eclipse.jgit.merge.ResolveMerger#getMergeResults()}
-	 * @since 2.0
-	 */
+	/// <summary>Constructor for MergeResult.</summary>
+	/// <param name="newHead">the object the head points at after the merge</param>
+	/// <param name="base">
+	/// the common base which was used to produce a content-merge. May
+	///            be <c>null</c> if the merge-result was produced without
+	///            computing a common base
+	/// </param>
+	/// <param name="mergedCommits">all the commits which have been merged together</param>
+	/// <param name="mergeStatus">the status the merge resulted in</param>
+	/// <param name="mergeStrategy">the used <see cref="MergeStrategy"/></param>
+	/// <param name="lowLevelResults">
+	/// merge results as returned by
+	///            <see cref="ResolveMerger.MergeResults"/>
+	/// </param>
 	public MergeResult(ObjectId newHead, ObjectId @base, ObjectId[] mergedCommits, MergeResult.MergeStatus mergeStatus, MergeStrategy mergeStrategy, Map<string, global::NGit.Merge.MergeResult> lowLevelResults) : this(newHead, @base, mergedCommits, mergeStatus, mergeStrategy, lowLevelResults, null) {
 	}
 
-	/*
-	 * Constructor for MergeResult.
-	 *
-	 * @param newHead
-	 *            the object the head points at after the merge
-	 * @param base
-	 *            the common base which was used to produce a content-merge. May
-	 *            be <code>null</code> if the merge-result was produced without
-	 *            computing a common base
-	 * @param mergedCommits
-	 *            all the commits which have been merged together
-	 * @param mergeStatus
-	 *            the status the merge resulted in
-	 * @param mergeStrategy
-	 *            the used {@link org.eclipse.jgit.merge.MergeStrategy}
-	 * @param lowLevelResults
-	 *            merge results as returned by
-	 *            {@link org.eclipse.jgit.merge.ResolveMerger#getMergeResults()}
-	 * @param description
-	 *            a user friendly description of the merge result
-	 */
+	/// <summary>Constructor for MergeResult.</summary>
+	/// <param name="newHead">the object the head points at after the merge</param>
+	/// <param name="base">
+	/// the common base which was used to produce a content-merge. May
+	///            be <c>null</c> if the merge-result was produced without
+	///            computing a common base
+	/// </param>
+	/// <param name="mergedCommits">all the commits which have been merged together</param>
+	/// <param name="mergeStatus">the status the merge resulted in</param>
+	/// <param name="mergeStrategy">the used <see cref="MergeStrategy"/></param>
+	/// <param name="lowLevelResults">
+	/// merge results as returned by
+	///            <see cref="ResolveMerger.MergeResults"/>
+	/// </param>
+	/// <param name="description">a user friendly description of the merge result</param>
 	public MergeResult(ObjectId newHead, ObjectId @base, ObjectId[] mergedCommits, MergeResult.MergeStatus mergeStatus, MergeStrategy mergeStrategy, Map<string, global::NGit.Merge.MergeResult> lowLevelResults, string description) : this(newHead, @base, mergedCommits, mergeStatus, mergeStrategy, lowLevelResults, null, description) {
 	}
 
-	/*
-	 * Constructor for MergeResult.
-	 *
-	 * @param newHead
-	 *            the object the head points at after the merge
-	 * @param base
-	 *            the common base which was used to produce a content-merge. May
-	 *            be <code>null</code> if the merge-result was produced without
-	 *            computing a common base
-	 * @param mergedCommits
-	 *            all the commits which have been merged together
-	 * @param mergeStatus
-	 *            the status the merge resulted in
-	 * @param mergeStrategy
-	 *            the used {@link org.eclipse.jgit.merge.MergeStrategy}
-	 * @param lowLevelResults
-	 *            merge results as returned by
-	 *            {@link org.eclipse.jgit.merge.ResolveMerger#getMergeResults()}
-	 * @param failingPaths
-	 *            list of paths causing this merge to fail as returned by
-	 *            {@link org.eclipse.jgit.merge.ResolveMerger#getFailingPaths()}
-	 * @param description
-	 *            a user friendly description of the merge result
-	 */
+	/// <summary>Constructor for MergeResult.</summary>
+	/// <param name="newHead">the object the head points at after the merge</param>
+	/// <param name="base">
+	/// the common base which was used to produce a content-merge. May
+	///            be <c>null</c> if the merge-result was produced without
+	///            computing a common base
+	/// </param>
+	/// <param name="mergedCommits">all the commits which have been merged together</param>
+	/// <param name="mergeStatus">the status the merge resulted in</param>
+	/// <param name="mergeStrategy">the used <see cref="MergeStrategy"/></param>
+	/// <param name="lowLevelResults">
+	/// merge results as returned by
+	///            <see cref="ResolveMerger.MergeResults"/>
+	/// </param>
+	/// <param name="failingPaths">
+	/// list of paths causing this merge to fail as returned by
+	///            <see cref="ResolveMerger.GetFailingPaths"/>
+	/// </param>
+	/// <param name="description">a user friendly description of the merge result</param>
 	public MergeResult(ObjectId newHead, ObjectId @base, ObjectId[] mergedCommits, MergeResult.MergeStatus mergeStatus, MergeStrategy mergeStrategy, Map<string, global::NGit.Merge.MergeResult> lowLevelResults, Map<string, ResolveMerger.MergeFailureReason> failingPaths, string description) {
 		this.newHead = newHead;
 		this.mergedCommits = mergedCommits;
@@ -361,48 +307,36 @@ public class MergeResult {
 		}
 	}
 
-	/*
-	 * Creates a new result that represents a checkout conflict before the
-	 * operation even started for real.
-	 *
-	 * @param checkoutConflicts
-	 *            the conflicting files
-	 */
+	/// <summary>
+	/// Creates a new result that represents a checkout conflict before the
+	/// operation even started for real.
+	/// </summary>
+	/// <param name="checkoutConflicts">the conflicting files</param>
 	public MergeResult(List<string> checkoutConflicts) {
 		this.checkoutConflicts = checkoutConflicts;
 		this.mergeStatus = MergeResult.MergeStatus.CHECKOUT_CONFLICT;
 	}
 
-	/*
-	 * Get the object the head points at after the merge
-	 *
-	 * @return the object the head points at after the merge
-	 */
+	/// <summary>Get the object the head points at after the merge</summary>
+	/// <value>the object the head points at after the merge</value>
 	public virtual ObjectId NewHead => newHead;
 
-	/*
-	 * Get the merge status
-	 *
-	 * @return the status the merge resulted in
-	 */
+	/// <summary>Get the merge status</summary>
+	/// <returns>the status the merge resulted in</returns>
 	public virtual MergeResult.MergeStatus GetMergeStatus() {
 		return mergeStatus;
 	}
 
-	/*
-	 * Get the commits which have been merged
-	 *
-	 * @return all the commits which have been merged together
-	 */
+	/// <summary>Get the commits which have been merged</summary>
+	/// <value>all the commits which have been merged together</value>
 	public virtual ObjectId[] MergedCommits => mergedCommits;
 
-	/*
-	 * Get the common base
-	 *
-	 * @return base the common base which was used to produce a content-merge.
-	 *         May be <code>null</code> if the merge-result was produced without
-	 *         computing a common base
-	 */
+	/// <summary>Get the common base</summary>
+	/// <value>
+	/// base the common base which was used to produce a content-merge.
+	///         May be <c>null</c> if the merge-result was produced without
+	///         computing a common base
+	/// </value>
 	public virtual ObjectId Base => @base;
 
 	public override string ToString() {
@@ -420,69 +354,59 @@ public class MergeResult {
 		return MessageFormat.Format(JGitText.Get().mergeUsingStrategyResultedInDescription, commits, ObjectId.ToString(@base), mergeStrategy.Name, mergeStatus, (description == null ? "" : ", " + description));
 	}
 
-	/*
-	 * Returns information about the conflicts which occurred during a
-	 * {@link org.eclipse.jgit.api.MergeCommand}. The returned value maps the
-	 * path of a conflicting file to a two-dimensional int-array of line-numbers
-	 * telling where in the file conflict markers for which merged commit can be
-	 * found.
-	 * <p>
-	 * If the returned value contains a mapping "path"-&gt;[x][y]=z then this
-	 * means
-	 * <ul>
-	 * <li>the file with path "path" contains conflicts</li>
-	 * <li>if y &lt; "number of merged commits": for conflict number x in this
-	 * file the chunk which was copied from commit number y starts on line
-	 * number z. All numberings and line numbers start with 0.</li>
-	 * <li>if y == "number of merged commits": the first non-conflicting line
-	 * after conflict number x starts at line number z</li>
-	 * </ul>
-	 * <p>
-	 * Example code how to parse this data:
-	 *
-	 * <pre>
-	 * MergeResult m=...;
-	 * Map&lt;String, int[][]&gt; allConflicts = m.getConflicts();
-	 * for (String path : allConflicts.keySet()) {
-	 * 	int[][] c = allConflicts.get(path);
-	 * 	System.out.println("Conflicts in file " + path);
-	 * 	for (int i = 0; i &lt; c.length; ++i) {
-	 * 		System.out.println("  Conflict #" + i);
-	 * 		for (int j = 0; j &lt; (c[i].length) - 1; ++j) {
-	 * 			if (c[i][j] &gt;= 0)
-	 * 				System.out.println("    Chunk for "
-	 * 						+ m.getMergedCommits()[j] + " starts on line #"
-	 * 						+ c[i][j]);
-	 * 		}
-	 * 	}
-	 * }
-	 * </pre>
-	 *
-	 * @return the conflicts or <code>null</code> if no conflict occurred
-	 */
+	/// <summary>
+	/// Returns information about the conflicts which occurred during a
+	/// <see cref="MergeCommand"/>. The returned value maps the
+	/// path of a conflicting file to a two-dimensional int-array of line-numbers
+	/// telling where in the file conflict markers for which merged commit can be
+	/// found.
+	/// </summary>
+	/// <value>the conflicts or <c>null</c> if no conflict occurred</value>
+	/// <remarks>
+	/// <para>
+	/// If the returned value contains a mapping "path"-&gt;[x][y]=z then this
+	/// means
+	/// </para><list type="bullet">
+	/// <item><description>the file with path "path" contains conflicts</description></item>
+	/// <item><description>if y &lt; "number of merged commits": for conflict number x in this
+	/// file the chunk which was copied from commit number y starts on line
+	/// number z. All numberings and line numbers start with 0.</description></item>
+	/// <item><description>if y == "number of merged commits": the first non-conflicting line
+	/// after conflict number x starts at line number z</description></item>
+	/// </list>
+	/// <para>
+	/// Example code how to parse this data:
+	///
+	/// <code>
+	/// MergeResult m=...;
+	/// Map&lt;String, int[][]&gt; allConflicts = m.getConflicts();
+	/// for (String path : allConflicts.keySet()) {
+	/// 	int[][] c = allConflicts.get(path);
+	/// 	System.out.println("Conflicts in file " + path);
+	/// 	for (int i = 0; i &lt; c.length; ++i) {
+	/// 		System.out.println("  Conflict #" + i);
+	/// 		for (int j = 0; j &lt; (c[i].length) - 1; ++j) {
+	/// 			if (c[i][j] &gt;= 0)
+	/// 				System.out.println("    Chunk for "
+	/// 						+ m.getMergedCommits()[j] + " starts on line #"
+	/// 						+ c[i][j]);
+	/// 		}
+	/// 	}
+	/// }
+	/// </code></para>
+	/// </remarks>
 	public virtual Map<string, int[][]> Conflicts {
 		get {
 			return conflicts;
 		}
-		/*
-		 * Set conflicts
-		 *
-		 * @param conflicts
-		 *            the conflicts to set
-		 */
 		set {
 			this.conflicts = value;
 		}
 	}
 
-	/*
-	 * Add a conflict
-	 *
-	 * @param path
-	 *            path of the file to add a conflict for
-	 * @param conflictingRanges
-	 *            the conflicts to set
-	 */
+	/// <summary>Add a conflict</summary>
+	/// <param name="path">path of the file to add a conflict for</param>
+	/// <param name="conflictingRanges">the conflicts to set</param>
 	public virtual void AddConflict(string path, int[][] conflictingRanges) {
 		if (conflicts == null) {
 			conflicts = new HashMap<string, int[][]>();
@@ -490,14 +414,9 @@ public class MergeResult {
 		conflicts.Put(path, conflictingRanges);
 	}
 
-	/*
-	 * Add a conflict
-	 *
-	 * @param path
-	 *            path of the file to add a conflict for
-	 * @param lowLevelResult
-	 *            a {@link org.eclipse.jgit.merge.MergeResult}
-	 */
+	/// <summary>Add a conflict</summary>
+	/// <param name="path">path of the file to add a conflict for</param>
+	/// <param name="lowLevelResult">a <see cref="global::NGit.Merge.MergeResult"/></param>
 	public virtual void AddConflict(string path, global::NGit.Merge.MergeResult lowLevelResult) {
 		if (!lowLevelResult.ContainsConflicts()) {
 			return;
@@ -537,20 +456,20 @@ public class MergeResult {
 		conflicts.Put(path, ret);
 	}
 
-	/*
-	 * Returns a list of paths causing this merge to fail as returned by
-	 * {@link org.eclipse.jgit.merge.ResolveMerger#getFailingPaths()}
-	 *
-	 * @return the list of paths causing this merge to fail or <code>null</code>
-	 *         if no failure occurred
-	 */
+	/// <summary>
+	/// Returns a list of paths causing this merge to fail as returned by
+	/// <see cref="ResolveMerger.GetFailingPaths"/>
+	/// </summary>
+	/// <value>
+	/// the list of paths causing this merge to fail or <c>null</c>
+	///         if no failure occurred
+	/// </value>
 	public virtual Map<string, ResolveMerger.MergeFailureReason> FailingPaths => failingPaths;
 
-	/*
-	 * Returns a list of paths that cause a checkout conflict. These paths
-	 * prevent the operation from even starting.
-	 *
-	 * @return the list of files that caused the checkout conflict.
-	 */
+	/// <summary>
+	/// Returns a list of paths that cause a checkout conflict. These paths
+	/// prevent the operation from even starting.
+	/// </summary>
+	/// <value>the list of files that caused the checkout conflict.</value>
 	public virtual List<string> CheckoutConflicts => checkoutConflicts;
 }

@@ -19,20 +19,22 @@ using RawParseUtils = NGit.Util.RawParseUtils;
 using TreeFormatter = NGit.TreeFormatter;
 using UnmergedPathException = NGit.Errors.UnmergedPathException;
 
-/*
- * Single tree record from the 'TREE' {@link org.eclipse.jgit.dircache.DirCache}
- * extension.
- * <p>
- * A valid cache tree record contains the object id of a tree object and the
- * total number of {@link org.eclipse.jgit.dircache.DirCacheEntry} instances
- * (counted recursively) from the DirCache contained within the tree. This
- * information facilitates faster traversal of the index and quicker generation
- * of tree objects prior to creating a new commit.
- * <p>
- * An invalid cache tree record indicates a known subtree whose file entries
- * have changed in ways that cause the tree to no longer have a known object id.
- * Invalid cache tree records must be revalidated prior to use.
- */
+/// <summary>
+/// Single tree record from the 'TREE' <see cref="DirCache"/>
+/// extension.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A valid cache tree record contains the object id of a tree object and the
+/// total number of <see cref="DirCacheEntry"/> instances
+/// (counted recursively) from the DirCache contained within the tree. This
+/// information facilitates faster traversal of the index and quicker generation
+/// of tree objects prior to creating a new commit.
+/// </para><para>
+/// An invalid cache tree record indicates a known subtree whose file entries
+/// have changed in ways that cause the tree to no longer have a known object id.
+/// Invalid cache tree records must be revalidated prior to use.</para>
+/// </remarks>
 public class DirCacheTree {
 	private static readonly byte[] NO_NAME = new byte[] {  };
 
@@ -59,22 +61,22 @@ public class DirCacheTree {
 		return (a[cPos] & 0xff) - '/';
 	});
 
-	/* Tree this tree resides in; null if we are the root. */
+	/// <summary>Tree this tree resides in; null if we are the root.</summary>
 	private DirCacheTree parent;
 
-	/* Name of this tree within its parent. */
+	/// <summary>Name of this tree within its parent.</summary>
 	internal byte[] encodedName;
 
-	/* Number of {@link DirCacheEntry} records that belong to this tree. */
+	/// <summary>Number of <see cref="DirCacheEntry"/> records that belong to this tree.</summary>
 	private int entrySpan;
 
-	/* Unique SHA-1 of this tree; null if invalid. */
+	/// <summary>Unique SHA-1 of this tree; null if invalid.</summary>
 	private global::NGit.ObjectId id;
 
-	/* Child trees, if any, sorted by {@link #encodedName}. */
+	/// <summary>Child trees, if any, sorted by <c>encodedName</c>.</summary>
 	private DirCacheTree[] children;
 
-	/* Number of valid children in {@link #children}. */
+	/// <summary>Number of valid children in <c>children</c>.</summary>
 	private int childCnt;
 
 	internal DirCacheTree() {
@@ -158,69 +160,53 @@ public class DirCacheTree {
 		}
 	}
 
-	/*
-	 * Determine if this cache is currently valid.
-	 * <p>
-	 * A valid cache tree knows how many
-	 * {@link org.eclipse.jgit.dircache.DirCacheEntry} instances from the parent
-	 * {@link org.eclipse.jgit.dircache.DirCache} reside within this tree
-	 * (recursively enumerated). It also knows the object id of the tree, as the
-	 * tree should be readily available from the repository's object database.
-	 *
-	 * @return true if this tree is knows key details about itself; false if the
-	 *         tree needs to be regenerated.
-	 */
+	/// <summary>Determine if this cache is currently valid.</summary>
+	/// <value>
+	/// true if this tree is knows key details about itself; false if the
+	///         tree needs to be regenerated.
+	/// </value>
+	/// <remarks>
+	/// A valid cache tree knows how many
+	/// <see cref="DirCacheEntry"/> instances from the parent
+	/// <see cref="DirCache"/> reside within this tree
+	/// (recursively enumerated). It also knows the object id of the tree, as the
+	/// tree should be readily available from the repository's object database.
+	/// </remarks>
 	public virtual bool IsValid => id != null;
 
-	/*
-	 * Get the number of entries this tree spans within the DirCache.
-	 * <p>
-	 * If this tree is not valid (see {@link #isValid()}) this method's return
-	 * value is always strictly negative (less than 0) but is otherwise an
-	 * undefined result.
-	 *
-	 * @return total number of entries (recursively) contained within this tree.
-	 */
+	/// <summary>Get the number of entries this tree spans within the DirCache.</summary>
+	/// <value>total number of entries (recursively) contained within this tree.</value>
+	/// <remarks>
+	/// If this tree is not valid (see <see cref="DirCacheTree.IsValid"/>) this method's return
+	/// value is always strictly negative (less than 0) but is otherwise an
+	/// undefined result.
+	/// </remarks>
 	public virtual int EntrySpan => entrySpan;
 
-	/*
-	 * Get the number of cached subtrees contained within this tree.
-	 *
-	 * @return number of child trees available through this tree.
-	 */
+	/// <summary>Get the number of cached subtrees contained within this tree.</summary>
+	/// <value>number of child trees available through this tree.</value>
 	public virtual int ChildCount => childCnt;
 
-	/*
-	 * Get the i-th child cache tree.
-	 *
-	 * @param i
-	 *            index of the child to obtain.
-	 * @return the child tree.
-	 */
+	/// <summary>Get the i-th child cache tree.</summary>
+	/// <param name="i">index of the child to obtain.</param>
+	/// <returns>the child tree.</returns>
 	public virtual DirCacheTree GetChild(int i) {
 		return children[i];
 	}
 
-	/*
-	 * Get the tree's ObjectId.
-	 * <p>
-	 * If {@link #isValid()} returns false this method will return null.
-	 *
-	 * @return ObjectId of this tree or null.
-	 * @since 4.3
-	 */
+	/// <summary>Get the tree's ObjectId.</summary>
+	/// <value>ObjectId of this tree or null.</value>
+	/// <remarks>If <see cref="DirCacheTree.IsValid"/> returns false this method will return null.</remarks>
 	public virtual global::NGit.ObjectId ObjectId => id;
 
-	/*
-	 * Get the tree's name within its parent.
-	 * <p>
-	 * This method is not very efficient and is primarily meant for debugging
-	 * and final output generation. Applications should try to avoid calling it,
-	 * and if invoked do so only once per interesting entry, where the name is
-	 * absolutely required for correct function.
-	 *
-	 * @return name of the tree. This does not contain any '/' characters.
-	 */
+	/// <summary>Get the tree's name within its parent.</summary>
+	/// <value>name of the tree. This does not contain any '/' characters.</value>
+	/// <remarks>
+	/// This method is not very efficient and is primarily meant for debugging
+	/// and final output generation. Applications should try to avoid calling it,
+	/// and if invoked do so only once per interesting entry, where the name is
+	/// absolutely required for correct function.
+	/// </remarks>
 	public virtual string NameString {
 		get {
 			ByteBuffer bb = ByteBuffer.Wrap(encodedName);
@@ -228,18 +214,18 @@ public class DirCacheTree {
 		}
 	}
 
-	/*
-	 * Get the tree's path within the repository.
-	 * <p>
-	 * This method is not very efficient and is primarily meant for debugging
-	 * and final output generation. Applications should try to avoid calling it,
-	 * and if invoked do so only once per interesting entry, where the name is
-	 * absolutely required for correct function.
-	 *
-	 * @return path of the tree, relative to the repository root. If this is not
-	 *         the root tree the path ends with '/'. The root tree's path string
-	 *         is the empty string ("").
-	 */
+	/// <summary>Get the tree's path within the repository.</summary>
+	/// <value>
+	/// path of the tree, relative to the repository root. If this is not
+	///         the root tree the path ends with '/'. The root tree's path string
+	///         is the empty string ("").
+	/// </value>
+	/// <remarks>
+	/// This method is not very efficient and is primarily meant for debugging
+	/// and final output generation. Applications should try to avoid calling it,
+	/// and if invoked do so only once per interesting entry, where the name is
+	/// absolutely required for correct function.
+	/// </remarks>
 	public virtual string PathString {
 		get {
 			StringBuilder r = new StringBuilder();
@@ -248,30 +234,27 @@ public class DirCacheTree {
 		}
 	}
 
-	/*
-	 * Write (if necessary) this tree to the object store.
-	 *
-	 * @param cache
-	 *            the complete cache from DirCache.
-	 * @param cIdx
-	 *            first position of <code>cache</code> that is a member of this
-	 *            tree. The path of <code>cache[cacheIdx].path</code> for the
-	 *            range <code>[0,pathOff-1)</code> matches the complete path of
-	 *            this tree, from the root of the repository.
-	 * @param pathOffset
-	 *            number of bytes of <code>cache[cacheIdx].path</code> that
-	 *            matches this tree's path. The value at array position
-	 *            <code>cache[cacheIdx].path[pathOff-1]</code> is always '/' if
-	 *            <code>pathOff</code> is &gt; 0.
-	 * @param ow
-	 *            the writer to use when serializing to the store.
-	 * @return identity of this tree.
-	 * @throws UnmergedPathException
-	 *             one or more paths contain higher-order stages (stage &gt; 0),
-	 *             which cannot be stored in a tree object.
-	 * @throws IOException
-	 *             an unexpected error occurred writing to the object store.
-	 */
+	/// <summary>Write (if necessary) this tree to the object store.</summary>
+	/// <param name="cache">the complete cache from DirCache.</param>
+	/// <param name="cIdx">
+	/// first position of <c>cache</c> that is a member of this
+	///            tree. The path of <c>cache[cacheIdx].path</c> for the
+	///            range <c>[0,pathOff-1)</c> matches the complete path of
+	///            this tree, from the root of the repository.
+	/// </param>
+	/// <param name="pathOffset">
+	/// number of bytes of <c>cache[cacheIdx].path</c> that
+	///            matches this tree's path. The value at array position
+	///            <c>cache[cacheIdx].path[pathOff-1]</c> is always '/' if
+	///            <c>pathOff</c> is &gt; 0.
+	/// </param>
+	/// <param name="ow">the writer to use when serializing to the store.</param>
+	/// <returns>identity of this tree.</returns>
+	/// <exception cref="UnmergedPathException">
+	/// one or more paths contain higher-order stages (stage &gt; 0),
+	///             which cannot be stored in a tree object.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">an unexpected error occurred writing to the object store.</exception>
 	internal virtual global::NGit.ObjectId WriteTree(DirCacheEntry[] cache, int cIdx, int pathOffset, ObjectInserter ow) {
 		if (id == null) {
 			int endIdx = cIdx + entrySpan;
@@ -356,25 +339,24 @@ public class DirCacheTree {
 		return a[aOff] == '/';
 	}
 
-	/*
-	 * Update (if necessary) this tree's entrySpan.
-	 *
-	 * @param cache
-	 *            the complete cache from DirCache.
-	 * @param cCnt
-	 *            number of entries in <code>cache</code> that are valid for
-	 *            iteration.
-	 * @param cIdx
-	 *            first position of <code>cache</code> that is a member of this
-	 *            tree. The path of <code>cache[cacheIdx].path</code> for the
-	 *            range <code>[0,pathOff-1)</code> matches the complete path of
-	 *            this tree, from the root of the repository.
-	 * @param pathOff
-	 *            number of bytes of <code>cache[cacheIdx].path</code> that
-	 *            matches this tree's path. The value at array position
-	 *            <code>cache[cacheIdx].path[pathOff-1]</code> is always '/' if
-	 *            <code>pathOff</code> is &gt; 0.
-	 */
+	/// <summary>Update (if necessary) this tree's entrySpan.</summary>
+	/// <param name="cache">the complete cache from DirCache.</param>
+	/// <param name="cCnt">
+	/// number of entries in <c>cache</c> that are valid for
+	///            iteration.
+	/// </param>
+	/// <param name="cIdx">
+	/// first position of <c>cache</c> that is a member of this
+	///            tree. The path of <c>cache[cacheIdx].path</c> for the
+	///            range <c>[0,pathOff-1)</c> matches the complete path of
+	///            this tree, from the root of the repository.
+	/// </param>
+	/// <param name="pathOff">
+	/// number of bytes of <c>cache[cacheIdx].path</c> that
+	///            matches this tree's path. The value at array position
+	///            <c>cache[cacheIdx].path[pathOff-1]</c> is always '/' if
+	///            <c>pathOff</c> is &gt; 0.
+	/// </param>
 	internal virtual void Validate(DirCacheEntry[] cache, int cCnt, int cIdx, int pathOff) {
 		if (entrySpan >= 0 && cIdx + entrySpan <= cCnt) {
 			// If we are valid, our children are also valid.

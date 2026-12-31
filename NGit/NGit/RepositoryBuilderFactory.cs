@@ -11,16 +11,12 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * A factory for {@link BaseRepositoryBuilder}s.
- * <p>
- * Note that a {@link BaseRepositoryBuilder} should be used only once to build a
- * repository. Otherwise subsequently built repositories may be built using
- * settings made for earlier built repositories.
- * </p>
- *
- * @since 5.6
- */
+/// <summary>A factory for <see cref="BaseRepositoryBuilder"/>s.</summary>
+/// <remarks>
+/// Note that a <see cref="BaseRepositoryBuilder"/> should be used only once to build a
+/// repository. Otherwise subsequently built repositories may be built using
+/// settings made for earlier built repositories.
+/// </remarks>
 public interface RepositoryBuilderFactory : Supplier<BaseRepositoryBuilder> {
 }
 

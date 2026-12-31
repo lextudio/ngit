@@ -12,18 +12,10 @@ namespace NGit.Dircache;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Thrown when JGit detects and refuses to use an invalid path
- *
- * @since 2.0
- */
+/// <summary>Thrown when JGit detects and refuses to use an invalid path</summary>
 public class InvalidPathException : System.ArgumentException {
-	/*
-	 * Constructor for InvalidPathException
-	 *
-	 * @param path
-	 *            the invalid path
-	 */
+	/// <summary>Constructor for InvalidPathException</summary>
+	/// <param name="path">the invalid path</param>
 	public InvalidPathException(string path) : this(JGitText.Get().invalidPath, path) {
 	}
 

@@ -16,36 +16,34 @@ using RawParseUtils = NGit.Util.RawParseUtils;
 using StopWalkException = NGit.Errors.StopWalkException;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Includes tree entries only if they match one or more configured paths.
- * <p>
- * Operates like {@link org.eclipse.jgit.treewalk.filter.PathFilter} but causes
- * the walk to abort as soon as the tree can no longer match any of the paths
- * within the group. This may bypass the boolean logic of a higher level AND or
- * OR group, but does improve performance for the common case of examining one
- * or more modified paths.
- * <p>
- * This filter is effectively an OR group around paths, with the early abort
- * feature described above.
- */
+/// <summary>Includes tree entries only if they match one or more configured paths.</summary>
+/// <remarks>
+/// <para>
+/// Operates like <see cref="PathFilter"/> but causes
+/// the walk to abort as soon as the tree can no longer match any of the paths
+/// within the group. This may bypass the boolean logic of a higher level AND or
+/// OR group, but does improve performance for the common case of examining one
+/// or more modified paths.
+/// </para><para>
+/// This filter is effectively an OR group around paths, with the early abort
+/// feature described above.</para>
+/// </remarks>
 public class PathFilterGroup {
-	/*
-	 * Create a collection of path filters from Java strings.
-	 * <p>
-	 * Path strings are relative to the root of the repository. If the user's
-	 * input should be assumed relative to a subdirectory of the repository the
-	 * caller must prepend the subdirectory's path prior to creating the filter.
-	 * <p>
-	 * Path strings use '/' to delimit directories on all platforms.
-	 * <p>
-	 * Paths may appear in any order within the collection. Sorting may be done
-	 * internally when the group is constructed if doing so will improve path
-	 * matching performance.
-	 *
-	 * @param paths
-	 *            the paths to test against. Must have at least one entry.
-	 * @return a new filter for the list of paths supplied.
-	 */
+	/// <summary>Create a collection of path filters from Java strings.</summary>
+	/// <param name="paths">the paths to test against. Must have at least one entry.</param>
+	/// <returns>a new filter for the list of paths supplied.</returns>
+	/// <remarks>
+	/// <para>
+	/// Path strings are relative to the root of the repository. If the user's
+	/// input should be assumed relative to a subdirectory of the repository the
+	/// caller must prepend the subdirectory's path prior to creating the filter.
+	/// </para><para>
+	/// Path strings use '/' to delimit directories on all platforms.
+	/// </para><para>
+	/// Paths may appear in any order within the collection. Sorting may be done
+	/// internally when the group is constructed if doing so will improve path
+	/// matching performance.</para>
+	/// </remarks>
 	public static TreeFilter CreateFromStrings(Collection<string> paths) {
 		if (paths.IsEmpty()) {
 			throw new System.ArgumentException(JGitText.Get().atLeastOnePathIsRequired);
@@ -58,22 +56,20 @@ public class PathFilterGroup {
 		return Create(p);
 	}
 
-	/*
-	 * Create a collection of path filters from Java strings.
-	 * <p>
-	 * Path strings are relative to the root of the repository. If the user's
-	 * input should be assumed relative to a subdirectory of the repository the
-	 * caller must prepend the subdirectory's path prior to creating the filter.
-	 * <p>
-	 * Path strings use '/' to delimit directories on all platforms.
-	 * <p>
-	 * Paths may appear in any order. Sorting may be done internally when the
-	 * group is constructed if doing so will improve path matching performance.
-	 *
-	 * @param paths
-	 *            the paths to test against. Must have at least one entry.
-	 * @return a new filter for the paths supplied.
-	 */
+	/// <summary>Create a collection of path filters from Java strings.</summary>
+	/// <param name="paths">the paths to test against. Must have at least one entry.</param>
+	/// <returns>a new filter for the paths supplied.</returns>
+	/// <remarks>
+	/// <para>
+	/// Path strings are relative to the root of the repository. If the user's
+	/// input should be assumed relative to a subdirectory of the repository the
+	/// caller must prepend the subdirectory's path prior to creating the filter.
+	/// </para><para>
+	/// Path strings use '/' to delimit directories on all platforms.
+	/// </para><para>
+	/// Paths may appear in any order. Sorting may be done internally when the
+	/// group is constructed if doing so will improve path matching performance.</para>
+	/// </remarks>
 	public static TreeFilter CreateFromStrings(params string[] paths) {
 		if (paths.Length == 0) {
 			throw new System.ArgumentException(JGitText.Get().atLeastOnePathIsRequired);
@@ -86,17 +82,14 @@ public class PathFilterGroup {
 		return Create(p);
 	}
 
-	/*
-	 * Create a collection of path filters.
-	 * <p>
-	 * Paths may appear in any order within the collection. Sorting may be done
-	 * internally when the group is constructed if doing so will improve path
-	 * matching performance.
-	 *
-	 * @param paths
-	 *            the paths to test against. Must have at least one entry.
-	 * @return a new filter for the list of paths supplied.
-	 */
+	/// <summary>Create a collection of path filters.</summary>
+	/// <param name="paths">the paths to test against. Must have at least one entry.</param>
+	/// <returns>a new filter for the list of paths supplied.</returns>
+	/// <remarks>
+	/// Paths may appear in any order within the collection. Sorting may be done
+	/// internally when the group is constructed if doing so will improve path
+	/// matching performance.
+	/// </remarks>
 	public static TreeFilter Create(Collection<PathFilter> paths) {
 		if (paths.IsEmpty()) {
 			throw new System.ArgumentException(JGitText.Get().atLeastOnePathIsRequired);

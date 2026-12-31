@@ -26,12 +26,8 @@ using ObjectReader = NGit.ObjectReader;
 using ProgressMonitor = NGit.ProgressMonitor;
 using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 
-/*
- * Show changes between commits, commit and working tree, etc.
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-diff.html"
- *      >Git documentation about diff</a>
- */
+/// <summary>Show changes between commits, commit and working tree, etc.</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-diff.html"/>
 public class DiffCommand : GitCommand<List<DiffEntry>> {
 	private AbstractTreeIterator oldTree;
 
@@ -55,25 +51,19 @@ public class DiffCommand : GitCommand<List<DiffEntry>> {
 
 	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
 
-	/*
-	 * Constructor for DiffCommand
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Constructor for DiffCommand</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	protected internal DiffCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	private global::NGit.Diff.DiffFormatter DiffFormatter => @out != null && !showNameAndStatusOnly && !showNameOnly ? new global::NGit.Diff.DiffFormatter(new BufferedOutputStream(@out)) : new global::NGit.Diff.DiffFormatter(NullOutputStream.INSTANCE);
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code Diff} command with all the options and parameters
-	 * collected by the setter methods (e.g. {@link #setCached(boolean)} of this
-	 * class. Each instance of this class should only be used for one invocation
-	 * of the command. Don't call this method twice on an instance.
-	 */
+	/// <summary>
+	/// Executes the <c>Diff</c> command with all the options and parameters
+	/// collected by the setter methods (e.g. <see cref="DiffCommand.SetCached"/> of this
+	/// class. Each instance of this class should only be used for one invocation
+	/// of the command. Don't call this method twice on an instance.
+	/// </summary>
 	public override List<DiffEntry> Call() {
 		try {
 			using (global::NGit.Diff.DiffFormatter diffFmt = DiffFormatter)
@@ -128,136 +118,93 @@ public class DiffCommand : GitCommand<List<DiffEntry>> {
 		}
 	}
 
-	/*
-	 * Whether to view the changes staged for the next commit
-	 *
-	 * @param cached
-	 *            whether to view the changes staged for the next commit
-	 * @return this instance
-	 */
+	/// <summary>Whether to view the changes staged for the next commit</summary>
+	/// <param name="cached">whether to view the changes staged for the next commit</param>
+	/// <returns>this instance</returns>
 	public virtual DiffCommand SetCached(bool cached) {
 		this.cached = cached;
 		return this;
 	}
 
-	/*
-	 * Set path filter
-	 *
-	 * @param pathFilter
-	 *            parameter, used to limit the diff to the named path
-	 * @return this instance
-	 */
+	/// <summary>Set path filter</summary>
+	/// <param name="pathFilter">parameter, used to limit the diff to the named path</param>
+	/// <returns>this instance</returns>
 	public virtual DiffCommand SetPathFilter(TreeFilter pathFilter) {
 		this.pathFilter = pathFilter;
 		return this;
 	}
 
-	/*
-	 * Set old tree
-	 *
-	 * @param oldTree
-	 *            the previous state
-	 * @return this instance
-	 */
+	/// <summary>Set old tree</summary>
+	/// <param name="oldTree">the previous state</param>
+	/// <returns>this instance</returns>
 	public virtual DiffCommand SetOldTree(AbstractTreeIterator oldTree) {
 		this.oldTree = oldTree;
 		return this;
 	}
 
-	/*
-	 * Set new tree
-	 *
-	 * @param newTree
-	 *            the updated state
-	 * @return this instance
-	 */
+	/// <summary>Set new tree</summary>
+	/// <param name="newTree">the updated state</param>
+	/// <returns>this instance</returns>
 	public virtual DiffCommand SetNewTree(AbstractTreeIterator newTree) {
 		this.newTree = newTree;
 		return this;
 	}
 
-	/*
-	 * Set whether to return only names and status of changed files
-	 *
-	 * @param showNameAndStatusOnly
-	 *            whether to return only names and status of changed files
-	 * @return this instance
-	 */
+	/// <summary>Set whether to return only names and status of changed files</summary>
+	/// <param name="showNameAndStatusOnly">whether to return only names and status of changed files</param>
+	/// <returns>this instance</returns>
 	public virtual DiffCommand SetShowNameAndStatusOnly(bool showNameAndStatusOnly) {
 		this.showNameAndStatusOnly = showNameAndStatusOnly;
 		return this;
 	}
 
-	/*
-	 * Set whether to return only names of changed files
-	 *
-	 * @param showNameOnly
-	 *            whether to return only names files
-	 * @return this instance
-	 * @since 6.4
-	 */
+	/// <summary>Set whether to return only names of changed files</summary>
+	/// <param name="showNameOnly">whether to return only names files</param>
+	/// <returns>this instance</returns>
 	public virtual DiffCommand SetShowNameOnly(bool showNameOnly) {
 		this.showNameOnly = showNameOnly;
 		return this;
 	}
 
-	/*
-	 * Set output stream
-	 *
-	 * @param out
-	 *            the stream to write line data
-	 * @return this instance
-	 */
+	/// <summary>Set output stream</summary>
+	/// <param name="out">the stream to write line data</param>
+	/// <returns>this instance</returns>
 	public virtual DiffCommand SetOutputStream(OutputStream @out) {
 		this.@out = @out;
 		return this;
 	}
 
-	/*
-	 * Set number of context lines instead of the usual three.
-	 *
-	 * @param contextLines
-	 *            the number of context lines
-	 * @return this instance
-	 */
+	/// <summary>Set number of context lines instead of the usual three.</summary>
+	/// <param name="contextLines">the number of context lines</param>
+	/// <returns>this instance</returns>
 	public virtual DiffCommand SetContextLines(int contextLines) {
 		this.contextLines = contextLines;
 		return this;
 	}
 
-	/*
-	 * Set the given source prefix instead of "a/".
-	 *
-	 * @param sourcePrefix
-	 *            the prefix
-	 * @return this instance
-	 */
+	/// <summary>Set the given source prefix instead of "a/".</summary>
+	/// <param name="sourcePrefix">the prefix</param>
+	/// <returns>this instance</returns>
 	public virtual DiffCommand SetSourcePrefix(string sourcePrefix) {
 		this.sourcePrefix = sourcePrefix;
 		return this;
 	}
 
-	/*
-	 * Set the given destination prefix instead of "b/".
-	 *
-	 * @param destinationPrefix
-	 *            the prefix
-	 * @return this instance
-	 */
+	/// <summary>Set the given destination prefix instead of "b/".</summary>
+	/// <param name="destinationPrefix">the prefix</param>
+	/// <returns>this instance</returns>
 	public virtual DiffCommand SetDestinationPrefix(string destinationPrefix) {
 		this.destinationPrefix = destinationPrefix;
 		return this;
 	}
 
-	/*
-	 * The progress monitor associated with the diff operation. By default, this
-	 * is set to <code>NullProgressMonitor</code>
-	 *
-	 * @see NullProgressMonitor
-	 * @param monitor
-	 *            a progress monitor
-	 * @return this instance
-	 */
+	/// <summary>
+	/// The progress monitor associated with the diff operation. By default, this
+	/// is set to <c>NullProgressMonitor</c>
+	/// </summary>
+	/// <seealso cref="NullProgressMonitor"/>
+	/// <param name="monitor">a progress monitor</param>
+	/// <returns>this instance</returns>
 	public virtual DiffCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.INSTANCE;

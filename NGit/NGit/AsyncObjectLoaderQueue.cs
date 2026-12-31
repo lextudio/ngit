@@ -10,72 +10,67 @@
 namespace NGit;
 
 using Sharpen;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 
-/*
- * Queue to open objects asynchronously.
- *
- * A queue may perform background decompression of objects and supply them
- * (possibly out-of-order) to the application.
- *
- * @param <T>
- *            type of identifier supplied to the call that made the queue.
- */
+/// <summary>
+/// Queue to open objects asynchronously.
+///
+/// A queue may perform background decompression of objects and supply them
+/// (possibly out-of-order) to the application.
+/// </summary>
+/// <typeparam name="T">type of identifier supplied to the call that made the queue.</typeparam>
 public interface AsyncObjectLoaderQueue<out T> : AsyncOperation where T : global::NGit.ObjectId {
-	/*
-	 * Position this queue onto the next available result.
-	 *
-	 * Even if this method returns true, {@link #open()} may still throw
-	 * {@link org.eclipse.jgit.errors.MissingObjectException} if the underlying
-	 * object database was concurrently modified and the current object is no
-	 * longer available.
-	 *
-	 * @return true if there is a result available; false if the queue has
-	 *         finished its input iteration.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the object does not exist. If the implementation is retaining
-	 *             the application's objects {@link #getCurrent()} will be the
-	 *             current object that is missing. There may be more results
-	 *             still available, so the caller should continue invoking next
-	 *             to examine another result.
-	 * @throws java.io.IOException
-	 *             the object store cannot be accessed.
-	 */
+	/// <summary>
+	/// Position this queue onto the next available result.
+	///
+	/// Even if this method returns true, <see cref="AsyncObjectLoaderQueue{T}.Open"/> may still throw
+	/// <see cref="MissingObjectException"/> if the underlying
+	/// object database was concurrently modified and the current object is no
+	/// longer available.
+	/// </summary>
+	/// <returns>
+	/// true if there is a result available; false if the queue has
+	///         finished its input iteration.
+	/// </returns>
+	/// <exception cref="MissingObjectException">
+	/// the object does not exist. If the implementation is retaining
+	///             the application's objects <see cref="AsyncObjectLoaderQueue{T}.Current"/> will be the
+	///             current object that is missing. There may be more results
+	///             still available, so the caller should continue invoking next
+	///             to examine another result.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">the object store cannot be accessed.</exception>
 	bool Next();
 
-	/*
-	 * Get the current object, null if the implementation lost track.
-	 *
-	 * @return the current object, null if the implementation lost track.
-	 *         Implementations may for performance reasons discard the caller's
-	 *         ObjectId and provider their own through {@link #getObjectId()}.
-	 */
+	/// <summary>Get the current object, null if the implementation lost track.</summary>
+	/// <value>
+	/// the current object, null if the implementation lost track.
+	///         Implementations may for performance reasons discard the caller's
+	///         ObjectId and provider their own through <see cref="AsyncObjectLoaderQueue{T}.ObjectId"/>.
+	/// </value>
 	T Current { get; }
 
-	/*
-	 * Get the ObjectId of the current object. Never null.
-	 *
-	 * @return the ObjectId of the current object. Never null.
-	 */
+	/// <summary>Get the ObjectId of the current object. Never null.</summary>
+	/// <value>the ObjectId of the current object. Never null.</value>
 	global::NGit.ObjectId ObjectId { get; }
 
-	/*
-	 * Obtain a loader to read the object.
-	 *
-	 * This method can only be invoked once per result
-	 *
-	 * Due to race conditions with a concurrent modification of the underlying
-	 * object database, an object may be unavailable when this method is
-	 * invoked, even though next returned successfully.
-	 *
-	 * @return the ObjectLoader to read this object. Never null.
-	 * @throws MissingObjectException
-	 *             the object does not exist. If the implementation is retaining
-	 *             the application's objects {@link #getCurrent()} will be the
-	 *             current object that is missing. There may be more results
-	 *             still available, so the caller should continue invoking next
-	 *             to examine another result.
-	 * @throws java.io.IOException
-	 *             the object store cannot be accessed.
-	 */
+	/// <summary>
+	/// Obtain a loader to read the object.
+	///
+	/// This method can only be invoked once per result
+	///
+	/// Due to race conditions with a concurrent modification of the underlying
+	/// object database, an object may be unavailable when this method is
+	/// invoked, even though next returned successfully.
+	/// </summary>
+	/// <returns>the ObjectLoader to read this object. Never null.</returns>
+	/// <exception cref="MissingObjectException">
+	/// the object does not exist. If the implementation is retaining
+	///             the application's objects <see cref="AsyncObjectLoaderQueue{T}.Current"/> will be the
+	///             current object that is missing. There may be more results
+	///             still available, so the caller should continue invoking next
+	///             to examine another result.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">the object store cannot be accessed.</exception>
 	ObjectLoader Open();
 }

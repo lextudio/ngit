@@ -15,40 +15,37 @@ using DiffConfig = NGit.Diff.DiffConfig;
 using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Updates the internal path filter to follow copy/renames.
- * <p>
- * This is a special filter that performs {@code AND(path, ANY_DIFF)}, but also
- * triggers rename detection so that the path node is updated to include a prior
- * file name as the RevWalk traverses history.
- *
- * The renames found will be reported to a
- * {@link org.eclipse.jgit.revwalk.RenameCallback} if one is set.
- * <p>
- * Results with this filter are unpredictable if the path being followed is a
- * subdirectory.
- */
+/// <summary>Updates the internal path filter to follow copy/renames.</summary>
+/// <remarks>
+/// <para>
+/// This is a special filter that performs <c>AND(path, ANY_DIFF)</c>, but also
+/// triggers rename detection so that the path node is updated to include a prior
+/// file name as the RevWalk traverses history.
+///
+/// The renames found will be reported to a
+/// <see cref="RenameCallback"/> if one is set.
+/// </para><para>
+/// Results with this filter are unpredictable if the path being followed is a
+/// subdirectory.</para>
+/// </remarks>
 public class FollowFilter : TreeFilter {
-	/*
-	 * Create a new tree filter for a user supplied path.
-	 * <p>
-	 * Path strings are relative to the root of the repository. If the user's
-	 * input should be assumed relative to a subdirectory of the repository the
-	 * caller must prepend the subdirectory's path prior to creating the filter.
-	 * <p>
-	 * Path strings use '/' to delimit directories on all platforms.
-	 *
-	 * @param path
-	 *            the path to filter on. Must not be the empty string. All
-	 *            trailing '/' characters will be trimmed before string's length
-	 *            is checked or is used as part of the constructed filter.
-	 * @param cfg
-	 *            diff config specifying rename detection options.
-	 * @return a new filter for the requested path.
-	 * @throws java.lang.IllegalArgumentException
-	 *             the path supplied was the empty string.
-	 * @since 3.0
-	 */
+	/// <summary>Create a new tree filter for a user supplied path.</summary>
+	/// <param name="path">
+	/// the path to filter on. Must not be the empty string. All
+	///            trailing '/' characters will be trimmed before string's length
+	///            is checked or is used as part of the constructed filter.
+	/// </param>
+	/// <param name="cfg">diff config specifying rename detection options.</param>
+	/// <returns>a new filter for the requested path.</returns>
+	/// <exception cref="System.ArgumentException">the path supplied was the empty string.</exception>
+	/// <remarks>
+	/// <para>
+	/// Path strings are relative to the root of the repository. If the user's
+	/// input should be assumed relative to a subdirectory of the repository the
+	/// caller must prepend the subdirectory's path prior to creating the filter.
+	/// </para><para>
+	/// Path strings use '/' to delimit directories on all platforms.</para>
+	/// </remarks>
 	public static FollowFilter Create(string path, DiffConfig cfg) {
 		return new FollowFilter(ChangedPathTreeFilter.Create(path), cfg);
 	}
@@ -64,11 +61,8 @@ public class FollowFilter : TreeFilter {
 		this.cfg = cfg;
 	}
 
-	/*
-	 * Get the path this filter matches.
-	 *
-	 * @return the path this filter matches.
-	 */
+	/// <summary>Get the path this filter matches.</summary>
+	/// <value>the path this filter matches.</value>
 	public virtual string Path => path.Paths.Get(0);
 
 	public override bool Include(TreeWalk walker) {
@@ -85,7 +79,7 @@ public class FollowFilter : TreeFilter {
 
 	public override Optional<Set<byte[]>> PathsBestEffort => path.PathsBestEffort;
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override TreeFilter Clone() {
 		return new FollowFilter(path.Clone(), cfg);
 	}
@@ -94,22 +88,15 @@ public class FollowFilter : TreeFilter {
 		return "(FOLLOW(" + path.ToString() + "))";
 	}
 
-	/*
-	 * Get the callback to which renames are reported.
-	 *
-	 * @return the callback to which renames are reported, or <code>null</code>
-	 *         if none
-	 */
+	/// <summary>Get the callback to which renames are reported.</summary>
+	/// <value>
+	/// the callback to which renames are reported, or <c>null</c>
+	///         if none
+	/// </value>
 	public virtual global::NGit.Revwalk.RenameCallback RenameCallback {
 		get {
 			return renameCallback;
 		}
-		/*
-		 * Sets the callback to which renames shall be reported.
-		 *
-		 * @param callback
-		 *            the callback to use
-		 */
 		set {
 			renameCallback = value;
 		}

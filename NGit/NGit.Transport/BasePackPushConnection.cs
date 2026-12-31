@@ -23,55 +23,40 @@ using TooLargeObjectInPackException = NGit.Errors.TooLargeObjectInPackException;
 using TooLargePackException = NGit.Errors.TooLargePackException;
 using TransportException = NGit.Errors.TransportException;
 
-/*
- * Push implementation using the native Git pack transfer service.
- * <p>
- * This is the canonical implementation for transferring objects to the remote
- * repository from the local repository by talking to the 'git-receive-pack'
- * service. Objects are packed on the local side into a pack file and then sent
- * to the remote repository.
- * <p>
- * This connection requires only a bi-directional pipe or socket, and thus is
- * easily wrapped up into a local process pipe, anonymous TCP socket, or a
- * command executed through an SSH tunnel.
- * <p>
- * This implementation honors
- * {@link org.eclipse.jgit.transport.Transport#isPushThin()} option.
- * <p>
- * Concrete implementations should just call
- * {@link #init(java.io.InputStream, java.io.OutputStream)} and
- * {@link #readAdvertisedRefs()} methods in constructor or before any use. They
- * should also handle resources releasing in {@link #close()} method if needed.
- */
+/// <summary>Push implementation using the native Git pack transfer service.</summary>
+/// <remarks>
+/// <para>
+/// This is the canonical implementation for transferring objects to the remote
+/// repository from the local repository by talking to the 'git-receive-pack'
+/// service. Objects are packed on the local side into a pack file and then sent
+/// to the remote repository.
+/// </para><para>
+/// This connection requires only a bi-directional pipe or socket, and thus is
+/// easily wrapped up into a local process pipe, anonymous TCP socket, or a
+/// command executed through an SSH tunnel.
+/// </para><para>
+/// This implementation honors
+/// <see cref="Transport.IsPushThin"/> option.
+/// </para><para>
+/// Concrete implementations should just call
+/// <see cref="BasePackConnection.Init"/> and
+/// <see cref="BasePackConnection.ReadAdvertisedRefs"/> methods in constructor or before any use. They
+/// should also handle resources releasing in <c>close()</c> method if needed.</para>
+/// </remarks>
 public abstract class BasePackPushConnection : BasePackConnection, PushConnection {
-	/*
-	 * The client expects a status report after the server processes the pack.
-	 * @since 2.0
-	 */
+	/// <summary>The client expects a status report after the server processes the pack.</summary>
 	public const string CAPABILITY_REPORT_STATUS = "report-status";
 
-	/*
-	 * The server supports deleting refs.
-	 * @since 2.0
-	 */
+	/// <summary>The server supports deleting refs.</summary>
 	public const string CAPABILITY_DELETE_REFS = "delete-refs";
 
-	/*
-	 * The server supports packs with OFS deltas.
-	 * @since 2.0
-	 */
+	/// <summary>The server supports packs with OFS deltas.</summary>
 	public const string CAPABILITY_OFS_DELTA = "ofs-delta";
 
-	/*
-	 * The client supports using the 64K side-band for progress messages.
-	 * @since 2.0
-	 */
+	/// <summary>The client supports using the 64K side-band for progress messages.</summary>
 	public const string CAPABILITY_SIDE_BAND_64K = "side-band-64k";
 
-	/*
-	 * The server supports the receiving of push options.
-	 * @since 4.5
-	 */
+	/// <summary>The server supports the receiving of push options.</summary>
 	public const string CAPABILITY_PUSH_OPTIONS = "push-options";
 
 	private readonly bool thinPack;
@@ -80,7 +65,7 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 
 	private readonly bool useBitmaps;
 
-	/* A list of option strings associated with this push. */
+	/// <summary>A list of option strings associated with this push.</summary>
 	private List<string> pushOptions;
 
 	private bool capableAtomic;
@@ -99,15 +84,11 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 
 	private bool writePack;
 
-	/* Time in milliseconds spent transferring the pack data. */
+	/// <summary>Time in milliseconds spent transferring the pack data.</summary>
 	private long packTransferTime;
 
-	/*
-	 * Create a new connection to push using the native git transport.
-	 *
-	 * @param packTransport
-	 *            the transport.
-	 */
+	/// <summary>Create a new connection to push using the native git transport.</summary>
+	/// <param name="packTransport">the transport.</param>
 	public BasePackPushConnection(PackTransport packTransport) : base(packTransport) {
 		thinPack = transport.IsPushThin;
 		atomic = transport.IsPushAtomic;
@@ -151,19 +132,11 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 		return te;
 	}
 
-	/*
-	 * Push one or more objects and update the remote repository.
-	 *
-	 * @param monitor
-	 *            progress monitor to receive status updates.
-	 * @param refUpdates
-	 *            update commands to be applied to the remote repository.
-	 * @param outputStream
-	 *            output stream to write sideband messages to
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             if any exception occurs.
-	 * @since 3.0
-	 */
+	/// <summary>Push one or more objects and update the remote repository.</summary>
+	/// <param name="monitor">progress monitor to receive status updates.</param>
+	/// <param name="refUpdates">update commands to be applied to the remote repository.</param>
+	/// <param name="outputStream">output stream to write sideband messages to</param>
+	/// <exception cref="TransportException">if any exception occurs.</exception>
 	protected internal virtual void DoPush(ProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates, OutputStream outputStream) {
 		System.Exception suppressedThrowable = null;
 		try {
@@ -409,19 +382,11 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 		}
 	}
 
-	/*
-	 * Gets the list of option strings associated with this push.
-	 *
-	 * @return pushOptions
-	 * @since 4.5
-	 */
+	/// <summary>Gets the list of option strings associated with this push.</summary>
+	/// <value>pushOptions</value>
 	public virtual List<string> PushOptions => pushOptions;
 
-	/*
-	 * Whether to use bitmaps for push.
-	 *
-	 * @return true if push use bitmaps.
-	 * @since 6.4
-	 */
+	/// <summary>Whether to use bitmaps for push.</summary>
+	/// <value>true if push use bitmaps.</value>
 	public virtual bool IsUseBitmaps => useBitmaps;
 }

@@ -15,151 +15,122 @@ using JGitText = NGit.Internal.JGitText;
 using WindowCacheConfig = NGit.Storage.File.WindowCacheConfig;
 using WindowCacheStats = NGit.Storage.File.WindowCacheStats;
 
-/*
- * Caches slices of a {@link org.eclipse.jgit.internal.storage.file.Pack} in
- * memory for faster read access.
- * <p>
- * The WindowCache serves as a Java based "buffer cache", loading segments of a
- * PackFile into the JVM heap prior to use. As JGit often wants to do reads of
- * only tiny slices of a file, the WindowCache tries to smooth out these tiny
- * reads into larger block-sized IO operations.
- * <p>
- * Whenever a cache miss occurs, {@link #load(Pack, long)} is invoked by
- * exactly one thread for the given <code>(PackFile,position)</code> key tuple.
- * This is ensured by an array of locks, with the tuple hashed to a lock
- * instance.
- * <p>
- * During a miss, older entries are evicted from the cache so long as
- * {@link #isFull()} returns true.
- * <p>
- * Its too expensive during object access to be 100% accurate with a least
- * recently used (LRU) algorithm. Strictly ordering every read is a lot of
- * overhead that typically doesn't yield a corresponding benefit to the
- * application.
- * <p>
- * This cache implements a loose LRU policy by randomly picking a window
- * comprised of roughly 10% of the cache, and evicting the oldest accessed entry
- * within that window.
- * <p>
- * Entities created by the cache are held under SoftReferences if option
- * {@code core.packedGitUseStrongRefs} is set to {@code false} in the git config
- * (this is the default) or by calling
- * {@link WindowCacheConfig#setPackedGitUseStrongRefs(boolean)}, permitting the
- * Java runtime's garbage collector to evict entries when heap memory gets low.
- * Most JREs implement a loose least recently used algorithm for this eviction.
- * When this option is set to {@code true} strong references are used which
- * means that Java gc cannot evict the WindowCache to reclaim memory. On the
- * other hand this provides more predictable performance since the cache isn't
- * flushed when used heap comes close to the maximum heap size.
- * <p>
- * The internal hash table does not expand at runtime, instead it is fixed in
- * size at cache creation time. The internal lock table used to gate load
- * invocations is also fixed in size.
- * <p>
- * The key tuple is passed through to methods as a pair of parameters rather
- * than as a single Object, thus reducing the transient memory allocations of
- * callers. It is more efficient to avoid the allocation, as we can't be 100%
- * sure that a JIT would be able to stack-allocate a key tuple.
- * <p>
- * This cache has an implementation rule such that:
- * <ul>
- * <li>{@link #load(Pack, long)} is invoked by at most one thread at a time
- * for a given <code>(PackFile,position)</code> tuple.</li>
- * <li>For every <code>load()</code> invocation there is exactly one
- * {@link #createRef(Pack, long, ByteWindow)} invocation to wrap a
- * SoftReference or a StrongReference around the cached entity.</li>
- * <li>For every Reference created by <code>createRef()</code> there will be
- * exactly one call to {@link #clear(PageRef)} to cleanup any resources associated
- * with the (now expired) cached entity.</li>
- * </ul>
- * <p>
- * Therefore, it is safe to perform resource accounting increments during the
- * {@link #load(Pack, long)} or
- * {@link #createRef(Pack, long, ByteWindow)} methods, and matching
- * decrements during {@link #clear(PageRef)}. Implementors may need to override
- * {@link #createRef(Pack, long, ByteWindow)} in order to embed additional
- * accounting information into an implementation specific
- * {@link org.eclipse.jgit.internal.storage.file.WindowCache.PageRef} subclass, as
- * the cached entity may have already been evicted by the JRE's garbage
- * collector.
- * <p>
- * To maintain higher concurrency workloads, during eviction only one thread
- * performs the eviction work, while other threads can continue to insert new
- * objects in parallel. This means that the cache can be temporarily over limit,
- * especially if the nominated eviction thread is being starved relative to the
- * other threads.
- */
+/// <summary>
+/// Caches slices of a <see cref="Pack"/> in
+/// memory for faster read access.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The WindowCache serves as a Java based "buffer cache", loading segments of a
+/// PackFile into the JVM heap prior to use. As JGit often wants to do reads of
+/// only tiny slices of a file, the WindowCache tries to smooth out these tiny
+/// reads into larger block-sized IO operations.
+/// </para><para>
+/// Whenever a cache miss occurs, <c>load(Pack, long)</c> is invoked by
+/// exactly one thread for the given <c>(PackFile,position)</c> key tuple.
+/// This is ensured by an array of locks, with the tuple hashed to a lock
+/// instance.
+/// </para><para>
+/// During a miss, older entries are evicted from the cache so long as
+/// <c>isFull()</c> returns true.
+/// </para><para>
+/// Its too expensive during object access to be 100% accurate with a least
+/// recently used (LRU) algorithm. Strictly ordering every read is a lot of
+/// overhead that typically doesn't yield a corresponding benefit to the
+/// application.
+/// </para><para>
+/// This cache implements a loose LRU policy by randomly picking a window
+/// comprised of roughly 10% of the cache, and evicting the oldest accessed entry
+/// within that window.
+/// </para><para>
+/// Entities created by the cache are held under SoftReferences if option
+/// <c>core.packedGitUseStrongRefs</c> is set to <c>false</c> in the git config
+/// (this is the default) or by calling
+/// <see cref="WindowCacheConfig.IsPackedGitUseStrongRefs"/>, permitting the
+/// Java runtime's garbage collector to evict entries when heap memory gets low.
+/// Most JREs implement a loose least recently used algorithm for this eviction.
+/// When this option is set to <c>true</c> strong references are used which
+/// means that Java gc cannot evict the WindowCache to reclaim memory. On the
+/// other hand this provides more predictable performance since the cache isn't
+/// flushed when used heap comes close to the maximum heap size.
+/// </para><para>
+/// The internal hash table does not expand at runtime, instead it is fixed in
+/// size at cache creation time. The internal lock table used to gate load
+/// invocations is also fixed in size.
+/// </para><para>
+/// The key tuple is passed through to methods as a pair of parameters rather
+/// than as a single Object, thus reducing the transient memory allocations of
+/// callers. It is more efficient to avoid the allocation, as we can't be 100%
+/// sure that a JIT would be able to stack-allocate a key tuple.
+/// </para><para>
+/// This cache has an implementation rule such that:
+/// </para><list type="bullet">
+/// <item><description><c>load(Pack, long)</c> is invoked by at most one thread at a time
+/// for a given <c>(PackFile,position)</c> tuple.</description></item>
+/// <item><description>For every <c>load()</c> invocation there is exactly one
+/// <c>createRef(Pack, long, ByteWindow)</c> invocation to wrap a
+/// SoftReference or a StrongReference around the cached entity.</description></item>
+/// <item><description>For every Reference created by <c>createRef()</c> there will be
+/// exactly one call to <c>clear(PageRef)</c> to cleanup any resources associated
+/// with the (now expired) cached entity.</description></item>
+/// </list>
+/// <para>
+/// Therefore, it is safe to perform resource accounting increments during the
+/// <c>load(Pack, long)</c> or
+/// <c>createRef(Pack, long, ByteWindow)</c> methods, and matching
+/// decrements during <c>clear(PageRef)</c>. Implementors may need to override
+/// <c>createRef(Pack, long, ByteWindow)</c> in order to embed additional
+/// accounting information into an implementation specific
+/// <c>org.eclipse.jgit.internal.storage.file.WindowCache.PageRef</c> subclass, as
+/// the cached entity may have already been evicted by the JRE's garbage
+/// collector.
+/// </para><para>
+/// To maintain higher concurrency workloads, during eviction only one thread
+/// performs the eviction work, while other threads can continue to insert new
+/// objects in parallel. This means that the cache can be temporarily over limit,
+/// especially if the nominated eviction thread is being starved relative to the
+/// other threads.</para>
+/// </remarks>
 public class WindowCache {
-	/*
-	 * Record statistics for a cache
-	 */
+	/// <summary>Record statistics for a cache</summary>
 	internal interface StatsRecorder {
-		/*
-		 * Record cache hits. Called when cache returns a cached entry.
-		 *
-		 * @param count
-		 *            number of cache hits to record
-		 */
+		/// <summary>Record cache hits. Called when cache returns a cached entry.</summary>
+		/// <param name="count">number of cache hits to record</param>
 		void RecordHits(int count);
 
-		/*
-		 * Record cache misses. Called when the cache returns an entry which had
-		 * to be loaded.
-		 *
-		 * @param count
-		 *            number of cache misses to record
-		 */
+		/// <summary>
+		/// Record cache misses. Called when the cache returns an entry which had
+		/// to be loaded.
+		/// </summary>
+		/// <param name="count">number of cache misses to record</param>
 		void RecordMisses(int count);
 
-		/*
-		 * Record a successful load of a cache entry
-		 *
-		 * @param loadTimeNanos
-		 *            time to load a cache entry
-		 */
+		/// <summary>Record a successful load of a cache entry</summary>
+		/// <param name="loadTimeNanos">time to load a cache entry</param>
 		void RecordLoadSuccess(long loadTimeNanos);
 
-		/*
-		 * Record a failed load of a cache entry
-		 *
-		 * @param loadTimeNanos
-		 *            time used trying to load a cache entry
-		 */
+		/// <summary>Record a failed load of a cache entry</summary>
+		/// <param name="loadTimeNanos">time used trying to load a cache entry</param>
 		void RecordLoadFailure(long loadTimeNanos);
 
-		/*
-		 * Record cache evictions due to the cache evictions strategy
-		 *
-		 * @param count
-		 *            number of evictions to record
-		 */
+		/// <summary>Record cache evictions due to the cache evictions strategy</summary>
+		/// <param name="count">number of evictions to record</param>
 		void RecordEvictions(int count);
 
-		/*
-		 * Record files opened by cache
-		 *
-		 * @param delta
-		 *            delta of number of files opened by cache
-		 */
+		/// <summary>Record files opened by cache</summary>
+		/// <param name="delta">delta of number of files opened by cache</param>
 		void RecordOpenFiles(int delta);
 
-		/*
-		 * Record cached bytes
-		 *
-		 * @param pack
-		 *            pack file the bytes are read from
-		 *
-		 * @param delta
-		 *            delta of cached bytes
-		 */
+		/// <summary>Record cached bytes</summary>
+		/// <param name="pack">pack file the bytes are read from</param>
+		/// <param name="delta">delta of cached bytes</param>
 		void RecordOpenBytes(Pack pack, int delta);
 
-		/*
-		 * Returns a snapshot of this recorder's stats. Note that this may be an
-		 * inconsistent view, as it may be interleaved with update operations.
-		 *
-		 * @return a snapshot of this recorder's stats
-		 */
+		/// <summary>
+		/// Returns a snapshot of this recorder's stats. Note that this may be an
+		/// inconsistent view, as it may be interleaved with update operations.
+		/// </summary>
+		/// <value>a snapshot of this recorder's stats</value>
 		WindowCacheStats Stats { get; }
 	}
 
@@ -182,9 +153,7 @@ public class WindowCache {
 
 		internal readonly Map<string, LongAdder> openByteCountPerRepository;
 
-		/*
-		 * Constructs an instance with all counts initialized to zero.
-		 */
+		/// <summary>Constructs an instance with all counts initialized to zero.</summary>
 		public StatsRecorderImpl() {
 			hitCount = new LongAdder();
 			missCount = new LongAdder();
@@ -286,20 +255,18 @@ public class WindowCache {
 
 	private static volatile int streamFileThreshold;
 
-	/*
-	 * Modify the configuration of the window cache.
-	 * <p>
-	 * The new configuration is applied immediately. If the new limits are
-	 * smaller than what is currently cached, older entries will be purged
-	 * as soon as possible to allow the cache to meet the new limit.
-	 *
-	 * @deprecated use {@code cfg.install()} to avoid internal reference.
-	 * @param cfg
-	 *            the new window cache configuration.
-	 * @throws java.lang.IllegalArgumentException
-	 *             the cache configuration contains one or more invalid
-	 *             settings, usually too low of a limit.
-	 */
+	/// <summary>Modify the configuration of the window cache.</summary>
+	/// <param name="cfg">the new window cache configuration.</param>
+	/// <exception cref="System.ArgumentException">
+	/// the cache configuration contains one or more invalid
+	///             settings, usually too low of a limit.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// The new configuration is applied immediately. If the new limits are
+	/// smaller than what is currently cached, older entries will be purged
+	/// as soon as possible to allow the cache to meet the new limit.</para><para>Deprecated. use <c>cfg.install()</c> to avoid internal reference.</para>
+	/// </remarks>
 	public static void Reconfigure(WindowCacheConfig cfg) {
 		WindowCache nc = new WindowCache(cfg);
 		WindowCache oc = cache;
@@ -315,11 +282,8 @@ public class WindowCache {
 		return streamFileThreshold;
 	}
 
-	/*
-	 * Get singleton instance
-	 *
-	 * @return the cached instance.
-	 */
+	/// <summary>Get singleton instance</summary>
+	/// <returns>the cached instance.</returns>
 	public static WindowCache GetInstance() {
 		return cache.PublishMBeanIfNeeded();
 	}
@@ -346,25 +310,25 @@ public class WindowCache {
 		cache.QueueRemoveAll(packs);
 	}
 
-	/* cleanup released and/or garbage collected windows. */
+	/// <summary>cleanup released and/or garbage collected windows.</summary>
 	private readonly WindowCache.CleanupQueue queue;
 
-	/* Number of entries in {@link #table}. */
+	/// <summary>Number of entries in <c>table</c>.</summary>
 	private readonly int tableSize;
 
-	/* Access clock for loose LRU. */
+	/// <summary>Access clock for loose LRU.</summary>
 	private readonly AtomicLong clock;
 
-	/* Hash bucket directory; entries are chained below. */
+	/// <summary>Hash bucket directory; entries are chained below.</summary>
 	private readonly AtomicReferenceArray<WindowCache.Entry> table;
 
-	/* Locks to prevent concurrent loads for same (PackFile,position). */
+	/// <summary>Locks to prevent concurrent loads for same (PackFile,position).</summary>
 	private readonly WindowCache.Lock[] locks;
 
-	/* Lock to elect the eviction thread after a load occurs. */
+	/// <summary>Lock to elect the eviction thread after a load occurs.</summary>
 	private readonly ReentrantLock evictLock;
 
-	/* Number of {@link #table} buckets to scan for an eviction window. */
+	/// <summary>Number of <c>table</c> buckets to scan for an eviction window.</summary>
 	private readonly int evictBatch;
 
 	private readonly int maxFiles;
@@ -387,17 +351,18 @@ public class WindowCache {
 
 	private readonly bool useStrongIndexRefs;
 
-	/* Removers are purely CPU/mem bound (no I/O), so likely should not go above # CPUs */
+	/// <summary>Removers are purely CPU/mem bound (no I/O), so likely should not go above # CPUs</summary>
 	private readonly int idealNumRemovers;
 
-	/* Number of blocks to split the Pack removal into.
-	 *
-	 * Consolidation is better with more blocks since it increases
-	 * the wait before moving to the next set by allowing more work
-	 * to accumulate in the next set. On the flip side, the more
-	 * blocks, the more synchronization overhead increasing each
-	 * removers latency.
-	 */
+	/// <summary>
+	/// Number of blocks to split the Pack removal into.
+	///
+	/// Consolidation is better with more blocks since it increases
+	/// the wait before moving to the next set by allowing more work
+	/// to accumulate in the next set. On the flip side, the more
+	/// blocks, the more synchronization overhead increasing each
+	/// removers latency.
+	/// </summary>
 	private readonly int numRemovalBlocks;
 
 	private readonly int removalBlockSize;
@@ -475,16 +440,11 @@ public class WindowCache {
 		return this;
 	}
 
-	/*
-	 * Get cache statistics
-	 *
-	 * @return cache statistics for the WindowCache
-	 */
+	/// <summary>Get cache statistics</summary>
+	/// <value>cache statistics for the WindowCache</value>
 	public virtual WindowCacheStats Stats => statsRecorder.Stats;
 
-	/*
-	 * Reset stats. Does not reset open bytes and open files stats.
-	 */
+	/// <summary>Reset stats. Does not reset open bytes and open files stats.</summary>
 	public virtual void ResetStats() {
 		mbean.ResetCounters();
 	}
@@ -566,18 +526,14 @@ public class WindowCache {
 		return JavaMath.Max(cfg.PackedGitOpenFiles, 32);
 	}
 
-	/*
-	 * Lookup a cached object, creating and loading it if it doesn't exist.
-	 *
-	 * @param pack
-	 *            the pack that "contains" the cached object.
-	 * @param position
-	 *            offset within <code>pack</code> of the object.
-	 * @return the object reference.
-	 * @throws IOException
-	 *             the object reference was not in the cache and could not be
-	 *             obtained by {@link #load(Pack, long)}.
-	 */
+	/// <summary>Lookup a cached object, creating and loading it if it doesn't exist.</summary>
+	/// <param name="pack">the pack that "contains" the cached object.</param>
+	/// <param name="position">offset within <c>pack</c> of the object.</param>
+	/// <returns>the object reference.</returns>
+	/// <exception cref="System.IO.IOException">
+	/// the object reference was not in the cache and could not be
+	///             obtained by <c>load(Pack, long)</c>.
+	/// </exception>
 	private ByteWindow GetOrLoad(Pack pack, long position) {
 		int slot = Slot(pack, position);
 		WindowCache.Entry e1 = table.Get(slot);
@@ -675,16 +631,15 @@ public class WindowCache {
 		}
 	}
 
-	/*
-	 * Clear every entry from the cache.
-	 * <p>
-	 * This is a last-ditch effort to clear out the cache, such as before it
-	 * gets replaced by another cache that is configured differently. This
-	 * method tries to force every cached entry through {@link #clear(PageRef)} to
-	 * ensure that resources are correctly accounted for and cleaned up by the
-	 * subclass. A concurrent reader loading entries while this method is
-	 * running may cause resource accounting failures.
-	 */
+	/// <summary>Clear every entry from the cache.</summary>
+	/// <remarks>
+	/// This is a last-ditch effort to clear out the cache, such as before it
+	/// gets replaced by another cache that is configured differently. This
+	/// method tries to force every cached entry through <c>clear(PageRef)</c> to
+	/// ensure that resources are correctly accounted for and cleaned up by the
+	/// subclass. A concurrent reader loading entries while this method is
+	/// running may cause resource accounting failures.
+	/// </remarks>
 	private void RemoveAll() {
 		for (int s = 0; s < tableSize; s++) {
 			WindowCache.Entry e1;
@@ -698,35 +653,33 @@ public class WindowCache {
 		Gc();
 	}
 
-	/*
-	 * Asynchronously clear all entries related to files.
-	 * <p>
-	 * Typically this method is invoked during {@link Pack#close()}, or
-	 * {@link Pack#close(Set)}, when we know the packs are never going to be
-	 * useful to us again (for example, they no longer exist on disk after gc).
-	 * A concurrent reader loading an entry from these same packs may cause a
-	 * pack to become stuck in the cache anyway.
-	 *
-	 * Work on clearing files will be split up into blocks so that removing
-	 * can be shared by more than one thread. This potential work sharing
-	 * can provide 2 optimizations for removals:
-	 * <ol>
-	 * <li> It provides an opportunity for separate removal requests to be
-	 * consolidated into one removal pass.</li>
-	 * <li> It can reduce removing thread latencies by sharing the removal work
-	 * with other removing threads which otherwise might not have any work to do
-	 * due to their removal request being consolidated. This makes the system
-	 * more efficient and can actually reduce latencies as system load increases
-	 * due to pack removals!</li>
-	 * </ol>
-	 * The optimizations above are all achieved without blockng threads to wait
-	 * for other threads to complete (although naturally there are some
-	 * synchronization points), and while ensuring that no threads do more work
-	 * than if they were the only thread available to perform a removal.
-	 *
-	 * @param packs
-	 *            the files to purge all entries of
-	 */
+	/// <summary>Asynchronously clear all entries related to files.</summary>
+	/// <param name="packs">the files to purge all entries of</param>
+	/// <remarks>
+	/// <para>
+	/// Typically this method is invoked during <see cref="Pack.Close"/>, or
+	/// <see cref="Pack.Close"/>, when we know the packs are never going to be
+	/// useful to us again (for example, they no longer exist on disk after gc).
+	/// A concurrent reader loading an entry from these same packs may cause a
+	/// pack to become stuck in the cache anyway.
+	///
+	/// Work on clearing files will be split up into blocks so that removing
+	/// can be shared by more than one thread. This potential work sharing
+	/// can provide 2 optimizations for removals:
+	/// </para><list type="number">
+	/// <item><description> It provides an opportunity for separate removal requests to be
+	/// consolidated into one removal pass.</description></item>
+	/// <item><description> It can reduce removing thread latencies by sharing the removal work
+	/// with other removing threads which otherwise might not have any work to do
+	/// due to their removal request being consolidated. This makes the system
+	/// more efficient and can actually reduce latencies as system load increases
+	/// due to pack removals!</description></item>
+	/// </list>
+	/// The optimizations above are all achieved without blockng threads to wait
+	/// for other threads to complete (although naturally there are some
+	/// synchronization points), and while ensuring that no threads do more work
+	/// than if they were the only thread available to perform a removal.
+	/// </remarks>
 	private void QueueRemoveAll(Set<Pack> packs) {
 		lock (this) {
 			packsToRemove.AddAll(packs);
@@ -745,12 +698,9 @@ public class WindowCache {
 		}
 	}
 
-	/* Determine which block to remove next, if any, and do so.
-	 *
-	 * @param numRemoved
-	 *            the number of already processed block removals by the current thread
-	 * @return whether more processing should be done by the current thread
-	 */
+	/// <summary>Determine which block to remove next, if any, and do so.</summary>
+	/// <param name="numRemoved">the number of already processed block removals by the current thread</param>
+	/// <returns>whether more processing should be done by the current thread</returns>
 	private bool RemoveNextBlock(int numRemoved) {
 		Set<Pack> toRemove;
 		int block;
@@ -782,12 +732,9 @@ public class WindowCache {
 		return !isLast;
 	}
 
-	/* Remove a block of entries for a Set of files
-	 * @param packs
-	 *            the files to purge all entries of
-	 * @param block
-	 *            the specific block to process removals for
-	 */
+	/// <summary>Remove a block of entries for a Set of files</summary>
+	/// <param name="packs">the files to purge all entries of</param>
+	/// <param name="block">the specific block to process removals for</param>
 	private void RemoveBlock(Set<Pack> packs, int block) {
 		int starting = block * removalBlockSize;
 		for (int s = starting; s < starting + removalBlockSize && s < tableSize; s++) {
@@ -836,19 +783,18 @@ public class WindowCache {
 	internal virtual bool IsPackedIndexGitUseStrongRefs => useStrongIndexRefs;
 
 	internal class Entry {
-		/* Next entry in the hash table's chain list. */
+		/// <summary>Next entry in the hash table's chain list.</summary>
 		internal readonly WindowCache.Entry next;
 
-		/* The referenced object. */
+		/// <summary>The referenced object.</summary>
 		internal readonly WindowCache.PageRef<ByteWindow> @ref;
 
-		/*
-		 * Marked true when ref.get() returns null and the ref is dead.
-		 * <p>
-		 * A true here indicates that the ref is no longer accessible, and that
-		 * we therefore need to eventually purge this Entry object out of the
-		 * bucket's chain.
-		 */
+		/// <summary>Marked true when ref.get() returns null and the ref is dead.</summary>
+		/// <remarks>
+		/// A true here indicates that the ref is no longer accessible, and that
+		/// we therefore need to eventually purge this Entry object out of the
+		/// bucket's chain.
+		/// </remarks>
 		internal volatile bool dead;
 
 		internal Entry(WindowCache.Entry n, WindowCache.PageRef<ByteWindow> r) {
@@ -863,73 +809,58 @@ public class WindowCache {
 	}
 
 	internal interface PageRef<out T> {
-		/*
-		 * Returns this reference object's referent. If this reference object
-		 * has been cleared, either by the program or by the garbage collector,
-		 * then this method returns <code>null</code>.
-		 *
-		 * @return The object to which this reference refers, or
-		 *         <code>null</code> if this reference object has been cleared
-		 */
+		/// <summary>
+		/// Returns this reference object's referent. If this reference object
+		/// has been cleared, either by the program or by the garbage collector,
+		/// then this method returns <c>null</c>.
+		/// </summary>
+		/// <returns>
+		/// The object to which this reference refers, or
+		///         <c>null</c> if this reference object has been cleared
+		/// </returns>
 		T Get();
 
-		/*
-		 * Kill this ref
-		 *
-		 * @return <code>true</code> if this reference object was successfully
-		 *         killed; <code>false</code> if it was already killed
-		 */
+		/// <summary>Kill this ref</summary>
+		/// <returns>
+		/// <c>true</c> if this reference object was successfully
+		///         killed; <c>false</c> if it was already killed
+		/// </returns>
 		bool Kill();
 
-		/*
-		 * Get the {@link org.eclipse.jgit.internal.storage.file.Pack} the
-		 * referenced cache page is allocated for
-		 *
-		 * @return the {@link org.eclipse.jgit.internal.storage.file.Pack} the
-		 *         referenced cache page is allocated for
-		 */
+		/// <summary>
+		/// Get the <see cref="global::NGit.Internal.Storage.File.Pack"/> the
+		/// referenced cache page is allocated for
+		/// </summary>
+		/// <value>
+		/// the <see cref="global::NGit.Internal.Storage.File.Pack"/> the
+		///         referenced cache page is allocated for
+		/// </value>
 		global::NGit.Internal.Storage.File.Pack Pack { get; }
 
-		/*
-		 * Get the position of the referenced cache page in the
-		 * {@link org.eclipse.jgit.internal.storage.file.Pack}
-		 *
-		 * @return the position of the referenced cache page in the
-		 *         {@link org.eclipse.jgit.internal.storage.file.Pack}
-		 */
+		/// <summary>
+		/// Get the position of the referenced cache page in the
+		/// <see cref="global::NGit.Internal.Storage.File.Pack"/>
+		/// </summary>
+		/// <value>
+		/// the position of the referenced cache page in the
+		///         <see cref="global::NGit.Internal.Storage.File.Pack"/>
+		/// </value>
 		long Position { get; }
 
-		/*
-		 * Get size of cache page
-		 *
-		 * @return size of cache page
-		 */
+		/// <summary>Get size of cache page</summary>
+		/// <value>size of cache page</value>
 		int Size { get; }
 
-		/*
-		 * Get pseudo time of last access to this cache page
-		 *
-		 * @return pseudo time of last access to this cache page
-		 */
-		long LastAccess {
-			get;
-			/*
-			 * Set pseudo time of last access to this cache page
-			 *
-			 * @param time
-			 *            pseudo time of last access to this cache page
-			 */
-			set;
-		}
+		/// <summary>Get pseudo time of last access to this cache page</summary>
+		/// <value>pseudo time of last access to this cache page</value>
+		long LastAccess { get; set; }
 
-		/*
-		 * Whether this is a strong reference.
-		 * @return {@code true} if this is a strong reference
-		 */
+		/// <summary>Whether this is a strong reference.</summary>
+		/// <value><c>true</c> if this is a strong reference</value>
 		bool IsStrongRef { get; }
 	}
 
-	/* A soft reference wrapped around a cached object. */
+	/// <summary>A soft reference wrapped around a cached object.</summary>
 	internal class SoftRef : SoftReference<ByteWindow>, WindowCache.PageRef<ByteWindow> {
 		internal readonly global::NGit.Internal.Storage.File.Pack pack;
 
@@ -967,7 +898,7 @@ public class WindowCache {
 		public virtual bool IsStrongRef => false;
 	}
 
-	/* A strong reference wrapped around a cached object. */
+	/// <summary>A strong reference wrapped around a cached object.</summary>
 	internal class StrongRef : WindowCache.PageRef<ByteWindow> {
 		internal ByteWindow referent;
 

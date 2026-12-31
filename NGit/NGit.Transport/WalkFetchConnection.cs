@@ -41,102 +41,98 @@ using TransportException = NGit.Errors.TransportException;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using UnpackedObject = NGit.Internal.Storage.File.UnpackedObject;
 
-/*
- * Generic fetch support for dumb transport protocols.
- * <p>
- * Since there are no Git-specific smarts on the remote side of the connection
- * the client side must determine which objects it needs to copy in order to
- * completely fetch the requested refs and their history. The generic walk
- * support in this class parses each individual object (once it has been copied
- * to the local repository) and examines the list of objects that must also be
- * copied to create a complete history. Objects which are already available
- * locally are retained (and not copied), saving bandwidth for incremental
- * fetches. Pack files are copied from the remote repository only as a last
- * resort, as the entire pack must be copied locally in order to access any
- * single object.
- * <p>
- * This fetch connection does not actually perform the object data transfer.
- * Instead it delegates the transfer to a {@link WalkRemoteObjectDatabase},
- * which knows how to read individual files from the remote repository and
- * supply the data as a standard Java InputStream.
- *
- * @see WalkRemoteObjectDatabase
- */
+/// <summary>Generic fetch support for dumb transport protocols.</summary>
+/// <seealso cref="WalkRemoteObjectDatabase"/>
+/// <remarks>
+/// <para>
+/// Since there are no Git-specific smarts on the remote side of the connection
+/// the client side must determine which objects it needs to copy in order to
+/// completely fetch the requested refs and their history. The generic walk
+/// support in this class parses each individual object (once it has been copied
+/// to the local repository) and examines the list of objects that must also be
+/// copied to create a complete history. Objects which are already available
+/// locally are retained (and not copied), saving bandwidth for incremental
+/// fetches. Pack files are copied from the remote repository only as a last
+/// resort, as the entire pack must be copied locally in order to access any
+/// single object.
+/// </para><para>
+/// This fetch connection does not actually perform the object data transfer.
+/// Instead it delegates the transfer to a <see cref="WalkRemoteObjectDatabase"/>,
+/// which knows how to read individual files from the remote repository and
+/// supply the data as a standard Java InputStream.</para>
+/// </remarks>
 internal class WalkFetchConnection : BaseFetchConnection {
-	/* The repository this transport fetches into, or pushes out of. */
+	/// <summary>The repository this transport fetches into, or pushes out of.</summary>
 	internal readonly Repository local;
 
-	/* If not null the validator for received objects. */
+	/// <summary>If not null the validator for received objects.</summary>
 	internal readonly ObjectChecker objCheck;
 
-	/*
-	 * List of all remote repositories we may need to get objects out of.
-	 * <p>
-	 * The first repository in the list is the one we were asked to fetch from;
-	 * the remaining repositories point to the alternate locations we can fetch
-	 * objects through.
-	 */
+	/// <summary>List of all remote repositories we may need to get objects out of.</summary>
+	/// <remarks>
+	/// The first repository in the list is the one we were asked to fetch from;
+	/// the remaining repositories point to the alternate locations we can fetch
+	/// objects through.
+	/// </remarks>
 	private readonly List<WalkRemoteObjectDatabase> remotes;
 
-	/* Most recently used item in {@link #remotes}. */
+	/// <summary>Most recently used item in <c>remotes</c>.</summary>
 	private int lastRemoteIdx;
 
 	private readonly RevWalk revWalk;
 
 	private readonly TreeWalk treeWalk;
 
-	/* Objects whose direct dependents we know we have (or will have). */
+	/// <summary>Objects whose direct dependents we know we have (or will have).</summary>
 	private readonly RevFlag COMPLETE;
 
-	/* Objects that have already entered {@link #workQueue}. */
+	/// <summary>Objects that have already entered <c>workQueue</c>.</summary>
 	private readonly RevFlag IN_WORK_QUEUE;
 
-	/* Commits that have already entered {@link #localCommitQueue}. */
+	/// <summary>Commits that have already entered <c>localCommitQueue</c>.</summary>
 	private readonly RevFlag LOCALLY_SEEN;
 
-	/* Commits already reachable from all local refs. */
+	/// <summary>Commits already reachable from all local refs.</summary>
 	private readonly DateRevQueue localCommitQueue;
 
-	/* Objects we need to copy from the remote repository. */
+	/// <summary>Objects we need to copy from the remote repository.</summary>
 	private Deque<ObjectId> workQueue;
 
-	/* Databases we have not yet obtained the list of packs from. */
+	/// <summary>Databases we have not yet obtained the list of packs from.</summary>
 	private readonly Deque<WalkRemoteObjectDatabase> noPacksYet;
 
-	/* Databases we have not yet obtained the alternates from. */
+	/// <summary>Databases we have not yet obtained the alternates from.</summary>
 	private readonly Deque<WalkRemoteObjectDatabase> noAlternatesYet;
 
-	/* Packs we have discovered, but have not yet fetched locally. */
+	/// <summary>Packs we have discovered, but have not yet fetched locally.</summary>
 	private readonly Map<string, WalkFetchConnection.RemotePack> unfetchedPacks;
 
-	/*
-	 * Packs whose indexes we have looked at in {@link #unfetchedPacks}.
-	 * <p>
-	 * We try to avoid getting duplicate copies of the same pack through
-	 * multiple alternates by only looking at packs whose names are not yet in
-	 * this collection.
-	 */
+	/// <summary>Packs whose indexes we have looked at in <c>unfetchedPacks</c>.</summary>
+	/// <remarks>
+	/// We try to avoid getting duplicate copies of the same pack through
+	/// multiple alternates by only looking at packs whose names are not yet in
+	/// this collection.
+	/// </remarks>
 	private readonly Set<string> packsConsidered;
 
 	private readonly MutableObjectId idBuffer = new MutableObjectId();
 
-	/*
-	 * Errors received while trying to obtain an object.
-	 * <p>
-	 * If the fetch winds up failing because we cannot locate a specific object
-	 * then we need to report all errors related to that object back to the
-	 * caller as there may be cascading failures.
-	 */
+	/// <summary>Errors received while trying to obtain an object.</summary>
+	/// <remarks>
+	/// If the fetch winds up failing because we cannot locate a specific object
+	/// then we need to report all errors related to that object back to the
+	/// caller as there may be cascading failures.
+	/// </remarks>
 	private readonly HashMap<ObjectId, List<System.Exception>> fetchErrors;
 
 	internal string lockMessage;
 
 	internal readonly List<PackLock> packLocks;
 
-	/* Inserter to write objects onto {@link #local}. */
+	/// <summary>Inserter to write objects onto <c>local</c>.</summary>
 	internal readonly ObjectInserter inserter;
 
-	/* Inserter to read objects from {@link #local}. */
+	/// <summary>Inserter to read objects from <c>local</c>.</summary>
 	private readonly ObjectReader reader;
 
 	internal WalkFetchConnection(WalkTransport t, WalkRemoteObjectDatabase w) {

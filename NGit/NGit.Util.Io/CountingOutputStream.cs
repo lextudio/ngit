@@ -11,29 +11,20 @@ namespace NGit.Util.Io;
 
 using Sharpen;
 
-/*
- * Counts the number of bytes written.
- */
+/// <summary>Counts the number of bytes written.</summary>
 public class CountingOutputStream : OutputStream {
 	private readonly OutputStream @out;
 
 	private long cnt;
 
-	/*
-	 * Initialize a new counting stream.
-	 *
-	 * @param out
-	 *            stream to output all writes to.
-	 */
+	/// <summary>Initialize a new counting stream.</summary>
+	/// <param name="out">stream to output all writes to.</param>
 	public CountingOutputStream(OutputStream @out) {
 		this.@out = @out;
 	}
 
-	/*
-	 * Get current number of bytes written.
-	 *
-	 * @return current number of bytes written.
-	 */
+	/// <summary>Get current number of bytes written.</summary>
+	/// <value>current number of bytes written.</value>
 	public virtual long Count => cnt;
 
 	public override void Write(int val) {

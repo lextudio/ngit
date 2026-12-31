@@ -11,12 +11,12 @@ namespace NGit.Internal.Storage.File;
 
 using Sharpen;
 
-/*
- * A view of a byte[] as a list of integers stored in 3 bytes.
- *
- * The ints are stored in big-endian ("network order"), so
- * byte[]{aa,bb,cc} becomes the int 0x00aabbcc
- */
+/// <summary>
+/// A view of a byte[] as a list of integers stored in 3 bytes.
+///
+/// The ints are stored in big-endian ("network order"), so
+/// byte[]{aa,bb,cc} becomes the int 0x00aabbcc
+/// </summary>
 internal sealed class UInt24Array {
 	public static readonly UInt24Array EMPTY = new UInt24Array(new byte[0]);
 
@@ -50,16 +50,16 @@ internal sealed class UInt24Array {
 		return e;
 	}
 
-	/*
-	 * Search needle in the array.
-	 *
-	 * This assumes a sorted array.
-	 *
-	 * @param needle
-	 *            It cannot be bigger than 0xffffff (max unsigned three bytes).
-	 * @return position of the needle in the array, -1 if not found. Runtime
-	 *         exception if the value is too big for 3 bytes.
-	 */
+	/// <summary>
+	/// Search needle in the array.
+	///
+	/// This assumes a sorted array.
+	/// </summary>
+	/// <param name="needle">It cannot be bigger than 0xffffff (max unsigned three bytes).</param>
+	/// <returns>
+	/// position of the needle in the array, -1 if not found. Runtime
+	///         exception if the value is too big for 3 bytes.
+	/// </returns>
 	internal int BinarySearch(int needle) {
 		if ((needle & unchecked((int)0xff000000)) != 0) {
 			throw new System.ArgumentException("Too big value for 3 bytes");

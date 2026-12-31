@@ -12,102 +12,87 @@ namespace NGit.Util;
 using Sharpen;
 using Constants = NGit.Constants;
 
-/*
- * Utility functions related to quoted string handling.
- */
+/// <summary>Utility functions related to quoted string handling.</summary>
 public abstract class QuotedString {
-	/* Quoting style that obeys the rules Git applies to file names */
+	/// <summary>Quoting style that obeys the rules Git applies to file names</summary>
 	public static readonly QuotedString.GitPathStyle GIT_PATH = new QuotedString.GitPathStyle(true);
 
-	/*
-	 * Quoting style that obeys the rules Git applies to file names when
-	 * {@code core.quotePath = false}.
-	 *
-	 * @since 5.6
-	 */
+	/// <summary>
+	/// Quoting style that obeys the rules Git applies to file names when
+	/// <c>core.quotePath = false</c>.
+	/// </summary>
 	public static readonly QuotedString GIT_PATH_MINIMAL = new QuotedString.GitPathStyle(false);
 
-	/*
-	 * Quoting style used by the Bourne shell.
-	 * <p>
-	 * Quotes are unconditionally inserted during {@link #quote(String)}. This
-	 * protects shell meta-characters like <code>$</code> or <code>~</code> from
-	 * being recognized as special.
-	 */
+	/// <summary>Quoting style used by the Bourne shell.</summary>
+	/// <remarks>
+	/// Quotes are unconditionally inserted during <see cref="QuotedString.Quote"/>. This
+	/// protects shell meta-characters like <c>$</c> or <c>~</c> from
+	/// being recognized as special.
+	/// </remarks>
 	public static readonly QuotedString.BourneStyle BOURNE = new QuotedString.BourneStyle();
 
-	/* Bourne style, but permits <code>~user</code> at the start of the string. */
+	/// <summary>Bourne style, but permits <c>~user</c> at the start of the string.</summary>
 	public static readonly QuotedString.BourneUserPathStyle BOURNE_USER_PATH = new QuotedString.BourneUserPathStyle();
 
-	/*
-	 * Quote an input string by the quoting rules.
-	 * <p>
-	 * If the input string does not require any quoting, the same String
-	 * reference is returned to the caller.
-	 * <p>
-	 * Otherwise a quoted string is returned, including the opening and closing
-	 * quotation marks at the start and end of the string. If the style does not
-	 * permit raw Unicode characters then the string will first be encoded in
-	 * UTF-8, with unprintable sequences possibly escaped by the rules.
-	 *
-	 * @param in
-	 *            any non-null Unicode string.
-	 * @return a quoted string. See above for details.
-	 */
+	/// <summary>Quote an input string by the quoting rules.</summary>
+	/// <param name="in">any non-null Unicode string.</param>
+	/// <returns>a quoted string. See above for details.</returns>
+	/// <remarks>
+	/// <para>
+	/// If the input string does not require any quoting, the same String
+	/// reference is returned to the caller.
+	/// </para><para>
+	/// Otherwise a quoted string is returned, including the opening and closing
+	/// quotation marks at the start and end of the string. If the style does not
+	/// permit raw Unicode characters then the string will first be encoded in
+	/// UTF-8, with unprintable sequences possibly escaped by the rules.</para>
+	/// </remarks>
 	public abstract string Quote(string @in);
 
-	/*
-	 * Clean a previously quoted input, decoding the result via UTF-8.
-	 * <p>
-	 * This method must match quote such that:
-	 *
-	 * <pre>
-	 * a.equals(dequote(quote(a)));
-	 * </pre>
-	 *
-	 * is true for any <code>a</code>.
-	 *
-	 * @param in
-	 *            a Unicode string to remove quoting from.
-	 * @return the cleaned string.
-	 * @see #dequote(byte[], int, int)
-	 */
+	/// <summary>Clean a previously quoted input, decoding the result via UTF-8.</summary>
+	/// <param name="in">a Unicode string to remove quoting from.</param>
+	/// <returns>the cleaned string.</returns>
+	/// <seealso cref="QuotedString.Dequote"/>
+	/// <remarks>
+	/// This method must match quote such that:
+	///
+	/// <code>
+	/// a.equals(dequote(quote(a)));
+	/// </code>
+	///
+	/// is true for any <c>a</c>.
+	/// </remarks>
 	public virtual string Dequote(string @in) {
 		byte[] b = Constants.Encode(@in);
 		return Dequote(b, 0, b.Length);
 	}
 
-	/*
-	 * Decode a previously quoted input, scanning a UTF-8 encoded buffer.
-	 * <p>
-	 * This method must match quote such that:
-	 *
-	 * <pre>
-	 * a.equals(dequote(Constants.encode(quote(a))));
-	 * </pre>
-	 *
-	 * is true for any <code>a</code>.
-	 * <p>
-	 * This method removes any opening/closing quotation marks added by
-	 * {@link #quote(String)}.
-	 *
-	 * @param in
-	 *            the input buffer to parse.
-	 * @param offset
-	 *            first position within <code>in</code> to scan.
-	 * @param end
-	 *            one position past in <code>in</code> to scan.
-	 * @return the cleaned string.
-	 */
+	/// <summary>Decode a previously quoted input, scanning a UTF-8 encoded buffer.</summary>
+	/// <param name="in">the input buffer to parse.</param>
+	/// <param name="offset">first position within <c>in</c> to scan.</param>
+	/// <param name="end">one position past in <c>in</c> to scan.</param>
+	/// <returns>the cleaned string.</returns>
+	/// <remarks>
+	/// <para>
+	/// This method must match quote such that:
+	///
+	/// <code>
+	/// a.equals(dequote(Constants.encode(quote(a))));
+	/// </code>
+	///
+	/// is true for any <c>a</c>.
+	/// </para><para>
+	/// This method removes any opening/closing quotation marks added by
+	/// <see cref="QuotedString.Quote"/>.</para>
+	/// </remarks>
 	public abstract string Dequote(byte[] @in, int offset, int end);
 
-	/*
-	 * Quoting style used by the Bourne shell.
-	 * <p>
-	 * Quotes are unconditionally inserted during {@link #quote(String)}. This
-	 * protects shell meta-characters like <code>$</code> or <code>~</code> from
-	 * being recognized as special.
-	 */
+	/// <summary>Quoting style used by the Bourne shell.</summary>
+	/// <remarks>
+	/// Quotes are unconditionally inserted during <see cref="QuotedString.BourneStyle.Quote"/>. This
+	/// protects shell meta-characters like <c>$</c> or <c>~</c> from
+	/// being recognized as special.
+	/// </remarks>
 	public class BourneStyle : QuotedString {
 		public override string Quote(string @in) {
 			StringBuilder r = new StringBuilder();
@@ -159,7 +144,7 @@ public abstract class QuotedString {
 		}
 	}
 
-	/* Bourne style, but permits <code>~user</code> at the start of the string. */
+	/// <summary>Bourne style, but permits <c>~user</c> at the start of the string.</summary>
 	public class BourneUserPathStyle : QuotedString.BourneStyle {
 		public override string Quote(string @in) {
 			if (@in.Matches("^~[A-Za-z0-9_-]+$")) {
@@ -185,7 +170,7 @@ public abstract class QuotedString {
 		}
 	}
 
-	/* Quoting style that obeys the rules Git applies to file names */
+	/// <summary>Quoting style that obeys the rules Git applies to file names</summary>
 	public sealed class GitPathStyle : QuotedString {
 		internal static readonly byte[] quote;
 

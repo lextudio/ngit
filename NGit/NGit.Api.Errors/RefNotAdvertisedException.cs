@@ -39,18 +39,10 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Thrown when a ref is not found in advertised refs
- *
- * @since 4.0
- */
+/// <summary>Thrown when a ref is not found in advertised refs</summary>
 public class RefNotAdvertisedException : GitAPIException {
-	/*
-	 * Constructor for RefNotAdvertisedException
-	 *
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Constructor for RefNotAdvertisedException</summary>
+	/// <param name="message">error message</param>
 	public RefNotAdvertisedException(string message) : base(message) {
 	}
 }

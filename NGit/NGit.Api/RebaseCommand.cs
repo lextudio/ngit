@@ -23,6 +23,7 @@ using DirCache = NGit.Dircache.DirCache;
 using DirCacheCheckout = NGit.Dircache.DirCacheCheckout;
 using DirCacheIterator = NGit.Dircache.DirCacheIterator;
 using FileUtils = NGit.Util.FileUtils;
+using GitAPIException = NGit.Api.Errors.GitAPIException;
 using IO = NGit.Util.IO;
 using InvalidRebaseStepException = NGit.Api.Errors.InvalidRebaseStepException;
 using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
@@ -52,32 +53,23 @@ using TreeWalk = NGit.Treewalk.TreeWalk;
 using UnmergedPathsException = NGit.Api.Errors.UnmergedPathsException;
 using WrongRepositoryStateException = NGit.Api.Errors.WrongRepositoryStateException;
 
-/*
- * A class used to execute a {@code Rebase} command. It has setters for all
- * supported options and arguments of this command and a {@link #call()} method
- * to finally execute the command. Each instance of this class should only be
- * used for one invocation of the command (means: one call to {@link #call()})
- *
- * @see <a
- *      href="http://www.kernel.org/pub/software/scm/git/docs/git-rebase.html"
- *      >Git documentation about Rebase</a>
- */
+/// <summary>
+/// A class used to execute a <c>Rebase</c> command. It has setters for all
+/// supported options and arguments of this command and a <c>call()</c> method
+/// to finally execute the command. Each instance of this class should only be
+/// used for one invocation of the command (means: one call to <c>call()</c>)
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-rebase.html"/>
 public class RebaseCommand : GitCommand<RebaseResult> {
-	/*
-	 * The name of the "rebase-merge" folder for interactive rebases.
-	 */
+	/// <summary>The name of the "rebase-merge" folder for interactive rebases.</summary>
 	public const string REBASE_MERGE = "rebase-merge";
 
 	//$NON-NLS-1$
-	/*
-	 * The name of the "rebase-apply" folder for non-interactive rebases.
-	 */
+	/// <summary>The name of the "rebase-apply" folder for non-interactive rebases.</summary>
 	private const string REBASE_APPLY = "rebase-apply";
 
 	//$NON-NLS-1$
-	/*
-	 * The name of the "stopped-sha" file
-	 */
+	/// <summary>The name of the "stopped-sha" file</summary>
 	public const string STOPPED_SHA = "stopped-sha";
 
 	//$NON-NLS-1$
@@ -123,7 +115,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	private const string REBASE_HEAD = "orig-head";
 
 	//$NON-NLS-1$
-	/* Pre git 1.7.6 file name for {@link #REBASE_HEAD}. */
+	/// <summary>Pre git 1.7.6 file name for <c>REBASE_HEAD</c>.</summary>
 	private const string REBASE_HEAD_LEGACY = "head";
 
 	//$NON-NLS-1$
@@ -142,55 +134,42 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	private const string AUTOSTASH_MSG = "On {0}: autostash";
 
 	//$NON-NLS-1$
-	/*
-	 * The folder containing the hashes of (potentially) rewritten commits when
-	 * --rebase-merges is used.
-	 * <p>
-	 * Native git rebase --merge uses a <em>file</em> of that name to record
-	 * commits to copy notes at the end of the whole rebase.
-	 * </p>
-	 */
+	/// <summary>
+	/// The folder containing the hashes of (potentially) rewritten commits when
+	/// --rebase-merges is used.
+	/// </summary>
+	/// <remarks>
+	/// Native git rebase --merge uses a file of that name to record
+	/// commits to copy notes at the end of the whole rebase.
+	/// </remarks>
 	private const string REWRITTEN = "rewritten";
 
 	//$NON-NLS-1$
-	/*
-	 * File containing the current commit(s) to cherry pick when --rebase-merges
-	 * is used.
-	 */
+	/// <summary>
+	/// File containing the current commit(s) to cherry pick when --rebase-merges
+	/// is used.
+	/// </summary>
 	private const string CURRENT_COMMIT = "current-commit";
 
 	//$NON-NLS-1$
 	private const string REFLOG_PREFIX = "rebase:";
 
 	//$NON-NLS-1$
-	/*
-	 * The available operations
-	 */
+	/// <summary>The available operations</summary>
 	public class Operation : Sharpen.Enum {
-		/*
-		 * Initiates rebase
-		 */
+		/// <summary>Initiates rebase</summary>
 		public static readonly Operation BEGIN = (Operation)new Operation().Init("BEGIN", 0);
 
-		/*
-		 * Continues after a conflict resolution
-		 */
+		/// <summary>Continues after a conflict resolution</summary>
 		public static readonly Operation CONTINUE = (Operation)new Operation().Init("CONTINUE", 1);
 
-		/*
-		 * Skips the "current" commit
-		 */
+		/// <summary>Skips the "current" commit</summary>
 		public static readonly Operation SKIP = (Operation)new Operation().Init("SKIP", 2);
 
-		/*
-		 * Aborts and resets the current rebase
-		 */
+		/// <summary>Aborts and resets the current rebase</summary>
 		public static readonly Operation ABORT = (Operation)new Operation().Init("ABORT", 3);
 
-		/*
-		 * Starts processing steps
-		 * @since 3.2
-		 */
+		/// <summary>Starts processing steps</summary>
 		public static readonly Operation PROCESS_STEPS = (Operation)new Operation().Init("PROCESS_STEPS", 4);
 
 		private static readonly Operation[] values_ = { BEGIN, CONTINUE, SKIP, ABORT, PROCESS_STEPS };
@@ -234,27 +213,19 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 
 	private bool preserveMerges = false;
 
-	/*
-	 * <p>
-	 * Constructor for RebaseCommand.
-	 * </p>
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for RebaseCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal RebaseCommand(global::NGit.Repository repo) : base(repo) {
 		walk = new RevWalk(repo);
 		rebaseState = new RebaseCommand.RebaseState(repo.Directory);
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code Rebase} command with all the options and parameters
-	 * collected by the setter methods of this class. Each instance of this
-	 * class should only be used for one invocation of the command. Don't call
-	 * this method twice on an instance.
-	 */
+	/// <summary>
+	/// Executes the <c>Rebase</c> command with all the options and parameters
+	/// collected by the setter methods of this class. Each instance of this
+	/// class should only be used for one invocation of the command. Don't call
+	/// this method twice on an instance.
+	/// </summary>
 	public override RebaseResult Call() {
 		newHead = null;
 		lastStepWasForward = false;
@@ -837,13 +808,9 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		}
 	}
 
-	/*
-	 * Parse the count from squashed commit messages
-	 *
-	 * @param currSquashMessage
-	 *            the squashed commit message to be parsed
-	 * @return the count of squashed messages in the given string
-	 */
+	/// <summary>Parse the count from squashed commit messages</summary>
+	/// <param name="currSquashMessage">the squashed commit message to be parsed</param>
+	/// <returns>the count of squashed messages in the given string</returns>
 	internal static int ParseSquashFixupSequenceCount(string currSquashMessage) {
 		string regex = "This is a combination of (.*) commits";
 		//$NON-NLS-1$
@@ -931,13 +898,9 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		}
 	}
 
-	/*
-	 * @return the commit if we had to do a commit, otherwise null
-	 * @throws GitAPIException
-	 *             if JGit API failed
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <returns>the commit if we had to do a commit, otherwise null</returns>
+	/// <exception cref="GitAPIException">if JGit API failed</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private RevCommit ContinueRebase() {
 		// if there are still conflicts, we throw a specific Exception
 		DirCache dc = repo.ReadDirCache();
@@ -1042,16 +1005,13 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		return sb.ToString();
 	}
 
-	/*
-	 * Removes the number of lines given in the parameter from the
-	 * <code>git-rebase-todo</code> file but preserves comments and other lines
-	 * that can not be parsed as steps
-	 *
-	 * @param numSteps
-	 *            number of steps to remove
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Removes the number of lines given in the parameter from the
+	/// <c>git-rebase-todo</c> file but preserves comments and other lines
+	/// that can not be parsed as steps
+	/// </summary>
+	/// <param name="numSteps">number of steps to remove</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private void PopSteps(int numSteps) {
 		if (numSteps == 0) {
 			return;
@@ -1220,18 +1180,14 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 
 	private bool IsInteractive => interactiveHandler != null;
 
-	/*
-	 * Check if we can fast-forward and returns the new head if it is possible
-	 *
-	 * @param newCommit
-	 *            a {@link org.eclipse.jgit.revwalk.RevCommit} object to check
-	 *            if we can fast-forward to.
-	 * @return the new head, or null
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @throws org.eclipse.jgit.api.errors.GitAPIException
-	 *             if a JGit API exception occurred
-	 */
+	/// <summary>Check if we can fast-forward and returns the new head if it is possible</summary>
+	/// <param name="newCommit">
+	/// a <see cref="RevCommit"/> object to check
+	///            if we can fast-forward to.
+	/// </param>
+	/// <returns>the new head, or null</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <exception cref="GitAPIException">if a JGit API exception occurred</exception>
 	public virtual RevCommit TryFastForward(RevCommit newCommit) {
 		Ref head = Head;
 		ObjectId headId = head.ObjectId;
@@ -1437,26 +1393,18 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		return true;
 	}
 
-	/*
-	 * Set upstream {@code RevCommit}
-	 *
-	 * @param upstream
-	 *            the upstream commit
-	 * @return {@code this}
-	 */
+	/// <summary>Set upstream <c>RevCommit</c></summary>
+	/// <param name="upstream">the upstream commit</param>
+	/// <returns><c>this</c></returns>
 	public virtual RebaseCommand SetUpstream(RevCommit upstream) {
 		this.upstreamCommit = upstream;
 		this.upstreamCommitName = upstream.Name();
 		return this;
 	}
 
-	/*
-	 * Set the upstream commit
-	 *
-	 * @param upstream
-	 *            id of the upstream commit
-	 * @return {@code this}
-	 */
+	/// <summary>Set the upstream commit</summary>
+	/// <param name="upstream">id of the upstream commit</param>
+	/// <returns><c>this</c></returns>
 	public virtual RebaseCommand SetUpstream(AnyObjectId upstream) {
 		try {
 			this.upstreamCommit = walk.ParseCommit(upstream);
@@ -1468,15 +1416,10 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		return this;
 	}
 
-	/*
-	 * Set the upstream branch
-	 *
-	 * @param upstream
-	 *            the name of the upstream branch
-	 * @return {@code this}
-	 * @throws org.eclipse.jgit.api.errors.RefNotFoundException
-	 *             if {@code upstream} Ref couldn't be resolved
-	 */
+	/// <summary>Set the upstream branch</summary>
+	/// <param name="upstream">the name of the upstream branch</param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="RefNotFoundException">if <c>upstream</c> Ref couldn't be resolved</exception>
 	public virtual RebaseCommand SetUpstream(string upstream) {
 		try {
 			ObjectId upstreamId = repo.Resolve(upstream);
@@ -1492,14 +1435,12 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		}
 	}
 
-	/*
-	 * Optionally override the name of the upstream. If this is used, it has to
-	 * come after any {@link #setUpstream} call.
-	 *
-	 * @param upstreamName
-	 *            the name which will be used to refer to upstream in conflicts
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Optionally override the name of the upstream. If this is used, it has to
+	/// come after any <see cref="RebaseCommand.SetUpstream"/> call.
+	/// </summary>
+	/// <param name="upstreamName">the name which will be used to refer to upstream in conflicts</param>
+	/// <returns><c>this</c></returns>
 	public virtual RebaseCommand SetUpstreamName(string upstreamName) {
 		if (upstreamCommit == null) {
 			throw new System.InvalidOperationException("setUpstreamName must be called after setUpstream.");
@@ -1509,25 +1450,17 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		return this;
 	}
 
-	/*
-	 * Set the operation to execute during rebase
-	 *
-	 * @param operation
-	 *            the operation to perform
-	 * @return {@code this}
-	 */
+	/// <summary>Set the operation to execute during rebase</summary>
+	/// <param name="operation">the operation to perform</param>
+	/// <returns><c>this</c></returns>
 	public virtual RebaseCommand SetOperation(RebaseCommand.Operation operation) {
 		this.operation = operation;
 		return this;
 	}
 
-	/*
-	 * Set progress monitor
-	 *
-	 * @param monitor
-	 *            a progress monitor
-	 * @return this instance
-	 */
+	/// <summary>Set progress monitor</summary>
+	/// <param name="monitor">a progress monitor</param>
+	/// <returns>this instance</returns>
 	public virtual RebaseCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.INSTANCE;
@@ -1536,84 +1469,64 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		return this;
 	}
 
-	/*
-	 * Enable interactive rebase
-	 * <p>
-	 * Does not stop after initialization of interactive rebase. This is
-	 * equivalent to
-	 * {@link org.eclipse.jgit.api.RebaseCommand#runInteractively(InteractiveHandler, boolean)
-	 * runInteractively(handler, false)};
-	 * </p>
-	 *
-	 * @param handler
-	 *            the
-	 *            {@link org.eclipse.jgit.api.RebaseCommand.InteractiveHandler}
-	 *            to use
-	 * @return this
-	 */
+	/// <summary>Enable interactive rebase</summary>
+	/// <param name="handler">
+	/// the
+	///            <see cref="RebaseCommand.InteractiveHandler"/>
+	///            to use
+	/// </param>
+	/// <returns>this</returns>
+	/// <remarks>
+	/// Does not stop after initialization of interactive rebase. This is
+	/// equivalent to
+	/// <see cref="RebaseCommand.RunInteractively">runInteractively(handler, false)</see>;
+	/// </remarks>
 	public virtual RebaseCommand RunInteractively(RebaseCommand.InteractiveHandler handler) {
 		return RunInteractively(handler, false);
 	}
 
-	/*
-	 * Enable interactive rebase
-	 * <p>
-	 * If stopAfterRebaseInteractiveInitialization is {@code true} the rebase
-	 * stops after initialization of interactive rebase returning
-	 * {@link org.eclipse.jgit.api.RebaseResult#INTERACTIVE_PREPARED_RESULT}
-	 * </p>
-	 *
-	 * @param handler
-	 *            the
-	 *            {@link org.eclipse.jgit.api.RebaseCommand.InteractiveHandler}
-	 *            to use
-	 * @param stopAfterRebaseInteractiveInitialization
-	 *            if {@code true} the rebase stops after initialization
-	 * @return this instance
-	 * @since 3.2
-	 */
+	/// <summary>Enable interactive rebase</summary>
+	/// <param name="handler">
+	/// the
+	///            <see cref="RebaseCommand.InteractiveHandler"/>
+	///            to use
+	/// </param>
+	/// <param name="stopAfterRebaseInteractiveInitialization">if <c>true</c> the rebase stops after initialization</param>
+	/// <returns>this instance</returns>
+	/// <remarks>
+	/// If stopAfterRebaseInteractiveInitialization is <c>true</c> the rebase
+	/// stops after initialization of interactive rebase returning
+	/// <c>org.eclipse.jgit.api.RebaseResult.INTERACTIVE_PREPARED_RESULT</c>
+	/// </remarks>
 	public virtual RebaseCommand RunInteractively(RebaseCommand.InteractiveHandler handler, bool stopAfterRebaseInteractiveInitialization) {
 		this.stopAfterInitialization = stopAfterRebaseInteractiveInitialization;
 		this.interactiveHandler = handler;
 		return this;
 	}
 
-	/*
-	 * Set the <code>MergeStrategy</code>.
-	 *
-	 * @param strategy
-	 *            The merge strategy to use during this rebase operation.
-	 * @return {@code this}
-	 * @since 3.4
-	 */
+	/// <summary>Set the <c>MergeStrategy</c>.</summary>
+	/// <param name="strategy">The merge strategy to use during this rebase operation.</param>
+	/// <returns><c>this</c></returns>
 	public virtual RebaseCommand SetStrategy(MergeStrategy strategy) {
 		this.strategy = strategy;
 		return this;
 	}
 
-	/*
-	 * Sets the content merge strategy to use if the
-	 * {@link #setStrategy(MergeStrategy) merge strategy} is "resolve" or
-	 * "recursive".
-	 *
-	 * @param strategy
-	 *            the {@link ContentMergeStrategy} to be used
-	 * @return {@code this}
-	 * @since 5.12
-	 */
+	/// <summary>
+	/// Sets the content merge strategy to use if the
+	/// <see cref="RebaseCommand.SetStrategy">merge strategy</see> is "resolve" or
+	/// "recursive".
+	/// </summary>
+	/// <param name="strategy">the <see cref="ContentMergeStrategy"/> to be used</param>
+	/// <returns><c>this</c></returns>
 	public virtual RebaseCommand SetContentMergeStrategy(ContentMergeStrategy strategy) {
 		this.contentStrategy = strategy;
 		return this;
 	}
 
-	/*
-	 * Sets the conflict style to be used when formatting merge conflicts.
-	 *
-	 * @param conflictStyle
-	 *            a {@link org.eclipse.jgit.api.MergeCommand.ConflictStyle}
-	 * @return {@code this}
-	 * @since 7.6
-	 */
+	/// <summary>Sets the conflict style to be used when formatting merge conflicts.</summary>
+	/// <param name="conflictStyle">a <see cref="MergeCommand.ConflictStyle"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual RebaseCommand SetConflictStyle(MergeCommand.ConflictStyle conflictStyle) {
 		this.conflictStyle = conflictStyle;
 		return this;
@@ -1623,72 +1536,53 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		return conflictStyle != null ? conflictStyle : repo.GetConfig().GetEnum<MergeCommand.ConflictStyle>(ConfigConstants.CONFIG_MERGE_SECTION, null, ConfigConstants.CONFIG_KEY_CONFLICTSTYLE, MergeCommand.ConflictStyle.MERGE);
 	}
 
-	/*
-	 * Whether to preserve merges during rebase
-	 *
-	 * @param preserve
-	 *            {@code true} to re-create merges during rebase. Defaults to
-	 *            {@code false}, a flattening rebase.
-	 * @return {@code this}
-	 * @since 3.5
-	 */
+	/// <summary>Whether to preserve merges during rebase</summary>
+	/// <param name="preserve">
+	/// <c>true</c> to re-create merges during rebase. Defaults to
+	///            <c>false</c>, a flattening rebase.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual RebaseCommand SetPreserveMerges(bool preserve) {
 		this.preserveMerges = preserve;
 		return this;
 	}
 
-	/*
-	 * Allows to configure the interactive rebase process steps and to modify
-	 * commit messages.
-	 */
+	/// <summary>
+	/// Allows to configure the interactive rebase process steps and to modify
+	/// commit messages.
+	/// </summary>
 	public interface InteractiveHandler {
-		/*
-		 * Callback API to modify the initial list of interactive rebase steps.
-		 *
-		 * @param steps
-		 *            initial configuration of interactive rebase
-		 */
+		/// <summary>Callback API to modify the initial list of interactive rebase steps.</summary>
+		/// <param name="steps">initial configuration of interactive rebase</param>
 		void PrepareSteps(List<RebaseTodoLine> steps);
 
-		/*
-		 * Used for editing commit message on REWORD or SQUASH.
-		 *
-		 * @param message
-		 *            existing commit message
-		 * @return new commit message
-		 */
+		/// <summary>Used for editing commit message on REWORD or SQUASH.</summary>
+		/// <param name="message">existing commit message</param>
+		/// <returns>new commit message</returns>
 		string ModifyCommitMessage(string message);
 	}
 
-	/*
-	 * Extends {@link InteractiveHandler} with an enhanced callback for editing
-	 * commit messages.
-	 *
-	 * @since 6.1
-	 */
+	/// <summary>
+	/// Extends <see cref="RebaseCommand.InteractiveHandler"/> with an enhanced callback for editing
+	/// commit messages.
+	/// </summary>
 	public interface InteractiveHandler2 : RebaseCommand.InteractiveHandler {
-		/*
-		 * Callback API for editing a commit message on REWORD or SQUASH.
-		 * <p>
-		 * The callback gets the comment character currently set, and the
-		 * clean-up mode. It can use this information when presenting the
-		 * message to the user, and it also has the possibility to clean the
-		 * message itself (in which case the returned {@link ModifyResult}
-		 * should have {@link CleanupMode#VERBATIM} set lest JGit cleans the
-		 * message again). It can also override the initial clean-up mode by
-		 * returning clean-up mode other than {@link CleanupMode#DEFAULT}. If it
-		 * does return {@code DEFAULT}, the passed-in {@code mode} will be
-		 * applied.
-		 * </p>
-		 *
-		 * @param message
-		 *            existing commit message
-		 * @param mode
-		 *            {@link CleanupMode} currently set
-		 * @param commentChar
-		 *            comment character used
-		 * @return a {@link ModifyResult}
-		 */
+		/// <summary>Callback API for editing a commit message on REWORD or SQUASH.</summary>
+		/// <param name="message">existing commit message</param>
+		/// <param name="mode"><see cref="CommitConfig.CleanupMode"/> currently set</param>
+		/// <param name="commentChar">comment character used</param>
+		/// <returns>a <see cref="RebaseCommand.InteractiveHandler2.ModifyResult"/></returns>
+		/// <remarks>
+		/// The callback gets the comment character currently set, and the
+		/// clean-up mode. It can use this information when presenting the
+		/// message to the user, and it also has the possibility to clean the
+		/// message itself (in which case the returned <see cref="RebaseCommand.InteractiveHandler2.ModifyResult"/>
+		/// should have <see cref="CommitConfig.CleanupMode.VERBATIM"/> set lest JGit cleans the
+		/// message again). It can also override the initial clean-up mode by
+		/// returning clean-up mode other than <see cref="CommitConfig.CleanupMode.DEFAULT"/>. If it
+		/// does return <c>DEFAULT</c>, the passed-in <c>mode</c> will be
+		/// applied.
+		/// </remarks>
 		RebaseCommand.InteractiveHandler2.ModifyResult EditCommitMessage(string message, CommitConfig.CleanupMode mode, char commentChar);
 
 		string ModifyCommitMessage(string message) {
@@ -1697,34 +1591,31 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 			return result.Message;
 		}
 
-		/*
-		 * Describes the result of editing a commit message: the new message,
-		 * and how it should be cleaned.
-		 */
+		/// <summary>
+		/// Describes the result of editing a commit message: the new message,
+		/// and how it should be cleaned.
+		/// </summary>
 		public interface ModifyResult {
-			/*
-			 * Retrieves the new commit message.
-			 *
-			 * @return the message
-			 */
+			/// <summary>Retrieves the new commit message.</summary>
+			/// <value>the message</value>
 			string Message { get; }
 
-			/*
-			 * Tells how the message returned by {@link #getMessage()} should be
-			 * cleaned.
-			 *
-			 * @return the {@link CleanupMode}
-			 */
+			/// <summary>
+			/// Tells how the message returned by <see cref="RebaseCommand.InteractiveHandler2.ModifyResult.Message"/> should be
+			/// cleaned.
+			/// </summary>
+			/// <value>the <see cref="CommitConfig.CleanupMode"/></value>
 			CommitConfig.CleanupMode CleanupMode { get; }
 
-			/*
-			 * Tells whether a Gerrit Change-Id should be computed and added to
-			 * the commit message, as with
-			 * {@link CommitCommand#setInsertChangeId(boolean)}.
-			 *
-			 * @return {@code true} if a Change-Id should be handled,
-			 *         {@code false} otherwise
-			 */
+			/// <summary>
+			/// Tells whether a Gerrit Change-Id should be computed and added to
+			/// the commit message, as with
+			/// <see cref="CommitCommand.SetInsertChangeId"/>.
+			/// </summary>
+			/// <returns>
+			/// <c>true</c> if a Change-Id should be handled,
+			///         <c>false</c> otherwise
+			/// </returns>
 			bool ShouldAddChangeId();
 		}
 
@@ -1805,10 +1696,14 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 			}
 		}
 
-		/*
-		 * @return Directory with rewritten commit hashes, usually exists if
-		 *         {@link RebaseCommand#preserveMerges} is true
-		 **/
+		/// <summary>
+		/// Directory with rewritten commit hashes, usually exists if
+		///         <c>RebaseCommand.preserveMerges</c> is true
+		/// </summary>
+		/// <value>
+		/// Directory with rewritten commit hashes, usually exists if
+		///         <c>RebaseCommand.preserveMerges</c> is true
+		/// </value>
 		public virtual File RewrittenDir => new File(Dir, REWRITTEN);
 
 		public virtual string ReadFile(string name) {

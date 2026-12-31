@@ -11,10 +11,10 @@ namespace NGit.Internal.Storage.Reftable;
 
 using Sharpen;
 
-/*
- * Thrown if {@link org.eclipse.jgit.internal.storage.reftable.ReftableWriter}
- * cannot fit a reference.
- */
+/// <summary>
+/// Thrown if <see cref="ReftableWriter"/>
+/// cannot fit a reference.
+/// </summary>
 public class BlockSizeTooSmallException : System.IO.IOException {
 	private readonly int minBlockSize;
 
@@ -22,10 +22,7 @@ public class BlockSizeTooSmallException : System.IO.IOException {
 		minBlockSize = b;
 	}
 
-	/*
-	 * Get minimum block size in bytes reftable requires to write a ref.
-	 *
-	 * @return minimum block size in bytes reftable requires to write a ref.
-	 */
+	/// <summary>Get minimum block size in bytes reftable requires to write a ref.</summary>
+	/// <value>minimum block size in bytes reftable requires to write a ref.</value>
 	public virtual int MinimumBlockSize => minBlockSize;
 }

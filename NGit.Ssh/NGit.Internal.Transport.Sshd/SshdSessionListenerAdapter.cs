@@ -17,22 +17,20 @@ using SessionListener = SshdSharp.Common.Session.SessionListener;
 using SshdSessionContext = NGit.Transport.Sshd.SshdSessionContext;
 using SshdSessionListener = NGit.Transport.Sshd.SshdSessionListener;
 
-/*
- * Bridges Apache MINA sshd {@link SessionListener} callbacks to a public
- * {@link SshdSessionListener} without exposing Apache MINA sshd types.
- */
+/// <summary>
+/// Bridges Apache MINA sshd <see cref="SessionListener"/> callbacks to a public
+/// <see cref="SshdSessionListener"/> without exposing Apache MINA sshd types.
+/// </summary>
 public sealed class SshdSessionListenerAdapter : SessionListener {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SshdSessionListenerAdapter));
 
 	private readonly SshdSessionListener listener;
 
-	/*
-	 * Creates an adapter forwarding Apache MINA sshd session events to the
-	 * given listener.
-	 *
-	 * @param listener
-	 *            delegate JGit {@link SshdSessionListener}
-	 */
+	/// <summary>
+	/// Creates an adapter forwarding Apache MINA sshd session events to the
+	/// given listener.
+	/// </summary>
+	/// <param name="listener">delegate JGit <see cref="SshdSessionListener"/></param>
 	public SshdSessionListenerAdapter(SshdSessionListener listener) {
 		this.listener = listener;
 	}

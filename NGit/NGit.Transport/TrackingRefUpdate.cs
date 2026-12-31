@@ -17,9 +17,7 @@ using Constants = NGit.Constants;
 using ObjectId = NGit.ObjectId;
 using RefUpdate = NGit.RefUpdate;
 
-/*
- * Update of a locally stored tracking branch.
- */
+/// <summary>Update of a locally stored tracking branch.</summary>
 public class TrackingRefUpdate {
 	private readonly string remoteName;
 
@@ -43,60 +41,40 @@ public class TrackingRefUpdate {
 		this.newObjectId = newValue.Copy();
 	}
 
-	/*
-	 * Get the name of the remote ref.
-	 * <p>
-	 * Usually this is of the form "refs/heads/master".
-	 *
-	 * @return the name used within the remote repository.
-	 */
+	/// <summary>Get the name of the remote ref.</summary>
+	/// <value>the name used within the remote repository.</value>
+	/// <remarks>Usually this is of the form "refs/heads/master".</remarks>
 	public virtual string RemoteName => remoteName;
 
-	/*
-	 * Get the name of the local tracking ref.
-	 * <p>
-	 * Usually this is of the form "refs/remotes/origin/master".
-	 *
-	 * @return the name used within this local repository.
-	 */
+	/// <summary>Get the name of the local tracking ref.</summary>
+	/// <value>the name used within this local repository.</value>
+	/// <remarks>Usually this is of the form "refs/remotes/origin/master".</remarks>
 	public virtual string LocalName => localName;
 
-	/*
-	 * Get the new value the ref will be (or was) updated to.
-	 *
-	 * @return new value. Null if the caller has not configured it.
-	 */
+	/// <summary>Get the new value the ref will be (or was) updated to.</summary>
+	/// <value>new value. Null if the caller has not configured it.</value>
 	public virtual ObjectId NewObjectId => newObjectId;
 
-	/*
-	 * The old value of the ref, prior to the update being attempted.
-	 * <p>
-	 * This value may differ before and after the update method. Initially it is
-	 * populated with the value of the ref before the lock is taken, but the old
-	 * value may change if someone else modified the ref between the time we
-	 * last read it and when the ref was locked for update.
-	 *
-	 * @return the value of the ref prior to the update being attempted.
-	 */
+	/// <summary>The old value of the ref, prior to the update being attempted.</summary>
+	/// <value>the value of the ref prior to the update being attempted.</value>
+	/// <remarks>
+	/// This value may differ before and after the update method. Initially it is
+	/// populated with the value of the ref before the lock is taken, but the old
+	/// value may change if someone else modified the ref between the time we
+	/// last read it and when the ref was locked for update.
+	/// </remarks>
 	public virtual ObjectId OldObjectId => oldObjectId;
 
-	/*
-	 * Get the status of this update.
-	 *
-	 * @return the status of the update.
-	 */
+	/// <summary>Get the status of this update.</summary>
+	/// <value>the status of the update.</value>
 	public virtual RefUpdate.Result Result => result;
 
 	internal virtual void SetResult(RefUpdate.Result result) {
 		this.result = result;
 	}
 
-	/*
-	 * Get this update wrapped by a ReceiveCommand.
-	 *
-	 * @return this update wrapped by a ReceiveCommand.
-	 * @since 3.4
-	 */
+	/// <summary>Get this update wrapped by a ReceiveCommand.</summary>
+	/// <returns>this update wrapped by a ReceiveCommand.</returns>
 	public virtual ReceiveCommand AsReceiveCommand() {
 		if (cmd == null) {
 			cmd = new TrackingRefUpdate.Command(this);

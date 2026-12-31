@@ -29,14 +29,13 @@ using PackMismatchException = NGit.Errors.PackMismatchException;
 using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
 using SearchForReuseTimeout = NGit.Errors.SearchForReuseTimeout;
 
-/*
- * Traditional file system packed objects directory handler.
- * <p>
- * This is the {@link org.eclipse.jgit.internal.storage.file.Pack}s object
- * representation for a Git object database, where objects are stored in
- * compressed containers known as
- * {@link org.eclipse.jgit.internal.storage.file.Pack}s.
- */
+/// <summary>Traditional file system packed objects directory handler.</summary>
+/// <remarks>
+/// This is the <see cref="Pack"/>s object
+/// representation for a Git object database, where objects are stored in
+/// compressed containers known as
+/// <see cref="Pack"/>s.
+/// </remarks>
 internal class PackDirectory {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(PackDirectory));
 
@@ -54,14 +53,9 @@ internal class PackDirectory {
 
 	private readonly bool useMidx;
 
-	/*
-	 * Initialize a reference to an on-disk 'pack' directory.
-	 *
-	 * @param config
-	 *            configuration this directory consults for write settings.
-	 * @param directory
-	 *            the location of the {@code pack} directory.
-	 */
+	/// <summary>Initialize a reference to an on-disk 'pack' directory.</summary>
+	/// <param name="config">configuration this directory consults for write settings.</param>
+	/// <param name="directory">the location of the <c>pack</c> directory.</param>
 	internal PackDirectory(Config config, File directory) {
 		this.config = config;
 		this.directory = directory;
@@ -70,11 +64,8 @@ internal class PackDirectory {
 		useMidx = config.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_MULTIPACKINDEX, true);
 	}
 
-	/*
-	 * Getter for the field {@code directory}.
-	 *
-	 * @return the location of the {@code pack} directory.
-	 */
+	/// <summary>Getter for the field <c>directory</c>.</summary>
+	/// <value>the location of the <c>pack</c> directory.</value>
 	internal virtual File Directory => directory;
 
 	internal virtual void Create() {
@@ -106,28 +97,26 @@ internal class PackDirectory {
 		//$NON-NLS-1$ //$NON-NLS-2$
 	}
 
-	/*
-	 * Does the requested object exist in this PackDirectory?
-	 *
-	 * @param objectId
-	 *            identity of the object to test for existence of.
-	 * @return {@code true} if the specified object is stored in this
-	 *         PackDirectory.
-	 */
+	/// <summary>Does the requested object exist in this PackDirectory?</summary>
+	/// <param name="objectId">identity of the object to test for existence of.</param>
+	/// <returns>
+	/// <c>true</c> if the specified object is stored in this
+	///         PackDirectory.
+	/// </returns>
 	internal virtual bool Has(AnyObjectId objectId) {
 		return GetPack(objectId) != null;
 	}
 
-	/*
-	 * Get the {@link org.eclipse.jgit.internal.storage.file.Pack} for the
-	 * specified object if it is stored in this PackDirectory.
-	 *
-	 * @param objectId
-	 *            identity of the object to find the Pack for.
-	 * @return {@link org.eclipse.jgit.internal.storage.file.Pack} which
-	 *         contains the specified object or {@code null} if it is not stored
-	 *         in this PackDirectory.
-	 */
+	/// <summary>
+	/// Get the <see cref="Pack"/> for the
+	/// specified object if it is stored in this PackDirectory.
+	/// </summary>
+	/// <param name="objectId">identity of the object to find the Pack for.</param>
+	/// <returns>
+	/// <see cref="Pack"/> which
+	///         contains the specified object or <c>null</c> if it is not stored
+	///         in this PackDirectory.
+	/// </returns>
 	internal virtual Pack GetPack(AnyObjectId objectId) {
 		PackDirectory.PackList pList;
 		do {
@@ -146,20 +135,20 @@ internal class PackDirectory {
 		return null;
 	}
 
-	/*
-	 * Find objects matching the prefix abbreviation.
-	 *
-	 * @param matches
-	 *            set to add any located ObjectIds to. This is an output
-	 *            parameter.
-	 * @param id
-	 *            prefix to search for.
-	 * @param matchLimit
-	 *            maximum number of results to return. At most this many
-	 *            ObjectIds should be added to matches before returning.
-	 * @return {@code true} if the matches were exhausted before reaching
-	 *         {@code maxLimit}.
-	 */
+	/// <summary>Find objects matching the prefix abbreviation.</summary>
+	/// <param name="matches">
+	/// set to add any located ObjectIds to. This is an output
+	///            parameter.
+	/// </param>
+	/// <param name="id">prefix to search for.</param>
+	/// <param name="matchLimit">
+	/// maximum number of results to return. At most this many
+	///            ObjectIds should be added to matches before returning.
+	/// </param>
+	/// <returns>
+	/// <c>true</c> if the matches were exhausted before reaching
+	///         <c>maxLimit</c>.
+	/// </returns>
 	internal virtual bool Resolve(Set<ObjectId> matches, AbbreviatedObjectId id, int matchLimit) {
 		// Go through the packs once. If we didn't find any resolutions
 		// scan for new packs and check once more.
@@ -338,11 +327,8 @@ internal class PackDirectory {
 		}
 	}
 
-	/*
-	 * @param n
-	 *            count of consecutive failures
-	 * @return {@code true} if i is a power of 2
-	 */
+	/// <param name="n">count of consecutive failures</param>
+	/// <returns><c>true</c> if i is a power of 2</returns>
 	private bool DoLogExponentialBackoff(int n) {
 		return (n & (n - 1)) == 0;
 	}
@@ -550,18 +536,19 @@ internal class PackDirectory {
 		return forReuse;
 	}
 
-	/*
-	 * Scans the pack directory for
-	 * {@link org.eclipse.jgit.internal.storage.file.PackFile}s and returns them
-	 * organized by their extensions and their pack ids
-	 *
-	 * Skips files in the directory that we cannot create a
-	 * {@link org.eclipse.jgit.internal.storage.file.PackFile} for.
-	 *
-	 * @return a map of {@link org.eclipse.jgit.internal.storage.file.PackFile}s
-	 *         and {@link org.eclipse.jgit.internal.storage.pack.PackExt}s keyed
-	 *         by pack ids
-	 */
+	/// <summary>
+	/// Scans the pack directory for
+	/// <see cref="PackFile"/>s and returns them
+	/// organized by their extensions and their pack ids
+	///
+	/// Skips files in the directory that we cannot create a
+	/// <see cref="PackFile"/> for.
+	/// </summary>
+	/// <value>
+	/// a map of <see cref="PackFile"/>s
+	///         and <see cref="PackExt"/>s keyed
+	///         by pack ids
+	/// </value>
 	private Map<string, Map<PackExt, PackFile>> PackFilesByExtById {
 		get {
 			string[] nameList = directory.List();
@@ -591,10 +578,10 @@ internal class PackDirectory {
 	}
 
 	internal sealed class PackList {
-		/* State just before reading the pack directory. */
+		/// <summary>State just before reading the pack directory.</summary>
 		internal readonly FileSnapshot snapshot;
 
-		/* All known packs, sorted by {@link Pack#SORT}. */
+		/// <summary>All known packs, sorted by <see cref="Pack.SORT"/>.</summary>
 		internal readonly Pack[] packs;
 
 		internal PackList(FileSnapshot monitor, Pack[] packs) {

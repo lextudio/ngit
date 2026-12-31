@@ -57,20 +57,12 @@ using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using WorkingTreeOptions = NGit.Treewalk.WorkingTreeOptions;
 
-/*
- * Applies a patch to files and the index.
- * <p>
- * After instantiating, applyPatch() should be called once.
- * </p>
- *
- * @since 6.4
- */
+/// <summary>Applies a patch to files and the index.</summary>
+/// <remarks>After instantiating, applyPatch() should be called once.</remarks>
 public class PatchApplier {
 	private static readonly byte[] NO_EOL = "\\ No newline at end of file".GetBytes(StandardCharsets.US_ASCII);
 
-	/*
-	 * The tree before applying the patch. Only non-null for inCore operation.
-	 */
+	/// <summary>The tree before applying the patch. Only non-null for inCore operation.</summary>
 	private readonly RevTree beforeTree;
 
 	private readonly Repository repo;
@@ -87,10 +79,7 @@ public class PatchApplier {
 
 	private bool allowConflicts;
 
-	/*
-	 * @param repo
-	 *            repository to apply the patch in
-	 */
+	/// <param name="repo">repository to apply the patch in</param>
 	public PatchApplier(Repository repo) {
 		this.repo = repo;
 		inserter = repo.NewObjectInserter();
@@ -103,14 +92,9 @@ public class PatchApplier {
 		inCoreSizeLimit = config.GetInt(ConfigConstants.CONFIG_MERGE_SECTION, ConfigConstants.CONFIG_KEY_IN_CORE_LIMIT, 10 << 20);
 	}
 
-	/*
-	 * @param repo
-	 *            repository to apply the patch in
-	 * @param beforeTree
-	 *            ID of the tree to apply the patch in
-	 * @param oi
-	 *            to be used for modifying objects
-	 */
+	/// <param name="repo">repository to apply the patch in</param>
+	/// <param name="beforeTree">ID of the tree to apply the patch in</param>
+	/// <param name="oi">to be used for modifying objects</param>
 	public PatchApplier(Repository repo, RevTree beforeTree, ObjectInserter oi) {
 		this.repo = repo;
 		this.beforeTree = beforeTree;
@@ -120,18 +104,12 @@ public class PatchApplier {
 		charset = StandardCharsets.UTF_8;
 	}
 
-	/*
-	 * A wrapper for returning both the applied tree ID and the applied files
-	 * list, as well as file specific errors.
-	 *
-	 * @since 6.3
-	 */
+	/// <summary>
+	/// A wrapper for returning both the applied tree ID and the applied files
+	/// list, as well as file specific errors.
+	/// </summary>
 	public class Result {
-		/*
-		 * A wrapper for a patch applying error that affects a given file.
-		 *
-		 * @since 6.6
-		 */
+		/// <summary>A wrapper for a patch applying error that affects a given file.</summary>
 		// TODO(ms): rename this class in next major release
 		public class Error {
 			internal readonly string msg;
@@ -149,15 +127,14 @@ public class PatchApplier {
 				this.isGitConflict = isGitConflict;
 			}
 
-			/*
-			 * Signals if as part of encountering this error, conflict markers
-			 * were added to the file.
-			 *
-			 * @return {@code true} if conflict markers were added for this
-			 *         error.
-			 *
-			 * @since 6.10
-			 */
+			/// <summary>
+			/// Signals if as part of encountering this error, conflict markers
+			/// were added to the file.
+			/// </summary>
+			/// <value>
+			/// <c>true</c> if conflict markers were added for this
+			///         error.
+			/// </value>
 			public virtual bool IsGitConflict => isGitConflict;
 
 			public override string ToString() {
@@ -189,27 +166,16 @@ public class PatchApplier {
 
 		internal List<PatchApplier.Result.Error> errors = new ArrayList<PatchApplier.Result.Error>();
 
-		/*
-		 * Get modified paths
-		 *
-		 * @return List of modified paths.
-		 */
+		/// <summary>Get modified paths</summary>
+		/// <value>List of modified paths.</value>
 		public virtual List<string> Paths => paths;
 
-		/*
-		 * Get tree ID
-		 *
-		 * @return The applied tree ID.
-		 */
+		/// <summary>Get tree ID</summary>
+		/// <value>The applied tree ID.</value>
 		public virtual ObjectId TreeId => treeId;
 
-		/*
-		 * Get errors
-		 *
-		 * @return Errors occurred while applying the patch.
-		 *
-		 * @since 6.6
-		 */
+		/// <summary>Get errors</summary>
+		/// <value>Errors occurred while applying the patch.</value>
 		public virtual List<PatchApplier.Result.Error> Errors => errors;
 
 		internal void AddError(string msg, string oldFileName, HunkHeader hh) {
@@ -221,16 +187,10 @@ public class PatchApplier {
 		}
 	}
 
-	/*
-	 * Applies the given patch
-	 *
-	 * @param p
-	 *            the patch to apply.
-	 * @return the result of the patch
-	 * @throws IOException
-	 *             if an IO error occurred
-	 * @since 6.6
-	 */
+	/// <summary>Applies the given patch</summary>
+	/// <param name="p">the patch to apply.</param>
+	/// <returns>the result of the patch</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual PatchApplier.Result ApplyPatch(Patch p) {
 		PatchApplier.Result result = new PatchApplier.Result();
 		DirCache dirCache = InCore() ? DirCache.Read(reader, beforeTree) : repo.LockDirCache();
@@ -323,12 +283,8 @@ public class PatchApplier {
 		}
 	}
 
-	/*
-	 * Sets up the {@link PatchApplier} to apply patches even if they conflict.
-	 *
-	 * @return the {@link PatchApplier} to apply any patches
-	 * @since 6.10
-	 */
+	/// <summary>Sets up the <see cref="PatchApplier"/> to apply patches even if they conflict.</summary>
+	/// <returns>the <see cref="PatchApplier"/> to apply any patches</returns>
 	public virtual PatchApplier AllowConflicts() {
 		allowConflicts = true;
 		return this;
@@ -403,25 +359,17 @@ public class PatchApplier {
 
 	private const int FILE_TREE_INDEX = 1;
 
-	/*
-	 * Applies patch to a single file.
-	 *
-	 * @param pathWithOriginalContent
-	 *            The path to use for the pre-image. Also determines CRLF and
-	 *            smudge settings.
-	 * @param dirCache
-	 *            Dircache to read existing data from.
-	 * @param dirCacheBuilder
-	 *            Builder for Dircache to write new data to.
-	 * @param f
-	 *            The file to update with new contents. Null for inCore usage.
-	 * @param fh
-	 *            The patch header.
-	 * @param result
-	 *            The patch application result.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Applies patch to a single file.</summary>
+	/// <param name="pathWithOriginalContent">
+	/// The path to use for the pre-image. Also determines CRLF and
+	///            smudge settings.
+	/// </param>
+	/// <param name="dirCache">Dircache to read existing data from.</param>
+	/// <param name="dirCacheBuilder">Builder for Dircache to write new data to.</param>
+	/// <param name="f">The file to update with new contents. Null for inCore usage.</param>
+	/// <param name="fh">The patch header.</param>
+	/// <param name="result">The patch application result.</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private void Apply(string pathWithOriginalContent, DirCache dirCache, DirCacheBuilder dirCacheBuilder, File f, FileHeader fh, PatchApplier.Result result) {
 		if (FileHeader.PatchType.BINARY.Equals(fh.GetPatchType())) {
 			// This patch type just says "something changed". We can't do
@@ -531,27 +479,16 @@ public class PatchApplier {
 		return dce;
 	}
 
-	/*
-	 * Gets the raw text of the given file.
-	 *
-	 * @param file
-	 *            to read from
-	 * @param fileStreamSupplier
-	 *            if fromTreewalk, the stream of the file content
-	 * @param fileId
-	 *            of the file
-	 * @param path
-	 *            of the file
-	 * @param fromTreeWalk
-	 *            whether the file was loaded by a {@link TreeWalk}
-	 * @param filterCommand
-	 *            for reading the file content
-	 * @param convertCrLf
-	 *            whether a CR-LF conversion is needed
-	 * @return the result raw text
-	 * @throws IOException
-	 *             in case of filtering issues
-	 */
+	/// <summary>Gets the raw text of the given file.</summary>
+	/// <param name="file">to read from</param>
+	/// <param name="fileStreamSupplier">if fromTreewalk, the stream of the file content</param>
+	/// <param name="fileId">of the file</param>
+	/// <param name="path">of the file</param>
+	/// <param name="fromTreeWalk">whether the file was loaded by a <see cref="TreeWalk"/></param>
+	/// <param name="filterCommand">for reading the file content</param>
+	/// <param name="convertCrLf">whether a CR-LF conversion is needed</param>
+	/// <returns>the result raw text</returns>
+	/// <exception cref="System.IO.IOException">in case of filtering issues</exception>
 	private RawText GetRawText(File file, DirCacheCheckout.StreamSupplier fileStreamSupplier, ObjectId fileId, string path, bool fromTreeWalk, string filterCommand, bool convertCrLf) {
 		if (fromTreeWalk) {
 			// Can't use file.openEntryStream() as we cannot control its CR-LF
@@ -692,12 +629,12 @@ public class PatchApplier {
 		return beforeTree != null;
 	}
 
-	/*
-	 * Provide stream, along with the length of the object. We use this once to
-	 * patch to the working tree, once to write the index. For on-disk
-	 * operation, presumably we could stream to the destination file, and then
-	 * read back the stream from disk. We don't because it is more complex.
-	 */
+	/// <summary>
+	/// Provide stream, along with the length of the object. We use this once to
+	/// patch to the working tree, once to write the index. For on-disk
+	/// operation, presumably we could stream to the destination file, and then
+	/// read back the stream from disk. We don't because it is more complex.
+	/// </summary>
 	internal class ContentStreamLoader {
 		internal DirCacheCheckout.StreamSupplier supplier;
 
@@ -709,27 +646,16 @@ public class PatchApplier {
 		}
 	}
 
-	/*
-	 * Applies a binary patch.
-	 *
-	 * @param path
-	 *            pathname of the file to write.
-	 * @param f
-	 *            destination file
-	 * @param fh
-	 *            the patch to apply
-	 * @param inputSupplier
-	 *            a supplier for the contents of the old file
-	 * @param id
-	 *            SHA1 for the old content
-	 * @param result
-	 *            The patch application result
-	 * @return a loader for the new content, or null if invalid.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 * @throws UnsupportedOperationException
-	 *             if an operation isn't supported
-	 */
+	/// <summary>Applies a binary patch.</summary>
+	/// <param name="path">pathname of the file to write.</param>
+	/// <param name="f">destination file</param>
+	/// <param name="fh">the patch to apply</param>
+	/// <param name="inputSupplier">a supplier for the contents of the old file</param>
+	/// <param name="id">SHA1 for the old content</param>
+	/// <param name="result">The patch application result</param>
+	/// <returns>a loader for the new content, or null if invalid.</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <exception cref="System.NotSupportedException">if an operation isn't supported</exception>
 	private PatchApplier.ContentStreamLoader ApplyBinary(string path, File f, FileHeader fh, DirCacheCheckout.StreamSupplier inputSupplier, ObjectId id, PatchApplier.Result result) {
 		if (!fh.OldId.IsComplete || !fh.NewId.IsComplete) {
 			result.AddError(MessageFormat.Format(JGitText.Get().applyBinaryOidTooShort, path), path, null);
@@ -1011,9 +937,7 @@ public class PatchApplier {
 		return Arrays.Equals(NO_EOL, 0, NO_EOL.Length, hunkLine.Array(), hunkLine.Position(), hunkLine.Limit());
 	}
 
-	/*
-	 * An {@link InputStream} that updates a {@link SHA1} on every byte read.
-	 */
+	/// <summary>An <c>InputStream</c> that updates a <see cref="SHA1"/> on every byte read.</summary>
 	internal class SHA1InputStream : InputStream {
 		internal readonly SHA1 hash;
 

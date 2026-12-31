@@ -40,34 +40,20 @@ namespace NGit.Api.Errors;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Thrown when branch deletion fails due to unmerged data
- */
+/// <summary>Thrown when branch deletion fails due to unmerged data</summary>
 public class UnmergedPathsException : GitAPIException {
-	/*
-	 * The default constructor with a default message
-	 */
+	/// <summary>The default constructor with a default message</summary>
 	public UnmergedPathsException() : this(null) {
 	}
 
-	/*
-	 * The default constructor with a default message
-	 *
-	 * @param cause
-	 *            original exception
-	 */
+	/// <summary>The default constructor with a default message</summary>
+	/// <param name="cause">original exception</param>
 	public UnmergedPathsException(System.Exception cause) : base(JGitText.Get().unmergedPaths, cause) {
 	}
 
-	/*
-	 * Constructor for UnmergedPathsException
-	 *
-	 * @param message
-	 *            the message
-	 * @param cause
-	 *            a {@link java.lang.Throwable}
-	 * @since 4.1
-	 */
+	/// <summary>Constructor for UnmergedPathsException</summary>
+	/// <param name="message">the message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c></param>
 	public UnmergedPathsException(string message, System.Exception cause) : base(message, cause) {
 	}
 }

@@ -11,18 +11,10 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * Thrown when an operation was canceled
- *
- * @since 4.7
- */
+/// <summary>Thrown when an operation was canceled</summary>
 public class CancelledException : System.IO.IOException {
-	/*
-	 * Constructor for CancelledException
-	 *
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Constructor for CancelledException</summary>
+	/// <param name="message">error message</param>
 	public CancelledException(string message) : base(message) {
 	}
 }

@@ -12,65 +12,43 @@ namespace NGit.Api.Errors;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Exception thrown when a hook returns a process result with a value different
- * from 0. It is up to the caller to decide whether this should block execution
- * or not.
- *
- * @since 4.0
- */
+/// <summary>
+/// Exception thrown when a hook returns a process result with a value different
+/// from 0. It is up to the caller to decide whether this should block execution
+/// or not.
+/// </summary>
 public class AbortedByHookException : GitAPIException {
-	/*
-	 * The hook that caused this exception.
-	 */
+	/// <summary>The hook that caused this exception.</summary>
 	private readonly string hookName;
 
-	/*
-	 * The process result.
-	 */
+	/// <summary>The process result.</summary>
 	private readonly int returnCode;
 
-	/*
-	 * The stderr output of the hook.
-	 */
+	/// <summary>The stderr output of the hook.</summary>
 	private readonly string hookStdErr;
 
-	/*
-	 * Constructor for AbortedByHookException
-	 *
-	 * @param hookStdErr
-	 *            The error details from the stderr output of the hook
-	 * @param hookName
-	 *            The name of the hook that interrupted the command, must not be
-	 *            null.
-	 * @param returnCode
-	 *            The return code of the hook process that has been run.
-	 */
+	/// <summary>Constructor for AbortedByHookException</summary>
+	/// <param name="hookStdErr">The error details from the stderr output of the hook</param>
+	/// <param name="hookName">
+	/// The name of the hook that interrupted the command, must not be
+	///            null.
+	/// </param>
+	/// <param name="returnCode">The return code of the hook process that has been run.</param>
 	public AbortedByHookException(string hookStdErr, string hookName, int returnCode) : base(MessageFormat.Format(JGitText.Get().commandRejectedByHook, hookName, hookStdErr)) {
 		this.hookStdErr = hookStdErr;
 		this.hookName = hookName;
 		this.returnCode = returnCode;
 	}
 
-	/*
-	 * Get hook name
-	 *
-	 * @return the type of the hook that interrupted the git command.
-	 */
+	/// <summary>Get hook name</summary>
+	/// <value>the type of the hook that interrupted the git command.</value>
 	public virtual string HookName => hookName;
 
-	/*
-	 * Get return code
-	 *
-	 * @return the hook process result.
-	 */
+	/// <summary>Get return code</summary>
+	/// <value>the hook process result.</value>
 	public virtual int ReturnCode => returnCode;
 
-	/*
-	 * Get the stderr output of the hook.
-	 *
-	 * @return A string containing the complete stderr output of the hook.
-	 * @since 5.6
-	 */
+	/// <summary>Get the stderr output of the hook.</summary>
+	/// <value>A string containing the complete stderr output of the hook.</value>
 	public virtual string HookStdErr => hookStdErr;
 }

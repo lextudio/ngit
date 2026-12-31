@@ -38,20 +38,21 @@ using Repository = NGit.Repository;
 using SilentFileInputStream = NGit.Util.Io.SilentFileInputStream;
 using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 using TreeWalk = NGit.Treewalk.TreeWalk;
+using UnmergedPathException = NGit.Errors.UnmergedPathException;
 
-/*
- * Support for the Git dircache (aka index file).
- * <p>
- * The index file keeps track of which objects are currently checked out in the
- * working directory, and the last modified time of those working files. Changes
- * in the working directory can be detected by comparing the modification times
- * to the cached modification time within the index file.
- * <p>
- * Index files are also used during merges, where the merge happens within the
- * index file first, and the working directory is updated as a post-merge step.
- * Conflicts are stored in the index file to allow tool (and human) based
- * resolutions to be easily performed.
- */
+/// <summary>Support for the Git dircache (aka index file).</summary>
+/// <remarks>
+/// <para>
+/// The index file keeps track of which objects are currently checked out in the
+/// working directory, and the last modified time of those working files. Changes
+/// in the working directory can be detected by comparing the modification times
+/// to the cached modification time within the index file.
+/// </para><para>
+/// Index files are also used during merges, where the merge happens within the
+/// index file first, and the working directory is updated as a post-merge step.
+/// Conflicts are stored in the index file to allow tool (and human) based
+/// resolutions to be easily performed.</para>
+/// </remarks>
 public class DirCache {
 	private static readonly byte[] SIG_DIRC = new byte[] { unchecked((byte)('D')), unchecked((byte)('I')), unchecked((byte)('R')), unchecked((byte)('C')) };
 
@@ -87,30 +88,24 @@ public class DirCache {
 		return aLen - bLen;
 	}
 
-	/*
-	 * Create a new empty index which is never stored on disk.
-	 *
-	 * @return an empty cache which has no backing store file. The cache may not
-	 *         be read or written, but it may be queried and updated (in
-	 *         memory).
-	 */
+	/// <summary>Create a new empty index which is never stored on disk.</summary>
+	/// <returns>
+	/// an empty cache which has no backing store file. The cache may not
+	///         be read or written, but it may be queried and updated (in
+	///         memory).
+	/// </returns>
 	public static DirCache NewInCore() {
 		return new DirCache(null, null);
 	}
 
-	/*
-	 * Create a new in memory index read from the contents of a tree.
-	 *
-	 * @param reader
-	 *            reader to access the tree objects from a repository.
-	 * @param treeId
-	 *            tree to read. Must identify a tree, not a tree-ish.
-	 * @return a new cache which has no backing store file, but contains the
-	 *         contents of {@code treeId}.
-	 * @throws java.io.IOException
-	 *             one or more trees not available from the ObjectReader.
-	 * @since 4.2
-	 */
+	/// <summary>Create a new in memory index read from the contents of a tree.</summary>
+	/// <param name="reader">reader to access the tree objects from a repository.</param>
+	/// <param name="treeId">tree to read. Must identify a tree, not a tree-ish.</param>
+	/// <returns>
+	/// a new cache which has no backing store file, but contains the
+	///         contents of <c>treeId</c>.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">one or more trees not available from the ObjectReader.</exception>
 	public static DirCache Read(ObjectReader reader, AnyObjectId treeId) {
 		DirCache d = NewInCore();
 		DirCacheBuilder b = d.Builder();
@@ -119,77 +114,78 @@ public class DirCache {
 		return d;
 	}
 
-	/*
-	 * Create a new in-core index representation and read an index from disk.
-	 * <p>
-	 * The new index will be read before it is returned to the caller. Read
-	 * failures are reported as exceptions and therefore prevent the method from
-	 * returning a partially populated index.
-	 *
-	 * @param repository
-	 *            repository containing the index to read
-	 * @return a cache representing the contents of the specified index file (if
-	 *         it exists) or an empty cache if the file does not exist.
-	 * @throws java.io.IOException
-	 *             the index file is present but could not be read.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             the index file is using a format or extension that this
-	 *             library does not support.
-	 */
+	/// <summary>Create a new in-core index representation and read an index from disk.</summary>
+	/// <param name="repository">repository containing the index to read</param>
+	/// <returns>
+	/// a cache representing the contents of the specified index file (if
+	///         it exists) or an empty cache if the file does not exist.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the index file is present but could not be read.</exception>
+	/// <exception cref="CorruptObjectException">
+	/// the index file is using a format or extension that this
+	///             library does not support.
+	/// </exception>
+	/// <remarks>
+	/// The new index will be read before it is returned to the caller. Read
+	/// failures are reported as exceptions and therefore prevent the method from
+	/// returning a partially populated index.
+	/// </remarks>
 	public static DirCache Read(Repository repository) {
 		DirCache c = Read(repository.IndexFile, repository.FS);
 		c.repository = repository;
 		return c;
 	}
 
-	/*
-	 * Create a new in-core index representation and read an index from disk.
-	 * <p>
-	 * The new index will be read before it is returned to the caller. Read
-	 * failures are reported as exceptions and therefore prevent the method from
-	 * returning a partially populated index.
-	 *
-	 * @param indexLocation
-	 *            location of the index file on disk.
-	 * @param fs
-	 *            the file system abstraction which will be necessary to perform
-	 *            certain file system operations.
-	 * @return a cache representing the contents of the specified index file (if
-	 *         it exists) or an empty cache if the file does not exist.
-	 * @throws java.io.IOException
-	 *             the index file is present but could not be read.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             the index file is using a format or extension that this
-	 *             library does not support.
-	 */
+	/// <summary>Create a new in-core index representation and read an index from disk.</summary>
+	/// <param name="indexLocation">location of the index file on disk.</param>
+	/// <param name="fs">
+	/// the file system abstraction which will be necessary to perform
+	///            certain file system operations.
+	/// </param>
+	/// <returns>
+	/// a cache representing the contents of the specified index file (if
+	///         it exists) or an empty cache if the file does not exist.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the index file is present but could not be read.</exception>
+	/// <exception cref="CorruptObjectException">
+	/// the index file is using a format or extension that this
+	///             library does not support.
+	/// </exception>
+	/// <remarks>
+	/// The new index will be read before it is returned to the caller. Read
+	/// failures are reported as exceptions and therefore prevent the method from
+	/// returning a partially populated index.
+	/// </remarks>
 	public static DirCache Read(File indexLocation, FS fs) {
 		DirCache c = new DirCache(indexLocation, fs);
 		c.Read();
 		return c;
 	}
 
-	/*
-	 * Create a new in-core index representation, lock it, and read from disk.
-	 * <p>
-	 * The new index will be locked and then read before it is returned to the
-	 * caller. Read failures are reported as exceptions and therefore prevent
-	 * the method from returning a partially populated index. On read failure,
-	 * the lock is released.
-	 *
-	 * @param indexLocation
-	 *            location of the index file on disk.
-	 * @param fs
-	 *            the file system abstraction which will be necessary to perform
-	 *            certain file system operations.
-	 * @return a cache representing the contents of the specified index file (if
-	 *         it exists) or an empty cache if the file does not exist.
-	 * @throws java.io.IOException
-	 *             the index file is present but could not be read, or the lock
-	 *             could not be obtained.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             the index file is using a format or extension that this
-	 *             library does not support.
-	 */
+	/// <summary>Create a new in-core index representation, lock it, and read from disk.</summary>
+	/// <param name="indexLocation">location of the index file on disk.</param>
+	/// <param name="fs">
+	/// the file system abstraction which will be necessary to perform
+	///            certain file system operations.
+	/// </param>
+	/// <returns>
+	/// a cache representing the contents of the specified index file (if
+	///         it exists) or an empty cache if the file does not exist.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// the index file is present but could not be read, or the lock
+	///             could not be obtained.
+	/// </exception>
+	/// <exception cref="CorruptObjectException">
+	/// the index file is using a format or extension that this
+	///             library does not support.
+	/// </exception>
+	/// <remarks>
+	/// The new index will be locked and then read before it is returned to the
+	/// caller. Read failures are reported as exceptions and therefore prevent
+	/// the method from returning a partially populated index. On read failure,
+	/// the lock is released.
+	/// </remarks>
 	public static DirCache Lock(File indexLocation, FS fs) {
 		DirCache c = new DirCache(indexLocation, fs);
 		if (!c.Lock()) {
@@ -213,139 +209,133 @@ public class DirCache {
 		return c;
 	}
 
-	/*
-	 * Create a new in-core index representation, lock it, and read from disk.
-	 * <p>
-	 * The new index will be locked and then read before it is returned to the
-	 * caller. Read failures are reported as exceptions and therefore prevent
-	 * the method from returning a partially populated index. On read failure,
-	 * the lock is released.
-	 *
-	 * @param repository
-	 *            repository containing the index to lock and read
-	 * @param indexChangedListener
-	 *            listener to be informed when DirCache is committed
-	 * @return a cache representing the contents of the specified index file (if
-	 *         it exists) or an empty cache if the file does not exist.
-	 * @throws java.io.IOException
-	 *             the index file is present but could not be read, or the lock
-	 *             could not be obtained.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             the index file is using a format or extension that this
-	 *             library does not support.
-	 * @since 2.0
-	 */
+	/// <summary>Create a new in-core index representation, lock it, and read from disk.</summary>
+	/// <param name="repository">repository containing the index to lock and read</param>
+	/// <param name="indexChangedListener">listener to be informed when DirCache is committed</param>
+	/// <returns>
+	/// a cache representing the contents of the specified index file (if
+	///         it exists) or an empty cache if the file does not exist.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// the index file is present but could not be read, or the lock
+	///             could not be obtained.
+	/// </exception>
+	/// <exception cref="CorruptObjectException">
+	/// the index file is using a format or extension that this
+	///             library does not support.
+	/// </exception>
+	/// <remarks>
+	/// The new index will be locked and then read before it is returned to the
+	/// caller. Read failures are reported as exceptions and therefore prevent
+	/// the method from returning a partially populated index. On read failure,
+	/// the lock is released.
+	/// </remarks>
 	public static DirCache Lock(Repository repository, IndexChangedListener indexChangedListener) {
 		DirCache c = Lock(repository.IndexFile, repository.FS, indexChangedListener);
 		c.repository = repository;
 		return c;
 	}
 
-	/*
-	 * Create a new in-core index representation, lock it, and read from disk.
-	 * <p>
-	 * The new index will be locked and then read before it is returned to the
-	 * caller. Read failures are reported as exceptions and therefore prevent
-	 * the method from returning a partially populated index. On read failure,
-	 * the lock is released.
-	 *
-	 * @param indexLocation
-	 *            location of the index file on disk.
-	 * @param fs
-	 *            the file system abstraction which will be necessary to perform
-	 *            certain file system operations.
-	 * @param indexChangedListener
-	 *            listener to be informed when DirCache is committed
-	 * @return a cache representing the contents of the specified index file (if
-	 *         it exists) or an empty cache if the file does not exist.
-	 * @throws java.io.IOException
-	 *             the index file is present but could not be read, or the lock
-	 *             could not be obtained.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             the index file is using a format or extension that this
-	 *             library does not support.
-	 */
+	/// <summary>Create a new in-core index representation, lock it, and read from disk.</summary>
+	/// <param name="indexLocation">location of the index file on disk.</param>
+	/// <param name="fs">
+	/// the file system abstraction which will be necessary to perform
+	///            certain file system operations.
+	/// </param>
+	/// <param name="indexChangedListener">listener to be informed when DirCache is committed</param>
+	/// <returns>
+	/// a cache representing the contents of the specified index file (if
+	///         it exists) or an empty cache if the file does not exist.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// the index file is present but could not be read, or the lock
+	///             could not be obtained.
+	/// </exception>
+	/// <exception cref="CorruptObjectException">
+	/// the index file is using a format or extension that this
+	///             library does not support.
+	/// </exception>
+	/// <remarks>
+	/// The new index will be locked and then read before it is returned to the
+	/// caller. Read failures are reported as exceptions and therefore prevent
+	/// the method from returning a partially populated index. On read failure,
+	/// the lock is released.
+	/// </remarks>
 	public static DirCache Lock(File indexLocation, FS fs, IndexChangedListener indexChangedListener) {
 		DirCache c = Lock(indexLocation, fs);
 		c.RegisterIndexChangedListener(indexChangedListener);
 		return c;
 	}
 
-	/* Location of the current version of the index file. */
+	/// <summary>Location of the current version of the index file.</summary>
 	private readonly File liveFile;
 
-	/* Individual file index entries, sorted by path name. */
+	/// <summary>Individual file index entries, sorted by path name.</summary>
 	private DirCacheEntry[] sortedEntries;
 
-	/* Number of positions within {@link #sortedEntries} that are valid. */
+	/// <summary>Number of positions within <c>sortedEntries</c> that are valid.</summary>
 	private int entryCnt;
 
-	/* Cache tree for this index; null if the cache tree is not available. */
+	/// <summary>Cache tree for this index; null if the cache tree is not available.</summary>
 	private DirCacheTree tree;
 
-	/* Our active lock (if we hold it); null if we don't have it locked. */
+	/// <summary>Our active lock (if we hold it); null if we don't have it locked.</summary>
 	private LockFile myLock;
 
-	/* Keep track of whether the index has changed or not */
+	/// <summary>Keep track of whether the index has changed or not</summary>
 	private FileSnapshot snapshot;
 
-	/* index checksum when index was read from disk */
+	/// <summary>index checksum when index was read from disk</summary>
 	private byte[] readIndexChecksum;
 
-	/* index checksum when index was written to disk */
+	/// <summary>index checksum when index was written to disk</summary>
 	private byte[] writeIndexChecksum;
 
-	/* listener to be informed on commit */
+	/// <summary>listener to be informed on commit</summary>
 	private IndexChangedListener indexChangedListener;
 
-	/* Repository containing this index */
+	/// <summary>Repository containing this index</summary>
 	private Repository repository;
 
-	/* If we read this index from disk, the original format. */
+	/// <summary>If we read this index from disk, the original format.</summary>
 	private DirCache.DirCacheVersion version;
 
-	/* Whether to skip computing and checking the index checksum */
+	/// <summary>Whether to skip computing and checking the index checksum</summary>
 	private bool skipHash;
 
-	/*
-	 * Create a new in-core index representation.
-	 * <p>
-	 * The new index will be empty. Callers may wish to read from the on disk
-	 * file first with {@link #read()}.
-	 *
-	 * @param indexLocation
-	 *            location of the index file on disk.
-	 * @param fs
-	 *            the file system abstraction which will be necessary to perform
-	 *            certain file system operations.
-	 */
+	/// <summary>Create a new in-core index representation.</summary>
+	/// <param name="indexLocation">location of the index file on disk.</param>
+	/// <param name="fs">
+	/// the file system abstraction which will be necessary to perform
+	///            certain file system operations.
+	/// </param>
+	/// <remarks>
+	/// The new index will be empty. Callers may wish to read from the on disk
+	/// file first with <see cref="DirCache.Read"/>.
+	/// </remarks>
 	public DirCache(File indexLocation, FS fs) {
 		liveFile = indexLocation;
 		Clear();
 	}
 
-	/*
-	 * Create a new builder to update this cache.
-	 * <p>
-	 * Callers should add all entries to the builder, then use
-	 * {@link org.eclipse.jgit.dircache.DirCacheBuilder#finish()} to update this
-	 * instance.
-	 *
-	 * @return a new builder instance for this cache.
-	 */
+	/// <summary>Create a new builder to update this cache.</summary>
+	/// <returns>a new builder instance for this cache.</returns>
+	/// <remarks>
+	/// Callers should add all entries to the builder, then use
+	/// <see cref="DirCacheBuilder.Finish"/> to update this
+	/// instance.
+	/// </remarks>
 	public virtual DirCacheBuilder Builder() {
 		return new DirCacheBuilder(this, entryCnt + 16);
 	}
 
-	/*
-	 * Create a new editor to recreate this cache.
-	 * <p>
-	 * Callers should add commands to the editor, then use
-	 * {@link org.eclipse.jgit.dircache.DirCacheEditor#finish()} to update this
-	 * instance.
-	 *
-	 * @return a new builder instance for this cache.
-	 */
+	/// <summary>Create a new editor to recreate this cache.</summary>
+	/// <returns>a new builder instance for this cache.</returns>
+	/// <remarks>
+	/// Callers should add commands to the editor, then use
+	/// <see cref="DirCacheEditor.Finish"/> to update this
+	/// instance.
+	/// </remarks>
 	public virtual DirCacheEditor Editor() {
 		return new DirCacheEditor(this, entryCnt + 16);
 	}
@@ -358,20 +348,20 @@ public class DirCache {
 		tree = null;
 	}
 
-	/*
-	 * Read the index from disk, if it has changed on disk.
-	 * <p>
-	 * This method tries to avoid loading the index if it has not changed since
-	 * the last time we consulted it. A missing index file will be treated as
-	 * though it were present but had no file entries in it.
-	 *
-	 * @throws java.io.IOException
-	 *             the index file is present but could not be read. This
-	 *             DirCache instance may not be populated correctly.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             the index file is using a format or extension that this
-	 *             library does not support.
-	 */
+	/// <summary>Read the index from disk, if it has changed on disk.</summary>
+	/// <exception cref="System.IO.IOException">
+	/// the index file is present but could not be read. This
+	///             DirCache instance may not be populated correctly.
+	/// </exception>
+	/// <exception cref="CorruptObjectException">
+	/// the index file is using a format or extension that this
+	///             library does not support.
+	/// </exception>
+	/// <remarks>
+	/// This method tries to avoid loading the index if it has not changed since
+	/// the last time we consulted it. A missing index file will be treated as
+	/// though it were present but had no file entries in it.
+	/// </remarks>
 	public virtual void Read() {
 		if (liveFile == null) {
 			throw new System.IO.IOException(JGitText.Get().dirCacheDoesNotHaveABackingFile);
@@ -401,13 +391,9 @@ public class DirCache {
 		}
 	}
 
-	/*
-	 * Whether the memory state differs from the index file
-	 *
-	 * @return {@code true} if the memory state differs from the index file
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Whether the memory state differs from the index file</summary>
+	/// <value><c>true</c> if the memory state differs from the index file</value>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual bool IsOutdated {
 		get {
 			if (liveFile == null || !liveFile.Exists()) {
@@ -417,9 +403,7 @@ public class DirCache {
 		}
 	}
 
-	/*
-	 * Empty this index, removing all entries.
-	 */
+	/// <summary>Empty this index, removing all entries.</summary>
 	public virtual void Clear() {
 		snapshot = null;
 		sortedEntries = NO_ENTRIES;
@@ -552,15 +536,15 @@ public class DirCache {
 		return true;
 	}
 
-	/*
-	 * Try to establish an update lock on the cache file.
-	 *
-	 * @return true if the lock is now held by the caller; false if it is held
-	 *         by someone else.
-	 * @throws java.io.IOException
-	 *             the output file could not be created. The caller does not
-	 *             hold the lock.
-	 */
+	/// <summary>Try to establish an update lock on the cache file.</summary>
+	/// <returns>
+	/// true if the lock is now held by the caller; false if it is held
+	///         by someone else.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// the output file could not be created. The caller does not
+	///             hold the lock.
+	/// </exception>
 	public virtual bool Lock() {
 		if (liveFile == null) {
 			throw new System.IO.IOException(JGitText.Get().dirCacheDoesNotHaveABackingFile);
@@ -574,21 +558,21 @@ public class DirCache {
 		return false;
 	}
 
-	/*
-	 * Write the entry records from memory to disk.
-	 * <p>
-	 * The cache must be locked first by calling {@link #lock()} and receiving
-	 * true as the return value. Applications are encouraged to lock the index,
-	 * then invoke {@link #read()} to ensure the in-memory data is current,
-	 * prior to updating the in-memory entries.
-	 * <p>
-	 * Once written the lock is closed and must be either committed with
-	 * {@link #commit()} or rolled back with {@link #unlock()}.
-	 *
-	 * @throws java.io.IOException
-	 *             the output file could not be created. The caller no longer
-	 *             holds the lock.
-	 */
+	/// <summary>Write the entry records from memory to disk.</summary>
+	/// <exception cref="System.IO.IOException">
+	/// the output file could not be created. The caller no longer
+	///             holds the lock.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// The cache must be locked first by calling <see cref="DirCache.Lock"/> and receiving
+	/// true as the return value. Applications are encouraged to lock the index,
+	/// then invoke <see cref="DirCache.Read"/> to ensure the in-memory data is current,
+	/// prior to updating the in-memory entries.
+	/// </para><para>
+	/// Once written the lock is closed and must be either committed with
+	/// <see cref="DirCache.Commit"/> or rolled back with <see cref="DirCache.Unlock"/>.</para>
+	/// </remarks>
 	public virtual void Write() {
 		LockFile tmp = myLock;
 		RequireLocked(tmp);
@@ -695,17 +679,14 @@ public class DirCache {
 		return Constants.NewMessageDigest();
 	}
 
-	/*
-	 * Commit this change and release the lock.
-	 * <p>
-	 * If this method fails (returns false) the lock is still released.
-	 *
-	 * @return true if the commit was successful and the file contains the new
-	 *         data; false if the commit failed and the file remains with the
-	 *         old data.
-	 * @throws java.lang.IllegalStateException
-	 *             the lock is not held.
-	 */
+	/// <summary>Commit this change and release the lock.</summary>
+	/// <returns>
+	/// true if the commit was successful and the file contains the new
+	///         data; false if the commit failed and the file remains with the
+	///         old data.
+	/// </returns>
+	/// <exception cref="System.InvalidOperationException">the lock is not held.</exception>
+	/// <remarks>If this method fails (returns false) the lock is still released.</remarks>
 	public virtual bool Commit() {
 		LockFile tmp = myLock;
 		RequireLocked(tmp);
@@ -729,11 +710,8 @@ public class DirCache {
 		}
 	}
 
-	/*
-	 * Unlock this file and abort this change.
-	 * <p>
-	 * The temporary file (if created) is deleted before returning.
-	 */
+	/// <summary>Unlock this file and abort this change.</summary>
+	/// <remarks>The temporary file (if created) is deleted before returning.</remarks>
 	public virtual void Unlock() {
 		LockFile tmp = myLock;
 		if (tmp != null) {
@@ -742,40 +720,38 @@ public class DirCache {
 		}
 	}
 
-	/*
-	 * Locate the position a path's entry is at in the index. For details refer
-	 * to #findEntry(byte[], int).
-	 *
-	 * @param path
-	 *            the path to search for.
-	 * @return if &gt;= 0 then the return value is the position of the entry in
-	 *         the index; pass to {@link #getEntry(int)} to obtain the entry
-	 *         information. If &lt; 0 the entry does not exist in the index.
-	 */
+	/// <summary>
+	/// Locate the position a path's entry is at in the index. For details refer
+	/// to #findEntry(byte[], int).
+	/// </summary>
+	/// <param name="path">the path to search for.</param>
+	/// <returns>
+	/// if &gt;= 0 then the return value is the position of the entry in
+	///         the index; pass to <see cref="DirCache.GetEntry"/> to obtain the entry
+	///         information. If &lt; 0 the entry does not exist in the index.
+	/// </returns>
 	public virtual int FindEntry(string path) {
 		byte[] p = Constants.Encode(path);
 		return FindEntry(p, p.Length);
 	}
 
-	/*
-	 * Locate the position a path's entry is at in the index.
-	 * <p>
-	 * If there is at least one entry in the index for this path the position of
-	 * the lowest stage is returned. Subsequent stages can be identified by
-	 * testing consecutive entries until the path differs.
-	 * <p>
-	 * If no path matches the entry -(position+1) is returned, where position is
-	 * the location it would have gone within the index.
-	 *
-	 * @param p
-	 *            the byte array starting with the path to search for.
-	 * @param pLen
-	 *            the length of the path in bytes
-	 * @return if &gt;= 0 then the return value is the position of the entry in
-	 *         the index; pass to {@link #getEntry(int)} to obtain the entry
-	 *         information. If &lt; 0 the entry does not exist in the index.
-	 * @since 3.4
-	 */
+	/// <summary>Locate the position a path's entry is at in the index.</summary>
+	/// <param name="p">the byte array starting with the path to search for.</param>
+	/// <param name="pLen">the length of the path in bytes</param>
+	/// <returns>
+	/// if &gt;= 0 then the return value is the position of the entry in
+	///         the index; pass to <see cref="DirCache.GetEntry"/> to obtain the entry
+	///         information. If &lt; 0 the entry does not exist in the index.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// If there is at least one entry in the index for this path the position of
+	/// the lowest stage is returned. Subsequent stages can be identified by
+	/// testing consecutive entries until the path differs.
+	/// </para><para>
+	/// If no path matches the entry -(position+1) is returned, where position is
+	/// the location it would have gone within the index.</para>
+	/// </remarks>
 	public virtual int FindEntry(byte[] p, int pLen) {
 		return FindEntry(0, p, pLen);
 	}
@@ -801,17 +777,14 @@ public class DirCache {
 		return -(low + 1);
 	}
 
-	/*
-	 * Determine the next index position past all entries with the same name.
-	 * <p>
-	 * As index entries are sorted by path name, then stage number, this method
-	 * advances the supplied position to the first position in the index whose
-	 * path name does not match the path name of the supplied position's entry.
-	 *
-	 * @param position
-	 *            entry position of the path that should be skipped.
-	 * @return position of the next entry whose path is after the input.
-	 */
+	/// <summary>Determine the next index position past all entries with the same name.</summary>
+	/// <param name="position">entry position of the path that should be skipped.</param>
+	/// <returns>position of the next entry whose path is after the input.</returns>
+	/// <remarks>
+	/// As index entries are sorted by path name, then stage number, this method
+	/// advances the supplied position to the first position in the index whose
+	/// path name does not match the path name of the supplied position's entry.
+	/// </remarks>
 	public virtual int NextEntry(int position) {
 		DirCacheEntry last = sortedEntries[position];
 		int nextIdx = position + 1;
@@ -837,51 +810,38 @@ public class DirCache {
 		return nextIdx;
 	}
 
-	/*
-	 * Total number of file entries stored in the index.
-	 * <p>
-	 * This count includes unmerged stages for a file entry if the file is
-	 * currently conflicted in a merge. This means the total number of entries
-	 * in the index may be up to 3 times larger than the number of files in the
-	 * working directory.
-	 * <p>
-	 * Note that this value counts only <i>files</i>.
-	 *
-	 * @return number of entries available.
-	 * @see #getEntry(int)
-	 */
+	/// <summary>Total number of file entries stored in the index.</summary>
+	/// <value>number of entries available.</value>
+	/// <seealso cref="DirCache.GetEntry"/>
+	/// <remarks>
+	/// <para>
+	/// This count includes unmerged stages for a file entry if the file is
+	/// currently conflicted in a merge. This means the total number of entries
+	/// in the index may be up to 3 times larger than the number of files in the
+	/// working directory.
+	/// </para><para>
+	/// Note that this value counts only files.</para>
+	/// </remarks>
 	public virtual int EntryCount => entryCnt;
 
-	/*
-	 * Get a specific entry.
-	 *
-	 * @param i
-	 *            position of the entry to get.
-	 * @return the entry at position <code>i</code>.
-	 */
+	/// <summary>Get a specific entry.</summary>
+	/// <param name="i">position of the entry to get.</param>
+	/// <returns>the entry at position <c>i</c>.</returns>
 	public virtual DirCacheEntry GetEntry(int i) {
 		return sortedEntries[i];
 	}
 
-	/*
-	 * Get a specific entry.
-	 *
-	 * @param path
-	 *            the path to search for.
-	 * @return the entry for the given <code>path</code>.
-	 */
+	/// <summary>Get a specific entry.</summary>
+	/// <param name="path">the path to search for.</param>
+	/// <returns>the entry for the given <c>path</c>.</returns>
 	public virtual DirCacheEntry GetEntry(string path) {
 		int i = FindEntry(path);
 		return i < 0 ? null : sortedEntries[i];
 	}
 
-	/*
-	 * Recursively get all entries within a subtree.
-	 *
-	 * @param path
-	 *            the subtree path to get all entries within.
-	 * @return all entries recursively contained within the subtree.
-	 */
+	/// <summary>Recursively get all entries within a subtree.</summary>
+	/// <param name="path">the subtree path to get all entries within.</param>
+	/// <returns>all entries recursively contained within the subtree.</returns>
 	public virtual DirCacheEntry[] GetEntriesWithin(string path) {
 		if (path.Length == 0) {
 			DirCacheEntry[] r = new DirCacheEntry[entryCnt];
@@ -908,18 +868,19 @@ public class DirCache {
 		JavaSystem.Arraycopy(sortedEntries, i, dst, off, cnt);
 	}
 
-	/*
-	 * Obtain (or build) the current cache tree structure.
-	 * <p>
-	 * This method can optionally recreate the cache tree, without flushing the
-	 * tree objects themselves to disk.
-	 *
-	 * @param build
-	 *            if true and the cache tree is not present in the index it will
-	 *            be generated and returned to the caller.
-	 * @return the cache tree; null if there is no current cache tree available
-	 *         and <code>build</code> was false.
-	 */
+	/// <summary>Obtain (or build) the current cache tree structure.</summary>
+	/// <param name="build">
+	/// if true and the cache tree is not present in the index it will
+	///            be generated and returned to the caller.
+	/// </param>
+	/// <returns>
+	/// the cache tree; null if there is no current cache tree available
+	///         and <c>build</c> was false.
+	/// </returns>
+	/// <remarks>
+	/// This method can optionally recreate the cache tree, without flushing the
+	/// tree objects themselves to disk.
+	/// </remarks>
 	public virtual DirCacheTree GetCacheTree(bool build) {
 		if (build) {
 			if (tree == null) {
@@ -930,34 +891,32 @@ public class DirCache {
 		return tree;
 	}
 
-	/*
-	 * Write all index trees to the object store, returning the root tree.
-	 *
-	 * @param ow
-	 *            the writer to use when serializing to the store. The caller is
-	 *            responsible for flushing the inserter before trying to use the
-	 *            returned tree identity.
-	 * @return identity for the root tree.
-	 * @throws org.eclipse.jgit.errors.UnmergedPathException
-	 *             one or more paths contain higher-order stages (stage &gt; 0),
-	 *             which cannot be stored in a tree object.
-	 * @throws java.lang.IllegalStateException
-	 *             one or more paths contain an invalid mode which should never
-	 *             appear in a tree object.
-	 * @throws java.io.IOException
-	 *             an unexpected error occurred writing to the object store.
-	 */
+	/// <summary>Write all index trees to the object store, returning the root tree.</summary>
+	/// <param name="ow">
+	/// the writer to use when serializing to the store. The caller is
+	///            responsible for flushing the inserter before trying to use the
+	///            returned tree identity.
+	/// </param>
+	/// <returns>identity for the root tree.</returns>
+	/// <exception cref="UnmergedPathException">
+	/// one or more paths contain higher-order stages (stage &gt; 0),
+	///             which cannot be stored in a tree object.
+	/// </exception>
+	/// <exception cref="System.InvalidOperationException">
+	/// one or more paths contain an invalid mode which should never
+	///             appear in a tree object.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">an unexpected error occurred writing to the object store.</exception>
 	public virtual ObjectId WriteTree(ObjectInserter ow) {
 		return GetCacheTree(true).WriteTree(sortedEntries, 0, 0, ow);
 	}
 
-	/*
-	 * Tells whether this index contains unmerged paths.
-	 *
-	 * @return {@code true} if this index contains unmerged paths. Means: at
-	 *         least one entry is of a stage different from 0. {@code false}
-	 *         will be returned if all entries are of stage 0.
-	 */
+	/// <summary>Tells whether this index contains unmerged paths.</summary>
+	/// <returns>
+	/// <c>true</c> if this index contains unmerged paths. Means: at
+	///         least one entry is of a stage different from 0. <c>false</c>
+	///         will be returned if all entries are of stage 0.
+	/// </returns>
 	public virtual bool HasUnmergedPaths() {
 		for (int i = 0; i < entryCnt; i++) {
 			if (sortedEntries[i].Stage > 0) {
@@ -971,12 +930,8 @@ public class DirCache {
 		this.indexChangedListener = listener;
 	}
 
-	/*
-	 * Update any smudged entries with information from the working tree.
-	 *
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Update any smudged entries with information from the working tree.</summary>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private void UpdateSmudgedEntries() {
 		List<string> paths = new ArrayList<string>(128);
 		using (TreeWalk walk = new TreeWalk(repository))
@@ -1015,27 +970,21 @@ public class DirCache {
 		}
 	}
 
-	/*
-	 * DirCache versions
-	 *
-	 * @since 7.2
-	 */
+	/// <summary>DirCache versions</summary>
 	public class DirCacheVersion : Sharpen.Enum, Config.ConfigEnum {
-		/* Minimum index version on-disk format that we support. */
+		/// <summary>Minimum index version on-disk format that we support.</summary>
 		public static readonly DirCacheVersion DIRC_VERSION_MINIMUM = (DirCacheVersion)new DirCacheVersion(2).Init("DIRC_VERSION_MINIMUM", 0);
 
-		/* Version 3 supports extended flags. */
+		/// <summary>Version 3 supports extended flags.</summary>
 		public static readonly DirCacheVersion DIRC_VERSION_EXTENDED = (DirCacheVersion)new DirCacheVersion(3).Init("DIRC_VERSION_EXTENDED", 1);
 
-		/*
-		 * Version 4 adds very simple "path compression": it strips out the
-		 * common prefix between the last entry written and the current entry.
-		 * Instead of writing two entries with paths "foo/bar/baz/a.txt" and
-		 * "foo/bar/baz/b.txt" it only writes "b.txt" for the second entry.
-		 * <p>
-		 * It is also <em>not</em> padded.
-		 * </p>
-		 */
+		/// <summary>
+		/// Version 4 adds very simple "path compression": it strips out the
+		/// common prefix between the last entry written and the current entry.
+		/// Instead of writing two entries with paths "foo/bar/baz/a.txt" and
+		/// "foo/bar/baz/b.txt" it only writes "b.txt" for the second entry.
+		/// </summary>
+		/// <remarks>It is also not padded.</remarks>
 		public static readonly DirCacheVersion DIRC_VERSION_PATHCOMPRESS = (DirCacheVersion)new DirCacheVersion(4).Init("DIRC_VERSION_PATHCOMPRESS", 2);
 
 		private static readonly DirCacheVersion[] values_ = { DIRC_VERSION_MINIMUM, DIRC_VERSION_EXTENDED, DIRC_VERSION_PATHCOMPRESS };
@@ -1054,9 +1003,8 @@ public class DirCache {
 			this.version = versionCode;
 		}
 
-		/*
-		 * @return the version code for this version
-		 */
+		/// <summary>The version code for this version</summary>
+		/// <value>the version code for this version</value>
 		public virtual int VersionCode => version;
 
 		public virtual string ToConfigValue() {
@@ -1072,13 +1020,9 @@ public class DirCache {
 			}
 		}
 
-		/*
-		 * Create DirCacheVersion from integer value of the version code.
-		 *
-		 * @param val
-		 *            integer value of the version code.
-		 * @return the DirCacheVersion instance of the version code.
-		 */
+		/// <summary>Create DirCacheVersion from integer value of the version code.</summary>
+		/// <param name="val">integer value of the version code.</param>
+		/// <returns>the DirCacheVersion instance of the version code.</returns>
 		public static DirCache.DirCacheVersion FromInt(int val) {
 			foreach (DirCache.DirCacheVersion v in Values()) {
 				if (val == v.VersionCode) {

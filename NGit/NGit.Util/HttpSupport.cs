@@ -15,180 +15,147 @@ using HttpConnection = NGit.Transport.Http.HttpConnection;
 using JGitText = NGit.Internal.JGitText;
 using NoCheckX509TrustManager = NGit.Transport.Http.NoCheckX509TrustManager;
 
-/*
- * Extra utilities to support usage of HTTP.
- */
+/// <summary>Extra utilities to support usage of HTTP.</summary>
 public class HttpSupport {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(HttpSupport));
 
-	/* The {@code GET} HTTP method. */
+	/// <summary>The <c>GET</c> HTTP method.</summary>
 	public const string METHOD_GET = "GET";
 
 	//$NON-NLS-1$
-	/* The {@code HEAD} HTTP method.
-	 * @since 4.3 */
+	/// <summary>The <c>HEAD</c> HTTP method.</summary>
 	public const string METHOD_HEAD = "HEAD";
 
 	//$NON-NLS-1$
-	/* The {@code POST} HTTP method.
-	 * @since 4.3 */
+	/// <summary>The <c>POST</c> HTTP method.</summary>
 	public const string METHOD_PUT = "PUT";
 
 	//$NON-NLS-1$
-	/* The {@code POST} HTTP method. */
+	/// <summary>The <c>POST</c> HTTP method.</summary>
 	public const string METHOD_POST = "POST";
 
 	//$NON-NLS-1$
-	/* The {@code Cache-Control} header. */
+	/// <summary>The <c>Cache-Control</c> header.</summary>
 	public const string HDR_CACHE_CONTROL = "Cache-Control";
 
 	//$NON-NLS-1$
-	/* The {@code Pragma} header. */
+	/// <summary>The <c>Pragma</c> header.</summary>
 	public const string HDR_PRAGMA = "Pragma";
 
 	//$NON-NLS-1$
-	/* The {@code User-Agent} header. */
+	/// <summary>The <c>User-Agent</c> header.</summary>
 	public const string HDR_USER_AGENT = "User-Agent";
 
 	//$NON-NLS-1$
-	/*
-	 * The {@code Server} header.
-	 * @since 4.0
-	 */
+	/// <summary>The <c>Server</c> header.</summary>
 	public const string HDR_SERVER = "Server";
 
 	//$NON-NLS-1$
-	/* The {@code Date} header. */
+	/// <summary>The <c>Date</c> header.</summary>
 	public const string HDR_DATE = "Date";
 
 	//$NON-NLS-1$
-	/* The {@code Expires} header. */
+	/// <summary>The <c>Expires</c> header.</summary>
 	public const string HDR_EXPIRES = "Expires";
 
 	//$NON-NLS-1$
-	/* The {@code ETag} header. */
+	/// <summary>The <c>ETag</c> header.</summary>
 	public const string HDR_ETAG = "ETag";
 
 	//$NON-NLS-1$
-	/* The {@code If-None-Match} header. */
+	/// <summary>The <c>If-None-Match</c> header.</summary>
 	public const string HDR_IF_NONE_MATCH = "If-None-Match";
 
 	//$NON-NLS-1$
-	/* The {@code Last-Modified} header. */
+	/// <summary>The <c>Last-Modified</c> header.</summary>
 	public const string HDR_LAST_MODIFIED = "Last-Modified";
 
 	//$NON-NLS-1$
-	/* The {@code If-Modified-Since} header. */
+	/// <summary>The <c>If-Modified-Since</c> header.</summary>
 	public const string HDR_IF_MODIFIED_SINCE = "If-Modified-Since";
 
 	//$NON-NLS-1$
-	/* The {@code Accept} header. */
+	/// <summary>The <c>Accept</c> header.</summary>
 	public const string HDR_ACCEPT = "Accept";
 
 	//$NON-NLS-1$
-	/* The {@code Content-Type} header. */
+	/// <summary>The <c>Content-Type</c> header.</summary>
 	public const string HDR_CONTENT_TYPE = "Content-Type";
 
 	//$NON-NLS-1$
-	/* The {@code Content-Length} header. */
+	/// <summary>The <c>Content-Length</c> header.</summary>
 	public const string HDR_CONTENT_LENGTH = "Content-Length";
 
 	//$NON-NLS-1$
-	/* The {@code Content-Encoding} header. */
+	/// <summary>The <c>Content-Encoding</c> header.</summary>
 	public const string HDR_CONTENT_ENCODING = "Content-Encoding";
 
 	//$NON-NLS-1$
-	/* The {@code Content-Range} header. */
+	/// <summary>The <c>Content-Range</c> header.</summary>
 	public const string HDR_CONTENT_RANGE = "Content-Range";
 
 	//$NON-NLS-1$
-	/* The {@code Accept-Ranges} header. */
+	/// <summary>The <c>Accept-Ranges</c> header.</summary>
 	public const string HDR_ACCEPT_RANGES = "Accept-Ranges";
 
 	//$NON-NLS-1$
-	/* The {@code If-Range} header. */
+	/// <summary>The <c>If-Range</c> header.</summary>
 	public const string HDR_IF_RANGE = "If-Range";
 
 	//$NON-NLS-1$
-	/* The {@code Range} header. */
+	/// <summary>The <c>Range</c> header.</summary>
 	public const string HDR_RANGE = "Range";
 
 	//$NON-NLS-1$
-	/* The {@code Accept-Encoding} header. */
+	/// <summary>The <c>Accept-Encoding</c> header.</summary>
 	public const string HDR_ACCEPT_ENCODING = "Accept-Encoding";
 
 	//$NON-NLS-1$
-	/*
-	 * The {@code Transfer-Encoding} header.
-	 * @since 8.1
-	 */
+	/// <summary>The <c>Transfer-Encoding</c> header.</summary>
 	public const string HDR_TRANSFER_ENCODING = "Transfer-Encoding";
 
 	//$NON-NLS-1$
-	/*
-	 * The {@code Location} header.
-	 * @since 4.7
-	 */
+	/// <summary>The <c>Location</c> header.</summary>
 	public const string HDR_LOCATION = "Location";
 
 	//$NON-NLS-1$
-	/* The {@code gzip} encoding value for {@link #HDR_ACCEPT_ENCODING}. */
+	/// <summary>The <c>gzip</c> encoding value for <see cref="HttpSupport.HDR_ACCEPT_ENCODING"/>.</summary>
 	public const string ENCODING_GZIP = "gzip";
 
 	//$NON-NLS-1$
-	/*
-	 * The {@code x-gzip} encoding value for {@link #HDR_ACCEPT_ENCODING}.
-	 * @since 4.6
-	 */
+	/// <summary>The <c>x-gzip</c> encoding value for <see cref="HttpSupport.HDR_ACCEPT_ENCODING"/>.</summary>
 	public const string ENCODING_X_GZIP = "x-gzip";
 
 	//$NON-NLS-1$
-	/* The standard {@code text/plain} MIME type. */
+	/// <summary>The standard <c>text/plain</c> MIME type.</summary>
 	public const string TEXT_PLAIN = "text/plain";
 
 	//$NON-NLS-1$
-	/* The {@code Authorization} header. */
+	/// <summary>The <c>Authorization</c> header.</summary>
 	public const string HDR_AUTHORIZATION = "Authorization";
 
 	//$NON-NLS-1$
-	/* The {@code WWW-Authenticate} header. */
+	/// <summary>The <c>WWW-Authenticate</c> header.</summary>
 	public const string HDR_WWW_AUTHENTICATE = "WWW-Authenticate";
 
 	//$NON-NLS-1$
-	/*
-	 * The {@code Cookie} header.
-	 *
-	 * @since 5.4
-	 */
+	/// <summary>The <c>Cookie</c> header.</summary>
 	public const string HDR_COOKIE = "Cookie";
 
 	//$NON-NLS-1$
-	/*
-	 * The {@code Set-Cookie} header.
-	 *
-	 * @since 5.4
-	 */
+	/// <summary>The <c>Set-Cookie</c> header.</summary>
 	public const string HDR_SET_COOKIE = "Set-Cookie";
 
 	//$NON-NLS-1$
-	/*
-	 * The {@code Set-Cookie2} header.
-	 *
-	 * @since 5.4
-	 */
+	/// <summary>The <c>Set-Cookie2</c> header.</summary>
 	public const string HDR_SET_COOKIE2 = "Set-Cookie2";
 
 	//$NON-NLS-1$
 	private static Set<string> configuredHttpsProtocols;
 
-	/*
-	 * URL encode a value string into an output buffer.
-	 *
-	 * @param urlstr
-	 *            the output buffer.
-	 * @param key
-	 *            value which must be encoded to protected special characters.
-	 */
+	/// <summary>URL encode a value string into an output buffer.</summary>
+	/// <param name="urlstr">the output buffer.</param>
+	/// <param name="key">value which must be encoded to protected special characters.</param>
 	public static void Encode(StringBuilder urlstr, string key) {
 		if (key == null || key.Length == 0) {
 			return;
@@ -196,19 +163,16 @@ public class HttpSupport {
 		urlstr.Append(URLEncoder.Encode(key, StandardCharsets.UTF_8));
 	}
 
-	/*
-	 * Translates the provided URL into application/x-www-form-urlencoded
-	 * format.
-	 *
-	 * @param url
-	 *            The URL to translate.
-	 * @param keepPathSlash
-	 *            Whether or not to keep "/" in the URL (i.e. don't translate
-	 *            them to "%2F").
-	 *
-	 * @return The translated URL.
-	 * @since 5.13.1
-	 */
+	/// <summary>
+	/// Translates the provided URL into application/x-www-form-urlencoded
+	/// format.
+	/// </summary>
+	/// <param name="url">The URL to translate.</param>
+	/// <param name="keepPathSlash">
+	/// Whether or not to keep "/" in the URL (i.e. don't translate
+	///            them to "%2F").
+	/// </param>
+	/// <returns>The translated URL.</returns>
 	public static string UrlEncode(string url, bool keepPathSlash) {
 		string encoded;
 		encoded = URLEncoder.Encode(url, StandardCharsets.UTF_8);
@@ -219,21 +183,18 @@ public class HttpSupport {
 		return encoded;
 	}
 
-	/*
-	 * Get the HTTP response code from the request.
-	 * <p>
-	 * Roughly the same as <code>c.getResponseCode()</code> but the
-	 * ConnectException is translated to be more understandable.
-	 *
-	 * @param c
-	 *            connection the code should be obtained from.
-	 * @return r HTTP status code, usually 200 to indicate success. See
-	 *         {@link org.eclipse.jgit.transport.http.HttpConnection} for other
-	 *         defined constants.
-	 * @throws java.io.IOException
-	 *             communications error prevented obtaining the response code.
-	 * @since 3.3
-	 */
+	/// <summary>Get the HTTP response code from the request.</summary>
+	/// <param name="c">connection the code should be obtained from.</param>
+	/// <returns>
+	/// r HTTP status code, usually 200 to indicate success. See
+	///         <see cref="HttpConnection"/> for other
+	///         defined constants.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">communications error prevented obtaining the response code.</exception>
+	/// <remarks>
+	/// Roughly the same as <c>c.getResponseCode()</c> but the
+	/// ConnectException is translated to be more understandable.
+	/// </remarks>
 	public static int Response(HttpConnection c) {
 		try {
 			return c.ResponseCode;
@@ -252,20 +213,18 @@ public class HttpSupport {
 		}
 	}
 
-	/*
-	 * Get the HTTP response code from the request.
-	 * <p>
-	 * Roughly the same as <code>c.getResponseCode()</code> but the
-	 * ConnectException is translated to be more understandable.
-	 *
-	 * @param c
-	 *            connection the code should be obtained from.
-	 * @return r HTTP status code, usually 200 to indicate success. See
-	 *         {@link org.eclipse.jgit.transport.http.HttpConnection} for other
-	 *         defined constants.
-	 * @throws java.io.IOException
-	 *             communications error prevented obtaining the response code.
-	 */
+	/// <summary>Get the HTTP response code from the request.</summary>
+	/// <param name="c">connection the code should be obtained from.</param>
+	/// <returns>
+	/// r HTTP status code, usually 200 to indicate success. See
+	///         <see cref="HttpConnection"/> for other
+	///         defined constants.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">communications error prevented obtaining the response code.</exception>
+	/// <remarks>
+	/// Roughly the same as <c>c.getResponseCode()</c> but the
+	/// ConnectException is translated to be more understandable.
+	/// </remarks>
 	public static int Response(HttpURLConnection c) {
 		try {
 			return c.GetResponseCode();
@@ -284,34 +243,23 @@ public class HttpSupport {
 		}
 	}
 
-	/*
-	 * Extract a HTTP header from the response.
-	 *
-	 * @param c
-	 *            connection the header should be obtained from.
-	 * @param headerName
-	 *            the header name
-	 * @return the header value
-	 * @throws java.io.IOException
-	 *             communications error prevented obtaining the header.
-	 * @since 4.7
-	 */
+	/// <summary>Extract a HTTP header from the response.</summary>
+	/// <param name="c">connection the header should be obtained from.</param>
+	/// <param name="headerName">the header name</param>
+	/// <returns>the header value</returns>
+	/// <exception cref="System.IO.IOException">communications error prevented obtaining the header.</exception>
 	public static string ResponseHeader(HttpConnection c, string headerName) {
 		return c.GetHeaderField(headerName);
 	}
 
-	/*
-	 * Determine the proxy server (if any) needed to obtain a URL.
-	 *
-	 * @param proxySelector
-	 *            proxy support for the caller.
-	 * @param u
-	 *            location of the server caller wants to talk to.
-	 * @return proxy to communicate with the supplied URL.
-	 * @throws java.net.ConnectException
-	 *             the proxy could not be computed as the supplied URL could not
-	 *             be read. This failure should never occur.
-	 */
+	/// <summary>Determine the proxy server (if any) needed to obtain a URL.</summary>
+	/// <param name="proxySelector">proxy support for the caller.</param>
+	/// <param name="u">location of the server caller wants to talk to.</param>
+	/// <returns>proxy to communicate with the supplied URL.</returns>
+	/// <remarks>
+	/// Throws <c>java.net.ConnectException</c> the proxy could not be computed as the supplied URL could not
+	///             be read. This failure should never occur.
+	/// </remarks>
 	public static Proxy ProxyFor(ProxySelector proxySelector, URL u) {
 		try {
 			URI uri = new URI(u.GetProtocol(), null, u.GetHost(), u.GetPort(), null, null, null);
@@ -325,16 +273,12 @@ public class HttpSupport {
 		}
 	}
 
-	/*
-	 * Disable SSL and hostname verification for given HTTP connection
-	 *
-	 * @param conn
-	 *            a {@link org.eclipse.jgit.transport.http.HttpConnection}
-	 *            object.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 4.3
-	 */
+	/// <summary>Disable SSL and hostname verification for given HTTP connection</summary>
+	/// <param name="conn">
+	/// a <see cref="HttpConnection"/>
+	///            object.
+	/// </param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static void DisableSslVerify(HttpConnection conn) {
 		TrustManager[] trustAllCerts = new TrustManager[] { new NoCheckX509TrustManager() };
 		try {
@@ -349,51 +293,43 @@ public class HttpSupport {
 		}
 	}
 
-	/*
-	 * Enables all supported TLS protocol versions on the socket given. If
-	 * system property "https.protocols" is set, only protocols specified there
-	 * are enabled.
-	 * <p>
-	 * This is primarily a mechanism to deal with using TLS on IBM JDK. IBM JDK
-	 * returns sockets that support all TLS protocol versions but have only the
-	 * one specified in the context enabled. Oracle or OpenJDK return sockets
-	 * that have all available protocols enabled already, up to the one
-	 * specified.
-	 * <p>
-	 * <br>
-	 * <table>
-	 * <caption>TLS versions</caption>
-	 * <tr>
-	 * <td>SSLContext.getInstance()</td>
-	 * <td>OpenJDK</td>
-	 * <td>IDM JDK</td>
-	 * </tr>
-	 * <tr>
-	 * <td>"TLS"</td>
-	 * <td>Supported: TLSv1, TLSV1.1, TLSv1.2 (+ TLSv1.3)<br>
-	 * Enabled: TLSv1, TLSV1.1, TLSv1.2 (+ TLSv1.3)</td>
-	 * <td>Supported: TLSv1, TLSV1.1, TLSv1.2<br>
-	 * Enabled: TLSv1</td>
-	 * </tr>
-	 * <tr>
-	 * <td>"TLSv1.2"</td>
-	 * <td>Supported: TLSv1, TLSV1.1, TLSv1.2<br>
-	 * Enabled: TLSv1, TLSV1.1, TLSv1.2</td>
-	 * <td>Supported: TLSv1, TLSV1.1, TLSv1.2<br>
-	 * Enabled: TLSv1.2</td>
-	 * </tr>
-	 * </table>
-	 *
-	 * @param socket
-	 *            to configure
-	 * @see <a href=
-	 *      "https://www.ibm.com/support/knowledgecenter/en/SSYKE2_8.0.0/com.ibm.java.security.component.80.doc/security-component/jsse2Docs/matchsslcontext_tls.html">Behavior
-	 *      of SSLContext.getInstance("TLS") on IBM JDK</a>
-	 * @see <a href=
-	 *      "https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html#InstallationAndCustomization">Customizing
-	 *      JSSE about https.protocols</a>
-	 * @since 5.7
-	 */
+	/// <summary>
+	/// Enables all supported TLS protocol versions on the socket given. If
+	/// system property "https.protocols" is set, only protocols specified there
+	/// are enabled.
+	/// </summary>
+	/// <param name="socket">to configure</param>
+	/// <seealso href="https://www.ibm.com/support/knowledgecenter/en/SSYKE2_8.0.0/com.ibm.java.security.component.80.doc/security-component/jsse2Docs/matchsslcontext_tls.html"/>
+	/// <seealso href="https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html#InstallationAndCustomization"/>
+	/// <remarks>
+	/// <para>
+	/// This is primarily a mechanism to deal with using TLS on IBM JDK. IBM JDK
+	/// returns sockets that support all TLS protocol versions but have only the
+	/// one specified in the context enabled. Oracle or OpenJDK return sockets
+	/// that have all available protocols enabled already, up to the one
+	/// specified.
+	/// </para><para>
+	///
+	/// TLS versions
+	///
+	/// SSLContext.getInstance()
+	/// OpenJDK
+	/// IDM JDK
+	///
+	/// "TLS"
+	/// Supported: TLSv1, TLSV1.1, TLSv1.2 (+ TLSv1.3)
+	/// Enabled: TLSv1, TLSV1.1, TLSv1.2 (+ TLSv1.3)
+	/// Supported: TLSv1, TLSV1.1, TLSv1.2
+	/// Enabled: TLSv1
+	///
+	/// "TLSv1.2"
+	/// Supported: TLSv1, TLSV1.1, TLSv1.2
+	/// Enabled: TLSv1, TLSV1.1, TLSv1.2
+	/// Supported: TLSv1, TLSV1.1, TLSv1.2
+	/// Enabled: TLSv1.2
+	///
+	/// </para>
+	/// </remarks>
 	public static void ConfigureTLS(SSLSocket socket) {
 		// 1. Enable all available TLS protocol versions
 		Set<string> enabled = new LinkedHashSet<string>(Arrays.AsList<string>(socket.GetEnabledProtocols()));
@@ -440,22 +376,17 @@ public class HttpSupport {
 		}
 	}
 
-	/*
-	 * Scan a RFC 7230 token as it appears in HTTP headers.
-	 *
-	 * @param header
-	 *            to scan in
-	 * @param from
-	 *            index in {@code header} to start scanning at
-	 * @return the index after the token, that is, on the first non-token
-	 *         character or {@code header.length}
-	 * @throws IndexOutOfBoundsException
-	 *             if {@code from < 0} or {@code from > header.length()}
-	 *
-	 * @see <a href="https://tools.ietf.org/html/rfc7230#appendix-B">RFC 7230,
-	 *      Appendix B: Collected Grammar; "token" production</a>
-	 * @since 5.10
-	 */
+	/// <summary>Scan a RFC 7230 token as it appears in HTTP headers.</summary>
+	/// <param name="header">to scan in</param>
+	/// <param name="from">index in <c>header</c> to start scanning at</param>
+	/// <returns>
+	/// the index after the token, that is, on the first non-token
+	///         character or <c>header.length</c>
+	/// </returns>
+	/// <seealso href="https://tools.ietf.org/html/rfc7230#appendix-B"/>
+	/// <remarks>
+	/// Throws <c>IndexOutOfBoundsException</c> if <c>from &lt; 0</c> or <c>from &gt; header.length()</c>
+	/// </remarks>
 	public static int ScanToken(string header, int from) {
 		int length = header.Length;
 		int i = from;

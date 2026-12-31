@@ -12,16 +12,17 @@ namespace NGit.Transport;
 using Sharpen;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Hook invoked by {@link org.eclipse.jgit.transport.UploadPack} before during
- * critical phases.
- * <p>
- * If any hook function throws
- * {@link org.eclipse.jgit.transport.ServiceMayNotContinueException} then
- * processing stops immediately and the exception is thrown up the call stack.
- * Most phases of UploadPack will try to report the exception's message text to
- * the end-user over the client's protocol connection.
- */
+/// <summary>
+/// Hook invoked by <see cref="UploadPack"/> before during
+/// critical phases.
+/// </summary>
+/// <remarks>
+/// If any hook function throws
+/// <see cref="ServiceMayNotContinueException"/> then
+/// processing stops immediately and the exception is thrown up the call stack.
+/// Most phases of UploadPack will try to report the exception's message text to
+/// the end-user over the client's protocol connection.
+/// </remarks>
 public interface PreUploadHook {
 	internal sealed class PreUploadHook_1 : PreUploadHook {
 		internal PreUploadHook_1() {
@@ -40,60 +41,47 @@ public interface PreUploadHook {
 		}
 	}
 
-	/* A simple no-op hook. */
+	/// <summary>A simple no-op hook.</summary>
 	public static readonly PreUploadHook NULL = new PreUploadHook_1();
 
-	/*
-	 * Invoked before negotiation round is started.
-	 *
-	 * @param up
-	 *            the upload pack instance handling the connection.
-	 * @param wants
-	 *            the list of wanted objects.
-	 * @param cntOffered
-	 *            number of objects the client has offered.
-	 * @throws org.eclipse.jgit.transport.ServiceMayNotContinueException
-	 *             abort; the message will be sent to the user.
-	 */
+	/// <summary>Invoked before negotiation round is started.</summary>
+	/// <param name="up">the upload pack instance handling the connection.</param>
+	/// <param name="wants">the list of wanted objects.</param>
+	/// <param name="cntOffered">number of objects the client has offered.</param>
+	/// <exception cref="ServiceMayNotContinueException">abort; the message will be sent to the user.</exception>
 	void OnBeginNegotiateRound<T0_>(UploadPack up, Collection<T0_> wants, int cntOffered) where T0_ : ObjectId;
 
-	/*
-	 * Invoked after a negotiation round is completed.
-	 *
-	 * @param up
-	 *            the upload pack instance handling the connection.
-	 * @param wants
-	 *            the list of wanted objects.
-	 * @param cntCommon
-	 *            number of objects this round found to be common. In a smart
-	 *            HTTP transaction this includes the objects that were
-	 *            previously found to be common.
-	 * @param cntNotFound
-	 *            number of objects in this round the local repository does not
-	 *            have, but that were offered as potential common bases.
-	 * @param ready
-	 *            true if a pack is ready to be sent (the commit graph was
-	 *            successfully cut).
-	 * @throws org.eclipse.jgit.transport.ServiceMayNotContinueException
-	 *             abort; the message will be sent to the user.
-	 */
+	/// <summary>Invoked after a negotiation round is completed.</summary>
+	/// <param name="up">the upload pack instance handling the connection.</param>
+	/// <param name="wants">the list of wanted objects.</param>
+	/// <param name="cntCommon">
+	/// number of objects this round found to be common. In a smart
+	///            HTTP transaction this includes the objects that were
+	///            previously found to be common.
+	/// </param>
+	/// <param name="cntNotFound">
+	/// number of objects in this round the local repository does not
+	///            have, but that were offered as potential common bases.
+	/// </param>
+	/// <param name="ready">
+	/// true if a pack is ready to be sent (the commit graph was
+	///            successfully cut).
+	/// </param>
+	/// <exception cref="ServiceMayNotContinueException">abort; the message will be sent to the user.</exception>
 	void OnEndNegotiateRound<T0_>(UploadPack up, Collection<T0_> wants, int cntCommon, int cntNotFound, bool ready) where T0_ : ObjectId;
 
-	/*
-	 * Invoked just before a pack will be sent to the client.
-	 *
-	 * @param up
-	 *            the upload pack instance handling the connection.
-	 * @param wants
-	 *            the list of wanted objects. These may be RevObject or
-	 *            RevCommit if the processed parsed them. Implementors should
-	 *            not rely on the values being parsed.
-	 * @param haves
-	 *            the list of common objects. Empty on an initial clone request.
-	 *            These may be RevObject or RevCommit if the processed parsed
-	 *            them. Implementors should not rely on the values being parsed.
-	 * @throws org.eclipse.jgit.transport.ServiceMayNotContinueException
-	 *             abort; the message will be sent to the user.
-	 */
+	/// <summary>Invoked just before a pack will be sent to the client.</summary>
+	/// <param name="up">the upload pack instance handling the connection.</param>
+	/// <param name="wants">
+	/// the list of wanted objects. These may be RevObject or
+	///            RevCommit if the processed parsed them. Implementors should
+	///            not rely on the values being parsed.
+	/// </param>
+	/// <param name="haves">
+	/// the list of common objects. Empty on an initial clone request.
+	///            These may be RevObject or RevCommit if the processed parsed
+	///            them. Implementors should not rely on the values being parsed.
+	/// </param>
+	/// <exception cref="ServiceMayNotContinueException">abort; the message will be sent to the user.</exception>
 	void OnSendPack<T0_, T1_>(UploadPack up, Collection<T0_> wants, Collection<T1_> haves) where T0_ : ObjectId where T1_ : ObjectId;
 }

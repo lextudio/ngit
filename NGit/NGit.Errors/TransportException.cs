@@ -14,55 +14,37 @@ namespace NGit.Errors;
 using Sharpen;
 using URIish = NGit.Transport.URIish;
 
-/*
- * Indicates a protocol error has occurred while fetching/pushing objects.
- */
+/// <summary>Indicates a protocol error has occurred while fetching/pushing objects.</summary>
 public class TransportException : System.IO.IOException {
-	/*
-	 * Constructs an TransportException with the specified detail message
-	 * prefixed with provided URI.
-	 *
-	 * @param uri
-	 *            URI used for transport
-	 * @param s
-	 *            message
-	 */
+	/// <summary>
+	/// Constructs an TransportException with the specified detail message
+	/// prefixed with provided URI.
+	/// </summary>
+	/// <param name="uri">URI used for transport</param>
+	/// <param name="s">message</param>
 	public TransportException(URIish uri, string s) : base(uri.SetPass(null) + ": " + s) {
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Constructs an TransportException with the specified detail message
-	 * prefixed with provided URI.
-	 *
-	 * @param uri
-	 *            URI used for transport
-	 * @param s
-	 *            message
-	 * @param cause
-	 *            root cause exception
-	 */
+	/// <summary>
+	/// Constructs an TransportException with the specified detail message
+	/// prefixed with provided URI.
+	/// </summary>
+	/// <param name="uri">URI used for transport</param>
+	/// <param name="s">message</param>
+	/// <param name="cause">root cause exception</param>
 	public TransportException(URIish uri, string s, System.Exception cause) : this(uri.SetPass(null) + ": " + s, cause) {
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Constructs an TransportException with the specified detail message.
-	 *
-	 * @param s
-	 *            message
-	 */
+	/// <summary>Constructs an TransportException with the specified detail message.</summary>
+	/// <param name="s">message</param>
 	public TransportException(string s) : base(s) {
 	}
 
-	/*
-	 * Constructs an TransportException with the specified detail message.
-	 *
-	 * @param s
-	 *            message
-	 * @param cause
-	 *            root cause exception
-	 */
+	/// <summary>Constructs an TransportException with the specified detail message.</summary>
+	/// <param name="s">message</param>
+	/// <param name="cause">root cause exception</param>
 	public TransportException(string s, System.Exception cause) : base(s) {
 		this.InitCause(cause);
 	}

@@ -42,66 +42,55 @@ using UnmergedPathException = NGit.Errors.UnmergedPathException;
 using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
 using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 
-/*
- * Checkout a branch to the working tree.
- * <p>
- * Examples (<code>git</code> is a {@link org.eclipse.jgit.api.Git} instance):
- * <p>
- * Check out an existing branch:
- *
- * <pre>
- * git.checkout().setName(&quot;feature&quot;).call();
- * </pre>
- * <p>
- * Check out paths from the index:
- *
- * <pre>
- * git.checkout().addPath(&quot;file1.txt&quot;).addPath(&quot;file2.txt&quot;).call();
- * </pre>
- * <p>
- * Check out a path from a commit:
- *
- * <pre>
- * git.checkout().setStartPoint(&quot;HEAD&circ;&quot;).addPath(&quot;file1.txt&quot;).call();
- * </pre>
- *
- * <p>
- * Create a new branch and check it out:
- *
- * <pre>
- * git.checkout().setCreateBranch(true).setName(&quot;newbranch&quot;).call();
- * </pre>
- * <p>
- * Create a new tracking branch for a remote branch and check it out:
- *
- * <pre>
- * git.checkout().setCreateBranch(true).setName(&quot;stable&quot;)
- * 		.setUpstreamMode(SetupUpstreamMode.SET_UPSTREAM)
- * 		.setStartPoint(&quot;origin/stable&quot;).call();
- * </pre>
- *
- * @see <a href=
- *      "http://www.kernel.org/pub/software/scm/git/docs/git-checkout.html" >Git
- *      documentation about Checkout</a>
- */
+/// <summary>Checkout a branch to the working tree.</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-checkout.html"/>
+/// <remarks>
+/// <para>
+/// Examples (<c>git</c> is a <see cref="Git"/> instance):
+/// </para><para>
+/// Check out an existing branch:
+///
+/// <code>
+/// git.checkout().setName(&quot;feature&quot;).call();
+/// </code>
+/// </para><para>
+/// Check out paths from the index:
+///
+/// <code>
+/// git.checkout().addPath(&quot;file1.txt&quot;).addPath(&quot;file2.txt&quot;).call();
+/// </code>
+/// </para><para>
+/// Check out a path from a commit:
+///
+/// <code>
+/// git.checkout().setStartPoint(&quot;HEAD&amp;circ;&quot;).addPath(&quot;file1.txt&quot;).call();
+/// </code>
+///
+/// </para><para>
+/// Create a new branch and check it out:
+///
+/// <code>
+/// git.checkout().setCreateBranch(true).setName(&quot;newbranch&quot;).call();
+/// </code>
+/// </para><para>
+/// Create a new tracking branch for a remote branch and check it out:
+///
+/// <code>
+/// git.checkout().setCreateBranch(true).setName(&quot;stable&quot;)
+/// 		.setUpstreamMode(SetupUpstreamMode.SET_UPSTREAM)
+/// 		.setStartPoint(&quot;origin/stable&quot;).call();
+/// </code></para>
+/// </remarks>
 public class CheckoutCommand : GitCommand<Ref> {
-	/*
-	 * Stage to check out, see {@link CheckoutCommand#setStage(Stage)}.
-	 */
+	/// <summary>Stage to check out, see <see cref="CheckoutCommand.SetStage"/>.</summary>
 	public class Stage : Sharpen.Enum {
-		/*
-		 * Base stage (#1)
-		 */
+		/// <summary>Base stage (#1)</summary>
 		public static readonly Stage BASE = (Stage)new Stage(DirCacheEntry.STAGE_1).Init("BASE", 0);
 
-		/*
-		 * Ours stage (#2)
-		 */
+		/// <summary>Ours stage (#2)</summary>
 		public static readonly Stage OURS = (Stage)new Stage(DirCacheEntry.STAGE_2).Init("OURS", 1);
 
-		/*
-		 * Theirs stage (#3)
-		 */
+		/// <summary>Theirs stage (#3)</summary>
 		public static readonly Stage THEIRS = (Stage)new Stage(DirCacheEntry.STAGE_3).Init("THEIRS", 2);
 
 		private static readonly Stage[] values_ = { BASE, OURS, THEIRS };
@@ -149,12 +138,8 @@ public class CheckoutCommand : GitCommand<Ref> {
 
 	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
 
-	/*
-	 * Constructor for CheckoutCommand
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for CheckoutCommand</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal CheckoutCommand(global::NGit.Repository repo) : base(repo) {
 		this.paths = new ArrayList<string>();
 	}
@@ -312,14 +297,9 @@ public class CheckoutCommand : GitCommand<Ref> {
 		return id.GetName();
 	}
 
-	/*
-	 * Set progress monitor
-	 *
-	 * @param monitor
-	 *            a progress monitor
-	 * @return this instance
-	 * @since 4.11
-	 */
+	/// <summary>Set progress monitor</summary>
+	/// <param name="monitor">a progress monitor</param>
+	/// <returns>this instance</returns>
 	public virtual CheckoutCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.INSTANCE;
@@ -328,78 +308,75 @@ public class CheckoutCommand : GitCommand<Ref> {
 		return this;
 	}
 
-	/*
-	 * Add a single slash-separated path to the list of paths to check out. To
-	 * check out all paths, use {@link #setAllPaths(boolean)}.
-	 * <p>
-	 * If this option is set, neither the {@link #setCreateBranch(boolean)} nor
-	 * {@link #setName(String)} option is considered. In other words, these
-	 * options are exclusive.
-	 *
-	 * @param path
-	 *            path to update in the working tree and index (with
-	 *            <code>/</code> as separator)
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Add a single slash-separated path to the list of paths to check out. To
+	/// check out all paths, use <see cref="CheckoutCommand.SetAllPaths"/>.
+	/// </summary>
+	/// <param name="path">
+	/// path to update in the working tree and index (with
+	///            <c>/</c> as separator)
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// If this option is set, neither the <see cref="CheckoutCommand.SetCreateBranch"/> nor
+	/// <see cref="CheckoutCommand.SetName"/> option is considered. In other words, these
+	/// options are exclusive.
+	/// </remarks>
 	public virtual CheckoutCommand AddPath(string path) {
 		CheckCallable();
 		this.paths.Add(path);
 		return this;
 	}
 
-	/*
-	 * Add multiple slash-separated paths to the list of paths to check out. To
-	 * check out all paths, use {@link #setAllPaths(boolean)}.
-	 * <p>
-	 * If this option is set, neither the {@link #setCreateBranch(boolean)} nor
-	 * {@link #setName(String)} option is considered. In other words, these
-	 * options are exclusive.
-	 *
-	 * @param p
-	 *            paths to update in the working tree and index (with
-	 *            <code>/</code> as separator)
-	 * @return {@code this}
-	 * @since 4.6
-	 */
+	/// <summary>
+	/// Add multiple slash-separated paths to the list of paths to check out. To
+	/// check out all paths, use <see cref="CheckoutCommand.SetAllPaths"/>.
+	/// </summary>
+	/// <param name="p">
+	/// paths to update in the working tree and index (with
+	///            <c>/</c> as separator)
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// If this option is set, neither the <see cref="CheckoutCommand.SetCreateBranch"/> nor
+	/// <see cref="CheckoutCommand.SetName"/> option is considered. In other words, these
+	/// options are exclusive.
+	/// </remarks>
 	public virtual CheckoutCommand AddPaths(List<string> p) {
 		CheckCallable();
 		this.paths.AddAll(p);
 		return this;
 	}
 
-	/*
-	 * Set whether to checkout all paths.
-	 * <p>
-	 * This options should be used when you want to do a path checkout on the
-	 * entire repository and so calling {@link #addPath(String)} is not possible
-	 * since empty paths are not allowed.
-	 * <p>
-	 * If this option is set, neither the {@link #setCreateBranch(boolean)} nor
-	 * {@link #setName(String)} option is considered. In other words, these
-	 * options are exclusive.
-	 *
-	 * @param all
-	 *            <code>true</code> to checkout all paths, <code>false</code>
-	 *            otherwise
-	 * @return {@code this}
-	 * @since 2.0
-	 */
+	/// <summary>Set whether to checkout all paths.</summary>
+	/// <param name="all">
+	/// <c>true</c> to checkout all paths, <c>false</c>
+	///            otherwise
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// <para>
+	/// This options should be used when you want to do a path checkout on the
+	/// entire repository and so calling <see cref="CheckoutCommand.AddPath"/> is not possible
+	/// since empty paths are not allowed.
+	/// </para><para>
+	/// If this option is set, neither the <see cref="CheckoutCommand.SetCreateBranch"/> nor
+	/// <see cref="CheckoutCommand.SetName"/> option is considered. In other words, these
+	/// options are exclusive.</para>
+	/// </remarks>
 	public virtual CheckoutCommand SetAllPaths(bool all) {
 		checkoutAllPaths = all;
 		return this;
 	}
 
-	/*
-	 * Checkout paths into index and working directory, firing a
-	 * {@link org.eclipse.jgit.events.WorkingTreeModifiedEvent} if the working
-	 * tree was modified.
-	 *
-	 * @return this instance
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @throws org.eclipse.jgit.api.errors.RefNotFoundException
-	 *             if {@code Ref} couldn't be resolved
-	 */
+	/// <summary>
+	/// Checkout paths into index and working directory, firing a
+	/// <see cref="WorkingTreeModifiedEvent"/> if the working
+	/// tree was modified.
+	/// </summary>
+	/// <returns>this instance</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <exception cref="RefNotFoundException">if <c>Ref</c> couldn't be resolved</exception>
 	protected internal virtual CheckoutCommand CheckoutPaths() {
 		actuallyModifiedPaths = new HashSet<string>();
 		Checkout checkout = (new Checkout(repo)).SetRecursiveDeletion(true);
@@ -600,124 +577,117 @@ public class CheckoutCommand : GitCommand<Ref> {
 		}
 	}
 
-	/*
-	 * Specify the name of the branch or commit to check out, or the new branch
-	 * name.
-	 * <p>
-	 * When only checking out paths and not switching branches, use
-	 * {@link #setStartPoint(String)} or {@link #setStartPoint(RevCommit)} to
-	 * specify from which branch or commit to check out files.
-	 * <p>
-	 * When {@link #setCreateBranch(boolean)} is set to <code>true</code>, use
-	 * this method to set the name of the new branch to create and
-	 * {@link #setStartPoint(String)} or {@link #setStartPoint(RevCommit)} to
-	 * specify the start point of the branch.
-	 *
-	 * @param name
-	 *            the name of the branch or commit
-	 * @return this instance
-	 */
+	/// <summary>
+	/// Specify the name of the branch or commit to check out, or the new branch
+	/// name.
+	/// </summary>
+	/// <param name="name">the name of the branch or commit</param>
+	/// <returns>this instance</returns>
+	/// <remarks>
+	/// <para>
+	/// When only checking out paths and not switching branches, use
+	/// <see cref="CheckoutCommand.SetStartPoint"/> or <see cref="CheckoutCommand.SetStartPoint"/> to
+	/// specify from which branch or commit to check out files.
+	/// </para><para>
+	/// When <see cref="CheckoutCommand.SetCreateBranch"/> is set to <c>true</c>, use
+	/// this method to set the name of the new branch to create and
+	/// <see cref="CheckoutCommand.SetStartPoint"/> or <see cref="CheckoutCommand.SetStartPoint"/> to
+	/// specify the start point of the branch.</para>
+	/// </remarks>
 	public virtual CheckoutCommand SetName(string name) {
 		CheckCallable();
 		this.name = name;
 		return this;
 	}
 
-	/*
-	 * Specify whether to create a new branch.
-	 * <p>
-	 * If <code>true</code> is used, the name of the new branch must be set
-	 * using {@link #setName(String)}. The commit at which to start the new
-	 * branch can be set using {@link #setStartPoint(String)} or
-	 * {@link #setStartPoint(RevCommit)}; if not specified, HEAD is used. Also
-	 * see {@link #setUpstreamMode} for setting up branch tracking.
-	 *
-	 * @param createBranch
-	 *            if <code>true</code> a branch will be created as part of the
-	 *            checkout and set to the specified start point
-	 * @return this instance
-	 */
+	/// <summary>Specify whether to create a new branch.</summary>
+	/// <param name="createBranch">
+	/// if <c>true</c> a branch will be created as part of the
+	///            checkout and set to the specified start point
+	/// </param>
+	/// <returns>this instance</returns>
+	/// <remarks>
+	/// If <c>true</c> is used, the name of the new branch must be set
+	/// using <see cref="CheckoutCommand.SetName"/>. The commit at which to start the new
+	/// branch can be set using <see cref="CheckoutCommand.SetStartPoint"/> or
+	/// <see cref="CheckoutCommand.SetStartPoint"/>; if not specified, HEAD is used. Also
+	/// see <see cref="CheckoutCommand.SetUpstreamMode"/> for setting up branch tracking.
+	/// </remarks>
 	public virtual CheckoutCommand SetCreateBranch(bool createBranch) {
 		CheckCallable();
 		this.createBranch = createBranch;
 		return this;
 	}
 
-	/*
-	 * Specify whether to create a new orphan branch.
-	 * <p>
-	 * If <code>true</code> is used, the name of the new orphan branch must be
-	 * set using {@link #setName(String)}. The commit at which to start the new
-	 * orphan branch can be set using {@link #setStartPoint(String)} or
-	 * {@link #setStartPoint(RevCommit)}; if not specified, HEAD is used.
-	 *
-	 * @param orphan
-	 *            if <code>true</code> a orphan branch will be created as part
-	 *            of the checkout to the specified start point
-	 * @return this instance
-	 * @since 3.3
-	 */
+	/// <summary>Specify whether to create a new orphan branch.</summary>
+	/// <param name="orphan">
+	/// if <c>true</c> a orphan branch will be created as part
+	///            of the checkout to the specified start point
+	/// </param>
+	/// <returns>this instance</returns>
+	/// <remarks>
+	/// If <c>true</c> is used, the name of the new orphan branch must be
+	/// set using <see cref="CheckoutCommand.SetName"/>. The commit at which to start the new
+	/// orphan branch can be set using <see cref="CheckoutCommand.SetStartPoint"/> or
+	/// <see cref="CheckoutCommand.SetStartPoint"/>; if not specified, HEAD is used.
+	/// </remarks>
 	public virtual CheckoutCommand SetOrphan(bool orphan) {
 		CheckCallable();
 		this.orphan = orphan;
 		return this;
 	}
 
-	/*
-	 * Specify to force the ref update in case of a branch switch.
-	 *
-	 * In releases prior to 5.2 this method was called setForce() but this name
-	 * was misunderstood to implement native git's --force option, which is not
-	 * true.
-	 *
-	 * @param forceRefUpdate
-	 *            if <code>true</code> and the branch with the given name
-	 *            already exists, the start-point of an existing branch will be
-	 *            set to a new start-point; if false, the existing branch will
-	 *            not be changed
-	 * @return this instance
-	 * @since 5.3
-	 */
+	/// <summary>
+	/// Specify to force the ref update in case of a branch switch.
+	///
+	/// In releases prior to 5.2 this method was called setForce() but this name
+	/// was misunderstood to implement native git's --force option, which is not
+	/// true.
+	/// </summary>
+	/// <param name="forceRefUpdate">
+	/// if <c>true</c> and the branch with the given name
+	///            already exists, the start-point of an existing branch will be
+	///            set to a new start-point; if false, the existing branch will
+	///            not be changed
+	/// </param>
+	/// <returns>this instance</returns>
 	public virtual CheckoutCommand SetForceRefUpdate(bool forceRefUpdate) {
 		CheckCallable();
 		this.forceRefUpdate = forceRefUpdate;
 		return this;
 	}
 
-	/*
-	 * Allow a checkout even if the workingtree or index differs from HEAD. This
-	 * matches native git's '--force' option.
-	 *
-	 * JGit releases before 5.2 had a method <code>setForce()</code> offering
-	 * semantics different from this new <code>setForced()</code>. This old
-	 * semantic can now be found in {@link #setForceRefUpdate(boolean)}
-	 *
-	 * @param forced
-	 *            if set to <code>true</code> then allow the checkout even if
-	 *            workingtree or index doesn't match HEAD. Overwrite workingtree
-	 *            files and index content with the new content in this case.
-	 * @return this instance
-	 * @since 5.3
-	 */
+	/// <summary>
+	/// Allow a checkout even if the workingtree or index differs from HEAD. This
+	/// matches native git's '--force' option.
+	///
+	/// JGit releases before 5.2 had a method <c>setForce()</c> offering
+	/// semantics different from this new <c>setForced()</c>. This old
+	/// semantic can now be found in <see cref="CheckoutCommand.SetForceRefUpdate"/>
+	/// </summary>
+	/// <param name="forced">
+	/// if set to <c>true</c> then allow the checkout even if
+	///            workingtree or index doesn't match HEAD. Overwrite workingtree
+	///            files and index content with the new content in this case.
+	/// </param>
+	/// <returns>this instance</returns>
 	public virtual CheckoutCommand SetForced(bool forced) {
 		CheckCallable();
 		this.forced = forced;
 		return this;
 	}
 
-	/*
-	 * Set the name of the commit that should be checked out.
-	 * <p>
-	 * When checking out files and this is not specified or <code>null</code>,
-	 * the index is used.
-	 * <p>
-	 * When creating a new branch, this will be used as the start point. If not
-	 * specified or <code>null</code>, the current HEAD is used.
-	 *
-	 * @param startPoint
-	 *            commit name to check out
-	 * @return this instance
-	 */
+	/// <summary>Set the name of the commit that should be checked out.</summary>
+	/// <param name="startPoint">commit name to check out</param>
+	/// <returns>this instance</returns>
+	/// <remarks>
+	/// <para>
+	/// When checking out files and this is not specified or <c>null</c>,
+	/// the index is used.
+	/// </para><para>
+	/// When creating a new branch, this will be used as the start point. If not
+	/// specified or <c>null</c>, the current HEAD is used.</para>
+	/// </remarks>
 	public virtual CheckoutCommand SetStartPoint(string startPoint) {
 		CheckCallable();
 		this.startPoint = startPoint;
@@ -726,19 +696,17 @@ public class CheckoutCommand : GitCommand<Ref> {
 		return this;
 	}
 
-	/*
-	 * Set the commit that should be checked out.
-	 * <p>
-	 * When creating a new branch, this will be used as the start point. If not
-	 * specified or <code>null</code>, the current HEAD is used.
-	 * <p>
-	 * When checking out files and this is not specified or <code>null</code>,
-	 * the index is used.
-	 *
-	 * @param startCommit
-	 *            commit to check out
-	 * @return this instance
-	 */
+	/// <summary>Set the commit that should be checked out.</summary>
+	/// <param name="startCommit">commit to check out</param>
+	/// <returns>this instance</returns>
+	/// <remarks>
+	/// <para>
+	/// When creating a new branch, this will be used as the start point. If not
+	/// specified or <c>null</c>, the current HEAD is used.
+	/// </para><para>
+	/// When checking out files and this is not specified or <c>null</c>,
+	/// the index is used.</para>
+	/// </remarks>
 	public virtual CheckoutCommand SetStartPoint(RevCommit startCommit) {
 		CheckCallable();
 		this.startCommit = startCommit;
@@ -747,32 +715,31 @@ public class CheckoutCommand : GitCommand<Ref> {
 		return this;
 	}
 
-	/*
-	 * When creating a branch with {@link #setCreateBranch(boolean)}, this can
-	 * be used to configure branch tracking.
-	 *
-	 * @param mode
-	 *            corresponds to the --track/--no-track options; may be
-	 *            <code>null</code>
-	 * @return this instance
-	 */
+	/// <summary>
+	/// When creating a branch with <see cref="CheckoutCommand.SetCreateBranch"/>, this can
+	/// be used to configure branch tracking.
+	/// </summary>
+	/// <param name="mode">
+	/// corresponds to the --track/--no-track options; may be
+	///            <c>null</c>
+	/// </param>
+	/// <returns>this instance</returns>
 	public virtual CheckoutCommand SetUpstreamMode(CreateBranchCommand.SetupUpstreamMode mode) {
 		CheckCallable();
 		this.upstreamMode = mode;
 		return this;
 	}
 
-	/*
-	 * When checking out the index, check out the specified stage (ours or
-	 * theirs) for unmerged paths.
-	 * <p>
-	 * This can not be used when checking out a branch, only when checking out
-	 * the index.
-	 *
-	 * @param stage
-	 *            the stage to check out
-	 * @return this
-	 */
+	/// <summary>
+	/// When checking out the index, check out the specified stage (ours or
+	/// theirs) for unmerged paths.
+	/// </summary>
+	/// <param name="stage">the stage to check out</param>
+	/// <returns>this</returns>
+	/// <remarks>
+	/// This can not be used when checking out a branch, only when checking out
+	/// the index.
+	/// </remarks>
 	public virtual CheckoutCommand SetStage(CheckoutCommand.Stage stage) {
 		CheckCallable();
 		this.checkoutStage = stage;
@@ -780,11 +747,8 @@ public class CheckoutCommand : GitCommand<Ref> {
 		return this;
 	}
 
-	/*
-	 * Get the result, never <code>null</code>
-	 *
-	 * @return the result, never <code>null</code>
-	 */
+	/// <summary>Get the result, never <c>null</c></summary>
+	/// <value>the result, never <c>null</c></value>
 	public virtual CheckoutResult Result {
 		get {
 			if (status == null) {

@@ -22,12 +22,12 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using SubmoduleAddCommand = NGit.Api.SubmoduleAddCommand;
 using SubmoduleValidator = NGit.Internal.Submodule.SubmoduleValidator;
 
-/*
- * Writes .gitmodules and gitlinks of parsed manifest projects into a regular
- * repository (using git submodule commands)
- *
- * To write on a bare repository, use {@link BareSuperprojectWriter}
- */
+/// <summary>
+/// Writes .gitmodules and gitlinks of parsed manifest projects into a regular
+/// repository (using git submodule commands)
+///
+/// To write on a bare repository, use <see cref="BareSuperprojectWriter"/>
+/// </summary>
 internal class RegularSuperprojectWriter {
 	private Repository repo;
 

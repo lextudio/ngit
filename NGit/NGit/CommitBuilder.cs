@@ -12,19 +12,22 @@
 namespace NGit;
 
 using Sharpen;
+using CommitCommand = NGit.Api.CommitCommand;
 using References = NGit.Util.References;
+using RevCommit = NGit.Revwalk.RevCommit;
+using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Mutable builder to construct a commit recording the state of a project.
- *
- * Applications should use this object when they need to manually construct a
- * commit and want precise control over its fields. For a higher level interface
- * see {@link org.eclipse.jgit.api.CommitCommand}.
- *
- * To read a commit object, construct a {@link org.eclipse.jgit.revwalk.RevWalk}
- * and obtain a {@link org.eclipse.jgit.revwalk.RevCommit} instance by calling
- * {@link org.eclipse.jgit.revwalk.RevWalk#parseCommit(AnyObjectId)}.
- */
+/// <summary>
+/// Mutable builder to construct a commit recording the state of a project.
+///
+/// Applications should use this object when they need to manually construct a
+/// commit and want precise control over its fields. For a higher level interface
+/// see <see cref="CommitCommand"/>.
+///
+/// To read a commit object, construct a <see cref="RevWalk"/>
+/// and obtain a <see cref="RevCommit"/> instance by calling
+/// <see cref="RevWalk.ParseCommit"/>.
+/// </summary>
 public class CommitBuilder : ObjectBuilder {
 	private static readonly ObjectId[] EMPTY_OBJECTID_LIST = new ObjectId[0];
 
@@ -49,108 +52,69 @@ public class CommitBuilder : ObjectBuilder {
 
 	private PersonIdent committer;
 
-	/*
-	 * Initialize an empty commit.
-	 */
+	/// <summary>Initialize an empty commit.</summary>
 	public CommitBuilder() {
 		parentIds = EMPTY_OBJECTID_LIST;
 	}
 
-	/*
-	 * Get id of the root tree listing this commit's snapshot.
-	 *
-	 * @return id of the root tree listing this commit's snapshot.
-	 */
+	/// <summary>Get id of the root tree listing this commit's snapshot.</summary>
+	/// <value>id of the root tree listing this commit's snapshot.</value>
 	public virtual ObjectId TreeId => treeId;
 
-	/*
-	 * Set the tree id for this commit object.
-	 *
-	 * @param id
-	 *            the tree identity.
-	 */
+	/// <summary>Set the tree id for this commit object.</summary>
+	/// <param name="id">the tree identity.</param>
 	public virtual void SetTreeId(AnyObjectId id) {
 		treeId = id.Copy();
 	}
 
-	/*
-	 * Get the author of this commit (who wrote it).
-	 *
-	 * @return the author of this commit (who wrote it).
-	 */
+	/// <summary>Get the author of this commit (who wrote it).</summary>
+	/// <value>the author of this commit (who wrote it).</value>
 	public override PersonIdent Author {
 		get {
 			return base.Author;
 		}
-		/*
-		 * Set the author (name, email address, and date) of who wrote the commit.
-		 *
-		 * @param newAuthor
-		 *            the new author. Should not be null.
-		 */
 		set {
 			base.Author = value;
 		}
 	}
 
-	/*
-	 * Get the committer and commit time for this object.
-	 *
-	 * @return the committer and commit time for this object.
-	 */
+	/// <summary>Get the committer and commit time for this object.</summary>
+	/// <value>the committer and commit time for this object.</value>
 	public virtual PersonIdent Committer {
 		get {
 			return committer;
 		}
-		/*
-		 * Set the committer and commit time for this object.
-		 *
-		 * @param newCommitter
-		 *            the committer information. Should not be null.
-		 */
 		set {
 			committer = value;
 		}
 	}
 
-	/*
-	 * Get the ancestors of this commit.
-	 *
-	 * @return the ancestors of this commit. Never null.
-	 */
+	/// <summary>Get the ancestors of this commit.</summary>
+	/// <value>the ancestors of this commit. Never null.</value>
 	public virtual ObjectId[] ParentIds => parentIds;
 
-	/*
-	 * Set the parent of this commit.
-	 *
-	 * @param newParent
-	 *            the single parent for the commit.
-	 */
+	/// <summary>Set the parent of this commit.</summary>
+	/// <param name="newParent">the single parent for the commit.</param>
 	public virtual void SetParentId(AnyObjectId newParent) {
 		parentIds = new ObjectId[] { newParent.Copy() };
 	}
 
-	/*
-	 * Set the parents of this commit.
-	 *
-	 * @param parent1
-	 *            the first parent of this commit. Typically this is the current
-	 *            value of the {@code HEAD} reference and is thus the current
-	 *            branch's position in history.
-	 * @param parent2
-	 *            the second parent of this merge commit. Usually this is the
-	 *            branch being merged into the current branch.
-	 */
+	/// <summary>Set the parents of this commit.</summary>
+	/// <param name="parent1">
+	/// the first parent of this commit. Typically this is the current
+	///            value of the <c>HEAD</c> reference and is thus the current
+	///            branch's position in history.
+	/// </param>
+	/// <param name="parent2">
+	/// the second parent of this merge commit. Usually this is the
+	///            branch being merged into the current branch.
+	/// </param>
 	public virtual void SetParentIds(AnyObjectId parent1, AnyObjectId parent2) {
 		parentIds = new ObjectId[] { parent1.Copy(), parent2.Copy() };
 	}
 
-	/*
-	 * Set the parents of this commit.
-	 *
-	 * @param newParents
-	 *            the entire list of parents for this commit.
-	 */
+	/// <summary>Set the parents of this commit.</summary>
+	/// <param name="newParents">the entire list of parents for this commit.</param>
 	public virtual void SetParentIds(params ObjectId[] newParents) {
 		parentIds = new ObjectId[newParents.Length];
 		for (int i = 0; i < newParents.Length; i++) {
@@ -158,12 +122,8 @@ public class CommitBuilder : ObjectBuilder {
 		}
 	}
 
-	/*
-	 * Set the parents of this commit.
-	 *
-	 * @param newParents
-	 *            the entire list of parents for this commit.
-	 */
+	/// <summary>Set the parents of this commit.</summary>
+	/// <param name="newParents">the entire list of parents for this commit.</param>
 	public virtual void SetParentIds<T0_>(List<T0_> newParents) where T0_ : AnyObjectId {
 		parentIds = new ObjectId[newParents.Size()];
 		for (int i = 0; i < newParents.Size(); i++) {
@@ -171,12 +131,8 @@ public class CommitBuilder : ObjectBuilder {
 		}
 	}
 
-	/*
-	 * Add a parent onto the end of the parent list.
-	 *
-	 * @param additionalParent
-	 *            new parent to add onto the end of the current parent list.
-	 */
+	/// <summary>Add a parent onto the end of the parent list.</summary>
+	/// <param name="additionalParent">new parent to add onto the end of the current parent list.</param>
 	public virtual void AddParentId(AnyObjectId additionalParent) {
 		if (parentIds.Length == 0) {
 			SetParentId(additionalParent);
@@ -236,15 +192,15 @@ public class CommitBuilder : ObjectBuilder {
 		return os.ToByteArray();
 	}
 
-	/*
-	 * Format this builder's state as a commit object.
-	 *
-	 * @return this object in the canonical commit format, suitable for storage
-	 *         in a repository.
-	 * @throws java.io.UnsupportedEncodingException
-	 *             the encoding specified by {@link #getEncoding()} is not
-	 *             supported by this Java runtime.
-	 */
+	/// <summary>Format this builder's state as a commit object.</summary>
+	/// <returns>
+	/// this object in the canonical commit format, suitable for storage
+	///         in a repository.
+	/// </returns>
+	/// <remarks>
+	/// Throws <c>java.io.UnsupportedEncodingException</c> the encoding specified by <see cref="ObjectBuilder.Encoding"/> is not
+	///             supported by this Java runtime.
+	/// </remarks>
 	public virtual byte[] ToByteArray() {
 		return Build();
 	}

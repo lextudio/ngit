@@ -13,7 +13,7 @@ using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using ObjectId = NGit.ObjectId;
 
-/* Remembers objects that are currently unpacked. */
+/// <summary>Remembers objects that are currently unpacked.</summary>
 internal class UnpackedObjectCache {
 	private const int INITIAL_BITS = 5;
 

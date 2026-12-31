@@ -12,12 +12,10 @@ namespace NGit.Transport;
 using Sharpen;
 using Config = NGit.Config;
 
-/*
- * Support for URL translations via git configs {@code url.<base>.insteadOf} and
- * {@code url.<base>.pushInsteadOf}.
- *
- * @since 6.2
- */
+/// <summary>
+/// Support for URL translations via git configs <c>url.&lt;base&gt;.insteadOf</c> and
+/// <c>url.&lt;base&gt;.pushInsteadOf</c>.
+/// </summary>
 public class UrlConfig {
 	private const string KEY_INSTEADOF = "insteadof";
 
@@ -34,25 +32,19 @@ public class UrlConfig {
 
 	private Map<string, string> pushInsteadOf;
 
-	/*
-	 * Creates a new {@link UrlConfig} instance.
-	 *
-	 * @param config
-	 *            {@link Config} to read values from
-	 */
+	/// <summary>Creates a new <see cref="UrlConfig"/> instance.</summary>
+	/// <param name="config"><see cref="Config"/> to read values from</param>
 	public UrlConfig(Config config) {
 		this.config = config;
 	}
 
-	/*
-	 * Performs replacements as defined by git config
-	 * {@code url.<base>.insteadOf}. If there is no match, the input is returned
-	 * unchanged.
-	 *
-	 * @param url
-	 *            to substitute
-	 * @return the {@code url} with substitution applied
-	 */
+	/// <summary>
+	/// Performs replacements as defined by git config
+	/// <c>url.&lt;base&gt;.insteadOf</c>. If there is no match, the input is returned
+	/// unchanged.
+	/// </summary>
+	/// <param name="url">to substitute</param>
+	/// <returns>the <c>url</c> with substitution applied</returns>
 	public virtual string Replace(string url) {
 		if (insteadOf == null) {
 			insteadOf = Load(KEY_INSTEADOF);
@@ -60,12 +52,11 @@ public class UrlConfig {
 		return Replace(url, insteadOf);
 	}
 
-	/*
-	 * Tells whether there are push replacements.
-	 *
-	 * @return {@code true} if there are push replacements, {@code false}
-	 *         otherwise
-	 */
+	/// <summary>Tells whether there are push replacements.</summary>
+	/// <returns>
+	/// <c>true</c> if there are push replacements, <c>false</c>
+	///         otherwise
+	/// </returns>
 	public virtual bool HasPushReplacements() {
 		if (pushInsteadOf == null) {
 			pushInsteadOf = Load(KEY_PUSHINSTEADOF);
@@ -73,15 +64,13 @@ public class UrlConfig {
 		return !pushInsteadOf.IsEmpty();
 	}
 
-	/*
-	 * Performs replacements as defined by git config
-	 * {@code url.<base>.pushInsteadOf}. If there is no match, the input is
-	 * returned unchanged.
-	 *
-	 * @param url
-	 *            to substitute
-	 * @return the {@code url} with substitution applied
-	 */
+	/// <summary>
+	/// Performs replacements as defined by git config
+	/// <c>url.&lt;base&gt;.pushInsteadOf</c>. If there is no match, the input is
+	/// returned unchanged.
+	/// </summary>
+	/// <param name="url">to substitute</param>
+	/// <returns>the <c>url</c> with substitution applied</returns>
 	public virtual string ReplacePush(string url) {
 		if (pushInsteadOf == null) {
 			pushInsteadOf = Load(KEY_PUSHINSTEADOF);

@@ -12,9 +12,7 @@ namespace NGit.Internal.Signing.Ssh;
 using Sharpen;
 using Constants = NGit.Constants;
 
-/*
- * Defines common constants for SSH signatures.
- */
+/// <summary>Defines common constants for SSH signatures.</summary>
 internal sealed class SshSignatureConstants {
 	private const string SIGNATURE_END = "-----END SSH SIGNATURE-----";
 

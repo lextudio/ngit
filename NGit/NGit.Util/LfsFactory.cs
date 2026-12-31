@@ -21,151 +21,113 @@ using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Represents an optionally present LFS support implementation
- *
- * @since 4.11
- */
+/// <summary>Represents an optionally present LFS support implementation</summary>
 public class LfsFactory {
 	private static LfsFactory instance = new LfsFactory();
 
-	/*
-	 * Constructor
-	 */
+	/// <summary>Constructor</summary>
 	protected internal LfsFactory() {
 	}
 
-	/*
-	 * Get the LFS factory instance
-	 *
-	 * @return the current LFS implementation
-	 */
+	/// <summary>Get the LFS factory instance</summary>
+	/// <returns>the current LFS implementation</returns>
 	public static LfsFactory GetInstance() {
 		return instance;
 	}
 
-	/*
-	 * Set the LFS factory instance
-	 *
-	 * @param instance
-	 *            register a {@link LfsFactory} instance as the
-	 *            {@link LfsFactory} implementation to use.
-	 */
+	/// <summary>Set the LFS factory instance</summary>
+	/// <param name="instance">
+	/// register a <see cref="LfsFactory"/> instance as the
+	///            <see cref="LfsFactory"/> implementation to use.
+	/// </param>
 	public static void SetInstance(LfsFactory instance) {
 		LfsFactory.instance = instance;
 	}
 
-	/*
-	 * Whether LFS support is available
-	 *
-	 * @return whether LFS support is available
-	 */
+	/// <summary>Whether LFS support is available</summary>
+	/// <value>whether LFS support is available</value>
 	public virtual bool IsAvailable => false;
 
-	/*
-	 * Apply clean filtering to the given stream, writing the file content to
-	 * the LFS storage if required and returning a stream to the LFS pointer
-	 * instead.
-	 *
-	 * @param db
-	 *            the repository
-	 * @param input
-	 *            the original input
-	 * @param length
-	 *            the expected input stream length
-	 * @param attribute
-	 *            the attribute used to check for LFS enablement (i.e. "merge",
-	 *            "diff", "filter" from .gitattributes).
-	 * @return a stream to the content that should be written to the object
-	 *         store along with the expected length of the stream. the original
-	 *         stream is not applicable.
-	 * @throws IOException
-	 *             in case of an error
-	 */
+	/// <summary>
+	/// Apply clean filtering to the given stream, writing the file content to
+	/// the LFS storage if required and returning a stream to the LFS pointer
+	/// instead.
+	/// </summary>
+	/// <param name="db">the repository</param>
+	/// <param name="input">the original input</param>
+	/// <param name="length">the expected input stream length</param>
+	/// <param name="attribute">
+	/// the attribute used to check for LFS enablement (i.e. "merge",
+	///            "diff", "filter" from .gitattributes).
+	/// </param>
+	/// <returns>
+	/// a stream to the content that should be written to the object
+	///         store along with the expected length of the stream. the original
+	///         stream is not applicable.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">in case of an error</exception>
 	public virtual LfsFactory.LfsInputStream ApplyCleanFilter(Repository db, InputStream input, long length, Attribute attribute) {
 		return new LfsFactory.LfsInputStream(input, length);
 	}
 
-	/*
-	 * Apply smudge filtering to a given loader, potentially redirecting it to a
-	 * LFS blob which is downloaded on demand.
-	 *
-	 * @param db
-	 *            the repository
-	 * @param loader
-	 *            the loader for the blob
-	 * @param attribute
-	 *            the attribute used to check for LFS enablement (i.e. "merge",
-	 *            "diff", "filter" from .gitattributes).
-	 * @return a loader for the actual data of a blob, or the original loader in
-	 *         case LFS is not applicable.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Apply smudge filtering to a given loader, potentially redirecting it to a
+	/// LFS blob which is downloaded on demand.
+	/// </summary>
+	/// <param name="db">the repository</param>
+	/// <param name="loader">the loader for the blob</param>
+	/// <param name="attribute">
+	/// the attribute used to check for LFS enablement (i.e. "merge",
+	///            "diff", "filter" from .gitattributes).
+	/// </param>
+	/// <returns>
+	/// a loader for the actual data of a blob, or the original loader in
+	///         case LFS is not applicable.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual ObjectLoader ApplySmudgeFilter(Repository db, ObjectLoader loader, Attribute attribute) {
 		return loader;
 	}
 
-	/*
-	 * Retrieve a pre-push hook to be applied using the default error stream.
-	 *
-	 * @param repo
-	 *            the {@link Repository} the hook is applied to.
-	 * @param outputStream
-	 *            output stream
-	 * @return a {@link PrePushHook} implementation or <code>null</code>
-	 */
+	/// <summary>Retrieve a pre-push hook to be applied using the default error stream.</summary>
+	/// <param name="repo">the <see cref="Repository"/> the hook is applied to.</param>
+	/// <param name="outputStream">output stream</param>
+	/// <returns>a <see cref="PrePushHook"/> implementation or <c>null</c></returns>
 	public virtual PrePushHook GetPrePushHook(Repository repo, PrintStream outputStream) {
 		return null;
 	}
 
-	/*
-	 * Retrieve a pre-push hook to be applied.
-	 *
-	 * @param repo
-	 *            the {@link Repository} the hook is applied to.
-	 * @param outputStream
-	 *            output stream
-	 * @param errorStream
-	 *            error stream
-	 * @return a {@link PrePushHook} implementation or <code>null</code>
-	 * @since 5.6
-	 */
+	/// <summary>Retrieve a pre-push hook to be applied.</summary>
+	/// <param name="repo">the <see cref="Repository"/> the hook is applied to.</param>
+	/// <param name="outputStream">output stream</param>
+	/// <param name="errorStream">error stream</param>
+	/// <returns>a <see cref="PrePushHook"/> implementation or <c>null</c></returns>
 	public virtual PrePushHook GetPrePushHook(Repository repo, PrintStream outputStream, PrintStream errorStream) {
 		return GetPrePushHook(repo, outputStream);
 	}
 
-	/*
-	 * Retrieve an {@link LfsInstallCommand} which can be used to enable LFS
-	 * support (if available) either per repository or for the user.
-	 *
-	 * @return a command to install LFS support.
-	 */
+	/// <summary>
+	/// Retrieve an <see cref="LfsFactory.LfsInstallCommand"/> which can be used to enable LFS
+	/// support (if available) either per repository or for the user.
+	/// </summary>
+	/// <value>a command to install LFS support.</value>
 	public virtual LfsFactory.LfsInstallCommand InstallCommand => null;
 
-	/*
-	 * Whether LFS is enabled
-	 *
-	 * @param db
-	 *            the repository to check
-	 * @return whether LFS is enabled for the given repository locally or
-	 *         globally.
-	 */
+	/// <summary>Whether LFS is enabled</summary>
+	/// <param name="db">the repository to check</param>
+	/// <returns>
+	/// whether LFS is enabled for the given repository locally or
+	///         globally.
+	/// </returns>
 	public virtual bool IsEnabled(Repository db) {
 		return false;
 	}
 
-	/*
-	 * Get git attributes for given path
-	 *
-	 * @param db
-	 *            the repository
-	 * @param path
-	 *            the path to find attributes for
-	 * @return the {@link Attributes} for the given path.
-	 * @throws IOException
-	 *             in case of an error
-	 */
+	/// <summary>Get git attributes for given path</summary>
+	/// <param name="db">the repository</param>
+	/// <param name="path">the path to find attributes for</param>
+	/// <returns>the <see cref="Attributes"/> for the given path.</returns>
+	/// <exception cref="System.IO.IOException">in case of an error</exception>
 	public static Attributes GetAttributesForPath(Repository db, string path) {
 		using (TreeWalk walk = new TreeWalk(db))
 		{
@@ -190,19 +152,12 @@ public class LfsFactory {
 		}
 	}
 
-	/*
-	 * Get attributes for given path and commit
-	 *
-	 * @param db
-	 *            the repository
-	 * @param path
-	 *            the path to find attributes for
-	 * @param commit
-	 *            the commit to inspect.
-	 * @return the {@link Attributes} for the given path.
-	 * @throws IOException
-	 *             in case of an error
-	 */
+	/// <summary>Get attributes for given path and commit</summary>
+	/// <param name="db">the repository</param>
+	/// <param name="path">the path to find attributes for</param>
+	/// <param name="commit">the commit to inspect.</param>
+	/// <returns>the <see cref="Attributes"/> for the given path.</returns>
+	/// <exception cref="System.IO.IOException">in case of an error</exception>
 	public static Attributes GetAttributesForPath(Repository db, string path, RevCommit commit) {
 		if (commit == null) {
 			return GetAttributesForPath(db, path);
@@ -217,44 +172,34 @@ public class LfsFactory {
 		}
 	}
 
-	/*
-	 * Encapsulate a potentially exchanged {@link InputStream} along with the
-	 * expected stream content length.
-	 */
+	/// <summary>
+	/// Encapsulate a potentially exchanged <c>InputStream</c> along with the
+	/// expected stream content length.
+	/// </summary>
 	public sealed class LfsInputStream : InputStream {
-		/*
-		 * The actual stream.
-		 */
+		/// <summary>The actual stream.</summary>
 		internal InputStream stream;
 
-		/*
-		 * The expected stream content length.
-		 */
+		/// <summary>The expected stream content length.</summary>
 		internal long length;
 
-		/*
-		 * Create a new wrapper around a certain stream
-		 *
-		 * @param stream
-		 *            the stream to wrap. the stream will be closed on
-		 *            {@link #close()}.
-		 * @param length
-		 *            the expected length of the stream
-		 */
+		/// <summary>Create a new wrapper around a certain stream</summary>
+		/// <param name="stream">
+		/// the stream to wrap. the stream will be closed on
+		///            <c>close()</c>.
+		/// </param>
+		/// <param name="length">the expected length of the stream</param>
 		public LfsInputStream(InputStream stream, long length) {
 			this.stream = stream;
 			this.length = length;
 		}
 
-		/*
-		 * Create a new wrapper around a temporary buffer.
-		 *
-		 * @param buffer
-		 *            the buffer to initialize stream and length from. The
-		 *            buffer will be destroyed on {@link #close()}
-		 * @throws IOException
-		 *             in case of an error opening the stream to the buffer.
-		 */
+		/// <summary>Create a new wrapper around a temporary buffer.</summary>
+		/// <param name="buffer">
+		/// the buffer to initialize stream and length from. The
+		///            buffer will be destroyed on <c>close()</c>
+		/// </param>
+		/// <exception cref="System.IO.IOException">in case of an error opening the stream to the buffer.</exception>
 		public LfsInputStream(TemporaryBuffer buffer) {
 			this.stream = buffer.OpenInputStreamWithAutoDestroy();
 			this.length = buffer.Length();
@@ -272,26 +217,19 @@ public class LfsFactory {
 			return stream.Read(b, off, len);
 		}
 
-		/*
-		 * Get stream length
-		 *
-		 * @return the length of the stream
-		 */
+		/// <summary>Get stream length</summary>
+		/// <value>the length of the stream</value>
 		public long Length => length;
 	}
 
-	/*
-	 * A command to enable LFS. Optionally set a {@link Repository} to enable
-	 * locally on the repository only.
-	 */
+	/// <summary>
+	/// A command to enable LFS. Optionally set a <see cref="Repository"/> to enable
+	/// locally on the repository only.
+	/// </summary>
 	public interface LfsInstallCommand : Callable<object> {
-		/*
-		 * Set the repository to enable LFS for
-		 *
-		 * @param repo
-		 *            the repository to enable support for.
-		 * @return The {@link LfsInstallCommand} for chaining.
-		 */
+		/// <summary>Set the repository to enable LFS for</summary>
+		/// <param name="repo">the repository to enable support for.</param>
+		/// <returns>The <see cref="LfsFactory.LfsInstallCommand"/> for chaining.</returns>
 		LfsFactory.LfsInstallCommand SetRepository(Repository repo);
 	}
 }

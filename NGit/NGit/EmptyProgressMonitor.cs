@@ -11,13 +11,14 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * A convenient base class which provides empty method bodies for all
- * ProgressMonitor methods.
- * <p>
- * Could be used in scenarios when only some of the progress notifications are
- * important and others can be ignored.
- */
+/// <summary>
+/// A convenient base class which provides empty method bodies for all
+/// ProgressMonitor methods.
+/// </summary>
+/// <remarks>
+/// Could be used in scenarios when only some of the progress notifications are
+/// important and others can be ignored.
+/// </remarks>
 public abstract class EmptyProgressMonitor : ProgressMonitor {
 	public virtual void Start(int totalTasks) {
 		// empty

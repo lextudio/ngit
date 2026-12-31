@@ -11,16 +11,15 @@ namespace NGit.Diff;
 
 using Sharpen;
 
-/*
- * Wraps two {@link org.eclipse.jgit.diff.Sequence} instances to cache their
- * element hash codes.
- * <p>
- * This pair wraps two sequences that contain cached hash codes for the input
- * sequences.
- *
- * @param <S>
- *            the base sequence type.
- */
+/// <summary>
+/// Wraps two <see cref="Sequence"/> instances to cache their
+/// element hash codes.
+/// </summary>
+/// <typeparam name="S">the base sequence type.</typeparam>
+/// <remarks>
+/// This pair wraps two sequences that contain cached hash codes for the input
+/// sequences.
+/// </remarks>
 public class HashedSequencePair<S> where S : Sequence {
 	internal readonly SequenceComparator<S> cmp;
 
@@ -32,34 +31,22 @@ public class HashedSequencePair<S> where S : Sequence {
 
 	internal HashedSequence<S> cachedB;
 
-	/*
-	 * Construct a pair to provide fast hash codes.
-	 *
-	 * @param cmp
-	 *            the base comparator for the sequence elements.
-	 * @param a
-	 *            the A sequence.
-	 * @param b
-	 *            the B sequence.
-	 */
+	/// <summary>Construct a pair to provide fast hash codes.</summary>
+	/// <param name="cmp">the base comparator for the sequence elements.</param>
+	/// <param name="a">the A sequence.</param>
+	/// <param name="b">the B sequence.</param>
 	public HashedSequencePair(SequenceComparator<S> cmp, S a, S b) {
 		this.cmp = cmp;
 		this.baseA = a;
 		this.baseB = b;
 	}
 
-	/*
-	 * Get comparator
-	 *
-	 * @return obtain a comparator that uses the cached hash codes
-	 */
+	/// <summary>Get comparator</summary>
+	/// <value>obtain a comparator that uses the cached hash codes</value>
 	public virtual HashedSequenceComparator<S> Comparator => new HashedSequenceComparator<S>(cmp);
 
-	/*
-	 * Get A
-	 *
-	 * @return wrapper around A that includes cached hash codes
-	 */
+	/// <summary>Get A</summary>
+	/// <value>wrapper around A that includes cached hash codes</value>
 	public virtual HashedSequence<S> A {
 		get {
 			if (cachedA == null) {
@@ -69,11 +56,8 @@ public class HashedSequencePair<S> where S : Sequence {
 		}
 	}
 
-	/*
-	 * Get B
-	 *
-	 * @return wrapper around B that includes cached hash codes
-	 */
+	/// <summary>Get B</summary>
+	/// <value>wrapper around B that includes cached hash codes</value>
 	public virtual HashedSequence<S> B {
 		get {
 			if (cachedB == null) {

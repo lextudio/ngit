@@ -39,16 +39,10 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Thrown when trying to delete a branch which is currently checked out
- */
+/// <summary>Thrown when trying to delete a branch which is currently checked out</summary>
 public class CannotDeleteCurrentBranchException : GitAPIException {
-	/*
-	 * Constructor for CannotDeleteCurrentBranchException
-	 *
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Constructor for CannotDeleteCurrentBranchException</summary>
+	/// <param name="message">error message</param>
 	public CannotDeleteCurrentBranchException(string message) : base(message) {
 	}
 }

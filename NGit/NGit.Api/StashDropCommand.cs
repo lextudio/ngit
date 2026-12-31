@@ -24,43 +24,32 @@ using ReflogEntry = NGit.ReflogEntry;
 using ReflogReader = NGit.ReflogReader;
 using ReflogWriter = NGit.Internal.Storage.File.ReflogWriter;
 
-/*
- * Command class to delete a stashed commit reference
- * <p>
- * Currently only supported on a traditional file repository using
- * one-file-per-ref reflogs.
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-stash.html"
- *      >Git documentation about Stash</a>
- * @since 2.0
- */
+/// <summary>Command class to delete a stashed commit reference</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-stash.html"/>
+/// <remarks>
+/// Currently only supported on a traditional file repository using
+/// one-file-per-ref reflogs.
+/// </remarks>
 public class StashDropCommand : GitCommand<ObjectId> {
 	private int stashRefEntry;
 
 	private bool all;
 
-	/*
-	 * Constructor for StashDropCommand.
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Constructor for StashDropCommand.</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	public StashDropCommand(global::NGit.Repository repo) : base(repo) {
 		if (!(repo.RefDatabase is RefDirectory)) {
 			throw new System.NotSupportedException(JGitText.Get().stashDropNotSupported);
 		}
 	}
 
-	/*
-	 * Set the stash reference to drop (0-based).
-	 * <p>
-	 * This will default to drop the latest stashed commit (stash@{0}) if
-	 * unspecified
-	 *
-	 * @param stashRef
-	 *            the 0-based index of the stash reference
-	 * @return {@code this}
-	 */
+	/// <summary>Set the stash reference to drop (0-based).</summary>
+	/// <param name="stashRef">the 0-based index of the stash reference</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// This will default to drop the latest stashed commit (stash@{0}) if
+	/// unspecified
+	/// </remarks>
 	public virtual StashDropCommand SetStashRef(int stashRef) {
 		if (stashRef < 0) {
 			throw new System.ArgumentException();
@@ -69,15 +58,13 @@ public class StashDropCommand : GitCommand<ObjectId> {
 		return this;
 	}
 
-	/*
-	 * Set whether to drop all stashed commits
-	 *
-	 * @param all
-	 *            {@code true} to drop all stashed commits, {@code false} to
-	 *            drop only the stashed commit set via calling
-	 *            {@link #setStashRef(int)}
-	 * @return {@code this}
-	 */
+	/// <summary>Set whether to drop all stashed commits</summary>
+	/// <param name="all">
+	/// <c>true</c> to drop all stashed commits, <c>false</c> to
+	///            drop only the stashed commit set via calling
+	///            <see cref="StashDropCommand.SetStashRef"/>
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual StashDropCommand SetAll(bool all) {
 		this.all = all;
 		return this;
@@ -133,12 +120,10 @@ public class StashDropCommand : GitCommand<ObjectId> {
 		}
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Drop the configured entry from the stash reflog and return value of the
-	 * stash reference after the drop occurs
-	 */
+	/// <summary>
+	/// Drop the configured entry from the stash reflog and return value of the
+	/// stash reference after the drop occurs
+	/// </summary>
 	public override ObjectId Call() {
 		CheckCallable();
 		global::NGit.Ref stashRef = Ref;

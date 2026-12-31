@@ -11,76 +11,83 @@
 namespace NGit.Internal.Storage.File;
 
 using Sharpen;
+using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 using NB = NGit.Util.NB;
 using PackIndexWriter = NGit.Internal.Storage.Pack.PackIndexWriter;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 
-/*
- * Creates a table of contents to support random access by
- * {@link org.eclipse.jgit.internal.storage.file.Pack}.
- * <p>
- * Pack index files (the <code>.idx</code> suffix in a pack file pair) provides
- * random access to any object in the pack by associating an ObjectId to the
- * byte offset within the pack where the object's data can be read.
- */
+/// <summary>
+/// Creates a table of contents to support random access by
+/// <see cref="Pack"/>.
+/// </summary>
+/// <remarks>
+/// Pack index files (the <c>.idx</c> suffix in a pack file pair) provides
+/// random access to any object in the pack by associating an ObjectId to the
+/// byte offset within the pack where the object's data can be read.
+/// </remarks>
 public abstract class BasePackIndexWriter : PackIndexWriter {
-	/* Magic constant indicating post-version 1 format. */
+	/// <summary>Magic constant indicating post-version 1 format.</summary>
 	protected internal static readonly byte[] TOC = new byte[] { unchecked((byte)(-1)), unchecked((byte)('t')), unchecked((byte)('O')), unchecked((byte)('c')) };
 
-	/*
-	 * Create a new writer for the oldest (most widely understood) format.
-	 * <p>
-	 * This method selects an index format that can accurate describe the
-	 * supplied objects and that will be the most compatible format with older
-	 * Git implementations.
-	 * <p>
-	 * Index version 1 is widely recognized by all Git implementations, but
-	 * index version 2 (and later) is not as well recognized as it was
-	 * introduced more than a year later. Index version 1 can only be used if
-	 * the resulting pack file is under 4 gigabytes in size; packs larger than
-	 * that limit must use index version 2.
-	 *
-	 * @param dst
-	 *            the stream the index data will be written to. If not already
-	 *            buffered it will be automatically wrapped in a buffered
-	 *            stream. Callers are always responsible for closing the stream.
-	 * @param objs
-	 *            the objects the caller needs to store in the index. Entries
-	 *            will be examined until a format can be conclusively selected.
-	 * @return a new writer to output an index file of the requested format to
-	 *         the supplied stream.
-	 * @throws java.lang.IllegalArgumentException
-	 *             no recognized pack index version can support the supplied
-	 *             objects. This is likely a bug in the implementation.
-	 * @see #oldestPossibleFormat(List)
-	 */
+	/// <summary>Create a new writer for the oldest (most widely understood) format.</summary>
+	/// <param name="dst">
+	/// the stream the index data will be written to. If not already
+	///            buffered it will be automatically wrapped in a buffered
+	///            stream. Callers are always responsible for closing the stream.
+	/// </param>
+	/// <param name="objs">
+	/// the objects the caller needs to store in the index. Entries
+	///            will be examined until a format can be conclusively selected.
+	/// </param>
+	/// <returns>
+	/// a new writer to output an index file of the requested format to
+	///         the supplied stream.
+	/// </returns>
+	/// <exception cref="System.ArgumentException">
+	/// no recognized pack index version can support the supplied
+	///             objects. This is likely a bug in the implementation.
+	/// </exception>
+	/// <seealso cref="BasePackIndexWriter.OldestPossibleFormat"/>
+	/// <remarks>
+	/// <para>
+	/// This method selects an index format that can accurate describe the
+	/// supplied objects and that will be the most compatible format with older
+	/// Git implementations.
+	/// </para><para>
+	/// Index version 1 is widely recognized by all Git implementations, but
+	/// index version 2 (and later) is not as well recognized as it was
+	/// introduced more than a year later. Index version 1 can only be used if
+	/// the resulting pack file is under 4 gigabytes in size; packs larger than
+	/// that limit must use index version 2.</para>
+	/// </remarks>
 	public static PackIndexWriter CreateOldestPossible<T0_>(OutputStream dst, List<T0_> objs) where T0_ : PackedObjectInfo {
 		return CreateVersion(dst, OldestPossibleFormat(objs));
 	}
 
-	/*
-	 * Return the oldest (most widely understood) index format.
-	 * <p>
-	 * This method selects an index format that can accurate describe the
-	 * supplied objects and that will be the most compatible format with older
-	 * Git implementations.
-	 * <p>
-	 * Index version 1 is widely recognized by all Git implementations, but
-	 * index version 2 (and later) is not as well recognized as it was
-	 * introduced more than a year later. Index version 1 can only be used if
-	 * the resulting pack file is under 4 gigabytes in size; packs larger than
-	 * that limit must use index version 2.
-	 *
-	 * @param objs
-	 *            the objects the caller needs to store in the index. Entries
-	 *            will be examined until a format can be conclusively selected.
-	 * @return the index format.
-	 * @throws java.lang.IllegalArgumentException
-	 *             no recognized pack index version can support the supplied
-	 *             objects. This is likely a bug in the implementation.
-	 */
+	/// <summary>Return the oldest (most widely understood) index format.</summary>
+	/// <param name="objs">
+	/// the objects the caller needs to store in the index. Entries
+	///            will be examined until a format can be conclusively selected.
+	/// </param>
+	/// <returns>the index format.</returns>
+	/// <exception cref="System.ArgumentException">
+	/// no recognized pack index version can support the supplied
+	///             objects. This is likely a bug in the implementation.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// This method selects an index format that can accurate describe the
+	/// supplied objects and that will be the most compatible format with older
+	/// Git implementations.
+	/// </para><para>
+	/// Index version 1 is widely recognized by all Git implementations, but
+	/// index version 2 (and later) is not as well recognized as it was
+	/// introduced more than a year later. Index version 1 can only be used if
+	/// the resulting pack file is under 4 gigabytes in size; packs larger than
+	/// that limit must use index version 2.</para>
+	/// </remarks>
 	public static int OldestPossibleFormat<T0_>(List<T0_> objs) where T0_ : PackedObjectInfo {
 		foreach (PackedObjectInfo oe in objs) {
 			if (!PackIndexWriterV1.CanStore(oe)) {
@@ -90,22 +97,24 @@ public abstract class BasePackIndexWriter : PackIndexWriter {
 		return 1;
 	}
 
-	/*
-	 * Create a new writer instance for a specific index format version.
-	 *
-	 * @param dst
-	 *            the stream the index data will be written to. If not already
-	 *            buffered it will be automatically wrapped in a buffered
-	 *            stream. Callers are always responsible for closing the stream.
-	 * @param version
-	 *            index format version number required by the caller. Exactly
-	 *            this formatted version will be written.
-	 * @return a new writer to output an index file of the requested format to
-	 *         the supplied stream.
-	 * @throws java.lang.IllegalArgumentException
-	 *             the version requested is not supported by this
-	 *             implementation.
-	 */
+	/// <summary>Create a new writer instance for a specific index format version.</summary>
+	/// <param name="dst">
+	/// the stream the index data will be written to. If not already
+	///            buffered it will be automatically wrapped in a buffered
+	///            stream. Callers are always responsible for closing the stream.
+	/// </param>
+	/// <param name="version">
+	/// index format version number required by the caller. Exactly
+	///            this formatted version will be written.
+	/// </param>
+	/// <returns>
+	/// a new writer to output an index file of the requested format to
+	///         the supplied stream.
+	/// </returns>
+	/// <exception cref="System.ArgumentException">
+	/// the version requested is not supported by this
+	///             implementation.
+	/// </exception>
 	public static PackIndexWriter CreateVersion(OutputStream dst, int version) {
 		switch (version) {
 		case 1:
@@ -117,48 +126,47 @@ public abstract class BasePackIndexWriter : PackIndexWriter {
 		}
 	}
 
-	/* The index data stream we are responsible for creating. */
+	/// <summary>The index data stream we are responsible for creating.</summary>
 	protected internal readonly DigestOutputStream @out;
 
-	/* A temporary buffer for use during IO to {link #out}. */
+	/// <summary>A temporary buffer for use during IO to {link #out}.</summary>
 	protected internal readonly byte[] tmp;
 
-	/* The entries this writer must pack. */
+	/// <summary>The entries this writer must pack.</summary>
 	protected internal List<PackedObjectInfo> entries;
 
-	/* SHA-1 checksum for the entire pack data. */
+	/// <summary>SHA-1 checksum for the entire pack data.</summary>
 	protected internal byte[] packChecksum;
 
-	/*
-	 * Create a new writer instance.
-	 *
-	 * @param dst
-	 *            the stream this instance outputs to. If not already buffered
-	 *            it will be automatically wrapped in a buffered stream.
-	 */
+	/// <summary>Create a new writer instance.</summary>
+	/// <param name="dst">
+	/// the stream this instance outputs to. If not already buffered
+	///            it will be automatically wrapped in a buffered stream.
+	/// </param>
 	protected internal BasePackIndexWriter(OutputStream dst) {
 		@out = new DigestOutputStream(dst is BufferedOutputStream ? dst : new BufferedOutputStream(dst), Constants.NewMessageDigest());
 		tmp = new byte[4 + Constants.OBJECT_ID_LENGTH];
 	}
 
-	/*
-	 * Write all object entries to the index stream.
-	 * <p>
-	 * After writing the stream passed to the factory is flushed but remains
-	 * open. Callers are always responsible for closing the output stream.
-	 *
-	 * @param toStore
-	 *            sorted list of objects to store in the index. The caller must
-	 *            have previously sorted the list using
-	 *            {@link org.eclipse.jgit.transport.PackedObjectInfo}'s native
-	 *            {@link java.lang.Comparable} implementation.
-	 * @param packDataChecksum
-	 *            checksum signature of the entire pack data content. This is
-	 *            traditionally the last 20 bytes of the pack file's own stream.
-	 * @throws java.io.IOException
-	 *             an error occurred while writing to the output stream, or this
-	 *             index format cannot store the object data supplied.
-	 */
+	/// <summary>Write all object entries to the index stream.</summary>
+	/// <param name="toStore">
+	/// sorted list of objects to store in the index. The caller must
+	///            have previously sorted the list using
+	///            <see cref="PackedObjectInfo"/>'s native
+	///            <c>java.lang.Comparable</c> implementation.
+	/// </param>
+	/// <param name="packDataChecksum">
+	/// checksum signature of the entire pack data content. This is
+	///            traditionally the last 20 bytes of the pack file's own stream.
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// an error occurred while writing to the output stream, or this
+	///             index format cannot store the object data supplied.
+	/// </exception>
+	/// <remarks>
+	/// After writing the stream passed to the factory is flushed but remains
+	/// open. Callers are always responsible for closing the output stream.
+	/// </remarks>
 	public virtual void Write<T0_>(List<T0_> toStore, byte[] packDataChecksum) where T0_ : PackedObjectInfo {
 		entries = Collections.ListOf<PackedObjectInfo>(toStore);
 		packChecksum = packDataChecksum;
@@ -166,60 +174,53 @@ public abstract class BasePackIndexWriter : PackIndexWriter {
 		@out.Flush();
 	}
 
-	/*
-	 * Writes the index file to {@link #out}.
-	 * <p>
-	 * Implementations should go something like:
-	 *
-	 * <pre>
-	 * writeFanOutTable();
-	 * for (final PackedObjectInfo po : entries)
-	 * 	writeOneEntry(po);
-	 * writeChecksumFooter();
-	 * </pre>
-	 *
-	 * <p>
-	 * Where the logic for <code>writeOneEntry</code> is specific to the index
-	 * format in use. Additional headers/footers may be used if necessary and
-	 * the {@link #entries} collection may be iterated over more than once if
-	 * necessary. Implementors therefore have complete control over the data.
-	 *
-	 * @throws java.io.IOException
-	 *             an error occurred while writing to the output stream, or this
-	 *             index format cannot store the object data supplied.
-	 */
+	/// <summary>Writes the index file to <see cref="BasePackIndexWriter.@out"/>.</summary>
+	/// <exception cref="System.IO.IOException">
+	/// an error occurred while writing to the output stream, or this
+	///             index format cannot store the object data supplied.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// Implementations should go something like:
+	///
+	/// <code>
+	/// writeFanOutTable();
+	/// for (final PackedObjectInfo po : entries)
+	/// 	writeOneEntry(po);
+	/// writeChecksumFooter();
+	/// </code>
+	///
+	/// </para><para>
+	/// Where the logic for <c>writeOneEntry</c> is specific to the index
+	/// format in use. Additional headers/footers may be used if necessary and
+	/// the <see cref="BasePackIndexWriter.entries"/> collection may be iterated over more than once if
+	/// necessary. Implementors therefore have complete control over the data.</para>
+	/// </remarks>
 	protected internal abstract void WriteImpl();
 
-	/*
-	 * Output the version 2 (and later) TOC header, with version number.
-	 * <p>
-	 * Post version 1 all index files start with a TOC header that makes the
-	 * file an invalid version 1 file, and then includes the version number.
-	 * This header is necessary to recognize a version 1 from a version 2
-	 * formatted index.
-	 *
-	 * @param version
-	 *            version number of this index format being written.
-	 * @throws java.io.IOException
-	 *             an error occurred while writing to the output stream.
-	 */
+	/// <summary>Output the version 2 (and later) TOC header, with version number.</summary>
+	/// <param name="version">version number of this index format being written.</param>
+	/// <exception cref="System.IO.IOException">an error occurred while writing to the output stream.</exception>
+	/// <remarks>
+	/// Post version 1 all index files start with a TOC header that makes the
+	/// file an invalid version 1 file, and then includes the version number.
+	/// This header is necessary to recognize a version 1 from a version 2
+	/// formatted index.
+	/// </remarks>
 	protected internal virtual void WriteTOC(int version) {
 		@out.Write(TOC);
 		NB.EncodeInt32(tmp, 0, version);
 		@out.Write(tmp, 0, 4);
 	}
 
-	/*
-	 * Output the standard 256 entry first-level fan-out table.
-	 * <p>
-	 * The fan-out table is 4 KB in size, holding 256 32-bit unsigned integer
-	 * counts. Each count represents the number of objects within this index
-	 * whose {@link org.eclipse.jgit.lib.ObjectId#getFirstByte()} matches the
-	 * count's position in the fan-out table.
-	 *
-	 * @throws java.io.IOException
-	 *             an error occurred while writing to the output stream.
-	 */
+	/// <summary>Output the standard 256 entry first-level fan-out table.</summary>
+	/// <exception cref="System.IO.IOException">an error occurred while writing to the output stream.</exception>
+	/// <remarks>
+	/// The fan-out table is 4 KB in size, holding 256 32-bit unsigned integer
+	/// counts. Each count represents the number of objects within this index
+	/// whose <see cref="AnyObjectId.FirstByte"/> matches the
+	/// count's position in the fan-out table.
+	/// </remarks>
 	protected internal virtual void WriteFanOutTable() {
 		int[] fanout = new int[256];
 		foreach (PackedObjectInfo po in entries) {
@@ -234,19 +235,17 @@ public abstract class BasePackIndexWriter : PackIndexWriter {
 		}
 	}
 
-	/*
-	 * Output the standard two-checksum index footer.
-	 * <p>
-	 * The standard footer contains two checksums (20 byte SHA-1 values):
-	 * <ol>
-	 * <li>Pack data checksum - taken from the last 20 bytes of the pack file.</li>
-	 * <li>Index data checksum - checksum of all index bytes written, including
-	 * the pack data checksum above.</li>
-	 * </ol>
-	 *
-	 * @throws java.io.IOException
-	 *             an error occurred while writing to the output stream.
-	 */
+	/// <summary>Output the standard two-checksum index footer.</summary>
+	/// <exception cref="System.IO.IOException">an error occurred while writing to the output stream.</exception>
+	/// <remarks>
+	/// <para>
+	/// The standard footer contains two checksums (20 byte SHA-1 values):
+	/// </para><list type="number">
+	/// <item><description>Pack data checksum - taken from the last 20 bytes of the pack file.</description></item>
+	/// <item><description>Index data checksum - checksum of all index bytes written, including
+	/// the pack data checksum above.</description></item>
+	/// </list>
+	/// </remarks>
 	protected internal virtual void WriteChecksumFooter() {
 		@out.Write(packChecksum);
 		@out.On(false);

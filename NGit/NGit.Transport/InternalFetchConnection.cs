@@ -19,21 +19,15 @@ using TransportException = NGit.Errors.TransportException;
 internal class InternalFetchConnection<C> : BasePackFetchConnection {
 	internal Thread worker;
 
-	/*
-	 * Constructor for InternalFetchConnection.
-	 *
-	 * @param transport
-	 *            a {@link org.eclipse.jgit.transport.PackTransport}
-	 * @param uploadPackFactory
-	 *            a
-	 *            {@link org.eclipse.jgit.transport.resolver.UploadPackFactory}
-	 * @param req
-	 *            request
-	 * @param remote
-	 *            the remote {@link org.eclipse.jgit.lib.Repository}
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             if any.
-	 */
+	/// <summary>Constructor for InternalFetchConnection.</summary>
+	/// <param name="transport">a <see cref="PackTransport"/></param>
+	/// <param name="uploadPackFactory">
+	/// a
+	///            <see cref="global::NGit.Transport.Resolver.UploadPackFactory{C}"/>
+	/// </param>
+	/// <param name="req">request</param>
+	/// <param name="remote">the remote <see cref="Repository"/></param>
+	/// <exception cref="TransportException">if any.</exception>
 	public InternalFetchConnection(PackTransport transport, global::NGit.Transport.Resolver.UploadPackFactory<C> uploadPackFactory, C req, Repository remote) : base(transport) {
 		PipedInputStream in_r;
 		PipedOutputStream in_w;

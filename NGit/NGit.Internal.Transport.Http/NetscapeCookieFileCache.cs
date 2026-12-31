@@ -12,19 +12,18 @@ namespace NGit.Internal.Transport.Http;
 using Sharpen;
 using HttpConfig = NGit.Transport.HttpConfig;
 
-/*
- * A cache of all known cookie files ({@link NetscapeCookieFile}). May contain
- * at most {@code n} entries, where the least-recently used one is evicted as
- * soon as more entries are added. The maximum number of entries (={@code n})
- * can be set via the git config key {@code http.cookieFileCacheLimit}. By
- * default it is set to 10.
- * <p>
- * The cache is global, i.e. it is shared among all consumers within the same
- * Java process.
- *
- * @see NetscapeCookieFile
- *
- */
+/// <summary>
+/// A cache of all known cookie files (<see cref="NetscapeCookieFile"/>). May contain
+/// at most <c>n</c> entries, where the least-recently used one is evicted as
+/// soon as more entries are added. The maximum number of entries (=<c>n</c>)
+/// can be set via the git config key <c>http.cookieFileCacheLimit</c>. By
+/// default it is set to 10.
+/// </summary>
+/// <seealso cref="NetscapeCookieFile"/>
+/// <remarks>
+/// The cache is global, i.e. it is shared among all consumers within the same
+/// Java process.
+/// </remarks>
 public class NetscapeCookieFileCache {
 	private readonly global::NGit.Util.LRUMap<Path, NetscapeCookieFile> cookieFileMap;
 
@@ -34,16 +33,14 @@ public class NetscapeCookieFileCache {
 		cookieFileMap = new global::NGit.Util.LRUMap<Path, NetscapeCookieFile>(config.CookieFileCacheLimit, config.CookieFileCacheLimit);
 	}
 
-	/*
-	 * Get singleton instance
-	 *
-	 * @param config
-	 *            the config which defines the limit for this cache
-	 * @return the singleton instance of the cookie file cache. If the cache has
-	 *         already been created the given config is ignored (even if it
-	 *         differs from the config, with which the cache has originally been
-	 *         created)
-	 */
+	/// <summary>Get singleton instance</summary>
+	/// <param name="config">the config which defines the limit for this cache</param>
+	/// <returns>
+	/// the singleton instance of the cookie file cache. If the cache has
+	///         already been created the given config is ignored (even if it
+	///         differs from the config, with which the cache has originally been
+	///         created)
+	/// </returns>
 	public static NetscapeCookieFileCache GetInstance(HttpConfig config) {
 		if (instance == null) {
 			return new NetscapeCookieFileCache(config);
@@ -51,13 +48,9 @@ public class NetscapeCookieFileCache {
 		return instance;
 	}
 
-	/*
-	 * Get a cache entry
-	 *
-	 * @param path
-	 *            the path of the cookie file to retrieve
-	 * @return the cache entry belonging to the requested file
-	 */
+	/// <summary>Get a cache entry</summary>
+	/// <param name="path">the path of the cookie file to retrieve</param>
+	/// <returns>the cache entry belonging to the requested file</returns>
 	public virtual NetscapeCookieFile GetEntry(Path path) {
 		if (!cookieFileMap.ContainsKey(path)) {
 			lock (typeof(NetscapeCookieFileCache)) {

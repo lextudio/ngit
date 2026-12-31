@@ -15,24 +15,18 @@ using JGitText = NGit.Internal.JGitText;
 using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
 
-/*
- * Used to delete one or several tags.
- *
- * The result of {@link #call()} is a list with the (full) names of the deleted
- * tags.
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-tag.html"
- *      >Git documentation about Tag</a>
- */
+/// <summary>
+/// Used to delete one or several tags.
+///
+/// The result of <c>call()</c> is a list with the (full) names of the deleted
+/// tags.
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-tag.html"/>
 public class DeleteTagCommand : GitCommand<List<string>> {
 	private readonly Set<string> tags = new HashSet<string>();
 
-	/*
-	 * Constructor for DeleteTagCommand
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for DeleteTagCommand</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal DeleteTagCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
@@ -80,14 +74,12 @@ public class DeleteTagCommand : GitCommand<List<string>> {
 		}
 	}
 
-	/*
-	 * Set names of the tags to delete
-	 *
-	 * @param tags
-	 *            the names of the tags to delete; if not set, this will do
-	 *            nothing; invalid tag names will simply be ignored
-	 * @return this instance
-	 */
+	/// <summary>Set names of the tags to delete</summary>
+	/// <param name="tags">
+	/// the names of the tags to delete; if not set, this will do
+	///            nothing; invalid tag names will simply be ignored
+	/// </param>
+	/// <returns>this instance</returns>
 	public virtual DeleteTagCommand SetTags(params string[] tags) {
 		CheckCallable();
 		this.tags.Clear();

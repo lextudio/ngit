@@ -14,12 +14,8 @@ using Sharpen;
 internal sealed class CharacterHead : AbstractHead {
 	private readonly char expectedCharacter;
 
-	/*
-	 * Constructor for CharacterHead
-	 *
-	 * @param expectedCharacter
-	 *            expected {@code char}
-	 */
+	/// <summary>Constructor for CharacterHead</summary>
+	/// <param name="expectedCharacter">expected <c>char</c></param>
 	internal CharacterHead(char expectedCharacter) : base(false) {
 		this.expectedCharacter = expectedCharacter;
 	}

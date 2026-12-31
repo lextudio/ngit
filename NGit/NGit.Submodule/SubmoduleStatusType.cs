@@ -11,23 +11,21 @@ namespace NGit.Submodule;
 
 using Sharpen;
 
-/*
- * Enumeration of different statuses that a submodule can be in
- */
+/// <summary>Enumeration of different statuses that a submodule can be in</summary>
 public class SubmoduleStatusType : Sharpen.Enum {
-	/* Submodule's configuration is missing */
+	/// <summary>Submodule's configuration is missing</summary>
 	public static readonly SubmoduleStatusType MISSING = (SubmoduleStatusType)new SubmoduleStatusType().Init("MISSING", 0);
 
-	/* Submodule's Git repository is not initialized */
+	/// <summary>Submodule's Git repository is not initialized</summary>
 	public static readonly SubmoduleStatusType UNINITIALIZED = (SubmoduleStatusType)new SubmoduleStatusType().Init("UNINITIALIZED", 1);
 
-	/* Submodule's Git repository is initialized */
+	/// <summary>Submodule's Git repository is initialized</summary>
 	public static readonly SubmoduleStatusType INITIALIZED = (SubmoduleStatusType)new SubmoduleStatusType().Init("INITIALIZED", 2);
 
-	/*
-	 * Submodule commit checked out is different than the commit referenced in
-	 * the index tree
-	 */
+	/// <summary>
+	/// Submodule commit checked out is different than the commit referenced in
+	/// the index tree
+	/// </summary>
 	public static readonly SubmoduleStatusType REV_CHECKED_OUT = (SubmoduleStatusType)new SubmoduleStatusType().Init("REV_CHECKED_OUT", 3);
 
 	private static readonly SubmoduleStatusType[] values_ = { MISSING, UNINITIALIZED, INITIALIZED, REV_CHECKED_OUT };

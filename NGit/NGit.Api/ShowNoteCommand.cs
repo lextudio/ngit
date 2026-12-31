@@ -19,23 +19,15 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Show an object note.
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-notes.html"
- *      >Git documentation about Notes</a>
- */
+/// <summary>Show an object note.</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-notes.html"/>
 public class ShowNoteCommand : GitCommand<Note> {
 	private RevObject id;
 
 	private string notesRef = Constants.R_NOTES_COMMITS;
 
-	/*
-	 * Constructor for ShowNoteCommand.
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for ShowNoteCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal ShowNoteCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
@@ -60,30 +52,26 @@ public class ShowNoteCommand : GitCommand<Note> {
 		}
 	}
 
-	/*
-	 * Sets the object id of object you want a note on
-	 *
-	 * @param id
-	 *            the {@link org.eclipse.jgit.revwalk.RevObject} to show notes
-	 *            for.
-	 * @return {@code this}
-	 */
+	/// <summary>Sets the object id of object you want a note on</summary>
+	/// <param name="id">
+	/// the <see cref="RevObject"/> to show notes
+	///            for.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual ShowNoteCommand SetObjectId(RevObject id) {
 		CheckCallable();
 		this.id = id;
 		return this;
 	}
 
-	/*
-	 * Set the {@code Ref} to read notes from.
-	 *
-	 * @param notesRef
-	 *            the ref to read notes from. Note, the default value of
-	 *            {@link org.eclipse.jgit.lib.Constants#R_NOTES_COMMITS} will be
-	 *            used if nothing is set
-	 * @return {@code this}
-	 * @see Constants#R_NOTES_COMMITS
-	 */
+	/// <summary>Set the <c>Ref</c> to read notes from.</summary>
+	/// <param name="notesRef">
+	/// the ref to read notes from. Note, the default value of
+	///            <see cref="Constants.R_NOTES_COMMITS"/> will be
+	///            used if nothing is set
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <seealso cref="Constants.R_NOTES_COMMITS"/>
 	public virtual ShowNoteCommand SetNotesRef(string notesRef) {
 		CheckCallable();
 		this.notesRef = notesRef;

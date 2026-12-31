@@ -11,15 +11,13 @@ namespace NGit.Internal.Transport.Sshd.Proxy;
 
 using Sharpen;
 
-/*
- * A simple representation of an authentication challenge as sent in a
- * "WWW-Authenticate" or "Proxy-Authenticate" header. Such challenges start with
- * a mechanism name, followed either by one single token, or by a list of
- * key=value pairs.
- *
- * @see <a href="https://tools.ietf.org/html/rfc7235#section-2.1">RFC 7235, sec.
- *      2.1</a>
- */
+/// <summary>
+/// A simple representation of an authentication challenge as sent in a
+/// "WWW-Authenticate" or "Proxy-Authenticate" header. Such challenges start with
+/// a mechanism name, followed either by one single token, or by a list of
+/// key=value pairs.
+/// </summary>
+/// <seealso href="https://tools.ietf.org/html/rfc7235#section-2.1"/>
 public class AuthenticationChallenge {
 	private readonly string mechanism;
 
@@ -27,36 +25,25 @@ public class AuthenticationChallenge {
 
 	private Map<string, string> arguments;
 
-	/*
-	 * Create a new {@link AuthenticationChallenge} with the given mechanism.
-	 *
-	 * @param mechanism
-	 *            for the challenge
-	 */
+	/// <summary>Create a new <see cref="AuthenticationChallenge"/> with the given mechanism.</summary>
+	/// <param name="mechanism">for the challenge</param>
 	public AuthenticationChallenge(string mechanism) {
 		this.mechanism = mechanism;
 	}
 
-	/*
-	 * Retrieves the authentication mechanism specified by this challenge, for
-	 * instance "Basic".
-	 *
-	 * @return the mechanism name
-	 */
+	/// <summary>
+	/// Retrieves the authentication mechanism specified by this challenge, for
+	/// instance "Basic".
+	/// </summary>
+	/// <value>the mechanism name</value>
 	public virtual string Mechanism => mechanism;
 
-	/*
-	 * Retrieves the token of the challenge, if any.
-	 *
-	 * @return the token, or {@code null} if there is none.
-	 */
+	/// <summary>Retrieves the token of the challenge, if any.</summary>
+	/// <value>the token, or <c>null</c> if there is none.</value>
 	public virtual string Token => token;
 
-	/*
-	 * Retrieves the arguments of the challenge.
-	 *
-	 * @return a possibly empty map of the key=value arguments of the challenge
-	 */
+	/// <summary>Retrieves the arguments of the challenge.</summary>
+	/// <value>a possibly empty map of the key=value arguments of the challenge</value>
 	public virtual Map<string, string> Arguments => arguments == null ? Collections.EmptyMap<string, string>() : arguments;
 
 	internal virtual void AddArgument(string key, string value) {

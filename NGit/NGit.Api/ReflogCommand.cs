@@ -17,44 +17,29 @@ using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
 using ReflogEntry = NGit.ReflogEntry;
 using ReflogReader = NGit.ReflogReader;
 
-/*
- * The reflog command
- *
- * @see <a
- *      href="http://www.kernel.org/pub/software/scm/git/docs/git-reflog.html"
- *      >Git documentation about reflog</a>
- */
+/// <summary>The reflog command</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-reflog.html"/>
 public class ReflogCommand : GitCommand<Collection<ReflogEntry>> {
 	private string @ref = Constants.HEAD;
 
-	/*
-	 * Constructor for ReflogCommand.
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for ReflogCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	public ReflogCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	/*
-	 * The ref used for the reflog operation. If no ref is set, the default
-	 * value of HEAD will be used.
-	 *
-	 * @param ref
-	 *            the name of the {@code Ref} to log
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// The ref used for the reflog operation. If no ref is set, the default
+	/// value of HEAD will be used.
+	/// </summary>
+	/// <param name="ref">the name of the <c>Ref</c> to log</param>
+	/// <returns><c>this</c></returns>
 	public virtual ReflogCommand SetRef(string @ref) {
 		CheckCallable();
 		this.@ref = @ref;
 		return this;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Run the reflog command
-	 */
+	/// <summary>Run the reflog command</summary>
 	public override Collection<ReflogEntry> Call() {
 		CheckCallable();
 		try {

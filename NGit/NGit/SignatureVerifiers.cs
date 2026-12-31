@@ -10,17 +10,14 @@
 namespace NGit;
 
 using Sharpen;
+using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevTag = NGit.Revwalk.RevTag;
 
-/*
- * Manages the available signers.
- *
- * @since 7.0
- */
+/// <summary>Manages the available signers.</summary>
 public sealed class SignatureVerifiers {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SignatureVerifiers));
 
@@ -58,14 +55,12 @@ public sealed class SignatureVerifiers {
 		// No instantiation
 	}
 
-	/*
-	 * Retrieves a {@link Signer} that can produce signatures of the given type
-	 * {@code format}.
-	 *
-	 * @param format
-	 *            {@link GpgConfig.GpgFormat} the signer must support
-	 * @return a {@link Signer}, or {@code null} if none is available
-	 */
+	/// <summary>
+	/// Retrieves a <see cref="Signer"/> that can produce signatures of the given type
+	/// <c>format</c>.
+	/// </summary>
+	/// <param name="format"><see cref="GpgConfig.GpgFormat"/> the signer must support</param>
+	/// <returns>a <see cref="Signer"/>, or <c>null</c> if none is available</returns>
 	public static SignatureVerifier Get(GpgConfig.GpgFormat format) {
 		return VERIFIERS.ComputeIfAbsent(format, new FunctionLambda<GpgConfig.GpgFormat, SignatureVerifier>((f) => {
 			SignatureVerifierFactory factory = FACTORIES.Get(format);
@@ -76,16 +71,13 @@ public sealed class SignatureVerifiers {
 		}));
 	}
 
-	/*
-	 * Sets a specific signature verifier to use for a specific signature type.
-	 *
-	 * @param format
-	 *            signature type to set the {@code verifier} for
-	 * @param verifier
-	 *            the {@link SignatureVerifier} to use for signatures of type
-	 *            {@code format}; if {@code null}, a default implementation, if
-	 *            available, may be used.
-	 */
+	/// <summary>Sets a specific signature verifier to use for a specific signature type.</summary>
+	/// <param name="format">signature type to set the <c>verifier</c> for</param>
+	/// <param name="verifier">
+	/// the <see cref="SignatureVerifier"/> to use for signatures of type
+	///            <c>format</c>; if <c>null</c>, a default implementation, if
+	///            available, may be used.
+	/// </param>
 	public static void Set(GpgConfig.GpgFormat format, SignatureVerifier verifier) {
 		SignatureVerifier previous;
 		if (verifier == null) {
@@ -99,23 +91,17 @@ public sealed class SignatureVerifiers {
 		}
 	}
 
-	/*
-	 * Verifies the signature on a signed commit or tag.
-	 *
-	 * @param repository
-	 *            the {@link Repository} the object is from
-	 * @param config
-	 *            the {@link GpgConfig} to use
-	 * @param object
-	 *            to verify
-	 * @return a {@link SignatureVerifier.SignatureVerification} describing the
-	 *         outcome of the verification, or {@code null} if the object does
-	 *         not have a signature of a known type
-	 * @throws IOException
-	 *             if an error occurs getting a public key
-	 * @throws org.eclipse.jgit.api.errors.JGitInternalException
-	 *             if signature verification fails
-	 */
+	/// <summary>Verifies the signature on a signed commit or tag.</summary>
+	/// <param name="repository">the <see cref="Repository"/> the object is from</param>
+	/// <param name="config">the <see cref="GpgConfig"/> to use</param>
+	/// <param name="object">to verify</param>
+	/// <returns>
+	/// a <see cref="SignatureVerifier.SignatureVerification"/> describing the
+	///         outcome of the verification, or <c>null</c> if the object does
+	///         not have a signature of a known type
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an error occurs getting a public key</exception>
+	/// <exception cref="JGitInternalException">if signature verification fails</exception>
 	public static SignatureVerifier.SignatureVerification Verify(Repository repository, GpgConfig config, RevObject @object) {
 		if (@object is RevCommit) {
 			RevCommit commit = (RevCommit)@object;
@@ -157,25 +143,18 @@ public sealed class SignatureVerifiers {
 		return null;
 	}
 
-	/*
-	 * Verifies a given signature for some give data.
-	 *
-	 * @param repository
-	 *            the {@link Repository} the object is from
-	 * @param config
-	 *            the {@link GpgConfig} to use
-	 * @param data
-	 *            to verify the signature of
-	 * @param signature
-	 *            the given signature of the {@code data}
-	 * @return a {@link SignatureVerifier.SignatureVerification} describing the
-	 *         outcome of the verification, or {@code null} if the signature
-	 *         type is unknown
-	 * @throws IOException
-	 *             if an error occurs getting a public key
-	 * @throws org.eclipse.jgit.api.errors.JGitInternalException
-	 *             if signature verification fails
-	 */
+	/// <summary>Verifies a given signature for some give data.</summary>
+	/// <param name="repository">the <see cref="Repository"/> the object is from</param>
+	/// <param name="config">the <see cref="GpgConfig"/> to use</param>
+	/// <param name="data">to verify the signature of</param>
+	/// <param name="signature">the given signature of the <c>data</c></param>
+	/// <returns>
+	/// a <see cref="SignatureVerifier.SignatureVerification"/> describing the
+	///         outcome of the verification, or <c>null</c> if the signature
+	///         type is unknown
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an error occurs getting a public key</exception>
+	/// <exception cref="JGitInternalException">if signature verification fails</exception>
 	public static SignatureVerifier.SignatureVerification Verify(Repository repository, GpgConfig config, byte[] data, byte[] signature) {
 		GpgConfig.GpgFormat format = GetFormat(signature);
 		if (format == null) {
@@ -188,13 +167,9 @@ public sealed class SignatureVerifiers {
 		return verifier.Verify(repository, config, data, signature);
 	}
 
-	/*
-	 * Determines the type of a given signature.
-	 *
-	 * @param signature
-	 *            to get the type of
-	 * @return the signature type, or {@code null} if unknown
-	 */
+	/// <summary>Determines the type of a given signature.</summary>
+	/// <param name="signature">to get the type of</param>
+	/// <returns>the signature type, or <c>null</c> if unknown</returns>
 	public static GpgConfig.GpgFormat GetFormat(byte[] signature) {
 		if (RawParseUtils.Match(signature, 0, PGP_PREFIX) > 0) {
 			return GpgConfig.GpgFormat.OPENPGP;

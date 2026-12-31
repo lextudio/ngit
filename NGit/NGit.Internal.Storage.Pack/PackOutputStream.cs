@@ -16,10 +16,10 @@ using Constants = NGit.Constants;
 using NB = NGit.Util.NB;
 using ProgressMonitor = NGit.ProgressMonitor;
 
-/*
- * Custom output stream to support
- * {@link org.eclipse.jgit.internal.storage.pack.PackWriter}.
- */
+/// <summary>
+/// Custom output stream to support
+/// <see cref="PackWriter"/>.
+/// </summary>
 public sealed class PackOutputStream : CancellableDigestOutputStream {
 	private readonly PackWriter packWriter;
 
@@ -29,21 +29,16 @@ public sealed class PackOutputStream : CancellableDigestOutputStream {
 
 	private bool ofsDelta;
 
-	/*
-	 * Initialize a pack output stream.
-	 * <p>
-	 * This constructor is exposed to support debugging the JGit library only.
-	 * Application or storage level code should not create a PackOutputStream,
-	 * instead use {@link org.eclipse.jgit.internal.storage.pack.PackWriter},
-	 * and let the writer create the stream.
-	 *
-	 * @param writeMonitor
-	 *            monitor to update on object output progress.
-	 * @param out
-	 *            target stream to receive all object contents.
-	 * @param pw
-	 *            packer that is going to perform the output.
-	 */
+	/// <summary>Initialize a pack output stream.</summary>
+	/// <param name="writeMonitor">monitor to update on object output progress.</param>
+	/// <param name="out">target stream to receive all object contents.</param>
+	/// <param name="pw">packer that is going to perform the output.</param>
+	/// <remarks>
+	/// This constructor is exposed to support debugging the JGit library only.
+	/// Application or storage level code should not create a PackOutputStream,
+	/// instead use <see cref="PackWriter"/>,
+	/// and let the writer create the stream.
+	/// </remarks>
 	public PackOutputStream(ProgressMonitor writeMonitor, OutputStream @out, PackWriter pw) : base(writeMonitor, @out) {
 		this.packWriter = pw;
 	}
@@ -56,41 +51,37 @@ public sealed class PackOutputStream : CancellableDigestOutputStream {
 		ofsDelta = packWriter.IsDeltaBaseAsOffset;
 	}
 
-	/*
-	 * Write one object.
-	 *
-	 * If the object was already written, this method does nothing and returns
-	 * quickly. This case occurs whenever an object was written out of order in
-	 * order to ensure the delta base occurred before the object that needs it.
-	 *
-	 * @param otp
-	 *            the object to write.
-	 * @throws java.io.IOException
-	 *             the object cannot be read from the object reader, or the
-	 *             output stream is no longer accepting output. Caller must
-	 *             examine the type of exception and possibly its message to
-	 *             distinguish between these cases.
-	 */
+	/// <summary>
+	/// Write one object.
+	///
+	/// If the object was already written, this method does nothing and returns
+	/// quickly. This case occurs whenever an object was written out of order in
+	/// order to ensure the delta base occurred before the object that needs it.
+	/// </summary>
+	/// <param name="otp">the object to write.</param>
+	/// <exception cref="System.IO.IOException">
+	/// the object cannot be read from the object reader, or the
+	///             output stream is no longer accepting output. Caller must
+	///             examine the type of exception and possibly its message to
+	///             distinguish between these cases.
+	/// </exception>
 	public void WriteObject(ObjectToPack otp) {
 		packWriter.WriteObject(this, otp);
 	}
 
-	/*
-	 * Commits the object header onto the stream.
-	 * <p>
-	 * Once the header has been written, the object representation must be fully
-	 * output, or packing must abort abnormally.
-	 *
-	 * @param otp
-	 *            the object to pack. Header information is obtained.
-	 * @param rawLength
-	 *            number of bytes of the inflated content. For an object that is
-	 *            in whole object format, this is the same as the object size.
-	 *            For an object that is in a delta format, this is the size of
-	 *            the inflated delta instruction stream.
-	 * @throws java.io.IOException
-	 *             the underlying stream refused to accept the header.
-	 */
+	/// <summary>Commits the object header onto the stream.</summary>
+	/// <param name="otp">the object to pack. Header information is obtained.</param>
+	/// <param name="rawLength">
+	/// number of bytes of the inflated content. For an object that is
+	///            in whole object format, this is the same as the object size.
+	///            For an object that is in a delta format, this is the size of
+	///            the inflated delta instruction stream.
+	/// </param>
+	/// <exception cref="System.IO.IOException">the underlying stream refused to accept the header.</exception>
+	/// <remarks>
+	/// Once the header has been written, the object representation must be fully
+	/// output, or packing must abort abnormally.
+	/// </remarks>
 	public void WriteHeader(ObjectToPack otp, long rawLength) {
 		ObjectToPack b = otp.DeltaBase;
 		if (b != null && (b.IsWritten & ofsDelta)) {
@@ -139,11 +130,8 @@ public sealed class PackOutputStream : CancellableDigestOutputStream {
 		return n;
 	}
 
-	/*
-	 * Get a temporary buffer writers can use to copy data with.
-	 *
-	 * @return a temporary buffer writers can use to copy data with.
-	 */
+	/// <summary>Get a temporary buffer writers can use to copy data with.</summary>
+	/// <value>a temporary buffer writers can use to copy data with.</value>
 	public byte[] CopyBuffer => copyBuffer;
 
 	internal void EndObject() {

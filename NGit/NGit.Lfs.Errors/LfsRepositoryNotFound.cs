@@ -12,18 +12,10 @@ namespace NGit.Lfs.Errors;
 using Sharpen;
 using LfsText = NGit.Lfs.Internal.LfsText;
 
-/*
- * Thrown when the repository does not exist for the user.
- *
- * @since 4.5
- */
+/// <summary>Thrown when the repository does not exist for the user.</summary>
 public class LfsRepositoryNotFound : LfsException {
-	/*
-	 * <p>Constructor for LfsRepositoryNotFound.</p>
-	 *
-	 * @param name
-	 *            the repository name.
-	 */
+	/// <summary>Constructor for LfsRepositoryNotFound.</summary>
+	/// <param name="name">the repository name.</param>
 	public LfsRepositoryNotFound(string name) : base(MessageFormat.Format(LfsText.Get().repositoryNotFound, name)) {
 	}
 }

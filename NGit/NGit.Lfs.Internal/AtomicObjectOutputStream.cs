@@ -16,11 +16,11 @@ using CorruptLongObjectException = NGit.Lfs.Errors.CorruptLongObjectException;
 using LockFile = NGit.Internal.Storage.File.LockFile;
 using LongObjectId = NGit.Lfs.Lib.LongObjectId;
 
-/*
- * Output stream writing content to a
- * {@link org.eclipse.jgit.internal.storage.file.LockFile} which is committed on
- * close(). The stream checks if the hash of the stream content matches the id.
- */
+/// <summary>
+/// Output stream writing content to a
+/// <see cref="LockFile"/> which is committed on
+/// close(). The stream checks if the hash of the stream content matches the id.
+/// </summary>
 public class AtomicObjectOutputStream : OutputStream {
 	private LockFile locked;
 
@@ -30,16 +30,10 @@ public class AtomicObjectOutputStream : OutputStream {
 
 	private AnyLongObjectId id;
 
-	/*
-	 * Constructor for AtomicObjectOutputStream.
-	 *
-	 * @param path
-	 *            a {@link java.nio.file.Path} object.
-	 * @param id
-	 *            a {@link org.eclipse.jgit.lfs.lib.AnyLongObjectId} object.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Constructor for AtomicObjectOutputStream.</summary>
+	/// <param name="path">a <c>java.nio.file.Path</c> object.</param>
+	/// <param name="id">a <see cref="AnyLongObjectId"/> object.</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public AtomicObjectOutputStream(Path path, AnyLongObjectId id) {
 		locked = new LockFile(path.ToFile());
 		locked.Lock();
@@ -47,24 +41,18 @@ public class AtomicObjectOutputStream : OutputStream {
 		@out = new DigestOutputStream(locked.GetOutputStream(), Constants.NewMessageDigest());
 	}
 
-	/*
-	 * Constructor for AtomicObjectOutputStream.
-	 *
-	 * @param path
-	 *            a {@link java.nio.file.Path} object.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Constructor for AtomicObjectOutputStream.</summary>
+	/// <param name="path">a <c>java.nio.file.Path</c> object.</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public AtomicObjectOutputStream(Path path) : this(path, null) {
 	}
 
-	/*
-	 * Get the <code>id</code>.
-	 *
-	 * @return content hash of the object which was streamed through this
-	 *         stream. May return {@code null} if called before closing this
-	 *         stream.
-	 */
+	/// <summary>Get the <c>id</c>.</summary>
+	/// <value>
+	/// content hash of the object which was streamed through this
+	///         stream. May return <c>null</c> if called before closing this
+	///         stream.
+	/// </value>
 	public virtual AnyLongObjectId Id => id;
 
 	public override void Write(int b) {
@@ -100,9 +88,7 @@ public class AtomicObjectOutputStream : OutputStream {
 		}
 	}
 
-	/*
-	 * Aborts the stream. Temporary file will be deleted
-	 */
+	/// <summary>Aborts the stream. Temporary file will be deleted</summary>
 	public virtual void Abort() {
 		locked.Unlock();
 		aborted = true;

@@ -19,9 +19,7 @@ using PersonIdent = NGit.PersonIdent;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using ReflogEntry = NGit.ReflogEntry;
 
-/*
- * Parsed reflog entry
- */
+/// <summary>Parsed reflog entry</summary>
 public class ReflogEntryImpl : ReflogEntry {
 	private ObjectId oldId;
 

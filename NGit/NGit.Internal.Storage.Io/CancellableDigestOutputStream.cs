@@ -13,12 +13,12 @@ using Sharpen;
 using Constants = NGit.Constants;
 using ProgressMonitor = NGit.ProgressMonitor;
 
-/*
- * An OutputStream that keeps a digest and checks every N bytes for
- * cancellation.
- */
+/// <summary>
+/// An OutputStream that keeps a digest and checks every N bytes for
+/// cancellation.
+/// </summary>
 public class CancellableDigestOutputStream : FilterOutputStream {
-	/* The OutputStream checks every this value for cancellation **/
+	/// <summary>The OutputStream checks every this value for cancellation *</summary>
 	public const int BYTES_TO_WRITE_BEFORE_CANCEL_CHECK = 128 * 1024;
 
 	private readonly ProgressMonitor writeMonitor;
@@ -29,39 +29,27 @@ public class CancellableDigestOutputStream : FilterOutputStream {
 
 	private long checkCancelAt;
 
-	/*
-	 * Initialize a CancellableDigestOutputStream.
-	 *
-	 * @param writeMonitor
-	 *            monitor to update on output progress and check cancel.
-	 * @param out
-	 *            target stream to receive all contents.
-	 */
+	/// <summary>Initialize a CancellableDigestOutputStream.</summary>
+	/// <param name="writeMonitor">monitor to update on output progress and check cancel.</param>
+	/// <param name="out">target stream to receive all contents.</param>
 	public CancellableDigestOutputStream(ProgressMonitor writeMonitor, OutputStream @out) : base(@out) {
 		this.writeMonitor = writeMonitor;
 		this.checkCancelAt = BYTES_TO_WRITE_BEFORE_CANCEL_CHECK;
 	}
 
-	/*
-	 * Get the monitor which is used to update on output progress and check
-	 * cancel.
-	 *
-	 * @return the monitor
-	 */
+	/// <summary>
+	/// Get the monitor which is used to update on output progress and check
+	/// cancel.
+	/// </summary>
+	/// <value>the monitor</value>
 	public ProgressMonitor WriteMonitor => writeMonitor;
 
-	/*
-	 * Obtain the current SHA-1 digest.
-	 *
-	 * @return SHA-1 digest
-	 */
+	/// <summary>Obtain the current SHA-1 digest.</summary>
+	/// <value>SHA-1 digest</value>
 	public byte[] Digest => md.Digest();
 
-	/*
-	 * Get total number of bytes written since stream start.
-	 *
-	 * @return total number of bytes written since stream start.
-	 */
+	/// <summary>Get total number of bytes written since stream start.</summary>
+	/// <returns>total number of bytes written since stream start.</returns>
 	public long Length() {
 		return count;
 	}

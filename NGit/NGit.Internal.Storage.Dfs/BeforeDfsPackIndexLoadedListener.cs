@@ -12,17 +12,13 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using RepositoryListener = NGit.Events.RepositoryListener;
 
-/*
- * Receives
- * {@link org.eclipse.jgit.internal.storage.dfs.BeforeDfsPackIndexLoadedEvent}s.
- */
+/// <summary>
+/// Receives
+/// <see cref="BeforeDfsPackIndexLoadedEvent"/>s.
+/// </summary>
 public interface BeforeDfsPackIndexLoadedListener : RepositoryListener {
-	/*
-	 * Invoked just before a pack index is loaded from the block cache.
-	 *
-	 * @param event
-	 *            information about the packs.
-	 */
+	/// <summary>Invoked just before a pack index is loaded from the block cache.</summary>
+	/// <param name="event">information about the packs.</param>
 	void OnBeforeDfsPackIndexLoaded(BeforeDfsPackIndexLoadedEvent @event);
 }
 

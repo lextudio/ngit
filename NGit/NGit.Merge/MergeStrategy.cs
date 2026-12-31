@@ -17,61 +17,48 @@ using JGitText = NGit.Internal.JGitText;
 using ObjectInserter = NGit.ObjectInserter;
 using Repository = NGit.Repository;
 
-/*
- * A method of combining two or more trees together to form an output tree.
- * <p>
- * Different strategies may employ different techniques for deciding which paths
- * (and ObjectIds) to carry from the input trees into the final output tree.
- */
+/// <summary>A method of combining two or more trees together to form an output tree.</summary>
+/// <remarks>
+/// Different strategies may employ different techniques for deciding which paths
+/// (and ObjectIds) to carry from the input trees into the final output tree.
+/// </remarks>
 public abstract class MergeStrategy {
-	/* Simple strategy that sets the output tree to the first input tree. */
+	/// <summary>Simple strategy that sets the output tree to the first input tree.</summary>
 	public static readonly MergeStrategy OURS;
 
 	//$NON-NLS-1$
-	/* Simple strategy that sets the output tree to the second input tree. */
+	/// <summary>Simple strategy that sets the output tree to the second input tree.</summary>
 	public static readonly MergeStrategy THEIRS;
 
 	//$NON-NLS-1$
-	/* Simple strategy to merge paths, without simultaneous edits. */
+	/// <summary>Simple strategy to merge paths, without simultaneous edits.</summary>
 	public static readonly ThreeWayMergeStrategy SIMPLE_TWO_WAY_IN_CORE;
 
-	/*
-	 * Simple strategy to merge paths. It tries to merge also contents. Multiple
-	 * merge bases are not supported
-	 */
+	/// <summary>
+	/// Simple strategy to merge paths. It tries to merge also contents. Multiple
+	/// merge bases are not supported
+	/// </summary>
 	public static readonly ThreeWayMergeStrategy RESOLVE;
 
-	/*
-	 * Recursive strategy to merge paths. It tries to merge also contents.
-	 * Multiple merge bases are supported
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// Recursive strategy to merge paths. It tries to merge also contents.
+	/// Multiple merge bases are supported
+	/// </summary>
 	public static readonly ThreeWayMergeStrategy RECURSIVE;
 
 	private static readonly HashMap<string, MergeStrategy> STRATEGIES;
 
-	/*
-	 * Register a merge strategy so it can later be obtained by name.
-	 *
-	 * @param imp
-	 *            the strategy to register.
-	 * @throws java.lang.IllegalArgumentException
-	 *             a strategy by the same name has already been registered.
-	 */
+	/// <summary>Register a merge strategy so it can later be obtained by name.</summary>
+	/// <param name="imp">the strategy to register.</param>
+	/// <exception cref="System.ArgumentException">a strategy by the same name has already been registered.</exception>
 	public static void Register(MergeStrategy imp) {
 		Register(imp.Name, imp);
 	}
 
-	/*
-	 * Register a merge strategy so it can later be obtained by name.
-	 *
-	 * @param name
-	 *            name the strategy can be looked up under.
-	 * @param imp
-	 *            the strategy to register.
-	 * @throws java.lang.IllegalArgumentException
-	 *             a strategy by the same name has already been registered.
-	 */
+	/// <summary>Register a merge strategy so it can later be obtained by name.</summary>
+	/// <param name="name">name the strategy can be looked up under.</param>
+	/// <param name="imp">the strategy to register.</param>
+	/// <exception cref="System.ArgumentException">a strategy by the same name has already been registered.</exception>
 	public static void Register(string name, MergeStrategy imp) {
 		lock (typeof(MergeStrategy)) {
 			if (STRATEGIES.ContainsKey(name)) {
@@ -81,26 +68,21 @@ public abstract class MergeStrategy {
 		}
 	}
 
-	/*
-	 * Locate a strategy by name.
-	 *
-	 * @param name
-	 *            name of the strategy to locate.
-	 * @return the strategy instance; null if no strategy matches the name.
-	 */
+	/// <summary>Locate a strategy by name.</summary>
+	/// <param name="name">name of the strategy to locate.</param>
+	/// <returns>the strategy instance; null if no strategy matches the name.</returns>
 	public static MergeStrategy Get(string name) {
 		lock (typeof(MergeStrategy)) {
 			return STRATEGIES.Get(name);
 		}
 	}
 
-	/*
-	 * Get all registered strategies.
-	 *
-	 * @return the registered strategy instances. No inherit order is returned;
-	 *         the caller may modify (and/or sort) the returned array if
-	 *         necessary to obtain a reasonable ordering.
-	 */
+	/// <summary>Get all registered strategies.</summary>
+	/// <returns>
+	/// the registered strategy instances. No inherit order is returned;
+	///         the caller may modify (and/or sort) the returned array if
+	///         necessary to obtain a reasonable ordering.
+	/// </returns>
 	public static MergeStrategy[] Get() {
 		lock (typeof(MergeStrategy)) {
 			MergeStrategy[] r = new MergeStrategy[STRATEGIES.Size()];
@@ -109,51 +91,40 @@ public abstract class MergeStrategy {
 		}
 	}
 
-	/*
-	 * Get default name of this strategy implementation.
-	 *
-	 * @return default name of this strategy implementation.
-	 */
+	/// <summary>Get default name of this strategy implementation.</summary>
+	/// <value>default name of this strategy implementation.</value>
 	public abstract string Name { get; }
 
-	/*
-	 * Create a new merge instance.
-	 *
-	 * @param db
-	 *            repository database the merger will read from, and eventually
-	 *            write results back to.
-	 * @return the new merge instance which implements this strategy.
-	 */
+	/// <summary>Create a new merge instance.</summary>
+	/// <param name="db">
+	/// repository database the merger will read from, and eventually
+	///            write results back to.
+	/// </param>
+	/// <returns>the new merge instance which implements this strategy.</returns>
 	public abstract Merger NewMerger(Repository db);
 
-	/*
-	 * Create a new merge instance.
-	 *
-	 * @param db
-	 *            repository database the merger will read from, and eventually
-	 *            write results back to.
-	 * @param inCore
-	 *            the merge will happen in memory, working folder will not be
-	 *            modified, in case of a non-trivial merge that requires manual
-	 *            resolution, the merger will fail.
-	 * @return the new merge instance which implements this strategy.
-	 */
+	/// <summary>Create a new merge instance.</summary>
+	/// <param name="db">
+	/// repository database the merger will read from, and eventually
+	///            write results back to.
+	/// </param>
+	/// <param name="inCore">
+	/// the merge will happen in memory, working folder will not be
+	///            modified, in case of a non-trivial merge that requires manual
+	///            resolution, the merger will fail.
+	/// </param>
+	/// <returns>the new merge instance which implements this strategy.</returns>
 	public abstract Merger NewMerger(Repository db, bool inCore);
 
-	/*
-	 * Create a new merge instance.
-	 * <p>
-	 * The merge will happen in memory, working folder will not be modified, in
-	 * case of a non-trivial merge that requires manual resolution, the merger
-	 * will fail.
-	 *
-	 * @param inserter
-	 *            inserter to write results back to.
-	 * @param config
-	 *            repo config for reading diff algorithm settings.
-	 * @return the new merge instance which implements this strategy.
-	 * @since 4.8
-	 */
+	/// <summary>Create a new merge instance.</summary>
+	/// <param name="inserter">inserter to write results back to.</param>
+	/// <param name="config">repo config for reading diff algorithm settings.</param>
+	/// <returns>the new merge instance which implements this strategy.</returns>
+	/// <remarks>
+	/// The merge will happen in memory, working folder will not be modified, in
+	/// case of a non-trivial merge that requires manual resolution, the merger
+	/// will fail.
+	/// </remarks>
 	public abstract Merger NewMerger(ObjectInserter inserter, Config config);
 
 	static MergeStrategy() {

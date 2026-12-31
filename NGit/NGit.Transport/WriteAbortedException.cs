@@ -11,37 +11,24 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * An exception to be thrown when the write operation is aborted.
- * <p>
- * That can be thrown inside
- * {@link org.eclipse.jgit.transport.ObjectCountCallback#setObjectCount(long)}.
- *
- * @since 4.1
- */
+/// <summary>An exception to be thrown when the write operation is aborted.</summary>
+/// <remarks>
+/// That can be thrown inside
+/// <see cref="ObjectCountCallback.SetObjectCount"/>.
+/// </remarks>
 public class WriteAbortedException : System.IO.IOException {
-	/*
-	 * Construct a {@code WriteAbortedException}.
-	 */
+	/// <summary>Construct a <c>WriteAbortedException</c>.</summary>
 	public WriteAbortedException() {
 	}
 
-	/*
-	 * Construct a {@code WriteAbortedException}.
-	 *
-	 * @param s message describing the issue
-	 */
+	/// <summary>Construct a <c>WriteAbortedException</c>.</summary>
+	/// <param name="s">message describing the issue</param>
 	public WriteAbortedException(string s) : base(s) {
 	}
 
-	/*
-	 * Construct a {@code WriteAbortedException}.
-	 *
-	 * @param s
-	 *            message describing the issue
-	 * @param why
-	 *            a lower level implementation specific issue.
-	 */
+	/// <summary>Construct a <c>WriteAbortedException</c>.</summary>
+	/// <param name="s">message describing the issue</param>
+	/// <param name="why">a lower level implementation specific issue.</param>
 	public WriteAbortedException(string s, System.Exception why) : base(s, why) {
 	}
 }

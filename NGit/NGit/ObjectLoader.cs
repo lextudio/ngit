@@ -16,34 +16,30 @@ namespace NGit;
 using Sharpen;
 using IO = NGit.Util.IO;
 using LargeObjectException = NGit.Errors.LargeObjectException;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 
-/*
- * Base class for a set of loaders for different representations of Git objects.
- * New loaders are constructed for every object.
- */
+/// <summary>
+/// Base class for a set of loaders for different representations of Git objects.
+/// New loaders are constructed for every object.
+/// </summary>
 public abstract class ObjectLoader {
-	/*
-	 * Get Git in pack object type
-	 *
-	 * @return Git in pack object type, see
-	 *         {@link org.eclipse.jgit.lib.Constants}.
-	 */
+	/// <summary>Get Git in pack object type</summary>
+	/// <value>
+	/// Git in pack object type, see
+	///         <see cref="Constants"/>.
+	/// </value>
 	public abstract int Type { get; }
 
-	/*
-	 * Get size of object in bytes
-	 *
-	 * @return size of object in bytes
-	 */
+	/// <summary>Get size of object in bytes</summary>
+	/// <value>size of object in bytes</value>
 	public abstract long Size { get; }
 
-	/*
-	 * Whether this object is too large to obtain as a byte array.
-	 *
-	 * @return true if this object is too large to obtain as a byte array.
-	 *         Objects over a certain threshold should be accessed only by their
-	 *         {@link #openStream()} to prevent overflowing the JVM heap.
-	 */
+	/// <summary>Whether this object is too large to obtain as a byte array.</summary>
+	/// <value>
+	/// true if this object is too large to obtain as a byte array.
+	///         Objects over a certain threshold should be accessed only by their
+	///         <see cref="ObjectLoader.OpenStream"/> to prevent overflowing the JVM heap.
+	/// </value>
 	public virtual bool IsLarge {
 		get {
 			try {
@@ -56,47 +52,45 @@ public abstract class ObjectLoader {
 		}
 	}
 
-	/*
-	 * Obtain a copy of the bytes of this object.
-	 * <p>
-	 * Unlike {@link #getCachedBytes()} this method returns an array that might
-	 * be modified by the caller.
-	 *
-	 * @return the bytes of this object.
-	 * @throws org.eclipse.jgit.errors.LargeObjectException
-	 *             if the object won't fit into a byte array, because
-	 *             {@link #isLarge()} returns true. Callers should use
-	 *             {@link #openStream()} instead to access the contents.
-	 */
+	/// <summary>Obtain a copy of the bytes of this object.</summary>
+	/// <value>the bytes of this object.</value>
+	/// <exception cref="LargeObjectException">
+	/// if the object won't fit into a byte array, because
+	///             <see cref="ObjectLoader.IsLarge"/> returns true. Callers should use
+	///             <see cref="ObjectLoader.OpenStream"/> instead to access the contents.
+	/// </exception>
+	/// <remarks>
+	/// Unlike <see cref="ObjectLoader.CachedBytes"/> this method returns an array that might
+	/// be modified by the caller.
+	/// </remarks>
 	public byte[] Bytes => CloneArray(CachedBytes);
 
-	/*
-	 * Obtain a copy of the bytes of this object.
-	 *
-	 * If the object size is less than or equal to {@code sizeLimit} this method
-	 * will provide it as a byte array, even if {@link #isLarge()} is true. This
-	 * utility is useful for application code that absolutely must have the
-	 * object as a single contiguous byte array in memory.
-	 *
-	 * Unlike {@link #getCachedBytes(int)} this method returns an array that
-	 * might be modified by the caller.
-	 *
-	 * @param sizeLimit
-	 *            maximum number of bytes to return. If the object is larger
-	 *            than this limit,
-	 *            {@link org.eclipse.jgit.errors.LargeObjectException} will be
-	 *            thrown.
-	 * @return the bytes of this object.
-	 * @throws org.eclipse.jgit.errors.LargeObjectException
-	 *             if the object is bigger than {@code sizeLimit}, or if
-	 *             {@link java.lang.OutOfMemoryError} occurs during allocation
-	 *             of the result array. Callers should use {@link #openStream()}
-	 *             instead to access the contents.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the object is large, and it no longer exists.
-	 * @throws java.io.IOException
-	 *             the object store cannot be accessed.
-	 */
+	/// <summary>
+	/// Obtain a copy of the bytes of this object.
+	///
+	/// If the object size is less than or equal to <c>sizeLimit</c> this method
+	/// will provide it as a byte array, even if <see cref="ObjectLoader.IsLarge"/> is true. This
+	/// utility is useful for application code that absolutely must have the
+	/// object as a single contiguous byte array in memory.
+	///
+	/// Unlike <see cref="ObjectLoader.GetCachedBytes"/> this method returns an array that
+	/// might be modified by the caller.
+	/// </summary>
+	/// <param name="sizeLimit">
+	/// maximum number of bytes to return. If the object is larger
+	///            than this limit,
+	///            <see cref="LargeObjectException"/> will be
+	///            thrown.
+	/// </param>
+	/// <returns>the bytes of this object.</returns>
+	/// <exception cref="LargeObjectException">
+	/// if the object is bigger than <c>sizeLimit</c>, or if
+	///             <c>java.lang.OutOfMemoryError</c> occurs during allocation
+	///             of the result array. Callers should use <see cref="ObjectLoader.OpenStream"/>
+	///             instead to access the contents.
+	/// </exception>
+	/// <exception cref="MissingObjectException">the object is large, and it no longer exists.</exception>
+	/// <exception cref="System.IO.IOException">the object store cannot be accessed.</exception>
 	public byte[] GetBytes(int sizeLimit) {
 		byte[] cached = GetCachedBytes(sizeLimit);
 		try {
@@ -107,51 +101,49 @@ public abstract class ObjectLoader {
 		}
 	}
 
-	/*
-	 * Obtain a reference to the (possibly cached) bytes of this object.
-	 * <p>
-	 * This method offers direct access to the internal caches, potentially
-	 * saving on data copies between the internal cache and higher level code.
-	 * Callers who receive this reference <b>must not</b> modify its contents.
-	 * Changes (if made) will affect the cache but not the repository itself.
-	 *
-	 * @return the cached bytes of this object. Do not modify it.
-	 * @throws org.eclipse.jgit.errors.LargeObjectException
-	 *             if the object won't fit into a byte array, because
-	 *             {@link #isLarge()} returns true. Callers should use
-	 *             {@link #openStream()} instead to access the contents.
-	 */
+	/// <summary>Obtain a reference to the (possibly cached) bytes of this object.</summary>
+	/// <value>the cached bytes of this object. Do not modify it.</value>
+	/// <exception cref="LargeObjectException">
+	/// if the object won't fit into a byte array, because
+	///             <see cref="ObjectLoader.IsLarge"/> returns true. Callers should use
+	///             <see cref="ObjectLoader.OpenStream"/> instead to access the contents.
+	/// </exception>
+	/// <remarks>
+	/// This method offers direct access to the internal caches, potentially
+	/// saving on data copies between the internal cache and higher level code.
+	/// Callers who receive this reference must not modify its contents.
+	/// Changes (if made) will affect the cache but not the repository itself.
+	/// </remarks>
 	public abstract byte[] CachedBytes { get; }
 
-	/*
-	 * Obtain a reference to the (possibly cached) bytes of this object.
-	 *
-	 * If the object size is less than or equal to {@code sizeLimit} this method
-	 * will provide it as a byte array, even if {@link #isLarge()} is true. This
-	 * utility is useful for application code that absolutely must have the
-	 * object as a single contiguous byte array in memory.
-	 *
-	 * This method offers direct access to the internal caches, potentially
-	 * saving on data copies between the internal cache and higher level code.
-	 * Callers who receive this reference <b>must not</b> modify its contents.
-	 * Changes (if made) will affect the cache but not the repository itself.
-	 *
-	 * @param sizeLimit
-	 *            maximum number of bytes to return. If the object size is
-	 *            larger than this limit and {@link #isLarge()} is true,
-	 *            {@link org.eclipse.jgit.errors.LargeObjectException} will be
-	 *            thrown.
-	 * @return the cached bytes of this object. Do not modify it.
-	 * @throws org.eclipse.jgit.errors.LargeObjectException
-	 *             if the object is bigger than {@code sizeLimit}, or if
-	 *             {@link java.lang.OutOfMemoryError} occurs during allocation
-	 *             of the result array. Callers should use {@link #openStream()}
-	 *             instead to access the contents.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the object is large, and it no longer exists.
-	 * @throws java.io.IOException
-	 *             the object store cannot be accessed.
-	 */
+	/// <summary>
+	/// Obtain a reference to the (possibly cached) bytes of this object.
+	///
+	/// If the object size is less than or equal to <c>sizeLimit</c> this method
+	/// will provide it as a byte array, even if <see cref="ObjectLoader.IsLarge"/> is true. This
+	/// utility is useful for application code that absolutely must have the
+	/// object as a single contiguous byte array in memory.
+	///
+	/// This method offers direct access to the internal caches, potentially
+	/// saving on data copies between the internal cache and higher level code.
+	/// Callers who receive this reference must not modify its contents.
+	/// Changes (if made) will affect the cache but not the repository itself.
+	/// </summary>
+	/// <param name="sizeLimit">
+	/// maximum number of bytes to return. If the object size is
+	///            larger than this limit and <see cref="ObjectLoader.IsLarge"/> is true,
+	///            <see cref="LargeObjectException"/> will be
+	///            thrown.
+	/// </param>
+	/// <returns>the cached bytes of this object. Do not modify it.</returns>
+	/// <exception cref="LargeObjectException">
+	/// if the object is bigger than <c>sizeLimit</c>, or if
+	///             <c>java.lang.OutOfMemoryError</c> occurs during allocation
+	///             of the result array. Callers should use <see cref="ObjectLoader.OpenStream"/>
+	///             instead to access the contents.
+	/// </exception>
+	/// <exception cref="MissingObjectException">the object is large, and it no longer exists.</exception>
+	/// <exception cref="System.IO.IOException">the object store cannot be accessed.</exception>
 	public virtual byte[] GetCachedBytes(int sizeLimit) {
 		if (!IsLarge) {
 			return CachedBytes;
@@ -177,40 +169,37 @@ public abstract class ObjectLoader {
 		}
 	}
 
-	/*
-	 * Obtain an input stream to read this object's data.
-	 *
-	 * @return a stream of this object's data. Caller must close the stream when
-	 *         through with it. The returned stream is buffered with a
-	 *         reasonable buffer size.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the object no longer exists.
-	 * @throws java.io.IOException
-	 *             the object store cannot be accessed.
-	 */
+	/// <summary>Obtain an input stream to read this object's data.</summary>
+	/// <returns>
+	/// a stream of this object's data. Caller must close the stream when
+	///         through with it. The returned stream is buffered with a
+	///         reasonable buffer size.
+	/// </returns>
+	/// <exception cref="MissingObjectException">the object no longer exists.</exception>
+	/// <exception cref="System.IO.IOException">the object store cannot be accessed.</exception>
 	public abstract ObjectStream OpenStream();
 
-	/*
-	 * Copy this object to the output stream.
-	 * <p>
-	 * For some object store implementations, this method may be more efficient
-	 * than reading from {@link #openStream()} into a temporary byte array, then
-	 * writing to the destination stream.
-	 * <p>
-	 * The default implementation of this method is to copy with a temporary
-	 * byte array for large objects, or to pass through the cached byte array
-	 * for small objects.
-	 *
-	 * @param out
-	 *            stream to receive the complete copy of this object's data.
-	 *            Caller is responsible for flushing or closing this stream
-	 *            after this method returns.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the object no longer exists.
-	 * @throws java.io.IOException
-	 *             the object store cannot be accessed, or the stream cannot be
-	 *             written to.
-	 */
+	/// <summary>Copy this object to the output stream.</summary>
+	/// <param name="out">
+	/// stream to receive the complete copy of this object's data.
+	///            Caller is responsible for flushing or closing this stream
+	///            after this method returns.
+	/// </param>
+	/// <exception cref="MissingObjectException">the object no longer exists.</exception>
+	/// <exception cref="System.IO.IOException">
+	/// the object store cannot be accessed, or the stream cannot be
+	///             written to.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// For some object store implementations, this method may be more efficient
+	/// than reading from <see cref="ObjectLoader.OpenStream"/> into a temporary byte array, then
+	/// writing to the destination stream.
+	/// </para><para>
+	/// The default implementation of this method is to copy with a temporary
+	/// byte array for large objects, or to pass through the cached byte array
+	/// for small objects.</para>
+	/// </remarks>
 	public virtual void CopyTo(OutputStream @out) {
 		if (IsLarge) {
 			using (ObjectStream @in = OpenStream())
@@ -242,26 +231,22 @@ public abstract class ObjectLoader {
 		return copy;
 	}
 
-	/*
-	 * Simple loader around the cached byte array.
-	 * <p>
-	 * ObjectReader implementations can use this stream type when the object's
-	 * content is small enough to be accessed as a single byte array.
-	 */
+	/// <summary>Simple loader around the cached byte array.</summary>
+	/// <remarks>
+	/// ObjectReader implementations can use this stream type when the object's
+	/// content is small enough to be accessed as a single byte array.
+	/// </remarks>
 	public class SmallObject : ObjectLoader {
 		internal readonly int type;
 
 		internal readonly byte[] data;
 
-		/*
-		 * Construct a small object loader.
-		 *
-		 * @param type
-		 *            type of the object.
-		 * @param data
-		 *            the object's data array. This array will be returned as-is
-		 *            for the {@link #getCachedBytes()} method.
-		 */
+		/// <summary>Construct a small object loader.</summary>
+		/// <param name="type">type of the object.</param>
+		/// <param name="data">
+		/// the object's data array. This array will be returned as-is
+		///            for the <see cref="ObjectLoader.SmallObject.CachedBytes"/> method.
+		/// </param>
 		public SmallObject(int type, byte[] data) {
 			this.type = type;
 			this.data = data;
@@ -280,18 +265,10 @@ public abstract class ObjectLoader {
 		}
 	}
 
-	/*
-	 * Wraps a delegate ObjectLoader.
-	 *
-	 * @since 4.10
-	 */
+	/// <summary>Wraps a delegate ObjectLoader.</summary>
 	public abstract class Filter : ObjectLoader {
-		/*
-		 * Get delegate ObjectLoader to handle all processing.
-		 *
-		 * @return delegate ObjectLoader to handle all processing.
-		 * @since 4.10
-		 */
+		/// <summary>Get delegate ObjectLoader to handle all processing.</summary>
+		/// <returns>delegate ObjectLoader to handle all processing.</returns>
 		protected internal abstract ObjectLoader Delegate();
 
 		public override int Type => Delegate().Type;

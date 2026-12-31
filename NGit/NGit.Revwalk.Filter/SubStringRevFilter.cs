@@ -15,19 +15,15 @@ using RawSubStringPattern = NGit.Util.RawSubStringPattern;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Abstract filter that searches text using only substring search.
- */
+/// <summary>Abstract filter that searches text using only substring search.</summary>
 public abstract class SubStringRevFilter : RevFilter {
-	/*
-	 * Can this string be safely handled by a substring filter?
-	 *
-	 * @param pattern
-	 *            the pattern text proposed by the user.
-	 * @return true if a substring filter can perform this pattern match; false
-	 *         if {@link org.eclipse.jgit.revwalk.filter.PatternMatchRevFilter}
-	 *         must be used instead.
-	 */
+	/// <summary>Can this string be safely handled by a substring filter?</summary>
+	/// <param name="pattern">the pattern text proposed by the user.</param>
+	/// <returns>
+	/// true if a substring filter can perform this pattern match; false
+	///         if <see cref="PatternMatchRevFilter"/>
+	///         must be used instead.
+	/// </returns>
 	public static bool Safe(string pattern) {
 		for (int i = 0; i < pattern.Length; i++) {
 			char c = pattern[i];
@@ -51,14 +47,12 @@ public abstract class SubStringRevFilter : RevFilter {
 
 	private readonly RawSubStringPattern pattern;
 
-	/*
-	 * Construct a new matching filter.
-	 *
-	 * @param patternText
-	 *            text to locate. This should be a safe string as described by
-	 *            the {@link #safe(String)} as regular expression meta
-	 *            characters are treated as literals.
-	 */
+	/// <summary>Construct a new matching filter.</summary>
+	/// <param name="patternText">
+	/// text to locate. This should be a safe string as described by
+	///            the <see cref="SubStringRevFilter.Safe"/> as regular expression meta
+	///            characters are treated as literals.
+	/// </param>
 	protected internal SubStringRevFilter(string patternText) {
 		pattern = new RawSubStringPattern(patternText);
 	}
@@ -71,13 +65,9 @@ public abstract class SubStringRevFilter : RevFilter {
 		return true;
 	}
 
-	/*
-	 * Obtain the raw text to match against.
-	 *
-	 * @param cmit
-	 *            current commit being evaluated.
-	 * @return sequence for the commit's content that we need to match on.
-	 */
+	/// <summary>Obtain the raw text to match against.</summary>
+	/// <param name="cmit">current commit being evaluated.</param>
+	/// <returns>sequence for the commit's content that we need to match on.</returns>
 	protected internal abstract RawCharSequence Text(RevCommit cmit);
 
 	public override RevFilter Clone() {

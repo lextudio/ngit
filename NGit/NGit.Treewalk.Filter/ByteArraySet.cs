@@ -15,16 +15,18 @@ namespace NGit.Treewalk.Filter;
 using Sharpen;
 using RawParseUtils = NGit.Util.RawParseUtils;
 
-/*
- * Specialized set for byte arrays, interpreted as strings for use in
- * {@link PathFilterGroup.Group}. Most methods assume the hash is already know
- * and therefore requires the caller to supply it beforehand. The implementation
- * is a loose derivative of ObjectIdSubclassMap.
- * <p>
- * The class is only intended for use by PathFilterGroup.
- * <p>
- * The arrays stored may not be changed after adding.
- */
+/// <summary>
+/// Specialized set for byte arrays, interpreted as strings for use in
+/// <see cref="PathFilterGroup.Group"/>. Most methods assume the hash is already know
+/// and therefore requires the caller to supply it beforehand. The implementation
+/// is a loose derivative of ObjectIdSubclassMap.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The class is only intended for use by PathFilterGroup.
+/// </para><para>
+/// The arrays stored may not be changed after adding.</para>
+/// </remarks>
 internal class ByteArraySet {
 	private int size;
 
@@ -34,12 +36,8 @@ internal class ByteArraySet {
 
 	private byte[][] table;
 
-	/*
-	 * Create an empty set.
-	 *
-	 * @param capacity
-	 *            initial capacity of the set
-	 */
+	/// <summary>Create an empty set.</summary>
+	/// <param name="capacity">initial capacity of the set</param>
 	internal ByteArraySet(int capacity) {
 		InitTable(1 << Integer.HighestOneBit((capacity * 2) - 1));
 	}
@@ -70,44 +68,37 @@ internal class ByteArraySet {
 		return true;
 	}
 
-	/*
-	 * Returns true if this set contains the specified array.
-	 *
-	 * @param toFind
-	 *            array to find.
-	 * @param length
-	 *            The number of bytes in toFind that are used
-	 * @param hash
-	 *            pre-computed hash of toFind
-	 * @return true if the mapping exists for this byte array; false otherwise.
-	 */
+	/// <summary>Returns true if this set contains the specified array.</summary>
+	/// <param name="toFind">array to find.</param>
+	/// <param name="length">The number of bytes in toFind that are used</param>
+	/// <param name="hash">pre-computed hash of toFind</param>
+	/// <returns>true if the mapping exists for this byte array; false otherwise.</returns>
 	internal virtual bool Contains(byte[] toFind, int length, int hash) {
 		return Get(toFind, length, hash) != null;
 	}
 
-	/*
-	 * Store a byte array for future lookup.
-	 * <p>
-	 * Stores {@code newValue}, but only if it does not already exist in the
-	 * set. Callers can tell if the value is new by checking the return value
-	 * with reference equality:
-	 *
-	 * <pre>
-	 * byte[] obj = ...;
-	 * boolean wasNew = map.addIfAbsent(array, length, hash) == array;
-	 * </pre>
-	 *
-	 * @param newValue
-	 *            the array to store by reference if the length is the same as
-	 *            the length parameter
-	 * @param length
-	 *            The number of bytes in newValue that are used
-	 * @param hash
-	 *            pre-computed hash of toFind
-	 * @return {@code newValue} if stored, or the prior value already stored and
-	 *         that would have been returned had the caller used
-	 *         {@code get(newValue)} first.
-	 */
+	/// <summary>Store a byte array for future lookup.</summary>
+	/// <param name="newValue">
+	/// the array to store by reference if the length is the same as
+	///            the length parameter
+	/// </param>
+	/// <param name="length">The number of bytes in newValue that are used</param>
+	/// <param name="hash">pre-computed hash of toFind</param>
+	/// <returns>
+	/// <c>newValue</c> if stored, or the prior value already stored and
+	///         that would have been returned had the caller used
+	///         <c>get(newValue)</c> first.
+	/// </returns>
+	/// <remarks>
+	/// Stores <c>newValue</c>, but only if it does not already exist in the
+	/// set. Callers can tell if the value is new by checking the return value
+	/// with reference equality:
+	///
+	/// <code>
+	/// byte[] obj = ...;
+	/// boolean wasNew = map.addIfAbsent(array, length, hash) == array;
+	/// </code>
+	/// </remarks>
 	internal virtual byte[] AddIfAbsent(byte[] newValue, int length, int hash) {
 		int msk = mask;
 		int i = hash & msk;
@@ -139,20 +130,14 @@ internal class ByteArraySet {
 		return ret;
 	}
 
-	/*
-	 * Returns number of arrays in the set
-	 *
-	 * @return number of arrays in the set
-	 */
+	/// <summary>Returns number of arrays in the set</summary>
+	/// <returns>number of arrays in the set</returns>
 	internal virtual int Size() {
 		return size;
 	}
 
-	/*
-	 * Returns true if {@link #size()} is 0
-	 *
-	 * @return true if {@link #size()} is 0
-	 */
+	/// <summary>Returns true if <c>size()</c> is 0</summary>
+	/// <value>true if <c>size()</c> is 0</value>
 	internal virtual bool IsEmpty => size == 0;
 
 	private void Insert(byte[] newValue, int hash) {
@@ -229,9 +214,7 @@ internal class ByteArraySet {
 		return -1;
 	}
 
-	/*
-	 * An incremental hash function.
-	 */
+	/// <summary>An incremental hash function.</summary>
 	internal class Hasher {
 		internal int hash;
 

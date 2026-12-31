@@ -11,50 +11,34 @@ namespace NGit.Logging;
 
 using Sharpen;
 
-/*
- * Singleton that collects performance logs.
- *
- * @since 5.10
- */
+/// <summary>Singleton that collects performance logs.</summary>
 public class PerformanceLogContext {
-	/* Singleton instance that stores the statistics. */
+	/// <summary>Singleton instance that stores the statistics.</summary>
 	private static readonly PerformanceLogContext INSTANCE = new PerformanceLogContext();
 
-	/* List that stores events as performance logs. */
+	/// <summary>List that stores events as performance logs.</summary>
 	private static readonly ThreadLocal<List<PerformanceLogRecord>> eventRecords = ThreadLocal.WithInitial<List<PerformanceLogRecord>>(new SupplierLambda<List<PerformanceLogRecord>>(() => new ArrayList<PerformanceLogRecord>()));
 
 	private PerformanceLogContext() {
 	}
 
-	/*
-	 * Get the instance of the context.
-	 *
-	 * @return instance of performance log context.
-	 */
+	/// <summary>Get the instance of the context.</summary>
+	/// <returns>instance of performance log context.</returns>
 	public static PerformanceLogContext GetInstance() {
 		return INSTANCE;
 	}
 
-	/*
-	 * Get the unmodifiable list of events as performance records.
-	 *
-	 * @return unmodifiable list of events as performance logs.
-	 */
+	/// <summary>Get the unmodifiable list of events as performance records.</summary>
+	/// <value>unmodifiable list of events as performance logs.</value>
 	public virtual List<PerformanceLogRecord> EventRecords => Collections.UnmodifiableList<PerformanceLogRecord>(eventRecords.Get());
 
-	/*
-	 * Adds a performance log record to the current list of events.
-	 *
-	 * @param record
-	 *            performance log record that is going to be added.
-	 */
+	/// <summary>Adds a performance log record to the current list of events.</summary>
+	/// <param name="record">performance log record that is going to be added.</param>
 	public virtual void AddEvent(PerformanceLogRecord record) {
 		eventRecords.Get().Add(record);
 	}
 
-	/*
-	 * Removes all of the existing records from the current list of events.
-	 */
+	/// <summary>Removes all of the existing records from the current list of events.</summary>
 	public virtual void CleanEvents() {
 		eventRecords.Remove();
 	}

@@ -11,10 +11,8 @@ namespace NGit.Util;
 
 using Sharpen;
 
-/*
- * A boxed integer that can be modified.
- */
+/// <summary>A boxed integer that can be modified.</summary>
 public sealed class MutableInteger {
-	/* Current value of this boxed value. */
+	/// <summary>Current value of this boxed value.</summary>
 	public int value;
 }

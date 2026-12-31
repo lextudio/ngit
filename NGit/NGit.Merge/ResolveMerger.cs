@@ -55,23 +55,16 @@ using TreeWalk = NGit.Treewalk.TreeWalk;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 using WorkingTreeOptions = NGit.Treewalk.WorkingTreeOptions;
 
-/*
- * A three-way merger performing a content-merge if necessary
- */
+/// <summary>A three-way merger performing a content-merge if necessary</summary>
 public class ResolveMerger : ThreeWayMerger {
-	/*
-	 * Handles work tree updates on both the checkout and the index.
-	 * <p>
-	 * You should use a single instance for all of your file changes. In case of
-	 * an error, make sure your instance is released, and initiate a new one if
-	 * necessary.
-	 *
-	 * @since 6.3.1
-	 */
+	/// <summary>Handles work tree updates on both the checkout and the index.</summary>
+	/// <remarks>
+	/// You should use a single instance for all of your file changes. In case of
+	/// an error, make sure your instance is released, and initiate a new one if
+	/// necessary.
+	/// </remarks>
 	protected internal class WorkTreeUpdater : Closeable {
-		/*
-		 * The result of writing the index changes.
-		 */
+		/// <summary>The result of writing the index changes.</summary>
 		public class Result {
 			internal readonly List<string> modifiedFiles = new ArrayList<string>();
 
@@ -79,43 +72,32 @@ public class ResolveMerger : ThreeWayMerger {
 
 			internal ObjectId treeId = null;
 
-			/*
-			 * Get modified tree id if any
-			 *
-			 * @return Modified tree ID if any, or null otherwise.
-			 */
+			/// <summary>Get modified tree id if any</summary>
+			/// <value>Modified tree ID if any, or null otherwise.</value>
 			public virtual ObjectId TreeId => treeId;
 
-			/*
-			 * Get path of files that couldn't be deleted
-			 *
-			 * @return Files that couldn't be deleted.
-			 */
+			/// <summary>Get path of files that couldn't be deleted</summary>
+			/// <value>Files that couldn't be deleted.</value>
 			public virtual List<string> FailedToDelete => failedToDelete;
 
-			/*
-			 * Get path of modified files
-			 *
-			 * @return Files modified during this operation.
-			 */
+			/// <summary>Get path of modified files</summary>
+			/// <value>Files modified during this operation.</value>
 			public virtual List<string> ModifiedFiles => modifiedFiles;
 		}
 
 		internal ResolveMerger.WorkTreeUpdater.Result result = new ResolveMerger.WorkTreeUpdater.Result();
 
-		/*
-		 * The repository this handler operates on.
-		 */
+		/// <summary>The repository this handler operates on.</summary>
 		internal readonly global::NGit.Repository repo;
 
-		/*
-		 * Set to true if this operation should work in-memory. The repo's
-		 * dircache and workingtree are not touched by this method. Eventually
-		 * needed files are created as temporary files and a new empty,
-		 * in-memory dircache will be used instead the repo's one. Often used
-		 * for bare repos where the repo doesn't even have a workingtree and
-		 * dircache.
-		 */
+		/// <summary>
+		/// Set to true if this operation should work in-memory. The repo's
+		/// dircache and workingtree are not touched by this method. Eventually
+		/// needed files are created as temporary files and a new empty,
+		/// in-memory dircache will be used instead the repo's one. Often used
+		/// for bare repos where the repo doesn't even have a workingtree and
+		/// dircache.
+		/// </summary>
 		internal readonly bool inCore;
 
 		internal readonly global::NGit.ObjectInserter inserter;
@@ -126,63 +108,55 @@ public class ResolveMerger : ThreeWayMerger {
 
 		internal bool implicitDirCache = false;
 
-		/*
-		 * Builder to update the dir cache during this operation.
-		 */
+		/// <summary>Builder to update the dir cache during this operation.</summary>
 		internal DirCacheBuilder builder;
 
-		/*
-		 * The {@link WorkingTreeOptions} are needed to determine line endings
-		 * for affected files.
-		 */
+		/// <summary>
+		/// The <see cref="WorkingTreeOptions"/> are needed to determine line endings
+		/// for affected files.
+		/// </summary>
 		internal WorkingTreeOptions workingTreeOptions;
 
-		/*
-		 * The size limit (bytes) which controls a file to be stored in
-		 * {@code Heap} or {@code LocalFile} during the operation.
-		 */
+		/// <summary>
+		/// The size limit (bytes) which controls a file to be stored in
+		/// <c>Heap</c> or <c>LocalFile</c> during the operation.
+		/// </summary>
 		internal int inCoreFileSizeLimit;
 
-		/*
-		 * If the operation has nothing to do for a file but check it out at the
-		 * end of the operation, it can be added here.
-		 */
+		/// <summary>
+		/// If the operation has nothing to do for a file but check it out at the
+		/// end of the operation, it can be added here.
+		/// </summary>
 		internal readonly Map<string, DirCacheEntry> toBeCheckedOut = new HashMap<string, DirCacheEntry>();
 
-		/*
-		 * Files in this list will be deleted from the local copy at the end of
-		 * the operation.
-		 */
+		/// <summary>
+		/// Files in this list will be deleted from the local copy at the end of
+		/// the operation.
+		/// </summary>
 		internal readonly TreeMap<string, File> toBeDeleted = new TreeMap<string, File>();
 
-		/*
-		 * Keeps {@link CheckoutMetadata} for {@link #checkout()}.
-		 */
+		/// <summary>Keeps <see cref="DirCacheCheckout.CheckoutMetadata"/> for <c>checkout()</c>.</summary>
 		internal Map<string, DirCacheCheckout.CheckoutMetadata> checkoutMetadataByPath;
 
-		/*
-		 * Keeps {@link CheckoutMetadata} for {@link #revertModifiedFiles()}.
-		 */
+		/// <summary>
+		/// Keeps <see cref="DirCacheCheckout.CheckoutMetadata"/> for <see cref="ResolveMerger.WorkTreeUpdater.RevertModifiedFiles"/>.
+		/// </summary>
 		internal Map<string, DirCacheCheckout.CheckoutMetadata> cleanupMetadataByPath;
 
-		/*
-		 * Whether the changes were successfully written.
-		 */
+		/// <summary>Whether the changes were successfully written.</summary>
 		internal bool indexChangesWritten;
 
-		/*
-		 * {@link Checkout} to use for actually checking out files if
-		 * {@link #inCore} is {@code false}.
-		 */
+		/// <summary>
+		/// <see cref="global::NGit.Dircache.Checkout"/> to use for actually checking out files if
+		/// <c>inCore</c> is <c>false</c>.
+		/// </summary>
 		internal global::NGit.Dircache.Checkout checkout;
 
-		/*
-		 * @param repo
-		 *            the {@link Repository}.
-		 * @param dirCache
-		 *            if set, use the provided dir cache. Otherwise, use the
-		 *            default repository one
-		 */
+		/// <param name="repo">the <see cref="global::NGit.Repository"/>.</param>
+		/// <param name="dirCache">
+		/// if set, use the provided dir cache. Otherwise, use the
+		///            default repository one
+		/// </param>
 		internal WorkTreeUpdater(global::NGit.Repository repo, DirCache dirCache) {
 			this.repo = repo;
 			this.dirCache = dirCache;
@@ -197,15 +171,12 @@ public class ResolveMerger : ThreeWayMerger {
 			this.checkout = new global::NGit.Dircache.Checkout(NonNullRepo(), workingTreeOptions);
 		}
 
-		/*
-		 * @param repo
-		 *            the {@link Repository}.
-		 * @param dirCache
-		 *            if set, use the provided dir cache. Otherwise, creates a
-		 *            new one
-		 * @param oi
-		 *            to use for writing the modified objects with.
-		 */
+		/// <param name="repo">the <see cref="global::NGit.Repository"/>.</param>
+		/// <param name="dirCache">
+		/// if set, use the provided dir cache. Otherwise, creates a
+		///            new one
+		/// </param>
+		/// <param name="oi">to use for writing the modified objects with.</param>
 		internal WorkTreeUpdater(global::NGit.Repository repo, DirCache dirCache, global::NGit.ObjectInserter oi) {
 			this.repo = repo;
 			this.dirCache = dirCache;
@@ -217,32 +188,25 @@ public class ResolveMerger : ThreeWayMerger {
 			}
 		}
 
-		/*
-		 * Creates a new {@link WorkTreeUpdater} for the given repository.
-		 *
-		 * @param repo
-		 *            the {@link Repository}.
-		 * @param dirCache
-		 *            if set, use the provided dir cache. Otherwise, use the
-		 *            default repository one
-		 * @return the {@link WorkTreeUpdater}.
-		 */
+		/// <summary>Creates a new <see cref="ResolveMerger.WorkTreeUpdater"/> for the given repository.</summary>
+		/// <param name="repo">the <see cref="global::NGit.Repository"/>.</param>
+		/// <param name="dirCache">
+		/// if set, use the provided dir cache. Otherwise, use the
+		///            default repository one
+		/// </param>
+		/// <returns>the <see cref="ResolveMerger.WorkTreeUpdater"/>.</returns>
 		public static ResolveMerger.WorkTreeUpdater CreateWorkTreeUpdater(global::NGit.Repository repo, DirCache dirCache) {
 			return new ResolveMerger.WorkTreeUpdater(repo, dirCache);
 		}
 
-		/*
-		 * Creates a new {@link WorkTreeUpdater} that works in memory only.
-		 *
-		 * @param repo
-		 *            the {@link Repository}.
-		 * @param dirCache
-		 *            if set, use the provided dir cache. Otherwise, creates a
-		 *            new one
-		 * @param oi
-		 *            to use for writing the modified objects with.
-		 * @return the {@link WorkTreeUpdater}
-		 */
+		/// <summary>Creates a new <see cref="ResolveMerger.WorkTreeUpdater"/> that works in memory only.</summary>
+		/// <param name="repo">the <see cref="global::NGit.Repository"/>.</param>
+		/// <param name="dirCache">
+		/// if set, use the provided dir cache. Otherwise, creates a
+		///            new one
+		/// </param>
+		/// <param name="oi">to use for writing the modified objects with.</param>
+		/// <returns>the <see cref="ResolveMerger.WorkTreeUpdater"/></returns>
 		public static ResolveMerger.WorkTreeUpdater CreateInCoreWorkTreeUpdater(global::NGit.Repository repo, DirCache dirCache, global::NGit.ObjectInserter oi) {
 			return new ResolveMerger.WorkTreeUpdater(repo, dirCache, oi);
 		}
@@ -251,20 +215,13 @@ public class ResolveMerger : ThreeWayMerger {
 			return config.GetInt(ConfigConstants.CONFIG_MERGE_SECTION, ConfigConstants.CONFIG_KEY_IN_CORE_LIMIT, 10 << 20);
 		}
 
-		/*
-		 * Gets the size limit for in-core files in this config.
-		 *
-		 * @return the size
-		 */
+		/// <summary>Gets the size limit for in-core files in this config.</summary>
+		/// <value>the size</value>
 		public virtual int InCoreFileSizeLimit => inCoreFileSizeLimit;
 
-		/*
-		 * Gets dir cache for the repo. Locked if not inCore.
-		 *
-		 * @return the result dir cache
-		 * @throws IOException
-		 *             is case the dir cache cannot be read
-		 */
+		/// <summary>Gets dir cache for the repo. Locked if not inCore.</summary>
+		/// <value>the result dir cache</value>
+		/// <exception cref="System.IO.IOException">is case the dir cache cannot be read</exception>
 		public virtual DirCache LockedDirCache {
 			get {
 				if (dirCache == null) {
@@ -283,24 +240,18 @@ public class ResolveMerger : ThreeWayMerger {
 			}
 		}
 
-		/*
-		 * Creates a {@link DirCacheBuildIterator} for the builder of this
-		 * {@link WorkTreeUpdater}.
-		 *
-		 * @return the {@link DirCacheBuildIterator}
-		 */
+		/// <summary>
+		/// Creates a <see cref="DirCacheBuildIterator"/> for the builder of this
+		/// <see cref="ResolveMerger.WorkTreeUpdater"/>.
+		/// </summary>
+		/// <returns>the <see cref="DirCacheBuildIterator"/></returns>
 		public virtual DirCacheBuildIterator CreateDirCacheBuildIterator() {
 			return new DirCacheBuildIterator(builder);
 		}
 
-		/*
-		 * Writes the changes to the working tree (but not to the index).
-		 *
-		 * @param shouldCheckoutTheirs
-		 *            before committing the changes
-		 * @throws IOException
-		 *             if any of the writes fail
-		 */
+		/// <summary>Writes the changes to the working tree (but not to the index).</summary>
+		/// <param name="shouldCheckoutTheirs">before committing the changes</param>
+		/// <exception cref="System.IO.IOException">if any of the writes fail</exception>
 		public virtual void WriteWorkTreeChanges(bool shouldCheckoutTheirs) {
 			HandleDeletedFiles();
 			if (inCore) {
@@ -323,36 +274,25 @@ public class ResolveMerger : ThreeWayMerger {
 			}
 		}
 
-		/*
-		 * Writes the changes to the index.
-		 *
-		 * @return the {@link Result} of the operation.
-		 * @throws IOException
-		 *             if any of the writes fail
-		 */
+		/// <summary>Writes the changes to the index.</summary>
+		/// <returns>the <see cref="ResolveMerger.WorkTreeUpdater.Result"/> of the operation.</returns>
+		/// <exception cref="System.IO.IOException">if any of the writes fail</exception>
 		public virtual ResolveMerger.WorkTreeUpdater.Result WriteIndexChanges() {
 			result.treeId = LockedDirCache.WriteTree(inserter);
 			indexChangesWritten = true;
 			return result;
 		}
 
-		/*
-		 * Adds a {@link DirCacheEntry} for direct checkout and remembers its
-		 * {@link CheckoutMetadata}.
-		 *
-		 * @param path
-		 *            of the entry
-		 * @param entry
-		 *            to add
-		 * @param cleanupStreamType
-		 *            to use for the cleanup metadata
-		 * @param cleanupSmudgeCommand
-		 *            to use for the cleanup metadata
-		 * @param checkoutStreamType
-		 *            to use for the checkout metadata
-		 * @param checkoutSmudgeCommand
-		 *            to use for the checkout metadata
-		 */
+		/// <summary>
+		/// Adds a <see cref="DirCacheEntry"/> for direct checkout and remembers its
+		/// <see cref="DirCacheCheckout.CheckoutMetadata"/>.
+		/// </summary>
+		/// <param name="path">of the entry</param>
+		/// <param name="entry">to add</param>
+		/// <param name="cleanupStreamType">to use for the cleanup metadata</param>
+		/// <param name="cleanupSmudgeCommand">to use for the cleanup metadata</param>
+		/// <param name="checkoutStreamType">to use for the checkout metadata</param>
+		/// <param name="checkoutSmudgeCommand">to use for the checkout metadata</param>
 		public virtual void AddToCheckout(string path, DirCacheEntry entry, CoreConfig.EolStreamType cleanupStreamType, string cleanupSmudgeCommand, CoreConfig.EolStreamType checkoutStreamType, string checkoutSmudgeCommand) {
 			if (entry != null) {
 				// In some cases, we just want to add the metadata.
@@ -362,33 +302,24 @@ public class ResolveMerger : ThreeWayMerger {
 			AddCheckoutMetadata(checkoutMetadataByPath, path, checkoutStreamType, checkoutSmudgeCommand);
 		}
 
-		/*
-		 * Gets a map which maps the paths of files which have to be checked out
-		 * because the operation created new fully-merged content for this file
-		 * into the index.
-		 * <p>
-		 * This means: the operation wrote a new stage 0 entry for this path.
-		 * </p>
-		 *
-		 * @return the map
-		 */
+		/// <summary>
+		/// Gets a map which maps the paths of files which have to be checked out
+		/// because the operation created new fully-merged content for this file
+		/// into the index.
+		/// </summary>
+		/// <value>the map</value>
+		/// <remarks>This means: the operation wrote a new stage 0 entry for this path.</remarks>
 		public virtual Map<string, DirCacheEntry> ToBeCheckedOut => toBeCheckedOut;
 
-		/*
-		 * Remembers the given file to be deleted.
-		 * <p>
-		 * Note the actual deletion is only done in
-		 * {@link #writeWorkTreeChanges}.
-		 *
-		 * @param path
-		 *            of the file to be deleted
-		 * @param file
-		 *            to be deleted
-		 * @param streamType
-		 *            to use for cleanup metadata
-		 * @param smudgeCommand
-		 *            to use for cleanup metadata
-		 */
+		/// <summary>Remembers the given file to be deleted.</summary>
+		/// <param name="path">of the file to be deleted</param>
+		/// <param name="file">to be deleted</param>
+		/// <param name="streamType">to use for cleanup metadata</param>
+		/// <param name="smudgeCommand">to use for cleanup metadata</param>
+		/// <remarks>
+		/// Note the actual deletion is only done in
+		/// <see cref="ResolveMerger.WorkTreeUpdater.WriteWorkTreeChanges"/>.
+		/// </remarks>
 		public virtual void DeleteFile(string path, File file, CoreConfig.EolStreamType streamType, string smudgeCommand) {
 			toBeDeleted.Put(path, file);
 			if (file != null && file.IsFile()) {
@@ -396,19 +327,14 @@ public class ResolveMerger : ThreeWayMerger {
 			}
 		}
 
-		/*
-		 * Remembers the {@link CheckoutMetadata} for the given path; it may be
-		 * needed in {@link #checkout()} or in {@link #revertModifiedFiles()}.
-		 *
-		 * @param map
-		 *            to add the metadata to
-		 * @param path
-		 *            of the current node
-		 * @param streamType
-		 *            to use for the metadata
-		 * @param smudgeCommand
-		 *            to use for the metadata
-		 */
+		/// <summary>
+		/// Remembers the <see cref="DirCacheCheckout.CheckoutMetadata"/> for the given path; it may be
+		/// needed in <c>checkout()</c> or in <see cref="ResolveMerger.WorkTreeUpdater.RevertModifiedFiles"/>.
+		/// </summary>
+		/// <param name="map">to add the metadata to</param>
+		/// <param name="path">of the current node</param>
+		/// <param name="streamType">to use for the metadata</param>
+		/// <param name="smudgeCommand">to use for the metadata</param>
 		internal void AddCheckoutMetadata(Map<string, DirCacheCheckout.CheckoutMetadata> map, string path, CoreConfig.EolStreamType streamType, string smudgeCommand) {
 			if (inCore || map == null) {
 				return;
@@ -416,15 +342,10 @@ public class ResolveMerger : ThreeWayMerger {
 			map.Put(path, new DirCacheCheckout.CheckoutMetadata(streamType, smudgeCommand));
 		}
 
-		/*
-		 * Detects if CRLF conversion has been configured.
-		 * <p>
-		 * See {@link EolStreamTypeUtil#detectStreamType} for more info.
-		 *
-		 * @param attributes
-		 *            of the file for which the type is to be detected
-		 * @return the detected type
-		 */
+		/// <summary>Detects if CRLF conversion has been configured.</summary>
+		/// <param name="attributes">of the file for which the type is to be detected</param>
+		/// <returns>the detected type</returns>
+		/// <remarks>See <see cref="EolStreamTypeUtil.DetectStreamType"/> for more info.</remarks>
 		public virtual CoreConfig.EolStreamType DetectCheckoutStreamType(Attributes attributes) {
 			if (inCore) {
 				return null;
@@ -446,21 +367,14 @@ public class ResolveMerger : ThreeWayMerger {
 			}
 		}
 
-		/*
-		 * Marks the given path as modified in the operation.
-		 *
-		 * @param path
-		 *            to mark as modified
-		 */
+		/// <summary>Marks the given path as modified in the operation.</summary>
+		/// <param name="path">to mark as modified</param>
 		public virtual void MarkAsModified(string path) {
 			result.modifiedFiles.Add(path);
 		}
 
-		/*
-		 * Gets the list of files which were modified in this operation.
-		 *
-		 * @return the list
-		 */
+		/// <summary>Gets the list of files which were modified in this operation.</summary>
+		/// <value>the list</value>
 		public virtual List<string> ModifiedFiles => result.modifiedFiles;
 
 		internal void Checkout() {
@@ -477,15 +391,13 @@ public class ResolveMerger : ThreeWayMerger {
 			}
 		}
 
-		/*
-		 * Reverts any uncommitted changes in the worktree. We know that for all
-		 * modified or deleted files the old content was in the old index and
-		 * the index contained only stage 0. In case of inCore operation just
-		 * clear the history of modified files.
-		 *
-		 * @throws IOException
-		 *             in case the cleaning up failed
-		 */
+		/// <summary>
+		/// Reverts any uncommitted changes in the worktree. We know that for all
+		/// modified or deleted files the old content was in the old index and
+		/// the index contained only stage 0. In case of inCore operation just
+		/// clear the history of modified files.
+		/// </summary>
+		/// <exception cref="System.IO.IOException">in case the cleaning up failed</exception>
 		public virtual void RevertModifiedFiles() {
 			if (inCore) {
 				result.modifiedFiles.Clear();
@@ -519,21 +431,12 @@ public class ResolveMerger : ThreeWayMerger {
 			}
 		}
 
-		/*
-		 * Updates the file in the checkout with the given content.
-		 *
-		 * @param inputStream
-		 *            the content to be updated
-		 * @param streamType
-		 *            for parsing the content
-		 * @param smudgeCommand
-		 *            for formatting the content
-		 * @param path
-		 *            of the file to be updated, relative to the working tree
-		 * @throws IOException
-		 *             if the file cannot be updated
-		 * @since 8.1
-		 */
+		/// <summary>Updates the file in the checkout with the given content.</summary>
+		/// <param name="inputStream">the content to be updated</param>
+		/// <param name="streamType">for parsing the content</param>
+		/// <param name="smudgeCommand">for formatting the content</param>
+		/// <param name="path">of the file to be updated, relative to the working tree</param>
+		/// <exception cref="System.IO.IOException">if the file cannot be updated</exception>
 		public virtual void UpdateFileWithContent(DirCacheCheckout.StreamSupplier inputStream, CoreConfig.EolStreamType streamType, string smudgeCommand, string path) {
 			if (inCore) {
 				return;
@@ -541,73 +444,50 @@ public class ResolveMerger : ThreeWayMerger {
 			checkout.DoCheckout(inputStream, new DirCacheCheckout.CheckoutMetadata(streamType, smudgeCommand), path);
 		}
 
-		/*
-		 * Updates the file in the checkout with the given content.
-		 *
-		 * @param inputStream
-		 *            the content to be updated
-		 * @param streamType
-		 *            for parsing the content
-		 * @param smudgeCommand
-		 *            for formatting the content
-		 * @param path
-		 *            of the file to be updated
-		 * @param file
-		 *            ignored; the target file is resolved from {@code path}
-		 *            under the repository working tree
-		 * @throws IOException
-		 *             if the file cannot be updated
-		 * @deprecated use
-		 *             {@link #updateFileWithContent(StreamSupplier, EolStreamType, String, String)}
-		 *             instead
-		 */
+		/// <summary>Updates the file in the checkout with the given content.</summary>
+		/// <param name="inputStream">the content to be updated</param>
+		/// <param name="streamType">for parsing the content</param>
+		/// <param name="smudgeCommand">for formatting the content</param>
+		/// <param name="path">of the file to be updated</param>
+		/// <param name="file">
+		/// ignored; the target file is resolved from <c>path</c>
+		///            under the repository working tree
+		/// </param>
+		/// <exception cref="System.IO.IOException">if the file cannot be updated</exception>
+		/// <remarks>
+		/// Deprecated. use
+		///             <see cref="ResolveMerger.WorkTreeUpdater.UpdateFileWithContent"/>
+		///             instead
+		/// </remarks>
 		public virtual void UpdateFileWithContent(DirCacheCheckout.StreamSupplier inputStream, CoreConfig.EolStreamType streamType, string smudgeCommand, string path, File file) {
 			UpdateFileWithContent(inputStream, streamType, smudgeCommand, path);
 		}
 
-		/*
-		 * Creates a path with the given content, and adds it to the specified
-		 * stage to the index builder.
-		 *
-		 * @param input
-		 *            the content to be updated
-		 * @param path
-		 *            of the file to be updated
-		 * @param fileMode
-		 *            of the modified file
-		 * @param entryStage
-		 *            of the new entry
-		 * @param lastModified
-		 *            instant of the modified file
-		 * @param len
-		 *            of the content
-		 * @param lfsAttribute
-		 *            for checking for LFS enablement
-		 * @return the entry which was added to the index
-		 * @throws IOException
-		 *             if inserting the content fails
-		 */
+		/// <summary>
+		/// Creates a path with the given content, and adds it to the specified
+		/// stage to the index builder.
+		/// </summary>
+		/// <param name="input">the content to be updated</param>
+		/// <param name="path">of the file to be updated</param>
+		/// <param name="fileMode">of the modified file</param>
+		/// <param name="entryStage">of the new entry</param>
+		/// <param name="lastModified">instant of the modified file</param>
+		/// <param name="len">of the content</param>
+		/// <param name="lfsAttribute">for checking for LFS enablement</param>
+		/// <returns>the entry which was added to the index</returns>
+		/// <exception cref="System.IO.IOException">if inserting the content fails</exception>
 		public virtual DirCacheEntry InsertToIndex(InputStream input, byte[] path, FileMode fileMode, int entryStage, Instant lastModified, int len, Attribute lfsAttribute) {
 			return AddExistingToIndex(InsertResult(input, lfsAttribute, len), path, fileMode, entryStage, lastModified, len);
 		}
 
-		/*
-		 * Adds a path with the specified stage to the index builder.
-		 *
-		 * @param objectId
-		 *            of the existing object to add
-		 * @param path
-		 *            of the modified file
-		 * @param fileMode
-		 *            of the modified file
-		 * @param entryStage
-		 *            of the new entry
-		 * @param lastModified
-		 *            instant of the modified file
-		 * @param len
-		 *            of the modified file content
-		 * @return the entry which was added to the index
-		 */
+		/// <summary>Adds a path with the specified stage to the index builder.</summary>
+		/// <param name="objectId">of the existing object to add</param>
+		/// <param name="path">of the modified file</param>
+		/// <param name="fileMode">of the modified file</param>
+		/// <param name="entryStage">of the new entry</param>
+		/// <param name="lastModified">instant of the modified file</param>
+		/// <param name="len">of the modified file content</param>
+		/// <returns>the entry which was added to the index</returns>
 		public virtual DirCacheEntry AddExistingToIndex(ObjectId objectId, byte[] path, FileMode fileMode, int entryStage, Instant lastModified, int len) {
 			DirCacheEntry dce = new DirCacheEntry(path, entryStage);
 			dce.FileMode = fileMode;
@@ -627,31 +507,29 @@ public class ResolveMerger : ThreeWayMerger {
 			}
 		}
 
-		/*
-		 * Gets the non-null repository instance of this
-		 * {@link WorkTreeUpdater}.
-		 *
-		 * @return non-null repository instance
-		 * @throws NullPointerException
-		 *             if the handler was constructed without a repository.
-		 */
+		/// <summary>
+		/// Gets the non-null repository instance of this
+		/// <see cref="ResolveMerger.WorkTreeUpdater"/>.
+		/// </summary>
+		/// <returns>non-null repository instance</returns>
+		/// <exception cref="System.NullReferenceException">if the handler was constructed without a repository.</exception>
 		internal global::NGit.Repository NonNullRepo() {
 			return Objects.RequireNonNull<global::NGit.Repository>(repo, new SupplierLambda<string>(() => JGitText.Get().repositoryIsRequired));
 		}
 	}
 
-	/*
-	 * If the merge fails (means: not stopped because of unresolved conflicts)
-	 * this enum is used to explain why it failed
-	 */
+	/// <summary>
+	/// If the merge fails (means: not stopped because of unresolved conflicts)
+	/// this enum is used to explain why it failed
+	/// </summary>
 	public class MergeFailureReason : Sharpen.Enum {
-		/* the merge failed because of a dirty index */
+		/// <summary>the merge failed because of a dirty index</summary>
 		public static readonly MergeFailureReason DIRTY_INDEX = (MergeFailureReason)new MergeFailureReason().Init("DIRTY_INDEX", 0);
 
-		/* the merge failed because of a dirty workingtree */
+		/// <summary>the merge failed because of a dirty workingtree</summary>
 		public static readonly MergeFailureReason DIRTY_WORKTREE = (MergeFailureReason)new MergeFailureReason().Init("DIRTY_WORKTREE", 1);
 
-		/* the merge failed because of a file could not be deleted */
+		/// <summary>the merge failed because of a file could not be deleted</summary>
 		public static readonly MergeFailureReason COULD_NOT_DELETE = (MergeFailureReason)new MergeFailureReason().Init("COULD_NOT_DELETE", 2);
 
 		private static readonly MergeFailureReason[] values_ = { DIRTY_INDEX, DIRTY_WORKTREE, COULD_NOT_DELETE };
@@ -665,149 +543,91 @@ public class ResolveMerger : ThreeWayMerger {
 		}
 	}
 
-	/*
-	 * The tree walk which we'll iterate over to merge entries.
-	 *
-	 * @since 3.4
-	 */
+	/// <summary>The tree walk which we'll iterate over to merge entries.</summary>
 	protected internal NameConflictTreeWalk tw;
 
-	/*
-	 * string versions of a list of commit SHA1s
-	 *
-	 * @since 3.0
-	 */
+	/// <summary>string versions of a list of commit SHA1s</summary>
 	protected internal string[] commitNames;
 
-	/*
-	 * Index of the base tree within the {@link #tw tree walk}.
-	 *
-	 * @since 3.4
-	 */
+	/// <summary>Index of the base tree within the <see cref="ResolveMerger.tw">tree walk</see>.</summary>
 	protected internal const int T_BASE = 0;
 
-	/*
-	 * Index of our tree in withthe {@link #tw tree walk}.
-	 *
-	 * @since 3.4
-	 */
+	/// <summary>Index of our tree in withthe <see cref="ResolveMerger.tw">tree walk</see>.</summary>
 	protected internal const int T_OURS = 1;
 
-	/*
-	 * Index of their tree within the {@link #tw tree walk}.
-	 *
-	 * @since 3.4
-	 */
+	/// <summary>Index of their tree within the <see cref="ResolveMerger.tw">tree walk</see>.</summary>
 	protected internal const int T_THEIRS = 2;
 
-	/*
-	 * Index of the index tree within the {@link #tw tree walk}.
-	 *
-	 * @since 3.4
-	 */
+	/// <summary>Index of the index tree within the <see cref="ResolveMerger.tw">tree walk</see>.</summary>
 	protected internal const int T_INDEX = 3;
 
-	/*
-	 * Index of the working directory tree within the {@link #tw tree walk}.
-	 *
-	 * @since 3.4
-	 */
+	/// <summary>Index of the working directory tree within the <see cref="ResolveMerger.tw">tree walk</see>.</summary>
 	protected internal const int T_FILE = 4;
 
-	/*
-	 * Handler for repository I/O actions.
-	 *
-	 * @since 6.3
-	 */
+	/// <summary>Handler for repository I/O actions.</summary>
 	protected internal ResolveMerger.WorkTreeUpdater workTreeUpdater;
 
-	/*
-	 * merge result as tree
-	 *
-	 * @since 3.0
-	 */
+	/// <summary>merge result as tree</summary>
 	protected internal ObjectId resultTree;
 
-	/*
-	 * Files modified during this operation. Note this list is only updated after a successful write.
-	 */
+	/// <summary>
+	/// Files modified during this operation. Note this list is only updated after a successful write.
+	/// </summary>
 	protected internal List<string> modifiedFiles = new ArrayList<string>();
 
-	/*
-	 * Paths that could not be merged by this merger because of an unsolvable
-	 * conflict.
-	 *
-	 * @since 3.4
-	 */
+	/// <summary>
+	/// Paths that could not be merged by this merger because of an unsolvable
+	/// conflict.
+	/// </summary>
 	protected internal List<string> unmergedPaths = new ArrayList<string>();
 
-	/*
-	 * Low-level textual merge results. Will be passed on to the callers in case
-	 * of conflicts.
-	 *
-	 * @since 3.4
-	 */
+	/// <summary>
+	/// Low-level textual merge results. Will be passed on to the callers in case
+	/// of conflicts.
+	/// </summary>
 	protected internal Map<string, MergeResult> mergeResults = new HashMap<string, MergeResult>();
 
-	/*
-	 * Paths for which the merge failed altogether.
-	 *
-	 * @since 3.4
-	 */
+	/// <summary>Paths for which the merge failed altogether.</summary>
 	protected internal Map<string, ResolveMerger.MergeFailureReason> failingPaths = new HashMap<string, ResolveMerger.MergeFailureReason>();
 
-	/*
-	 * Updated as we merge entries of the tree walk. Tells us whether we should
-	 * recurse into the entry if it is a subtree.
-	 *
-	 * @since 3.4
-	 */
+	/// <summary>
+	/// Updated as we merge entries of the tree walk. Tells us whether we should
+	/// recurse into the entry if it is a subtree.
+	/// </summary>
 	protected internal bool enterSubtree;
 
-	/*
-	 * Set to true if this merge should work in-memory. The repos dircache and
-	 * workingtree are not touched by this method. Eventually needed files are
-	 * created as temporary files and a new empty, in-memory dircache will be
-	 * used instead the repo's one. Often used for bare repos where the repo
-	 * doesn't even have a workingtree and dircache.
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// Set to true if this merge should work in-memory. The repos dircache and
+	/// workingtree are not touched by this method. Eventually needed files are
+	/// created as temporary files and a new empty, in-memory dircache will be
+	/// used instead the repo's one. Often used for bare repos where the repo
+	/// doesn't even have a workingtree and dircache.
+	/// </summary>
 	protected internal bool inCore;
 
-	/*
-	 * Directory cache
-	 * @since 3.0
-	 */
+	/// <summary>Directory cache</summary>
 	protected internal DirCache dircache;
 
-	/*
-	 * The iterator to access the working tree. If set to <code>null</code> this
-	 * merger will not touch the working tree.
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// The iterator to access the working tree. If set to <c>null</c> this
+	/// merger will not touch the working tree.
+	/// </summary>
 	protected internal WorkingTreeIterator workingTreeIterator;
 
-	/*
-	 * our merge algorithm
-	 * @since 3.0
-	 */
+	/// <summary>our merge algorithm</summary>
 	protected internal MergeAlgorithm mergeAlgorithm;
 
 	private MergeCommand.ConflictStyle conflictStyle;
 
 	private readonly CheckoutLimiter mergeBufferLimiter;
 
-	/*
-	 * The {@link ContentMergeStrategy} to use for "resolve" and "recursive"
-	 * merges.
-	 */
+	/// <summary>
+	/// The <see cref="global::NGit.Merge.ContentMergeStrategy"/> to use for "resolve" and "recursive"
+	/// merges.
+	/// </summary>
 	private global::NGit.Merge.ContentMergeStrategy contentStrategy = global::NGit.Merge.ContentMergeStrategy.CONFLICT;
 
-	/*
-	 * The {@link AttributesNodeProvider} to use while merging trees.
-	 *
-	 * @since 6.10.1
-	 */
+	/// <summary>The <see cref="AttributesNodeProvider"/> to use while merging trees.</summary>
 	protected internal AttributesNodeProvider attributesNodeProvider;
 
 	private static MergeAlgorithm GetMergeAlgorithm(Config config) {
@@ -820,14 +640,9 @@ public class ResolveMerger : ThreeWayMerger {
 		//$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 	}
 
-	/*
-	 * Constructor for ResolveMerger.
-	 *
-	 * @param local
-	 *            the {@link org.eclipse.jgit.lib.Repository}.
-	 * @param inCore
-	 *            a boolean.
-	 */
+	/// <summary>Constructor for ResolveMerger.</summary>
+	/// <param name="local">the <see cref="global::NGit.Repository"/>.</param>
+	/// <param name="inCore">a boolean.</param>
 	protected internal ResolveMerger(global::NGit.Repository local, bool inCore) : base(local) {
 		Config config = local.GetConfig();
 		mergeAlgorithm = GetMergeAlgorithm(config);
@@ -837,24 +652,14 @@ public class ResolveMerger : ThreeWayMerger {
 		mergeBufferLimiter = CheckoutLimiter.Create(local.CheckoutLimits);
 	}
 
-	/*
-	 * Constructor for ResolveMerger.
-	 *
-	 * @param local
-	 *            the {@link org.eclipse.jgit.lib.Repository}.
-	 */
+	/// <summary>Constructor for ResolveMerger.</summary>
+	/// <param name="local">the <see cref="global::NGit.Repository"/>.</param>
 	protected internal ResolveMerger(global::NGit.Repository local) : this(local, false) {
 	}
 
-	/*
-	 * Constructor for ResolveMerger.
-	 *
-	 * @param inserter
-	 *            an {@link org.eclipse.jgit.lib.ObjectInserter} object.
-	 * @param config
-	 *            the repository configuration
-	 * @since 4.8
-	 */
+	/// <summary>Constructor for ResolveMerger.</summary>
+	/// <param name="inserter">an <see cref="global::NGit.ObjectInserter"/> object.</param>
+	/// <param name="config">the repository configuration</param>
 	protected internal ResolveMerger(global::NGit.ObjectInserter inserter, Config config) : base(inserter) {
 		mergeAlgorithm = GetMergeAlgorithm(config);
 		conflictStyle = GetConflictStyle(config);
@@ -863,35 +668,19 @@ public class ResolveMerger : ThreeWayMerger {
 		mergeBufferLimiter = CheckoutLimiter.Create(CheckoutLimits.UNLIMITED);
 	}
 
-	/*
-	 * Retrieves the content merge strategy for content conflicts.
-	 *
-	 * @return the {@link ContentMergeStrategy} in effect
-	 * @since 5.12
-	 */
+	/// <summary>Retrieves the content merge strategy for content conflicts.</summary>
+	/// <value>the <see cref="global::NGit.Merge.ContentMergeStrategy"/> in effect</value>
 	public virtual global::NGit.Merge.ContentMergeStrategy ContentMergeStrategy {
 		get {
 			return contentStrategy;
 		}
-		/*
-		 * Sets the content merge strategy for content conflicts.
-		 *
-		 * @param strategy
-		 *            {@link ContentMergeStrategy} to use
-		 * @since 5.12
-		 */
 		set {
 			contentStrategy = value == null ? global::NGit.Merge.ContentMergeStrategy.CONFLICT : value;
 		}
 	}
 
-	/*
-	 * Sets the conflict style to be used when formatting merge conflicts.
-	 *
-	 * @param conflictStyle
-	 *            a {@link org.eclipse.jgit.api.MergeCommand.ConflictStyle}
-	 * @since 7.6
-	 */
+	/// <summary>Sets the conflict style to be used when formatting merge conflicts.</summary>
+	/// <param name="conflictStyle">a <see cref="MergeCommand.ConflictStyle"/></param>
 	public virtual void SetConflictStyle(MergeCommand.ConflictStyle conflictStyle) {
 		this.conflictStyle = conflictStyle;
 	}
@@ -904,21 +693,13 @@ public class ResolveMerger : ThreeWayMerger {
 		return MergeTrees(MergeBase(), sourceTrees[0], sourceTrees[1], false);
 	}
 
-	/*
-	 * adds a new path with the specified stage to the index builder
-	 *
-	 * @param path
-	 *            the new path
-	 * @param p
-	 *            canonical tree parser
-	 * @param stage
-	 *            the stage
-	 * @param lastModified
-	 *            lastModified attribute of the file
-	 * @param len
-	 *            file length
-	 * @return the entry which was added to the index
-	 */
+	/// <summary>adds a new path with the specified stage to the index builder</summary>
+	/// <param name="path">the new path</param>
+	/// <param name="p">canonical tree parser</param>
+	/// <param name="stage">the stage</param>
+	/// <param name="lastModified">lastModified attribute of the file</param>
+	/// <param name="len">file length</param>
+	/// <returns>the entry which was added to the index</returns>
 	private DirCacheEntry Add(byte[] path, CanonicalTreeParser p, int stage, Instant lastModified, long len) {
 		if (p != null && !p.EntryFileMode.Equals(FileMode.TREE)) {
 			return workTreeUpdater.AddExistingToIndex(p.GetEntryObjectId(), path, p.EntryFileMode, stage, lastModified, (int)len);
@@ -926,52 +707,41 @@ public class ResolveMerger : ThreeWayMerger {
 		return null;
 	}
 
-	/*
-	 * Adds the conflict stages for the current path of {@link #tw} to the index
-	 * builder and returns the "theirs" stage; if present.
-	 *
-	 * @param base
-	 *            of the conflict
-	 * @param ours
-	 *            of the conflict
-	 * @param theirs
-	 *            of the conflict
-	 * @return the {@link DirCacheEntry} for the "theirs" stage, or {@code null}
-	 */
+	/// <summary>
+	/// Adds the conflict stages for the current path of <see cref="ResolveMerger.tw"/> to the index
+	/// builder and returns the "theirs" stage; if present.
+	/// </summary>
+	/// <param name="base">of the conflict</param>
+	/// <param name="ours">of the conflict</param>
+	/// <param name="theirs">of the conflict</param>
+	/// <returns>the <see cref="DirCacheEntry"/> for the "theirs" stage, or <c>null</c></returns>
 	private DirCacheEntry AddConflict(CanonicalTreeParser @base, CanonicalTreeParser ours, CanonicalTreeParser theirs) {
 		Add(tw.RawPath, @base, DirCacheEntry.STAGE_1, Instant.EPOCH, 0);
 		Add(tw.RawPath, ours, DirCacheEntry.STAGE_2, Instant.EPOCH, 0);
 		return Add(tw.RawPath, theirs, DirCacheEntry.STAGE_3, Instant.EPOCH, 0);
 	}
 
-	/*
-	 * adds a entry to the index builder which is a copy of the specified
-	 * DirCacheEntry
-	 *
-	 * @param e
-	 *            the entry which should be copied
-	 *
-	 * @return the entry which was added to the index
-	 */
+	/// <summary>
+	/// adds a entry to the index builder which is a copy of the specified
+	/// DirCacheEntry
+	/// </summary>
+	/// <param name="e">the entry which should be copied</param>
+	/// <returns>the entry which was added to the index</returns>
 	private DirCacheEntry Keep(DirCacheEntry e) {
 		return workTreeUpdater.AddExistingToIndex(e.ObjectId, e.RawPath, e.FileMode, e.Stage, e.LastModifiedInstant, e.Length);
 	}
 
-	/*
-	 * Adds a {@link DirCacheEntry} for direct checkout and remembers its
-	 * {@link CheckoutMetadata}.
-	 *
-	 * @param path
-	 *            of the entry
-	 * @param entry
-	 *            to add
-	 * @param attributes
-	 *            the {@link Attributes} of the trees. Must not be retained
-	 *            outside of the scope of the method invocation
-	 * @throws IOException
-	 *             if the {@link CheckoutMetadata} cannot be determined
-	 * @since 7.8
-	 */
+	/// <summary>
+	/// Adds a <see cref="DirCacheEntry"/> for direct checkout and remembers its
+	/// <see cref="DirCacheCheckout.CheckoutMetadata"/>.
+	/// </summary>
+	/// <param name="path">of the entry</param>
+	/// <param name="entry">to add</param>
+	/// <param name="attributes">
+	/// the <see cref="Attributes"/> of the trees. Must not be retained
+	///            outside of the scope of the method invocation
+	/// </param>
+	/// <exception cref="System.IO.IOException">if the <see cref="DirCacheCheckout.CheckoutMetadata"/> cannot be determined</exception>
 	protected internal virtual void AddToCheckout(string path, DirCacheEntry entry, MergeAttributes attributes) {
 		CoreConfig.EolStreamType cleanupStreamType = workTreeUpdater.DetectCheckoutStreamType(attributes.Ours());
 		string cleanupSmudgeCommand = tw.GetSmudgeCommand(attributes.Ours());
@@ -980,20 +750,14 @@ public class ResolveMerger : ThreeWayMerger {
 		workTreeUpdater.AddToCheckout(path, entry, cleanupStreamType, cleanupSmudgeCommand, checkoutStreamType, checkoutSmudgeCommand);
 	}
 
-	/*
-	 * Remember a path for deletion, and remember its {@link CheckoutMetadata}
-	 * in case it has to be restored in the cleanUp.
-	 *
-	 * @param path
-	 *            of the entry
-	 * @param isFile
-	 *            whether it is a file
-	 * @param attributes
-	 *            to use for determining the {@link CheckoutMetadata}
-	 * @throws IOException
-	 *             if the {@link CheckoutMetadata} cannot be determined
-	 * @since 5.1
-	 */
+	/// <summary>
+	/// Remember a path for deletion, and remember its <see cref="DirCacheCheckout.CheckoutMetadata"/>
+	/// in case it has to be restored in the cleanUp.
+	/// </summary>
+	/// <param name="path">of the entry</param>
+	/// <param name="isFile">whether it is a file</param>
+	/// <param name="attributes">to use for determining the <see cref="DirCacheCheckout.CheckoutMetadata"/></param>
+	/// <exception cref="System.IO.IOException">if the <see cref="DirCacheCheckout.CheckoutMetadata"/> cannot be determined</exception>
 	protected internal virtual void AddDeletion(string path, bool isFile, Attributes attributes) {
 		if (db == null || NonNullRepo().IsBare || !isFile) {
 			return;
@@ -1004,52 +768,52 @@ public class ResolveMerger : ThreeWayMerger {
 		workTreeUpdater.DeleteFile(path, file, streamType, smudgeCommand);
 	}
 
-	/*
-	 * Processes one path and tries to merge taking git attributes in account.
-	 * This method will do all trivial (not content) merges and will also detect
-	 * if a merge will fail. The merge will fail when one of the following is
-	 * true
-	 * <ul>
-	 * <li>the index entry does not match the entry in ours. When merging one
-	 * branch into the current HEAD, ours will point to HEAD and theirs will
-	 * point to the other branch. It is assumed that the index matches the HEAD
-	 * because it will only not match HEAD if it was populated before the merge
-	 * operation. But the merge commit should not accidentally contain
-	 * modifications done before the merge. Check the <a href=
-	 * "http://www.kernel.org/pub/software/scm/git/docs/git-read-tree.html#_3_way_merge"
-	 * >git read-tree</a> documentation for further explanations.</li>
-	 * <li>A conflict was detected and the working-tree file is dirty. When a
-	 * conflict is detected the content-merge algorithm will try to write a
-	 * merged version into the working-tree. If the file is dirty we would
-	 * override unsaved data.</li>
-	 * </ul>
-	 *
-	 * @param base
-	 *            the common base for ours and theirs
-	 * @param ours
-	 *            the ours side of the merge. When merging a branch into the
-	 *            HEAD ours will point to HEAD
-	 * @param theirs
-	 *            the theirs side of the merge. When merging a branch into the
-	 *            current HEAD theirs will point to the branch which is merged
-	 *            into HEAD.
-	 * @param index
-	 *            the index entry
-	 * @param work
-	 *            the file in the working tree
-	 * @param ignoreConflicts
-	 *            see
-	 *            {@link org.eclipse.jgit.merge.ResolveMerger#mergeTrees(AbstractTreeIterator, RevTree, RevTree, boolean)}
-	 * @param attributes
-	 *            the {@link Attributes} for the three trees. Must not be
-	 *            retained outside of the scope of the method invocation
-	 * @return <code>false</code> if the merge will fail because the index entry
-	 *         didn't match ours or the working-dir file was dirty and a
-	 *         conflict occurred
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 7.8
-	 */
+	/// <summary>
+	/// Processes one path and tries to merge taking git attributes in account.
+	/// This method will do all trivial (not content) merges and will also detect
+	/// if a merge will fail. The merge will fail when one of the following is
+	/// true
+	/// </summary>
+	/// <param name="base">the common base for ours and theirs</param>
+	/// <param name="ours">
+	/// the ours side of the merge. When merging a branch into the
+	///            HEAD ours will point to HEAD
+	/// </param>
+	/// <param name="theirs">
+	/// the theirs side of the merge. When merging a branch into the
+	///            current HEAD theirs will point to the branch which is merged
+	///            into HEAD.
+	/// </param>
+	/// <param name="index">the index entry</param>
+	/// <param name="work">the file in the working tree</param>
+	/// <param name="ignoreConflicts">
+	/// see
+	///            <see cref="ResolveMerger.MergeTrees"/>
+	/// </param>
+	/// <param name="attributes">
+	/// the <see cref="Attributes"/> for the three trees. Must not be
+	///            retained outside of the scope of the method invocation
+	/// </param>
+	/// <returns>
+	/// <c>false</c> if the merge will fail because the index entry
+	///         didn't match ours or the working-dir file was dirty and a
+	///         conflict occurred
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>the index entry does not match the entry in ours. When merging one
+	/// branch into the current HEAD, ours will point to HEAD and theirs will
+	/// point to the other branch. It is assumed that the index matches the HEAD
+	/// because it will only not match HEAD if it was populated before the merge
+	/// operation. But the merge commit should not accidentally contain
+	/// modifications done before the merge. Check the <see href="http://www.kernel.org/pub/software/scm/git/docs/git-read-tree.html#_3_way_merge">git read-tree</see> documentation for further explanations.</description></item>
+	/// <item><description>A conflict was detected and the working-tree file is dirty. When a
+	/// conflict is detected the content-merge algorithm will try to write a
+	/// merged version into the working-tree. If the file is dirty we would
+	/// override unsaved data.</description></item>
+	/// </list>
+	/// </remarks>
 	protected internal virtual bool ProcessEntry(CanonicalTreeParser @base, CanonicalTreeParser ours, CanonicalTreeParser theirs, DirCacheBuildIterator index, WorkingTreeIterator work, bool ignoreConflicts, MergeAttributes attributes) {
 		enterSubtree = true;
 		int modeO = tw.GetRawMode(T_OURS);
@@ -1411,29 +1175,22 @@ public class ResolveMerger : ThreeWayMerger {
 		return new MergeResult(Collections.ListOf<Sequence>(Arrays.AsList<SubmoduleConflict>(new SubmoduleConflict(@base == null ? null : @base.GetEntryObjectId()), new SubmoduleConflict(ours == null ? null : ours.GetEntryObjectId()), new SubmoduleConflict(theirs == null ? null : theirs.GetEntryObjectId()))));
 	}
 
-	/*
-	 * Does the content merge. The three texts base, ours and theirs are
-	 * specified with {@link CanonicalTreeParser}. If any of the parsers is
-	 * specified as <code>null</code> then an empty text will be used instead.
-	 *
-	 * @param base
-	 *            used to parse base tree
-	 * @param ours
-	 *            used to parse ours tree
-	 * @param theirs
-	 *            used to parse theirs tree
-	 * @param attributes
-	 *            attributes for the different stages. Must not be retained
-	 *            outside of the scope of the method invocation
-	 * @param strategy
-	 *            merge strategy
-	 *
-	 * @return the result of the content merge
-	 * @throws BinaryBlobException
-	 *             if any of the blobs looks like a binary blob
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Does the content merge. The three texts base, ours and theirs are
+	/// specified with <see cref="CanonicalTreeParser"/>. If any of the parsers is
+	/// specified as <c>null</c> then an empty text will be used instead.
+	/// </summary>
+	/// <param name="base">used to parse base tree</param>
+	/// <param name="ours">used to parse ours tree</param>
+	/// <param name="theirs">used to parse theirs tree</param>
+	/// <param name="attributes">
+	/// attributes for the different stages. Must not be retained
+	///            outside of the scope of the method invocation
+	/// </param>
+	/// <param name="strategy">merge strategy</param>
+	/// <returns>the result of the content merge</returns>
+	/// <exception cref="BinaryBlobException">if any of the blobs looks like a binary blob</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private MergeResult ContentMerge(CanonicalTreeParser @base, CanonicalTreeParser ours, CanonicalTreeParser theirs, MergeAttributes attributes, global::NGit.Merge.ContentMergeStrategy strategy) {
 		// TW: The attributes here are used to determine the LFS smudge filter.
 		// Is doing a content merge on LFS items really a good idea??
@@ -1498,25 +1255,18 @@ public class ResolveMerger : ThreeWayMerger {
 		return isDirty;
 	}
 
-	/*
-	 * Updates the index after a content merge has happened. If no conflict has
-	 * occurred this includes persisting the merged content to the object
-	 * database. In case of conflicts this method takes care to write the
-	 * correct stages to the index.
-	 *
-	 * @param base
-	 *            used to parse base tree
-	 * @param ours
-	 *            used to parse ours tree
-	 * @param theirs
-	 *            used to parse theirs tree
-	 * @param result
-	 *            merge result
-	 * @param attributes
-	 *            the file's attributes
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Updates the index after a content merge has happened. If no conflict has
+	/// occurred this includes persisting the merged content to the object
+	/// database. In case of conflicts this method takes care to write the
+	/// correct stages to the index.
+	/// </summary>
+	/// <param name="base">used to parse base tree</param>
+	/// <param name="ours">used to parse ours tree</param>
+	/// <param name="theirs">used to parse theirs tree</param>
+	/// <param name="result">merge result</param>
+	/// <param name="attributes">the file's attributes</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private void UpdateIndex(CanonicalTreeParser @base, CanonicalTreeParser ours, CanonicalTreeParser theirs, MergeResult result, Attributes attributes) {
 		TemporaryBuffer rawMerged = null;
 		try {
@@ -1546,17 +1296,11 @@ public class ResolveMerger : ThreeWayMerger {
 		}
 	}
 
-	/*
-	 * Writes merged file content to the working tree.
-	 *
-	 * @param rawMerged
-	 *            the raw merged content
-	 * @param attributes
-	 *            the files .gitattributes entries
-	 * @return the working tree file to which the merged content was written.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Writes merged file content to the working tree.</summary>
+	/// <param name="rawMerged">the raw merged content</param>
+	/// <param name="attributes">the files .gitattributes entries</param>
+	/// <returns>the working tree file to which the merged content was written.</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private File WriteMergedFile(TemporaryBuffer rawMerged, Attributes attributes) {
 		File workTree = NonNullRepo().WorkTree;
 		string gitPath = tw.PathString;
@@ -1591,22 +1335,19 @@ public class ResolveMerger : ThreeWayMerger {
 		return buf;
 	}
 
-	/*
-	 * Try to merge filemodes. If only ours or theirs have changed the mode
-	 * (compared to base) we choose that one. If ours and theirs have equal
-	 * modes return that one. If also that is not the case the modes are not
-	 * mergeable. Return {@link FileMode#MISSING} int that case.
-	 *
-	 * @param modeB
-	 *            filemode found in BASE
-	 * @param modeO
-	 *            filemode found in OURS
-	 * @param modeT
-	 *            filemode found in THEIRS
-	 *
-	 * @return the merged filemode or {@link FileMode#MISSING} in case of a
-	 *         conflict
-	 */
+	/// <summary>
+	/// Try to merge filemodes. If only ours or theirs have changed the mode
+	/// (compared to base) we choose that one. If ours and theirs have equal
+	/// modes return that one. If also that is not the case the modes are not
+	/// mergeable. Return <see cref="FileMode.MISSING"/> int that case.
+	/// </summary>
+	/// <param name="modeB">filemode found in BASE</param>
+	/// <param name="modeO">filemode found in OURS</param>
+	/// <param name="modeT">filemode found in THEIRS</param>
+	/// <returns>
+	/// the merged filemode or <see cref="FileMode.MISSING"/> in case of a
+	///         conflict
+	/// </returns>
 	private int MergeFileModes(int modeB, int modeO, int modeT) {
 		if (modeO == modeT) {
 			return modeO;
@@ -1641,166 +1382,145 @@ public class ResolveMerger : ThreeWayMerger {
 
 	public override ObjectId ResultTreeId => (resultTree == null) ? null : resultTree.ToObjectId();
 
-	/*
-	 * Get the names of the commits as they would appear in conflict markers.
-	 *
-	 * @return the names of the commits as they would appear in conflict
-	 *         markers.
-	 */
+	/// <summary>Get the names of the commits as they would appear in conflict markers.</summary>
+	/// <value>
+	/// the names of the commits as they would appear in conflict
+	///         markers.
+	/// </value>
 	public virtual string[] CommitNames {
 		get {
 			return commitNames;
 		}
-		/*
-		 * Set the names of the commits as they would appear in conflict markers
-		 *
-		 * @param commitNames
-		 *            the names of the commits as they would appear in conflict
-		 *            markers
-		 */
 		set {
 			this.commitNames = value;
 		}
 	}
 
-	/*
-	 * Get the paths with conflicts. This is a subset of the files listed by
-	 * {@link #getModifiedFiles()}
-	 *
-	 * @return the paths with conflicts. This is a subset of the files listed by
-	 *         {@link #getModifiedFiles()}
-	 */
+	/// <summary>
+	/// Get the paths with conflicts. This is a subset of the files listed by
+	/// <see cref="ResolveMerger.ModifiedFiles"/>
+	/// </summary>
+	/// <value>
+	/// the paths with conflicts. This is a subset of the files listed by
+	///         <see cref="ResolveMerger.ModifiedFiles"/>
+	/// </value>
 	public virtual List<string> UnmergedPaths => unmergedPaths;
 
-	/*
-	 * Get the paths of files which have been modified by this merge.
-	 *
-	 * @return the paths of files which have been modified by this merge. A file
-	 *         will be modified if a content-merge works on this path or if the
-	 *         merge algorithm decides to take the theirs-version. This is a
-	 *         superset of the files listed by {@link #getUnmergedPaths()}.
-	 */
+	/// <summary>Get the paths of files which have been modified by this merge.</summary>
+	/// <value>
+	/// the paths of files which have been modified by this merge. A file
+	///         will be modified if a content-merge works on this path or if the
+	///         merge algorithm decides to take the theirs-version. This is a
+	///         superset of the files listed by <see cref="ResolveMerger.UnmergedPaths"/>.
+	/// </value>
 	public virtual List<string> ModifiedFiles => workTreeUpdater != null ? workTreeUpdater.ModifiedFiles : modifiedFiles;
 
-	/*
-	 * Get a map which maps the paths of files which have to be checked out
-	 * because the merge created new fully-merged content for this file into the
-	 * index.
-	 *
-	 * @return a map which maps the paths of files which have to be checked out
-	 *         because the merge created new fully-merged content for this file
-	 *         into the index. This means: the merge wrote a new stage 0 entry
-	 *         for this path.
-	 */
+	/// <summary>
+	/// Get a map which maps the paths of files which have to be checked out
+	/// because the merge created new fully-merged content for this file into the
+	/// index.
+	/// </summary>
+	/// <value>
+	/// a map which maps the paths of files which have to be checked out
+	///         because the merge created new fully-merged content for this file
+	///         into the index. This means: the merge wrote a new stage 0 entry
+	///         for this path.
+	/// </value>
 	public virtual Map<string, DirCacheEntry> ToBeCheckedOut => workTreeUpdater.ToBeCheckedOut;
 
-	/*
-	 * Get the mergeResults
-	 *
-	 * @return the mergeResults
-	 */
+	/// <summary>Get the mergeResults</summary>
+	/// <value>the mergeResults</value>
 	public virtual Map<string, MergeResult> MergeResults => mergeResults;
 
-	/*
-	 * Get list of paths causing this merge to fail (not stopped because of a
-	 * conflict).
-	 *
-	 * @return lists paths causing this merge to fail (not stopped because of a
-	 *         conflict). <code>null</code> is returned if this merge didn't
-	 *         fail.
-	 */
+	/// <summary>
+	/// Get list of paths causing this merge to fail (not stopped because of a
+	/// conflict).
+	/// </summary>
+	/// <returns>
+	/// lists paths causing this merge to fail (not stopped because of a
+	///         conflict). <c>null</c> is returned if this merge didn't
+	///         fail.
+	/// </returns>
 	public virtual Map<string, ResolveMerger.MergeFailureReason> GetFailingPaths() {
 		return failingPaths.IsEmpty() ? null : failingPaths;
 	}
 
-	/*
-	 * Returns whether this merge failed (i.e. not stopped because of a
-	 * conflict)
-	 *
-	 * @return <code>true</code> if a failure occurred, <code>false</code>
-	 *         otherwise
-	 */
+	/// <summary>
+	/// Returns whether this merge failed (i.e. not stopped because of a
+	/// conflict)
+	/// </summary>
+	/// <returns>
+	/// <c>true</c> if a failure occurred, <c>false</c>
+	///         otherwise
+	/// </returns>
 	public virtual bool Failed() {
 		return !failingPaths.IsEmpty();
 	}
 
-	/*
-	 * Sets the DirCache which shall be used by this merger. If the DirCache is
-	 * not set explicitly and if this merger doesn't work in-core, this merger
-	 * will implicitly get and lock a default DirCache. If the DirCache is
-	 * explicitly set the caller is responsible to lock it in advance. Finally
-	 * the merger will call {@link org.eclipse.jgit.dircache.DirCache#commit()}
-	 * which requires that the DirCache is locked. If the {@link #mergeImpl()}
-	 * returns without throwing an exception the lock will be released. In case
-	 * of exceptions the caller is responsible to release the lock.
-	 *
-	 * @param dc
-	 *            the DirCache to set
-	 */
+	/// <summary>
+	/// Sets the DirCache which shall be used by this merger. If the DirCache is
+	/// not set explicitly and if this merger doesn't work in-core, this merger
+	/// will implicitly get and lock a default DirCache. If the DirCache is
+	/// explicitly set the caller is responsible to lock it in advance. Finally
+	/// the merger will call <see cref="DirCache.Commit"/>
+	/// which requires that the DirCache is locked. If the <see cref="ResolveMerger.MergeImpl"/>
+	/// returns without throwing an exception the lock will be released. In case
+	/// of exceptions the caller is responsible to release the lock.
+	/// </summary>
+	/// <param name="dc">the DirCache to set</param>
 	public virtual void SetDirCache(DirCache dc) {
 		this.dircache = dc;
 	}
 
-	/*
-	 * Sets the WorkingTreeIterator to be used by this merger. If no
-	 * WorkingTreeIterator is set this merger will ignore the working tree and
-	 * fail if a content merge is necessary.
-	 * <p>
-	 * TODO: enhance WorkingTreeIterator to support write operations. Then this
-	 * merger will be able to merge with a different working tree abstraction.
-	 *
-	 * @param workingTreeIterator
-	 *            the workingTreeIt to set
-	 */
+	/// <summary>
+	/// Sets the WorkingTreeIterator to be used by this merger. If no
+	/// WorkingTreeIterator is set this merger will ignore the working tree and
+	/// fail if a content merge is necessary.
+	/// </summary>
+	/// <param name="workingTreeIterator">the workingTreeIt to set</param>
+	/// <remarks>
+	/// TODO: enhance WorkingTreeIterator to support write operations. Then this
+	/// merger will be able to merge with a different working tree abstraction.
+	/// </remarks>
 	public virtual void SetWorkingTreeIterator(WorkingTreeIterator workingTreeIterator) {
 		this.workingTreeIterator = workingTreeIterator;
 	}
 
-	/*
-	 * Sets the {@link AttributesNodeProvider} to be used by this merger.
-	 *
-	 * @param attributesNodeProvider
-	 *            the attributeNodeProvider to set
-	 * @since 6.10.1
-	 */
+	/// <summary>Sets the <see cref="AttributesNodeProvider"/> to be used by this merger.</summary>
+	/// <param name="attributesNodeProvider">the attributeNodeProvider to set</param>
 	public virtual void SetAttributesNodeProvider(AttributesNodeProvider attributesNodeProvider) {
 		this.attributesNodeProvider = attributesNodeProvider;
 	}
 
-	/*
-	 * The resolve conflict way of three way merging
-	 *
-	 * @param baseTree
-	 *            a {@link org.eclipse.jgit.treewalk.AbstractTreeIterator}
-	 *            object.
-	 * @param headTree
-	 *            a {@link org.eclipse.jgit.revwalk.RevTree} object.
-	 * @param mergeTree
-	 *            a {@link org.eclipse.jgit.revwalk.RevTree} object.
-	 * @param ignoreConflicts
-	 *            Controls what to do in case a content-merge is done and a
-	 *            conflict is detected. The default setting for this should be
-	 *            <code>false</code>. In this case the working tree file is
-	 *            filled with new content (containing conflict markers) and the
-	 *            index is filled with multiple stages containing BASE, OURS and
-	 *            THEIRS content. Having such non-0 stages is the sign to git
-	 *            tools that there are still conflicts for that path.
-	 *            <p>
-	 *            If <code>true</code> is specified the behavior is different.
-	 *            In case a conflict is detected the working tree file is again
-	 *            filled with new content (containing conflict markers). But
-	 *            also stage 0 of the index is filled with that content. No
-	 *            other stages are filled. Means: there is no conflict on that
-	 *            path but the new content (including conflict markers) is
-	 *            stored as successful merge result. This is needed in the
-	 *            context of {@link org.eclipse.jgit.merge.RecursiveMerger}
-	 *            where when determining merge bases we don't want to deal with
-	 *            content-merge conflicts.
-	 * @return whether the trees merged cleanly
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 3.5
-	 */
+	/// <summary>The resolve conflict way of three way merging</summary>
+	/// <param name="baseTree">
+	/// a <see cref="AbstractTreeIterator"/>
+	///            object.
+	/// </param>
+	/// <param name="headTree">a <see cref="RevTree"/> object.</param>
+	/// <param name="mergeTree">a <see cref="RevTree"/> object.</param>
+	/// <param name="ignoreConflicts">
+	/// Controls what to do in case a content-merge is done and a
+	///            conflict is detected. The default setting for this should be
+	///            <c>false</c>. In this case the working tree file is
+	///            filled with new content (containing conflict markers) and the
+	///            index is filled with multiple stages containing BASE, OURS and
+	///            THEIRS content. Having such non-0 stages is the sign to git
+	///            tools that there are still conflicts for that path.
+	///            <para>
+	///            If <c>true</c> is specified the behavior is different.
+	///            In case a conflict is detected the working tree file is again
+	///            filled with new content (containing conflict markers). But
+	///            also stage 0 of the index is filled with that content. No
+	///            other stages are filled. Means: there is no conflict on that
+	///            path but the new content (including conflict markers) is
+	///            stored as successful merge result. This is needed in the
+	///            context of <see cref="RecursiveMerger"/>
+	///            where when determining merge bases we don't want to deal with
+	///            content-merge conflicts.</para>
+	/// </param>
+	/// <returns>whether the trees merged cleanly</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal virtual bool MergeTrees(AbstractTreeIterator baseTree, RevTree headTree, RevTree mergeTree, bool ignoreConflicts) {
 		try {
 			workTreeUpdater = inCore ? ResolveMerger.WorkTreeUpdater.CreateInCoreWorkTreeUpdater(db, dircache, ObjectInserter) : ResolveMerger.WorkTreeUpdater.CreateWorkTreeUpdater(db, dircache);
@@ -1857,19 +1577,14 @@ public class ResolveMerger : ThreeWayMerger {
 		}
 	}
 
-	/*
-	 * Process the given TreeWalk's entries.
-	 *
-	 * @param treeWalk
-	 *            The walk to iterate over.
-	 * @param ignoreConflicts
-	 *            see
-	 *            {@link org.eclipse.jgit.merge.ResolveMerger#mergeTrees(AbstractTreeIterator, RevTree, RevTree, boolean)}
-	 * @return Whether the trees merged cleanly.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 3.5
-	 */
+	/// <summary>Process the given TreeWalk's entries.</summary>
+	/// <param name="treeWalk">The walk to iterate over.</param>
+	/// <param name="ignoreConflicts">
+	/// see
+	///            <see cref="ResolveMerger.MergeTrees"/>
+	/// </param>
+	/// <returns>Whether the trees merged cleanly.</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal virtual bool MergeTreeWalk(TreeWalk treeWalk, bool ignoreConflicts) {
 		bool hasWorkingTreeIterator = tw.TreeCount > T_FILE;
 		bool hasAttributeNodeProvider = treeWalk.AttributesNodeProvider != null;

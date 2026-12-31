@@ -36,40 +36,38 @@ using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 using StringUtils = NGit.Util.StringUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Customized {@link SshClient} for JGit. It creates specialized
- * {@link JGitClientSession}s that know about the {@link HostConfigEntry} they
- * were created for, and it loads all KeyPair identities lazily.
- */
+/// <summary>
+/// Customized <see cref="SshClient"/> for JGit. It creates specialized
+/// <see cref="JGitClientSession"/>s that know about the <see cref="HostConfigEntry"/> they
+/// were created for, and it loads all KeyPair identities lazily.
+/// </summary>
 public class JGitSshClient : SshClient {
-	/*
-	 * We need access to this during the constructor of the ClientSession,
-	 * before setConnectAddress() can have been called. So we have to remember
-	 * it in an attribute on the SshClient, from where we can then retrieve it.
-	 */
+	/// <summary>
+	/// We need access to this during the constructor of the ClientSession,
+	/// before setConnectAddress() can have been called. So we have to remember
+	/// it in an attribute on the SshClient, from where we can then retrieve it.
+	/// </summary>
 	internal static readonly AttributeRepository.AttributeKey<HostConfigEntry> HOST_CONFIG_ENTRY = new AttributeRepository.AttributeKey<HostConfigEntry>();
 
 	internal static readonly AttributeRepository.AttributeKey<InetSocketAddress> ORIGINAL_REMOTE_ADDRESS = new AttributeRepository.AttributeKey<InetSocketAddress>();
 
-	/*
-	 * An attribute key for the comma-separated list of default preferred
-	 * authentication mechanisms.
-	 */
+	/// <summary>
+	/// An attribute key for the comma-separated list of default preferred
+	/// authentication mechanisms.
+	/// </summary>
 	public static readonly AttributeRepository.AttributeKey<string> PREFERRED_AUTHENTICATIONS = new AttributeRepository.AttributeKey<string>();
 
-	/*
-	 * An attribute key for the home directory.
-	 */
+	/// <summary>An attribute key for the home directory.</summary>
 	public static readonly AttributeRepository.AttributeKey<Path> HOME_DIRECTORY = new AttributeRepository.AttributeKey<Path>();
 
-	/*
-	 * An attribute key for storing an alternate local address to connect to if
-	 * a local forward from a ProxyJump ssh config is present. If set,
-	 * {@link #connect(HostConfigEntry, AttributeRepository, SocketAddress)}
-	 * will not connect to the address obtained from the {@link HostConfigEntry}
-	 * but to the address stored in this key (which is assumed to forward the
-	 * {@code HostConfigEntry} address).
-	 */
+	/// <summary>
+	/// An attribute key for storing an alternate local address to connect to if
+	/// a local forward from a ProxyJump ssh config is present. If set,
+	/// <see cref="JGitSshClient.Connect"/>
+	/// will not connect to the address obtained from the <see cref="HostConfigEntry"/>
+	/// but to the address stored in this key (which is assumed to forward the
+	/// <c>HostConfigEntry</c> address).
+	/// </summary>
 	public static readonly AttributeRepository.AttributeKey<SshdSocketAddress> LOCAL_FORWARD_ADDRESS = new AttributeRepository.AttributeKey<SshdSocketAddress>();
 
 	private KeyCache keyCache;
@@ -278,80 +276,55 @@ public class JGitSshClient : SshClient {
 		return CoreModuleProperties.PASSWORD_PROMPTS.RequiredDefault.IntValue();
 	}
 
-	/*
-	 * Set a cache for loaded keys. Newly discovered keys will be added when
-	 * IdentityFile host entries from the ssh config file are used during
-	 * session authentication.
-	 *
-	 * @param cache
-	 *            to use
-	 */
+	/// <summary>
+	/// Set a cache for loaded keys. Newly discovered keys will be added when
+	/// IdentityFile host entries from the ssh config file are used during
+	/// session authentication.
+	/// </summary>
+	/// <param name="cache">to use</param>
 	public virtual void SetKeyCache(KeyCache cache) {
 		keyCache = cache;
 	}
 
-	/*
-	 * Sets a {@link ProxyDataFactory} for connecting through proxies.
-	 *
-	 * @param factory
-	 *            to use, or {@code null} if proxying is not desired or
-	 *            supported
-	 */
+	/// <summary>Sets a <see cref="ProxyDataFactory"/> for connecting through proxies.</summary>
+	/// <param name="factory">
+	/// to use, or <c>null</c> if proxying is not desired or
+	///            supported
+	/// </param>
 	public virtual void SetProxyDatabase(ProxyDataFactory factory) {
 		proxyDatabase = factory;
 	}
 
-	/*
-	 * Retrieves the {@link ProxyDataFactory}.
-	 *
-	 * @return the factory, or {@code null} if none is set
-	 */
+	/// <summary>Retrieves the <see cref="ProxyDataFactory"/>.</summary>
+	/// <value>the factory, or <c>null</c> if none is set</value>
 	protected internal virtual ProxyDataFactory ProxyDatabase => proxyDatabase;
 
-	/*
-	 * Retrieves the {@link CredentialsProvider} set for this client.
-	 *
-	 * @return the provider, or {@code null} if none is set.
-	 */
+	/// <summary>Retrieves the <see cref="global::NGit.Transport.CredentialsProvider"/> set for this client.</summary>
+	/// <value>the provider, or <c>null</c> if none is set.</value>
 	public virtual global::NGit.Transport.CredentialsProvider CredentialsProvider {
 		get {
 			return credentialsProvider;
 		}
-		/*
-		 * Sets the {@link CredentialsProvider} for this client.
-		 *
-		 * @param provider
-		 *            to set
-		 */
 		set {
 			credentialsProvider = value;
 		}
 	}
 
-	/*
-	 * Retrieves the {@link KeyPasswordProvider} factory of this client.
-	 *
-	 * @return a factory to create {@link KeyPasswordProvider}s
-	 */
+	/// <summary>Retrieves the <see cref="KeyPasswordProvider"/> factory of this client.</summary>
+	/// <value>a factory to create <see cref="KeyPasswordProvider"/>s</value>
 	public virtual Supplier<KeyPasswordProvider> KeyPasswordProviderFactory {
 		get {
 			return keyPasswordProviderFactory;
 		}
-		/*
-		 * Sets a supplier for a {@link KeyPasswordProvider} for this client.
-		 *
-		 * @param factory
-		 *            to set
-		 */
 		set {
 			keyPasswordProviderFactory = value;
 		}
 	}
 
-	/*
-	 * A {@link SessionFactory} to create our own specialized
-	 * {@link JGitClientSession}s.
-	 */
+	/// <summary>
+	/// A <see cref="global::SshdSharp.Client.Session.SessionFactory"/> to create our own specialized
+	/// <see cref="JGitClientSession"/>s.
+	/// </summary>
 	internal class JGitSessionFactory : global::SshdSharp.Client.Session.SessionFactory {
 		public JGitSessionFactory(JGitSshClient client) : base(client) {
 		}
@@ -361,10 +334,10 @@ public class JGitSshClient : SshClient {
 		}
 	}
 
-	/*
-	 * A {@link KeyIdentityProvider} that iterates over the {@link Iterable}s
-	 * returned by other {@link KeyIdentityProvider}s.
-	 */
+	/// <summary>
+	/// A <see cref="global::SshdSharp.Common.Keyprovider.KeyIdentityProvider"/> that iterates over the <c>Iterable</c>s
+	/// returned by other <see cref="global::SshdSharp.Common.Keyprovider.KeyIdentityProvider"/>s.
+	/// </summary>
 	internal class CombinedKeyIdentityProvider : global::SshdSharp.Common.Keyprovider.KeyIdentityProvider {
 		internal readonly List<global::SshdSharp.Common.Keyprovider.KeyIdentityProvider> providers;
 

@@ -10,41 +10,37 @@
 namespace NGit.Revwalk;
 
 using Sharpen;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 
-/*
- * Check if a commit is reachable from a collection of starting commits.
- * <p>
- * Note that this checks the reachability of commits (and tags). Trees, blobs or
- * any other object will cause IncorrectObjectTypeException exceptions.
- *
- * @since 5.4
- */
+/// <summary>Check if a commit is reachable from a collection of starting commits.</summary>
+/// <remarks>
+/// Note that this checks the reachability of commits (and tags). Trees, blobs or
+/// any other object will cause IncorrectObjectTypeException exceptions.
+/// </remarks>
 public interface ReachabilityChecker {
-	/*
-	 * Check if all targets are reachable from the {@code starters} commits.
-	 * <p>
-	 * Caller should parse the objectIds (preferably with
-	 * {@code walk.parseCommit()} and handle missing/incorrect type objects
-	 * before calling this method.
-	 *
-	 * @param targets
-	 *            commits to reach.
-	 * @param starters
-	 *            known starting points.
-	 * @return An unreachable target if at least one of the targets is
-	 *         unreachable. An empty optional if all targets are reachable from
-	 *         the starters.
-	 *
-	 * @throws MissingObjectException
-	 *             if any of the incoming objects doesn't exist in the
-	 *             repository.
-	 * @throws IncorrectObjectTypeException
-	 *             if any of the incoming objects is not a commit or a tag.
-	 * @throws IOException
-	 *             if any of the underlying indexes or readers can not be
-	 *             opened.
-	 * @since 5.6
-	 */
+	/// <summary>Check if all targets are reachable from the <c>starters</c> commits.</summary>
+	/// <param name="targets">commits to reach.</param>
+	/// <param name="starters">known starting points.</param>
+	/// <returns>
+	/// An unreachable target if at least one of the targets is
+	///         unreachable. An empty optional if all targets are reachable from
+	///         the starters.
+	/// </returns>
+	/// <exception cref="MissingObjectException">
+	/// if any of the incoming objects doesn't exist in the
+	///             repository.
+	/// </exception>
+	/// <exception cref="IncorrectObjectTypeException">if any of the incoming objects is not a commit or a tag.</exception>
+	/// <exception cref="System.IO.IOException">
+	/// if any of the underlying indexes or readers can not be
+	///             opened.
+	/// </exception>
+	/// <remarks>
+	/// Caller should parse the objectIds (preferably with
+	/// <c>walk.parseCommit()</c> and handle missing/incorrect type objects
+	/// before calling this method.
+	/// </remarks>
 	Optional<RevCommit> AreAllReachable(Collection<RevCommit> targets, Stream<RevCommit> starters);
 }
 

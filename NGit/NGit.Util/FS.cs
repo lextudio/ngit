@@ -25,18 +25,14 @@ using ShutdownHook = NGit.Internal.Util.ShutdownHook;
 using StoredConfig = NGit.StoredConfig;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
-/*
- * Abstraction to support various file system operations not in Java.
- */
+/// <summary>Abstraction to support various file system operations not in Java.</summary>
 public abstract class FS {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(FS));
 
-	/*
-	 * An empty array of entries, suitable as a return value for
-	 * {@link #list(File, FileModeStrategy)}.
-	 *
-	 * @since 5.0
-	 */
+	/// <summary>
+	/// An empty array of entries, suitable as a return value for
+	/// <see cref="FS.List"/>.
+	/// </summary>
 	protected internal static readonly WorkingTreeIterator.Entry[] NO_ENTRIES = new WorkingTreeIterator.Entry[] {  };
 
 	private static readonly Pattern VERSION = Pattern.Compile("\\s(\\d+)\\.(\\d+)\\.(\\d+)");
@@ -47,27 +43,19 @@ public abstract class FS {
 	//$NON-NLS-1$ //$NON-NLS-2$
 	private bool? supportSymlinks;
 
-	/*
-	 * This class creates FS instances. It will be overridden by a Java7 variant
-	 * if such can be detected in {@link #detect(Boolean)}.
-	 *
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// This class creates FS instances. It will be overridden by a Java7 variant
+	/// if such can be detected in <see cref="FS.FSFactory.Detect"/>.
+	/// </summary>
 	public class FSFactory {
-		/*
-		 * Constructor
-		 */
+		/// <summary>Constructor</summary>
 		protected internal FSFactory() {
 			// empty
 		}
 
-		/*
-		 * Detect the file system
-		 *
-		 * @param cygwinUsed
-		 *            whether cygwin is used
-		 * @return FS instance
-		 */
+		/// <summary>Detect the file system</summary>
+		/// <param name="cygwinUsed">whether cygwin is used</param>
+		/// <returns>FS instance</returns>
 		public virtual FS Detect(bool? cygwinUsed) {
 			if (SystemReader.GetInstance().IsWindows) {
 				if (cygwinUsed == null) {
@@ -82,12 +70,10 @@ public abstract class FS {
 		}
 	}
 
-	/*
-	 * Result of an executed process. The caller is responsible to close the
-	 * contained {@link TemporaryBuffer}s
-	 *
-	 * @since 4.2
-	 */
+	/// <summary>
+	/// Result of an executed process. The caller is responsible to close the
+	/// contained <see cref="TemporaryBuffer"/>s
+	/// </summary>
 	public class ExecutionResult {
 		internal TemporaryBuffer stdout;
 
@@ -95,67 +81,45 @@ public abstract class FS {
 
 		internal int rc;
 
-		/*
-		 * @param stdout
-		 *            stdout stream
-		 * @param stderr
-		 *            stderr stream
-		 * @param rc
-		 *            return code
-		 */
+		/// <param name="stdout">stdout stream</param>
+		/// <param name="stderr">stderr stream</param>
+		/// <param name="rc">return code</param>
 		public ExecutionResult(TemporaryBuffer stdout, TemporaryBuffer stderr, int rc) {
 			this.stdout = stdout;
 			this.stderr = stderr;
 			this.rc = rc;
 		}
 
-		/*
-		 * Get buffered standard output stream
-		 *
-		 * @return buffered standard output stream
-		 */
+		/// <summary>Get buffered standard output stream</summary>
+		/// <value>buffered standard output stream</value>
 		public virtual TemporaryBuffer Stdout => stdout;
 
-		/*
-		 * Get buffered standard error stream
-		 *
-		 * @return buffered standard error stream
-		 */
+		/// <summary>Get buffered standard error stream</summary>
+		/// <value>buffered standard error stream</value>
 		public virtual TemporaryBuffer Stderr => stderr;
 
-		/*
-		 * Get the return code of the process
-		 *
-		 * @return the return code of the process
-		 */
+		/// <summary>Get the return code of the process</summary>
+		/// <value>the return code of the process</value>
 		public virtual int Rc => rc;
 	}
 
-	/*
-	 * Attributes of FileStores on this system
-	 *
-	 * @since 5.1.9
-	 */
+	/// <summary>Attributes of FileStores on this system</summary>
 	public sealed class FileStoreAttributes {
-		/*
-		 * Marker to detect undefined values when reading from the config file.
-		 */
+		/// <summary>Marker to detect undefined values when reading from the config file.</summary>
 		internal static readonly Duration UNDEFINED_DURATION;
 
-		/*
-		 * Fallback filesystem timestamp resolution. The worst case timestamp
-		 * resolution on FAT filesystems is 2 seconds.
-		 * <p>
-		 * Must be at least 1 second.
-		 * </p>
-		 */
+		/// <summary>
+		/// Fallback filesystem timestamp resolution. The worst case timestamp
+		/// resolution on FAT filesystems is 2 seconds.
+		/// </summary>
+		/// <remarks>Must be at least 1 second.</remarks>
 		public static readonly Duration FALLBACK_TIMESTAMP_RESOLUTION;
 
-		/*
-		 * Fallback FileStore attributes used when we can't measure the
-		 * filesystem timestamp resolution. The last modified time granularity
-		 * of FAT filesystems is 2 seconds.
-		 */
+		/// <summary>
+		/// Fallback FileStore attributes used when we can't measure the
+		/// filesystem timestamp resolution. The last modified time granularity
+		/// of FAT filesystems is 2 seconds.
+		/// </summary>
 		public static readonly FS.FileStoreAttributes FALLBACK_FILESTORE_ATTRIBUTES;
 
 		internal static readonly long ONE_MICROSECOND;
@@ -164,15 +128,13 @@ public abstract class FS {
 
 		internal static readonly long ONE_SECOND;
 
-		/*
-		 * Minimum file system timestamp resolution granularity to check, in
-		 * nanoseconds. Should be a positive power of ten smaller than
-		 * {@link #ONE_SECOND}. Must be strictly greater than zero, i.e.,
-		 * minimum value is 1 nanosecond.
-		 * <p>
-		 * Currently set to 1 microsecond, but could also be lower still.
-		 * </p>
-		 */
+		/// <summary>
+		/// Minimum file system timestamp resolution granularity to check, in
+		/// nanoseconds. Should be a positive power of ten smaller than
+		/// <c>ONE_SECOND</c>. Must be strictly greater than zero, i.e.,
+		/// minimum value is 1 nanosecond.
+		/// </summary>
+		/// <remarks>Currently set to 1 microsecond, but could also be lower still.</remarks>
 		internal static readonly long MINIMUM_RESOLUTION_NANOS;
 
 		internal static readonly string JAVA_VERSION_PREFIX;
@@ -190,17 +152,17 @@ public abstract class FS {
 
 		internal static readonly AtomicInteger threadNumber;
 
-		/*
-		 * Use a separate executor with at most one thread to synchronize
-		 * writing to the config. We write asynchronously since the config
-		 * itself might be on a different file system, which might otherwise
-		 * lead to locking problems.
-		 * <p>
-		 * Writing the config must not use a daemon thread, otherwise we may
-		 * leave an inconsistent state on disk when the JVM shuts down. Use a
-		 * small keep-alive time to avoid delays on shut-down.
-		 * </p>
-		 */
+		/// <summary>
+		/// Use a separate executor with at most one thread to synchronize
+		/// writing to the config. We write asynchronously since the config
+		/// itself might be on a different file system, which might otherwise
+		/// lead to locking problems.
+		/// </summary>
+		/// <remarks>
+		/// Writing the config must not use a daemon thread, otherwise we may
+		/// leave an inconsistent state on disk when the JVM shuts down. Use a
+		/// small keep-alive time to avoid delays on shut-down.
+		/// </remarks>
 		internal static readonly ExecutorService SAVE_RUNNER;
 
 		internal static void ShutdownSafeRunner() {
@@ -213,45 +175,36 @@ public abstract class FS {
 			}
 		}
 
-		/*
-		 * Whether FileStore attributes should be determined asynchronously
-		 *
-		 * @param async
-		 *            whether FileStore attributes should be determined
-		 *            asynchronously. If false access to cached attributes may
-		 *            block for some seconds for the first call per FileStore
-		 * @since 5.6.2
-		 */
+		/// <summary>Whether FileStore attributes should be determined asynchronously</summary>
+		/// <param name="async">
+		/// whether FileStore attributes should be determined
+		///            asynchronously. If false access to cached attributes may
+		///            block for some seconds for the first call per FileStore
+		/// </param>
 		public static void SetBackground(bool async) {
 			background.Set(async);
 		}
 
-		/*
-		 * Configures size and purge factor of the path-based cache for file
-		 * system attributes. Caching of file system attributes avoids recurring
-		 * lookup of @{code FileStore} of files which may be expensive on some
-		 * platforms.
-		 *
-		 * @param maxSize
-		 *            maximum size of the cache, default is 100
-		 * @param purgeFactor
-		 *            when the size of the map reaches maxSize the oldest
-		 *            entries will be purged to free up some space for new
-		 *            entries, {@code purgeFactor} is the fraction of
-		 *            {@code maxSize} to purge when this happens
-		 * @since 5.1.9
-		 */
+		/// <summary>
+		/// Configures size and purge factor of the path-based cache for file
+		/// system attributes. Caching of file system attributes avoids recurring
+		/// lookup of @{code FileStore} of files which may be expensive on some
+		/// platforms.
+		/// </summary>
+		/// <param name="maxSize">maximum size of the cache, default is 100</param>
+		/// <param name="purgeFactor">
+		/// when the size of the map reaches maxSize the oldest
+		///            entries will be purged to free up some space for new
+		///            entries, <c>purgeFactor</c> is the fraction of
+		///            <c>maxSize</c> to purge when this happens
+		/// </param>
 		public static void ConfigureAttributesPathCache(int maxSize, float purgeFactor) {
 			attrCacheByPath.Configure(maxSize, purgeFactor);
 		}
 
-		/*
-		 * Get the FileStoreAttributes for the given FileStore
-		 *
-		 * @param path
-		 *            file residing in the FileStore to get attributes for
-		 * @return FileStoreAttributes for the given path.
-		 */
+		/// <summary>Get the FileStoreAttributes for the given FileStore</summary>
+		/// <param name="path">file residing in the FileStore to get attributes for</param>
+		/// <returns>FileStoreAttributes for the given path.</returns>
 		public static FS.FileStoreAttributes Get(Path path) {
 			try {
 				path = path.ToAbsolutePath();
@@ -721,29 +674,23 @@ public abstract class FS {
 
 		internal Duration minimalRacyInterval;
 
-		/*
-		 * Get the minimal racy interval
-		 *
-		 * @return the measured minimal interval after a file has been modified
-		 *         in which we cannot rely on lastModified to detect
-		 *         modifications
-		 */
+		/// <summary>Get the minimal racy interval</summary>
+		/// <value>
+		/// the measured minimal interval after a file has been modified
+		///         in which we cannot rely on lastModified to detect
+		///         modifications
+		/// </value>
 		public Duration MinimalRacyInterval => minimalRacyInterval;
 
-		/*
-		 * Get the measured filesystem timestamp resolution
-		 *
-		 * @return the measured filesystem timestamp resolution
-		 */
+		/// <summary>Get the measured filesystem timestamp resolution</summary>
+		/// <value>the measured filesystem timestamp resolution</value>
 		public Duration FsTimestampResolution => fsTimestampResolution;
 
-		/*
-		 * Construct a FileStoreAttributeCache entry for the given filesystem
-		 * timestamp resolution
-		 *
-		 * @param fsTimestampResolution
-		 *            resolution of filesystem timestamps
-		 */
+		/// <summary>
+		/// Construct a FileStoreAttributeCache entry for the given filesystem
+		/// timestamp resolution
+		/// </summary>
+		/// <param name="fsTimestampResolution">resolution of filesystem timestamps</param>
 		public FileStoreAttributes(Duration fsTimestampResolution) {
 			this.fsTimestampResolution = fsTimestampResolution;
 			this.minimalRacyInterval = Duration.ZERO;
@@ -781,40 +728,37 @@ public abstract class FS {
 		}
 	}
 
-	/* The auto-detected implementation selected for this operating system and JRE. */
+	/// <summary>The auto-detected implementation selected for this operating system and JRE.</summary>
 	public static readonly FS DETECTED = Detect();
 
 	private static volatile FS.FSFactory factory;
 
-	/*
-	 * Auto-detect the appropriate file system abstraction.
-	 *
-	 * @return detected file system abstraction
-	 */
+	/// <summary>Auto-detect the appropriate file system abstraction.</summary>
+	/// <returns>detected file system abstraction</returns>
 	public static FS Detect() {
 		return Detect(null);
 	}
 
-	/*
-	 * Auto-detect the appropriate file system abstraction, taking into account
-	 * the presence of a Cygwin installation on the system. Using jgit in
-	 * combination with Cygwin requires a more elaborate (and possibly slower)
-	 * resolution of file system paths.
-	 *
-	 * @param cygwinUsed
-	 *            <ul>
-	 *            <li><code>Boolean.TRUE</code> to assume that Cygwin is used in
-	 *            combination with jgit</li>
-	 *            <li><code>Boolean.FALSE</code> to assume that Cygwin is
-	 *            <b>not</b> used with jgit</li>
-	 *            <li><code>null</code> to auto-detect whether a Cygwin
-	 *            installation is present on the system and in this case assume
-	 *            that Cygwin is used</li>
-	 *            </ul>
-	 *
-	 *            Note: this parameter is only relevant on Windows.
-	 * @return detected file system abstraction
-	 */
+	/// <summary>
+	/// Auto-detect the appropriate file system abstraction, taking into account
+	/// the presence of a Cygwin installation on the system. Using jgit in
+	/// combination with Cygwin requires a more elaborate (and possibly slower)
+	/// resolution of file system paths.
+	/// </summary>
+	/// <param name="cygwinUsed">
+	/// <list type="bullet">
+	///            <item><description><c>Boolean.TRUE</c> to assume that Cygwin is used in
+	///            combination with jgit</description></item>
+	///            <item><description><c>Boolean.FALSE</c> to assume that Cygwin is
+	///            not used with jgit</description></item>
+	///            <item><description><c>null</c> to auto-detect whether a Cygwin
+	///            installation is present on the system and in this case assume
+	///            that Cygwin is used</description></item>
+	///            </list>
+	///
+	///            Note: this parameter is only relevant on Windows.
+	/// </param>
+	/// <returns>detected file system abstraction</returns>
 	public static FS Detect(bool? cygwinUsed) {
 		if (factory == null) {
 			factory = new FS.FSFactory();
@@ -822,16 +766,15 @@ public abstract class FS {
 		return factory.Detect(cygwinUsed);
 	}
 
-	/*
-	 * Get cached FileStore attributes, if not yet available measure them using
-	 * a probe file under the given directory.
-	 *
-	 * @param dir
-	 *            the directory under which the probe file will be created to
-	 *            measure the timer resolution.
-	 * @return measured filesystem timestamp resolution
-	 * @since 5.1.9
-	 */
+	/// <summary>
+	/// Get cached FileStore attributes, if not yet available measure them using
+	/// a probe file under the given directory.
+	/// </summary>
+	/// <param name="dir">
+	/// the directory under which the probe file will be created to
+	///            measure the timer resolution.
+	/// </param>
+	/// <returns>measured filesystem timestamp resolution</returns>
 	public static FS.FileStoreAttributes GetFileStoreAttributes(Path dir) {
 		return FS.FileStoreAttributes.Get(dir);
 	}
@@ -840,61 +783,49 @@ public abstract class FS {
 
 	private volatile FS.Holder<File> gitSystemConfig;
 
-	/*
-	 * Constructs a file system abstraction.
-	 */
+	/// <summary>Constructs a file system abstraction.</summary>
 	protected internal FS() {
 		// Do nothing by default.
 	}
 
-	/*
-	 * Initialize this FS using another's current settings.
-	 *
-	 * @param src
-	 *            the source FS to copy from.
-	 */
+	/// <summary>Initialize this FS using another's current settings.</summary>
+	/// <param name="src">the source FS to copy from.</param>
 	protected internal FS(FS src) {
 		userHome = src.userHome;
 		gitSystemConfig = src.gitSystemConfig;
 	}
 
-	/*
-	 * Create a new instance of the same type of FS.
-	 *
-	 * @return a new instance of the same type of FS.
-	 */
+	/// <summary>Create a new instance of the same type of FS.</summary>
+	/// <returns>a new instance of the same type of FS.</returns>
 	public abstract FS NewInstance();
 
-	/*
-	 * Does this operating system and JRE support the execute flag on files?
-	 *
-	 * @return true if this implementation can provide reasonably accurate
-	 *         executable bit information; false otherwise.
-	 */
+	/// <summary>Does this operating system and JRE support the execute flag on files?</summary>
+	/// <returns>
+	/// true if this implementation can provide reasonably accurate
+	///         executable bit information; false otherwise.
+	/// </returns>
 	public abstract bool SupportsExecute();
 
-	/*
-	 * Does this file system support atomic file creation via
-	 * java.io.File#createNewFile()? In certain environments (e.g. on NFS) it is
-	 * not guaranteed that when two file system clients run createNewFile() in
-	 * parallel only one will succeed. In such cases both clients may think they
-	 * created a new file.
-	 *
-	 * @return true if this implementation support atomic creation of new Files
-	 *         by {@link java.io.File#createNewFile()}
-	 * @since 4.5
-	 */
+	/// <summary>
+	/// Does this file system support atomic file creation via
+	/// java.io.File#createNewFile()? In certain environments (e.g. on NFS) it is
+	/// not guaranteed that when two file system clients run createNewFile() in
+	/// parallel only one will succeed. In such cases both clients may think they
+	/// created a new file.
+	/// </summary>
+	/// <returns>
+	/// true if this implementation support atomic creation of new Files
+	///         by <c>java.io.File.createNewFile()</c>
+	/// </returns>
 	public virtual bool SupportsAtomicCreateNewFile() {
 		return true;
 	}
 
-	/*
-	 * Does this operating system and JRE supports symbolic links. The
-	 * capability to handle symbolic links is detected at runtime.
-	 *
-	 * @return true if symbolic links may be used
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// Does this operating system and JRE supports symbolic links. The
+	/// capability to handle symbolic links is detected at runtime.
+	/// </summary>
+	/// <returns>true if symbolic links may be used</returns>
 	public virtual bool SupportsSymlinks() {
 		if (supportSymlinks == null) {
 			DetectSymlinkSupport();
@@ -937,135 +868,101 @@ public abstract class FS {
 		}
 	}
 
-	/*
-	 * Is this file system case sensitive
-	 *
-	 * @return true if this implementation is case sensitive
-	 */
+	/// <summary>Is this file system case sensitive</summary>
+	/// <value>true if this implementation is case sensitive</value>
 	public abstract bool IsCaseSensitive { get; }
 
-	/*
-	 * Determine if the file is executable (or not).
-	 * <p>
-	 * Not all platforms and JREs support executable flags on files. If the
-	 * feature is unsupported this method will always return false.
-	 * <p>
-	 * <em>If the platform supports symbolic links and <code>f</code> is a symbolic link
-	 * this method returns false, rather than the state of the executable flags
-	 * on the target file.</em>
-	 *
-	 * @param f
-	 *            abstract path to test.
-	 * @return true if the file is believed to be executable by the user.
-	 */
+	/// <summary>Determine if the file is executable (or not).</summary>
+	/// <param name="f">abstract path to test.</param>
+	/// <returns>true if the file is believed to be executable by the user.</returns>
+	/// <remarks>
+	/// <para>
+	/// Not all platforms and JREs support executable flags on files. If the
+	/// feature is unsupported this method will always return false.
+	/// </para><para>
+	/// If the platform supports symbolic links and <c>f</c> is a symbolic link
+	/// this method returns false, rather than the state of the executable flags
+	/// on the target file.</para>
+	/// </remarks>
 	public abstract bool CanExecute(File f);
 
-	/*
-	 * Set a file to be executable by the user.
-	 * <p>
-	 * Not all platforms and JREs support executable flags on files. If the
-	 * feature is unsupported this method will always return false and no
-	 * changes will be made to the file specified.
-	 *
-	 * @param f
-	 *            path to modify the executable status of.
-	 * @param canExec
-	 *            true to enable execution; false to disable it.
-	 * @return true if the change succeeded; false otherwise.
-	 */
+	/// <summary>Set a file to be executable by the user.</summary>
+	/// <param name="f">path to modify the executable status of.</param>
+	/// <param name="canExec">true to enable execution; false to disable it.</param>
+	/// <returns>true if the change succeeded; false otherwise.</returns>
+	/// <remarks>
+	/// Not all platforms and JREs support executable flags on files. If the
+	/// feature is unsupported this method will always return false and no
+	/// changes will be made to the file specified.
+	/// </remarks>
 	public abstract bool SetExecute(File f, bool canExec);
 
-	/*
-	 * Get the last modified time of a file system object. If the OS/JRE support
-	 * symbolic links, the modification time of the link is returned, rather
-	 * than that of the link target.
-	 *
-	 * @param p
-	 *            a {@link Path} object.
-	 * @return last modified time of p
-	 * @since 5.1.9
-	 */
+	/// <summary>
+	/// Get the last modified time of a file system object. If the OS/JRE support
+	/// symbolic links, the modification time of the link is returned, rather
+	/// than that of the link target.
+	/// </summary>
+	/// <param name="p">a <c>Path</c> object.</param>
+	/// <returns>last modified time of p</returns>
 	public virtual Instant LastModifiedInstant(Path p) {
 		return FileUtils.LastModifiedInstant(p);
 	}
 
-	/*
-	 * Get the last modified time of a file system object. If the OS/JRE support
-	 * symbolic links, the modification time of the link is returned, rather
-	 * than that of the link target.
-	 *
-	 * @param f
-	 *            a {@link File} object.
-	 * @return last modified time of p
-	 * @since 5.1.9
-	 */
+	/// <summary>
+	/// Get the last modified time of a file system object. If the OS/JRE support
+	/// symbolic links, the modification time of the link is returned, rather
+	/// than that of the link target.
+	/// </summary>
+	/// <param name="f">a <c>File</c> object.</param>
+	/// <returns>last modified time of p</returns>
 	public virtual Instant LastModifiedInstant(File f) {
 		return FileUtils.LastModifiedInstant(f.ToPath());
 	}
 
-	/*
-	 * Set the last modified time of a file system object.
-	 * <p>
-	 * For symlinks it sets the modified time of the link target.
-	 *
-	 * @param p
-	 *            a {@link Path} object.
-	 * @param time
-	 *            last modified time
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 5.1.9
-	 */
+	/// <summary>Set the last modified time of a file system object.</summary>
+	/// <param name="p">a <c>Path</c> object.</param>
+	/// <param name="time">last modified time</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>For symlinks it sets the modified time of the link target.</remarks>
 	public virtual void SetLastModified(Path p, Instant time) {
 		FileUtils.SetLastModified(p, time);
 	}
 
-	/*
-	 * Get the length of a file or link, If the OS/JRE supports symbolic links
-	 * it's the length of the link, else the length of the target.
-	 *
-	 * @param path
-	 *            a {@link java.io.File} object.
-	 * @return length of a file
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// Get the length of a file or link, If the OS/JRE supports symbolic links
+	/// it's the length of the link, else the length of the target.
+	/// </summary>
+	/// <param name="path">a <c>java.io.File</c> object.</param>
+	/// <returns>length of a file</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual long Length(File path) {
 		return FileUtils.GetLength(path);
 	}
 
-	/*
-	 * Delete a file. Throws an exception if delete fails.
-	 *
-	 * @param f
-	 *            a {@link java.io.File} object.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 3.3
-	 */
+	/// <summary>Delete a file. Throws an exception if delete fails.</summary>
+	/// <param name="f">a <c>java.io.File</c> object.</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void Delete(File f) {
 		FileUtils.Delete(f);
 	}
 
-	/*
-	 * Resolve this file to its actual path name that the JRE can use.
-	 * <p>
-	 * This method can be relatively expensive. Computing a translation may
-	 * require forking an external process per path name translated. Callers
-	 * should try to minimize the number of translations necessary by caching
-	 * the results.
-	 * <p>
-	 * Not all platforms and JREs require path name translation. Currently only
-	 * Cygwin on Win32 require translation for Cygwin based paths.
-	 *
-	 * @param dir
-	 *            directory relative to which the path name is.
-	 * @param name
-	 *            path name to translate.
-	 * @return the translated path. <code>new File(dir,name)</code> if this
-	 *         platform does not require path name translation.
-	 */
+	/// <summary>Resolve this file to its actual path name that the JRE can use.</summary>
+	/// <param name="dir">directory relative to which the path name is.</param>
+	/// <param name="name">path name to translate.</param>
+	/// <returns>
+	/// the translated path. <c>new File(dir,name)</c> if this
+	///         platform does not require path name translation.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// This method can be relatively expensive. Computing a translation may
+	/// require forking an external process per path name translated. Callers
+	/// should try to minimize the number of translations necessary by caching
+	/// the results.
+	/// </para><para>
+	/// Not all platforms and JREs require path name translation. Currently only
+	/// Cygwin on Win32 require translation for Cygwin based paths.</para>
+	/// </remarks>
 	public virtual File Resolve(File dir, string name) {
 		File abspn = new File(name);
 		if (abspn.IsAbsolute()) {
@@ -1074,17 +971,16 @@ public abstract class FS {
 		return new File(dir, name);
 	}
 
-	/*
-	 * Determine the user's home directory (location where preferences are).
-	 * <p>
-	 * This method can be expensive on the first invocation if path name
-	 * translation is required. Subsequent invocations return a cached result.
-	 * <p>
-	 * Not all platforms and JREs require path name translation. Currently only
-	 * Cygwin on Win32 requires translation of the Cygwin HOME directory.
-	 *
-	 * @return the user's home directory; null if the user does not have one.
-	 */
+	/// <summary>Determine the user's home directory (location where preferences are).</summary>
+	/// <returns>the user's home directory; null if the user does not have one.</returns>
+	/// <remarks>
+	/// <para>
+	/// This method can be expensive on the first invocation if path name
+	/// translation is required. Subsequent invocations return a cached result.
+	/// </para><para>
+	/// Not all platforms and JREs require path name translation. Currently only
+	/// Cygwin on Win32 requires translation of the Cygwin HOME directory.</para>
+	/// </remarks>
 	public virtual File UserHome() {
 		FS.Holder<File> p = userHome;
 		if (p == null) {
@@ -1119,46 +1015,31 @@ public abstract class FS {
 		return null;
 	}
 
-	/*
-	 * Set the user's home directory location.
-	 *
-	 * @param path
-	 *            the location of the user's preferences; null if there is no
-	 *            home directory for the current user.
-	 * @return {@code this}.
-	 */
+	/// <summary>Set the user's home directory location.</summary>
+	/// <param name="path">
+	/// the location of the user's preferences; null if there is no
+	///            home directory for the current user.
+	/// </param>
+	/// <returns><c>this</c>.</returns>
 	public virtual FS SetUserHome(File path) {
 		userHome = new FS.Holder<File>(path);
 		return this;
 	}
 
-	/*
-	 * Does this file system have problems with atomic renames?
-	 *
-	 * @return true if the caller should retry a failed rename of a lock file.
-	 */
+	/// <summary>Does this file system have problems with atomic renames?</summary>
+	/// <returns>true if the caller should retry a failed rename of a lock file.</returns>
 	public abstract bool RetryFailedLockFileCommit();
 
-	/*
-	 * Return all the attributes of a file, without following symbolic links.
-	 *
-	 * @param file
-	 *            the file
-	 * @return {@link BasicFileAttributes} of the file
-	 * @throws IOException
-	 *             in case of any I/O errors accessing the file
-	 *
-	 * @since 4.5.6
-	 */
+	/// <summary>Return all the attributes of a file, without following symbolic links.</summary>
+	/// <param name="file">the file</param>
+	/// <returns><c>BasicFileAttributes</c> of the file</returns>
+	/// <exception cref="System.IO.IOException">in case of any I/O errors accessing the file</exception>
 	public virtual BasicFileAttributes FileAttributes(File file) {
 		return FileUtils.FileAttributes(file);
 	}
 
-	/*
-	 * Determine the user's home directory (location where preferences are).
-	 *
-	 * @return the user's home directory; null if the user does not have one.
-	 */
+	/// <summary>Determine the user's home directory (location where preferences are).</summary>
+	/// <returns>the user's home directory; null if the user does not have one.</returns>
 	protected internal virtual File UserHomeImpl() {
 		return DefaultUserHomeImpl();
 	}
@@ -1172,18 +1053,14 @@ public abstract class FS {
 		return (new File(home)).GetAbsoluteFile();
 	}
 
-	/*
-	 * Searches the given path to see if it contains one of the given files.
-	 * Returns the first it finds which is executable. Returns null if not found
-	 * or if path is null.
-	 *
-	 * @param path
-	 *            List of paths to search separated by File.pathSeparator
-	 * @param lookFor
-	 *            Files to search for in the given path
-	 * @return the first match found, or null
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// Searches the given path to see if it contains one of the given files.
+	/// Returns the first it finds which is executable. Returns null if not found
+	/// or if path is null.
+	/// </summary>
+	/// <param name="path">List of paths to search separated by File.pathSeparator</param>
+	/// <param name="lookFor">Files to search for in the given path</param>
+	/// <returns>the first match found, or null</returns>
 	protected internal static File SearchPath(string path, params string[] lookFor) {
 		if (StringUtils.IsEmptyOrNull(path) || EMPTY_PATH.Matcher(Strings.Chars(path)).Find()) {
 			return null;
@@ -1204,42 +1081,32 @@ public abstract class FS {
 		return null;
 	}
 
-	/*
-	 * Execute a command and return a single line of output as a String
-	 *
-	 * @param dir
-	 *            Working directory for the command
-	 * @param command
-	 *            as component array
-	 * @param encoding
-	 *            to be used to parse the command's output
-	 * @return the one-line output of the command or {@code null} if there is
-	 *         none
-	 * @throws org.eclipse.jgit.errors.CommandFailedException
-	 *             thrown when the command failed (return code was non-zero)
-	 */
+	/// <summary>Execute a command and return a single line of output as a String</summary>
+	/// <param name="dir">Working directory for the command</param>
+	/// <param name="command">as component array</param>
+	/// <param name="encoding">to be used to parse the command's output</param>
+	/// <returns>
+	/// the one-line output of the command or <c>null</c> if there is
+	///         none
+	/// </returns>
+	/// <exception cref="CommandFailedException">thrown when the command failed (return code was non-zero)</exception>
 	protected internal static string ReadPipe(File dir, string[] command, string encoding) {
 		return ReadPipe(dir, command, encoding, null);
 	}
 
-	/*
-	 * Execute a command and return a single line of output as a String
-	 *
-	 * @param dir
-	 *            Working directory for the command
-	 * @param command
-	 *            as component array
-	 * @param encoding
-	 *            to be used to parse the command's output
-	 * @param env
-	 *            Map of environment variables to be merged with those of the
-	 *            current process
-	 * @return the one-line output of the command or {@code null} if there is
-	 *         none
-	 * @throws org.eclipse.jgit.errors.CommandFailedException
-	 *             thrown when the command failed (return code was non-zero)
-	 * @since 4.0
-	 */
+	/// <summary>Execute a command and return a single line of output as a String</summary>
+	/// <param name="dir">Working directory for the command</param>
+	/// <param name="command">as component array</param>
+	/// <param name="encoding">to be used to parse the command's output</param>
+	/// <param name="env">
+	/// Map of environment variables to be merged with those of the
+	///            current process
+	/// </param>
+	/// <returns>
+	/// the one-line output of the command or <c>null</c> if there is
+	///         none
+	/// </returns>
+	/// <exception cref="CommandFailedException">thrown when the command failed (return code was non-zero)</exception>
 	protected internal static string ReadPipe(File dir, string[] command, string encoding, Map<string, string> env) {
 		bool debug = LOG.IsDebugEnabled();
 		try {
@@ -1390,22 +1257,18 @@ public abstract class FS {
 		}
 	}
 
-	/*
-	 * Discover the path to the Git executable.
-	 *
-	 * @return the path to the Git executable or {@code null} if it cannot be
-	 *         determined.
-	 * @since 4.0
-	 */
+	/// <summary>Discover the path to the Git executable.</summary>
+	/// <returns>
+	/// the path to the Git executable or <c>null</c> if it cannot be
+	///         determined.
+	/// </returns>
 	protected internal abstract File DiscoverGitExe();
 
-	/*
-	 * Discover the path to the system-wide Git configuration file
-	 *
-	 * @return the path to the system-wide Git configuration file or
-	 *         {@code null} if it cannot be determined.
-	 * @since 4.0
-	 */
+	/// <summary>Discover the path to the system-wide Git configuration file</summary>
+	/// <returns>
+	/// the path to the system-wide Git configuration file or
+	///         <c>null</c> if it cannot be determined.
+	/// </returns>
 	protected internal virtual File DiscoverGitSystemConfig() {
 		File gitExe = DiscoverGitExe();
 		if (gitExe == null) {
@@ -1492,13 +1355,11 @@ public abstract class FS {
 		return ((major * 10_000L) + minor) * 10_000L + patch;
 	}
 
-	/*
-	 * Get the currently used path to the system-wide Git configuration file.
-	 *
-	 * @return the currently used path to the system-wide Git configuration file
-	 *         or {@code null} if none has been set.
-	 * @since 4.0
-	 */
+	/// <summary>Get the currently used path to the system-wide Git configuration file.</summary>
+	/// <value>
+	/// the currently used path to the system-wide Git configuration file
+	///         or <c>null</c> if none has been set.
+	/// </value>
 	public virtual File GitSystemConfig {
 		get {
 			if (gitSystemConfig == null) {
@@ -1508,28 +1369,20 @@ public abstract class FS {
 		}
 	}
 
-	/*
-	 * Set the path to the system-wide Git configuration file to use.
-	 *
-	 * @param configFile
-	 *            the path to the config file.
-	 * @return {@code this}
-	 * @since 4.0
-	 */
+	/// <summary>Set the path to the system-wide Git configuration file to use.</summary>
+	/// <param name="configFile">the path to the config file.</param>
+	/// <returns><c>this</c></returns>
 	public virtual FS SetGitSystemConfig(File configFile) {
 		gitSystemConfig = new FS.Holder<File>(configFile);
 		return this;
 	}
 
-	/*
-	 * Get the parent directory of this file's parent directory
-	 *
-	 * @param grandchild
-	 *            a {@link java.io.File} object.
-	 * @return the parent directory of this file's parent directory or
-	 *         {@code null} in case there's no grandparent directory
-	 * @since 4.0
-	 */
+	/// <summary>Get the parent directory of this file's parent directory</summary>
+	/// <param name="grandchild">a <c>java.io.File</c> object.</param>
+	/// <returns>
+	/// the parent directory of this file's parent directory or
+	///         <c>null</c> in case there's no grandparent directory
+	/// </returns>
 	protected internal static File ResolveGrandparentFile(File grandchild) {
 		if (grandchild != null) {
 			File parent = grandchild.GetParentFile();
@@ -1540,128 +1393,89 @@ public abstract class FS {
 		return null;
 	}
 
-	/*
-	 * Check if a file is a symbolic link and read it
-	 *
-	 * @param path
-	 *            a {@link java.io.File} object.
-	 * @return target of link or null
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 3.0
-	 */
+	/// <summary>Check if a file is a symbolic link and read it</summary>
+	/// <param name="path">a <c>java.io.File</c> object.</param>
+	/// <returns>target of link or null</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual string ReadSymLink(File path) {
 		return FileUtils.ReadSymLink(path);
 	}
 
-	/*
-	 * Whether the path is a symbolic link (and we support these).
-	 *
-	 * @param path
-	 *            a {@link java.io.File} object.
-	 * @return true if the path is a symbolic link (and we support these)
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 3.0
-	 */
+	/// <summary>Whether the path is a symbolic link (and we support these).</summary>
+	/// <param name="path">a <c>java.io.File</c> object.</param>
+	/// <returns>true if the path is a symbolic link (and we support these)</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual bool IsSymLink(File path) {
 		return FileUtils.IsSymlink(path);
 	}
 
-	/*
-	 * Tests if the path exists, in case of a symbolic link, true even if the
-	 * target does not exist
-	 *
-	 * @param path
-	 *            a {@link java.io.File} object.
-	 * @return true if path exists
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// Tests if the path exists, in case of a symbolic link, true even if the
+	/// target does not exist
+	/// </summary>
+	/// <param name="path">a <c>java.io.File</c> object.</param>
+	/// <returns>true if path exists</returns>
 	public virtual bool Exists(File path) {
 		return FileUtils.Exists(path);
 	}
 
-	/*
-	 * Check if path is a directory. If the OS/JRE supports symbolic links and
-	 * path is a symbolic link to a directory, this method returns false.
-	 *
-	 * @param path
-	 *            a {@link java.io.File} object.
-	 * @return true if file is a directory,
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// Check if path is a directory. If the OS/JRE supports symbolic links and
+	/// path is a symbolic link to a directory, this method returns false.
+	/// </summary>
+	/// <param name="path">a <c>java.io.File</c> object.</param>
+	/// <returns>true if file is a directory,</returns>
 	public virtual bool IsDirectory(File path) {
 		return FileUtils.IsDirectory(path);
 	}
 
-	/*
-	 * Examine if path represents a regular file. If the OS/JRE supports
-	 * symbolic links the test returns false if path represents a symbolic link.
-	 *
-	 * @param path
-	 *            a {@link java.io.File} object.
-	 * @return true if path represents a regular file
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// Examine if path represents a regular file. If the OS/JRE supports
+	/// symbolic links the test returns false if path represents a symbolic link.
+	/// </summary>
+	/// <param name="path">a <c>java.io.File</c> object.</param>
+	/// <returns>true if path represents a regular file</returns>
 	public virtual bool IsFile(File path) {
 		return FileUtils.IsFile(path);
 	}
 
-	/*
-	 * Whether path is hidden, either starts with . on unix or has the hidden
-	 * attribute in windows
-	 *
-	 * @param path
-	 *            a {@link java.io.File} object.
-	 * @return true if path is hidden, either starts with . on unix or has the
-	 *         hidden attribute in windows
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// Whether path is hidden, either starts with . on unix or has the hidden
+	/// attribute in windows
+	/// </summary>
+	/// <param name="path">a <c>java.io.File</c> object.</param>
+	/// <returns>
+	/// true if path is hidden, either starts with . on unix or has the
+	///         hidden attribute in windows
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual bool IsHidden(File path) {
 		return FileUtils.IsHidden(path);
 	}
 
-	/*
-	 * Set the hidden attribute for file whose name starts with a period.
-	 *
-	 * @param path
-	 *            a {@link java.io.File} object.
-	 * @param hidden
-	 *            whether to set the file hidden
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 3.0
-	 */
+	/// <summary>Set the hidden attribute for file whose name starts with a period.</summary>
+	/// <param name="path">a <c>java.io.File</c> object.</param>
+	/// <param name="hidden">whether to set the file hidden</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void SetHidden(File path, bool hidden) {
 		FileUtils.SetHidden(path, hidden);
 	}
 
-	/*
-	 * Create a symbolic link
-	 *
-	 * @param path
-	 *            a {@link java.io.File} object.
-	 * @param target
-	 *            target path of the symlink
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 3.0
-	 */
+	/// <summary>Create a symbolic link</summary>
+	/// <param name="path">a <c>java.io.File</c> object.</param>
+	/// <param name="target">target path of the symlink</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void CreateSymLink(File path, string target) {
 		FileUtils.CreateSymLink(path, target);
 	}
 
-	/*
-	 * A token representing a file created by
-	 * {@link #createNewFileAtomic(File)}. The token must be retained until the
-	 * file has been deleted in order to guarantee that the unique file was
-	 * created atomically. As soon as the file is no longer needed the lock
-	 * token must be closed.
-	 *
-	 * @since 4.7
-	 */
+	/// <summary>
+	/// A token representing a file created by
+	/// <see cref="FS.CreateNewFileAtomic"/>. The token must be retained until the
+	/// file has been deleted in order to guarantee that the unique file was
+	/// created atomically. As soon as the file is no longer needed the lock
+	/// token must be closed.
+	/// </summary>
 	public class LockToken : Closeable {
 		internal bool isCreated;
 
@@ -1672,11 +1486,8 @@ public abstract class FS {
 			this.link = link;
 		}
 
-		/*
-		 * Whether the file was created successfully
-		 *
-		 * @return {@code true} if the file was created successfully
-		 */
+		/// <summary>Whether the file was created successfully</summary>
+		/// <value><c>true</c> if the file was created successfully</value>
 		public virtual bool IsCreated => isCreated;
 
 		public virtual void Close() {
@@ -1701,52 +1512,43 @@ public abstract class FS {
 		}
 	}
 
-	/*
-	 * Create a new file. See {@link java.io.File#createNewFile()}. Subclasses
-	 * of this class may take care to provide a safe implementation for this
-	 * even if {@link #supportsAtomicCreateNewFile()} is <code>false</code>
-	 *
-	 * @param path
-	 *            the file to be created
-	 * @return LockToken this token must be closed after the created file was
-	 *         deleted
-	 * @throws IOException
-	 *             if an IO error occurred
-	 * @since 4.7
-	 */
+	/// <summary>
+	/// Create a new file. See <c>java.io.File.createNewFile()</c>. Subclasses
+	/// of this class may take care to provide a safe implementation for this
+	/// even if <see cref="FS.SupportsAtomicCreateNewFile"/> is <c>false</c>
+	/// </summary>
+	/// <param name="path">the file to be created</param>
+	/// <returns>
+	/// LockToken this token must be closed after the created file was
+	///         deleted
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual FS.LockToken CreateNewFileAtomic(File path) {
 		return new FS.LockToken(path.CreateNewFile(), Optional.Empty<Path>());
 	}
 
-	/*
-	 * See
-	 * {@link org.eclipse.jgit.util.FileUtils#relativizePath(String, String, String, boolean)}.
-	 *
-	 * @param base
-	 *            The path against which <code>other</code> should be
-	 *            relativized.
-	 * @param other
-	 *            The path that will be made relative to <code>base</code>.
-	 * @return A relative path that, when resolved against <code>base</code>,
-	 *         will yield the original <code>other</code>.
-	 * @see FileUtils#relativizePath(String, String, String, boolean)
-	 * @since 3.7
-	 */
+	/// <summary>
+	/// See
+	/// <see cref="FileUtils.RelativizePath"/>.
+	/// </summary>
+	/// <param name="base">
+	/// The path against which <c>other</c> should be
+	///            relativized.
+	/// </param>
+	/// <param name="other">The path that will be made relative to <c>base</c>.</param>
+	/// <returns>
+	/// A relative path that, when resolved against <c>base</c>,
+	///         will yield the original <c>other</c>.
+	/// </returns>
+	/// <seealso cref="FileUtils.RelativizePath"/>
 	public virtual string Relativize(string @base, string other) {
 		return FileUtils.RelativizePath(@base, other, File.separator, this.IsCaseSensitive);
 	}
 
-	/*
-	 * Enumerates children of a directory.
-	 *
-	 * @param directory
-	 *            to get the children of
-	 * @param fileModeStrategy
-	 *            to use to calculate the git mode of a child
-	 * @return an array of entries for the children
-	 *
-	 * @since 5.0
-	 */
+	/// <summary>Enumerates children of a directory.</summary>
+	/// <param name="directory">to get the children of</param>
+	/// <param name="fileModeStrategy">to use to calculate the git mode of a child</param>
+	/// <returns>an array of entries for the children</returns>
 	public virtual WorkingTreeIterator.Entry[] List(File directory, FileTreeIterator.FileModeStrategy fileModeStrategy) {
 		File[] all = directory.ListFiles();
 		if (all == null) {
@@ -1759,93 +1561,93 @@ public abstract class FS {
 		return result;
 	}
 
-	/*
-	 * Checks whether the given hook is defined for the given repository, then
-	 * runs it with the given arguments.
-	 * <p>
-	 * The hook's standard output and error streams will be redirected to
-	 * <code>System.out</code> and <code>System.err</code> respectively. The
-	 * hook will have no stdin.
-	 * </p>
-	 *
-	 * @param repository
-	 *            The repository for which a hook should be run.
-	 * @param hookName
-	 *            The name of the hook to be executed.
-	 * @param args
-	 *            Arguments to pass to this hook. Cannot be <code>null</code>,
-	 *            but can be an empty array.
-	 * @return The ProcessResult describing this hook's execution.
-	 * @throws org.eclipse.jgit.api.errors.JGitInternalException
-	 *             if we fail to run the hook somehow. Causes may include an
-	 *             interrupted process or I/O errors.
-	 * @since 4.0
-	 */
+	/// <summary>
+	/// Checks whether the given hook is defined for the given repository, then
+	/// runs it with the given arguments.
+	/// </summary>
+	/// <param name="repository">The repository for which a hook should be run.</param>
+	/// <param name="hookName">The name of the hook to be executed.</param>
+	/// <param name="args">
+	/// Arguments to pass to this hook. Cannot be <c>null</c>,
+	///            but can be an empty array.
+	/// </param>
+	/// <returns>The ProcessResult describing this hook's execution.</returns>
+	/// <exception cref="JGitInternalException">
+	/// if we fail to run the hook somehow. Causes may include an
+	///             interrupted process or I/O errors.
+	/// </exception>
+	/// <remarks>
+	/// The hook's standard output and error streams will be redirected to
+	/// <c>System.out</c> and <c>System.err</c> respectively. The
+	/// hook will have no stdin.
+	/// </remarks>
 	public virtual ProcessResult RunHookIfPresent(Repository repository, string hookName, string[] args) {
 		return RunHookIfPresent(repository, hookName, args, JavaSystem.@out, JavaSystem.err, null);
 	}
 
-	/*
-	 * Checks whether the given hook is defined for the given repository, then
-	 * runs it with the given arguments.
-	 *
-	 * @param repository
-	 *            The repository for which a hook should be run.
-	 * @param hookName
-	 *            The name of the hook to be executed.
-	 * @param args
-	 *            Arguments to pass to this hook. Cannot be <code>null</code>,
-	 *            but can be an empty array.
-	 * @param outRedirect
-	 *            A print stream on which to redirect the hook's stdout. Can be
-	 *            <code>null</code>, in which case the hook's standard output
-	 *            will be lost.
-	 * @param errRedirect
-	 *            A print stream on which to redirect the hook's stderr. Can be
-	 *            <code>null</code>, in which case the hook's standard error
-	 *            will be lost.
-	 * @param stdinArgs
-	 *            A string to pass on to the standard input of the hook. May be
-	 *            <code>null</code>.
-	 * @return The ProcessResult describing this hook's execution.
-	 * @throws org.eclipse.jgit.api.errors.JGitInternalException
-	 *             if we fail to run the hook somehow. Causes may include an
-	 *             interrupted process or I/O errors.
-	 * @since 5.11
-	 */
+	/// <summary>
+	/// Checks whether the given hook is defined for the given repository, then
+	/// runs it with the given arguments.
+	/// </summary>
+	/// <param name="repository">The repository for which a hook should be run.</param>
+	/// <param name="hookName">The name of the hook to be executed.</param>
+	/// <param name="args">
+	/// Arguments to pass to this hook. Cannot be <c>null</c>,
+	///            but can be an empty array.
+	/// </param>
+	/// <param name="outRedirect">
+	/// A print stream on which to redirect the hook's stdout. Can be
+	///            <c>null</c>, in which case the hook's standard output
+	///            will be lost.
+	/// </param>
+	/// <param name="errRedirect">
+	/// A print stream on which to redirect the hook's stderr. Can be
+	///            <c>null</c>, in which case the hook's standard error
+	///            will be lost.
+	/// </param>
+	/// <param name="stdinArgs">
+	/// A string to pass on to the standard input of the hook. May be
+	///            <c>null</c>.
+	/// </param>
+	/// <returns>The ProcessResult describing this hook's execution.</returns>
+	/// <exception cref="JGitInternalException">
+	/// if we fail to run the hook somehow. Causes may include an
+	///             interrupted process or I/O errors.
+	/// </exception>
 	public virtual ProcessResult RunHookIfPresent(Repository repository, string hookName, string[] args, OutputStream outRedirect, OutputStream errRedirect, string stdinArgs) {
 		return new ProcessResult(ProcessResult.Status.NOT_SUPPORTED);
 	}
 
-	/*
-	 * See
-	 * {@link #runHookIfPresent(Repository, String, String[], OutputStream, OutputStream, String)}
-	 * . Should only be called by FS supporting shell scripts execution.
-	 *
-	 * @param repository
-	 *            The repository for which a hook should be run.
-	 * @param hookName
-	 *            The name of the hook to be executed.
-	 * @param args
-	 *            Arguments to pass to this hook. Cannot be <code>null</code>,
-	 *            but can be an empty array.
-	 * @param outRedirect
-	 *            A print stream on which to redirect the hook's stdout. Can be
-	 *            <code>null</code>, in which case the hook's standard output
-	 *            will be lost.
-	 * @param errRedirect
-	 *            A print stream on which to redirect the hook's stderr. Can be
-	 *            <code>null</code>, in which case the hook's standard error
-	 *            will be lost.
-	 * @param stdinArgs
-	 *            A string to pass on to the standard input of the hook. May be
-	 *            <code>null</code>.
-	 * @return The ProcessResult describing this hook's execution.
-	 * @throws org.eclipse.jgit.api.errors.JGitInternalException
-	 *             if we fail to run the hook somehow. Causes may include an
-	 *             interrupted process or I/O errors.
-	 * @since 5.11
-	 */
+	/// <summary>
+	/// See
+	/// <see cref="FS.RunHookIfPresent"/>
+	/// . Should only be called by FS supporting shell scripts execution.
+	/// </summary>
+	/// <param name="repository">The repository for which a hook should be run.</param>
+	/// <param name="hookName">The name of the hook to be executed.</param>
+	/// <param name="args">
+	/// Arguments to pass to this hook. Cannot be <c>null</c>,
+	///            but can be an empty array.
+	/// </param>
+	/// <param name="outRedirect">
+	/// A print stream on which to redirect the hook's stdout. Can be
+	///            <c>null</c>, in which case the hook's standard output
+	///            will be lost.
+	/// </param>
+	/// <param name="errRedirect">
+	/// A print stream on which to redirect the hook's stderr. Can be
+	///            <c>null</c>, in which case the hook's standard error
+	///            will be lost.
+	/// </param>
+	/// <param name="stdinArgs">
+	/// A string to pass on to the standard input of the hook. May be
+	///            <c>null</c>.
+	/// </param>
+	/// <returns>The ProcessResult describing this hook's execution.</returns>
+	/// <exception cref="JGitInternalException">
+	/// if we fail to run the hook somehow. Causes may include an
+	///             interrupted process or I/O errors.
+	/// </exception>
 	protected internal virtual ProcessResult InternalRunHookIfPresent(Repository repository, string hookName, string[] args, OutputStream outRedirect, OutputStream errRedirect, string stdinArgs) {
 		File hookFile = FindHook(repository, hookName);
 		if (hookFile == null || hookName == null) {
@@ -1875,33 +1677,25 @@ public abstract class FS {
 		}
 	}
 
-	/*
-	 * Quote a string (such as a file system path obtained from a Java
-	 * {@link File} or {@link Path} object) such that it can be passed as first
-	 * argument to {@link #runInShell(String, String[])}.
-	 * <p>
-	 * This default implementation returns the string unchanged.
-	 * </p>
-	 *
-	 * @param cmd
-	 *            the String to quote
-	 * @return the quoted string
-	 */
+	/// <summary>
+	/// Quote a string (such as a file system path obtained from a Java
+	/// <c>File</c> or <c>Path</c> object) such that it can be passed as first
+	/// argument to <see cref="FS.RunInShell"/>.
+	/// </summary>
+	/// <param name="cmd">the String to quote</param>
+	/// <returns>the quoted string</returns>
+	/// <remarks>This default implementation returns the string unchanged.</remarks>
 	internal virtual string ShellQuote(string cmd) {
 		return cmd;
 	}
 
-	/*
-	 * Tries to find a hook matching the given one in the given repository.
-	 *
-	 * @param repository
-	 *            The repository within which to find a hook.
-	 * @param hookName
-	 *            The name of the hook we're trying to find.
-	 * @return The {@link java.io.File} containing this particular hook if it
-	 *         exists in the given repository, <code>null</code> otherwise.
-	 * @since 4.0
-	 */
+	/// <summary>Tries to find a hook matching the given one in the given repository.</summary>
+	/// <param name="repository">The repository within which to find a hook.</param>
+	/// <param name="hookName">The name of the hook we're trying to find.</param>
+	/// <returns>
+	/// The <c>java.io.File</c> containing this particular hook if it
+	///         exists in the given repository, <c>null</c> otherwise.
+	/// </returns>
 	public virtual File FindHook(Repository repository, string hookName) {
 		if (hookName == null) {
 			return null;
@@ -1971,64 +1765,64 @@ public abstract class FS {
 		return dir == null ? null : new File(dir, Constants.HOOKS);
 	}
 
-	/*
-	 * Runs the given process until termination, clearing its stdout and stderr
-	 * streams on-the-fly.
-	 *
-	 * @param processBuilder
-	 *            The process builder configured for this process.
-	 * @param outRedirect
-	 *            A OutputStream on which to redirect the processes stdout. Can
-	 *            be <code>null</code>, in which case the processes standard
-	 *            output will be lost.
-	 * @param errRedirect
-	 *            A OutputStream on which to redirect the processes stderr. Can
-	 *            be <code>null</code>, in which case the processes standard
-	 *            error will be lost.
-	 * @param stdinArgs
-	 *            A string to pass on to the standard input of the hook. Can be
-	 *            <code>null</code>.
-	 * @return the exit value of this process.
-	 * @throws java.io.IOException
-	 *             if an I/O error occurs while executing this process.
-	 * @throws java.lang.InterruptedException
-	 *             if the current thread is interrupted while waiting for the
-	 *             process to end.
-	 * @since 4.2
-	 */
+	/// <summary>
+	/// Runs the given process until termination, clearing its stdout and stderr
+	/// streams on-the-fly.
+	/// </summary>
+	/// <param name="processBuilder">The process builder configured for this process.</param>
+	/// <param name="outRedirect">
+	/// A OutputStream on which to redirect the processes stdout. Can
+	///            be <c>null</c>, in which case the processes standard
+	///            output will be lost.
+	/// </param>
+	/// <param name="errRedirect">
+	/// A OutputStream on which to redirect the processes stderr. Can
+	///            be <c>null</c>, in which case the processes standard
+	///            error will be lost.
+	/// </param>
+	/// <param name="stdinArgs">
+	/// A string to pass on to the standard input of the hook. Can be
+	///            <c>null</c>.
+	/// </param>
+	/// <returns>the exit value of this process.</returns>
+	/// <exception cref="System.IO.IOException">if an I/O error occurs while executing this process.</exception>
+	/// <exception cref="System.Threading.ThreadInterruptedException">
+	/// if the current thread is interrupted while waiting for the
+	///             process to end.
+	/// </exception>
 	public virtual int RunProcess(ProcessBuilder processBuilder, OutputStream outRedirect, OutputStream errRedirect, string stdinArgs) {
 		InputStream @in = (stdinArgs == null) ? null : new ByteArrayInputStream(stdinArgs.GetBytes(StandardCharsets.UTF_8));
 		return RunProcess(processBuilder, outRedirect, errRedirect, @in);
 	}
 
-	/*
-	 * Runs the given process until termination, clearing its stdout and stderr
-	 * streams on-the-fly.
-	 *
-	 * @param processBuilder
-	 *            The process builder configured for this process.
-	 * @param outRedirect
-	 *            An OutputStream on which to redirect the processes stdout. Can
-	 *            be <code>null</code>, in which case the processes standard
-	 *            output will be lost.
-	 * @param errRedirect
-	 *            An OutputStream on which to redirect the processes stderr. Can
-	 *            be <code>null</code>, in which case the processes standard
-	 *            error will be lost.
-	 * @param inRedirect
-	 *            An InputStream from which to redirect the processes stdin. Can
-	 *            be <code>null</code>, in which case the process doesn't get
-	 *            any data over stdin. It is assumed that the whole InputStream
-	 *            will be consumed by the process. The method will close the
-	 *            inputstream after all bytes are read.
-	 * @return the return code of this process.
-	 * @throws java.io.IOException
-	 *             if an I/O error occurs while executing this process.
-	 * @throws java.lang.InterruptedException
-	 *             if the current thread is interrupted while waiting for the
-	 *             process to end.
-	 * @since 4.2
-	 */
+	/// <summary>
+	/// Runs the given process until termination, clearing its stdout and stderr
+	/// streams on-the-fly.
+	/// </summary>
+	/// <param name="processBuilder">The process builder configured for this process.</param>
+	/// <param name="outRedirect">
+	/// An OutputStream on which to redirect the processes stdout. Can
+	///            be <c>null</c>, in which case the processes standard
+	///            output will be lost.
+	/// </param>
+	/// <param name="errRedirect">
+	/// An OutputStream on which to redirect the processes stderr. Can
+	///            be <c>null</c>, in which case the processes standard
+	///            error will be lost.
+	/// </param>
+	/// <param name="inRedirect">
+	/// An InputStream from which to redirect the processes stdin. Can
+	///            be <c>null</c>, in which case the process doesn't get
+	///            any data over stdin. It is assumed that the whole InputStream
+	///            will be consumed by the process. The method will close the
+	///            inputstream after all bytes are read.
+	/// </param>
+	/// <returns>the return code of this process.</returns>
+	/// <exception cref="System.IO.IOException">if an I/O error occurs while executing this process.</exception>
+	/// <exception cref="System.Threading.ThreadInterruptedException">
+	/// if the current thread is interrupted while waiting for the
+	///             process to end.
+	/// </exception>
 	public virtual int RunProcess(ProcessBuilder processBuilder, OutputStream outRedirect, OutputStream errRedirect, InputStream inRedirect) {
 		ExecutorService executor = Executors.NewFixedThreadPool(2);
 		Process process = null;
@@ -2107,19 +1901,18 @@ public abstract class FS {
 		throw ioException;
 	}
 
-	/*
-	 * Shuts down an {@link ExecutorService} in two phases, first by calling
-	 * {@link ExecutorService#shutdown() shutdown} to reject incoming tasks, and
-	 * then calling {@link ExecutorService#shutdownNow() shutdownNow}, if
-	 * necessary, to cancel any lingering tasks. Returns true if the pool has
-	 * been properly shutdown, false otherwise.
-	 * <p>
-	 *
-	 * @param pool
-	 *            the pool to shutdown
-	 * @return <code>true</code> if the pool has been properly shutdown,
-	 *         <code>false</code> otherwise.
-	 */
+	/// <summary>
+	/// Shuts down an <c>ExecutorService</c> in two phases, first by calling
+	/// <c>shutdown</c> to reject incoming tasks, and
+	/// then calling <c>shutdownNow</c>, if
+	/// necessary, to cancel any lingering tasks. Returns true if the pool has
+	/// been properly shutdown, false otherwise.
+	/// </summary>
+	/// <param name="pool">the pool to shutdown</param>
+	/// <returns>
+	/// <c>true</c> if the pool has been properly shutdown,
+	///         <c>false</c> otherwise.
+	/// </returns>
 	private static bool ShutdownAndAwaitTermination(ExecutorService pool) {
 		bool hasShutdown = true;
 		pool.Shutdown();
@@ -2145,34 +1938,27 @@ public abstract class FS {
 		return hasShutdown;
 	}
 
-	/*
-	 * Initialize a ProcessBuilder to run a command using the system shell.
-	 *
-	 * @param cmd
-	 *            command to execute. This string should originate from the
-	 *            end-user, and thus is platform specific.
-	 * @param args
-	 *            arguments to pass to command. These should be protected from
-	 *            shell evaluation.
-	 * @return a partially completed process builder. Caller should finish
-	 *         populating directory, environment, and then start the process.
-	 */
+	/// <summary>Initialize a ProcessBuilder to run a command using the system shell.</summary>
+	/// <param name="cmd">
+	/// command to execute. This string should originate from the
+	///            end-user, and thus is platform specific.
+	/// </param>
+	/// <param name="args">
+	/// arguments to pass to command. These should be protected from
+	///            shell evaluation.
+	/// </param>
+	/// <returns>
+	/// a partially completed process builder. Caller should finish
+	///         populating directory, environment, and then start the process.
+	/// </returns>
 	public abstract ProcessBuilder RunInShell(string cmd, string[] args);
 
-	/*
-	 * Execute a command defined by a {@link java.lang.ProcessBuilder}.
-	 *
-	 * @param pb
-	 *            The command to be executed
-	 * @param in
-	 *            The standard input stream passed to the process
-	 * @return The result of the executed command
-	 * @throws java.lang.InterruptedException
-	 *             if thread was interrupted
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 4.2
-	 */
+	/// <summary>Execute a command defined by a <c>java.lang.ProcessBuilder</c>.</summary>
+	/// <param name="pb">The command to be executed</param>
+	/// <param name="in">The standard input stream passed to the process</param>
+	/// <returns>The result of the executed command</returns>
+	/// <exception cref="System.Threading.ThreadInterruptedException">if thread was interrupted</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual FS.ExecutionResult Execute(ProcessBuilder pb, InputStream @in) {
 		using (TemporaryBuffer stdout = new TemporaryBuffer.LocalFile(null))
 		using (TemporaryBuffer stderr = new TemporaryBuffer.Heap(1024, 1024 * 1024))
@@ -2190,53 +1976,30 @@ public abstract class FS {
 		}
 	}
 
-	/*
-	 * File attributes we typically care for.
-	 *
-	 * @since 3.3
-	 */
+	/// <summary>File attributes we typically care for.</summary>
 	public class Attributes {
-		/*
-		 * Whether this are attributes of a directory
-		 *
-		 * @return true if this are the attributes of a directory
-		 */
+		/// <summary>Whether this are attributes of a directory</summary>
+		/// <value>true if this are the attributes of a directory</value>
 		public virtual bool IsDirectory => isDirectory;
 
-		/*
-		 * Whether this are attributes of an executable file
-		 *
-		 * @return true if this are the attributes of an executable file
-		 */
+		/// <summary>Whether this are attributes of an executable file</summary>
+		/// <value>true if this are the attributes of an executable file</value>
 		public virtual bool IsExecutable => isExecutable;
 
-		/*
-		 * Whether this are the attributes of a symbolic link
-		 *
-		 * @return true if this are the attributes of a symbolic link
-		 */
+		/// <summary>Whether this are the attributes of a symbolic link</summary>
+		/// <value>true if this are the attributes of a symbolic link</value>
 		public virtual bool IsSymbolicLink => isSymbolicLink;
 
-		/*
-		 * Whether this are the attributes of a regular file
-		 *
-		 * @return true if this are the attributes of a regular file
-		 */
+		/// <summary>Whether this are the attributes of a regular file</summary>
+		/// <value>true if this are the attributes of a regular file</value>
 		public virtual bool IsRegularFile => isRegularFile;
 
-		/*
-		 * Get the file creation time
-		 *
-		 * @return the time when the file was created
-		 */
+		/// <summary>Get the file creation time</summary>
+		/// <value>the time when the file was created</value>
 		public virtual long CreationTime => creationTime;
 
-		/*
-		 * Get the time when this object was last modified
-		 *
-		 * @return the time when this object was last modified
-		 * @since 5.1.9
-		 */
+		/// <summary>Get the time when this object was last modified</summary>
+		/// <value>the time when this object was last modified</value>
 		public virtual Instant LastModifiedInstant => lastModifiedInstant;
 
 		internal readonly bool isDirectory;
@@ -2255,9 +2018,7 @@ public abstract class FS {
 
 		internal readonly bool exists;
 
-		/*
-		 * file length
-		 */
+		/// <summary>file length</summary>
 		protected internal long length = -1;
 
 		internal readonly FS fs;
@@ -2275,23 +2036,17 @@ public abstract class FS {
 			this.length = length;
 		}
 
-		/*
-		 * Constructor when there are issues with reading. All attributes except
-		 * given will be set to the default values.
-		 *
-		 * @param path
-		 *            file path
-		 * @param fs
-		 *            FS to use
-		 */
+		/// <summary>
+		/// Constructor when there are issues with reading. All attributes except
+		/// given will be set to the default values.
+		/// </summary>
+		/// <param name="path">file path</param>
+		/// <param name="fs">FS to use</param>
 		public Attributes(global::Sharpen.File path, FS fs) : this(fs, path, false, false, false, false, false, 0L, Instant.EPOCH, 0L) {
 		}
 
-		/*
-		 * Get the length of this file
-		 *
-		 * @return length of this file object
-		 */
+		/// <summary>Get the length of this file</summary>
+		/// <value>length of this file object</value>
 		public virtual long Length {
 			get {
 				if (length == -1) {
@@ -2301,18 +2056,12 @@ public abstract class FS {
 			}
 		}
 
-		/*
-		 * Get the filename
-		 *
-		 * @return the filename
-		 */
+		/// <summary>Get the filename</summary>
+		/// <value>the filename</value>
 		public virtual string Name => file.GetName();
 
-		/*
-		 * Get the file the attributes apply to
-		 *
-		 * @return the file the attributes apply to
-		 */
+		/// <summary>Get the file the attributes apply to</summary>
+		/// <value>the file the attributes apply to</value>
 		public virtual global::Sharpen.File File => file;
 
 		internal virtual bool Exists() {
@@ -2320,14 +2069,9 @@ public abstract class FS {
 		}
 	}
 
-	/*
-	 * Get the file attributes we care for.
-	 *
-	 * @param path
-	 *            a {@link java.io.File} object.
-	 * @return the file attributes we care for.
-	 * @since 3.3
-	 */
+	/// <summary>Get the file attributes we care for.</summary>
+	/// <param name="path">a <c>java.io.File</c> object.</param>
+	/// <returns>the file attributes we care for.</returns>
 	public virtual FS.Attributes GetAttributes(File path) {
 		bool isDirectory = IsDirectory(path);
 		bool isFile = !isDirectory && path.IsFile();
@@ -2340,41 +2084,24 @@ public abstract class FS {
 		return new FS.Attributes(this, path, exists, isDirectory, canExecute, isSymlink, isFile, createTime, lastModified, -1);
 	}
 
-	/*
-	 * Normalize the unicode path to composed form.
-	 *
-	 * @param file
-	 *            a {@link java.io.File} object.
-	 * @return NFC-format File
-	 * @since 3.3
-	 */
+	/// <summary>Normalize the unicode path to composed form.</summary>
+	/// <param name="file">a <c>java.io.File</c> object.</param>
+	/// <returns>NFC-format File</returns>
 	public virtual File Normalize(File file) {
 		return file;
 	}
 
-	/*
-	 * Normalize the unicode path to composed form.
-	 *
-	 * @param name
-	 *            path name
-	 * @return NFC-format string
-	 * @since 3.3
-	 */
+	/// <summary>Normalize the unicode path to composed form.</summary>
+	/// <param name="name">path name</param>
+	/// <returns>NFC-format string</returns>
 	public virtual string Normalize(string name) {
 		return name;
 	}
 
-	/*
-	 * Get common dir path.
-	 *
-	 * @param dir
-	 *            the .git folder
-	 * @return common dir path
-	 * @throws IOException
-	 *             if commondir file can't be read
-	 *
-	 * @since 7.0
-	 */
+	/// <summary>Get common dir path.</summary>
+	/// <param name="dir">the .git folder</param>
+	/// <returns>common dir path</returns>
+	/// <exception cref="System.IO.IOException">if commondir file can't be read</exception>
 	public virtual File GetCommonDir(File dir) {
 		// first the GIT_COMMON_DIR is same as GIT_DIR
 		File commonDir = dir;
@@ -2390,18 +2117,20 @@ public abstract class FS {
 		return commonDir;
 	}
 
-	/*
-	 * This runnable will consume an input stream's content into an output
-	 * stream as soon as it gets available.
-	 * <p>
-	 * Typically used to empty processes' standard output and error, preventing
-	 * them to choke.
-	 * </p>
-	 * <p>
-	 * <b>Note</b> that a {@link StreamGobbler} will never close either of its
-	 * streams.
-	 * </p>
-	 */
+	/// <summary>
+	/// This runnable will consume an input stream's content into an output
+	/// stream as soon as it gets available.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Typically used to empty processes' standard output and error, preventing
+	/// them to choke.
+	/// </para>
+	/// <para>
+	/// Note that a <c>StreamGobbler</c> will never close either of its
+	/// streams.
+	/// </para>
+	/// </remarks>
 	internal class StreamGobbler : Runnable {
 		internal InputStream @in;
 

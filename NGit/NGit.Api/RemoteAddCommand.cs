@@ -17,63 +17,43 @@ using RemoteConfig = NGit.Transport.RemoteConfig;
 using StoredConfig = NGit.StoredConfig;
 using URIish = NGit.Transport.URIish;
 
-/*
- * Used to add a new remote.
- *
- * This class has setters for all supported options and arguments of this
- * command and a {@link #call()} method to finally execute the command.
- *
- * @see <a href=
- *      "http://www.kernel.org/pub/software/scm/git/docs/git-remote.html" > Git
- *      documentation about Remote</a>
- * @since 4.2
- */
+/// <summary>
+/// Used to add a new remote.
+///
+/// This class has setters for all supported options and arguments of this
+/// command and a <c>call()</c> method to finally execute the command.
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-remote.html"/>
 public class RemoteAddCommand : GitCommand<RemoteConfig> {
 	private string name;
 
 	private URIish uri;
 
-	/*
-	 * Constructor for RemoteAddCommand.
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for RemoteAddCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal RemoteAddCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	/*
-	 * The name of the remote to add.
-	 *
-	 * @param name
-	 *            a remote name
-	 * @return this instance
-	 * @since 5.0
-	 */
+	/// <summary>The name of the remote to add.</summary>
+	/// <param name="name">a remote name</param>
+	/// <returns>this instance</returns>
 	public virtual RemoteAddCommand SetName(string name) {
 		this.name = name;
 		return this;
 	}
 
-	/*
-	 * The URL of the repository for the new remote.
-	 *
-	 * @param uri
-	 *            an URL for the remote
-	 * @return this instance
-	 * @since 5.0
-	 */
+	/// <summary>The URL of the repository for the new remote.</summary>
+	/// <param name="uri">an URL for the remote</param>
+	/// <returns>this instance</returns>
 	public virtual RemoteAddCommand SetUri(URIish uri) {
 		this.uri = uri;
 		return this;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code remote add} command with all the options and
-	 * parameters collected by the setter methods of this class.
-	 */
+	/// <summary>
+	/// Executes the <c>remote add</c> command with all the options and
+	/// parameters collected by the setter methods of this class.
+	/// </summary>
 	public override RemoteConfig Call() {
 		CheckCallable();
 		try {

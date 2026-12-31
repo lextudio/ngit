@@ -15,13 +15,13 @@ namespace NGit;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Important state of the repository that affects what can and cannot bed
- * done. This is things like unhandled conflicted merges and unfinished rebase.
- *
- * The granularity and set of states are somewhat arbitrary. The methods
- * on the state are the only supported means of deciding what to do.
- */
+/// <summary>
+/// Important state of the repository that affects what can and cannot bed
+/// done. This is things like unhandled conflicted merges and unfinished rebase.
+///
+/// The granularity and set of states are somewhat arbitrary. The methods
+/// on the state are the only supported means of deciding what to do.
+/// </summary>
 public abstract class RepositoryState : Sharpen.Enum {
 	internal sealed class RepositoryState_1 : RepositoryState {
 		internal RepositoryState_1() {
@@ -48,7 +48,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 		public override string Description => JGitText.Get().repositoryState_bare;
 	}
 
-	/* Has no work tree and cannot be used for normal editing. */
+	/// <summary>Has no work tree and cannot be used for normal editing.</summary>
 	public static readonly RepositoryState BARE = (RepositoryState)new RepositoryState_1().Init("BARE", 0);
 
 	internal sealed class RepositoryState_2 : RepositoryState {
@@ -76,9 +76,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 		public override string Description => JGitText.Get().repositoryState_normal;
 	}
 
-	/*
-	 * A safe state for working normally
-	 * */
+	/// <summary>A safe state for working normally</summary>
 	public static readonly RepositoryState SAFE = (RepositoryState)new RepositoryState_2().Init("SAFE", 1);
 
 	internal sealed class RepositoryState_3 : RepositoryState {
@@ -106,8 +104,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 		public override string Description => JGitText.Get().repositoryState_conflicts;
 	}
 
-	/* An unfinished merge. Must resolve or reset before continuing normally
-	 */
+	/// <summary>An unfinished merge. Must resolve or reset before continuing normally</summary>
 	public static readonly RepositoryState MERGING = (RepositoryState)new RepositoryState_3().Init("MERGING", 2);
 
 	internal sealed class RepositoryState_4 : RepositoryState {
@@ -135,10 +132,10 @@ public abstract class RepositoryState : Sharpen.Enum {
 		public override string Description => JGitText.Get().repositoryState_merged;
 	}
 
-	/*
-	 * An merge where all conflicts have been resolved. The index does not
-	 * contain any unmerged paths.
-	 */
+	/// <summary>
+	/// An merge where all conflicts have been resolved. The index does not
+	/// contain any unmerged paths.
+	/// </summary>
 	public static readonly RepositoryState MERGING_RESOLVED = (RepositoryState)new RepositoryState_4().Init("MERGING_RESOLVED", 3);
 
 	internal sealed class RepositoryState_5 : RepositoryState {
@@ -166,8 +163,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 		public override string Description => JGitText.Get().repositoryState_conflicts;
 	}
 
-	/* An unfinished cherry-pick. Must resolve or reset before continuing normally
-	 */
+	/// <summary>An unfinished cherry-pick. Must resolve or reset before continuing normally</summary>
 	public static readonly RepositoryState CHERRY_PICKING = (RepositoryState)new RepositoryState_5().Init("CHERRY_PICKING", 4);
 
 	internal sealed class RepositoryState_6 : RepositoryState {
@@ -195,10 +191,10 @@ public abstract class RepositoryState : Sharpen.Enum {
 		public override string Description => JGitText.Get().repositoryState_merged;
 	}
 
-	/*
-	 * A cherry-pick where all conflicts have been resolved. The index does not
-	 * contain any unmerged paths.
-	 */
+	/// <summary>
+	/// A cherry-pick where all conflicts have been resolved. The index does not
+	/// contain any unmerged paths.
+	/// </summary>
 	public static readonly RepositoryState CHERRY_PICKING_RESOLVED = (RepositoryState)new RepositoryState_6().Init("CHERRY_PICKING_RESOLVED", 5);
 
 	internal sealed class RepositoryState_7 : RepositoryState {
@@ -226,8 +222,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 		public override string Description => JGitText.Get().repositoryState_conflicts;
 	}
 
-	/* An unfinished revert. Must resolve or reset before continuing normally
-	 */
+	/// <summary>An unfinished revert. Must resolve or reset before continuing normally</summary>
 	public static readonly RepositoryState REVERTING = (RepositoryState)new RepositoryState_7().Init("REVERTING", 6);
 
 	internal sealed class RepositoryState_8 : RepositoryState {
@@ -255,10 +250,10 @@ public abstract class RepositoryState : Sharpen.Enum {
 		public override string Description => JGitText.Get().repositoryState_merged;
 	}
 
-	/*
-	 * A revert where all conflicts have been resolved. The index does not
-	 * contain any unmerged paths.
-	 */
+	/// <summary>
+	/// A revert where all conflicts have been resolved. The index does not
+	/// contain any unmerged paths.
+	/// </summary>
 	public static readonly RepositoryState REVERTING_RESOLVED = (RepositoryState)new RepositoryState_8().Init("REVERTING_RESOLVED", 7);
 
 	internal sealed class RepositoryState_9 : RepositoryState {
@@ -286,9 +281,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 		public override string Description => JGitText.Get().repositoryState_rebaseOrApplyMailbox;
 	}
 
-	/*
-	 * An unfinished rebase or am. Must resolve, skip or abort before normal work can take place
-	 */
+	/// <summary>An unfinished rebase or am. Must resolve, skip or abort before normal work can take place</summary>
 	public static readonly RepositoryState REBASING = (RepositoryState)new RepositoryState_9().Init("REBASING", 8);
 
 	internal sealed class RepositoryState_10 : RepositoryState {
@@ -316,9 +309,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 		public override string Description => JGitText.Get().repositoryState_rebase;
 	}
 
-	/*
-	 * An unfinished rebase. Must resolve, skip or abort before normal work can take place
-	 */
+	/// <summary>An unfinished rebase. Must resolve, skip or abort before normal work can take place</summary>
 	public static readonly RepositoryState REBASING_REBASING = (RepositoryState)new RepositoryState_10().Init("REBASING_REBASING", 9);
 
 	internal sealed class RepositoryState_11 : RepositoryState {
@@ -346,9 +337,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 		public override string Description => JGitText.Get().repositoryState_applyMailbox;
 	}
 
-	/*
-	 * An unfinished apply. Must resolve, skip or abort before normal work can take place
-	 */
+	/// <summary>An unfinished apply. Must resolve, skip or abort before normal work can take place</summary>
 	public static readonly RepositoryState APPLY = (RepositoryState)new RepositoryState_11().Init("APPLY", 10);
 
 	internal sealed class RepositoryState_12 : RepositoryState {
@@ -376,9 +365,9 @@ public abstract class RepositoryState : Sharpen.Enum {
 		public override string Description => JGitText.Get().repositoryState_rebaseWithMerge;
 	}
 
-	/*
-	 * An unfinished rebase with merge. Must resolve, skip or abort before normal work can take place
-	 */
+	/// <summary>
+	/// An unfinished rebase with merge. Must resolve, skip or abort before normal work can take place
+	/// </summary>
 	public static readonly RepositoryState REBASING_MERGE = (RepositoryState)new RepositoryState_12().Init("REBASING_MERGE", 11);
 
 	internal sealed class RepositoryState_13 : RepositoryState {
@@ -406,9 +395,9 @@ public abstract class RepositoryState : Sharpen.Enum {
 		public override string Description => JGitText.Get().repositoryState_rebaseInteractive;
 	}
 
-	/*
-	 * An unfinished interactive rebase. Must resolve, skip or abort before normal work can take place
-	 */
+	/// <summary>
+	/// An unfinished interactive rebase. Must resolve, skip or abort before normal work can take place
+	/// </summary>
 	public static readonly RepositoryState REBASING_INTERACTIVE = (RepositoryState)new RepositoryState_13().Init("REBASING_INTERACTIVE", 12);
 
 	internal sealed class RepositoryState_14 : RepositoryState {
@@ -439,9 +428,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 		public override string Description => JGitText.Get().repositoryState_bisecting;
 	}
 
-	/*
-	 * Bisecting being done. Normal work may continue but is discouraged
-	 */
+	/// <summary>Bisecting being done. Normal work may continue but is discouraged</summary>
 	public static readonly RepositoryState BISECTING = (RepositoryState)new RepositoryState_14().Init("BISECTING", 13);
 
 	private static readonly RepositoryState[] values_ = { BARE, SAFE, MERGING, MERGING_RESOLVED, CHERRY_PICKING, CHERRY_PICKING_RESOLVED, REVERTING, REVERTING_RESOLVED, REBASING, REBASING_REBASING, APPLY, REBASING_MERGE, REBASING_INTERACTIVE, BISECTING };
@@ -454,46 +441,27 @@ public abstract class RepositoryState : Sharpen.Enum {
 		return (RepositoryState)Sharpen.Enum.ValueOf(typeof(RepositoryState), name);
 	}
 
-	/*
-	 * Whether checkout can be done.
-	 *
-	 * @return whether checkout can be done.
-	 */
+	/// <summary>Whether checkout can be done.</summary>
+	/// <returns>whether checkout can be done.</returns>
 	public abstract bool CanCheckout();
 
-	/*
-	 * Whether we can commit
-	 *
-	 * @return true if we can commit
-	 */
+	/// <summary>Whether we can commit</summary>
+	/// <returns>true if we can commit</returns>
 	public abstract bool CanCommit();
 
-	/*
-	 * Whether reset to another HEAD is considered SAFE
-	 *
-	 * @return true if reset to another HEAD is considered SAFE
-	 */
+	/// <summary>Whether reset to another HEAD is considered SAFE</summary>
+	/// <returns>true if reset to another HEAD is considered SAFE</returns>
 	public abstract bool CanResetHead();
 
-	/*
-	 * Whether amending is considered SAFE
-	 *
-	 * @return true if amending is considered SAFE
-	 */
+	/// <summary>Whether amending is considered SAFE</summary>
+	/// <returns>true if amending is considered SAFE</returns>
 	public abstract bool CanAmend();
 
-	/*
-	 * Whether a rebase is in progress
-	 *
-	 * @return true if the repository is currently in a rebase
-	 * @since 3.0
-	 */
+	/// <summary>Whether a rebase is in progress</summary>
+	/// <value>true if the repository is currently in a rebase</value>
 	public abstract bool IsRebasing { get; }
 
-	/*
-	 * Get a human readable description of the state
-	 *
-	 * @return a human readable description of the state.
-	 */
+	/// <summary>Get a human readable description of the state</summary>
+	/// <value>a human readable description of the state.</value>
 	public abstract string Description { get; }
 }

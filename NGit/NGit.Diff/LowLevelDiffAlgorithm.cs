@@ -11,9 +11,7 @@ namespace NGit.Diff;
 
 using Sharpen;
 
-/*
- * Compares two sequences primarily based upon hash codes.
- */
+/// <summary>Compares two sequences primarily based upon hash codes.</summary>
 public abstract class LowLevelDiffAlgorithm : DiffAlgorithm {
 	public override EditList DiffNonCommon<S>(SequenceComparator<S> cmp, S a, S b) {
 		HashedSequencePair<S> p = new HashedSequencePair<S>(cmp, a, b);
@@ -27,34 +25,31 @@ public abstract class LowLevelDiffAlgorithm : DiffAlgorithm {
 		return res;
 	}
 
-	/*
-	 * Compare two sequences and identify a list of edits between them.
-	 *
-	 * This method should be invoked only after the two sequences have been
-	 * proven to have no common starting or ending elements. The expected
-	 * elimination of common starting and ending elements is automatically
-	 * performed by the {@link #diff(SequenceComparator, Sequence, Sequence)}
-	 * method, which invokes this method using
-	 * {@link org.eclipse.jgit.diff.Subsequence}s.
-	 *
-	 * @param <S>
-	 *            type of Sequence compared
-	 * @param edits
-	 *            result list to append the region's edits onto.
-	 * @param cmp
-	 *            the comparator supplying the element equivalence function.
-	 * @param a
-	 *            the first (also known as old or pre-image) sequence. Edits
-	 *            returned by this algorithm will reference indexes using the
-	 *            'A' side: {@link org.eclipse.jgit.diff.Edit#getBeginA()},
-	 *            {@link org.eclipse.jgit.diff.Edit#getEndA()}.
-	 * @param b
-	 *            the second (also known as new or post-image) sequence. Edits
-	 *            returned by this algorithm will reference indexes using the
-	 *            'B' side: {@link org.eclipse.jgit.diff.Edit#getBeginB()},
-	 *            {@link org.eclipse.jgit.diff.Edit#getEndB()}.
-	 * @param region
-	 *            the region being compared within the two sequences.
-	 */
+	/// <summary>
+	/// Compare two sequences and identify a list of edits between them.
+	///
+	/// This method should be invoked only after the two sequences have been
+	/// proven to have no common starting or ending elements. The expected
+	/// elimination of common starting and ending elements is automatically
+	/// performed by the <see cref="DiffAlgorithm.Diff"/>
+	/// method, which invokes this method using
+	/// <see cref="Subsequence{S}"/>s.
+	/// </summary>
+	/// <typeparam name="S">type of Sequence compared</typeparam>
+	/// <param name="edits">result list to append the region's edits onto.</param>
+	/// <param name="cmp">the comparator supplying the element equivalence function.</param>
+	/// <param name="a">
+	/// the first (also known as old or pre-image) sequence. Edits
+	///            returned by this algorithm will reference indexes using the
+	///            'A' side: <see cref="Edit.BeginA"/>,
+	///            <see cref="Edit.EndA"/>.
+	/// </param>
+	/// <param name="b">
+	/// the second (also known as new or post-image) sequence. Edits
+	///            returned by this algorithm will reference indexes using the
+	///            'B' side: <see cref="Edit.BeginB"/>,
+	///            <see cref="Edit.EndB"/>.
+	/// </param>
+	/// <param name="region">the region being compared within the two sequences.</param>
 	public abstract void DiffNonCommon<S>(EditList edits, HashedSequenceComparator<S> cmp, HashedSequence<S> a, HashedSequence<S> b, Edit region) where S : Sequence;
 }

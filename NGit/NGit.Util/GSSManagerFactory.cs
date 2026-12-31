@@ -11,36 +11,25 @@ namespace NGit.Util;
 
 using Sharpen;
 
-/*
- * Factory to detect which GSSManager implementation should be used.
- *
- * @since 3.4
- */
+/// <summary>Factory to detect which GSSManager implementation should be used.</summary>
 public abstract class GSSManagerFactory {
-	/*
-	 * Auto-detects the GSSManager factory to use based on system.
-	 *
-	 * @return detected GSSManager factory
-	 */
+	/// <summary>Auto-detects the GSSManager factory to use based on system.</summary>
+	/// <returns>detected GSSManager factory</returns>
 	public static GSSManagerFactory Detect() {
 		return GSSManagerFactory.SunGSSManagerFactory.IsSupported() ? new GSSManagerFactory.SunGSSManagerFactory() : new GSSManagerFactory.DefaultGSSManagerFactory();
 	}
 
-	/*
-	 * Returns a GSS Manager instance for the provided url
-	 *
-	 * @param url
-	 *            the repository url
-	 * @return a GSSManager instance
-	 */
+	/// <summary>Returns a GSS Manager instance for the provided url</summary>
+	/// <param name="url">the repository url</param>
+	/// <returns>a GSSManager instance</returns>
 	public abstract GSSManager NewInstance(URL url);
 
-	/*
-	 * DefaultGSSManagerFactory uses @link {@link GSSManager#getInstance()} but
-	 * you might need to set
-	 * <code>javax.security.auth.useSubjectCredsOnly</code> system property to
-	 * <code>false</code> for authentication to work.
-	 */
+	/// <summary>
+	/// DefaultGSSManagerFactory uses @link <c>GSSManager.getInstance()</c> but
+	/// you might need to set
+	/// <c>javax.security.auth.useSubjectCredsOnly</c> system property to
+	/// <c>false</c> for authentication to work.
+	/// </summary>
 	internal class DefaultGSSManagerFactory : GSSManagerFactory {
 		internal static readonly GSSManager INSTANCE = GSSManager.GetInstance();
 
@@ -72,11 +61,8 @@ public abstract class GSSManagerFactory {
 			GSS_MANAGER_IMPL_CONSTRUCTOR = Classes.GetConstructor(gssManagerImplClazz, gssCallerClazz);
 		}
 
-		/*
-		 * Detects if SunGSSManagerProvider is supported by the system
-		 *
-		 * @return true if it is supported
-		 */
+		/// <summary>Detects if SunGSSManagerProvider is supported by the system</summary>
+		/// <returns>true if it is supported</returns>
 		public static bool IsSupported() {
 			return IS_SUPPORTED;
 		}

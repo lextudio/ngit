@@ -12,16 +12,14 @@ namespace NGit.Patch;
 using Sharpen;
 using RawParseUtils = NGit.Util.RawParseUtils;
 
-/*
- * An error in a patch script
- */
+/// <summary>An error in a patch script</summary>
 public class FormatError {
-	/* Classification of an error. */
+	/// <summary>Classification of an error.</summary>
 	public class Severity : Sharpen.Enum {
-		/* The error is unexpected, but can be worked around. */
+		/// <summary>The error is unexpected, but can be worked around.</summary>
 		public static readonly Severity WARNING = (Severity)new Severity().Init("WARNING", 0);
 
-		/* The error indicates the script is severely flawed. */
+		/// <summary>The error indicates the script is severely flawed.</summary>
 		public static readonly Severity ERROR = (Severity)new Severity().Init("ERROR", 1);
 
 		private static readonly Severity[] values_ = { WARNING, ERROR };
@@ -50,41 +48,26 @@ public class FormatError {
 		message = msg;
 	}
 
-	/*
-	 * Get the severity of the error.
-	 *
-	 * @return the severity of the error.
-	 */
+	/// <summary>Get the severity of the error.</summary>
+	/// <returns>the severity of the error.</returns>
 	public virtual FormatError.Severity GetSeverity() {
 		return severity;
 	}
 
-	/*
-	 * Get a message describing the error.
-	 *
-	 * @return a message describing the error.
-	 */
+	/// <summary>Get a message describing the error.</summary>
+	/// <value>a message describing the error.</value>
 	public virtual string Message => message;
 
-	/*
-	 * Get the byte buffer holding the patch script.
-	 *
-	 * @return the byte buffer holding the patch script.
-	 */
+	/// <summary>Get the byte buffer holding the patch script.</summary>
+	/// <value>the byte buffer holding the patch script.</value>
 	public virtual byte[] Buffer => buf;
 
-	/*
-	 * Get byte offset within {@link #getBuffer()} where the error is.
-	 *
-	 * @return byte offset within {@link #getBuffer()} where the error is.
-	 */
+	/// <summary>Get byte offset within <see cref="FormatError.Buffer"/> where the error is.</summary>
+	/// <value>byte offset within <see cref="FormatError.Buffer"/> where the error is.</value>
 	public virtual int Offset => offset;
 
-	/*
-	 * Get line of the patch script the error appears on.
-	 *
-	 * @return line of the patch script the error appears on.
-	 */
+	/// <summary>Get line of the patch script the error appears on.</summary>
+	/// <value>line of the patch script the error appears on.</value>
 	public virtual string LineText {
 		get {
 			int eol = RawParseUtils.NextLF(buf, offset);

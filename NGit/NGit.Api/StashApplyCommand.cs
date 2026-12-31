@@ -42,16 +42,13 @@ using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
 using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 using WrongRepositoryStateException = NGit.Api.Errors.WrongRepositoryStateException;
 
-/*
- * Command class to apply a stashed commit.
- *
- * This class behaves like <em>git stash apply --index</em>, i.e. it tries to
- * recover the stashed index state in addition to the working tree state.
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-stash.html"
- *      >Git documentation about Stash</a>
- * @since 2.0
- */
+/// <summary>
+/// Command class to apply a stashed commit.
+///
+/// This class behaves like git stash apply --index, i.e. it tries to
+/// recover the stashed index state in addition to the working tree state.
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-stash.html"/>
 public class StashApplyCommand : GitCommand<ObjectId> {
 	private const string DEFAULT_REF = "stash@{0}";
 
@@ -70,39 +67,29 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 
 	private MergeCommand.ConflictStyle conflictStyle;
 
-	/*
-	 * Create command to apply the changes of a stashed commit
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository} to apply the stash
-	 *            to
-	 */
+	/// <summary>Create command to apply the changes of a stashed commit</summary>
+	/// <param name="repo">
+	/// the <see cref="global::NGit.Repository"/> to apply the stash
+	///            to
+	/// </param>
 	public StashApplyCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	/*
-	 * Set the stash reference to apply
-	 * <p>
-	 * This will default to apply the latest stashed commit (stash@{0}) if
-	 * unspecified
-	 *
-	 * @param stashRef
-	 *            name of the stash {@code Ref} to apply
-	 * @return {@code this}
-	 */
+	/// <summary>Set the stash reference to apply</summary>
+	/// <param name="stashRef">name of the stash <c>Ref</c> to apply</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// This will default to apply the latest stashed commit (stash@{0}) if
+	/// unspecified
+	/// </remarks>
 	public virtual StashApplyCommand SetStashRef(string stashRef) {
 		this.stashRef = stashRef;
 		return this;
 	}
 
-	/*
-	 * Whether to ignore the repository state when applying the stash
-	 *
-	 * @param willIgnoreRepositoryState
-	 *            whether to ignore the repository state when applying the stash
-	 * @return {@code this}
-	 * @since 3.2
-	 */
+	/// <summary>Whether to ignore the repository state when applying the stash</summary>
+	/// <param name="willIgnoreRepositoryState">whether to ignore the repository state when applying the stash</param>
+	/// <returns><c>this</c></returns>
 	public virtual StashApplyCommand IgnoreRepositoryState(bool willIgnoreRepositoryState) {
 		this.ignoreRepositoryState = willIgnoreRepositoryState;
 		return this;
@@ -123,11 +110,7 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 		return stashId;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Apply the changes in a stashed commit to the working directory and index
-	 */
+	/// <summary>Apply the changes in a stashed commit to the working directory and index</summary>
 	public override ObjectId Call() {
 		CheckCallable();
 		if (!ignoreRepositoryState && repo.RepositoryState != RepositoryState.SAFE) {
@@ -239,57 +222,41 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 		}
 	}
 
-	/*
-	 * Whether to restore the index state
-	 *
-	 * @param restoreIndex
-	 *            true (default) if the command should restore the index state
-	 * @return {@code this}
-	 * @since 5.3
-	 */
+	/// <summary>Whether to restore the index state</summary>
+	/// <param name="restoreIndex">true (default) if the command should restore the index state</param>
+	/// <returns><c>this</c></returns>
 	public virtual StashApplyCommand SetRestoreIndex(bool restoreIndex) {
 		this.restoreIndex = restoreIndex;
 		return this;
 	}
 
-	/*
-	 * Set the <code>MergeStrategy</code> to use.
-	 *
-	 * @param strategy
-	 *            The merge strategy to use in order to merge during this
-	 *            command execution.
-	 * @return {@code this}
-	 * @since 3.4
-	 */
+	/// <summary>Set the <c>MergeStrategy</c> to use.</summary>
+	/// <param name="strategy">
+	/// The merge strategy to use in order to merge during this
+	///            command execution.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual StashApplyCommand SetStrategy(MergeStrategy strategy) {
 		this.strategy = strategy;
 		return this;
 	}
 
-	/*
-	 * Sets the content merge strategy to use if the
-	 * {@link #setStrategy(MergeStrategy) merge strategy} is "resolve" or
-	 * "recursive".
-	 *
-	 * @param strategy
-	 *            the {@link ContentMergeStrategy} to be used
-	 * @return {@code this}
-	 * @since 5.12
-	 */
+	/// <summary>
+	/// Sets the content merge strategy to use if the
+	/// <see cref="StashApplyCommand.SetStrategy">merge strategy</see> is "resolve" or
+	/// "recursive".
+	/// </summary>
+	/// <param name="strategy">the <see cref="ContentMergeStrategy"/> to be used</param>
+	/// <returns><c>this</c></returns>
 	public virtual StashApplyCommand SetContentMergeStrategy(ContentMergeStrategy strategy) {
 		CheckCallable();
 		this.contentStrategy = strategy;
 		return this;
 	}
 
-	/*
-	 * Sets the conflict style to be used when formatting merge conflicts.
-	 *
-	 * @param conflictStyle
-	 *            a {@link org.eclipse.jgit.api.MergeCommand.ConflictStyle}
-	 * @return {@code this}
-	 * @since 7.6
-	 */
+	/// <summary>Sets the conflict style to be used when formatting merge conflicts.</summary>
+	/// <param name="conflictStyle">a <see cref="MergeCommand.ConflictStyle"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual StashApplyCommand SetConflictStyle(MergeCommand.ConflictStyle conflictStyle) {
 		this.conflictStyle = conflictStyle;
 		return this;
@@ -299,14 +266,9 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 		return conflictStyle != null ? conflictStyle : repo.GetConfig().GetEnum<MergeCommand.ConflictStyle>(ConfigConstants.CONFIG_MERGE_SECTION, null, ConfigConstants.CONFIG_KEY_CONFLICTSTYLE, MergeCommand.ConflictStyle.MERGE);
 	}
 
-	/*
-	 * Whether the command should restore untracked files
-	 *
-	 * @param restoreUntracked
-	 *            true (default) if the command should restore untracked files
-	 * @return {@code this}
-	 * @since 5.3
-	 */
+	/// <summary>Whether the command should restore untracked files</summary>
+	/// <param name="restoreUntracked">true (default) if the command should restore untracked files</param>
+	/// <returns><c>this</c></returns>
 	public virtual StashApplyCommand SetRestoreUntracked(bool restoreUntracked) {
 		this.restoreUntracked = restoreUntracked;
 		return this;

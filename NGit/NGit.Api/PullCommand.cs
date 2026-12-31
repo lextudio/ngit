@@ -40,12 +40,8 @@ using SubmoduleConfig = NGit.SubmoduleConfig;
 using TagOpt = NGit.Transport.TagOpt;
 using WrongRepositoryStateException = NGit.Api.Errors.WrongRepositoryStateException;
 
-/*
- * The Pull command
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-pull.html"
- *      >Git documentation about Pull</a>
- */
+/// <summary>The Pull command</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-pull.html"/>
 public class PullCommand : TransportCommand<PullCommand, PullResult> {
 	private const string DOT = ".";
 
@@ -70,22 +66,14 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 
 	private SubmoduleConfig.FetchRecurseSubmodulesMode submoduleRecurseMode = null;
 
-	/*
-	 * Constructor for PullCommand.
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for PullCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal PullCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	/*
-	 * Set progress monitor
-	 *
-	 * @param monitor
-	 *            a progress monitor
-	 * @return this instance
-	 */
+	/// <summary>Set progress monitor</summary>
+	/// <param name="monitor">a progress monitor</param>
+	/// <returns>this instance</returns>
 	public virtual PullCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.INSTANCE;
@@ -94,80 +82,75 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 		return this;
 	}
 
-	/*
-	 * Set if rebase should be used after fetching. If set to true, rebase is
-	 * used instead of merge. This is equivalent to --rebase on the command
-	 * line.
-	 * <p>
-	 * If set to false, merge is used after fetching, overriding the
-	 * configuration file. This is equivalent to --no-rebase on the command
-	 * line.
-	 * <p>
-	 * This setting overrides the settings in the configuration file. By
-	 * default, the setting in the repository configuration file is used.
-	 * <p>
-	 * A branch can be configured to use rebase by default. See
-	 * branch.[name].rebase and branch.autosetuprebase.
-	 *
-	 * @param useRebase
-	 *            whether to use rebase after fetching
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Set if rebase should be used after fetching. If set to true, rebase is
+	/// used instead of merge. This is equivalent to --rebase on the command
+	/// line.
+	/// </summary>
+	/// <param name="useRebase">whether to use rebase after fetching</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// <para>
+	/// If set to false, merge is used after fetching, overriding the
+	/// configuration file. This is equivalent to --no-rebase on the command
+	/// line.
+	/// </para><para>
+	/// This setting overrides the settings in the configuration file. By
+	/// default, the setting in the repository configuration file is used.
+	/// </para><para>
+	/// A branch can be configured to use rebase by default. See
+	/// branch.[name].rebase and branch.autosetuprebase.</para>
+	/// </remarks>
 	public virtual PullCommand SetRebase(bool useRebase) {
 		CheckCallable();
 		pullRebaseMode = useRebase ? BranchConfig.BranchRebaseMode.REBASE : BranchConfig.BranchRebaseMode.NONE;
 		return this;
 	}
 
-	/*
-	 * Sets the {@link org.eclipse.jgit.lib.BranchConfig.BranchRebaseMode} to
-	 * use after fetching.
-	 *
-	 * <dl>
-	 * <dt>BranchRebaseMode.REBASE</dt>
-	 * <dd>Equivalent to {@code --rebase} on the command line: use rebase
-	 * instead of merge after fetching.</dd>
-	 * <dt>BranchRebaseMode.MERGES</dt>
-	 * <dd>Equivalent to {@code --rebase-merges} on the command line: rebase
-	 * preserving local merge commits.</dd>
-	 * <dt>BranchRebaseMode.INTERACTIVE</dt>
-	 * <dd>Equivalent to {@code --interactive} on the command line: use
-	 * interactive rebase.</dd>
-	 * <dt>BranchRebaseMode.NONE</dt>
-	 * <dd>Equivalent to {@code --no-rebase}: merge instead of rebasing.
-	 * <dt>{@code null}</dt>
-	 * <dd>Use the setting defined in the git configuration, either {@code
-	 * branch.[name].rebase} or, if not set, {@code pull.rebase}</dd>
-	 * </dl>
-	 *
-	 * This setting overrides the settings in the configuration file. By
-	 * default, the setting in the repository configuration file is used.
-	 * <p>
-	 * A branch can be configured to use rebase by default. See
-	 * {@code branch.[name].rebase}, {@code branch.autosetuprebase}, and
-	 * {@code pull.rebase}.
-	 *
-	 * @param rebaseMode
-	 *            the {@link org.eclipse.jgit.lib.BranchConfig.BranchRebaseMode}
-	 *            to use
-	 * @return {@code this}
-	 * @since 4.5
-	 */
+	/// <summary>
+	/// Sets the <see cref="BranchConfig.BranchRebaseMode"/> to
+	/// use after fetching.
+	/// </summary>
+	/// <param name="rebaseMode">
+	/// the <see cref="BranchConfig.BranchRebaseMode"/>
+	///            to use
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// BranchRebaseMode.REBASE
+	/// Equivalent to <c>--rebase</c> on the command line: use rebase
+	/// instead of merge after fetching.
+	/// BranchRebaseMode.MERGES
+	/// Equivalent to <c>--rebase-merges</c> on the command line: rebase
+	/// preserving local merge commits.
+	/// BranchRebaseMode.INTERACTIVE
+	/// Equivalent to <c>--interactive</c> on the command line: use
+	/// interactive rebase.
+	/// BranchRebaseMode.NONE
+	/// Equivalent to <c>--no-rebase</c>: merge instead of rebasing.
+	/// <c>null</c>
+	/// Use the setting defined in the git configuration, either <c>branch.[name].rebase</c> or, if not set, <c>pull.rebase</c>
+	///
+	/// This setting overrides the settings in the configuration file. By
+	/// default, the setting in the repository configuration file is used.
+	/// <para>
+	/// A branch can be configured to use rebase by default. See
+	/// <c>branch.[name].rebase</c>, <c>branch.autosetuprebase</c>, and
+	/// <c>pull.rebase</c>.</para>
+	/// </remarks>
 	public virtual PullCommand SetRebase(BranchConfig.BranchRebaseMode rebaseMode) {
 		CheckCallable();
 		pullRebaseMode = rebaseMode;
 		return this;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Execute the {@code Pull} command with all the options and parameters
-	 * collected by the setter methods (e.g.
-	 * {@link #setProgressMonitor(ProgressMonitor)}) of this class. Each
-	 * instance of this class should only be used for one invocation of the
-	 * command. Don't call this method twice on an instance.
-	 */
+	/// <summary>
+	/// Execute the <c>Pull</c> command with all the options and parameters
+	/// collected by the setter methods (e.g.
+	/// <see cref="PullCommand.SetProgressMonitor"/>) of this class. Each
+	/// instance of this class should only be used for one invocation of the
+	/// command. Don't call this method twice on an instance.
+	/// </summary>
 	public override PullResult Call() {
 		CheckCallable();
 		monitor.BeginTask(JGitText.Get().pullTaskName, 2);
@@ -313,94 +296,69 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 		return result;
 	}
 
-	/*
-	 * The remote (uri or name) to be used for the pull operation. If no remote
-	 * is set, the branch's configuration will be used. If the branch
-	 * configuration is missing the default value of
-	 * <code>Constants.DEFAULT_REMOTE_NAME</code> will be used.
-	 *
-	 * @see Constants#DEFAULT_REMOTE_NAME
-	 * @param remote
-	 *            name of the remote to pull from
-	 * @return {@code this}
-	 * @since 3.3
-	 */
+	/// <summary>
+	/// The remote (uri or name) to be used for the pull operation. If no remote
+	/// is set, the branch's configuration will be used. If the branch
+	/// configuration is missing the default value of
+	/// <c>Constants.DEFAULT_REMOTE_NAME</c> will be used.
+	/// </summary>
+	/// <seealso cref="Constants.DEFAULT_REMOTE_NAME"/>
+	/// <param name="remote">name of the remote to pull from</param>
+	/// <returns><c>this</c></returns>
 	public virtual PullCommand SetRemote(string remote) {
 		CheckCallable();
 		this.remote = remote;
 		return this;
 	}
 
-	/*
-	 * The remote branch name to be used for the pull operation. If no
-	 * remoteBranchName is set, the branch's configuration will be used. If the
-	 * branch configuration is missing the remote branch with the same name as
-	 * the current branch is used.
-	 *
-	 * @param remoteBranchName
-	 *            remote branch name to be used for pull operation
-	 * @return {@code this}
-	 * @since 3.3
-	 */
+	/// <summary>
+	/// The remote branch name to be used for the pull operation. If no
+	/// remoteBranchName is set, the branch's configuration will be used. If the
+	/// branch configuration is missing the remote branch with the same name as
+	/// the current branch is used.
+	/// </summary>
+	/// <param name="remoteBranchName">remote branch name to be used for pull operation</param>
+	/// <returns><c>this</c></returns>
 	public virtual PullCommand SetRemoteBranchName(string remoteBranchName) {
 		CheckCallable();
 		this.remoteBranchName = remoteBranchName;
 		return this;
 	}
 
-	/*
-	 * Get the remote name used for pull operation
-	 *
-	 * @return the remote used for the pull operation if it was set explicitly
-	 * @since 3.3
-	 */
+	/// <summary>Get the remote name used for pull operation</summary>
+	/// <value>the remote used for the pull operation if it was set explicitly</value>
 	public virtual string Remote => remote;
 
-	/*
-	 * Get the remote branch name for the pull operation
-	 *
-	 * @return the remote branch name used for the pull operation if it was set
-	 *         explicitly
-	 * @since 3.3
-	 */
+	/// <summary>Get the remote branch name for the pull operation</summary>
+	/// <value>
+	/// the remote branch name used for the pull operation if it was set
+	///         explicitly
+	/// </value>
 	public virtual string RemoteBranchName => remoteBranchName;
 
-	/*
-	 * Set the @{code MergeStrategy}
-	 *
-	 * @param strategy
-	 *            The merge strategy to use during this pull operation.
-	 * @return {@code this}
-	 * @since 3.4
-	 */
+	/// <summary>Set the @{code MergeStrategy}</summary>
+	/// <param name="strategy">The merge strategy to use during this pull operation.</param>
+	/// <returns><c>this</c></returns>
 	public virtual PullCommand SetStrategy(MergeStrategy strategy) {
 		this.strategy = strategy;
 		return this;
 	}
 
-	/*
-	 * Sets the content merge strategy to use if the
-	 * {@link #setStrategy(MergeStrategy) merge strategy} is "resolve" or
-	 * "recursive".
-	 *
-	 * @param strategy
-	 *            the {@link ContentMergeStrategy} to be used
-	 * @return {@code this}
-	 * @since 5.12
-	 */
+	/// <summary>
+	/// Sets the content merge strategy to use if the
+	/// <see cref="PullCommand.SetStrategy">merge strategy</see> is "resolve" or
+	/// "recursive".
+	/// </summary>
+	/// <param name="strategy">the <see cref="ContentMergeStrategy"/> to be used</param>
+	/// <returns><c>this</c></returns>
 	public virtual PullCommand SetContentMergeStrategy(ContentMergeStrategy strategy) {
 		this.contentStrategy = strategy;
 		return this;
 	}
 
-	/*
-	 * Sets the conflict style to be used when formatting merge conflicts.
-	 *
-	 * @param conflictStyle
-	 *            a {@link org.eclipse.jgit.api.MergeCommand.ConflictStyle}
-	 * @return {@code this}
-	 * @since 7.6
-	 */
+	/// <summary>Sets the conflict style to be used when formatting merge conflicts.</summary>
+	/// <param name="conflictStyle">a <see cref="MergeCommand.ConflictStyle"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual PullCommand SetConflictStyle(MergeCommand.ConflictStyle conflictStyle) {
 		this.conflictStyle = conflictStyle;
 		return this;
@@ -410,70 +368,57 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 		return conflictStyle != null ? conflictStyle : repo.GetConfig().GetEnum<MergeCommand.ConflictStyle>(ConfigConstants.CONFIG_MERGE_SECTION, null, ConfigConstants.CONFIG_KEY_CONFLICTSTYLE, MergeCommand.ConflictStyle.MERGE);
 	}
 
-	/*
-	 * Set the specification of annotated tag behavior during fetch
-	 *
-	 * @param tagOpt
-	 *            the {@link org.eclipse.jgit.transport.TagOpt}
-	 * @return {@code this}
-	 * @since 4.7
-	 */
+	/// <summary>Set the specification of annotated tag behavior during fetch</summary>
+	/// <param name="tagOpt">the <see cref="TagOpt"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual PullCommand SetTagOpt(TagOpt tagOpt) {
 		CheckCallable();
 		this.tagOption = tagOpt;
 		return this;
 	}
 
-	/*
-	 * Set the fast forward mode. It is used if pull is configured to do a merge
-	 * as opposed to rebase. If non-{@code null} takes precedence over the
-	 * fast-forward mode configured in git config.
-	 *
-	 * @param fastForwardMode
-	 *            corresponds to the --ff/--no-ff/--ff-only options. If
-	 *            {@code null} use the value of {@code pull.ff} configured in
-	 *            git config. If {@code pull.ff} is not configured fall back to
-	 *            the value of {@code merge.ff}. If {@code merge.ff} is not
-	 *            configured --ff is the built-in default.
-	 * @return {@code this}
-	 * @since 4.9
-	 */
+	/// <summary>
+	/// Set the fast forward mode. It is used if pull is configured to do a merge
+	/// as opposed to rebase. If non-<c>null</c> takes precedence over the
+	/// fast-forward mode configured in git config.
+	/// </summary>
+	/// <param name="fastForwardMode">
+	/// corresponds to the --ff/--no-ff/--ff-only options. If
+	///            <c>null</c> use the value of <c>pull.ff</c> configured in
+	///            git config. If <c>pull.ff</c> is not configured fall back to
+	///            the value of <c>merge.ff</c>. If <c>merge.ff</c> is not
+	///            configured --ff is the built-in default.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual PullCommand SetFastForward(MergeCommand.FastForwardMode fastForwardMode) {
 		CheckCallable();
 		this.fastForwardMode = fastForwardMode;
 		return this;
 	}
 
-	/*
-	 * Set the mode to be used for recursing into submodules.
-	 *
-	 * @param recurse
-	 *            the
-	 *            {@link org.eclipse.jgit.lib.SubmoduleConfig.FetchRecurseSubmodulesMode}
-	 *            to be used for recursing into submodules
-	 * @return {@code this}
-	 * @since 4.7
-	 * @see FetchCommand#setRecurseSubmodules(FetchRecurseSubmodulesMode)
-	 */
+	/// <summary>Set the mode to be used for recursing into submodules.</summary>
+	/// <param name="recurse">
+	/// the
+	///            <see cref="SubmoduleConfig.FetchRecurseSubmodulesMode"/>
+	///            to be used for recursing into submodules
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <seealso cref="FetchCommand.SetRecurseSubmodules"/>
 	public virtual PullCommand SetRecurseSubmodules(SubmoduleConfig.FetchRecurseSubmodulesMode recurse) {
 		this.submoduleRecurseMode = recurse;
 		return this;
 	}
 
-	/*
-	 * Reads the rebase mode to use for a pull command from the repository
-	 * configuration. This is the value defined for the configurations
-	 * {@code branch.[branchName].rebase}, or,if not set, {@code pull.rebase}.
-	 * If neither is set, yields
-	 * {@link org.eclipse.jgit.lib.BranchConfig.BranchRebaseMode#NONE}.
-	 *
-	 * @param branchName
-	 *            name of the local branch
-	 * @param config
-	 *            the {@link org.eclipse.jgit.lib.Config} to read the value from
-	 * @return the {@link org.eclipse.jgit.lib.BranchConfig.BranchRebaseMode}
-	 * @since 4.5
-	 */
+	/// <summary>
+	/// Reads the rebase mode to use for a pull command from the repository
+	/// configuration. This is the value defined for the configurations
+	/// <c>branch.[branchName].rebase</c>, or,if not set, <c>pull.rebase</c>.
+	/// If neither is set, yields
+	/// <see cref="BranchConfig.BranchRebaseMode.NONE"/>.
+	/// </summary>
+	/// <param name="branchName">name of the local branch</param>
+	/// <param name="config">the <see cref="Config"/> to read the value from</param>
+	/// <returns>the <see cref="BranchConfig.BranchRebaseMode"/></returns>
 	public static BranchConfig.BranchRebaseMode GetRebaseMode(string branchName, Config config) {
 		BranchConfig.BranchRebaseMode mode = config.GetEnum<BranchConfig.BranchRebaseMode>(BranchConfig.BranchRebaseMode.Values(), ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_REBASE);
 		if (mode == null) {

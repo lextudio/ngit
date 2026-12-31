@@ -13,17 +13,11 @@ using Sharpen;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Includes a commit only if the subfilter does not include the commit.
- */
+/// <summary>Includes a commit only if the subfilter does not include the commit.</summary>
 public class NotRevFilter : RevFilter {
-	/*
-	 * Create a filter that negates the result of another filter.
-	 *
-	 * @param a
-	 *            filter to negate.
-	 * @return a filter that does the reverse of <code>a</code>.
-	 */
+	/// <summary>Create a filter that negates the result of another filter.</summary>
+	/// <param name="a">filter to negate.</param>
+	/// <returns>a filter that does the reverse of <c>a</c>.</returns>
 	public static RevFilter Create(RevFilter a) {
 		return new NotRevFilter(a);
 	}

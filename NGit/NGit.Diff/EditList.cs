@@ -11,36 +11,26 @@ namespace NGit.Diff;
 
 using Sharpen;
 
-/*
- * Specialized list of {@link org.eclipse.jgit.diff.Edit}s in a document.
- */
+/// <summary>Specialized list of <see cref="Edit"/>s in a document.</summary>
 public class EditList : ArrayList<Edit> {
-	/*
-	 * Construct an edit list containing a single edit.
-	 *
-	 * @param edit
-	 *            the edit to return in the list.
-	 * @return list containing only {@code edit}.
-	 */
+	/// <summary>Construct an edit list containing a single edit.</summary>
+	/// <param name="edit">the edit to return in the list.</param>
+	/// <returns>list containing only <c>edit</c>.</returns>
 	public static EditList Singleton(Edit edit) {
 		EditList res = new EditList(1);
 		res.Add(edit);
 		return res;
 	}
 
-	/*
-	 * Create a new, empty edit list.
-	 */
+	/// <summary>Create a new, empty edit list.</summary>
 	public EditList() : base(16) {
 	}
 
-	/*
-	 * Create an empty edit list with the specified capacity.
-	 *
-	 * @param capacity
-	 *            the initial capacity of the edit list. If additional edits are
-	 *            added to the list, it will be grown to support them.
-	 */
+	/// <summary>Create an empty edit list with the specified capacity.</summary>
+	/// <param name="capacity">
+	/// the initial capacity of the edit list. If additional edits are
+	///            added to the list, it will be grown to support them.
+	/// </param>
 	public EditList(int capacity) : base(capacity) {
 	}
 

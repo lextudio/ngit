@@ -14,9 +14,7 @@ namespace NGit.Internal.Storage.File;
 using Sharpen;
 using PackOutputStream = NGit.Internal.Storage.Pack.PackOutputStream;
 
-/*
- * A {@link ByteWindow} with an underlying byte array for storage.
- */
+/// <summary>A <see cref="ByteWindow"/> with an underlying byte array for storage.</summary>
 internal sealed class ByteArrayWindow : ByteWindow {
 	private readonly byte[] array;
 

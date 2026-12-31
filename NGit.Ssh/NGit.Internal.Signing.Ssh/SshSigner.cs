@@ -45,12 +45,8 @@ using SystemReader = NGit.Util.SystemReader;
 using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 using UnsupportedSigningFormatException = NGit.Api.Errors.UnsupportedSigningFormatException;
 
-/*
- * A {@link Signer} to create SSH signatures.
- *
- * @see <a href=
- *      "https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.sshsig">PROTOCOL.sshsig</a>
- */
+/// <summary>A <see cref="Signer"/> to create SSH signatures.</summary>
+/// <seealso href="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.sshsig"/>
 public class SshSigner : Signer {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SshSigner));
 

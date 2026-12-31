@@ -13,16 +13,13 @@ namespace NGit.Errors;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Attempt to add an entry to a tree that already exists.
- */
+/// <summary>Attempt to add an entry to a tree that already exists.</summary>
 public class EntryExistsException : System.IO.IOException {
-	/*
-	 * Construct an EntryExistsException when the specified name already
-	 * exists in a tree.
-	 *
-	 * @param name workdir relative file name
-	 */
+	/// <summary>
+	/// Construct an EntryExistsException when the specified name already
+	/// exists in a tree.
+	/// </summary>
+	/// <param name="name">workdir relative file name</param>
 	public EntryExistsException(string name) : base(MessageFormat.Format(JGitText.Get().treeEntryAlreadyExists, name)) {
 	}
 }

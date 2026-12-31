@@ -40,36 +40,23 @@ namespace NGit.Errors;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Cannot read the index. This is a serious error that users need to be made
- * aware of.
- *
- * @since 4.2
- */
+/// <summary>
+/// Cannot read the index. This is a serious error that users need to be made
+/// aware of.
+/// </summary>
 public class IndexReadException : System.IO.IOException {
-	/*
-	 * Constructs an IndexReadException with the default message.
-	 */
+	/// <summary>Constructs an IndexReadException with the default message.</summary>
 	public IndexReadException() : base(JGitText.Get().indexWriteException) {
 	}
 
-	/*
-	 * Constructs an IndexReadException with the specified detail message.
-	 *
-	 * @param s
-	 *            message
-	 */
+	/// <summary>Constructs an IndexReadException with the specified detail message.</summary>
+	/// <param name="s">message</param>
 	public IndexReadException(string s) : base(s) {
 	}
 
-	/*
-	 * Constructs an IndexReadException with the specified detail message.
-	 *
-	 * @param s
-	 *            message
-	 * @param cause
-	 *            root cause exception
-	 */
+	/// <summary>Constructs an IndexReadException with the specified detail message.</summary>
+	/// <param name="s">message</param>
+	/// <param name="cause">root cause exception</param>
 	public IndexReadException(string s, System.Exception cause) : base(s) {
 		this.InitCause(cause);
 	}

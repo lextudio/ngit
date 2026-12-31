@@ -13,13 +13,11 @@ using Sharpen;
 using DelegatingSSLSocketFactory = NGit.Internal.Transport.Http.DelegatingSSLSocketFactory;
 using HttpSupport = NGit.Util.HttpSupport;
 
-/*
- * A {@link org.eclipse.jgit.transport.http.HttpConnection} which simply
- * delegates every call to a {@link java.net.HttpURLConnection}. This is the
- * default implementation used by JGit
- *
- * @since 3.3
- */
+/// <summary>
+/// A <see cref="HttpConnection"/> which simply
+/// delegates every call to a <c>java.net.HttpURLConnection</c>. This is the
+/// default implementation used by JGit
+/// </summary>
 public class JDKHttpConnection : HttpConnection {
 	internal HttpURLConnection wrappedUrlConnection;
 
@@ -28,32 +26,19 @@ public class JDKHttpConnection : HttpConnection {
 		this.wrappedUrlConnection = urlConnection;
 	}
 
-	/*
-	 * Constructor for JDKHttpConnection.
-	 *
-	 * @param url
-	 *            a {@link java.net.URL} object.
-	 * @throws java.net.MalformedURLException
-	 *             if URL is malformed
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Constructor for JDKHttpConnection.</summary>
+	/// <param name="url">a <c>java.net.URL</c> object.</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>Throws <c>java.net.MalformedURLException</c> if URL is malformed</remarks>
 	protected internal JDKHttpConnection(global::Sharpen.URL url) {
 		this.wrappedUrlConnection = (HttpURLConnection)url.OpenConnection();
 	}
 
-	/*
-	 * Constructor for JDKHttpConnection.
-	 *
-	 * @param url
-	 *            a {@link java.net.URL} object.
-	 * @param proxy
-	 *            a {@link java.net.Proxy} object.
-	 * @throws java.net.MalformedURLException
-	 *             if URL is malformed
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Constructor for JDKHttpConnection.</summary>
+	/// <param name="url">a <c>java.net.URL</c> object.</param>
+	/// <param name="proxy">a <c>java.net.Proxy</c> object.</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>Throws <c>java.net.MalformedURLException</c> if URL is malformed</remarks>
 	protected internal JDKHttpConnection(global::Sharpen.URL url, Proxy proxy) {
 		this.wrappedUrlConnection = (HttpURLConnection)url.OpenConnection(proxy);
 	}

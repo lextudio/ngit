@@ -17,9 +17,7 @@ using PublicKeyAuthenticationReporter = SshdSharp.Client.Auth.Pubkey.PublicKeyAu
 using UserAuthPassword = SshdSharp.Client.Auth.Password.UserAuthPassword;
 using UserAuthPublicKey = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKey;
 
-/*
- * Provides a log of authentication attempts for a {@link ClientSession}.
- */
+/// <summary>Provides a log of authentication attempts for a <see cref="ClientSession"/>.</summary>
 public class AuthenticationLogger {
 	private readonly List<string> messages = new ArrayList<string>();
 
@@ -120,14 +118,12 @@ public class AuthenticationLogger {
 
 	private PasswordAuthenticationReporter passwordLogger;
 
-	/*
-	 * Creates a new {@link AuthenticationLogger} and configures the
-	 * {@link ClientSession} to report authentication attempts through this
-	 * instance.
-	 *
-	 * @param session
-	 *            to configure
-	 */
+	/// <summary>
+	/// Creates a new <see cref="AuthenticationLogger"/> and configures the
+	/// <see cref="ClientSession"/> to report authentication attempts through this
+	/// instance.
+	/// </summary>
+	/// <param name="session">to configure</param>
 	public AuthenticationLogger(ClientSession session) {
 		Init_();
 		session.PublicKeyAuthenticationReporter = pubkeyLogger;
@@ -136,16 +132,11 @@ public class AuthenticationLogger {
 		// interface for it.
 	}
 
-	/*
-	 * Retrieves the log messages for the authentication attempts.
-	 *
-	 * @return the messages as an unmodifiable list
-	 */
+	/// <summary>Retrieves the log messages for the authentication attempts.</summary>
+	/// <value>the messages as an unmodifiable list</value>
 	public virtual List<string> Log => Collections.UnmodifiableList<string>(messages);
 
-	/*
-	 * Drops all previously recorded log messages.
-	 */
+	/// <summary>Drops all previously recorded log messages.</summary>
 	public virtual void Clear() {
 		messages.Clear();
 	}

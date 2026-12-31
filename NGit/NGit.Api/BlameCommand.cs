@@ -18,10 +18,10 @@ using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using ObjectId = NGit.ObjectId;
 using RawTextComparator = NGit.Diff.RawTextComparator;
 
-/*
- * Blame command for building a {@link org.eclipse.jgit.blame.BlameResult} for a
- * file path.
- */
+/// <summary>
+/// Blame command for building a <see cref="BlameResult"/> for a
+/// file path.
+/// </summary>
 public class BlameCommand : GitCommand<BlameResult> {
 	private string path;
 
@@ -35,110 +35,83 @@ public class BlameCommand : GitCommand<BlameResult> {
 
 	private bool? followFileRenames;
 
-	/*
-	 * Constructor for BlameCommand
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for BlameCommand</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	public BlameCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	/*
-	 * Set file path.
-	 *
-	 * @param filePath
-	 *            file path (with <code>/</code> as separator)
-	 * @return this command
-	 */
+	/// <summary>Set file path.</summary>
+	/// <param name="filePath">file path (with <c>/</c> as separator)</param>
+	/// <returns>this command</returns>
 	public virtual BlameCommand SetFilePath(string filePath) {
 		this.path = filePath;
 		return this;
 	}
 
-	/*
-	 * Set diff algorithm
-	 *
-	 * @param diffAlgorithm
-	 *            a {@link org.eclipse.jgit.diff.DiffAlgorithm} object.
-	 * @return this command
-	 */
+	/// <summary>Set diff algorithm</summary>
+	/// <param name="diffAlgorithm">a <see cref="DiffAlgorithm"/> object.</param>
+	/// <returns>this command</returns>
 	public virtual BlameCommand SetDiffAlgorithm(DiffAlgorithm diffAlgorithm) {
 		this.diffAlgorithm = diffAlgorithm;
 		return this;
 	}
 
-	/*
-	 * Set raw text comparator
-	 *
-	 * @param textComparator
-	 *            a {@link org.eclipse.jgit.diff.RawTextComparator}
-	 * @return this command
-	 */
+	/// <summary>Set raw text comparator</summary>
+	/// <param name="textComparator">a <see cref="RawTextComparator"/></param>
+	/// <returns>this command</returns>
 	public virtual BlameCommand SetTextComparator(RawTextComparator textComparator) {
 		this.textComparator = textComparator;
 		return this;
 	}
 
-	/*
-	 * Set start commit id
-	 *
-	 * @param commit
-	 *            id of a commit
-	 * @return this command
-	 */
+	/// <summary>Set start commit id</summary>
+	/// <param name="commit">id of a commit</param>
+	/// <returns>this command</returns>
 	public virtual BlameCommand SetStartCommit(AnyObjectId commit) {
 		this.startCommit = commit.ToObjectId();
 		return this;
 	}
 
-	/*
-	 * Enable (or disable) following file renames.
-	 * <p>
-	 * If true renames are followed using the standard FollowFilter behavior
-	 * used by RevWalk (which matches {@code git log --follow} in the C
-	 * implementation). This is not the same as copy/move detection as
-	 * implemented by the C implementation's of {@code git blame -M -C}.
-	 *
-	 * @param follow
-	 *            enable following.
-	 * @return {@code this}
-	 */
+	/// <summary>Enable (or disable) following file renames.</summary>
+	/// <param name="follow">enable following.</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// If true renames are followed using the standard FollowFilter behavior
+	/// used by RevWalk (which matches <c>git log --follow</c> in the C
+	/// implementation). This is not the same as copy/move detection as
+	/// implemented by the C implementation's of <c>git blame -M -C</c>.
+	/// </remarks>
 	public virtual BlameCommand SetFollowFileRenames(bool follow) {
 		followFileRenames = Boolean.ValueOf(follow);
 		return this;
 	}
 
-	/*
-	 * Configure the command to compute reverse blame (history of deletes).
-	 *
-	 * @param start
-	 *            oldest commit to traverse from. The result file will be loaded
-	 *            from this commit's tree.
-	 * @param end
-	 *            most recent commit to stop traversal at. Usually an active
-	 *            branch tip, tag, or HEAD.
-	 * @return {@code this}
-	 * @throws java.io.IOException
-	 *             the repository cannot be read.
-	 */
+	/// <summary>Configure the command to compute reverse blame (history of deletes).</summary>
+	/// <param name="start">
+	/// oldest commit to traverse from. The result file will be loaded
+	///            from this commit's tree.
+	/// </param>
+	/// <param name="end">
+	/// most recent commit to stop traversal at. Usually an active
+	///            branch tip, tag, or HEAD.
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="System.IO.IOException">the repository cannot be read.</exception>
 	public virtual BlameCommand Reverse(AnyObjectId start, AnyObjectId end) {
 		return Reverse(start, Collections.Singleton<ObjectId>(end.ToObjectId()));
 	}
 
-	/*
-	 * Configure the generator to compute reverse blame (history of deletes).
-	 *
-	 * @param start
-	 *            oldest commit to traverse from. The result file will be loaded
-	 *            from this commit's tree.
-	 * @param end
-	 *            most recent commits to stop traversal at. Usually an active
-	 *            branch tip, tag, or HEAD.
-	 * @return {@code this}
-	 * @throws java.io.IOException
-	 *             the repository cannot be read.
-	 */
+	/// <summary>Configure the generator to compute reverse blame (history of deletes).</summary>
+	/// <param name="start">
+	/// oldest commit to traverse from. The result file will be loaded
+	///            from this commit's tree.
+	/// </param>
+	/// <param name="end">
+	/// most recent commits to stop traversal at. Usually an active
+	///            branch tip, tag, or HEAD.
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="System.IO.IOException">the repository cannot be read.</exception>
 	public virtual BlameCommand Reverse(AnyObjectId start, Collection<ObjectId> end) {
 		startCommit = start.ToObjectId();
 		reverseEndCommits = new ArrayList<ObjectId>(end);
@@ -147,26 +120,21 @@ public class BlameCommand : GitCommand<BlameResult> {
 
 	private Collection<ObjectId> ignoreRevs;
 
-	/*
-	 * Set revisions to ignore during blame.
-	 *
-	 * @param revs
-	 *            collection of commit {@link org.eclipse.jgit.lib.ObjectId}s to
-	 *            ignore.
-	 * @return this command
-	 * @since 7.8
-	 */
+	/// <summary>Set revisions to ignore during blame.</summary>
+	/// <param name="revs">
+	/// collection of commit <see cref="ObjectId"/>s to
+	///            ignore.
+	/// </param>
+	/// <returns>this command</returns>
 	public virtual BlameCommand SetIgnoreRevs<T0_>(Collection<T0_> revs) where T0_ : ObjectId {
 		this.ignoreRevs = Collections.ListOf<ObjectId>(revs);
 		return this;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Generate a list of lines with information about when the lines were
-	 * introduced into the file path.
-	 */
+	/// <summary>
+	/// Generate a list of lines with information about when the lines were
+	/// introduced into the file path.
+	/// </summary>
 	public override BlameResult Call() {
 		CheckCallable();
 		try {

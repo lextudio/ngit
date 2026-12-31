@@ -12,12 +12,11 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using StoredConfig = NGit.StoredConfig;
 
-/*
- * Config implementation used by DFS repositories.
- * <p>
- * The current implementation acts as if there is no persistent storage: loading
- * simply clears the config, and saving does nothing.
- */
+/// <summary>Config implementation used by DFS repositories.</summary>
+/// <remarks>
+/// The current implementation acts as if there is no persistent storage: loading
+/// simply clears the config, and saving does nothing.
+/// </remarks>
 public sealed class DfsConfig : StoredConfig {
 	public override void Load() {
 		Clear();

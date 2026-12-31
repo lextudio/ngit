@@ -13,35 +13,28 @@ using Sharpen;
 using SshConstants = NGit.Transport.SshConstants;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 
-/*
- * An abstract implementation of a username-password authentication. It can be
- * given an initial known username-password pair; if so, this will be tried
- * first. Subsequent rounds will then try to obtain a user name and password via
- * the global {@link Authenticator}.
- *
- * @param <ParameterType>
- *            defining the parameter type for the authentication
- * @param <TokenType>
- *            defining the token type for the authentication
- */
+/// <summary>
+/// An abstract implementation of a username-password authentication. It can be
+/// given an initial known username-password pair; if so, this will be tried
+/// first. Subsequent rounds will then try to obtain a user name and password via
+/// the global <c>Authenticator</c>.
+/// </summary>
+/// <typeparam name="ParameterType">defining the parameter type for the authentication</typeparam>
+/// <typeparam name="TokenType">defining the token type for the authentication</typeparam>
 public abstract class BasicAuthentication<ParameterType, TokenType> : AbstractAuthenticationHandler<ParameterType, TokenType> {
-	/* The current user name. */
+	/// <summary>The current user name.</summary>
 	protected internal string user;
 
-	/* The current password. */
+	/// <summary>The current password.</summary>
 	protected internal byte[] password;
 
-	/*
-	 * Creates a new {@link BasicAuthentication} to authenticate with the given
-	 * {@code proxy}.
-	 *
-	 * @param proxy
-	 *            {@link InetSocketAddress} of the proxy to connect to
-	 * @param initialUser
-	 *            initial user name to try; may be {@code null}
-	 * @param initialPassword
-	 *            initial password to try, may be {@code null}
-	 */
+	/// <summary>
+	/// Creates a new <see cref="BasicAuthentication{ParameterType,TokenType}"/> to authenticate with the given
+	/// <c>proxy</c>.
+	/// </summary>
+	/// <param name="proxy"><c>InetSocketAddress</c> of the proxy to connect to</param>
+	/// <param name="initialUser">initial user name to try; may be <c>null</c></param>
+	/// <param name="initialPassword">initial password to try, may be <c>null</c></param>
 	public BasicAuthentication(InetSocketAddress proxy, string initialUser, char[] initialPassword) : base(proxy) {
 		this.user = initialUser;
 		this.password = Convert(initialPassword);
@@ -61,9 +54,7 @@ public abstract class BasicAuthentication<ParameterType, TokenType> : AbstractAu
 		return pwd;
 	}
 
-	/*
-	 * Clears the {@link #password}.
-	 */
+	/// <summary>Clears the <see cref="BasicAuthentication{ParameterType,TokenType}.password"/>.</summary>
 	protected internal virtual void ClearPassword() {
 		if (password != null) {
 			Arrays.Fill(password, unchecked((byte)(0)));
@@ -87,9 +78,7 @@ public abstract class BasicAuthentication<ParameterType, TokenType> : AbstractAu
 		AskCredentials();
 	}
 
-	/*
-	 * Asks for credentials via the global {@link Authenticator}.
-	 */
+	/// <summary>Asks for credentials via the global <c>Authenticator</c>.</summary>
 	protected internal virtual void AskCredentials() {
 		ClearPassword();
 		PasswordAuthentication auth = Authenticator.RequestPasswordAuthentication(proxy.GetHostString(), proxy.GetAddress(), proxy.GetPort(), SshConstants.SSH_SCHEME, SshdText.Get().proxyPasswordPrompt, "Basic", null, AuthenticatorRequestorType.PROXY);

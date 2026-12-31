@@ -11,39 +11,26 @@ namespace NGit.Internal.Storage.Reftable;
 
 using Sharpen;
 
-/*
- * Iterator over logs inside a
- * {@link org.eclipse.jgit.internal.storage.reftable.Reftable}.
- */
+/// <summary>
+/// Iterator over logs inside a
+/// <see cref="Reftable"/>.
+/// </summary>
 public abstract class LogCursor : AutoCloseable {
-	/*
-	 * Check if another log record is available.
-	 *
-	 * @return {@code true} if there is another result.
-	 * @throws java.io.IOException
-	 *             logs cannot be read.
-	 */
+	/// <summary>Check if another log record is available.</summary>
+	/// <returns><c>true</c> if there is another result.</returns>
+	/// <exception cref="System.IO.IOException">logs cannot be read.</exception>
 	public abstract bool Next();
 
-	/*
-	 * Get name of the current reference.
-	 *
-	 * @return name of the current reference.
-	 */
+	/// <summary>Get name of the current reference.</summary>
+	/// <value>name of the current reference.</value>
 	public abstract string RefName { get; }
 
-	/*
-	 * Get identifier of the transaction that created the log record.
-	 *
-	 * @return identifier of the transaction that created the log record.
-	 */
+	/// <summary>Get identifier of the transaction that created the log record.</summary>
+	/// <value>identifier of the transaction that created the log record.</value>
 	public abstract long UpdateIndex { get; }
 
-	/*
-	 * Get current log entry.
-	 *
-	 * @return current log entry. Maybe null if we are producing deletions.
-	 */
+	/// <summary>Get current log entry.</summary>
+	/// <value>current log entry. Maybe null if we are producing deletions.</value>
 	public abstract global::NGit.ReflogEntry ReflogEntry { get; }
 
 	public abstract void Close();

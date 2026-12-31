@@ -11,6 +11,7 @@ namespace NGit.Notes;
 
 using Sharpen;
 using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
+using AbstractTreeIterator = NGit.Treewalk.AbstractTreeIterator;
 using AnyObjectId = NGit.AnyObjectId;
 using MergeStrategy = NGit.Merge.MergeStrategy;
 using Merger = NGit.Merge.Merger;
@@ -20,14 +21,14 @@ using ObjectInserter = NGit.ObjectInserter;
 using ObjectReader = NGit.ObjectReader;
 using Repository = NGit.Repository;
 using ThreeWayMerger = NGit.Merge.ThreeWayMerger;
+using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Three-way note tree merge.
- * <p>
- * Direct implementation of NoteMap merger without using
- * {@link org.eclipse.jgit.treewalk.TreeWalk} and
- * {@link org.eclipse.jgit.treewalk.AbstractTreeIterator}
- */
+/// <summary>Three-way note tree merge.</summary>
+/// <remarks>
+/// Direct implementation of NoteMap merger without using
+/// <see cref="TreeWalk"/> and
+/// <see cref="AbstractTreeIterator"/>
+/// </remarks>
 public class NoteMapMerger {
 	private static readonly FanoutBucket EMPTY_FANOUT = new FanoutBucket(0);
 
@@ -45,18 +46,14 @@ public class NoteMapMerger {
 
 	private readonly MutableObjectId objectIdPrefix;
 
-	/*
-	 * Constructs a NoteMapMerger with custom
-	 * {@link org.eclipse.jgit.notes.NoteMerger} and custom
-	 * {@link org.eclipse.jgit.merge.MergeStrategy}.
-	 *
-	 * @param db
-	 *            Git repository
-	 * @param noteMerger
-	 *            note merger for merging conflicting changes on a note
-	 * @param nonNotesMergeStrategy
-	 *            merge strategy for merging non-note entries
-	 */
+	/// <summary>
+	/// Constructs a NoteMapMerger with custom
+	/// <see cref="NoteMerger"/> and custom
+	/// <see cref="MergeStrategy"/>.
+	/// </summary>
+	/// <param name="db">Git repository</param>
+	/// <param name="noteMerger">note merger for merging conflicting changes on a note</param>
+	/// <param name="nonNotesMergeStrategy">merge strategy for merging non-note entries</param>
 	public NoteMapMerger(Repository db, NoteMerger noteMerger, MergeStrategy nonNotesMergeStrategy) {
 		this.db = db;
 		this.reader = db.NewObjectReader();
@@ -66,31 +63,22 @@ public class NoteMapMerger {
 		this.objectIdPrefix = new MutableObjectId();
 	}
 
-	/*
-	 * Constructs a NoteMapMerger with
-	 * {@link org.eclipse.jgit.notes.DefaultNoteMerger} as the merger for notes
-	 * and the {@link org.eclipse.jgit.merge.MergeStrategy#RESOLVE} as the
-	 * strategy for resolving conflicts on non-notes
-	 *
-	 * @param db
-	 *            Git repository
-	 */
+	/// <summary>
+	/// Constructs a NoteMapMerger with
+	/// <see cref="DefaultNoteMerger"/> as the merger for notes
+	/// and the <see cref="MergeStrategy.RESOLVE"/> as the
+	/// strategy for resolving conflicts on non-notes
+	/// </summary>
+	/// <param name="db">Git repository</param>
 	public NoteMapMerger(Repository db) : this(db, new DefaultNoteMerger(), MergeStrategy.RESOLVE) {
 	}
 
-	/*
-	 * Performs the merge.
-	 *
-	 * @param base
-	 *            base version of the note tree
-	 * @param ours
-	 *            ours version of the note tree
-	 * @param theirs
-	 *            theirs version of the note tree
-	 * @return merge result as a new NoteMap
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Performs the merge.</summary>
+	/// <param name="base">base version of the note tree</param>
+	/// <param name="ours">ours version of the note tree</param>
+	/// <param name="theirs">theirs version of the note tree</param>
+	/// <returns>merge result as a new NoteMap</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual NoteMap Merge(NoteMap @base, NoteMap ours, NoteMap theirs) {
 		try {
 			InMemoryNoteBucket mergedBucket = Merge(0, @base.Root, ours.Root, theirs.Root);
@@ -103,22 +91,16 @@ public class NoteMapMerger {
 		}
 	}
 
-	/*
-	 * This method is called only when it is known that there is some difference
-	 * between base, ours and theirs.
-	 *
-	 * @param treeDepth
-	 *            depth of the tree
-	 * @param base
-	 *            base version
-	 * @param ours
-	 *            ours version
-	 * @param theirs
-	 *            theirs version
-	 * @return merge result as an InMemoryBucket
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// This method is called only when it is known that there is some difference
+	/// between base, ours and theirs.
+	/// </summary>
+	/// <param name="treeDepth">depth of the tree</param>
+	/// <param name="base">base version</param>
+	/// <param name="ours">ours version</param>
+	/// <param name="theirs">theirs version</param>
+	/// <returns>merge result as an InMemoryBucket</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private InMemoryNoteBucket Merge(int treeDepth, InMemoryNoteBucket @base, InMemoryNoteBucket ours, InMemoryNoteBucket theirs) {
 		InMemoryNoteBucket result;
 		if (@base is FanoutBucket || ours is FanoutBucket || theirs is FanoutBucket) {

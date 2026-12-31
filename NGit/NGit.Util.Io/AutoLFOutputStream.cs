@@ -13,20 +13,18 @@ namespace NGit.Util.Io;
 using Sharpen;
 using RawText = NGit.Diff.RawText;
 
-/*
- * An OutputStream that reduces CRLF to LF.
- * <p>
- * Existing single CR are not changed to LF, but retained as is.
- * </p>
- * <p>
- * A binary check on the first {@link RawText#getBufferSize()} bytes is
- * performed and in case of binary files, canonicalization is turned off (for
- * the complete file). If the binary check determines that the input is not
- * binary but text with CR/LF, canonicalization is also turned off.
- * </p>
- *
- * @since 4.3
- */
+/// <summary>An OutputStream that reduces CRLF to LF.</summary>
+/// <remarks>
+/// <para>
+/// Existing single CR are not changed to LF, but retained as is.
+/// </para>
+/// <para>
+/// A binary check on the first <see cref="RawText.GetBufferSize"/> bytes is
+/// performed and in case of binary files, canonicalization is turned off (for
+/// the complete file). If the binary check determines that the input is not
+/// binary but text with CR/LF, canonicalization is also turned off.
+/// </para>
+/// </remarks>
 public class AutoLFOutputStream : OutputStream {
 	private readonly OutputStream @out;
 
@@ -42,23 +40,14 @@ public class AutoLFOutputStream : OutputStream {
 
 	private bool isBinary;
 
-	/*
-	 * Constructor for AutoLFOutputStream.
-	 *
-	 * @param out
-	 *            an {@link java.io.OutputStream} object.
-	 */
+	/// <summary>Constructor for AutoLFOutputStream.</summary>
+	/// <param name="out">an <c>java.io.OutputStream</c> object.</param>
 	public AutoLFOutputStream(OutputStream @out) : this(@out, true) {
 	}
 
-	/*
-	 * Constructor for AutoLFOutputStream.
-	 *
-	 * @param out
-	 *            an {@link java.io.OutputStream} object.
-	 * @param detectBinary
-	 *            whether binaries should be detected
-	 */
+	/// <summary>Constructor for AutoLFOutputStream.</summary>
+	/// <param name="out">an <c>java.io.OutputStream</c> object.</param>
+	/// <param name="detectBinary">whether binaries should be detected</param>
 	public AutoLFOutputStream(OutputStream @out, bool detectBinary) {
 		this.@out = @out;
 		this.detectBinary = detectBinary;

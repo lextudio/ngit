@@ -11,12 +11,11 @@ namespace NGit.Ignore.Internal;
 
 using Sharpen;
 
-/*
- * Wildmatch matcher for "double star" (<code>**</code>) pattern only. This
- * matcher matches any path.
- * <p>
- * This class is immutable and thread safe.
- */
+/// <summary>
+/// Wildmatch matcher for "double star" (<c>**</c>) pattern only. This
+/// matcher matches any path.
+/// </summary>
+/// <remarks>This class is immutable and thread safe.</remarks>
 public sealed class WildMatcher : AbstractMatcher {
 	internal const string WILDMATCH = "**";
 

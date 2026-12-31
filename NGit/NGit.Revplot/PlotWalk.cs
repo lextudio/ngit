@@ -22,9 +22,7 @@ using RevObject = NGit.Revwalk.RevObject;
 using RevTag = NGit.Revwalk.RevTag;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Specialized RevWalk for visualization of a commit graph.
- */
+/// <summary>Specialized RevWalk for visualization of a commit graph.</summary>
 public class PlotWalk : RevWalk {
 	private Map<AnyObjectId, Set<Ref>> additionalRefMap;
 
@@ -45,26 +43,17 @@ public class PlotWalk : RevWalk {
 		repository = null;
 	}
 
-	/*
-	 * Create a new revision walker for a given repository.
-	 *
-	 * @param repo
-	 *            the repository the walker will obtain data from.
-	 */
+	/// <summary>Create a new revision walker for a given repository.</summary>
+	/// <param name="repo">the repository the walker will obtain data from.</param>
 	public PlotWalk(Repository repo) : base(repo) {
 		base.Sort(global::NGit.Revwalk.RevSort.TOPO, true);
 		additionalRefMap = new HashMap<AnyObjectId, Set<Ref>>();
 		repository = repo;
 	}
 
-	/*
-	 * Add additional refs to the walk
-	 *
-	 * @param refs
-	 *            additional refs
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Add additional refs to the walk</summary>
+	/// <param name="refs">additional refs</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void AddAdditionalRefs(Iterable<Ref> refs) {
 		foreach (Ref @ref in refs) {
 			Set<Ref> set = additionalRefMap.Get(@ref.ObjectId);

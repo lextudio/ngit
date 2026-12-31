@@ -15,9 +15,7 @@ using JGitText = NGit.Internal.JGitText;
 using MutableInteger = NGit.Util.MutableInteger;
 using RawParseUtils = NGit.Util.RawParseUtils;
 
-/*
- * Hunk header for a hunk appearing in a "diff --cc" style patch.
- */
+/// <summary>Hunk header for a hunk appearing in a "diff --cc" style patch.</summary>
 public class CombinedHunkHeader : HunkHeader {
 	internal abstract class CombinedOldImage : HunkHeader.OldImage {
 		internal int nContext;
@@ -39,13 +37,9 @@ public class CombinedHunkHeader : HunkHeader {
 		return GetOldImage(0);
 	}
 
-	/*
-	 * Get the OldImage data related to the nth ancestor
-	 *
-	 * @param nthParent
-	 *            the ancestor to get the old image data of
-	 * @return image data of the requested ancestor.
-	 */
+	/// <summary>Get the OldImage data related to the nth ancestor</summary>
+	/// <param name="nthParent">the ancestor to get the old image data of</param>
+	/// <returns>image data of the requested ancestor.</returns>
 	public virtual HunkHeader.OldImage GetOldImage(int nthParent) {
 		return old[nthParent];
 	}

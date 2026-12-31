@@ -40,13 +40,9 @@ namespace NGit.Api.Errors;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Thrown when branch deletion fails due to unmerged data
- */
+/// <summary>Thrown when branch deletion fails due to unmerged data</summary>
 public class NotMergedException : GitAPIException {
-	/*
-	 * The default constructor with a default message
-	 */
+	/// <summary>The default constructor with a default message</summary>
 	public NotMergedException() : base(JGitText.Get().notMergedExceptionMessage) {
 	}
 }

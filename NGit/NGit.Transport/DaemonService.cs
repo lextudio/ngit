@@ -14,10 +14,10 @@ using Sharpen;
 using Config = NGit.Config;
 using Repository = NGit.Repository;
 
-/*
- * A service exposed by {@link org.eclipse.jgit.transport.Daemon} over anonymous
- * <code>git://</code>.
- */
+/// <summary>
+/// A service exposed by <see cref="Daemon"/> over anonymous
+/// <c>git://</c>.
+/// </summary>
 public abstract class DaemonService {
 	private readonly string command;
 
@@ -43,66 +43,39 @@ public abstract class DaemonService {
 		}
 	}
 
-	/*
-	 * Whether this service is enabled for invocation.
-	 *
-	 * @return whether this service is enabled for invocation.
-	 */
+	/// <summary>Whether this service is enabled for invocation.</summary>
+	/// <value>whether this service is enabled for invocation.</value>
 	public virtual bool IsEnabled {
 		get {
 			return enabled;
 		}
-		/*
-		 * Set if it is allowed to use this service
-		 *
-		 * @param on
-		 *            {@code true} to allow this service to be used; {@code false}
-		 *            to deny it.
-		 */
 		set {
 			enabled = value;
 		}
 	}
 
 	/* @return can this service be configured in the repository config file? */
-	/*
-	 * Whether this service can be configured in the repository config file
-	 *
-	 * @return whether this service can be configured in the repository config
-	 *         file
-	 */
+	/// <summary>Whether this service can be configured in the repository config file</summary>
+	/// <value>
+	/// whether this service can be configured in the repository config
+	///         file
+	/// </value>
 	public virtual bool IsOverridable {
 		get {
 			return overridable;
 		}
-		/*
-		 * Whether to permit repositories to override this service's enabled state
-		 * with the <code>daemon.servicename</code> config setting.
-		 *
-		 * @param on
-		 *            {@code true} to permit repositories to override this service's
-		 *            enabled state with the <code>daemon.servicename</code> config
-		 *            setting.
-		 */
 		set {
 			overridable = value;
 		}
 	}
 
-	/*
-	 * Get name of the command requested by clients.
-	 *
-	 * @return name of the command requested by clients.
-	 */
+	/// <summary>Get name of the command requested by clients.</summary>
+	/// <value>name of the command requested by clients.</value>
 	public virtual string CommandName => command;
 
-	/*
-	 * Determine if this service can handle the requested command.
-	 *
-	 * @param commandLine
-	 *            input line from the client.
-	 * @return true if this command can accept the given command line.
-	 */
+	/// <summary>Determine if this service can handle the requested command.</summary>
+	/// <param name="commandLine">input line from the client.</param>
+	/// <returns>true if this command can accept the given command line.</returns>
 	public virtual bool Handles(string commandLine) {
 		return command.Length + 1 < commandLine.Length && commandLine[command.Length] == ' ' && commandLine.StartsWithOrdinal(command);
 	}

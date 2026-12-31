@@ -14,24 +14,19 @@ using FastIgnoreRule = NGit.Ignore.FastIgnoreRule;
 using InvalidPatternException = NGit.Errors.InvalidPatternException;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Various {@link java.lang.String} related utility methods, written mostly to
- * avoid generation of new String objects (e.g. via splitting Strings etc).
- */
+/// <summary>
+/// Various <c>java.lang.String</c> related utility methods, written mostly to
+/// avoid generation of new String objects (e.g. via splitting Strings etc).
+/// </summary>
 public class Strings {
 	internal static char GetPathSeparator(char? pathSeparator) {
 		return pathSeparator == null ? FastIgnoreRule.PATH_SEPARATOR : pathSeparator.CharValue();
 	}
 
-	/*
-	 * Strip trailing characters
-	 *
-	 * @param pattern
-	 *            non null
-	 * @param c
-	 *            character to remove
-	 * @return new string with all trailing characters removed
-	 */
+	/// <summary>Strip trailing characters</summary>
+	/// <param name="pattern">non null</param>
+	/// <param name="c">character to remove</param>
+	/// <returns>new string with all trailing characters removed</returns>
 	public static string StripTrailing(string pattern, char c) {
 		for (int i = pattern.Length - 1; i >= 0; i--) {
 			char charAt = pattern[i];
@@ -46,14 +41,12 @@ public class Strings {
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Check if pattern is a directory pattern ending with a path separator
-	 *
-	 * @param pattern
-	 *            non null
-	 * @return {@code true} if the last character, which is not whitespace, is a
-	 *         path separator
-	 */
+	/// <summary>Check if pattern is a directory pattern ending with a path separator</summary>
+	/// <param name="pattern">non null</param>
+	/// <returns>
+	/// <c>true</c> if the last character, which is not whitespace, is a
+	///         path separator
+	/// </returns>
 	public static bool IsDirectoryPattern(string pattern) {
 		for (int i = pattern.Length - 1; i >= 0; i--) {
 			char charAt = pattern[i];
@@ -81,15 +74,10 @@ public class Strings {
 		return count;
 	}
 
-	/*
-	 * Splits given string to substrings by given separator
-	 *
-	 * @param pattern
-	 *            non null
-	 * @param slash
-	 *            separator char
-	 * @return list of substrings
-	 */
+	/// <summary>Splits given string to substrings by given separator</summary>
+	/// <param name="pattern">non null</param>
+	/// <param name="slash">separator char</param>
+	/// <returns>list of substrings</returns>
 	public static List<string> Split(string pattern, char slash) {
 		int count = Count(pattern, slash, true);
 		if (count < 1) {
@@ -199,21 +187,17 @@ public class Strings {
 	internal static readonly Pattern UNSUPPORTED = Pattern.Compile("\\[\\[[.=]\\w+[.=]\\]\\]");
 
 	//$NON-NLS-1$
-	/*
-	 * Conversion from glob to Java regex following two sources:
-	 * <ul>
-	 * <li>http://man7.org/linux/man-pages/man7/glob.7.html
-	 * <li>org.eclipse.jgit.fnmatch.FileNameMatcher.java Seems that there are
-	 * various ways to define what "glob" can be.
-	 * </ul>
-	 *
-	 * @param pattern
-	 *            non null pattern
-	 *
-	 * @return Java regex pattern corresponding to given glob pattern
-	 * @throws InvalidPatternException
-	 *             if pattern is invalid
-	 */
+	/// <summary>Conversion from glob to Java regex following two sources:</summary>
+	/// <param name="pattern">non null pattern</param>
+	/// <returns>Java regex pattern corresponding to given glob pattern</returns>
+	/// <exception cref="InvalidPatternException">if pattern is invalid</exception>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>http://man7.org/linux/man-pages/man7/glob.7.html
+	/// </description></item><item><description>org.eclipse.jgit.fnmatch.FileNameMatcher.java Seems that there are
+	/// various ways to define what "glob" can be.
+	/// </description></item></list>
+	/// </remarks>
 	internal static Pattern ConvertGlob(string pattern) {
 		if (UNSUPPORTED.Matcher(global::Sharpen.Strings.Chars(pattern)).Find()) {
 			throw new InvalidPatternException("Collating symbols [[.a.]] or equivalence class expressions [[=a=]] are not supported", pattern);
@@ -407,26 +391,22 @@ public class Strings {
 		}
 	}
 
-	/*
-	 * @param buffer
-	 *            buffer
-	 * @return zero of the buffer is empty, otherwise the last character from
-	 *         buffer
-	 */
+	/// <param name="buffer">buffer</param>
+	/// <returns>
+	/// zero of the buffer is empty, otherwise the last character from
+	///         buffer
+	/// </returns>
 	private static char LookBehind(StringBuilder buffer) {
 		return buffer.Length() > 0 ? buffer.CharAt(buffer.Length() - 1) : unchecked((char)(0));
 	}
 
-	/*
-	 * Lookahead next character after given index in pattern
-	 *
-	 * @param pattern
-	 *            the pattern
-	 * @param i
-	 *            current pointer in the pattern
-	 * @return zero if the index is out of range, otherwise the next character
-	 *         from given position
-	 */
+	/// <summary>Lookahead next character after given index in pattern</summary>
+	/// <param name="pattern">the pattern</param>
+	/// <param name="i">current pointer in the pattern</param>
+	/// <returns>
+	/// zero if the index is out of range, otherwise the next character
+	///         from given position
+	/// </returns>
 	private static char LookAhead(string pattern, int i) {
 		int idx = i + 1;
 		return idx >= pattern.Length ? unchecked((char)(0)) : pattern[idx];

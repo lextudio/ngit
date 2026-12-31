@@ -11,13 +11,10 @@ namespace NGit.Util;
 
 using Sharpen;
 
-/*
- * A rough character sequence around a raw byte buffer.
- * <p>
- * Characters are assumed to be 8-bit US-ASCII.
- */
+/// <summary>A rough character sequence around a raw byte buffer.</summary>
+/// <remarks>Characters are assumed to be 8-bit US-ASCII.</remarks>
 public sealed class RawCharSequence : CharSequence {
-	/* A zero-length character sequence. */
+	/// <summary>A zero-length character sequence.</summary>
 	public static readonly RawCharSequence EMPTY = new RawCharSequence(null, 0, 0);
 
 	internal readonly byte[] buffer;
@@ -26,16 +23,10 @@ public sealed class RawCharSequence : CharSequence {
 
 	internal readonly int endPtr;
 
-	/*
-	 * Create a rough character sequence around the raw byte buffer.
-	 *
-	 * @param buf
-	 *            buffer to scan.
-	 * @param start
-	 *            starting position for the sequence.
-	 * @param end
-	 *            ending position for the sequence.
-	 */
+	/// <summary>Create a rough character sequence around the raw byte buffer.</summary>
+	/// <param name="buf">buffer to scan.</param>
+	/// <param name="start">starting position for the sequence.</param>
+	/// <param name="end">ending position for the sequence.</param>
 	public RawCharSequence(byte[] buf, int start, int end) {
 		buffer = buf;
 		startPtr = start;

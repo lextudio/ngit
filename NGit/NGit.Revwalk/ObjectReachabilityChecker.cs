@@ -11,33 +11,22 @@ namespace NGit.Revwalk;
 
 using Sharpen;
 
-/*
- * Checks if all objects are reachable from certain starting points.
- *
- * This is an expensive check that browses commits, trees, blobs and tags. For
- * reachability just between commits see {@link ReachabilityChecker}
- * implementations.
- *
- * @since 5.8
- */
+/// <summary>
+/// Checks if all objects are reachable from certain starting points.
+///
+/// This is an expensive check that browses commits, trees, blobs and tags. For
+/// reachability just between commits see <see cref="ReachabilityChecker"/>
+/// implementations.
+/// </summary>
 public interface ObjectReachabilityChecker {
-	/*
-	 * Checks that all targets are reachable from the starters.
-	 *
-	 * @implSpec Missing or invalid objects are reported as illegal state.
-	 *           Caller should have found them while translating ObjectIds into
-	 *           RevObjects. They can only happen here if the caller is mixing
-	 *           revwalks.
-	 *
-	 * @param targets
-	 *            objects to check for reachability from the starters
-	 * @param starters
-	 *            objects known to be reachable to the caller
-	 * @return Optional a single unreachable target if there are any (there
-	 *         could be more). Empty optional means all targets are reachable.
-	 * @throws IOException
-	 *             Cannot access underlying storage
-	 */
+	/// <summary>Checks that all targets are reachable from the starters.</summary>
+	/// <param name="targets">objects to check for reachability from the starters</param>
+	/// <param name="starters">objects known to be reachable to the caller</param>
+	/// <returns>
+	/// Optional a single unreachable target if there are any (there
+	///         could be more). Empty optional means all targets are reachable.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">Cannot access underlying storage</exception>
 	Optional<RevObject> AreAllReachable(Collection<RevObject> targets, Stream<RevObject> starters);
 }
 

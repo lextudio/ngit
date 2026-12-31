@@ -17,21 +17,13 @@ using Ref = NGit.Ref;
 using Repository = NGit.Repository;
 using StringUtils = NGit.Util.StringUtils;
 
-/*
- * Formatter for constructing the commit message for a merge commit.
- * <p>
- * The format should be the same as C Git does it, for compatibility.
- */
+/// <summary>Formatter for constructing the commit message for a merge commit.</summary>
+/// <remarks>The format should be the same as C Git does it, for compatibility.</remarks>
 public class MergeMessageFormatter {
-	/*
-	 * Construct the merge commit message.
-	 *
-	 * @param refsToMerge
-	 *            the refs which will be merged
-	 * @param target
-	 *            the branch ref which will be merged into
-	 * @return merge commit message
-	 */
+	/// <summary>Construct the merge commit message.</summary>
+	/// <param name="refsToMerge">the refs which will be merged</param>
+	/// <param name="target">the branch ref which will be merged into</param>
+	/// <returns>merge commit message</returns>
 	public virtual string Format(List<Ref> refsToMerge, Ref target) {
 		StringBuilder sb = new StringBuilder();
 		sb.Append("Merge ");
@@ -97,18 +89,11 @@ public class MergeMessageFormatter {
 		return sb.ToString();
 	}
 
-	/*
-	 * Add section with conflicting paths to merge message.
-	 *
-	 * @param message
-	 *            the original merge message
-	 * @param conflictingPaths
-	 *            the paths with conflicts
-	 * @param commentChar
-	 *            comment character to use for prefixing the conflict lines
-	 * @return merge message with conflicting paths added
-	 * @since 6.1
-	 */
+	/// <summary>Add section with conflicting paths to merge message.</summary>
+	/// <param name="message">the original merge message</param>
+	/// <param name="conflictingPaths">the paths with conflicts</param>
+	/// <param name="commentChar">comment character to use for prefixing the conflict lines</param>
+	/// <returns>merge message with conflicting paths added</returns>
 	public virtual string FormatWithConflicts(string message, Iterable<string> conflictingPaths, char commentChar) {
 		StringBuilder sb = new StringBuilder();
 		string[] lines = message.SplitRegex("\n");

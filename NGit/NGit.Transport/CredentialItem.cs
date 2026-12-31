@@ -12,88 +12,80 @@ namespace NGit.Transport;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * A credential requested from a
- * {@link org.eclipse.jgit.transport.CredentialsProvider}.
- *
- * Most users should work with the specialized subclasses:
- * <ul>
- * <li>{@link org.eclipse.jgit.transport.CredentialItem.Username} for
- * usernames</li>
- * <li>{@link org.eclipse.jgit.transport.CredentialItem.Password} for
- * passwords</li>
- * <li>{@link org.eclipse.jgit.transport.CredentialItem.StringType} for other
- * general string information</li>
- * <li>{@link org.eclipse.jgit.transport.CredentialItem.CharArrayType} for other
- * general secret information</li>
- * </ul>
- *
- * This class is not thread-safe. Applications should construct their own
- * instance for each use, as the value is held within the CredentialItem object.
- */
+/// <summary>
+/// A credential requested from a
+/// <see cref="CredentialsProvider"/>.
+///
+/// Most users should work with the specialized subclasses:
+/// </summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item><description><see cref="CredentialItem.Username"/> for
+/// usernames</description></item>
+/// <item><description><see cref="CredentialItem.Password"/> for
+/// passwords</description></item>
+/// <item><description><see cref="CredentialItem.StringType"/> for other
+/// general string information</description></item>
+/// <item><description><see cref="CredentialItem.CharArrayType"/> for other
+/// general secret information</description></item>
+/// </list>
+///
+/// This class is not thread-safe. Applications should construct their own
+/// instance for each use, as the value is held within the CredentialItem object.
+/// </remarks>
 public abstract class CredentialItem {
 	private readonly string promptText;
 
 	private readonly bool valueSecure;
 
-	/*
-	 * Initialize a prompt.
-	 *
-	 * @param promptText
-	 *            prompt to display to the user alongside of the input field.
-	 *            Should be sufficient text to indicate what to supply for this
-	 *            item.
-	 * @param maskValue
-	 *            true if the value should be masked from displaying during
-	 *            input. This should be true for passwords and other secrets,
-	 *            false for names and other public data.
-	 */
+	/// <summary>Initialize a prompt.</summary>
+	/// <param name="promptText">
+	/// prompt to display to the user alongside of the input field.
+	///            Should be sufficient text to indicate what to supply for this
+	///            item.
+	/// </param>
+	/// <param name="maskValue">
+	/// true if the value should be masked from displaying during
+	///            input. This should be true for passwords and other secrets,
+	///            false for names and other public data.
+	/// </param>
 	public CredentialItem(string promptText, bool maskValue) {
 		this.promptText = promptText;
 		this.valueSecure = maskValue;
 	}
 
-	/*
-	 * Get prompt to display to the user.
-	 *
-	 * @return prompt to display to the user.
-	 */
+	/// <summary>Get prompt to display to the user.</summary>
+	/// <value>prompt to display to the user.</value>
 	public virtual string PromptText => promptText;
 
-	/*
-	 * Whether the value should be masked when entered.
-	 *
-	 * @return true if the value should be masked when entered.
-	 */
+	/// <summary>Whether the value should be masked when entered.</summary>
+	/// <value>true if the value should be masked when entered.</value>
 	public virtual bool IsValueSecure => valueSecure;
 
-	/*
-	 * Clear the stored value, destroying it as much as possible.
-	 */
+	/// <summary>Clear the stored value, destroying it as much as possible.</summary>
 	public abstract void Clear();
 
-	/*
-	 * An item whose value is stored as a string.
-	 *
-	 * When working with secret data, consider {@link CharArrayType} instead, as
-	 * the internal members of the array can be cleared, reducing the chances
-	 * that the password is left in memory after authentication is completed.
-	 */
+	/// <summary>
+	/// An item whose value is stored as a string.
+	///
+	/// When working with secret data, consider <see cref="CredentialItem.CharArrayType"/> instead, as
+	/// the internal members of the array can be cleared, reducing the chances
+	/// that the password is left in memory after authentication is completed.
+	/// </summary>
 	public class StringType : CredentialItem {
 		internal string value;
 
-		/*
-		 * Initialize a prompt for a single string.
-		 *
-		 * @param promptText
-		 *            prompt to display to the user alongside of the input
-		 *            field. Should be sufficient text to indicate what to
-		 *            supply for this item.
-		 * @param maskValue
-		 *            true if the value should be masked from displaying during
-		 *            input. This should be true for passwords and other
-		 *            secrets, false for names and other public data.
-		 */
+		/// <summary>Initialize a prompt for a single string.</summary>
+		/// <param name="promptText">
+		/// prompt to display to the user alongside of the input
+		///            field. Should be sufficient text to indicate what to
+		///            supply for this item.
+		/// </param>
+		/// <param name="maskValue">
+		/// true if the value should be masked from displaying during
+		///            input. This should be true for passwords and other
+		///            secrets, false for names and other public data.
+		/// </param>
 		public StringType(string promptText, bool maskValue) : base(promptText, maskValue) {
 		}
 
@@ -101,44 +93,36 @@ public abstract class CredentialItem {
 			value = null;
 		}
 
-		/*
-		 * Get value
-		 *
-		 * @return the current value
-		 */
+		/// <summary>Get value</summary>
+		/// <value>the current value</value>
 		public virtual string Value => value;
 
-		/*
-		 * Set value
-		 *
-		 * @param newValue
-		 *            the new value
-		 */
+		/// <summary>Set value</summary>
+		/// <param name="newValue">the new value</param>
 		public virtual void SetValue(string newValue) {
 			value = newValue;
 		}
 	}
 
-	/* An item whose value is stored as a char[] and is therefore clearable. */
+	/// <summary>An item whose value is stored as a char[] and is therefore clearable.</summary>
 	public class CharArrayType : CredentialItem {
 		internal char[] value;
 
-		/*
-		 * Initialize a prompt for a secure value stored in a character array.
-		 *
-		 * @param promptText
-		 *            prompt to display to the user alongside of the input
-		 *            field. Should be sufficient text to indicate what to
-		 *            supply for this item.
-		 * @param maskValue
-		 *            true if the value should be masked from displaying during
-		 *            input. This should be true for passwords and other
-		 *            secrets, false for names and other public data.
-		 */
+		/// <summary>Initialize a prompt for a secure value stored in a character array.</summary>
+		/// <param name="promptText">
+		/// prompt to display to the user alongside of the input
+		///            field. Should be sufficient text to indicate what to
+		///            supply for this item.
+		/// </param>
+		/// <param name="maskValue">
+		/// true if the value should be masked from displaying during
+		///            input. This should be true for passwords and other
+		///            secrets, false for names and other public data.
+		/// </param>
 		public CharArrayType(string promptText, bool maskValue) : base(promptText, maskValue) {
 		}
 
-		/* Destroys the current value, clearing the internal array. */
+		/// <summary>Destroys the current value, clearing the internal array.</summary>
 		public override void Clear() {
 			if (value != null) {
 				Arrays.Fill(value, unchecked((char)(0)));
@@ -146,24 +130,21 @@ public abstract class CredentialItem {
 			}
 		}
 
-		/*
-		 * Get the current value.
-		 *
-		 * The returned array will be cleared out when {@link #clear()} is
-		 * called. Callers that need the array elements to survive should delay
-		 * invoking {@code clear()} until the value is no longer necessary.
-		 *
-		 * @return the current value array. The actual internal array is
-		 *         returned, reducing the number of copies present in memory.
-		 */
+		/// <summary>
+		/// Get the current value.
+		///
+		/// The returned array will be cleared out when <see cref="CredentialItem.CharArrayType.Clear"/> is
+		/// called. Callers that need the array elements to survive should delay
+		/// invoking <c>clear()</c> until the value is no longer necessary.
+		/// </summary>
+		/// <value>
+		/// the current value array. The actual internal array is
+		///         returned, reducing the number of copies present in memory.
+		/// </value>
 		public virtual char[] Value => value;
 
-		/*
-		 * Set the new value, clearing the old value array.
-		 *
-		 * @param newValue
-		 *            if not null, the array is copied.
-		 */
+		/// <summary>Set the new value, clearing the old value array.</summary>
+		/// <param name="newValue">if not null, the array is copied.</param>
 		public virtual void SetValue(char[] newValue) {
 			Clear();
 			if (newValue != null) {
@@ -172,30 +153,24 @@ public abstract class CredentialItem {
 			}
 		}
 
-		/*
-		 * Set the new value, clearing the old value array.
-		 *
-		 * @param newValue
-		 *            the new internal array. The array is <b>NOT</b> copied.
-		 */
+		/// <summary>Set the new value, clearing the old value array.</summary>
+		/// <param name="newValue">the new internal array. The array is NOT copied.</param>
 		public virtual void SetValueNoCopy(char[] newValue) {
 			Clear();
 			value = newValue;
 		}
 	}
 
-	/* An item whose value is a boolean choice, presented as Yes/No. */
+	/// <summary>An item whose value is a boolean choice, presented as Yes/No.</summary>
 	public class YesNoType : CredentialItem {
 		internal bool value;
 
-		/*
-		 * Initialize a prompt for a single boolean answer.
-		 *
-		 * @param promptText
-		 *            prompt to display to the user alongside of the input
-		 *            field. Should be sufficient text to indicate what to
-		 *            supply for this item.
-		 */
+		/// <summary>Initialize a prompt for a single boolean answer.</summary>
+		/// <param name="promptText">
+		/// prompt to display to the user alongside of the input
+		///            field. Should be sufficient text to indicate what to
+		///            supply for this item.
+		/// </param>
 		public YesNoType(string promptText) : base(promptText, false) {
 		}
 
@@ -203,32 +178,21 @@ public abstract class CredentialItem {
 			value = false;
 		}
 
-		/*
-		 * Get value
-		 *
-		 * @return the current value
-		 */
+		/// <summary>Get value</summary>
+		/// <value>the current value</value>
 		public virtual bool Value => value;
 
-		/*
-		 * Set the new value.
-		 *
-		 * @param newValue
-		 *            the new value
-		 */
+		/// <summary>Set the new value.</summary>
+		/// <param name="newValue">the new value</param>
 		public virtual void SetValue(bool newValue) {
 			value = newValue;
 		}
 	}
 
-	/* An advice message presented to the user, with no response required. */
+	/// <summary>An advice message presented to the user, with no response required.</summary>
 	public class InformationalMessage : CredentialItem {
-		/*
-		 * Initialize an informational message.
-		 *
-		 * @param messageText
-		 *            message to display to the user.
-		 */
+		/// <summary>Initialize an informational message.</summary>
+		/// <param name="messageText">message to display to the user.</param>
 		public InformationalMessage(string messageText) : base(messageText, false) {
 		}
 
@@ -237,25 +201,21 @@ public abstract class CredentialItem {
 		}
 	}
 
-	/* Prompt for a username, which is not masked on input. */
+	/// <summary>Prompt for a username, which is not masked on input.</summary>
 	public class Username : CredentialItem.StringType {
-		/* Initialize a new username item, with a default username prompt. */
+		/// <summary>Initialize a new username item, with a default username prompt.</summary>
 		public Username() : base(JGitText.Get().credentialUsername, false) {
 		}
 	}
 
-	/* Prompt for a password, which is masked on input. */
+	/// <summary>Prompt for a password, which is masked on input.</summary>
 	public class Password : CredentialItem.CharArrayType {
-		/* Initialize a new password item, with a default password prompt. */
+		/// <summary>Initialize a new password item, with a default password prompt.</summary>
 		public Password() : base(JGitText.Get().credentialPassword, true) {
 		}
 
-		/*
-		 * Initialize a new password item, with given prompt.
-		 *
-		 * @param msg
-		 *            prompt message
-		 */
+		/// <summary>Initialize a new password item, with given prompt.</summary>
+		/// <param name="msg">prompt message</param>
 		public Password(string msg) : base(msg, true) {
 		}
 	}

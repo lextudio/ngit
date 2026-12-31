@@ -18,14 +18,15 @@ using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Translates an unblamed region into one or more blamed regions, using the
- * fully blamed data from cache.
- * <p>
- * Blamed and unblamed regions are not symmetrical: An unblamed region is just a
- * range of lines over the file. A blamed region is a Candidate (with the commit
- * info) with a region inside (the range blamed).
- */
+/// <summary>
+/// Translates an unblamed region into one or more blamed regions, using the
+/// fully blamed data from cache.
+/// </summary>
+/// <remarks>
+/// Blamed and unblamed regions are not symmetrical: An unblamed region is just a
+/// range of lines over the file. A blamed region is a Candidate (with the commit
+/// info) with a region inside (the range blamed).
+/// </remarks>
 internal class BlameRegionMerger {
 	private readonly Repository repo;
 
@@ -47,17 +48,17 @@ internal class BlameRegionMerger {
 		this.ignoreIds = ignoreIds != null ? ignoreIds : Collections.EmptySet<ObjectId>();
 	}
 
-	/*
-	 * Return one or more candidates blaming the regions of the "unblamed"
-	 * incoming candidate that are not in {@code ignoreIds}, updating
-	 * {@code candidate.regionList} to hold only any remaining regions whose
-	 * cached source commits are in {@code ignoreIds}.
-	 *
-	 * @param candidate
-	 *            a candidate with a list of unblamed regions
-	 * @return A linked list of Candidates with their blamed regions, null if
-	 *         there was any error or no regions could be resolved from cache.
-	 */
+	/// <summary>
+	/// Return one or more candidates blaming the regions of the "unblamed"
+	/// incoming candidate that are not in <c>ignoreIds</c>, updating
+	/// <c>candidate.regionList</c> to hold only any remaining regions whose
+	/// cached source commits are in <c>ignoreIds</c>.
+	/// </summary>
+	/// <param name="candidate">a candidate with a list of unblamed regions</param>
+	/// <returns>
+	/// A linked list of Candidates with their blamed regions, null if
+	///         there was any error or no regions could be resolved from cache.
+	/// </returns>
 	internal virtual Candidate MergeCandidate(Candidate candidate) {
 		List<Candidate> newCandidates = new ArrayList<Candidate>();
 		Region remainingHead = null;
@@ -141,20 +142,18 @@ internal class BlameRegionMerger {
 	}
 
 	// Visible for testing
-	/*
-	 * Calculate the intersection between a Region and a CacheRegion, adjusting
-	 * the start if needed.
-	 * <p>
-	 * This should be called only if there is an overlap (filtering the cached
-	 * regions with {@link #findOverlaps(Region)}), otherwise the result is
-	 * meaningless.
-	 *
-	 * @param unblamed
-	 *            a region from the blame generator
-	 * @param cached
-	 *            a cached region
-	 * @return a new region with the intersection.
-	 */
+	/// <summary>
+	/// Calculate the intersection between a Region and a CacheRegion, adjusting
+	/// the start if needed.
+	/// </summary>
+	/// <param name="unblamed">a region from the blame generator</param>
+	/// <param name="cached">a cached region</param>
+	/// <returns>a new region with the intersection.</returns>
+	/// <remarks>
+	/// This should be called only if there is an overlap (filtering the cached
+	/// regions with <c>findOverlaps(Region)</c>), otherwise the result is
+	/// meaningless.
+	/// </remarks>
 	internal static Region IntersectRegions(Region unblamed, CacheRegion cached) {
 		int blamedStart = JavaMath.Max(cached.Start, unblamed.sourceStart);
 		int blamedEnd = JavaMath.Min(cached.End, unblamed.sourceStart + unblamed.length);

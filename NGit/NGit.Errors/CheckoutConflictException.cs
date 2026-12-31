@@ -14,39 +14,27 @@ namespace NGit.Errors;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Exception thrown if a conflict occurs during a merge checkout.
- */
+/// <summary>Exception thrown if a conflict occurs during a merge checkout.</summary>
 public class CheckoutConflictException : System.IO.IOException {
 	private readonly string[] conflicting;
 
-	/*
-	 * Construct a CheckoutConflictException for the specified file
-	 *
-	 * @param file
-	 *            relative path of a file
-	 */
+	/// <summary>Construct a CheckoutConflictException for the specified file</summary>
+	/// <param name="file">relative path of a file</param>
 	public CheckoutConflictException(string file) : base(MessageFormat.Format(JGitText.Get().checkoutConflictWithFile, file)) {
 		conflicting = new string[] { file };
 	}
 
-	/*
-	 * Construct a CheckoutConflictException for the specified set of files
-	 *
-	 * @param files
-	 *            an array of relative file paths
-	 */
+	/// <summary>Construct a CheckoutConflictException for the specified set of files</summary>
+	/// <param name="files">an array of relative file paths</param>
 	public CheckoutConflictException(string[] files) : base(MessageFormat.Format(JGitText.Get().checkoutConflictWithFiles, BuildList(files))) {
 		conflicting = files;
 	}
 
-	/*
-	 * Get the relative paths of the conflicting files
-	 *
-	 * @return the relative paths of the conflicting files (relative to the
-	 *         working directory root).
-	 * @since 4.4
-	 */
+	/// <summary>Get the relative paths of the conflicting files</summary>
+	/// <value>
+	/// the relative paths of the conflicting files (relative to the
+	///         working directory root).
+	/// </value>
 	public virtual string[] ConflictingFiles => conflicting;
 
 	private static string BuildList(string[] files) {

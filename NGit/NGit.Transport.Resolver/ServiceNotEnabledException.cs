@@ -12,35 +12,20 @@ namespace NGit.Transport.Resolver;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Indicates the request service is not enabled on a repository.
- */
+/// <summary>Indicates the request service is not enabled on a repository.</summary>
 public class ServiceNotEnabledException : System.Exception {
-	/*
-	 * Constructor for ServiceNotEnabledException.
-	 *
-	 * @param message
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable} object.
-	 * @since 4.1
-	 */
+	/// <summary>Constructor for ServiceNotEnabledException.</summary>
+	/// <param name="message">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c> object.</param>
 	public ServiceNotEnabledException(string message, System.Exception cause) : base(message, cause) {
 	}
 
-	/*
-	 * Constructor for ServiceNotEnabledException.
-	 *
-	 * @param message
-	 *            error message
-	 * @since 4.1
-	 */
+	/// <summary>Constructor for ServiceNotEnabledException.</summary>
+	/// <param name="message">error message</param>
 	public ServiceNotEnabledException(string message) : base(message) {
 	}
 
-	/*
-	 * Indicates the request service is not available.
-	 */
+	/// <summary>Indicates the request service is not available.</summary>
 	public ServiceNotEnabledException() : base(JGitText.Get().serviceNotEnabledNoName) {
 	}
 }

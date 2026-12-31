@@ -17,163 +17,150 @@ using ProposedTimestamp = NGit.Util.Time.ProposedTimestamp;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Batch of reference updates to be applied to a repository.
- * <p>
- * The batch update is primarily useful in the transport code, where a client or
- * server is making changes to more than one reference at a time.
- */
+/// <summary>Batch of reference updates to be applied to a repository.</summary>
+/// <remarks>
+/// The batch update is primarily useful in the transport code, where a client or
+/// server is making changes to more than one reference at a time.
+/// </remarks>
 public class BatchRefUpdate {
-	/*
-	 * Maximum delay the calling thread will tolerate while waiting for a
-	 * {@code MonotonicClock} to resolve associated {@link ProposedTimestamp}s.
-	 * <p>
-	 * A default of 5 seconds was chosen by guessing. A common assumption is
-	 * clock skew between machines on the same LAN using an NTP server also on
-	 * the same LAN should be under 5 seconds. 5 seconds is also not that long
-	 * for a large `git push` operation to complete.
-	 *
-	 * @since 4.9
-	 */
+	/// <summary>
+	/// Maximum delay the calling thread will tolerate while waiting for a
+	/// <c>MonotonicClock</c> to resolve associated <see cref="ProposedTimestamp"/>s.
+	/// </summary>
+	/// <remarks>
+	/// A default of 5 seconds was chosen by guessing. A common assumption is
+	/// clock skew between machines on the same LAN using an NTP server also on
+	/// the same LAN should be under 5 seconds. 5 seconds is also not that long
+	/// for a large `git push` operation to complete.
+	/// </remarks>
 	protected internal static readonly Duration MAX_WAIT = Duration.OfSeconds(5);
 
 	private readonly global::NGit.RefDatabase refdb;
 
-	/* Commands to apply during this batch. */
+	/// <summary>Commands to apply during this batch.</summary>
 	private readonly List<ReceiveCommand> commands;
 
-	/* Does the caller permit a forced update on a reference? */
+	/// <summary>Does the caller permit a forced update on a reference?</summary>
 	private bool allowNonFastForwards;
 
-	/* Identity to record action as within the reflog. */
+	/// <summary>Identity to record action as within the reflog.</summary>
 	private PersonIdent refLogIdent;
 
-	/* Message the caller wants included in the reflog. */
+	/// <summary>Message the caller wants included in the reflog.</summary>
 	private string refLogMessage;
 
-	/* Should the result value be appended to {@link #refLogMessage}. */
+	/// <summary>Should the result value be appended to <c>refLogMessage</c>.</summary>
 	private bool refLogIncludeResult;
 
-	/*
-	 * Should reflogs be written even if the configured default for this ref is
-	 * not to write it.
-	 */
+	/// <summary>
+	/// Should reflogs be written even if the configured default for this ref is
+	/// not to write it.
+	/// </summary>
 	private bool forceRefLog;
 
-	/* Push certificate associated with this update. */
+	/// <summary>Push certificate associated with this update.</summary>
 	private global::NGit.Transport.PushCertificate pushCert;
 
-	/* Whether updates should be atomic. */
+	/// <summary>Whether updates should be atomic.</summary>
 	private bool atomic;
 
-	/* Push options associated with this update. */
+	/// <summary>Push options associated with this update.</summary>
 	private List<string> pushOptions;
 
-	/* Associated timestamps that should be blocked on before update. */
+	/// <summary>Associated timestamps that should be blocked on before update.</summary>
 	private List<ProposedTimestamp> timestamps;
 
-	/*
-	 * Initialize a new batch update.
-	 *
-	 * @param refdb
-	 *            the reference database of the repository to be updated.
-	 */
+	/// <summary>Initialize a new batch update.</summary>
+	/// <param name="refdb">the reference database of the repository to be updated.</param>
 	protected internal BatchRefUpdate(global::NGit.RefDatabase refdb) {
 		this.refdb = refdb;
 		this.commands = new ArrayList<ReceiveCommand>();
 		this.atomic = refdb.PerformsAtomicTransactions();
 	}
 
-	/*
-	 * Whether the batch update will permit a non-fast-forward update to an
-	 * existing reference.
-	 *
-	 * @return true if the batch update will permit a non-fast-forward update to
-	 *         an existing reference.
-	 */
+	/// <summary>
+	/// Whether the batch update will permit a non-fast-forward update to an
+	/// existing reference.
+	/// </summary>
+	/// <value>
+	/// true if the batch update will permit a non-fast-forward update to
+	///         an existing reference.
+	/// </value>
 	public virtual bool IsAllowNonFastForwards => allowNonFastForwards;
 
-	/*
-	 * Set if this update wants to permit a forced update.
-	 *
-	 * @param allow
-	 *            true if this update batch should ignore merge tests.
-	 * @return {@code this}.
-	 */
+	/// <summary>Set if this update wants to permit a forced update.</summary>
+	/// <param name="allow">true if this update batch should ignore merge tests.</param>
+	/// <returns><c>this</c>.</returns>
 	public virtual BatchRefUpdate SetAllowNonFastForwards(bool allow) {
 		allowNonFastForwards = allow;
 		return this;
 	}
 
-	/*
-	 * Get identity of the user making the change in the reflog.
-	 *
-	 * @return identity of the user making the change in the reflog.
-	 */
+	/// <summary>Get identity of the user making the change in the reflog.</summary>
+	/// <value>identity of the user making the change in the reflog.</value>
 	public virtual PersonIdent RefLogIdent => refLogIdent;
 
-	/*
-	 * Set the identity of the user appearing in the reflog.
-	 * <p>
-	 * The timestamp portion of the identity is ignored. A new identity with the
-	 * current timestamp will be created automatically when the update occurs
-	 * and the log record is written.
-	 *
-	 * @param pi
-	 *            identity of the user. If null the identity will be
-	 *            automatically determined based on the repository
-	 *            configuration.
-	 * @return {@code this}.
-	 */
+	/// <summary>Set the identity of the user appearing in the reflog.</summary>
+	/// <param name="pi">
+	/// identity of the user. If null the identity will be
+	///            automatically determined based on the repository
+	///            configuration.
+	/// </param>
+	/// <returns><c>this</c>.</returns>
+	/// <remarks>
+	/// The timestamp portion of the identity is ignored. A new identity with the
+	/// current timestamp will be created automatically when the update occurs
+	/// and the log record is written.
+	/// </remarks>
 	public virtual BatchRefUpdate SetRefLogIdent(PersonIdent pi) {
 		refLogIdent = pi;
 		return this;
 	}
 
-	/*
-	 * Get the message to include in the reflog.
-	 *
-	 * @return message the caller wants to include in the reflog; null if the
-	 *         update should not be logged.
-	 */
+	/// <summary>Get the message to include in the reflog.</summary>
+	/// <value>
+	/// message the caller wants to include in the reflog; null if the
+	///         update should not be logged.
+	/// </value>
 	public virtual string RefLogMessage => refLogMessage;
 
-	/*
-	 * Check whether the reflog message should include the result of the update,
-	 * such as fast-forward or force-update.
-	 * <p>
-	 * Describes the default for commands in this batch that do not override it
-	 * with
-	 * {@link org.eclipse.jgit.transport.ReceiveCommand#setRefLogMessage(String, boolean)}.
-	 *
-	 * @return true if the message should include the result.
-	 */
+	/// <summary>
+	/// Check whether the reflog message should include the result of the update,
+	/// such as fast-forward or force-update.
+	/// </summary>
+	/// <returns>true if the message should include the result.</returns>
+	/// <remarks>
+	/// Describes the default for commands in this batch that do not override it
+	/// with
+	/// <see cref="ReceiveCommand.SetRefLogMessage"/>.
+	/// </remarks>
 	public virtual bool IsRefLogIncludingResult() {
 		return refLogIncludeResult;
 	}
 
-	/*
-	 * Set the message to include in the reflog.
-	 * <p>
-	 * Repository implementations may limit which reflogs are written by
-	 * default, based on the project configuration. If a repo is not configured
-	 * to write logs for this ref by default, setting the message alone may have
-	 * no effect. To indicate that the repo should write logs for this update in
-	 * spite of configured defaults, use {@link #setForceRefLog(boolean)}.
-	 * <p>
-	 * Describes the default for commands in this batch that do not override it
-	 * with
-	 * {@link org.eclipse.jgit.transport.ReceiveCommand#setRefLogMessage(String, boolean)}.
-	 *
-	 * @param msg
-	 *            the message to describe this change. If null and appendStatus
-	 *            is false, the reflog will not be updated.
-	 * @param appendStatus
-	 *            true if the status of the ref change (fast-forward or
-	 *            forced-update) should be appended to the user supplied
-	 *            message.
-	 * @return {@code this}.
-	 */
+	/// <summary>Set the message to include in the reflog.</summary>
+	/// <param name="msg">
+	/// the message to describe this change. If null and appendStatus
+	///            is false, the reflog will not be updated.
+	/// </param>
+	/// <param name="appendStatus">
+	/// true if the status of the ref change (fast-forward or
+	///            forced-update) should be appended to the user supplied
+	///            message.
+	/// </param>
+	/// <returns><c>this</c>.</returns>
+	/// <remarks>
+	/// <para>
+	/// Repository implementations may limit which reflogs are written by
+	/// default, based on the project configuration. If a repo is not configured
+	/// to write logs for this ref by default, setting the message alone may have
+	/// no effect. To indicate that the repo should write logs for this update in
+	/// spite of configured defaults, use <see cref="BatchRefUpdate.SetForceRefLog"/>.
+	/// </para><para>
+	/// Describes the default for commands in this batch that do not override it
+	/// with
+	/// <see cref="ReceiveCommand.SetRefLogMessage"/>.</para>
+	/// </remarks>
 	public virtual BatchRefUpdate SetRefLogMessage(string msg, bool appendStatus) {
 		if (msg == null && !appendStatus) {
 			DisableRefLog();
@@ -190,178 +177,124 @@ public class BatchRefUpdate {
 		return this;
 	}
 
-	/*
-	 * Don't record this update in the ref's associated reflog.
-	 * <p>
-	 * Equivalent to {@code setRefLogMessage(null, false)}.
-	 *
-	 * @return {@code this}.
-	 */
+	/// <summary>Don't record this update in the ref's associated reflog.</summary>
+	/// <returns><c>this</c>.</returns>
+	/// <remarks>Equivalent to <c>setRefLogMessage(null, false)</c>.</remarks>
 	public virtual BatchRefUpdate DisableRefLog() {
 		refLogMessage = null;
 		refLogIncludeResult = false;
 		return this;
 	}
 
-	/*
-	 * Force writing a reflog for the updated ref.
-	 *
-	 * @param force whether to force.
-	 * @return {@code this}
-	 * @since 4.9
-	 */
+	/// <summary>Force writing a reflog for the updated ref.</summary>
+	/// <param name="force">whether to force.</param>
+	/// <returns><c>this</c></returns>
 	public virtual BatchRefUpdate SetForceRefLog(bool force) {
 		forceRefLog = force;
 		return this;
 	}
 
-	/*
-	 * Check whether log has been disabled by {@link #disableRefLog()}.
-	 *
-	 * @return true if disabled.
-	 */
+	/// <summary>Check whether log has been disabled by <see cref="BatchRefUpdate.DisableRefLog"/>.</summary>
+	/// <returns>true if disabled.</returns>
 	public virtual bool IsRefLogDisabled() {
 		return refLogMessage == null;
 	}
 
-	/*
-	 * Check whether the reflog should be written regardless of repo defaults.
-	 *
-	 * @return whether force writing is enabled.
-	 * @since 4.9
-	 */
+	/// <summary>Check whether the reflog should be written regardless of repo defaults.</summary>
+	/// <returns>whether force writing is enabled.</returns>
 	protected internal virtual bool IsForceRefLog() {
 		return forceRefLog;
 	}
 
-	/*
-	 * Request that all updates in this batch be performed atomically.
-	 * <p>
-	 * When atomic updates are used, either all commands apply successfully, or
-	 * none do. Commands that might have otherwise succeeded are rejected with
-	 * {@code REJECTED_OTHER_REASON}.
-	 * <p>
-	 * This method only works if the underlying ref database supports atomic
-	 * transactions, i.e.
-	 * {@link org.eclipse.jgit.lib.RefDatabase#performsAtomicTransactions()}
-	 * returns true. Calling this method with true if the underlying ref
-	 * database does not support atomic transactions will cause all commands to
-	 * fail with {@code
-	 * REJECTED_OTHER_REASON}.
-	 *
-	 * @param atomic
-	 *            whether updates should be atomic.
-	 * @return {@code this}
-	 * @since 4.4
-	 */
+	/// <summary>Request that all updates in this batch be performed atomically.</summary>
+	/// <param name="atomic">whether updates should be atomic.</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// <para>
+	/// When atomic updates are used, either all commands apply successfully, or
+	/// none do. Commands that might have otherwise succeeded are rejected with
+	/// <c>REJECTED_OTHER_REASON</c>.
+	/// </para><para>
+	/// This method only works if the underlying ref database supports atomic
+	/// transactions, i.e.
+	/// <see cref="global::NGit.RefDatabase.PerformsAtomicTransactions"/>
+	/// returns true. Calling this method with true if the underlying ref
+	/// database does not support atomic transactions will cause all commands to
+	/// fail with <c>REJECTED_OTHER_REASON</c>.</para>
+	/// </remarks>
 	public virtual BatchRefUpdate SetAtomic(bool atomic) {
 		this.atomic = atomic;
 		return this;
 	}
 
-	/*
-	 * Whether updates should be atomic.
-	 *
-	 * @return atomic whether updates should be atomic.
-	 * @since 4.4
-	 */
+	/// <summary>Whether updates should be atomic.</summary>
+	/// <value>atomic whether updates should be atomic.</value>
 	public virtual bool IsAtomic => atomic;
 
-	/*
-	 * Set a push certificate associated with this update.
-	 * <p>
-	 * This usually includes commands to update the refs in this batch, but is not
-	 * required to.
-	 *
-	 * @param cert
-	 *            push certificate, may be null.
-	 * @since 4.1
-	 */
+	/// <summary>Set a push certificate associated with this update.</summary>
+	/// <param name="cert">push certificate, may be null.</param>
+	/// <remarks>
+	/// This usually includes commands to update the refs in this batch, but is not
+	/// required to.
+	/// </remarks>
 	public virtual void SetPushCertificate(global::NGit.Transport.PushCertificate cert) {
 		pushCert = cert;
 	}
 
-	/*
-	 * Set the push certificate associated with this update.
-	 * <p>
-	 * This usually includes commands to update the refs in this batch, but is not
-	 * required to.
-	 *
-	 * @return push certificate, may be null.
-	 * @since 4.1
-	 */
+	/// <summary>Set the push certificate associated with this update.</summary>
+	/// <value>push certificate, may be null.</value>
+	/// <remarks>
+	/// This usually includes commands to update the refs in this batch, but is not
+	/// required to.
+	/// </remarks>
 	protected internal virtual global::NGit.Transport.PushCertificate PushCertificate => pushCert;
 
-	/*
-	 * Get commands this update will process.
-	 *
-	 * @return commands this update will process.
-	 */
+	/// <summary>Get commands this update will process.</summary>
+	/// <value>commands this update will process.</value>
 	public virtual List<ReceiveCommand> Commands => Collections.UnmodifiableList<ReceiveCommand>(commands);
 
-	/*
-	 * Add a single command to this batch update.
-	 *
-	 * @param cmd
-	 *            the command to add, must not be null.
-	 * @return {@code this}.
-	 */
+	/// <summary>Add a single command to this batch update.</summary>
+	/// <param name="cmd">the command to add, must not be null.</param>
+	/// <returns><c>this</c>.</returns>
 	public virtual BatchRefUpdate AddCommand(ReceiveCommand cmd) {
 		commands.Add(cmd);
 		return this;
 	}
 
-	/*
-	 * Add commands to this batch update.
-	 *
-	 * @param cmd
-	 *            the commands to add, must not be null.
-	 * @return {@code this}.
-	 */
+	/// <summary>Add commands to this batch update.</summary>
+	/// <param name="cmd">the commands to add, must not be null.</param>
+	/// <returns><c>this</c>.</returns>
 	public virtual BatchRefUpdate AddCommand(params ReceiveCommand[] cmd) {
 		return AddCommand(Arrays.AsList<ReceiveCommand>(cmd));
 	}
 
-	/*
-	 * Add commands to this batch update.
-	 *
-	 * @param cmd
-	 *            the commands to add, must not be null.
-	 * @return {@code this}.
-	 */
+	/// <summary>Add commands to this batch update.</summary>
+	/// <param name="cmd">the commands to add, must not be null.</param>
+	/// <returns><c>this</c>.</returns>
 	public virtual BatchRefUpdate AddCommand(Collection<ReceiveCommand> cmd) {
 		commands.AddAll(cmd);
 		return this;
 	}
 
-	/*
-	 * Gets the list of option strings associated with this update.
-	 *
-	 * @return push options that were passed to {@link #execute}; prior to calling
-	 *         {@link #execute}, always returns null.
-	 * @since 4.5
-	 */
+	/// <summary>Gets the list of option strings associated with this update.</summary>
+	/// <value>
+	/// push options that were passed to <see cref="BatchRefUpdate.Execute"/>; prior to calling
+	///         <see cref="BatchRefUpdate.Execute"/>, always returns null.
+	/// </value>
 	public virtual List<string> PushOptions => pushOptions;
 
-	/*
-	 * Set push options associated with this update.
-	 * <p>
-	 * Implementations must call this at the top of {@link #execute(RevWalk,
-	 * ProgressMonitor, List)}.
-	 *
-	 * @param options options passed to {@code execute}.
-	 * @since 4.9
-	 */
+	/// <summary>Set push options associated with this update.</summary>
+	/// <param name="options">options passed to <c>execute</c>.</param>
+	/// <remarks>
+	/// Implementations must call this at the top of <c>execute(RevWalk,
+	/// ProgressMonitor, List)</c>.
+	/// </remarks>
 	protected internal virtual void SetPushOptions(List<string> options) {
 		pushOptions = options;
 	}
 
-	/*
-	 * Get list of timestamps the batch must wait for.
-	 *
-	 * @return list of timestamps the batch must wait for.
-	 * @since 4.6
-	 */
+	/// <summary>Get list of timestamps the batch must wait for.</summary>
+	/// <value>list of timestamps the batch must wait for.</value>
 	public virtual List<ProposedTimestamp> ProposedTimestamps {
 		get {
 			if (timestamps != null) {
@@ -371,14 +304,9 @@ public class BatchRefUpdate {
 		}
 	}
 
-	/*
-	 * Request the batch to wait for the affected timestamps to resolve.
-	 *
-	 * @param ts
-	 *            a {@link org.eclipse.jgit.util.time.ProposedTimestamp} object.
-	 * @return {@code this}.
-	 * @since 4.6
-	 */
+	/// <summary>Request the batch to wait for the affected timestamps to resolve.</summary>
+	/// <param name="ts">a <see cref="ProposedTimestamp"/> object.</param>
+	/// <returns><c>this</c>.</returns>
 	public virtual BatchRefUpdate AddProposedTimestamp(ProposedTimestamp ts) {
 		if (timestamps == null) {
 			timestamps = new ArrayList<ProposedTimestamp>(4);
@@ -387,29 +315,27 @@ public class BatchRefUpdate {
 		return this;
 	}
 
-	/*
-	 * Execute this batch update.
-	 * <p>
-	 * The default implementation of this method performs a sequential reference
-	 * update over each reference.
-	 * <p>
-	 * Implementations must respect the atomicity requirements of the underlying
-	 * database as described in {@link #setAtomic(boolean)} and
-	 * {@link org.eclipse.jgit.lib.RefDatabase#performsAtomicTransactions()}.
-	 *
-	 * @param walk
-	 *            a RevWalk to parse tags in case the storage system wants to
-	 *            store them pre-peeled, a common performance optimization.
-	 * @param monitor
-	 *            progress monitor to receive update status on.
-	 * @param options
-	 *            a list of option strings; set null to execute without
-	 * @throws java.io.IOException
-	 *             the database is unable to accept the update. Individual
-	 *             command status must be tested to determine if there is a
-	 *             partial failure, or a total failure.
-	 * @since 4.5
-	 */
+	/// <summary>Execute this batch update.</summary>
+	/// <param name="walk">
+	/// a RevWalk to parse tags in case the storage system wants to
+	///            store them pre-peeled, a common performance optimization.
+	/// </param>
+	/// <param name="monitor">progress monitor to receive update status on.</param>
+	/// <param name="options">a list of option strings; set null to execute without</param>
+	/// <exception cref="System.IO.IOException">
+	/// the database is unable to accept the update. Individual
+	///             command status must be tested to determine if there is a
+	///             partial failure, or a total failure.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// The default implementation of this method performs a sequential reference
+	/// update over each reference.
+	/// </para><para>
+	/// Implementations must respect the atomicity requirements of the underlying
+	/// database as described in <see cref="BatchRefUpdate.SetAtomic"/> and
+	/// <see cref="global::NGit.RefDatabase.PerformsAtomicTransactions"/>.</para>
+	/// </remarks>
 	public virtual void Execute(RevWalk walk, ProgressMonitor monitor, List<string> options) {
 		if (atomic && !refdb.PerformsAtomicTransactions()) {
 			foreach (ReceiveCommand c in commands) {
@@ -487,12 +413,8 @@ public class BatchRefUpdate {
 		monitor.EndTask();
 	}
 
-	/*
-	 * Get the ref database associated with this update.
-	 *
-	 * @return the ref database.
-	 * @since 6.6
-	 */
+	/// <summary>Get the ref database associated with this update.</summary>
+	/// <value>the ref database.</value>
 	public virtual global::NGit.RefDatabase RefDatabase => refdb;
 
 	private static bool IsMissing(RevWalk walk, ObjectId id) {
@@ -509,15 +431,12 @@ public class BatchRefUpdate {
 		}
 	}
 
-	/*
-	 * Wait for timestamps to be in the past, aborting commands on timeout.
-	 *
-	 * @param maxWait
-	 *            maximum amount of time to wait for timestamps to resolve.
-	 * @return true if timestamps were successfully waited for; false if
-	 *         commands were aborted.
-	 * @since 4.6
-	 */
+	/// <summary>Wait for timestamps to be in the past, aborting commands on timeout.</summary>
+	/// <param name="maxWait">maximum amount of time to wait for timestamps to resolve.</param>
+	/// <returns>
+	/// true if timestamps were successfully waited for; false if
+	///         commands were aborted.
+	/// </returns>
 	protected internal virtual bool BlockUntilTimestamps(Duration maxWait) {
 		if (timestamps == null) {
 			return true;
@@ -546,48 +465,39 @@ public class BatchRefUpdate {
 		}
 	}
 
-	/*
-	 * Execute this batch update without option strings.
-	 *
-	 * @param walk
-	 *            a RevWalk to parse tags in case the storage system wants to
-	 *            store them pre-peeled, a common performance optimization.
-	 * @param monitor
-	 *            progress monitor to receive update status on.
-	 * @throws java.io.IOException
-	 *             the database is unable to accept the update. Individual
-	 *             command status must be tested to determine if there is a
-	 *             partial failure, or a total failure.
-	 */
+	/// <summary>Execute this batch update without option strings.</summary>
+	/// <param name="walk">
+	/// a RevWalk to parse tags in case the storage system wants to
+	///            store them pre-peeled, a common performance optimization.
+	/// </param>
+	/// <param name="monitor">progress monitor to receive update status on.</param>
+	/// <exception cref="System.IO.IOException">
+	/// the database is unable to accept the update. Individual
+	///             command status must be tested to determine if there is a
+	///             partial failure, or a total failure.
+	/// </exception>
 	public virtual void Execute(RevWalk walk, ProgressMonitor monitor) {
 		Execute(walk, monitor, null);
 	}
 
-	/*
-	 * Get all path prefixes of a ref name.
-	 *
-	 * @param name
-	 *            ref name.
-	 * @return path prefixes of the ref name. For {@code refs/heads/foo}, returns
-	 *         {@code refs} and {@code refs/heads}.
-	 * @since 4.9
-	 */
+	/// <summary>Get all path prefixes of a ref name.</summary>
+	/// <param name="name">ref name.</param>
+	/// <returns>
+	/// path prefixes of the ref name. For <c>refs/heads/foo</c>, returns
+	///         <c>refs</c> and <c>refs/heads</c>.
+	/// </returns>
 	protected internal static Collection<string> GetPrefixes(string name) {
 		Collection<string> ret = new HashSet<string>();
 		AddPrefixesTo(name, ret);
 		return ret;
 	}
 
-	/*
-	 * Add prefixes of a ref name to an existing collection.
-	 *
-	 * @param name
-	 *            ref name.
-	 * @param out
-	 *            path prefixes of the ref name. For {@code refs/heads/foo},
-	 *            returns {@code refs} and {@code refs/heads}.
-	 * @since 4.9
-	 */
+	/// <summary>Add prefixes of a ref name to an existing collection.</summary>
+	/// <param name="name">ref name.</param>
+	/// <param name="out">
+	/// path prefixes of the ref name. For <c>refs/heads/foo</c>,
+	///            returns <c>refs</c> and <c>refs/heads</c>.
+	/// </param>
 	protected internal static void AddPrefixesTo(string name, Collection<string> @out) {
 		int p1 = name.IndexOfOrdinal('/');
 		while (p1 > 0) {
@@ -596,16 +506,13 @@ public class BatchRefUpdate {
 		}
 	}
 
-	/*
-	 * Create a new RefUpdate copying the batch settings.
-	 *
-	 * @param cmd
-	 *            specific command the update should be created to copy.
-	 * @return a single reference update command.
-	 * @throws java.io.IOException
-	 *             the reference database cannot make a new update object for
-	 *             the given reference.
-	 */
+	/// <summary>Create a new RefUpdate copying the batch settings.</summary>
+	/// <param name="cmd">specific command the update should be created to copy.</param>
+	/// <returns>a single reference update command.</returns>
+	/// <exception cref="System.IO.IOException">
+	/// the reference database cannot make a new update object for
+	///             the given reference.
+	/// </exception>
 	protected internal virtual RefUpdate NewUpdate(ReceiveCommand cmd) {
 		RefUpdate ru = refdb.NewUpdate(cmd.RefName, false);
 		if (IsRefLogDisabled(cmd)) {
@@ -635,55 +542,43 @@ public class BatchRefUpdate {
 		}
 	}
 
-	/*
-	 * Check whether reflog is disabled for a command.
-	 *
-	 * @param cmd
-	 *            specific command.
-	 * @return whether the reflog is disabled, taking into account the state from
-	 *         this instance as well as overrides in the given command.
-	 * @since 4.9
-	 */
+	/// <summary>Check whether reflog is disabled for a command.</summary>
+	/// <param name="cmd">specific command.</param>
+	/// <returns>
+	/// whether the reflog is disabled, taking into account the state from
+	///         this instance as well as overrides in the given command.
+	/// </returns>
 	protected internal virtual bool IsRefLogDisabled(ReceiveCommand cmd) {
 		return cmd.HasCustomRefLog() ? cmd.IsRefLogDisabled : IsRefLogDisabled();
 	}
 
-	/*
-	 * Get reflog message for a command.
-	 *
-	 * @param cmd
-	 *            specific command.
-	 * @return reflog message, taking into account the state from this instance as
-	 *         well as overrides in the given command.
-	 * @since 4.9
-	 */
+	/// <summary>Get reflog message for a command.</summary>
+	/// <param name="cmd">specific command.</param>
+	/// <returns>
+	/// reflog message, taking into account the state from this instance as
+	///         well as overrides in the given command.
+	/// </returns>
 	protected internal virtual string GetRefLogMessage(ReceiveCommand cmd) {
 		return cmd.HasCustomRefLog() ? cmd.RefLogMessage : RefLogMessage;
 	}
 
-	/*
-	 * Check whether the reflog message for a command should include the result.
-	 *
-	 * @param cmd
-	 *            specific command.
-	 * @return whether the reflog message should show the result, taking into
-	 *         account the state from this instance as well as overrides in the
-	 *         given command.
-	 * @since 4.9
-	 */
+	/// <summary>Check whether the reflog message for a command should include the result.</summary>
+	/// <param name="cmd">specific command.</param>
+	/// <returns>
+	/// whether the reflog message should show the result, taking into
+	///         account the state from this instance as well as overrides in the
+	///         given command.
+	/// </returns>
 	protected internal virtual bool IsRefLogIncludingResult(ReceiveCommand cmd) {
 		return cmd.HasCustomRefLog() ? cmd.IsRefLogIncludingResult : IsRefLogIncludingResult();
 	}
 
-	/*
-	 * Check whether the reflog for a command should be written regardless of repo
-	 * defaults.
-	 *
-	 * @param cmd
-	 *            specific command.
-	 * @return whether force writing is enabled.
-	 * @since 4.9
-	 */
+	/// <summary>
+	/// Check whether the reflog for a command should be written regardless of repo
+	/// defaults.
+	/// </summary>
+	/// <param name="cmd">specific command.</param>
+	/// <returns>whether force writing is enabled.</returns>
 	protected internal virtual bool IsForceRefLog(ReceiveCommand cmd) {
 		bool? isForceRefLog = cmd.IsForceRefLog;
 		return isForceRefLog != null ? isForceRefLog.BooleanValue() : IsForceRefLog();

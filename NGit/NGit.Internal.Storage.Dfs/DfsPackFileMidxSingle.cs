@@ -28,9 +28,7 @@ using PackIndex = NGit.Internal.Storage.File.PackIndex;
 using PackOutputStream = NGit.Internal.Storage.Pack.PackOutputStream;
 using PackReverseIndex = NGit.Internal.Storage.File.PackReverseIndex;
 
-/*
- * A single pack that looks like a midx, to be used in the midx chain
- */
+/// <summary>A single pack that looks like a midx, to be used in the midx chain</summary>
 public sealed class DfsPackFileMidxSingle : DfsPackFileMidx {
 	private readonly DfsPackFileMidxSingle.SingleVOffsetCalculator offsetCalculator;
 
@@ -86,16 +84,13 @@ public sealed class DfsPackFileMidxSingle : DfsPackFileMidx {
 		return pack.GetCommitGraph(ctx);
 	}
 
-	/*
-	 * Count of objects in this <b>pack</b> (i.e. including, recursively, its
-	 * base)
-	 *
-	 * @param ctx
-	 *            a reader
-	 * @return count of objects in this pack, including its bases
-	 * @throws IOException
-	 *             an error reading a midx in the chain
-	 */
+	/// <summary>
+	/// Count of objects in this pack (i.e. including, recursively, its
+	/// base)
+	/// </summary>
+	/// <param name="ctx">a reader</param>
+	/// <returns>count of objects in this pack, including its bases</returns>
+	/// <exception cref="System.IO.IOException">an error reading a midx in the chain</exception>
 	protected internal override int GetObjectCount(DfsReader ctx) {
 		int baseObjectCount = @base == null ? 0 : @base.GetObjectCount(ctx);
 		return (int)pack.PackDescription.ObjectCount + baseObjectCount;
@@ -126,20 +121,13 @@ public sealed class DfsPackFileMidxSingle : DfsPackFileMidx {
 		return MidxIterators.FromPackIndexIterator(packName, packIndex);
 	}
 
-	/*
-	 * Packs indexed by this multipack index (base NOT included)
-	 *
-	 * @return packs indexed by this multipack index
-	 */
+	/// <summary>Packs indexed by this multipack index (base NOT included)</summary>
+	/// <value>packs indexed by this multipack index</value>
 	public override List<DfsPackFile> CoveredPacks => List.Of<DfsPackFile>(pack);
 
-	/*
-	 * Base of this multipack index
-	 * <p>
-	 * If this midx is part of a chain, this is its parent
-	 *
-	 * @return the base of this multipack index
-	 */
+	/// <summary>Base of this multipack index</summary>
+	/// <value>the base of this multipack index</value>
+	/// <remarks>If this midx is part of a chain, this is its parent</remarks>
 	public override DfsPackFileMidx MultipackIndexBase => @base;
 
 	public override int FindIdxPosition(DfsReader ctx, AnyObjectId id) {
@@ -281,9 +269,7 @@ public sealed class DfsPackFileMidxSingle : DfsPackFileMidx {
 		return tmp;
 	}
 
-	/*
-	 * As this pack is always at the bottom, midx-offset is always offset
-	 */
+	/// <summary>As this pack is always at the bottom, midx-offset is always offset</summary>
 	internal class SingleVOffsetCalculator : DfsPackFileMidx.VOffsetCalculator {
 		internal readonly long packSize;
 
@@ -328,9 +314,7 @@ public sealed class DfsPackFileMidxSingle : DfsPackFileMidx {
 		public virtual long MaxOffset => packSize + baseMaxOffset;
 	}
 
-	/*
-	 * A packOffset with the packId and packStart fixed to 0
-	 */
+	/// <summary>A packOffset with the packId and packStart fixed to 0</summary>
 	internal class LocalPackOffset : MultiPackIndex.PackOffset {
 		internal virtual void SetOffset(long offset) {
 			base.SetValues(0, offset);

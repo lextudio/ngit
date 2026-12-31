@@ -26,11 +26,7 @@ using RawParseUtils = NGit.Util.RawParseUtils;
 using Repository = NGit.Repository;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * An object that can be used to check out many files.
- *
- * @since 6.6.1
- */
+/// <summary>An object that can be used to check out many files.</summary>
 public class Checkout {
 	private readonly FileModeCache cache;
 
@@ -40,100 +36,86 @@ public class Checkout {
 
 	private bool recursiveDelete;
 
-	/*
-	 * Creates a new {@link Checkout} for checking out from the given
-	 * repository.
-	 *
-	 * @param repo
-	 *            the {@link Repository} to check out from
-	 */
+	/// <summary>
+	/// Creates a new <see cref="Checkout"/> for checking out from the given
+	/// repository.
+	/// </summary>
+	/// <param name="repo">the <see cref="Repository"/> to check out from</param>
 	public Checkout(Repository repo) : this(repo, null) {
 	}
 
-	/*
-	 * Creates a new {@link Checkout} for checking out from the given
-	 * repository.
-	 *
-	 * @param repo
-	 *            the {@link Repository} to check out from
-	 * @param options
-	 *            the {@link WorkingTreeOptions} to use; if {@code null},
-	 *            read from the {@code repo} config when this object is
-	 *            created
-	 */
+	/// <summary>
+	/// Creates a new <see cref="Checkout"/> for checking out from the given
+	/// repository.
+	/// </summary>
+	/// <param name="repo">the <see cref="Repository"/> to check out from</param>
+	/// <param name="options">
+	/// the <see cref="global::NGit.Treewalk.WorkingTreeOptions"/> to use; if <c>null</c>,
+	///            read from the <c>repo</c> config when this object is
+	///            created
+	/// </param>
 	public Checkout(Repository repo, global::NGit.Treewalk.WorkingTreeOptions options) : this(repo, options, repo.CheckoutLimits) {
 	}
 
-	/*
-	 * Creates a new {@link Checkout} for checking out from the given
-	 * repository with explicit write limits.
-	 *
-	 * @param repo
-	 *            the {@link Repository} to check out from
-	 * @param options
-	 *            the {@link WorkingTreeOptions} to use; if {@code null}, read
-	 *            from the {@code repo} config when this object is created
-	 * @param limits
-	 *            explicit per-operation checkout limits
-	 * @since 8.1
-	 */
+	/// <summary>
+	/// Creates a new <see cref="Checkout"/> for checking out from the given
+	/// repository with explicit write limits.
+	/// </summary>
+	/// <param name="repo">the <see cref="Repository"/> to check out from</param>
+	/// <param name="options">
+	/// the <see cref="global::NGit.Treewalk.WorkingTreeOptions"/> to use; if <c>null</c>, read
+	///            from the <c>repo</c> config when this object is created
+	/// </param>
+	/// <param name="limits">explicit per-operation checkout limits</param>
 	public Checkout(Repository repo, global::NGit.Treewalk.WorkingTreeOptions options, CheckoutLimits limits) {
 		this.cache = new FileModeCache(repo);
 		this.options = options != null ? options : repo.GetConfig().Get<global::NGit.Treewalk.WorkingTreeOptions>(global::NGit.Treewalk.WorkingTreeOptions.KEY);
 		this.limiter = CheckoutLimiter.Create(Objects.RequireNonNull<CheckoutLimits>(limits));
 	}
 
-	/*
-	 * Retrieves the {@link WorkingTreeOptions} of the repository that are
-	 * used.
-	 *
-	 * @return the {@link WorkingTreeOptions}
-	 */
+	/// <summary>
+	/// Retrieves the <see cref="global::NGit.Treewalk.WorkingTreeOptions"/> of the repository that are
+	/// used.
+	/// </summary>
+	/// <value>the <see cref="global::NGit.Treewalk.WorkingTreeOptions"/></value>
 	public virtual global::NGit.Treewalk.WorkingTreeOptions WorkingTreeOptions => options;
 
-	/*
-	 * Defines whether directories that are in the way of the file to be checked
-	 * out shall be deleted recursively.
-	 *
-	 * @param recursive
-	 *            whether to delete such directories recursively
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Defines whether directories that are in the way of the file to be checked
+	/// out shall be deleted recursively.
+	/// </summary>
+	/// <param name="recursive">whether to delete such directories recursively</param>
+	/// <returns><c>this</c></returns>
 	public virtual Checkout SetRecursiveDeletion(bool recursive) {
 		this.recursiveDelete = recursive;
 		return this;
 	}
 
-	/*
-	 * Ensure that the given parent directory exists, and cache the information
-	 * that gitPath refers to a file.
-	 *
-	 * @param gitPath
-	 *            of the file to be written
-	 * @param parentDir
-	 *            directory in which the file shall be placed, assumed to be the
-	 *            parent of the {@code gitPath}
-	 * @param makeSpace
-	 *            whether to delete a possibly existing file at
-	 *            {@code parentDir}
-	 * @throws IOException
-	 *             if the directory cannot be created, if necessary
-	 */
+	/// <summary>
+	/// Ensure that the given parent directory exists, and cache the information
+	/// that gitPath refers to a file.
+	/// </summary>
+	/// <param name="gitPath">of the file to be written</param>
+	/// <param name="parentDir">
+	/// directory in which the file shall be placed, assumed to be the
+	///            parent of the <c>gitPath</c>
+	/// </param>
+	/// <param name="makeSpace">
+	/// whether to delete a possibly existing file at
+	///            <c>parentDir</c>
+	/// </param>
+	/// <exception cref="System.IO.IOException">if the directory cannot be created, if necessary</exception>
 	public virtual void SafeCreateParentDirectory(string gitPath, File parentDir, bool makeSpace) {
 		cache.SafeCreateParentDirectory(gitPath, parentDir, makeSpace);
 	}
 
-	/*
-	 * Checks out the gitlink given by the {@link DirCacheEntry}.
-	 *
-	 * @param entry
-	 *            {@link DirCacheEntry} to check out
-	 * @param gitPath
-	 *            the git path of the entry, if known already; otherwise
-	 *            {@code null} and it's read from the entry itself
-	 * @throws IOException
-	 *             if the gitlink cannot be checked out
-	 */
+	/// <summary>Checks out the gitlink given by the <see cref="DirCacheEntry"/>.</summary>
+	/// <param name="entry"><see cref="DirCacheEntry"/> to check out</param>
+	/// <param name="gitPath">
+	/// the git path of the entry, if known already; otherwise
+	///            <c>null</c> and it's read from the entry itself
+	/// </param>
+	/// <exception cref="System.IO.IOException">if the gitlink cannot be checked out</exception>
 	public virtual void CheckoutGitlink(DirCacheEntry entry, string gitPath) {
 		limiter.RecordFile();
 		FS fs = cache.Repository.FS;
@@ -147,22 +129,18 @@ public class Checkout {
 		entry.SetLastModified(fs.LastModifiedInstant(gitlinkDir));
 	}
 
-	/*
-	 * Checks out the file given by the {@link DirCacheEntry}.
-	 *
-	 * @param entry
-	 *            {@link DirCacheEntry} to check out
-	 * @param metadata
-	 *            {@link CheckoutMetadata} to use for CR/LF handling and
-	 *            smudge filtering
-	 * @param reader
-	 *            {@link ObjectReader} to use
-	 * @param gitPath
-	 *            the git path of the entry, if known already; otherwise
-	 *            {@code null} and it's read from the entry itself
-	 * @throws IOException
-	 *             if the file cannot be checked out
-	 */
+	/// <summary>Checks out the file given by the <see cref="DirCacheEntry"/>.</summary>
+	/// <param name="entry"><see cref="DirCacheEntry"/> to check out</param>
+	/// <param name="metadata">
+	/// <see cref="DirCacheCheckout.CheckoutMetadata"/> to use for CR/LF handling and
+	///            smudge filtering
+	/// </param>
+	/// <param name="reader"><see cref="ObjectReader"/> to use</param>
+	/// <param name="gitPath">
+	/// the git path of the entry, if known already; otherwise
+	///            <c>null</c> and it's read from the entry itself
+	/// </param>
+	/// <exception cref="System.IO.IOException">if the file cannot be checked out</exception>
 	public virtual void DoCheckout(DirCacheEntry entry, DirCacheCheckout.CheckoutMetadata metadata, ObjectReader reader, string gitPath) {
 		limiter.RecordFile();
 		if (metadata == null) {
@@ -224,22 +202,20 @@ public class Checkout {
 		entry.SetLastModified(fs.LastModifiedInstant(f));
 	}
 
-	/*
-	 * Writes streamed content to {@code gitPath} in the working tree while
-	 * enforcing this {@link Checkout}'s limits.
-	 *
-	 * @param inputStream
-	 *            supplies the content to write
-	 * @param metadata
-	 *            {@link CheckoutMetadata} to use for CR/LF handling and smudge
-	 *            filtering, or {@code null} for defaults
-	 * @param gitPath
-	 *            repository-relative path of the file to write
-	 * @throws IOException
-	 *             if {@code gitPath} is invalid, the file cannot be written, or
-	 *             checkout limits are exceeded
-	 * @since 8.1
-	 */
+	/// <summary>
+	/// Writes streamed content to <c>gitPath</c> in the working tree while
+	/// enforcing this <see cref="Checkout"/>'s limits.
+	/// </summary>
+	/// <param name="inputStream">supplies the content to write</param>
+	/// <param name="metadata">
+	/// <see cref="DirCacheCheckout.CheckoutMetadata"/> to use for CR/LF handling and smudge
+	///            filtering, or <c>null</c> for defaults
+	/// </param>
+	/// <param name="gitPath">repository-relative path of the file to write</param>
+	/// <exception cref="System.IO.IOException">
+	/// if <c>gitPath</c> is invalid, the file cannot be written, or
+	///             checkout limits are exceeded
+	/// </exception>
 	public virtual void DoCheckout(DirCacheCheckout.StreamSupplier inputStream, DirCacheCheckout.CheckoutMetadata metadata, string gitPath) {
 		Objects.RequireNonNull<DirCacheCheckout.StreamSupplier>(inputStream);
 		Objects.RequireNonNull<string>(gitPath);
@@ -306,23 +282,19 @@ public class Checkout {
 		}
 	}
 
-	/*
-	 * Creates a temp file starting with the prefix "._" followed by the name of
-	 * the given file, truncated to a maximum of 50 characters if necessary. The
-	 * temp file is created in the given parent directory. If the last character
-	 * of the truncated name is a high surrogate, it is removed to avoid
-	 * creating an invalid file name. Some filesystems have a limit of 255 bytes
-	 * for file names, hence the truncation to 50 characters to allow for the
-	 * "._" prefix and potential multi-byte characters.
-	 *
-	 * @param f
-	 *            file to create a temp file for
-	 * @param parentDir
-	 *            parent directory in which to create the temp file
-	 * @return the temp file created
-	 * @throws IOException
-	 *             if an I/O error occurs while creating the temp file
-	 */
+	/// <summary>
+	/// Creates a temp file starting with the prefix "._" followed by the name of
+	/// the given file, truncated to a maximum of 50 characters if necessary. The
+	/// temp file is created in the given parent directory. If the last character
+	/// of the truncated name is a high surrogate, it is removed to avoid
+	/// creating an invalid file name. Some filesystems have a limit of 255 bytes
+	/// for file names, hence the truncation to 50 characters to allow for the
+	/// "._" prefix and potential multi-byte characters.
+	/// </summary>
+	/// <param name="f">file to create a temp file for</param>
+	/// <param name="parentDir">parent directory in which to create the temp file</param>
+	/// <returns>the temp file created</returns>
+	/// <exception cref="System.IO.IOException">if an I/O error occurs while creating the temp file</exception>
 	private File CreateTempFile(File f, File parentDir) {
 		int MAXLENGTH = 50;
 		string name = f.GetName();

@@ -11,40 +11,25 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * Thrown by DirCache code when entries overlap in impossible way.
- *
- * @since 4.2
- */
+/// <summary>Thrown by DirCache code when entries overlap in impossible way.</summary>
 public class DirCacheNameConflictException : System.InvalidOperationException {
 	private readonly string path1;
 
 	private readonly string path2;
 
-	/*
-	 * Construct an exception for a specific path.
-	 *
-	 * @param path1
-	 *            one path that conflicts.
-	 * @param path2
-	 *            another path that conflicts.
-	 */
+	/// <summary>Construct an exception for a specific path.</summary>
+	/// <param name="path1">one path that conflicts.</param>
+	/// <param name="path2">another path that conflicts.</param>
 	public DirCacheNameConflictException(string path1, string path2) : base(path1 + ' ' + path2) {
 		this.path1 = path1;
 		this.path2 = path2;
 	}
 
-	/*
-	 * Get one of the paths that has a conflict
-	 *
-	 * @return one of the paths that has a conflict
-	 */
+	/// <summary>Get one of the paths that has a conflict</summary>
+	/// <value>one of the paths that has a conflict</value>
 	public virtual string Path1 => path1;
 
-	/*
-	 * Get another path that has a conflict
-	 *
-	 * @return another path that has a conflict
-	 */
+	/// <summary>Get another path that has a conflict</summary>
+	/// <value>another path that has a conflict</value>
 	public virtual string Path2 => path2;
 }

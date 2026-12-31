@@ -13,35 +13,23 @@ using Sharpen;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using RemoteConfig = NGit.Transport.RemoteConfig;
 
-/*
- * Used to obtain the list of remotes.
- *
- * This class has setters for all supported options and arguments of this
- * command and a {@link #call()} method to finally execute the command.
- *
- * @see <a href=
- *      "http://www.kernel.org/pub/software/scm/git/docs/git-remote.html" > Git
- *      documentation about Remote</a>
- * @since 4.2
- */
+/// <summary>
+/// Used to obtain the list of remotes.
+///
+/// This class has setters for all supported options and arguments of this
+/// command and a <c>call()</c> method to finally execute the command.
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-remote.html"/>
 public class RemoteListCommand : GitCommand<List<RemoteConfig>> {
-	/*
-	 * <p>
-	 * Constructor for RemoteListCommand.
-	 * </p>
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for RemoteListCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal RemoteListCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code remote} command with all the options and parameters
-	 * collected by the setter methods of this class.
-	 */
+	/// <summary>
+	/// Executes the <c>remote</c> command with all the options and parameters
+	/// collected by the setter methods of this class.
+	/// </summary>
 	public override List<RemoteConfig> Call() {
 		CheckCallable();
 		try {

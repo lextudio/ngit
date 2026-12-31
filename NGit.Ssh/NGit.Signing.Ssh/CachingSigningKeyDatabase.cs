@@ -11,41 +11,20 @@ namespace NGit.Signing.Ssh;
 
 using Sharpen;
 
-/*
- * A {@link SigningKeyDatabase} that caches data.
- * <p>
- * A signing key database may be used to check keys frequently; it may thus need
- * to cache some data and it may need to cache data per repository. If an
- * implementation does cache data, it is responsible itself for refreshing that
- * cache at appropriate times. Clients can control the cache size somewhat via
- * {@link #setCacheSize(int)}, although the meaning of the cache size (i.e., its
- * unit) is left undefined here.
- * </p>
- *
- * @since 7.1
- */
+/// <summary>A <see cref="SigningKeyDatabase"/> that caches data.</summary>
+/// <remarks>
+/// A signing key database may be used to check keys frequently; it may thus need
+/// to cache some data and it may need to cache data per repository. If an
+/// implementation does cache data, it is responsible itself for refreshing that
+/// cache at appropriate times. Clients can control the cache size somewhat via
+/// <see cref="CachingSigningKeyDatabase.CacheSize"/>, although the meaning of the cache size (i.e., its
+/// unit) is left undefined here.
+/// </remarks>
 public interface CachingSigningKeyDatabase : SigningKeyDatabase {
-	/*
-	 * Retrieves the current cache size.
-	 *
-	 * @return the cache size, or -1 if this database has no cache.
-	 */
-	int CacheSize {
-		get;
-		/*
-		 * Sets the cache size to use.
-		 *
-		 * @param size
-		 *            the cache size, ignored if this database does not have a
-		 *            cache.
-		 * @throws IllegalArgumentException
-		 *             if {@code size < 0}
-		 */
-		set;
-	}
+	/// <summary>Retrieves the current cache size.</summary>
+	/// <value>the cache size, or -1 if this database has no cache.</value>
+	int CacheSize { get; set; }
 
-	/*
-	 * Discards any cached data. A no-op if the database has no cache.
-	 */
+	/// <summary>Discards any cached data. A no-op if the database has no cache.</summary>
 	void ClearCache();
 }

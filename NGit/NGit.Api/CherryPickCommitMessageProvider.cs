@@ -13,34 +13,30 @@ using Sharpen;
 using FooterLine = NGit.Revwalk.FooterLine;
 using RevCommit = NGit.Revwalk.RevCommit;
 
-/*
- * The interface is used to construct a cherry-picked commit message based on
- * the original commit
- *
- * @see #ORIGINAL
- * @see #ORIGINAL_WITH_REFERENCE
- * @since 6.9
- */
+/// <summary>
+/// The interface is used to construct a cherry-picked commit message based on
+/// the original commit
+/// </summary>
+/// <seealso cref="CherryPickCommitMessageProvider.ORIGINAL"/>
+/// <seealso cref="CherryPickCommitMessageProvider.ORIGINAL_WITH_REFERENCE"/>
 public interface CherryPickCommitMessageProvider {
-	/*
-	 * This provider returns the original commit message
-	 */
+	/// <summary>This provider returns the original commit message</summary>
 	public static readonly CherryPickCommitMessageProvider ORIGINAL = new CherryPickCommitMessageProviderLambda((a0_) => a0_.FullMessage);
 
-	/*
-	 * This provider returns the original commit message with original commit
-	 * hash in SHA-1 form.<br>
-	 * Example:
-	 *
-	 * <pre>
-	 * <code>my original commit message
-	 *
-	 * (cherry picked from commit 75355897dc28e9975afed028c1a6d8c6b97b2a3c)</code>
-	 * </pre>
-	 *
-	 * This is similar to <code>-x</code> flag in git-scm (see <a href=
-	 * "https://git-scm.com/docs/git-cherry-pick#_options">https://git-scm.com/docs/git-cherry-pick#_options</a>)
-	 */
+	/// <summary>
+	/// This provider returns the original commit message with original commit
+	/// hash in SHA-1 form.
+	/// Example:
+	/// </summary>
+	/// <remarks>
+	/// <code>
+	/// my original commit message
+	///
+	/// (cherry picked from commit 75355897dc28e9975afed028c1a6d8c6b97b2a3c)
+	/// </code>
+	///
+	/// This is similar to <c>-x</c> flag in git-scm (see <see href="https://git-scm.com/docs/git-cherry-pick#_options">https://git-scm.com/docs/git-cherry-pick#_options</see>)
+	/// </remarks>
 	public static readonly CherryPickCommitMessageProvider ORIGINAL_WITH_REFERENCE = new CherryPickCommitMessageProviderLambda((srcCommit) => {
 		string fullMessage = srcCommit.FullMessage;
 		// Don't add extra new line after footer (aka trailer)
@@ -52,11 +48,8 @@ public interface CherryPickCommitMessageProvider {
 		return Strings.Format("%s%s(cherry picked from commit %s)", fullMessage, separator, revisionString);
 	});
 
-	/*
-	 * @param srcCommit
-	 *            original cherry-picked commit
-	 * @return target cherry-picked commit message
-	 */
+	/// <param name="srcCommit">original cherry-picked commit</param>
+	/// <returns>target cherry-picked commit message</returns>
 	string GetCherryPickedCommitMessage(RevCommit srcCommit);
 
 	private static bool MessageEndsWithFooter(RevCommit srcCommit) {

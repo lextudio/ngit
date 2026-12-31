@@ -33,10 +33,10 @@ internal sealed class DeltaWindow {
 
 	private long bytesProcessed;
 
-	/* Maximum number of bytes to admit to the window at once. */
+	/// <summary>Maximum number of bytes to admit to the window at once.</summary>
 	private readonly long maxMemory;
 
-	/* Maximum depth we should create for any delta chain. */
+	/// <summary>Maximum depth we should create for any delta chain.</summary>
 	private readonly int maxDepth;
 
 	private readonly ObjectToPack[] toSearch;
@@ -45,21 +45,21 @@ internal sealed class DeltaWindow {
 
 	private int end;
 
-	/* Amount of memory we have loaded right now. */
+	/// <summary>Amount of memory we have loaded right now.</summary>
 	private long loaded;
 
 	// The object we are currently considering needs a lot of state:
-	/* Window entry of the object we are currently considering. */
+	/// <summary>Window entry of the object we are currently considering.</summary>
 	private DeltaWindowEntry res;
 
-	/* If we have chosen a base, the window entry it was created from. */
+	/// <summary>If we have chosen a base, the window entry it was created from.</summary>
 	private DeltaWindowEntry bestBase;
 
 	private int deltaLen;
 
 	private object deltaBuf;
 
-	/* Used to compress cached deltas. */
+	/// <summary>Used to compress cached deltas.</summary>
 	private global::Sharpen.Deflater deflater;
 
 	internal DeltaWindow(PackConfig pc, DeltaCache dc, ObjectReader or, ProgressMonitor pm, long bpu, ObjectToPack[] @in, int beginIndex, int endIndex) {

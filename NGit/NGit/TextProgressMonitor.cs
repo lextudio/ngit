@@ -12,26 +12,18 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * A simple progress reporter printing on a stream.
- */
+/// <summary>A simple progress reporter printing on a stream.</summary>
 public class TextProgressMonitor : BatchingProgressMonitor {
 	private readonly Writer @out;
 
 	private bool write;
 
-	/*
-	 * Initialize a new progress monitor.
-	 */
+	/// <summary>Initialize a new progress monitor.</summary>
 	public TextProgressMonitor() : this(new PrintWriter(new OutputStreamWriter(JavaSystem.err, StandardCharsets.UTF_8))) {
 	}
 
-	/*
-	 * Initialize a new progress monitor.
-	 *
-	 * @param out
-	 *            the stream to receive messages on.
-	 */
+	/// <summary>Initialize a new progress monitor.</summary>
+	/// <param name="out">the stream to receive messages on.</param>
 	public TextProgressMonitor(Writer @out) {
 		this.@out = @out;
 		this.write = true;

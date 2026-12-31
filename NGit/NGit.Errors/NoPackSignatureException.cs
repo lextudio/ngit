@@ -11,18 +11,10 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * Thrown when a Pack is found not to contain the pack signature defined by git.
- *
- * @since 4.5
- */
+/// <summary>Thrown when a Pack is found not to contain the pack signature defined by git.</summary>
 public class NoPackSignatureException : System.IO.IOException {
-	/*
-	 * Construct an exception.
-	 *
-	 * @param why
-	 *            description of the type of error.
-	 */
+	/// <summary>Construct an exception.</summary>
+	/// <param name="why">description of the type of error.</param>
 	public NoPackSignatureException(string why) : base(why) {
 	}
 }

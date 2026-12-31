@@ -11,16 +11,10 @@ namespace NGit.Events;
 
 using Sharpen;
 
-/*
- * Receives {@link org.eclipse.jgit.events.IndexChangedEvent}s.
- */
+/// <summary>Receives <see cref="IndexChangedEvent"/>s.</summary>
 public interface IndexChangedListener : RepositoryListener {
-	/*
-	 * Invoked when any change is made to the index.
-	 *
-	 * @param event
-	 *            information about the changes.
-	 */
+	/// <summary>Invoked when any change is made to the index.</summary>
+	/// <param name="event">information about the changes.</param>
 	void OnIndexChanged(IndexChangedEvent @event);
 }
 

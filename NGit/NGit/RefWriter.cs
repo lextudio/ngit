@@ -15,59 +15,48 @@ namespace NGit;
 using Sharpen;
 using RefMap = NGit.Util.RefMap;
 
-/*
- * Writes out refs to the {@link org.eclipse.jgit.lib.Constants#INFO_REFS} and
- * {@link org.eclipse.jgit.lib.Constants#PACKED_REFS} files.
- *
- * This class is abstract as the writing of the files must be handled by the
- * caller. This is because it is used by transport classes as well.
- *
- * @deprecated since 7.7
- *
- * Contains a bug in trait handling; retained for backward compatibility
- * and will be removed in the next version. Use {@link PackedRefsWriter}
- * instead.
- */
+/// <summary>
+/// Writes out refs to the <see cref="Constants.INFO_REFS"/> and
+/// <see cref="Constants.PACKED_REFS"/> files.
+///
+/// This class is abstract as the writing of the files must be handled by the
+/// caller. This is because it is used by transport classes as well.
+/// </summary>
+/// <remarks>
+/// Deprecated. since 7.7
+///
+/// Contains a bug in trait handling; retained for backward compatibility
+/// and will be removed in the next version. Use <see cref="PackedRefsWriter"/>
+/// instead.
+/// </remarks>
 public abstract class RefWriter : PackedRefsWriter {
-	/*
-	 * <p>
-	 * Constructor for RefWriter.
-	 * </p>
-	 *
-	 * @param refs
-	 *            the complete set of references. This should have been computed
-	 *            by applying updates to the advertised refs already discovered.
-	 */
+	/// <summary>Constructor for RefWriter.</summary>
+	/// <param name="refs">
+	/// the complete set of references. This should have been computed
+	///            by applying updates to the advertised refs already discovered.
+	/// </param>
 	public RefWriter(Collection<Ref> refs) : base(RefComparator.Sort(refs), EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.SORTED)) {
 		if (ContainsAnyPeeledRef(this.refs)) {
 			this.traits.Add(PackedRefsTrait.PEELED);
 		}
 	}
 
-	/*
-	 * <p>
-	 * Constructor for RefWriter.
-	 * </p>
-	 *
-	 * @param refs
-	 *            the complete set of references. This should have been computed
-	 *            by applying updates to the advertised refs already discovered.
-	 */
+	/// <summary>Constructor for RefWriter.</summary>
+	/// <param name="refs">
+	/// the complete set of references. This should have been computed
+	///            by applying updates to the advertised refs already discovered.
+	/// </param>
 	public RefWriter(Map<string, Ref> refs) : base(refs is RefMap ? refs.Values() : RefComparator.Sort(refs.Values()), EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.SORTED)) {
 		if (ContainsAnyPeeledRef(this.refs)) {
 			this.traits.Add(PackedRefsTrait.PEELED);
 		}
 	}
 
-	/*
-	 * <p>
-	 * Constructor for RefWriter.
-	 * </p>
-	 *
-	 * @param refs
-	 *            the complete set of references. This should have been computed
-	 *            by applying updates to the advertised refs already discovered.
-	 */
+	/// <summary>Constructor for RefWriter.</summary>
+	/// <param name="refs">
+	/// the complete set of references. This should have been computed
+	///            by applying updates to the advertised refs already discovered.
+	/// </param>
 	public RefWriter(global::NGit.Util.RefList<Ref> refs) : base(refs.AsList(), EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.SORTED)) {
 		if (ContainsAnyPeeledRef(this.refs)) {
 			this.traits.Add(PackedRefsTrait.PEELED);

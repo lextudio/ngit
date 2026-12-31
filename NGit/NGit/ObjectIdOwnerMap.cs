@@ -11,53 +11,50 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * Fast, efficient map for {@link org.eclipse.jgit.lib.ObjectId} subclasses in
- * only one map.
- * <p>
- * To use this map type, applications must have their entry value type extend
- * from {@link org.eclipse.jgit.lib.ObjectIdOwnerMap.Entry}, which itself
- * extends from ObjectId.
- * <p>
- * Object instances may only be stored in <b>ONE</b> ObjectIdOwnerMap. This
- * restriction exists because the map stores internal map state within each
- * object instance. If an instance is be placed in another ObjectIdOwnerMap it
- * could corrupt one or both map's internal state.
- * <p>
- * If an object instance must be in more than one map, applications may use
- * ObjectIdOwnerMap for one of the maps, and
- * {@link org.eclipse.jgit.lib.ObjectIdSubclassMap} for the other map(s). It is
- * encouraged to use ObjectIdOwnerMap for the map that is accessed most often,
- * as this implementation runs faster than the more general ObjectIdSubclassMap
- * implementation.
- *
- * @param <V>
- *            type of subclass of ObjectId that will be stored in the map.
- */
+/// <summary>
+/// Fast, efficient map for <see cref="ObjectId"/> subclasses in
+/// only one map.
+/// </summary>
+/// <typeparam name="V">type of subclass of ObjectId that will be stored in the map.</typeparam>
+/// <remarks>
+/// <para>
+/// To use this map type, applications must have their entry value type extend
+/// from <see cref="ObjectIdOwnerMap.Entry"/>, which itself
+/// extends from ObjectId.
+/// </para><para>
+/// Object instances may only be stored in ONE ObjectIdOwnerMap. This
+/// restriction exists because the map stores internal map state within each
+/// object instance. If an instance is be placed in another ObjectIdOwnerMap it
+/// could corrupt one or both map's internal state.
+/// </para><para>
+/// If an object instance must be in more than one map, applications may use
+/// ObjectIdOwnerMap for one of the maps, and
+/// <see cref="ObjectIdSubclassMap{V}"/> for the other map(s). It is
+/// encouraged to use ObjectIdOwnerMap for the map that is accessed most often,
+/// as this implementation runs faster than the more general ObjectIdSubclassMap
+/// implementation.</para>
+/// </remarks>
 public class ObjectIdOwnerMap<V> : Iterable<V>, ObjectIdSet where V : ObjectIdOwnerMap.Entry {
-	/*
-	 * Top level directory of the segments.
-	 * <p>
-	 * The low {@link #bits} of the SHA-1 are used to select the segment from
-	 * this directory. Each segment is constant sized at 2^SEGMENT_BITS.
-	 */
+	/// <summary>Top level directory of the segments.</summary>
+	/// <remarks>
+	/// The low <c>bits</c> of the SHA-1 are used to select the segment from
+	/// this directory. Each segment is constant sized at 2^SEGMENT_BITS.
+	/// </remarks>
 	internal V[][] directory;
 
-	/* Total number of objects in this map. */
+	/// <summary>Total number of objects in this map.</summary>
 	internal int size;
 
-	/* The map doubles in capacity when {@link #size} reaches this target. */
+	/// <summary>The map doubles in capacity when <c>size</c> reaches this target.</summary>
 	internal int grow;
 
-	/* Number of low bits used to form the index into {@link #directory}. */
+	/// <summary>Number of low bits used to form the index into <c>directory</c>.</summary>
 	internal int bits;
 
-	/* Low bit mask to index into {@link #directory}, {@code 2^bits-1}. */
+	/// <summary>Low bit mask to index into <c>directory</c>, <c>2^bits-1</c>.</summary>
 	internal int mask;
 
-	/*
-	 * Create an empty map.
-	 */
+	/// <summary>Create an empty map.</summary>
 	public ObjectIdOwnerMap() {
 		bits = 0;
 		mask = 0;
@@ -66,9 +63,7 @@ public class ObjectIdOwnerMap<V> : Iterable<V>, ObjectIdSet where V : ObjectIdOw
 		directory[0] = NewSegment();
 	}
 
-	/*
-	 * Remove all entries from this map.
-	 */
+	/// <summary>Remove all entries from this map.</summary>
 	public virtual void Clear() {
 		size = 0;
 		foreach (V[] tbl in directory) {
@@ -79,13 +74,9 @@ public class ObjectIdOwnerMap<V> : Iterable<V>, ObjectIdSet where V : ObjectIdOw
 		}
 	}
 
-	/*
-	 * Lookup an existing mapping.
-	 *
-	 * @param toFind
-	 *            the object identifier to find.
-	 * @return the instance mapped to toFind, or null if no mapping exists.
-	 */
+	/// <summary>Lookup an existing mapping.</summary>
+	/// <param name="toFind">the object identifier to find.</param>
+	/// <returns>the instance mapped to toFind, or null if no mapping exists.</returns>
 	public virtual V Get(AnyObjectId toFind) {
 		if (toFind == null) {
 			return default;
@@ -100,28 +91,20 @@ public class ObjectIdOwnerMap<V> : Iterable<V>, ObjectIdSet where V : ObjectIdOw
 		return default;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Returns true if this map contains the specified object.
-	 */
+	/// <summary>Returns true if this map contains the specified object.</summary>
 	public virtual bool Contains(AnyObjectId toFind) {
 		return Get(toFind) != null;
 	}
 
-	/*
-	 * Store an object for future lookup.
-	 * <p>
-	 * An existing mapping for <b>must not</b> be in this map. Callers must
-	 * first call {@link #get(AnyObjectId)} to verify there is no current
-	 * mapping prior to adding a new mapping, or use
-	 * {@link #addIfAbsent(Entry)}.
-	 *
-	 * @param <Q>
-	 *            type of values
-	 * @param newValue
-	 *            the object to store.
-	 */
+	/// <summary>Store an object for future lookup.</summary>
+	/// <typeparam name="Q">type of values</typeparam>
+	/// <param name="newValue">the object to store.</param>
+	/// <remarks>
+	/// An existing mapping for must not be in this map. Callers must
+	/// first call <see cref="ObjectIdOwnerMap{V}.Get"/> to verify there is no current
+	/// mapping prior to adding a new mapping, or use
+	/// <see cref="ObjectIdOwnerMap{V}.AddIfAbsent"/>.
+	/// </remarks>
 	public virtual void Add<Q>(Q newValue) where Q : V {
 		if (++size == grow) {
 			Grow();
@@ -133,26 +116,24 @@ public class ObjectIdOwnerMap<V> : Iterable<V>, ObjectIdSet where V : ObjectIdOw
 		table[h] = newValue;
 	}
 
-	/*
-	 * Store an object for future lookup.
-	 * <p>
-	 * Stores {@code newValue}, but only if there is not already an object for
-	 * the same object name. Callers can tell if the value is new by checking
-	 * the return value with reference equality:
-	 *
-	 * <pre>
-	 * V obj = ...;
-	 * boolean wasNew = map.addIfAbsent(obj) == obj;
-	 * </pre>
-	 *
-	 * @param <Q>
-	 *            type of values
-	 * @param newValue
-	 *            the object to store.
-	 * @return {@code newValue} if stored, or the prior value already stored and
-	 *         that would have been returned had the caller used
-	 *         {@code get(newValue)} first.
-	 */
+	/// <summary>Store an object for future lookup.</summary>
+	/// <typeparam name="Q">type of values</typeparam>
+	/// <param name="newValue">the object to store.</param>
+	/// <returns>
+	/// <c>newValue</c> if stored, or the prior value already stored and
+	///         that would have been returned had the caller used
+	///         <c>get(newValue)</c> first.
+	/// </returns>
+	/// <remarks>
+	/// Stores <c>newValue</c>, but only if there is not already an object for
+	/// the same object name. Callers can tell if the value is new by checking
+	/// the return value with reference equality:
+	///
+	/// <code>
+	/// V obj = ...;
+	/// boolean wasNew = map.addIfAbsent(obj) == obj;
+	/// </code>
+	/// </remarks>
 	public virtual V AddIfAbsent<Q>(Q newValue) where Q : V {
 		int h = newValue.w1;
 		V[] table = directory[h & mask];
@@ -170,20 +151,14 @@ public class ObjectIdOwnerMap<V> : Iterable<V>, ObjectIdSet where V : ObjectIdOw
 		return newValue;
 	}
 
-	/*
-	 * Get number of objects in this map.
-	 *
-	 * @return number of objects in this map.
-	 */
+	/// <summary>Get number of objects in this map.</summary>
+	/// <returns>number of objects in this map.</returns>
 	public virtual int Size() {
 		return size;
 	}
 
-	/*
-	 * Whether this map is empty
-	 *
-	 * @return true if {@link #size()} is 0.
-	 */
+	/// <summary>Whether this map is empty</summary>
+	/// <value>true if <see cref="ObjectIdOwnerMap{V}.Size"/> is 0.</value>
 	public virtual bool IsEmpty => size == 0;
 
 	internal sealed class Iterator_1 : global::Sharpen.Iterator<V> {
@@ -294,10 +269,10 @@ public class ObjectIdOwnerMap<V> : Iterable<V>, ObjectIdSet where V : ObjectIdOw
 }
 
 public static class ObjectIdOwnerMap {
-	/* Size of the initial directory, will grow as necessary. */
+	/// <summary>Size of the initial directory, will grow as necessary.</summary>
 	internal const int INITIAL_DIRECTORY = 1024;
 
-	/* Number of bits in a segment's index. Segments are 2^11 in size. */
+	/// <summary>Number of bits in a segment's index. Segments are 2^11 in size.</summary>
 	internal const int SEGMENT_BITS = 11;
 
 	internal const int SEGMENT_SHIFT = 32 - ObjectIdOwnerMap.SEGMENT_BITS;
@@ -310,16 +285,12 @@ public static class ObjectIdOwnerMap {
 		return firstObjectId.w2 == secondObjectId.w2 && firstObjectId.w3 == secondObjectId.w3 && firstObjectId.w4 == secondObjectId.w4 && firstObjectId.w5 == secondObjectId.w5 && firstObjectId.w1 == secondObjectId.w1;
 	}
 
-	/* Type of entry stored in the {@link ObjectIdOwnerMap}. */
+	/// <summary>Type of entry stored in the <see cref="ObjectIdOwnerMap{V}"/>.</summary>
 	public abstract class Entry : ObjectId {
 		internal ObjectIdOwnerMap.Entry next;
 
-		/*
-		 * Initialize this entry with a specific ObjectId.
-		 *
-		 * @param id
-		 *            the id the entry represents.
-		 */
+		/// <summary>Initialize this entry with a specific ObjectId.</summary>
+		/// <param name="id">the id the entry represents.</param>
 		public Entry(AnyObjectId id) : base(id) {
 		}
 	}

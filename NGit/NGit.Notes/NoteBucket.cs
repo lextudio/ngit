@@ -15,12 +15,9 @@ using ObjectId = NGit.ObjectId;
 using ObjectInserter = NGit.ObjectInserter;
 using ObjectReader = NGit.ObjectReader;
 
-/*
- * A tree that stores note objects.
- *
- * @see FanoutBucket
- * @see LeafBucket
- */
+/// <summary>A tree that stores note objects.</summary>
+/// <seealso cref="FanoutBucket"/>
+/// <seealso cref="LeafBucket"/>
 internal abstract class NoteBucket {
 	internal abstract Note GetNote(AnyObjectId objId, ObjectReader reader);
 

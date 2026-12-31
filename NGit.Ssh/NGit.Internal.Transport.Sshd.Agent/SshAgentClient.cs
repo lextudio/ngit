@@ -25,15 +25,13 @@ using SshAgentKeyConstraint = SshdSharp.Agent.SshAgentKeyConstraint;
 using SshException = SshdSharp.Common.SshException;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 
-/*
- * A client for an SSH2 agent. This client supports querying identities,
- * signature requests, and adding keys to an agent (with or without
- * constraints). Removing keys is not supported, and the older SSH1 protocol is
- * not supported.
- *
- * @see <a href="https://tools.ietf.org/html/draft-miller-ssh-agent-04">SSH
- *      Agent Protocol, RFC draft</a>
- */
+/// <summary>
+/// A client for an SSH2 agent. This client supports querying identities,
+/// signature requests, and adding keys to an agent (with or without
+/// constraints). Removing keys is not supported, and the older SSH1 protocol is
+/// not supported.
+/// </summary>
+/// <seealso href="https://tools.ietf.org/html/draft-miller-ssh-agent-04"/>
 public class SshAgentClient : SshAgent {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SshAgentClient));
 
@@ -44,14 +42,12 @@ public class SshAgentClient : SshAgent {
 
 	private readonly Connector connector;
 
-	/*
-	 * Creates a new {@link SshAgentClient} implementing the SSH2 ssh agent
-	 * protocol, using the given {@link Connector} to connect to the SSH agent
-	 * and to exchange messages.
-	 *
-	 * @param connector
-	 *            {@link Connector} to use
-	 */
+	/// <summary>
+	/// Creates a new <see cref="SshAgentClient"/> implementing the SSH2 ssh agent
+	/// protocol, using the given <see cref="Connector"/> to connect to the SSH agent
+	/// and to exchange messages.
+	/// </summary>
+	/// <param name="connector"><see cref="Connector"/> to use</param>
 	public SshAgentClient(Connector connector) {
 		this.connector = connector;
 	}
@@ -257,18 +253,14 @@ public class SshAgentClient : SshAgent {
 		}
 	}
 
-	/*
-	 * Writes an ed25519 {@link KeyPair} to a {@link Buffer}. OpenSSH specifies
-	 * that it expects the 32 public key bytes, followed by 64 bytes formed by
-	 * concatenating the 32 private key bytes with the 32 public key bytes.
-	 *
-	 * @param msg
-	 *            {@link Buffer} to write to
-	 * @param key
-	 *            {@link KeyPair} to write
-	 * @throws IOException
-	 *             if the private key cannot be written
-	 */
+	/// <summary>
+	/// Writes an ed25519 <c>KeyPair</c> to a <see cref="Buffer"/>. OpenSSH specifies
+	/// that it expects the 32 public key bytes, followed by 64 bytes formed by
+	/// concatenating the 32 private key bytes with the 32 public key bytes.
+	/// </summary>
+	/// <param name="msg"><see cref="Buffer"/> to write to</param>
+	/// <param name="key"><c>KeyPair</c> to write</param>
+	/// <exception cref="System.IO.IOException">if the private key cannot be written</exception>
 	private static void PutEd25519Key(Buffer msg, KeyPair key) {
 		Buffer tmp = new ByteArrayBuffer(36);
 		tmp.PutRawPublicKeyBytes(key.GetPublic());
@@ -301,47 +293,44 @@ public class SshAgentClient : SshAgent {
 		}
 	}
 
-	/*
-	 * Extracts the private key bytes from an encoded ed25519 private key by
-	 * parsing the bytes as ASN.1 according to RFC 5958 (PKCS #8 encoding):
-	 *
-	 * <pre>
-	 * OneAsymmetricKey ::= SEQUENCE {
-	 *   version Version,
-	 *   privateKeyAlgorithm PrivateKeyAlgorithmIdentifier,
-	 *   privateKey PrivateKey,
-	 *   ...
-	 * }
-	 *
-	 * Version ::= INTEGER
-	 * PrivateKeyAlgorithmIdentifier ::= AlgorithmIdentifier
-	 * PrivateKey ::= OCTET STRING
-	 *
-	 * AlgorithmIdentifier  ::=  SEQUENCE  {
-	 *   algorithm   OBJECT IDENTIFIER,
-	 *   parameters  ANY DEFINED BY algorithm OPTIONAL
-	 * }
-	 * </pre>
-	 * <p>
-	 * and RFC 8410: "... when encoding a OneAsymmetricKey object, the private
-	 * key is wrapped in a CurvePrivateKey object and wrapped by the OCTET
-	 * STRING of the 'privateKey' field."
-	 * </p>
-	 *
-	 * <pre>
-	 * CurvePrivateKey ::= OCTET STRING
-	 * </pre>
-	 *
-	 * @param encoded
-	 *            encoded private key to extract the private key bytes from
-	 * @param n
-	 *            number of bytes expected
-	 * @return the extracted private key bytes; of length {@code n}
-	 * @throws IOException
-	 *             if the private key cannot be extracted
-	 * @see <a href="https://tools.ietf.org/html/rfc5958">RFC 5958</a>
-	 * @see <a href="https://tools.ietf.org/html/rfc8410">RFC 8410</a>
-	 */
+	/// <summary>
+	/// Extracts the private key bytes from an encoded ed25519 private key by
+	/// parsing the bytes as ASN.1 according to RFC 5958 (PKCS #8 encoding):
+	/// </summary>
+	/// <param name="encoded">encoded private key to extract the private key bytes from</param>
+	/// <param name="n">number of bytes expected</param>
+	/// <returns>the extracted private key bytes; of length <c>n</c></returns>
+	/// <exception cref="System.IO.IOException">if the private key cannot be extracted</exception>
+	/// <seealso href="https://tools.ietf.org/html/rfc5958"/>
+	/// <seealso href="https://tools.ietf.org/html/rfc8410"/>
+	/// <remarks>
+	/// <code>
+	/// OneAsymmetricKey ::= SEQUENCE {
+	///   version Version,
+	///   privateKeyAlgorithm PrivateKeyAlgorithmIdentifier,
+	///   privateKey PrivateKey,
+	///   ...
+	/// }
+	///
+	/// Version ::= INTEGER
+	/// PrivateKeyAlgorithmIdentifier ::= AlgorithmIdentifier
+	/// PrivateKey ::= OCTET STRING
+	///
+	/// AlgorithmIdentifier  ::=  SEQUENCE  {
+	///   algorithm   OBJECT IDENTIFIER,
+	///   parameters  ANY DEFINED BY algorithm OPTIONAL
+	/// }
+	/// </code>
+	/// <para>
+	/// and RFC 8410: "... when encoding a OneAsymmetricKey object, the private
+	/// key is wrapped in a CurvePrivateKey object and wrapped by the OCTET
+	/// STRING of the 'privateKey' field."
+	/// </para>
+	///
+	/// <code>
+	/// CurvePrivateKey ::= OCTET STRING
+	/// </code>
+	/// </remarks>
 	private static byte[] Asn1Parse(byte[] encoded, int n) {
 		byte[] privateKey = null;
 		try {
@@ -364,22 +353,21 @@ public class SshAgentClient : SshAgent {
 		}
 	}
 
-	/*
-	 * A safe version of {@link Buffer#getPublicKey()}. Upon return the
-	 * buffers's read position is always after the key blob; any exceptions
-	 * thrown by trying to read the key are logged and <em>not</em> propagated.
-	 * <p>
-	 * This is needed because an SSH agent might contain and deliver keys that
-	 * we cannot handle (for instance ed448 keys).
-	 * </p>
-	 *
-	 * @param buffer
-	 *            to read the key from
-	 * @return the {@link PublicKey}, or {@code null} if the key could not be
-	 *         read
-	 * @throws BufferException
-	 *             if the length of the key blob cannot be read or is corrupted
-	 */
+	/// <summary>
+	/// A safe version of <see cref="Buffer.GetPublicKey"/>. Upon return the
+	/// buffers's read position is always after the key blob; any exceptions
+	/// thrown by trying to read the key are logged and not propagated.
+	/// </summary>
+	/// <param name="buffer">to read the key from</param>
+	/// <returns>
+	/// the <c>PublicKey</c>, or <c>null</c> if the key could not be
+	///         read
+	/// </returns>
+	/// <exception cref="BufferException">if the length of the key blob cannot be read or is corrupted</exception>
+	/// <remarks>
+	/// This is needed because an SSH agent might contain and deliver keys that
+	/// we cannot handle (for instance ed448 keys).
+	/// </remarks>
 	private static PublicKey ReadKey(Buffer buffer) {
 		int endOfBuffer = buffer.Wpos();
 		int keyLength = buffer.GetInt();

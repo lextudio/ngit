@@ -14,17 +14,11 @@ using Sharpen;
 using RefSpec = NGit.Transport.RefSpec;
 using RemoteConfig = NGit.Transport.RemoteConfig;
 
-/*
- * Branch section of a Git configuration file.
- */
+/// <summary>Branch section of a Git configuration file.</summary>
 public class BranchConfig {
-	/*
-	 * Config values for branch.[name].rebase (and pull.rebase).
-	 *
-	 * @since 4.5
-	 */
+	/// <summary>Config values for branch.[name].rebase (and pull.rebase).</summary>
 	public class BranchRebaseMode : Sharpen.Enum, Config.ConfigEnum {
-		/* Value for rebasing */
+		/// <summary>Value for rebasing</summary>
 		public static readonly BranchRebaseMode REBASE = (BranchRebaseMode)new BranchRebaseMode("true").Init("REBASE", 0);
 
 		internal sealed class BranchRebaseMode_1 : BranchConfig.BranchRebaseMode {
@@ -39,18 +33,14 @@ public class BranchConfig {
 		}
 
 		//$NON-NLS-1$
-		/*
-		 * Value for rebasing preserving local merge commits
-		 *
-		 * @since 6.5 used instead of deprecated "preserve" option
-		 */
+		/// <summary>Value for rebasing preserving local merge commits</summary>
 		public static readonly BranchRebaseMode MERGES = (BranchRebaseMode)new BranchRebaseMode_1("merges").Init("MERGES", 1);
 
-		/* Value for rebasing interactively */
+		/// <summary>Value for rebasing interactively</summary>
 		public static readonly BranchRebaseMode INTERACTIVE = (BranchRebaseMode)new BranchRebaseMode("interactive").Init("INTERACTIVE", 2);
 
 		//$NON-NLS-1$
-		/* Value for not rebasing at all but merging */
+		/// <summary>Value for not rebasing at all but merging</summary>
 		public static readonly BranchRebaseMode NONE = (BranchRebaseMode)new BranchRebaseMode("false").Init("NONE", 3);
 
 		private static readonly BranchRebaseMode[] values_ = { REBASE, MERGES, INTERACTIVE, NONE };
@@ -79,12 +69,7 @@ public class BranchConfig {
 		}
 	}
 
-	/*
-	 * The value that means "local repository" for {@link #getRemote()}:
-	 * {@value}
-	 *
-	 * @since 3.5
-	 */
+	/// <summary>The value that means "local repository" for <see cref="BranchConfig.Remote"/>:</summary>
 	public const string LOCAL_REPOSITORY = ".";
 
 	//$NON-NLS-1$
@@ -92,26 +77,22 @@ public class BranchConfig {
 
 	private readonly string branchName;
 
-	/*
-	 * Create a new branch config, which will read configuration from config
-	 * about specified branch.
-	 *
-	 * @param config
-	 *            the config to read from
-	 * @param branchName
-	 *            the short branch name of the section to read
-	 */
+	/// <summary>
+	/// Create a new branch config, which will read configuration from config
+	/// about specified branch.
+	/// </summary>
+	/// <param name="config">the config to read from</param>
+	/// <param name="branchName">the short branch name of the section to read</param>
 	public BranchConfig(Config config, string branchName) {
 		this.config = config;
 		this.branchName = branchName;
 	}
 
-	/*
-	 * Get the full tracking branch name
-	 *
-	 * @return the full tracking branch name or <code>null</code> if it could
-	 *         not be determined
-	 */
+	/// <summary>Get the full tracking branch name</summary>
+	/// <value>
+	/// the full tracking branch name or <c>null</c> if it could
+	///         not be determined
+	/// </value>
 	public virtual string TrackingBranch {
 		get {
 			string remote = RemoteOrDefault;
@@ -126,13 +107,12 @@ public class BranchConfig {
 		}
 	}
 
-	/*
-	 * Get the full remote-tracking branch name
-	 *
-	 * @return the full remote-tracking branch name or {@code null} if it could
-	 *         not be determined. If you also want local tracked branches use
-	 *         {@link #getTrackingBranch()} instead.
-	 */
+	/// <summary>Get the full remote-tracking branch name</summary>
+	/// <value>
+	/// the full remote-tracking branch name or <c>null</c> if it could
+	///         not be determined. If you also want local tracked branches use
+	///         <see cref="BranchConfig.TrackingBranch"/> instead.
+	/// </value>
 	public virtual string RemoteTrackingBranch {
 		get {
 			string remote = RemoteOrDefault;
@@ -144,69 +124,52 @@ public class BranchConfig {
 		}
 	}
 
-	/*
-	 * Whether the "remote" setting points to the local repository (with
-	 * {@value #LOCAL_REPOSITORY})
-	 *
-	 * @return {@code true} if the "remote" setting points to the local
-	 *         repository (with {@value #LOCAL_REPOSITORY}), false otherwise
-	 * @since 3.5
-	 */
+	/// <summary>
+	/// Whether the "remote" setting points to the local repository (with
+	/// <c>#LOCAL_REPOSITORY</c>)
+	/// </summary>
+	/// <value>
+	/// <c>true</c> if the "remote" setting points to the local
+	///         repository (with <c>#LOCAL_REPOSITORY</c>), false otherwise
+	/// </value>
 	public virtual bool IsRemoteLocal => LOCAL_REPOSITORY.Equals(Remote);
 
-	/*
-	 * Get the remote this branch is configured to fetch from/push to
-	 *
-	 * @return the remote this branch is configured to fetch from/push to, or
-	 *         {@code null} if not defined
-	 * @since 3.5
-	 */
+	/// <summary>Get the remote this branch is configured to fetch from/push to</summary>
+	/// <value>
+	/// the remote this branch is configured to fetch from/push to, or
+	///         <c>null</c> if not defined
+	/// </value>
 	public virtual string Remote => config.GetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_REMOTE);
 
-	/*
-	 * Get the remote this branch is configured to push to.
-	 *
-	 * @return the remote this branch is configured to push to, or {@code null}
-	 *         if not defined
-	 * @since 6.1
-	 */
+	/// <summary>Get the remote this branch is configured to push to.</summary>
+	/// <value>
+	/// the remote this branch is configured to push to, or <c>null</c>
+	///         if not defined
+	/// </value>
 	public virtual string PushRemote => config.GetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_PUSH_REMOTE);
 
-	/*
-	 * Get the name of the upstream branch as it is called on the remote
-	 *
-	 * @return the name of the upstream branch as it is called on the remote, or
-	 *         {@code null} if not defined
-	 * @since 3.5
-	 */
+	/// <summary>Get the name of the upstream branch as it is called on the remote</summary>
+	/// <value>
+	/// the name of the upstream branch as it is called on the remote, or
+	///         <c>null</c> if not defined
+	/// </value>
 	public virtual string Merge => config.GetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_MERGE);
 
-	/*
-	 * Whether the branch is configured to be rebased
-	 *
-	 * @return {@code true} if the branch is configured to be rebased
-	 * @since 3.5
-	 */
+	/// <summary>Whether the branch is configured to be rebased</summary>
+	/// <value><c>true</c> if the branch is configured to be rebased</value>
 	public virtual bool IsRebase => RebaseMode != BranchConfig.BranchRebaseMode.NONE;
 
-	/*
-	 * Retrieves the config value of branch.[name].rebase.
-	 *
-	 * @return the {@link org.eclipse.jgit.lib.BranchConfig.BranchRebaseMode}
-	 * @since 4.5
-	 */
+	/// <summary>Retrieves the config value of branch.[name].rebase.</summary>
+	/// <value>the <see cref="BranchConfig.BranchRebaseMode"/></value>
 	public virtual BranchConfig.BranchRebaseMode RebaseMode => config.GetEnum<BranchConfig.BranchRebaseMode>(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_REBASE, BranchConfig.BranchRebaseMode.NONE);
 
-	/*
-	 * Finds the tracked remote tracking branch
-	 *
-	 * @param remote
-	 *            Remote name
-	 * @param mergeRef
-	 *            merge Ref of the local branch tracking the remote tracking
-	 *            branch
-	 * @return full remote tracking branch name or null
-	 */
+	/// <summary>Finds the tracked remote tracking branch</summary>
+	/// <param name="remote">Remote name</param>
+	/// <param name="mergeRef">
+	/// merge Ref of the local branch tracking the remote tracking
+	///            branch
+	/// </param>
+	/// <returns>full remote tracking branch name or null</returns>
 	private string FindRemoteTrackingBranch(string remote, string mergeRef) {
 		RemoteConfig remoteConfig;
 		try {

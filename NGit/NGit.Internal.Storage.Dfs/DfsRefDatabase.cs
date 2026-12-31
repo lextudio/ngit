@@ -21,30 +21,21 @@ using RevTag = NGit.Revwalk.RevTag;
 using RevWalk = NGit.Revwalk.RevWalk;
 using SymbolicRef = NGit.SymbolicRef;
 
-/*
- * Abstract DfsRefDatabase class.
- */
+/// <summary>Abstract DfsRefDatabase class.</summary>
 public abstract class DfsRefDatabase : RefDatabase {
 	private readonly DfsRepository repository;
 
 	private readonly AtomicReference<DfsRefDatabase.RefCache> cache;
 
-	/*
-	 * Initialize the reference database for a repository.
-	 *
-	 * @param repository
-	 *            the repository this database instance manages references for.
-	 */
+	/// <summary>Initialize the reference database for a repository.</summary>
+	/// <param name="repository">the repository this database instance manages references for.</param>
 	protected internal DfsRefDatabase(DfsRepository repository) {
 		this.repository = repository;
 		this.cache = new AtomicReference<DfsRefDatabase.RefCache>();
 	}
 
-	/*
-	 * Get the repository the database holds the references of.
-	 *
-	 * @return the repository the database holds the references of.
-	 */
+	/// <summary>Get the repository the database holds the references of.</summary>
+	/// <value>the repository the database holds the references of.</value>
 	protected internal virtual DfsRepository Repository => repository;
 
 	internal virtual bool Exists() {
@@ -232,65 +223,50 @@ public abstract class DfsRefDatabase : RefDatabase {
 		return c;
 	}
 
-	/*
-	 * Read all known references in the repository.
-	 *
-	 * @return all current references of the repository.
-	 * @throws java.io.IOException
-	 *             references cannot be accessed.
-	 */
+	/// <summary>Read all known references in the repository.</summary>
+	/// <returns>all current references of the repository.</returns>
+	/// <exception cref="System.IO.IOException">references cannot be accessed.</exception>
 	protected internal abstract DfsRefDatabase.RefCache ScanAllRefs();
 
-	/*
-	 * Compare a reference, and put if it matches.
-	 * <p>
-	 * Two reference match if and only if they satisfy the following:
-	 *
-	 * <ul>
-	 * <li>If one reference is a symbolic ref, the other one should be a symbolic
-	 * ref.
-	 * <li>If both are symbolic refs, the target names should be same.
-	 * <li>If both are object ID refs, the object IDs should be same.
-	 * </ul>
-	 *
-	 * @param oldRef
-	 *            old value to compare to. If the reference is expected to not
-	 *            exist the old value has a storage of
-	 *            {@link org.eclipse.jgit.lib.Ref.Storage#NEW} and an ObjectId
-	 *            value of {@code null}.
-	 * @param newRef
-	 *            new reference to store.
-	 * @return true if the put was successful; false otherwise.
-	 * @throws java.io.IOException
-	 *             the reference cannot be put due to a system error.
-	 */
+	/// <summary>Compare a reference, and put if it matches.</summary>
+	/// <param name="oldRef">
+	/// old value to compare to. If the reference is expected to not
+	///            exist the old value has a storage of
+	///            <see cref="Ref.Storage.NEW"/> and an ObjectId
+	///            value of <c>null</c>.
+	/// </param>
+	/// <param name="newRef">new reference to store.</param>
+	/// <returns>true if the put was successful; false otherwise.</returns>
+	/// <exception cref="System.IO.IOException">the reference cannot be put due to a system error.</exception>
+	/// <remarks>
+	/// <para>
+	/// Two reference match if and only if they satisfy the following:
+	///
+	/// </para><list type="bullet">
+	/// <item><description>If one reference is a symbolic ref, the other one should be a symbolic
+	/// ref.
+	/// </description></item><item><description>If both are symbolic refs, the target names should be same.
+	/// </description></item><item><description>If both are object ID refs, the object IDs should be same.
+	/// </description></item></list>
+	/// </remarks>
 	protected internal abstract bool CompareAndPut(Ref oldRef, Ref newRef);
 
-	/*
-	 * Compare a reference, and delete if it matches.
-	 *
-	 * @param oldRef
-	 *            the old reference information that was previously read.
-	 * @return true if the remove was successful; false otherwise.
-	 * @throws java.io.IOException
-	 *             the reference could not be removed due to a system error.
-	 */
+	/// <summary>Compare a reference, and delete if it matches.</summary>
+	/// <param name="oldRef">the old reference information that was previously read.</param>
+	/// <returns>true if the remove was successful; false otherwise.</returns>
+	/// <exception cref="System.IO.IOException">the reference could not be removed due to a system error.</exception>
 	protected internal abstract bool CompareAndRemove(Ref oldRef);
 
-	/*
-	 * Update the cached peeled state of a reference
-	 * <p>
-	 * The ref database invokes this method after it peels a reference that had
-	 * not been peeled before. This allows the storage to cache the peel state
-	 * of the reference, and if it is actually peelable, the target that it
-	 * peels to, so that on-the-fly peeling doesn't have to happen on the next
-	 * reference read.
-	 *
-	 * @param oldLeaf
-	 *            the old reference.
-	 * @param newLeaf
-	 *            the new reference, with peel information.
-	 */
+	/// <summary>Update the cached peeled state of a reference</summary>
+	/// <param name="oldLeaf">the old reference.</param>
+	/// <param name="newLeaf">the new reference, with peel information.</param>
+	/// <remarks>
+	/// The ref database invokes this method after it peels a reference that had
+	/// not been peeled before. This allows the storage to cache the peel state
+	/// of the reference, and if it is actually peelable, the target that it
+	/// peels to, so that on-the-fly peeling doesn't have to happen on the next
+	/// reference read.
+	/// </remarks>
 	protected internal virtual void CachePeeledState(Ref oldLeaf, Ref newLeaf) {
 		try {
 			CompareAndPut(oldLeaf, newLeaf);
@@ -300,23 +276,19 @@ public abstract class DfsRefDatabase : RefDatabase {
 		}
 	}
 
-	/* Collection of references managed by this database. */
+	/// <summary>Collection of references managed by this database.</summary>
 	public class RefCache {
 		internal readonly global::NGit.Util.RefList<Ref> ids;
 
 		internal readonly global::NGit.Util.RefList<Ref> sym;
 
-		/*
-		 * Initialize a new reference cache.
-		 * <p>
-		 * The two reference lists supplied must be sorted in correct order
-		 * (string compare order) by name.
-		 *
-		 * @param ids
-		 *            references that carry an ObjectId, and all of {@code sym}.
-		 * @param sym
-		 *            references that are symbolic references to others.
-		 */
+		/// <summary>Initialize a new reference cache.</summary>
+		/// <param name="ids">references that carry an ObjectId, and all of <c>sym</c>.</param>
+		/// <param name="sym">references that are symbolic references to others.</param>
+		/// <remarks>
+		/// The two reference lists supplied must be sorted in correct order
+		/// (string compare order) by name.
+		/// </remarks>
 		public RefCache(global::NGit.Util.RefList<Ref> ids, global::NGit.Util.RefList<Ref> sym) {
 			this.ids = ids;
 			this.sym = sym;
@@ -325,35 +297,23 @@ public abstract class DfsRefDatabase : RefDatabase {
 		internal RefCache(global::NGit.Util.RefList<Ref> ids, DfsRefDatabase.RefCache old) : this(ids, old.sym) {
 		}
 
-		/*
-		 * Get number of references
-		 *
-		 * @return number of references in this cache.
-		 */
+		/// <summary>Get number of references</summary>
+		/// <returns>number of references in this cache.</returns>
 		public virtual int Size() {
 			return ids.Size();
 		}
 
-		/*
-		 * Find a reference by name.
-		 *
-		 * @param name
-		 *            full name of the reference.
-		 * @return the reference, if it exists, otherwise null.
-		 */
+		/// <summary>Find a reference by name.</summary>
+		/// <param name="name">full name of the reference.</param>
+		/// <returns>the reference, if it exists, otherwise null.</returns>
 		public virtual Ref Get(string name) {
 			return ids.Get(name);
 		}
 
-		/*
-		 * Obtain a modified copy of the cache with a ref stored.
-		 * <p>
-		 * This cache instance is not modified by this method.
-		 *
-		 * @param ref
-		 *            reference to add or replace.
-		 * @return a copy of this cache, with the reference added or replaced.
-		 */
+		/// <summary>Obtain a modified copy of the cache with a ref stored.</summary>
+		/// <param name="ref">reference to add or replace.</param>
+		/// <returns>a copy of this cache, with the reference added or replaced.</returns>
+		/// <remarks>This cache instance is not modified by this method.</remarks>
 		public virtual DfsRefDatabase.RefCache Put(Ref @ref) {
 			global::NGit.Util.RefList<Ref> newIds = this.ids.Put(@ref);
 			global::NGit.Util.RefList<Ref> newSym = this.sym;
@@ -369,15 +329,10 @@ public abstract class DfsRefDatabase : RefDatabase {
 			return new DfsRefDatabase.RefCache(newIds, newSym);
 		}
 
-		/*
-		 * Obtain a modified copy of the cache with the ref removed.
-		 * <p>
-		 * This cache instance is not modified by this method.
-		 *
-		 * @param refName
-		 *            reference to remove, if it exists.
-		 * @return a copy of this cache, with the reference removed.
-		 */
+		/// <summary>Obtain a modified copy of the cache with the ref removed.</summary>
+		/// <param name="refName">reference to remove, if it exists.</param>
+		/// <returns>a copy of this cache, with the reference removed.</returns>
+		/// <remarks>This cache instance is not modified by this method.</remarks>
 		public virtual DfsRefDatabase.RefCache Remove(string refName) {
 			global::NGit.Util.RefList<Ref> newIds = this.ids;
 			int p = newIds.Find(refName);

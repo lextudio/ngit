@@ -13,47 +13,43 @@ namespace NGit.Util.Io;
 using Sharpen;
 using RawText = NGit.Diff.RawText;
 
-/*
- * An InputStream that normalizes CRLF to LF.
- * <p>
- * Existing single CR are not changed to LF but are retained as is.
- * </p>
- * <p>
- * Optionally, a binary check on the first {@link RawText#getBufferSize()} bytes
- * is performed and in case of binary files, canonicalization is turned off (for
- * the complete file). If binary checking determines that the input is
- * CR/LF-delimited text and the stream has been created for checkout,
- * canonicalization is also turned off.
- * </p>
- *
- * @since 4.3
- */
+/// <summary>An InputStream that normalizes CRLF to LF.</summary>
+/// <remarks>
+/// <para>
+/// Existing single CR are not changed to LF but are retained as is.
+/// </para>
+/// <para>
+/// Optionally, a binary check on the first <see cref="RawText.GetBufferSize"/> bytes
+/// is performed and in case of binary files, canonicalization is turned off (for
+/// the complete file). If binary checking determines that the input is
+/// CR/LF-delimited text and the stream has been created for checkout,
+/// canonicalization is also turned off.
+/// </para>
+/// </remarks>
 public class AutoLFInputStream : InputStream {
 	// This is the former EolCanonicalizingInputStream with a new name in order
 	// to have same naming for all LF / CRLF streams.
-	/*
-	 * Flags for controlling auto-detection of binary vs. text content (for
-	 * text=auto).
-	 *
-	 * @since 5.9
-	 */
+	/// <summary>
+	/// Flags for controlling auto-detection of binary vs. text content (for
+	/// text=auto).
+	/// </summary>
 	public class StreamFlag : Sharpen.Enum {
-		/*
-		 * Check the first 8kB for binary content and switch off
-		 * canonicalization off for the whole file if so.
-		 */
+		/// <summary>
+		/// Check the first 8kB for binary content and switch off
+		/// canonicalization off for the whole file if so.
+		/// </summary>
 		public static readonly StreamFlag DETECT_BINARY = (StreamFlag)new StreamFlag().Init("DETECT_BINARY", 0);
 
-		/*
-		 * If {@link #DETECT_BINARY} is set, throw an {@link IsBinaryException}
-		 * if binary content is detected.
-		 */
+		/// <summary>
+		/// If <see cref="AutoLFInputStream.StreamFlag.DETECT_BINARY"/> is set, throw an <see cref="AutoLFInputStream.IsBinaryException"/>
+		/// if binary content is detected.
+		/// </summary>
 		public static readonly StreamFlag ABORT_IF_BINARY = (StreamFlag)new StreamFlag().Init("ABORT_IF_BINARY", 1);
 
-		/*
-		 * If {@link #DETECT_BINARY} is set and content is found to be CR-LF
-		 * delimited text, switch off canonicalization.
-		 */
+		/// <summary>
+		/// If <see cref="AutoLFInputStream.StreamFlag.DETECT_BINARY"/> is set and content is found to be CR-LF
+		/// delimited text, switch off canonicalization.
+		/// </summary>
 		public static readonly StreamFlag FOR_CHECKOUT = (StreamFlag)new StreamFlag().Init("FOR_CHECKOUT", 2);
 
 		private static readonly StreamFlag[] values_ = { DETECT_BINARY, ABORT_IF_BINARY, FOR_CHECKOUT };
@@ -77,16 +73,14 @@ public class AutoLFInputStream : InputStream {
 
 	private int ptr;
 
-	/*
-	 * Set to {@code true} if no CR/LF processing is to be done: if the input is
-	 * binary data, or CR/LF-delimited text and {@link StreamFlag#FOR_CHECKOUT}
-	 * was given.
-	 */
+	/// <summary>
+	/// Set to <c>true</c> if no CR/LF processing is to be done: if the input is
+	/// binary data, or CR/LF-delimited text and <see cref="AutoLFInputStream.StreamFlag.FOR_CHECKOUT"/>
+	/// was given.
+	/// </summary>
 	private bool passAsIs;
 
-	/*
-	 * Set to {@code true} if the input was detected to be binary data.
-	 */
+	/// <summary>Set to <c>true</c> if the input was detected to be binary data.</summary>
 	private bool isBinary;
 
 	private bool detectBinary;
@@ -95,29 +89,23 @@ public class AutoLFInputStream : InputStream {
 
 	private readonly bool forCheckout;
 
-	/*
-	 * A special exception thrown when {@link AutoLFInputStream} is told to
-	 * throw an exception when attempting to read a binary file. The exception
-	 * may be thrown at any stage during reading.
-	 *
-	 * @since 3.3
-	 */
+	/// <summary>
+	/// A special exception thrown when <see cref="AutoLFInputStream"/> is told to
+	/// throw an exception when attempting to read a binary file. The exception
+	/// may be thrown at any stage during reading.
+	/// </summary>
 	public class IsBinaryException : System.IO.IOException {
 		internal IsBinaryException() {
 		}
 	}
 
-	/*
-	 * Factory method for creating an {@link AutoLFInputStream} with the
-	 * specified {@link StreamFlag flags}.
-	 *
-	 * @param in
-	 *            raw input stream
-	 * @param flags
-	 *            {@link StreamFlag}s controlling the stream behavior
-	 * @return a new {@link AutoLFInputStream}
-	 * @since 5.9
-	 */
+	/// <summary>
+	/// Factory method for creating an <see cref="AutoLFInputStream"/> with the
+	/// specified <see cref="AutoLFInputStream.StreamFlag">flags</see>.
+	/// </summary>
+	/// <param name="in">raw input stream</param>
+	/// <param name="flags"><see cref="AutoLFInputStream.StreamFlag"/>s controlling the stream behavior</param>
+	/// <returns>a new <see cref="AutoLFInputStream"/></returns>
 	public static AutoLFInputStream Create(InputStream @in, params AutoLFInputStream.StreamFlag[] flags) {
 		if (flags == null) {
 			return new AutoLFInputStream(@in, null);
@@ -127,16 +115,12 @@ public class AutoLFInputStream : InputStream {
 		return new AutoLFInputStream(@in, set);
 	}
 
-	/*
-	 * Creates a new InputStream, wrapping the specified stream.
-	 *
-	 * @param in
-	 *            raw input stream
-	 * @param flags
-	 *            {@link StreamFlag}s controlling the stream behavior;
-	 *            {@code null} is treated as an empty set
-	 * @since 5.9
-	 */
+	/// <summary>Creates a new InputStream, wrapping the specified stream.</summary>
+	/// <param name="in">raw input stream</param>
+	/// <param name="flags">
+	/// <see cref="AutoLFInputStream.StreamFlag"/>s controlling the stream behavior;
+	///            <c>null</c> is treated as an empty set
+	/// </param>
 	public AutoLFInputStream(InputStream @in, Set<AutoLFInputStream.StreamFlag> flags) {
 		this.@in = @in;
 		this.detectBinary = flags != null && flags.Contains(AutoLFInputStream.StreamFlag.DETECT_BINARY);
@@ -183,12 +167,8 @@ public class AutoLFInputStream : InputStream {
 		return i == off ? -1 : i - off;
 	}
 
-	/*
-	 * Whether the stream has detected as a binary so far.
-	 *
-	 * @return true if the stream has detected as a binary so far.
-	 * @since 3.3
-	 */
+	/// <summary>Whether the stream has detected as a binary so far.</summary>
+	/// <value>true if the stream has detected as a binary so far.</value>
 	public virtual bool IsBinary => isBinary;
 
 	public override void Close() {

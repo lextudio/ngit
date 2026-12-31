@@ -10,53 +10,44 @@
 namespace NGit;
 
 using Sharpen;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 
-/*
- * Queue to examine object sizes asynchronously.
- *
- * A queue may perform background lookup of object sizes and supply them
- * (possibly out-of-order) to the application.
- *
- * @param <T>
- *            type of identifier supplied to the call that made the queue.
- */
+/// <summary>
+/// Queue to examine object sizes asynchronously.
+///
+/// A queue may perform background lookup of object sizes and supply them
+/// (possibly out-of-order) to the application.
+/// </summary>
+/// <typeparam name="T">type of identifier supplied to the call that made the queue.</typeparam>
 public interface AsyncObjectSizeQueue<out T> : AsyncOperation where T : global::NGit.ObjectId {
-	/*
-	 * Position this queue onto the next available result.
-	 *
-	 * @return true if there is a result available; false if the queue has
-	 *         finished its input iteration.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the object does not exist. If the implementation is retaining
-	 *             the application's objects {@link #getCurrent()} will be the
-	 *             current object that is missing. There may be more results
-	 *             still available, so the caller should continue invoking next
-	 *             to examine another result.
-	 * @throws java.io.IOException
-	 *             the object store cannot be accessed.
-	 */
+	/// <summary>Position this queue onto the next available result.</summary>
+	/// <returns>
+	/// true if there is a result available; false if the queue has
+	///         finished its input iteration.
+	/// </returns>
+	/// <exception cref="MissingObjectException">
+	/// the object does not exist. If the implementation is retaining
+	///             the application's objects <see cref="AsyncObjectSizeQueue{T}.Current"/> will be the
+	///             current object that is missing. There may be more results
+	///             still available, so the caller should continue invoking next
+	///             to examine another result.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">the object store cannot be accessed.</exception>
 	bool Next();
 
-	/*
-	 * <p>getCurrent.</p>
-	 *
-	 * @return the current object, null if the implementation lost track.
-	 *         Implementations may for performance reasons discard the caller's
-	 *         ObjectId and provider their own through {@link #getObjectId()}.
-	 */
+	/// <summary>getCurrent.</summary>
+	/// <value>
+	/// the current object, null if the implementation lost track.
+	///         Implementations may for performance reasons discard the caller's
+	///         ObjectId and provider their own through <see cref="AsyncObjectSizeQueue{T}.ObjectId"/>.
+	/// </value>
 	T Current { get; }
 
-	/*
-	 * Get the ObjectId of the current object. Never null.
-	 *
-	 * @return the ObjectId of the current object. Never null.
-	 */
+	/// <summary>Get the ObjectId of the current object. Never null.</summary>
+	/// <value>the ObjectId of the current object. Never null.</value>
 	global::NGit.ObjectId ObjectId { get; }
 
-	/*
-	 * Get the size of the current object.
-	 *
-	 * @return the size of the current object.
-	 */
+	/// <summary>Get the size of the current object.</summary>
+	/// <value>the size of the current object.</value>
 	long Size { get; }
 }

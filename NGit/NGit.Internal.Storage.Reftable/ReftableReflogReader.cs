@@ -13,9 +13,7 @@ using Sharpen;
 using ReflogEntry = NGit.ReflogEntry;
 using ReflogReader = NGit.ReflogReader;
 
-/*
- * Implement the ReflogReader interface for a reflog stored in reftable.
- */
+/// <summary>Implement the ReflogReader interface for a reflog stored in reftable.</summary>
 public class ReftableReflogReader : ReflogReader {
 	private readonly Lock @lock;
 

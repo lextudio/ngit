@@ -12,54 +12,36 @@ namespace NGit.Internal.Diffmergetool;
 using Sharpen;
 using BooleanTriState = NGit.Internal.BooleanTriState;
 
-/*
- * The user-defined merge tool.
- */
+/// <summary>The user-defined merge tool.</summary>
 public class UserDefinedMergeTool : UserDefinedDiffTool, ExternalMergeTool {
-	/*
-	 * the merge tool "trust exit code" option
-	 */
+	/// <summary>the merge tool "trust exit code" option</summary>
 	private BooleanTriState trustExitCode;
 
-	/*
-	 * Creates the merge tool
-	 *
-	 * @param name
-	 *            the name
-	 * @param path
-	 *            the path
-	 * @param cmd
-	 *            the command
-	 * @param trustExitCode
-	 *            the "trust exit code" option
-	 */
+	/// <summary>Creates the merge tool</summary>
+	/// <param name="name">the name</param>
+	/// <param name="path">the path</param>
+	/// <param name="cmd">the command</param>
+	/// <param name="trustExitCode">the "trust exit code" option</param>
 	public UserDefinedMergeTool(string name, string path, string cmd, BooleanTriState trustExitCode) : base(name, path, cmd) {
 		this.trustExitCode = trustExitCode;
 	}
 
-	/*
-	 * @return the "trust exit code" flag
-	 */
+	/// <summary>The "trust exit code" flag</summary>
+	/// <value>the "trust exit code" flag</value>
 	public virtual BooleanTriState TrustExitCode => trustExitCode;
 
-	/*
-	 * Set "trust exit code" flag
-	 *
-	 * @param trustExitCode
-	 *            the new "trust exit code" flag
-	 */
+	/// <summary>Set "trust exit code" flag</summary>
+	/// <param name="trustExitCode">the new "trust exit code" flag</param>
 	public virtual void SetTrustExitCode(BooleanTriState trustExitCode) {
 		this.trustExitCode = trustExitCode;
 	}
 
-	/*
-	 * Get command
-	 *
-	 * @param withBase
-	 *            not used, because user-defined merge tool can only define one
-	 *            cmd -&gt; it must handle with and without base present (empty)
-	 * @return the tool command
-	 */
+	/// <summary>Get command</summary>
+	/// <param name="withBase">
+	/// not used, because user-defined merge tool can only define one
+	///            cmd -&gt; it must handle with and without base present (empty)
+	/// </param>
+	/// <returns>the tool command</returns>
 	public virtual string GetCommand(bool withBase) {
 		return Command;
 	}

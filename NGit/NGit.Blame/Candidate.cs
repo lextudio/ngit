@@ -26,56 +26,53 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevFlag = NGit.Revwalk.RevFlag;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * A source that may have supplied some (or all) of the result file.
- * <p>
- * Candidates are kept in a queue by BlameGenerator, allowing the generator to
- * perform a parallel search down the parents of any merges that are discovered
- * during the history traversal. Each candidate retains a {@link #regionList}
- * describing sections of the result file the candidate has taken responsibility
- * for either directly or indirectly through its history. Actual blame from this
- * region list will be assigned to the candidate when its ancestor commit(s) are
- * themselves converted into Candidate objects and the ancestor's candidate uses
- * {@link #takeBlame(EditList, Candidate)} to accept responsibility for sections
- * of the result.
- */
+/// <summary>A source that may have supplied some (or all) of the result file.</summary>
+/// <remarks>
+/// Candidates are kept in a queue by BlameGenerator, allowing the generator to
+/// perform a parallel search down the parents of any merges that are discovered
+/// during the history traversal. Each candidate retains a <c>regionList</c>
+/// describing sections of the result file the candidate has taken responsibility
+/// for either directly or indirectly through its history. Actual blame from this
+/// region list will be assigned to the candidate when its ancestor commit(s) are
+/// themselves converted into Candidate objects and the ancestor's candidate uses
+/// <c>takeBlame(EditList, Candidate)</c> to accept responsibility for sections
+/// of the result.
+/// </remarks>
 internal class Candidate {
-	/* Next candidate in the candidate queue. */
+	/// <summary>Next candidate in the candidate queue.</summary>
 	internal Candidate queueNext;
 
-	/* Commit being considered (or blamed, depending on state). */
+	/// <summary>Commit being considered (or blamed, depending on state).</summary>
 	internal RevCommit sourceCommit;
 
-	/* Path of the candidate file in {@link #sourceCommit}. */
+	/// <summary>Path of the candidate file in <c>sourceCommit</c>.</summary>
 	internal PathFilter sourcePath;
 
-	/* Unique name of the candidate blob in {@link #sourceCommit}. */
+	/// <summary>Unique name of the candidate blob in <c>sourceCommit</c>.</summary>
 	internal ObjectId sourceBlob;
 
-	/* Complete contents of the file in {@link #sourceCommit}. */
+	/// <summary>Complete contents of the file in <c>sourceCommit</c>.</summary>
 	internal RawText sourceText;
 
-	/*
-	 * Chain of regions this candidate may be blamed for.
-	 * <p>
-	 * This list is always kept sorted by resultStart order, making it simple to
-	 * merge-join with the sorted EditList during blame assignment.
-	 */
+	/// <summary>Chain of regions this candidate may be blamed for.</summary>
+	/// <remarks>
+	/// This list is always kept sorted by resultStart order, making it simple to
+	/// merge-join with the sorted EditList during blame assignment.
+	/// </remarks>
 	internal Region regionList;
 
-	/*
-	 * Score assigned to the rename to this candidate.
-	 * <p>
-	 * Consider the history "A&lt;-B&lt;-C". If the result file S in C was
-	 * renamed to R in B, the rename score for this rename will be held in this
-	 * field by the candidate object for B. By storing the score with B, the
-	 * application can see what the rename score was as it makes the transition
-	 * from C/S to B/R. This may seem backwards since it was C that performed
-	 * the rename, but the application doesn't learn about path R until B.
-	 */
+	/// <summary>Score assigned to the rename to this candidate.</summary>
+	/// <remarks>
+	/// Consider the history "A&lt;-B&lt;-C". If the result file S in C was
+	/// renamed to R in B, the rename score for this rename will be held in this
+	/// field by the candidate object for B. By storing the score with B, the
+	/// application can see what the rename score was as it makes the transition
+	/// from C/S to B/R. This may seem backwards since it was C that performed
+	/// the rename, but the application doesn't learn about path R until B.
+	/// </remarks>
 	internal int renameScore;
 
-	/* repository used for LFS blob handling */
+	/// <summary>repository used for LFS blob handling</summary>
 	private Repository sourceRepository;
 
 	internal Candidate(Repository repo, RevCommit commit, PathFilter path) {
@@ -246,27 +243,22 @@ internal class Candidate {
 		}
 	}
 
-	/*
-	 * Map a candidate region from an ignored child candidate onto its parent.
-	 * <p>
-	 * The edit blames some lines in Candidate B, but B is ignored, so we move
-	 * the blame to Candidate A adapting the line numbers.
-	 * <p>
-	 * For 1:1 edits (such as formatting or re-indentation), candidate regions
-	 * are mapped directly into parent coordinates in O(1). For insertions or
-	 * expansions, lines are mapped individually and clamped within parent
-	 * bounds to prevent overrunning into unrelated lines in parent Candidate A.
-	 *
-	 * @param aTail
-	 *            current tail of region list for Candidate A.
-	 * @param a
-	 *            parent candidate receiving the transferred blame regions.
-	 * @param r
-	 *            source region from child candidate being evaluated.
-	 * @param e
-	 *            diff edit between parent Candidate A and child Candidate B.
-	 * @return new tail of the region list for Candidate A.
-	 */
+	/// <summary>Map a candidate region from an ignored child candidate onto its parent.</summary>
+	/// <param name="aTail">current tail of region list for Candidate A.</param>
+	/// <param name="a">parent candidate receiving the transferred blame regions.</param>
+	/// <param name="r">source region from child candidate being evaluated.</param>
+	/// <param name="e">diff edit between parent Candidate A and child Candidate B.</param>
+	/// <returns>new tail of the region list for Candidate A.</returns>
+	/// <remarks>
+	/// <para>
+	/// The edit blames some lines in Candidate B, but B is ignored, so we move
+	/// the blame to Candidate A adapting the line numbers.
+	/// </para><para>
+	/// For 1:1 edits (such as formatting or re-indentation), candidate regions
+	/// are mapped directly into parent coordinates in O(1). For insertions or
+	/// expansions, lines are mapped individually and clamped within parent
+	/// bounds to prevent overrunning into unrelated lines in parent Candidate A.</para>
+	/// </remarks>
 	private static Region AddIgnoredEdit(Region aTail, Candidate a, Region r, Edit e) {
 		int maxA = (a.sourceText != null && a.sourceText.Size() > 0) ? a.sourceText.Size() - 1 : 0;
 		int offset = r.sourceStart - e.BeginB;
@@ -386,14 +378,13 @@ internal class Candidate {
 		return r.ToString();
 	}
 
-	/*
-	 * Special candidate type used for reverse blame.
-	 * <p>
-	 * Reverse blame inverts the commit history graph to follow from a commit to
-	 * its descendant children, rather than the normal history direction of
-	 * child to parent. These types require a {@link ReverseCommit} which keeps
-	 * children pointers, allowing reverse navigation of history.
-	 */
+	/// <summary>Special candidate type used for reverse blame.</summary>
+	/// <remarks>
+	/// Reverse blame inverts the commit history graph to follow from a commit to
+	/// its descendant children, rather than the normal history direction of
+	/// child to parent. These types require a <see cref="ReverseWalk.ReverseCommit"/> which keeps
+	/// children pointers, allowing reverse navigation of history.
+	/// </remarks>
 	internal sealed class ReverseCandidate : Candidate {
 		internal ReverseCandidate(Repository repo, ReverseWalk.ReverseCommit commit, PathFilter path) : base(repo, commit, path) {
 		}
@@ -423,15 +414,13 @@ internal class Candidate {
 		}
 	}
 
-	/*
-	 * A {@link Candidate} to blame a working tree file in conflict state.
-	 * <p>
-	 * Contrary to {@link BlobCandidate}, it expects to be given the parent
-	 * commits (typically HEAD and the MERGE_HEADs) and behaves like a merge
-	 * commit during blame. It does <em>not</em> consider a previously pushed
-	 * Candidate as its parent.
-	 * </p>
-	 */
+	/// <summary>A <see cref="Candidate"/> to blame a working tree file in conflict state.</summary>
+	/// <remarks>
+	/// Contrary to <see cref="Candidate.BlobCandidate"/>, it expects to be given the parent
+	/// commits (typically HEAD and the MERGE_HEADs) and behaves like a merge
+	/// commit during blame. It does not consider a previously pushed
+	/// Candidate as its parent.
+	/// </remarks>
 	internal sealed class HeadCandidate : Candidate {
 		internal List<RevCommit> parents;
 
@@ -474,24 +463,22 @@ internal class Candidate {
 		}
 	}
 
-	/*
-	 * Candidate loaded from a file source, and not a commit.
-	 * <p>
-	 * The {@link Candidate#sourceCommit} field is always null on this type of
-	 * candidate. Instead history traversal follows the single {@link #parent}
-	 * field to discover the next Candidate. Often this is a normal Candidate
-	 * type that has a valid sourceCommit.
-	 */
+	/// <summary>Candidate loaded from a file source, and not a commit.</summary>
+	/// <remarks>
+	/// The <c>Candidate.sourceCommit</c> field is always null on this type of
+	/// candidate. Instead history traversal follows the single <c>parent</c>
+	/// field to discover the next Candidate. Often this is a normal Candidate
+	/// type that has a valid sourceCommit.
+	/// </remarks>
 	internal sealed class BlobCandidate : Candidate {
-		/*
-		 * Next candidate to pass blame onto.
-		 * <p>
-		 * When computing the differences that this candidate introduced to the
-		 * file content, the parent's sourceText is used as the base.
-		 */
+		/// <summary>Next candidate to pass blame onto.</summary>
+		/// <remarks>
+		/// When computing the differences that this candidate introduced to the
+		/// file content, the parent's sourceText is used as the base.
+		/// </remarks>
 		internal Candidate parent;
 
-		/* Author name to refer to this blob with. */
+		/// <summary>Author name to refer to this blob with.</summary>
 		internal string description;
 
 		internal BlobCandidate(Repository repo, string name, PathFilter path) : base(repo, null, path) {

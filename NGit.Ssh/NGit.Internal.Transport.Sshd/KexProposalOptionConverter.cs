@@ -12,10 +12,10 @@ namespace NGit.Internal.Transport.Sshd;
 using Sharpen;
 using KexProposalOption = NGit.Transport.Sshd.KexProposalOption;
 
-/*
- * Converts Apache MINA sshd {@code KexProposalOption} values into JGit's
- * {@link KexProposalOption} without exposing Apache MINA sshd types.
- */
+/// <summary>
+/// Converts Apache MINA sshd <c>KexProposalOption</c> values into JGit's
+/// <see cref="KexProposalOption"/> without exposing Apache MINA sshd types.
+/// </summary>
 internal sealed class KexProposalOptionConverter {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(KexProposalOptionConverter));
 

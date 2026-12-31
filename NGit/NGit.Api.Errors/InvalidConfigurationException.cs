@@ -40,27 +40,16 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when a command fails due to an invalid configuration
- */
+/// <summary>Exception thrown when a command fails due to an invalid configuration</summary>
 public class InvalidConfigurationException : GitAPIException {
-	/*
-	 * Constructor for InvalidConfigurationException
-	 *
-	 * @param message
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable}
-	 */
+	/// <summary>Constructor for InvalidConfigurationException</summary>
+	/// <param name="message">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c></param>
 	public InvalidConfigurationException(string message, System.Exception cause) : base(message, cause) {
 	}
 
-	/*
-	 * Constructor for InvalidConfigurationException.
-	 *
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Constructor for InvalidConfigurationException.</summary>
+	/// <param name="message">error message</param>
 	public InvalidConfigurationException(string message) : base(message) {
 	}
 }

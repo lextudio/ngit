@@ -11,70 +11,58 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * Configuration parameters for JVM-wide repository cache used by JGit.
- *
- * @since 4.4
- */
+/// <summary>Configuration parameters for JVM-wide repository cache used by JGit.</summary>
 public class RepositoryCacheConfig {
-	/*
-	 * Set cleanupDelayMillis to this value in order to switch off time-based
-	 * cache eviction. Expired cache entries will only be evicted when
-	 * RepositoryCache.clearExpired or RepositoryCache.clear are called.
-	 */
+	/// <summary>
+	/// Set cleanupDelayMillis to this value in order to switch off time-based
+	/// cache eviction. Expired cache entries will only be evicted when
+	/// RepositoryCache.clearExpired or RepositoryCache.clear are called.
+	/// </summary>
 	public const long NO_CLEANUP = 0;
 
-	/*
-	 * Set cleanupDelayMillis to this value in order to auto-set it to minimum
-	 * of 1/10 of expireAfterMillis and 10 minutes
-	 */
+	/// <summary>
+	/// Set cleanupDelayMillis to this value in order to auto-set it to minimum
+	/// of 1/10 of expireAfterMillis and 10 minutes
+	/// </summary>
 	public const long AUTO_CLEANUP_DELAY = -1;
 
 	private long expireAfterMillis;
 
 	private long cleanupDelayMillis;
 
-	/*
-	 * Create a default configuration.
-	 */
+	/// <summary>Create a default configuration.</summary>
 	public RepositoryCacheConfig() {
 		expireAfterMillis = TimeUnit.HOURS.ToMillis(1);
 		cleanupDelayMillis = AUTO_CLEANUP_DELAY;
 	}
 
-	/*
-	 * Get the time an unused repository should be expired and be evicted from
-	 * the RepositoryCache in milliseconds.
-	 *
-	 * @return the time an unused repository should be expired and be evicted
-	 *         from the RepositoryCache in milliseconds. <b>Default is 1
-	 *         hour.</b>
-	 */
+	/// <summary>
+	/// Get the time an unused repository should be expired and be evicted from
+	/// the RepositoryCache in milliseconds.
+	/// </summary>
+	/// <value>
+	/// the time an unused repository should be expired and be evicted
+	///         from the RepositoryCache in milliseconds. Default is 1
+	///         hour.
+	/// </value>
 	public virtual long ExpireAfter {
 		get {
 			return expireAfterMillis;
 		}
-		/*
-		 * Set the time an unused repository should be expired and be evicted from
-		 * the RepositoryCache in milliseconds.
-		 *
-		 * @param expireAfterMillis
-		 *            the time an unused repository should be expired and be evicted
-		 *            from the RepositoryCache in milliseconds.
-		 */
 		set {
 			this.expireAfterMillis = value;
 		}
 	}
 
-	/*
-	 * Get the delay between the periodic cleanup of expired repository in
-	 * milliseconds.
-	 *
-	 * @return the delay between the periodic cleanup of expired repository in
-	 *         milliseconds. <b>Default is minimum of 1/10 of expireAfterMillis
-	 *         and 10 minutes</b>
-	 */
+	/// <summary>
+	/// Get the delay between the periodic cleanup of expired repository in
+	/// milliseconds.
+	/// </summary>
+	/// <value>
+	/// the delay between the periodic cleanup of expired repository in
+	///         milliseconds. Default is minimum of 1/10 of expireAfterMillis
+	///         and 10 minutes
+	/// </value>
 	public virtual long CleanupDelay {
 		get {
 			if (cleanupDelayMillis < 0) {
@@ -82,48 +70,26 @@ public class RepositoryCacheConfig {
 			}
 			return cleanupDelayMillis;
 		}
-		/*
-		 * Set the delay between the periodic cleanup of expired repository in
-		 * milliseconds.
-		 *
-		 * @param cleanupDelayMillis
-		 *            the delay between the periodic cleanup of expired repository
-		 *            in milliseconds. Set it to {@link #AUTO_CLEANUP_DELAY} to
-		 *            automatically derive cleanup delay from expireAfterMillis.
-		 *            <p>
-		 *            Set it to {@link #NO_CLEANUP} in order to switch off cache
-		 *            expiration.
-		 *            <p>
-		 *            If cache expiration is switched off the JVM still can evict
-		 *            cache entries when the JVM is running low on available heap
-		 *            memory.
-		 */
 		set {
 			this.cleanupDelayMillis = value;
 		}
 	}
 
-	/*
-	 * Update properties by setting fields from the configuration.
-	 * <p>
-	 * If a property is not defined in the configuration, then it is left
-	 * unmodified.
-	 *
-	 * @param config
-	 *            configuration to read properties from.
-	 * @return {@code this}.
-	 */
+	/// <summary>Update properties by setting fields from the configuration.</summary>
+	/// <param name="config">configuration to read properties from.</param>
+	/// <returns><c>this</c>.</returns>
+	/// <remarks>
+	/// If a property is not defined in the configuration, then it is left
+	/// unmodified.
+	/// </remarks>
 	public virtual RepositoryCacheConfig FromConfig(Config config) {
 		ExpireAfter = config.GetTimeUnit("core", null, "repositoryCacheExpireAfter", ExpireAfter, TimeUnit.MILLISECONDS);
 		CleanupDelay = config.GetTimeUnit("core", null, "repositoryCacheCleanupDelay", AUTO_CLEANUP_DELAY, TimeUnit.MILLISECONDS);
 		return this;
 	}
 
-	/*
-	 * Install this configuration as the live settings.
-	 * <p>
-	 * The new configuration is applied immediately.
-	 */
+	/// <summary>Install this configuration as the live settings.</summary>
+	/// <remarks>The new configuration is applied immediately.</remarks>
 	public virtual void Install() {
 		RepositoryCache.Reconfigure(this);
 	}

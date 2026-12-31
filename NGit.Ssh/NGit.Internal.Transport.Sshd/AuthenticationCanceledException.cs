@@ -11,15 +11,11 @@ namespace NGit.Internal.Transport.Sshd;
 
 using Sharpen;
 
-/*
- * An exception to report that the user canceled the SSH authentication.
- */
+/// <summary>An exception to report that the user canceled the SSH authentication.</summary>
 public class AuthenticationCanceledException : CancellationException {
 	// If this is not a CancellationException sshd will try other authentication
 	// mechanisms.
-	/*
-	 * Creates a new {@link AuthenticationCanceledException}.
-	 */
+	/// <summary>Creates a new <see cref="AuthenticationCanceledException"/>.</summary>
 	public AuthenticationCanceledException() : base(SshdText.Get().authenticationCanceled) {
 	}
 }

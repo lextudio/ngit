@@ -19,50 +19,34 @@ using Ref = NGit.Ref;
 using StoredConfig = NGit.StoredConfig;
 using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
 
-/*
- * A class used to execute a submodule sync command.
- *
- * This will set the remote URL in a submodule's repository to the current value
- * in the .gitmodules file.
- *
- * @see <a href=
- *      "http://www.kernel.org/pub/software/scm/git/docs/git-submodule.html"
- *      >Git documentation about submodules</a>
- */
+/// <summary>
+/// A class used to execute a submodule sync command.
+///
+/// This will set the remote URL in a submodule's repository to the current value
+/// in the .gitmodules file.
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-submodule.html"/>
 public class SubmoduleSyncCommand : GitCommand<Map<string, string>> {
 	private readonly Collection<string> paths;
 
-	/*
-	 * Constructor for SubmoduleSyncCommand.
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Constructor for SubmoduleSyncCommand.</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	public SubmoduleSyncCommand(global::NGit.Repository repo) : base(repo) {
 		paths = new ArrayList<string>();
 	}
 
-	/*
-	 * Add repository-relative submodule path to synchronize
-	 *
-	 * @param path
-	 *            (with <code>/</code> as separator)
-	 * @return this command
-	 */
+	/// <summary>Add repository-relative submodule path to synchronize</summary>
+	/// <param name="path">(with <c>/</c> as separator)</param>
+	/// <returns>this command</returns>
 	public virtual SubmoduleSyncCommand AddPath(string path) {
 		paths.Add(path);
 		return this;
 	}
 
-	/*
-	 * Get branch that HEAD currently points to
-	 *
-	 * @param subRepo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @return shortened branch name, null on failures
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Get branch that HEAD currently points to</summary>
+	/// <param name="subRepo">a <see cref="global::NGit.Repository"/> object.</param>
+	/// <returns>shortened branch name, null on failures</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal virtual string GetHeadBranch(global::NGit.Repository subRepo) {
 		Ref head = subRepo.ExactRef(Constants.HEAD);
 		if (head != null && head.IsSymbolic) {

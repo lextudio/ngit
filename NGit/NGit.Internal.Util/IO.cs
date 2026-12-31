@@ -11,17 +11,13 @@ namespace NGit.Internal.Util;
 
 using Sharpen;
 
-/*
- * Input/Output utilities
- */
+/// <summary>Input/Output utilities</summary>
 public class IO {
-	/*
-	 * Check wether the current thread is interrupted and throw an
-	 * InterruptedIOException if so.
-	 *
-	 * @throws java.io.InterruptedIOException
-	 *             if the current thread is interrupted
-	 */
+	/// <summary>
+	/// Check wether the current thread is interrupted and throw an
+	/// InterruptedIOException if so.
+	/// </summary>
+	/// <remarks>Throws <c>java.io.InterruptedIOException</c> if the current thread is interrupted</remarks>
 	public static void ThrowIfInterrupted() {
 		if (Thread.CurrentThread().IsInterrupted()) {
 			throw new InterruptedIOException();

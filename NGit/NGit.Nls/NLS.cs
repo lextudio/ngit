@@ -10,56 +10,55 @@
 namespace NGit.Nls;
 
 using Sharpen;
+using TranslationBundleLoadingException = NGit.Errors.TranslationBundleLoadingException;
+using TranslationStringMissingException = NGit.Errors.TranslationStringMissingException;
 
-/*
- * The purpose of this class is to provide NLS (National Language Support)
- * configurable per thread.
- *
- * <p>
- * The {@link #setLocale(Locale)} method is used to configure locale for the
- * calling thread. The locale setting is thread inheritable. This means that a
- * child thread will have the same locale setting as its creator thread until it
- * changes it explicitly.
- *
- * <p>
- * Example of usage:
- *
- * <pre>
- * NLS.setLocale(Locale.GERMAN);
- * TransportText t = NLS.getBundleFor(TransportText.class);
- * </pre>
- */
+/// <summary>
+/// The purpose of this class is to provide NLS (National Language Support)
+/// configurable per thread.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The <see cref="NLS.SetLocale"/> method is used to configure locale for the
+/// calling thread. The locale setting is thread inheritable. This means that a
+/// child thread will have the same locale setting as its creator thread until it
+/// changes it explicitly.
+///
+/// </para><para>
+/// Example of usage:
+///
+/// <code>
+/// NLS.setLocale(Locale.GERMAN);
+/// TransportText t = NLS.getBundleFor(TransportText.class);
+/// </code></para>
+/// </remarks>
 public class NLS {
-	/*
-	 * The root locale constant. It is defined here because the Locale.ROOT is
-	 * not defined in Java 5
-	 */
+	/// <summary>
+	/// The root locale constant. It is defined here because the Locale.ROOT is
+	/// not defined in Java 5
+	/// </summary>
 	public static readonly Locale ROOT_LOCALE = new Locale("", "", "");
 
 	//$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 	private static readonly InheritableThreadLocal<NLS> local = new InheritableThreadLocal<NLS>();
 
-	/*
-	 * Sets the locale for the calling thread.
-	 * <p>
-	 * The {@link #getBundleFor(Class)} method will honor this setting if it
-	 * is supported by the provided resource bundle property files. Otherwise,
-	 * it will use a fall back locale as described in the
-	 * {@link TranslationBundle}
-	 *
-	 * @param locale
-	 *            the preferred locale
-	 */
+	/// <summary>Sets the locale for the calling thread.</summary>
+	/// <param name="locale">the preferred locale</param>
+	/// <remarks>
+	/// The <see cref="NLS.GetBundleFor"/> method will honor this setting if it
+	/// is supported by the provided resource bundle property files. Otherwise,
+	/// it will use a fall back locale as described in the
+	/// <see cref="TranslationBundle"/>
+	/// </remarks>
 	public static void SetLocale(Locale locale) {
 		local.Set(new NLS(locale));
 	}
 
-	/*
-	 * Sets the JVM default locale as the locale for the calling thread.
-	 * <p>
-	 * Semantically this is equivalent to
-	 * <code>NLS.setLocale(Locale.getDefault())</code>.
-	 */
+	/// <summary>Sets the JVM default locale as the locale for the calling thread.</summary>
+	/// <remarks>
+	/// Semantically this is equivalent to
+	/// <c>NLS.setLocale(Locale.getDefault())</c>.
+	/// </remarks>
 	public static void UseJVMDefaultLocale() {
 		UseJVMDefaultInternal();
 	}
@@ -72,24 +71,23 @@ public class NLS {
 		return b;
 	}
 
-	/*
-	 * Returns an instance of the translation bundle of the required type. All
-	 * public String fields of the bundle instance will get their values
-	 * injected as described in the
-	 * {@link org.eclipse.jgit.nls.TranslationBundle}.
-	 *
-	 * @param <T>
-	 *            type of the translation bundle
-	 * @param type
-	 *            required bundle type
-	 * @return an instance of the required bundle type
-	 * @exception TranslationBundleLoadingException
-	 *                see
-	 *                {@link org.eclipse.jgit.errors.TranslationBundleLoadingException}
-	 * @exception TranslationStringMissingException
-	 *                see
-	 *                {@link org.eclipse.jgit.errors.TranslationStringMissingException}
-	 */
+	/// <summary>
+	/// Returns an instance of the translation bundle of the required type. All
+	/// public String fields of the bundle instance will get their values
+	/// injected as described in the
+	/// <see cref="TranslationBundle"/>.
+	/// </summary>
+	/// <typeparam name="T">type of the translation bundle</typeparam>
+	/// <param name="type">required bundle type</param>
+	/// <returns>an instance of the required bundle type</returns>
+	/// <exception cref="TranslationBundleLoadingException">
+	/// see
+	///                <see cref="TranslationBundleLoadingException"/>
+	/// </exception>
+	/// <exception cref="TranslationStringMissingException">
+	/// see
+	///                <see cref="TranslationStringMissingException"/>
+	/// </exception>
 	public static T GetBundleFor<T>(System.Type type) where T : TranslationBundle {
 		NLS b = local.Get();
 		if (b == null) {
@@ -98,10 +96,7 @@ public class NLS {
 		return b.Get<T>(type);
 	}
 
-	/*
-	 * Release resources held by NLS
-	 * @since 5.8
-	 */
+	/// <summary>Release resources held by NLS</summary>
 	public static void Clear() {
 		local.Remove();
 		GlobalBundleCache.Clear();

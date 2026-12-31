@@ -12,20 +12,15 @@ namespace NGit.Internal.Transport.Sshd;
 using Sharpen;
 using ClientSession = SshdSharp.Client.Session.ClientSession;
 
-/*
- * Offers operations to retrieve server keys from known_hosts files.
- */
+/// <summary>Offers operations to retrieve server keys from known_hosts files.</summary>
 public interface ServerKeyLookup {
-	/*
-	 * Retrieves all public keys known for a given remote.
-	 *
-	 * @param session
-	 *            needed to determine the config files if specified in the ssh
-	 *            config
-	 * @param remote
-	 *            to find entries for
-	 * @return a possibly empty list of entries found, including revoked ones
-	 */
+	/// <summary>Retrieves all public keys known for a given remote.</summary>
+	/// <param name="session">
+	/// needed to determine the config files if specified in the ssh
+	///            config
+	/// </param>
+	/// <param name="remote">to find entries for</param>
+	/// <returns>a possibly empty list of entries found, including revoked ones</returns>
 	List<PublicKey> Lookup(ClientSession session, SocketAddress remote);
 }
 

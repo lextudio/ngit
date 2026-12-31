@@ -17,26 +17,20 @@ internal abstract class AbstractHead : Head {
 
 	private readonly bool star;
 
-	/*
-	 * Whether the char matches
-	 *
-	 * @param c
-	 *            a char.
-	 * @return whether the char matches
-	 */
+	/// <summary>Whether the char matches</summary>
+	/// <param name="c">a char.</param>
+	/// <returns>whether the char matches</returns>
 	protected internal abstract bool Matches(char c);
 
 	internal AbstractHead(bool star) {
 		this.star = star;
 	}
 
-	/*
-	 * Set {@link org.eclipse.jgit.fnmatch.Head}s which will not be modified.
-	 *
-	 * @param newHeads
-	 *            a list of {@link org.eclipse.jgit.fnmatch.Head}s which will
-	 *            not be modified.
-	 */
+	/// <summary>Set <see cref="Head"/>s which will not be modified.</summary>
+	/// <param name="newHeads">
+	/// a list of <see cref="Head"/>s which will
+	///            not be modified.
+	/// </param>
 	public void SetNewHeads(List<Head> newHeads) {
 		if (this.newHeads != null) {
 			throw new System.InvalidOperationException(JGitText.Get().propertyIsAlreadyNonNull);

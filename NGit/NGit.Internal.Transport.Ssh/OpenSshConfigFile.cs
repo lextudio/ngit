@@ -19,65 +19,63 @@ using SshConstants = NGit.Transport.SshConstants;
 using StringUtils = NGit.Util.StringUtils;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * Fairly complete configuration parser for the openssh ~/.ssh/config file.
- * <p>
- * Apache MINA sshd 2.1.0 has parsers for this, but it is buggy. Therefore we
- * implement our own parser to read an openssh configuration file.
- * </p>
- * <p>
- * Limitations compared to the full openssh 7.5 parser:
- * </p>
- * <ul>
- * <li>This parser does not handle Match or Include keywords.
- * <li>This parser does not do host name canonicalization.
- * </ul>
- * <p>
- * Note that openssh's readconf.c is a validating parser; this parser does not
- * validate entries.
- * </p>
- * <p>
- * This config does %-substitutions for the following tokens:
- * </p>
- * <ul>
- * <li>%% - single %
- * <li>%C - short-hand for %l%h%p%r.
- * <li>%d - home directory path
- * <li>%h - remote host name
- * <li>%L - local host name without domain
- * <li>%l - FQDN of the local host
- * <li>%n - host name as specified in {@link #lookup(String, int, String)}
- * <li>%p - port number; if not given in {@link #lookup(String, int, String)}
- * replaced only if set in the config
- * <li>%r - remote user name; if not given in
- * {@link #lookup(String, int, String)} replaced only if set in the config
- * <li>%u - local user name
- * </ul>
- * <p>
- * %i is not handled; Java has no concept of a "user ID". %T is always replaced
- * by NONE.
- * </p>
- *
- * @see <a href="http://man.openbsd.org/OpenBSD-current/man5/ssh_config.5">man
- *      ssh-config</a>
- */
+/// <summary>Fairly complete configuration parser for the openssh ~/.ssh/config file.</summary>
+/// <seealso href="http://man.openbsd.org/OpenBSD-current/man5/ssh_config.5"/>
+/// <remarks>
+/// <para>
+/// Apache MINA sshd 2.1.0 has parsers for this, but it is buggy. Therefore we
+/// implement our own parser to read an openssh configuration file.
+/// </para>
+/// <para>
+/// Limitations compared to the full openssh 7.5 parser:
+/// </para>
+/// <list type="bullet">
+/// <item><description>This parser does not handle Match or Include keywords.
+/// </description></item><item><description>This parser does not do host name canonicalization.
+/// </description></item></list>
+/// <para>
+/// Note that openssh's readconf.c is a validating parser; this parser does not
+/// validate entries.
+/// </para>
+/// <para>
+/// This config does %-substitutions for the following tokens:
+/// </para>
+/// <list type="bullet">
+/// <item><description>%% - single %
+/// </description></item><item><description>%C - short-hand for %l%h%p%r.
+/// </description></item><item><description>%d - home directory path
+/// </description></item><item><description>%h - remote host name
+/// </description></item><item><description>%L - local host name without domain
+/// </description></item><item><description>%l - FQDN of the local host
+/// </description></item><item><description>%n - host name as specified in <see cref="OpenSshConfigFile.Lookup"/>
+/// </description></item><item><description>%p - port number; if not given in <see cref="OpenSshConfigFile.Lookup"/>
+/// replaced only if set in the config
+/// </description></item><item><description>%r - remote user name; if not given in
+/// <see cref="OpenSshConfigFile.Lookup"/> replaced only if set in the config
+/// </description></item><item><description>%u - local user name
+/// </description></item></list>
+/// <para>
+/// %i is not handled; Java has no concept of a "user ID". %T is always replaced
+/// by NONE.
+/// </para>
+/// </remarks>
 public class OpenSshConfigFile : SshConfigStore {
-	/* The user's home directory, as key files may be relative to here. */
+	/// <summary>The user's home directory, as key files may be relative to here.</summary>
 	private readonly File home;
 
-	/* The .ssh/config file we read and monitor for updates. */
+	/// <summary>The .ssh/config file we read and monitor for updates.</summary>
 	private readonly File configFile;
 
-	/* User name of the user on the host OS. */
+	/// <summary>User name of the user on the host OS.</summary>
 	private readonly string localUserName;
 
-	/* Modification time of {@link #configFile} when it was last loaded. */
+	/// <summary>Modification time of <c>configFile</c> when it was last loaded.</summary>
 	private Instant lastModified;
 
-	/*
-	 * Encapsulates entries read out of the configuration file, and a cache of
-	 * fully resolved entries created from that.
-	 */
+	/// <summary>
+	/// Encapsulates entries read out of the configuration file, and a cache of
+	/// fully resolved entries created from that.
+	/// </summary>
 	internal class State {
 		internal List<OpenSshConfigFile.HostEntry> entries = new ArrayList<OpenSshConfigFile.HostEntry>();
 
@@ -89,20 +87,16 @@ public class OpenSshConfigFile : SshConfigStore {
 		}
 	}
 
-	/* State read from the config file, plus the cache. */
+	/// <summary>State read from the config file, plus the cache.</summary>
 	private OpenSshConfigFile.State state;
 
-	/*
-	 * Creates a new {@link OpenSshConfigFile} that will read the config from
-	 * file {@code config} use the given file {@code home} as "home" directory.
-	 *
-	 * @param home
-	 *            user's home directory for the purpose of ~ replacement
-	 * @param config
-	 *            file to load.
-	 * @param localUserName
-	 *            user name of the current user on the local host OS
-	 */
+	/// <summary>
+	/// Creates a new <see cref="OpenSshConfigFile"/> that will read the config from
+	/// file <c>config</c> use the given file <c>home</c> as "home" directory.
+	/// </summary>
+	/// <param name="home">user's home directory for the purpose of ~ replacement</param>
+	/// <param name="config">file to load.</param>
+	/// <param name="localUserName">user name of the current user on the local host OS</param>
 	public OpenSshConfigFile(File home, File config, string localUserName) {
 		this.home = home;
 		this.configFile = config;
@@ -110,19 +104,15 @@ public class OpenSshConfigFile : SshConfigStore {
 		state = new OpenSshConfigFile.State();
 	}
 
-	/*
-	 * Locate the configuration for a specific host request.
-	 *
-	 * @param hostName
-	 *            the name the user has supplied to the SSH tool. This may be a
-	 *            real host name, or it may just be a "Host" block in the
-	 *            configuration file.
-	 * @param port
-	 *            the user supplied; &lt;= 0 if none
-	 * @param userName
-	 *            the user supplied, may be {@code null} or empty if none given
-	 * @return the configuration for the requested name.
-	 */
+	/// <summary>Locate the configuration for a specific host request.</summary>
+	/// <param name="hostName">
+	/// the name the user has supplied to the SSH tool. This may be a
+	///            real host name, or it may just be a "Host" block in the
+	///            configuration file.
+	/// </param>
+	/// <param name="port">the user supplied; &lt;= 0 if none</param>
+	/// <param name="userName">the user supplied, may be <c>null</c> or empty if none given</param>
+	/// <returns>the configuration for the requested name.</returns>
 	public virtual OpenSshConfigFile.HostEntry Lookup(string hostName, int port, string userName) {
 		return Lookup(hostName, port, userName, false);
 	}
@@ -257,17 +247,19 @@ public class OpenSshConfigFile : SshConfigStore {
 		return entries;
 	}
 
-	/*
-	 * Splits the argument into a list of whitespace-separated elements.
-	 * Elements containing whitespace must be quoted and will be de-quoted.
-	 * Backslash-escapes are handled for quotes and blanks.
-	 *
-	 * @param argument
-	 *            argument part of the configuration line as read from the
-	 *            config file
-	 * @return a {@link List} of elements, possibly empty and possibly
-	 *         containing empty elements, but not containing {@code null}
-	 */
+	/// <summary>
+	/// Splits the argument into a list of whitespace-separated elements.
+	/// Elements containing whitespace must be quoted and will be de-quoted.
+	/// Backslash-escapes are handled for quotes and blanks.
+	/// </summary>
+	/// <param name="argument">
+	/// argument part of the configuration line as read from the
+	///            config file
+	/// </param>
+	/// <returns>
+	/// a <c>List</c> of elements, possibly empty and possibly
+	///         containing empty elements, but not containing <c>null</c>
+	/// </returns>
 	private static List<string> ParseList(string argument) {
 		List<string> result = new ArrayList<string>(4);
 		int start = 0;
@@ -290,23 +282,18 @@ public class OpenSshConfigFile : SshConfigStore {
 		return result;
 	}
 
-	/*
-	 * Parses a token up to the next whitespace not inside a string quoted by
-	 * single or double quotes. Inside a string, quotes can be escaped by
-	 * backslash characters. Outside of a string, "\ " can be used to include a
-	 * space in a token; inside a string "\ " is taken literally as '\' followed
-	 * by ' '.
-	 *
-	 * @param argument
-	 *            to parse the token out of
-	 * @param from
-	 *            index at the beginning of the token
-	 * @param to
-	 *            index one after the last character to look at
-	 * @param result
-	 *            a list collecting tokens to which the parsed token is added
-	 * @return the index after the token
-	 */
+	/// <summary>
+	/// Parses a token up to the next whitespace not inside a string quoted by
+	/// single or double quotes. Inside a string, quotes can be escaped by
+	/// backslash characters. Outside of a string, "\ " can be used to include a
+	/// space in a token; inside a string "\ " is taken literally as '\' followed
+	/// by ' '.
+	/// </summary>
+	/// <param name="argument">to parse the token out of</param>
+	/// <param name="from">index at the beginning of the token</param>
+	/// <param name="to">index one after the last character to look at</param>
+	/// <param name="result">a list collecting tokens to which the parsed token is added</param>
+	/// <returns>the index after the token</returns>
 	private static int ParseToken(string argument, int from, int to, List<string> result) {
 		StringBuilder b = new StringBuilder();
 		int i = from;
@@ -377,16 +364,13 @@ public class OpenSshConfigFile : SshConfigStore {
 		return i;
 	}
 
-	/*
-	 * Hook to perform validation on a single value, or to sanitize it. If this
-	 * throws an (unchecked) exception, parsing of the file is abandoned.
-	 *
-	 * @param key
-	 *            of the entry
-	 * @param value
-	 *            as read from the config file
-	 * @return the validated and possibly sanitized value
-	 */
+	/// <summary>
+	/// Hook to perform validation on a single value, or to sanitize it. If this
+	/// throws an (unchecked) exception, parsing of the file is abandoned.
+	/// </summary>
+	/// <param name="key">of the entry</param>
+	/// <param name="value">as read from the config file</param>
+	/// <returns>the validated and possibly sanitized value</returns>
 	protected internal virtual string Validate(string key, string value) {
 		if (SshConstants.PREFERRED_AUTHENTICATIONS.EqualsIgnoreCase(key)) {
 			return StripWhitespace(value);
@@ -394,35 +378,34 @@ public class OpenSshConfigFile : SshConfigStore {
 		return value;
 	}
 
-	/*
-	 * Hook to perform validation on values, or to sanitize them. If this throws
-	 * an (unchecked) exception, parsing of the file is abandoned.
-	 *
-	 * @param key
-	 *            of the entry
-	 * @param value
-	 *            list of arguments as read from the config file
-	 * @return a {@link List} of values, possibly empty and possibly containing
-	 *         empty elements, but not containing {@code null}
-	 */
+	/// <summary>
+	/// Hook to perform validation on values, or to sanitize them. If this throws
+	/// an (unchecked) exception, parsing of the file is abandoned.
+	/// </summary>
+	/// <param name="key">of the entry</param>
+	/// <param name="value">list of arguments as read from the config file</param>
+	/// <returns>
+	/// a <c>List</c> of values, possibly empty and possibly containing
+	///         empty elements, but not containing <c>null</c>
+	/// </returns>
 	protected internal virtual List<string> Validate(string key, List<string> value) {
 		return value;
 	}
 
-	/*
-	 * Tells whether a given {@code name} matches the given list of patterns,
-	 * accounting for negative matches.
-	 *
-	 * @param patterns
-	 *            to test {@code name} against; any pattern starting with an
-	 *            exclamation mark is a negative pattern
-	 * @param name
-	 *            to test
-	 * @return {@code true} if the {@code name} matches at least one of the
-	 *         non-negative patterns and none of the negative patterns,
-	 *         {@code false} otherwise
-	 * @since 7.1
-	 */
+	/// <summary>
+	/// Tells whether a given <c>name</c> matches the given list of patterns,
+	/// accounting for negative matches.
+	/// </summary>
+	/// <param name="patterns">
+	/// to test <c>name</c> against; any pattern starting with an
+	///            exclamation mark is a negative pattern
+	/// </param>
+	/// <param name="name">to test</param>
+	/// <returns>
+	/// <c>true</c> if the <c>name</c> matches at least one of the
+	///         non-negative patterns and none of the negative patterns,
+	///         <c>false</c> otherwise
+	/// </returns>
 	public static bool PatternMatch(Iterable<string> patterns, string name) {
 		bool doesMatch = false;
 		foreach (string pattern in patterns) {
@@ -479,13 +462,9 @@ public class OpenSshConfigFile : SshConfigStore {
 		return new File(home, path);
 	}
 
-	/*
-	 * Converts a positive value into an {@code int}.
-	 *
-	 * @param value
-	 *            to convert
-	 * @return the value, or -1 if it wasn't a positive integral value
-	 */
+	/// <summary>Converts a positive value into an <c>int</c>.</summary>
+	/// <param name="value">to convert</param>
+	/// <returns>the value, or -1 if it wasn't a positive integral value</returns>
 	public static int Positive(string value) {
 		if (value != null) {
 			try {
@@ -498,15 +477,15 @@ public class OpenSshConfigFile : SshConfigStore {
 		return -1;
 	}
 
-	/*
-	 * Converts a ssh config flag value (yes/true/on - no/false/off) into an
-	 * {@code boolean}.
-	 *
-	 * @param value
-	 *            to convert
-	 * @return {@code true} if {@code value} is "yes", "on", or "true";
-	 *         {@code false} otherwise
-	 */
+	/// <summary>
+	/// Converts a ssh config flag value (yes/true/on - no/false/off) into an
+	/// <c>boolean</c>.
+	/// </summary>
+	/// <param name="value">to convert</param>
+	/// <returns>
+	/// <c>true</c> if <c>value</c> is "yes", "on", or "true";
+	///         <c>false</c> otherwise
+	/// </returns>
 	public static bool Flag(string value) {
 		if (value == null) {
 			return false;
@@ -514,18 +493,17 @@ public class OpenSshConfigFile : SshConfigStore {
 		return SshConstants.YES.Equals(value) || SshConstants.ON.Equals(value) || SshConstants.TRUE.Equals(value);
 	}
 
-	/*
-	 * Converts an OpenSSH time value into a number of seconds. The format is
-	 * defined by OpenSSH as a sequence of (positive) integers with suffixes for
-	 * seconds, minutes, hours, days, and weeks.
-	 *
-	 * @param value
-	 *            to convert
-	 * @return the parsed value as a number of seconds, or -1 if the value is
-	 *         not a valid OpenSSH time value
-	 * @see <a href="https://man.openbsd.org/sshd_config.5#TIME_FORMATS">OpenBSD
-	 *      man 5 sshd_config, section TIME FORMATS</a>
-	 */
+	/// <summary>
+	/// Converts an OpenSSH time value into a number of seconds. The format is
+	/// defined by OpenSSH as a sequence of (positive) integers with suffixes for
+	/// seconds, minutes, hours, days, and weeks.
+	/// </summary>
+	/// <param name="value">to convert</param>
+	/// <returns>
+	/// the parsed value as a number of seconds, or -1 if the value is
+	///         not a valid OpenSSH time value
+	/// </returns>
+	/// <seealso href="https://man.openbsd.org/sshd_config.5#TIME_FORMATS"/>
 	public static int TimeSpec(string value) {
 		if (value == null) {
 			return -1;
@@ -606,40 +584,37 @@ public class OpenSshConfigFile : SshConfigStore {
 		}
 	}
 
-	/*
-	 * Retrieves the local user name as given in the constructor.
-	 *
-	 * @return the user name
-	 */
+	/// <summary>Retrieves the local user name as given in the constructor.</summary>
+	/// <value>the user name</value>
 	public virtual string LocalUserName => localUserName;
 
-	/*
-	 * A host entry from the ssh config file. Any merging of global values and
-	 * of several matching host entries, %-substitutions, and ~ replacement have
-	 * all been done.
-	 */
+	/// <summary>
+	/// A host entry from the ssh config file. Any merging of global values and
+	/// of several matching host entries, %-substitutions, and ~ replacement have
+	/// all been done.
+	/// </summary>
 	public class HostEntry : SshConfigStore.HostConfig {
-		/*
-		 * Keys that can be specified multiple times, building up a list. (I.e.,
-		 * those are the keys that do not follow the general rule of "first
-		 * occurrence wins".)
-		 */
+		/// <summary>
+		/// Keys that can be specified multiple times, building up a list. (I.e.,
+		/// those are the keys that do not follow the general rule of "first
+		/// occurrence wins".)
+		/// </summary>
 		internal static readonly Set<string> MULTI_KEYS;
 
-		/*
-		 * Keys that take a whitespace-separated list of elements as argument.
-		 * Because the dequote-handling is different, we must handle those in
-		 * the parser. There are a few other keys that take comma-separated
-		 * lists as arguments, but for the parser those are single arguments
-		 * that must be quoted if they contain whitespace, and taking them apart
-		 * is the responsibility of the user of those keys.
-		 */
+		/// <summary>
+		/// Keys that take a whitespace-separated list of elements as argument.
+		/// Because the dequote-handling is different, we must handle those in
+		/// the parser. There are a few other keys that take comma-separated
+		/// lists as arguments, but for the parser those are single arguments
+		/// that must be quoted if they contain whitespace, and taking them apart
+		/// is the responsibility of the user of those keys.
+		/// </summary>
 		internal static readonly Set<string> LIST_KEYS;
 
-		/*
-		 * OpenSSH has renamed some config keys. This maps old names to new
-		 * names.
-		 */
+		/// <summary>
+		/// OpenSSH has renamed some config keys. This maps old names to new
+		/// names.
+		/// </summary>
 		internal static readonly Map<string, string> ALIASES;
 
 		internal Map<string, string> options;
@@ -650,17 +625,12 @@ public class OpenSshConfigFile : SshConfigStore {
 
 		internal readonly List<string> patterns;
 
-		/*
-		 * Constructor used to build the merged entry; never matches anything
-		 */
+		/// <summary>Constructor used to build the merged entry; never matches anything</summary>
 		public HostEntry() {
 			this.patterns = Collections.EmptyList<string>();
 		}
 
-		/*
-		 * @param patterns
-		 *            to be used in matching against host name.
-		 */
+		/// <param name="patterns">to be used in matching against host name.</param>
 		public HostEntry(List<string> patterns) {
 			this.patterns = patterns;
 		}
@@ -674,15 +644,13 @@ public class OpenSshConfigFile : SshConfigStore {
 			return k != null ? k : key;
 		}
 
-		/*
-		 * Retrieves the value of a single-valued key, or the first if the key
-		 * has multiple values. Keys are case-insensitive, so
-		 * {@code getValue("HostName") == getValue("HOSTNAME")}.
-		 *
-		 * @param key
-		 *            to get the value of
-		 * @return the value, or {@code null} if none
-		 */
+		/// <summary>
+		/// Retrieves the value of a single-valued key, or the first if the key
+		/// has multiple values. Keys are case-insensitive, so
+		/// <c>getValue("HostName") == getValue("HOSTNAME")</c>.
+		/// </summary>
+		/// <param name="key">to get the value of</param>
+		/// <returns>the value, or <c>null</c> if none</returns>
 		public virtual string GetValue(string key) {
 			string k = ToKey(key);
 			string result = options != null ? options.Get(k) : null;
@@ -700,15 +668,13 @@ public class OpenSshConfigFile : SshConfigStore {
 			return result;
 		}
 
-		/*
-		 * Retrieves the values of a multi or list-valued key. Keys are
-		 * case-insensitive, so
-		 * {@code getValue("HostName") == getValue("HOSTNAME")}.
-		 *
-		 * @param key
-		 *            to get the values of
-		 * @return a possibly empty list of values
-		 */
+		/// <summary>
+		/// Retrieves the values of a multi or list-valued key. Keys are
+		/// case-insensitive, so
+		/// <c>getValue("HostName") == getValue("HOSTNAME")</c>.
+		/// </summary>
+		/// <param name="key">to get the values of</param>
+		/// <returns>a possibly empty list of values</returns>
 		public virtual List<string> GetValues(string key) {
 			string k = ToKey(key);
 			List<string> values = listOptions != null ? listOptions.Get(k) : null;
@@ -721,16 +687,13 @@ public class OpenSshConfigFile : SshConfigStore {
 			return new ArrayList<string>(values);
 		}
 
-		/*
-		 * Sets the value of a single-valued key if it not set yet, or adds a
-		 * value to a multi-valued key. If the value is {@code null}, the key is
-		 * removed altogether, whether it is single-, list-, or multi-valued.
-		 *
-		 * @param key
-		 *            to modify
-		 * @param value
-		 *            to set or add
-		 */
+		/// <summary>
+		/// Sets the value of a single-valued key if it not set yet, or adds a
+		/// value to a multi-valued key. If the value is <c>null</c>, the key is
+		/// removed altogether, whether it is single-, list-, or multi-valued.
+		/// </summary>
+		/// <param name="key">to modify</param>
+		/// <param name="value">to set or add</param>
 		public virtual void SetValue(string key, string value) {
 			string k = ToKey(key);
 			if (value == null) {
@@ -766,14 +729,9 @@ public class OpenSshConfigFile : SshConfigStore {
 			}
 		}
 
-		/*
-		 * Sets the values of a multi- or list-valued key.
-		 *
-		 * @param key
-		 *            to set
-		 * @param values
-		 *            a non-empty list of values
-		 */
+		/// <summary>Sets the values of a multi- or list-valued key.</summary>
+		/// <param name="key">to set</param>
+		/// <param name="values">a non-empty list of values</param>
 		public virtual void SetValue(string key, List<string> values) {
 			if (values.IsEmpty()) {
 				return;
@@ -808,13 +766,9 @@ public class OpenSshConfigFile : SshConfigStore {
 			}
 		}
 
-		/*
-		 * Does the key take a whitespace-separated list of values?
-		 *
-		 * @param key
-		 *            to check
-		 * @return {@code true} if the key is a list-valued key.
-		 */
+		/// <summary>Does the key take a whitespace-separated list of values?</summary>
+		/// <param name="key">to check</param>
+		/// <returns><c>true</c> if the key is a list-valued key.</returns>
 		public static bool IsListKey(string key) {
 			return LIST_KEYS.Contains(ToKey(key));
 		}
@@ -974,12 +928,11 @@ public class OpenSshConfigFile : SshConfigStore {
 			}
 		}
 
-		/*
-		 * Retrieves an unmodifiable map of all single-valued options, with
-		 * case-insensitive lookup by keys.
-		 *
-		 * @return all single-valued options
-		 */
+		/// <summary>
+		/// Retrieves an unmodifiable map of all single-valued options, with
+		/// case-insensitive lookup by keys.
+		/// </summary>
+		/// <value>all single-valued options</value>
 		public virtual Map<string, string> Options {
 			get {
 				if (options == null) {
@@ -989,12 +942,11 @@ public class OpenSshConfigFile : SshConfigStore {
 			}
 		}
 
-		/*
-		 * Retrieves an unmodifiable map of all multi-valued options, with
-		 * case-insensitive lookup by keys.
-		 *
-		 * @return all multi-valued options
-		 */
+		/// <summary>
+		/// Retrieves an unmodifiable map of all multi-valued options, with
+		/// case-insensitive lookup by keys.
+		/// </summary>
+		/// <value>all multi-valued options</value>
 		public virtual Map<string, List<string>> MultiValuedOptions {
 			get {
 				if (listOptions == null && multiOptions == null) {
@@ -1042,12 +994,8 @@ public class OpenSshConfigFile : SshConfigStore {
 	}
 
 	internal class Replacer {
-		/*
-		 * Tokens applicable to most keys.
-		 *
-		 * @see <a href="https://man.openbsd.org/ssh_config.5#TOKENS">man
-		 *      ssh_config</a>
-		 */
+		/// <summary>Tokens applicable to most keys.</summary>
+		/// <seealso href="https://man.openbsd.org/ssh_config.5#TOKENS"/>
 		public const string DEFAULT_TOKENS = "CdhLlnpru";
 
 		//$NON-NLS-1$

@@ -17,6 +17,7 @@ using FileBasedConfig = NGit.Storage.File.FileBasedConfig;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using NoFilepatternException = NGit.Api.Errors.NoFilepatternException;
+using NullProgressMonitor = NGit.NullProgressMonitor;
 using PathFilter = NGit.Treewalk.Filter.PathFilter;
 using ProgressMonitor = NGit.ProgressMonitor;
 using StoredConfig = NGit.StoredConfig;
@@ -24,17 +25,14 @@ using SubmoduleValidator = NGit.Internal.Submodule.SubmoduleValidator;
 using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
 using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 
-/*
- * A class used to execute a submodule add command.
- *
- * This will clone the configured submodule, register the submodule in the
- * .gitmodules file and the repository config file, and also add the submodule
- * and .gitmodules file to the index.
- *
- * @see <a href=
- *      "http://www.kernel.org/pub/software/scm/git/docs/git-submodule.html"
- *      >Git documentation about submodules</a>
- */
+/// <summary>
+/// A class used to execute a submodule add command.
+///
+/// This will clone the configured submodule, register the submodule in the
+/// .gitmodules file and the repository config file, and also add the submodule
+/// and .gitmodules file to the index.
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-submodule.html"/>
 public class SubmoduleAddCommand : TransportCommand<SubmoduleAddCommand, global::NGit.Repository> {
 	private string name;
 
@@ -44,73 +42,50 @@ public class SubmoduleAddCommand : TransportCommand<SubmoduleAddCommand, global:
 
 	private ProgressMonitor monitor;
 
-	/*
-	 * Constructor for SubmoduleAddCommand.
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Constructor for SubmoduleAddCommand.</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	public SubmoduleAddCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	/*
-	 * Set the submodule name
-	 *
-	 * @param name
-	 *            name of the submodule
-	 * @return this command
-	 * @since 5.1
-	 */
+	/// <summary>Set the submodule name</summary>
+	/// <param name="name">name of the submodule</param>
+	/// <returns>this command</returns>
 	public virtual SubmoduleAddCommand SetName(string name) {
 		this.name = name;
 		return this;
 	}
 
-	/*
-	 * Set repository-relative path of submodule
-	 *
-	 * @param path
-	 *            (with <code>/</code> as separator)
-	 * @return this command
-	 */
+	/// <summary>Set repository-relative path of submodule</summary>
+	/// <param name="path">(with <c>/</c> as separator)</param>
+	/// <returns>this command</returns>
 	public virtual SubmoduleAddCommand SetPath(string path) {
 		this.path = path;
 		return this;
 	}
 
-	/*
-	 * Set URI to clone submodule from
-	 *
-	 * @param uri
-	 *            a {@link java.lang.String} object.
-	 * @return this command
-	 */
+	/// <summary>Set URI to clone submodule from</summary>
+	/// <param name="uri">a <c>java.lang.String</c> object.</param>
+	/// <returns>this command</returns>
 	public virtual SubmoduleAddCommand SetURI(string uri) {
 		this.uri = uri;
 		return this;
 	}
 
-	/*
-	 * The progress monitor associated with the clone operation. By default,
-	 * this is set to <code>NullProgressMonitor</code>
-	 *
-	 * @see NullProgressMonitor
-	 * @param monitor
-	 *            a {@link org.eclipse.jgit.lib.ProgressMonitor} object.
-	 * @return this command
-	 */
+	/// <summary>
+	/// The progress monitor associated with the clone operation. By default,
+	/// this is set to <c>NullProgressMonitor</c>
+	/// </summary>
+	/// <seealso cref="NullProgressMonitor"/>
+	/// <param name="monitor">a <see cref="ProgressMonitor"/> object.</param>
+	/// <returns>this command</returns>
 	public virtual SubmoduleAddCommand SetProgressMonitor(ProgressMonitor monitor) {
 		this.monitor = monitor;
 		return this;
 	}
 
-	/*
-	 * Is the configured already a submodule in the index?
-	 *
-	 * @return true if submodule exists in index, false otherwise
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Is the configured already a submodule in the index?</summary>
+	/// <returns>true if submodule exists in index, false otherwise</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal virtual bool SubmoduleExists() {
 		TreeFilter filter = PathFilter.Create(path);
 		using (SubmoduleWalk w = SubmoduleWalk.ForIndex(repo))
@@ -119,16 +94,14 @@ public class SubmoduleAddCommand : TransportCommand<SubmoduleAddCommand, global:
 		}
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code SubmoduleAddCommand}
-	 *
-	 * The {@code Repository} instance returned by this command needs to be
-	 * closed by the caller to free resources held by the {@code Repository}
-	 * instance. It is recommended to call this method as soon as you don't need
-	 * a reference to this {@code Repository} instance anymore.
-	 */
+	/// <summary>
+	/// Executes the <c>SubmoduleAddCommand</c>
+	///
+	/// The <c>Repository</c> instance returned by this command needs to be
+	/// closed by the caller to free resources held by the <c>Repository</c>
+	/// instance. It is recommended to call this method as soon as you don't need
+	/// a reference to this <c>Repository</c> instance anymore.
+	/// </summary>
 	public override global::NGit.Repository Call() {
 		CheckCallable();
 		if (path == null || path.Length == 0) {

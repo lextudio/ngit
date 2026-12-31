@@ -13,14 +13,14 @@ using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 using NB = NGit.Util.NB;
 
-/*
- * Memory representation of the object-size index
- *
- * The object size index is a map from position in the primary idx (i.e.
- * position of the object-id in lexicographical order) to size.
- *
- * Most of the positions fit in unsigned 3 bytes (up to 16 million)
- */
+/// <summary>
+/// Memory representation of the object-size index
+///
+/// The object size index is a map from position in the primary idx (i.e.
+/// position of the object-id in lexicographical order) to size.
+///
+/// Most of the positions fit in unsigned 3 bytes (up to 16 million)
+/// </summary>
 internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 	private const byte BITS_24 = 0x18;
 
@@ -32,14 +32,14 @@ internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 
 	private readonly PackObjectSizeIndexV1.IntArray positions32;
 
-	/*
-	 * Parallel array to concat(positions24, positions32) with the size of the
-	 * objects.
-	 *
-	 * A value >= 0 is the size of the object. A negative value means the size
-	 * doesn't fit in an int and |value|-1 is the position for the size in the
-	 * size64 array e.g. a value of -1 is sizes64[0], -2 = sizes64[1], ...
-	 */
+	/// <summary>
+	/// Parallel array to concat(positions24, positions32) with the size of the
+	/// objects.
+	///
+	/// A value &gt;= 0 is the size of the object. A negative value means the size
+	/// doesn't fit in an int and |value|-1 is the position for the size in the
+	/// size64 array e.g. a value of -1 is sizes64[0], -2 = sizes64[1], ...
+	/// </summary>
 	private readonly PackObjectSizeIndexV1.IntArray sizes32;
 
 	private readonly PackObjectSizeIndexV1.LongArray sizes64;
@@ -118,9 +118,7 @@ internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 
 	public virtual int Threshold => threshold;
 
-	/*
-	 * A byte[] that should be interpreted as an int[]
-	 */
+	/// <summary>A byte[] that should be interpreted as an int[]</summary>
 	internal class IntArray {
 		internal static readonly PackObjectSizeIndexV1.IntArray EMPTY = new PackObjectSizeIndexV1.IntArray(new byte[0]);
 
@@ -144,13 +142,9 @@ internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 			size = data.Length / INT_SIZE;
 		}
 
-		/*
-		 * Returns position of element in array, -1 if not there
-		 *
-		 * @param needle
-		 *            element to look for
-		 * @return position of the element in the array or -1 if not found
-		 */
+		/// <summary>Returns position of element in array, -1 if not there</summary>
+		/// <param name="needle">element to look for</param>
+		/// <returns>position of the element in the array or -1 if not found</returns>
 		internal virtual int BinarySearch(int needle) {
 			if (size == 0) {
 				return -1;
@@ -189,9 +183,7 @@ internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 		}
 	}
 
-	/*
-	 * A byte[] that should be interpreted as an long[]
-	 */
+	/// <summary>A byte[] that should be interpreted as an long[]</summary>
 	internal class LongArray {
 		internal static readonly PackObjectSizeIndexV1.LongArray EMPTY = new PackObjectSizeIndexV1.LongArray(new byte[0]);
 

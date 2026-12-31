@@ -13,6 +13,10 @@ using Sharpen;
 using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
+using CorruptObjectException = NGit.Errors.CorruptObjectException;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
+using LargeObjectException = NGit.Errors.LargeObjectException;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 using MutableObjectId = NGit.MutableObjectId;
 using ObjectId = NGit.ObjectId;
 using ObjectInserter = NGit.ObjectInserter;
@@ -20,35 +24,30 @@ using ObjectReader = NGit.ObjectReader;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevTree = NGit.Revwalk.RevTree;
 
-/*
- * Index of notes from a note branch.
- *
- * This class is not thread-safe, and relies on an
- * {@link org.eclipse.jgit.lib.ObjectReader} that it borrows/shares with the
- * caller. The reader can be used during any call, and is not released by this
- * class. The caller should arrange for releasing the shared
- * {@code ObjectReader} at the proper times.
- */
+/// <summary>
+/// Index of notes from a note branch.
+///
+/// This class is not thread-safe, and relies on an
+/// <see cref="ObjectReader"/> that it borrows/shares with the
+/// caller. The reader can be used during any call, and is not released by this
+/// class. The caller should arrange for releasing the shared
+/// <c>ObjectReader</c> at the proper times.
+/// </summary>
 public class NoteMap : Iterable<Note> {
-	/*
-	 * Construct a new empty note map.
-	 *
-	 * @return an empty note map.
-	 */
+	/// <summary>Construct a new empty note map.</summary>
+	/// <returns>an empty note map.</returns>
 	public static NoteMap NewEmptyMap() {
 		NoteMap r = new NoteMap(null);
 		r.root = new LeafBucket(0);
 		return r;
 	}
 
-	/*
-	 * Shorten the note ref name by trimming off the
-	 * {@link org.eclipse.jgit.lib.Constants#R_NOTES} prefix if it exists.
-	 *
-	 * @param noteRefName
-	 *            a {@link java.lang.String} object.
-	 * @return a more user friendly note name
-	 */
+	/// <summary>
+	/// Shorten the note ref name by trimming off the
+	/// <see cref="Constants.R_NOTES"/> prefix if it exists.
+	/// </summary>
+	/// <param name="noteRefName">a <c>java.lang.String</c> object.</param>
+	/// <returns>a more user friendly note name</returns>
 	public static string ShortenRefName(string noteRefName) {
 		if (noteRefName.StartsWithOrdinal(Constants.R_NOTES)) {
 			return noteRefName.Substring(Constants.R_NOTES.Length);
@@ -56,98 +55,74 @@ public class NoteMap : Iterable<Note> {
 		return noteRefName;
 	}
 
-	/*
-	 * Load a collection of notes from a branch.
-	 *
-	 * @param reader
-	 *            reader to scan the note branch with. This reader may be
-	 *            retained by the NoteMap for the life of the map in order to
-	 *            support lazy loading of entries.
-	 * @param commit
-	 *            the revision of the note branch to read.
-	 * @return the note map read from the commit.
-	 * @throws java.io.IOException
-	 *             the repository cannot be accessed through the reader.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             a tree object is corrupt and cannot be read.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             a tree object wasn't actually a tree.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             a reference tree object doesn't exist.
-	 */
+	/// <summary>Load a collection of notes from a branch.</summary>
+	/// <param name="reader">
+	/// reader to scan the note branch with. This reader may be
+	///            retained by the NoteMap for the life of the map in order to
+	///            support lazy loading of entries.
+	/// </param>
+	/// <param name="commit">the revision of the note branch to read.</param>
+	/// <returns>the note map read from the commit.</returns>
+	/// <exception cref="System.IO.IOException">the repository cannot be accessed through the reader.</exception>
+	/// <exception cref="CorruptObjectException">a tree object is corrupt and cannot be read.</exception>
+	/// <exception cref="IncorrectObjectTypeException">a tree object wasn't actually a tree.</exception>
+	/// <exception cref="MissingObjectException">a reference tree object doesn't exist.</exception>
 	public static NoteMap Read(ObjectReader reader, RevCommit commit) {
 		return Read(reader, commit.Tree);
 	}
 
-	/*
-	 * Load a collection of notes from a tree.
-	 *
-	 * @param reader
-	 *            reader to scan the note branch with. This reader may be
-	 *            retained by the NoteMap for the life of the map in order to
-	 *            support lazy loading of entries.
-	 * @param tree
-	 *            the note tree to read.
-	 * @return the note map read from the tree.
-	 * @throws java.io.IOException
-	 *             the repository cannot be accessed through the reader.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             a tree object is corrupt and cannot be read.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             a tree object wasn't actually a tree.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             a reference tree object doesn't exist.
-	 */
+	/// <summary>Load a collection of notes from a tree.</summary>
+	/// <param name="reader">
+	/// reader to scan the note branch with. This reader may be
+	///            retained by the NoteMap for the life of the map in order to
+	///            support lazy loading of entries.
+	/// </param>
+	/// <param name="tree">the note tree to read.</param>
+	/// <returns>the note map read from the tree.</returns>
+	/// <exception cref="System.IO.IOException">the repository cannot be accessed through the reader.</exception>
+	/// <exception cref="CorruptObjectException">a tree object is corrupt and cannot be read.</exception>
+	/// <exception cref="IncorrectObjectTypeException">a tree object wasn't actually a tree.</exception>
+	/// <exception cref="MissingObjectException">a reference tree object doesn't exist.</exception>
 	public static NoteMap Read(ObjectReader reader, RevTree tree) {
 		return ReadTree(reader, tree);
 	}
 
-	/*
-	 * Load a collection of notes from a tree.
-	 *
-	 * @param reader
-	 *            reader to scan the note branch with. This reader may be
-	 *            retained by the NoteMap for the life of the map in order to
-	 *            support lazy loading of entries.
-	 * @param treeId
-	 *            the note tree to read.
-	 * @return the note map read from the tree.
-	 * @throws java.io.IOException
-	 *             the repository cannot be accessed through the reader.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             a tree object is corrupt and cannot be read.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             a tree object wasn't actually a tree.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             a reference tree object doesn't exist.
-	 */
+	/// <summary>Load a collection of notes from a tree.</summary>
+	/// <param name="reader">
+	/// reader to scan the note branch with. This reader may be
+	///            retained by the NoteMap for the life of the map in order to
+	///            support lazy loading of entries.
+	/// </param>
+	/// <param name="treeId">the note tree to read.</param>
+	/// <returns>the note map read from the tree.</returns>
+	/// <exception cref="System.IO.IOException">the repository cannot be accessed through the reader.</exception>
+	/// <exception cref="CorruptObjectException">a tree object is corrupt and cannot be read.</exception>
+	/// <exception cref="IncorrectObjectTypeException">a tree object wasn't actually a tree.</exception>
+	/// <exception cref="MissingObjectException">a reference tree object doesn't exist.</exception>
 	public static NoteMap ReadTree(ObjectReader reader, ObjectId treeId) {
 		NoteMap map = new NoteMap(reader);
 		map.Load(treeId);
 		return map;
 	}
 
-	/*
-	 * Construct a new note map from an existing note bucket.
-	 *
-	 * @param root
-	 *            the root bucket of this note map
-	 * @param reader
-	 *            reader to scan the note branch with. This reader may be
-	 *            retained by the NoteMap for the life of the map in order to
-	 *            support lazy loading of entries.
-	 * @return the note map built from the note bucket
-	 */
+	/// <summary>Construct a new note map from an existing note bucket.</summary>
+	/// <param name="root">the root bucket of this note map</param>
+	/// <param name="reader">
+	/// reader to scan the note branch with. This reader may be
+	///            retained by the NoteMap for the life of the map in order to
+	///            support lazy loading of entries.
+	/// </param>
+	/// <returns>the note map built from the note bucket</returns>
 	internal static NoteMap NewMap(InMemoryNoteBucket root, ObjectReader reader) {
 		NoteMap map = new NoteMap(reader);
 		map.root = root;
 		return map;
 	}
 
-	/* Borrowed reader to access the repository. */
+	/// <summary>Borrowed reader to access the repository.</summary>
 	private readonly ObjectReader reader;
 
-	/* All of the notes that have been loaded. */
+	/// <summary>All of the notes that have been loaded.</summary>
 	private InMemoryNoteBucket root;
 
 	private NoteMap(ObjectReader reader) {
@@ -163,72 +138,56 @@ public class NoteMap : Iterable<Note> {
 		}
 	}
 
-	/*
-	 * Lookup a note for a specific ObjectId.
-	 *
-	 * @param id
-	 *            the object to look for.
-	 * @return the note's blob ObjectId, or null if no note exists.
-	 * @throws java.io.IOException
-	 *             a portion of the note space is not accessible.
-	 */
+	/// <summary>Lookup a note for a specific ObjectId.</summary>
+	/// <param name="id">the object to look for.</param>
+	/// <returns>the note's blob ObjectId, or null if no note exists.</returns>
+	/// <exception cref="System.IO.IOException">a portion of the note space is not accessible.</exception>
 	public virtual ObjectId Get(AnyObjectId id) {
 		Note n = root.GetNote(id, reader);
 		return n == null ? null : n.Data;
 	}
 
-	/*
-	 * Lookup a note for a specific ObjectId.
-	 *
-	 * @param id
-	 *            the object to look for.
-	 * @return the note for the given object id, or null if no note exists.
-	 * @throws java.io.IOException
-	 *             a portion of the note space is not accessible.
-	 */
+	/// <summary>Lookup a note for a specific ObjectId.</summary>
+	/// <param name="id">the object to look for.</param>
+	/// <returns>the note for the given object id, or null if no note exists.</returns>
+	/// <exception cref="System.IO.IOException">a portion of the note space is not accessible.</exception>
 	public virtual Note GetNote(AnyObjectId id) {
 		return root.GetNote(id, reader);
 	}
 
-	/*
-	 * Determine if a note exists for the specified ObjectId.
-	 *
-	 * @param id
-	 *            the object to look for.
-	 * @return true if a note exists; false if there is no note.
-	 * @throws java.io.IOException
-	 *             a portion of the note space is not accessible.
-	 */
+	/// <summary>Determine if a note exists for the specified ObjectId.</summary>
+	/// <param name="id">the object to look for.</param>
+	/// <returns>true if a note exists; false if there is no note.</returns>
+	/// <exception cref="System.IO.IOException">a portion of the note space is not accessible.</exception>
 	public virtual bool Contains(AnyObjectId id) {
 		return Get(id) != null;
 	}
 
-	/*
-	 * Open and return the content of an object's note.
-	 *
-	 * This method assumes the note is fairly small and can be accessed
-	 * efficiently. Larger notes should be accessed by streaming:
-	 *
-	 * <pre>
-	 * ObjectId dataId = thisMap.get(id);
-	 * if (dataId != null)
-	 * 	reader.open(dataId).openStream();
-	 * </pre>
-	 *
-	 * @param id
-	 *            object to lookup the note of.
-	 * @param sizeLimit
-	 *            maximum number of bytes to return. If the note data size is
-	 *            larger than this limit, LargeObjectException will be thrown.
-	 * @return if a note is defined for {@code id}, the note content. If no note
-	 *         is defined, null.
-	 * @throws org.eclipse.jgit.errors.LargeObjectException
-	 *             the note data is larger than {@code sizeLimit}.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the note's blob does not exist in the repository.
-	 * @throws java.io.IOException
-	 *             the note's blob cannot be read from the repository
-	 */
+	/// <summary>
+	/// Open and return the content of an object's note.
+	///
+	/// This method assumes the note is fairly small and can be accessed
+	/// efficiently. Larger notes should be accessed by streaming:
+	/// </summary>
+	/// <param name="id">object to lookup the note of.</param>
+	/// <param name="sizeLimit">
+	/// maximum number of bytes to return. If the note data size is
+	///            larger than this limit, LargeObjectException will be thrown.
+	/// </param>
+	/// <returns>
+	/// if a note is defined for <c>id</c>, the note content. If no note
+	///         is defined, null.
+	/// </returns>
+	/// <exception cref="LargeObjectException">the note data is larger than <c>sizeLimit</c>.</exception>
+	/// <exception cref="MissingObjectException">the note's blob does not exist in the repository.</exception>
+	/// <exception cref="System.IO.IOException">the note's blob cannot be read from the repository</exception>
+	/// <remarks>
+	/// <code>
+	/// ObjectId dataId = thisMap.get(id);
+	/// if (dataId != null)
+	/// 	reader.open(dataId).openStream();
+	/// </code>
+	/// </remarks>
 	public virtual byte[] GetCachedBytes(AnyObjectId id, int sizeLimit) {
 		ObjectId dataId = Get(id);
 		if (dataId != null) {
@@ -237,30 +196,30 @@ public class NoteMap : Iterable<Note> {
 		return null;
 	}
 
-	/*
-	 * Attach (or remove) a note on an object.
-	 *
-	 * If no note exists, a new note is stored. If a note already exists for the
-	 * given object, it is replaced (or removed).
-	 *
-	 * This method only updates the map in memory.
-	 *
-	 * If the caller wants to attach a UTF-8 encoded string message to an
-	 * object, {@link #set(AnyObjectId, String, ObjectInserter)} is a convenient
-	 * way to encode and update a note in one step.
-	 *
-	 * @param noteOn
-	 *            the object to attach the note to. This same ObjectId can later
-	 *            be used as an argument to {@link #get(AnyObjectId)} or
-	 *            {@link #getCachedBytes(AnyObjectId, int)} to read back the
-	 *            {@code noteData}.
-	 * @param noteData
-	 *            data to associate with the note. This must be the ObjectId of
-	 *            a blob that already exists in the repository. If null the note
-	 *            will be deleted, if present.
-	 * @throws java.io.IOException
-	 *             a portion of the note space is not accessible.
-	 */
+	/// <summary>
+	/// Attach (or remove) a note on an object.
+	///
+	/// If no note exists, a new note is stored. If a note already exists for the
+	/// given object, it is replaced (or removed).
+	///
+	/// This method only updates the map in memory.
+	///
+	/// If the caller wants to attach a UTF-8 encoded string message to an
+	/// object, <see cref="NoteMap.Set"/> is a convenient
+	/// way to encode and update a note in one step.
+	/// </summary>
+	/// <param name="noteOn">
+	/// the object to attach the note to. This same ObjectId can later
+	///            be used as an argument to <see cref="NoteMap.Get"/> or
+	///            <see cref="NoteMap.GetCachedBytes"/> to read back the
+	///            <c>noteData</c>.
+	/// </param>
+	/// <param name="noteData">
+	/// data to associate with the note. This must be the ObjectId of
+	///            a blob that already exists in the repository. If null the note
+	///            will be deleted, if present.
+	/// </param>
+	/// <exception cref="System.IO.IOException">a portion of the note space is not accessible.</exception>
 	public virtual void Set(AnyObjectId noteOn, ObjectId noteData) {
 		InMemoryNoteBucket newRoot = root.Set(noteOn, noteData, reader);
 		if (newRoot == null) {
@@ -270,28 +229,29 @@ public class NoteMap : Iterable<Note> {
 		root = newRoot;
 	}
 
-	/*
-	 * Attach a note to an object.
-	 *
-	 * If no note exists, a new note is stored. If a note already exists for the
-	 * given object, it is replaced (or removed).
-	 *
-	 * @param noteOn
-	 *            the object to attach the note to. This same ObjectId can later
-	 *            be used as an argument to {@link #get(AnyObjectId)} or
-	 *            {@link #getCachedBytes(AnyObjectId, int)} to read back the
-	 *            {@code noteData}.
-	 * @param noteData
-	 *            text to store in the note. The text will be UTF-8 encoded when
-	 *            stored in the repository. If null the note will be deleted, if
-	 *            the empty string a note with the empty string will be stored.
-	 * @param ins
-	 *            inserter to write the encoded {@code noteData} out as a blob.
-	 *            The caller must ensure the inserter is flushed before the
-	 *            updated note map is made available for reading.
-	 * @throws java.io.IOException
-	 *             the note data could not be stored in the repository.
-	 */
+	/// <summary>
+	/// Attach a note to an object.
+	///
+	/// If no note exists, a new note is stored. If a note already exists for the
+	/// given object, it is replaced (or removed).
+	/// </summary>
+	/// <param name="noteOn">
+	/// the object to attach the note to. This same ObjectId can later
+	///            be used as an argument to <see cref="NoteMap.Get"/> or
+	///            <see cref="NoteMap.GetCachedBytes"/> to read back the
+	///            <c>noteData</c>.
+	/// </param>
+	/// <param name="noteData">
+	/// text to store in the note. The text will be UTF-8 encoded when
+	///            stored in the repository. If null the note will be deleted, if
+	///            the empty string a note with the empty string will be stored.
+	/// </param>
+	/// <param name="ins">
+	/// inserter to write the encoded <c>noteData</c> out as a blob.
+	///            The caller must ensure the inserter is flushed before the
+	///            updated note map is made available for reading.
+	/// </param>
+	/// <exception cref="System.IO.IOException">the note data could not be stored in the repository.</exception>
 	public virtual void Set(AnyObjectId noteOn, string noteData, ObjectInserter ins) {
 		ObjectId dataId;
 		if (noteData != null) {
@@ -304,42 +264,33 @@ public class NoteMap : Iterable<Note> {
 		Set(noteOn, dataId);
 	}
 
-	/*
-	 * Remove a note from an object.
-	 *
-	 * If no note exists, no action is performed.
-	 *
-	 * This method only updates the map in memory.
-	 *
-	 * @param noteOn
-	 *            the object to remove the note from.
-	 * @throws java.io.IOException
-	 *             a portion of the note space is not accessible.
-	 */
+	/// <summary>
+	/// Remove a note from an object.
+	///
+	/// If no note exists, no action is performed.
+	///
+	/// This method only updates the map in memory.
+	/// </summary>
+	/// <param name="noteOn">the object to remove the note from.</param>
+	/// <exception cref="System.IO.IOException">a portion of the note space is not accessible.</exception>
 	public virtual void Remove(AnyObjectId noteOn) {
 		Set(noteOn, null);
 	}
 
-	/*
-	 * Write this note map as a tree.
-	 *
-	 * @param inserter
-	 *            inserter to use when writing trees to the object database.
-	 *            Caller is responsible for flushing the inserter before trying
-	 *            to read the objects, or exposing them through a reference.
-	 * @return the top level tree.
-	 * @throws java.io.IOException
-	 *             a tree could not be written.
-	 */
+	/// <summary>Write this note map as a tree.</summary>
+	/// <param name="inserter">
+	/// inserter to use when writing trees to the object database.
+	///            Caller is responsible for flushing the inserter before trying
+	///            to read the objects, or exposing them through a reference.
+	/// </param>
+	/// <returns>the top level tree.</returns>
+	/// <exception cref="System.IO.IOException">a tree could not be written.</exception>
 	public virtual ObjectId WriteTree(ObjectInserter inserter) {
 		return root.WriteTree(inserter);
 	}
 
-	/*
-	 * Get the root note bucket
-	 *
-	 * @return the root note bucket
-	 */
+	/// <summary>Get the root note bucket</summary>
+	/// <value>the root note bucket</value>
 	internal virtual InMemoryNoteBucket Root => root;
 
 	private void Load(ObjectId rootTree) {

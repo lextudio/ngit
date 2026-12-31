@@ -11,193 +11,136 @@ namespace NGit.Internal.Storage.Dfs;
 
 using Sharpen;
 
-/*
- * Block cache table.
- */
+/// <summary>Block cache table.</summary>
 public interface DfsBlockCacheTable {
-	/*
-	 * Quickly check if the cache contains block 0 of the given stream.
-	 * <p>
-	 * This can be useful for sophisticated pre-read algorithms to quickly
-	 * determine if a file is likely already in cache, especially small
-	 * reftables which may be smaller than a typical DFS block size.
-	 *
-	 * @param key
-	 *            the file to check.
-	 * @return true if block 0 (the first block) is in the cache.
-	 */
+	/// <summary>Quickly check if the cache contains block 0 of the given stream.</summary>
+	/// <param name="key">the file to check.</param>
+	/// <returns>true if block 0 (the first block) is in the cache.</returns>
+	/// <remarks>
+	/// This can be useful for sophisticated pre-read algorithms to quickly
+	/// determine if a file is likely already in cache, especially small
+	/// reftables which may be smaller than a typical DFS block size.
+	/// </remarks>
 	bool HasBlock0(DfsStreamKey key);
 
-	/*
-	 * Look up a cached object, creating and loading it if it doesn't exist.
-	 *
-	 * @param file
-	 *            the pack that "contains" the cached object.
-	 * @param position
-	 *            offset within <code>pack</code> of the object.
-	 * @param dfsReader
-	 *            current thread's reader.
-	 * @param fileChannel
-	 *            supplier for channel to read {@code pack}.
-	 * @return the object reference.
-	 * @throws IOException
-	 *             the reference was not in the cache and could not be loaded.
-	 */
+	/// <summary>Look up a cached object, creating and loading it if it doesn't exist.</summary>
+	/// <param name="file">the pack that "contains" the cached object.</param>
+	/// <param name="position">offset within <c>pack</c> of the object.</param>
+	/// <param name="dfsReader">current thread's reader.</param>
+	/// <param name="fileChannel">supplier for channel to read <c>pack</c>.</param>
+	/// <returns>the object reference.</returns>
+	/// <exception cref="System.IO.IOException">the reference was not in the cache and could not be loaded.</exception>
 	DfsBlock GetOrLoad(BlockBasedFile file, long position, DfsReader dfsReader, DfsBlockCache.ReadableChannelSupplier fileChannel);
 
-	/*
-	 * Look up a cached object, creating and loading it if it doesn't exist.
-	 *
-	 * @param key
-	 *            the stream key of the pack.
-	 * @param position
-	 *            the position in the key. The default should be 0.
-	 * @param loader
-	 *            the function to load the reference.
-	 * @return the object reference.
-	 * @throws IOException
-	 *             the reference was not in the cache and could not be loaded.
-	 */
+	/// <summary>Look up a cached object, creating and loading it if it doesn't exist.</summary>
+	/// <param name="key">the stream key of the pack.</param>
+	/// <param name="position">the position in the key. The default should be 0.</param>
+	/// <param name="loader">the function to load the reference.</param>
+	/// <returns>the object reference.</returns>
+	/// <exception cref="System.IO.IOException">the reference was not in the cache and could not be loaded.</exception>
 	DfsBlockCache.Ref<T> GetOrLoadRef<T>(DfsStreamKey key, long position, DfsBlockCache.RefLoader<T> loader);
 
-	/*
-	 * Put a block in the block cache.
-	 *
-	 * @param v
-	 *            the block to put in the cache.
-	 */
+	/// <summary>Put a block in the block cache.</summary>
+	/// <param name="v">the block to put in the cache.</param>
 	void Put(DfsBlock v);
 
-	/*
-	 * Put a block in the block cache.
-	 *
-	 * @param key
-	 *            the stream key of the pack.
-	 * @param pos
-	 *            the position in the key.
-	 * @param size
-	 *            the size of the object.
-	 * @param v
-	 *            the object to put in the block cache.
-	 * @return the object reference.
-	 */
+	/// <summary>Put a block in the block cache.</summary>
+	/// <param name="key">the stream key of the pack.</param>
+	/// <param name="pos">the position in the key.</param>
+	/// <param name="size">the size of the object.</param>
+	/// <param name="v">the object to put in the block cache.</param>
+	/// <returns>the object reference.</returns>
 	DfsBlockCache.Ref<T> Put<T>(DfsStreamKey key, long pos, long size, T v);
 
-	/*
-	 * Put an object in the block cache.
-	 *
-	 * @param key
-	 *            the stream key of the pack.
-	 * @param size
-	 *            the size of the object.
-	 * @param v
-	 *            the object to put in the block cache.
-	 * @return the object reference.
-	 */
+	/// <summary>Put an object in the block cache.</summary>
+	/// <param name="key">the stream key of the pack.</param>
+	/// <param name="size">the size of the object.</param>
+	/// <param name="v">the object to put in the block cache.</param>
+	/// <returns>the object reference.</returns>
 	DfsBlockCache.Ref<T> PutRef<T>(DfsStreamKey key, long size, T v);
 
-	/*
-	 * Check if the block cache contains an object identified by (key,
-	 * position).
-	 *
-	 * @param key
-	 *            the stream key of the pack.
-	 * @param position
-	 *            the position in the key.
-	 * @return if the block cache contains the object identified by (key,
-	 *         position).
-	 */
+	/// <summary>
+	/// Check if the block cache contains an object identified by (key,
+	/// position).
+	/// </summary>
+	/// <param name="key">the stream key of the pack.</param>
+	/// <param name="position">the position in the key.</param>
+	/// <returns>
+	/// if the block cache contains the object identified by (key,
+	///         position).
+	/// </returns>
 	bool Contains(DfsStreamKey key, long position);
 
-	/*
-	 * Get the object identified by (key, position) from the block cache.
-	 *
-	 * @param key
-	 *            the stream key of the pack.
-	 * @param position
-	 *            the position in the key.
-	 * @return the object identified by (key, position).
-	 */
+	/// <summary>Get the object identified by (key, position) from the block cache.</summary>
+	/// <param name="key">the stream key of the pack.</param>
+	/// <param name="position">the position in the key.</param>
+	/// <returns>the object identified by (key, position).</returns>
 	T Get<T>(DfsStreamKey key, long position);
 
-	/*
-	 * Get the list of {@link BlockCacheStats} held by this cache.
-	 * <p>
-	 * The returned list has a {@link BlockCacheStats} per configured cache
-	 * table, with a minimum of 1 {@link BlockCacheStats} object returned.
-	 *
-	 * Use {@link AggregatedBlockCacheStats} to combine the results of the stats
-	 * in the list for an aggregated view of the cache's stats.
-	 *
-	 * @return the list of {@link BlockCacheStats} held by this cache.
-	 */
+	/// <summary>Get the list of <see cref="DfsBlockCacheTable.BlockCacheStats"/> held by this cache.</summary>
+	/// <returns>the list of <see cref="DfsBlockCacheTable.BlockCacheStats"/> held by this cache.</returns>
+	/// <remarks>
+	/// The returned list has a <see cref="DfsBlockCacheTable.BlockCacheStats"/> per configured cache
+	/// table, with a minimum of 1 <see cref="DfsBlockCacheTable.BlockCacheStats"/> object returned.
+	///
+	/// Use <see cref="AggregatedBlockCacheStats"/> to combine the results of the stats
+	/// in the list for an aggregated view of the cache's stats.
+	/// </remarks>
 	List<DfsBlockCacheTable.BlockCacheStats> GetBlockCacheStats();
 
-	/*
-	 * Get the name of the table.
-	 *
-	 * @return this table's name.
-	 */
+	/// <summary>Get the name of the table.</summary>
+	/// <value>this table's name.</value>
 	string Name { get; }
 
-	/*
-	 * Provides methods used with Block Cache statistics.
-	 */
+	/// <summary>Provides methods used with Block Cache statistics.</summary>
 	public interface BlockCacheStats {
-		/*
-		 * Get the name of the block cache generating this instance.
-		 *
-		 * @return this cache's name.
-		 */
+		/// <summary>Get the name of the block cache generating this instance.</summary>
+		/// <value>this cache's name.</value>
 		string Name { get; }
 
-		/*
-		 * Get total number of bytes in the cache, per pack file extension.
-		 *
-		 * @return total number of bytes in the cache, per pack file extension.
-		 */
+		/// <summary>Get total number of bytes in the cache, per pack file extension.</summary>
+		/// <value>total number of bytes in the cache, per pack file extension.</value>
 		long[] CurrentSize { get; }
 
-		/*
-		 * Get number of requests for items in the cache, per pack file
-		 * extension.
-		 *
-		 * @return the number of requests for items in the cache, per pack file
-		 *         extension.
-		 */
+		/// <summary>
+		/// Get number of requests for items in the cache, per pack file
+		/// extension.
+		/// </summary>
+		/// <value>
+		/// the number of requests for items in the cache, per pack file
+		///         extension.
+		/// </value>
 		long[] HitCount { get; }
 
-		/*
-		 * Get number of requests for items not in the cache, per pack file
-		 * extension.
-		 *
-		 * @return the number of requests for items not in the cache, per pack
-		 *         file extension.
-		 */
+		/// <summary>
+		/// Get number of requests for items not in the cache, per pack file
+		/// extension.
+		/// </summary>
+		/// <value>
+		/// the number of requests for items not in the cache, per pack
+		///         file extension.
+		/// </value>
 		long[] MissCount { get; }
 
-		/*
-		 * Get total number of requests (hit + miss), per pack file extension.
-		 *
-		 * @return total number of requests (hit + miss), per pack file
-		 *         extension.
-		 */
+		/// <summary>Get total number of requests (hit + miss), per pack file extension.</summary>
+		/// <value>
+		/// total number of requests (hit + miss), per pack file
+		///         extension.
+		/// </value>
 		long[] TotalRequestCount { get; }
 
-		/*
-		 * Get hit ratios.
-		 *
-		 * @return hit ratios.
-		 */
+		/// <summary>Get hit ratios.</summary>
+		/// <value>hit ratios.</value>
 		long[] HitRatio { get; }
 
-		/*
-		 * Get number of evictions performed due to cache being full, per pack
-		 * file extension.
-		 *
-		 * @return the number of evictions performed due to cache being full,
-		 *         per pack file extension.
-		 */
+		/// <summary>
+		/// Get number of evictions performed due to cache being full, per pack
+		/// file extension.
+		/// </summary>
+		/// <value>
+		/// the number of evictions performed due to cache being full,
+		///         per pack file extension.
+		/// </value>
 		long[] Evictions { get; }
 	}
 }

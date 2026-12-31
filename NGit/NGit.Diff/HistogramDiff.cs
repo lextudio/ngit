@@ -11,87 +11,83 @@ namespace NGit.Diff;
 
 using Sharpen;
 
-/*
- * An extended form of Bram Cohen's patience diff algorithm.
- * <p>
- * This implementation was derived by using the 4 rules that are outlined in
- * Bram Cohen's <a href="http://bramcohen.livejournal.com/73318.html">blog</a>,
- * and then was further extended to support low-occurrence common elements.
- * <p>
- * The basic idea of the algorithm is to create a histogram of occurrences for
- * each element of sequence A. Each element of sequence B is then considered in
- * turn. If the element also exists in sequence A, and has a lower occurrence
- * count, the positions are considered as a candidate for the longest common
- * subsequence (LCS). After scanning of B is complete the LCS that has the
- * lowest number of occurrences is chosen as a split point. The region is split
- * around the LCS, and the algorithm is recursively applied to the sections
- * before and after the LCS.
- * <p>
- * By always selecting a LCS position with the lowest occurrence count, this
- * algorithm behaves exactly like Bram Cohen's patience diff whenever there is a
- * unique common element available between the two sequences. When no unique
- * elements exist, the lowest occurrence element is chosen instead. This offers
- * more readable diffs than simply falling back on the standard Myers' O(ND)
- * algorithm would produce.
- * <p>
- * To prevent the algorithm from having an O(N^2) running time, an upper limit
- * on the number of unique elements in a histogram bucket is configured by
- * {@link #setMaxChainLength(int)}. If sequence A has more than this many
- * elements that hash into the same hash bucket, the algorithm passes the region
- * to {@link #setFallbackAlgorithm(DiffAlgorithm)}. If no fallback algorithm is
- * configured, the region is emitted as a replace edit.
- * <p>
- * During scanning of sequence B, any element of A that occurs more than
- * {@link #setMaxChainLength(int)} times is never considered for an LCS match
- * position, even if it is common between the two sequences. This limits the
- * number of locations in sequence A that must be considered to find the LCS,
- * and helps maintain a lower running time bound.
- * <p>
- * So long as {@link #setMaxChainLength(int)} is a small constant (such as 64),
- * the algorithm runs in O(N * D) time, where N is the sum of the input lengths
- * and D is the number of edits in the resulting EditList. If the supplied
- * {@link org.eclipse.jgit.diff.SequenceComparator} has a good hash function,
- * this implementation typically out-performs
- * {@link org.eclipse.jgit.diff.MyersDiff}, even though its theoretical running
- * time is the same.
- * <p>
- * This implementation has an internal limitation that prevents it from handling
- * sequences with more than 268,435,456 (2^28) elements.
- */
+/// <summary>An extended form of Bram Cohen's patience diff algorithm.</summary>
+/// <remarks>
+/// <para>
+/// This implementation was derived by using the 4 rules that are outlined in
+/// Bram Cohen's <see href="http://bramcohen.livejournal.com/73318.html">blog</see>,
+/// and then was further extended to support low-occurrence common elements.
+/// </para><para>
+/// The basic idea of the algorithm is to create a histogram of occurrences for
+/// each element of sequence A. Each element of sequence B is then considered in
+/// turn. If the element also exists in sequence A, and has a lower occurrence
+/// count, the positions are considered as a candidate for the longest common
+/// subsequence (LCS). After scanning of B is complete the LCS that has the
+/// lowest number of occurrences is chosen as a split point. The region is split
+/// around the LCS, and the algorithm is recursively applied to the sections
+/// before and after the LCS.
+/// </para><para>
+/// By always selecting a LCS position with the lowest occurrence count, this
+/// algorithm behaves exactly like Bram Cohen's patience diff whenever there is a
+/// unique common element available between the two sequences. When no unique
+/// elements exist, the lowest occurrence element is chosen instead. This offers
+/// more readable diffs than simply falling back on the standard Myers' O(ND)
+/// algorithm would produce.
+/// </para><para>
+/// To prevent the algorithm from having an O(N^2) running time, an upper limit
+/// on the number of unique elements in a histogram bucket is configured by
+/// <see cref="HistogramDiff.SetMaxChainLength"/>. If sequence A has more than this many
+/// elements that hash into the same hash bucket, the algorithm passes the region
+/// to <see cref="HistogramDiff.SetFallbackAlgorithm"/>. If no fallback algorithm is
+/// configured, the region is emitted as a replace edit.
+/// </para><para>
+/// During scanning of sequence B, any element of A that occurs more than
+/// <see cref="HistogramDiff.SetMaxChainLength"/> times is never considered for an LCS match
+/// position, even if it is common between the two sequences. This limits the
+/// number of locations in sequence A that must be considered to find the LCS,
+/// and helps maintain a lower running time bound.
+/// </para><para>
+/// So long as <see cref="HistogramDiff.SetMaxChainLength"/> is a small constant (such as 64),
+/// the algorithm runs in O(N * D) time, where N is the sum of the input lengths
+/// and D is the number of edits in the resulting EditList. If the supplied
+/// <see cref="SequenceComparator{S}"/> has a good hash function,
+/// this implementation typically out-performs
+/// <see cref="MyersDiff{S}"/>, even though its theoretical running
+/// time is the same.
+/// </para><para>
+/// This implementation has an internal limitation that prevents it from handling
+/// sequences with more than 268,435,456 (2^28) elements.</para>
+/// </remarks>
 public class HistogramDiff : LowLevelDiffAlgorithm {
-	/* Algorithm to use when there are too many element occurrences. */
+	/// <summary>Algorithm to use when there are too many element occurrences.</summary>
 	internal DiffAlgorithm fallback = MyersDiff.INSTANCE;
 
-	/*
-	 * Maximum number of positions to consider for a given element hash.
-	 *
-	 * All elements with the same hash are stored into a single chain. The chain
-	 * size is capped to ensure search is linear time at O(len_A + len_B) rather
-	 * than quadratic at O(len_A * len_B).
-	 */
+	/// <summary>
+	/// Maximum number of positions to consider for a given element hash.
+	///
+	/// All elements with the same hash are stored into a single chain. The chain
+	/// size is capped to ensure search is linear time at O(len_A + len_B) rather
+	/// than quadratic at O(len_A * len_B).
+	/// </summary>
 	internal int maxChainLength = 64;
 
-	/*
-	 * Set the algorithm used when there are too many element occurrences.
-	 *
-	 * @param alg
-	 *            the secondary algorithm. If null the region will be denoted as
-	 *            a single REPLACE block.
-	 */
+	/// <summary>Set the algorithm used when there are too many element occurrences.</summary>
+	/// <param name="alg">
+	/// the secondary algorithm. If null the region will be denoted as
+	///            a single REPLACE block.
+	/// </param>
 	public virtual void SetFallbackAlgorithm(DiffAlgorithm alg) {
 		fallback = alg;
 	}
 
-	/*
-	 * Maximum number of positions to consider for a given element hash.
-	 *
-	 * All elements with the same hash are stored into a single chain. The chain
-	 * size is capped to ensure search is linear time at O(len_A + len_B) rather
-	 * than quadratic at O(len_A * len_B).
-	 *
-	 * @param maxLen
-	 *            new maximum length.
-	 */
+	/// <summary>
+	/// Maximum number of positions to consider for a given element hash.
+	///
+	/// All elements with the same hash are stored into a single chain. The chain
+	/// size is capped to ensure search is linear time at O(len_A + len_B) rather
+	/// than quadratic at O(len_A * len_B).
+	/// </summary>
+	/// <param name="maxLen">new maximum length.</param>
 	public virtual void SetMaxChainLength(int maxLen) {
 		maxChainLength = maxLen;
 	}
@@ -109,7 +105,7 @@ public class HistogramDiff : LowLevelDiffAlgorithm {
 
 		internal readonly List<Edit> queue = new ArrayList<Edit>();
 
-		/* Result edits we have determined that must be made to convert a to b. */
+		/// <summary>Result edits we have determined that must be made to convert a to b.</summary>
 		internal readonly EditList edits;
 
 		internal State(HistogramDiff outer_, EditList edits, HashedSequenceComparator<S> cmp, HashedSequence<S> a, HashedSequence<S> b) {

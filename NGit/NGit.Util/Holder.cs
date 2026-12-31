@@ -43,42 +43,28 @@ namespace NGit.Util;
 
 using Sharpen;
 
-/*
- * Holder of an object.
- *
- * @param <T>
- *            the type of value held by this {@link org.eclipse.jgit.util.Holder}
- * @since 4.3
- */
+/// <summary>Holder of an object.</summary>
+/// <typeparam name="T">the type of value held by this <see cref="Holder{T}"/></typeparam>
 public class Holder<T> {
 	internal T value;
 
-	/*
-	 * <p>Constructor for Holder.</p>
-	 *
-	 * @param value
-	 *            is the initial value that is {@link #set(Object)}
-	 */
+	/// <summary>Constructor for Holder.</summary>
+	/// <param name="value">is the initial value that is <see cref="Holder{T}.Set"/></param>
 	public Holder(T value) {
 		Set(value);
 	}
 
-	/*
-	 * Get the value held by this {@link org.eclipse.jgit.util.Holder}
-	 *
-	 * @return the value held by this {@link org.eclipse.jgit.util.Holder}
-	 */
+	/// <summary>Get the value held by this <see cref="Holder{T}"/></summary>
+	/// <returns>the value held by this <see cref="Holder{T}"/></returns>
 	public virtual T Get() {
 		return value;
 	}
 
-	/*
-	 * Set a new value held by this {@link org.eclipse.jgit.util.Holder}
-	 *
-	 * @param value
-	 *            to be set as new value held by this
-	 *            {@link org.eclipse.jgit.util.Holder}
-	 */
+	/// <summary>Set a new value held by this <see cref="Holder{T}"/></summary>
+	/// <param name="value">
+	/// to be set as new value held by this
+	///            <see cref="Holder{T}"/>
+	/// </param>
 	public virtual void Set(T value) {
 		this.value = value;
 	}

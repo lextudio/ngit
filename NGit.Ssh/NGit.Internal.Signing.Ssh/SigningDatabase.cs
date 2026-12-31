@@ -13,9 +13,7 @@ using Sharpen;
 using CachingSigningKeyDatabase = NGit.Signing.Ssh.CachingSigningKeyDatabase;
 using SigningKeyDatabase = NGit.Signing.Ssh.SigningKeyDatabase;
 
-/*
- * A global {@link SigningKeyDatabase} instance.
- */
+/// <summary>A global <see cref="SigningKeyDatabase"/> instance.</summary>
 public sealed class SigningDatabase {
 	private static SigningKeyDatabase INSTANCE = new OpenSshSigningKeyDatabase();
 
@@ -23,26 +21,21 @@ public sealed class SigningDatabase {
 		// No instantiation
 	}
 
-	/*
-	 * Obtains the current instance.
-	 *
-	 * @return the global {@link SigningKeyDatabase}
-	 */
+	/// <summary>Obtains the current instance.</summary>
+	/// <returns>the global <see cref="SigningKeyDatabase"/></returns>
 	public static SigningKeyDatabase GetInstance() {
 		lock (typeof(SigningDatabase)) {
 			return INSTANCE;
 		}
 	}
 
-	/*
-	 * Sets the global {@link SigningKeyDatabase}.
-	 *
-	 * @param database
-	 *            to set; if {@code null} a default database using the OpenSSH
-	 *            allowed signers file and the OpenSSH revocation list mechanism
-	 *            is used.
-	 * @return the previously set {@link SigningKeyDatabase}
-	 */
+	/// <summary>Sets the global <see cref="SigningKeyDatabase"/>.</summary>
+	/// <param name="database">
+	/// to set; if <c>null</c> a default database using the OpenSSH
+	///            allowed signers file and the OpenSSH revocation list mechanism
+	///            is used.
+	/// </param>
+	/// <returns>the previously set <see cref="SigningKeyDatabase"/></returns>
 	public static SigningKeyDatabase SetInstance(SigningKeyDatabase database) {
 		lock (typeof(SigningDatabase)) {
 			SigningKeyDatabase previous = INSTANCE;

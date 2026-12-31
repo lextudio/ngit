@@ -16,6 +16,7 @@ using CommitGraphWriter = NGit.Internal.Storage.Commitgraph.CommitGraphWriter;
 using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
 using CoreConfig = NGit.CoreConfig;
+using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using DirCacheIterator = NGit.Dircache.DirCacheIterator;
 using FS = NGit.Util.FS;
 using FileMode = NGit.FileMode;
@@ -23,7 +24,10 @@ using FileUtils = NGit.Util.FileUtils;
 using GitAPIException = NGit.Api.Errors.GitAPIException;
 using GitTimeParser = NGit.Util.GitTimeParser;
 using GraphCommits = NGit.Internal.Storage.Commitgraph.GraphCommits;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitText = NGit.Internal.JGitText;
+using MissingObjectException = NGit.Errors.MissingObjectException;
+using NoWorkTreeException = NGit.Errors.NoWorkTreeException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using ObjectIdSet = NGit.ObjectIdSet;
@@ -48,15 +52,15 @@ using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using WorkQueue = NGit.Internal.WorkQueue;
 
-/*
- * A garbage collector for git
- * {@link org.eclipse.jgit.internal.storage.file.FileRepository}. Instances of
- * this class are not thread-safe. Don't use the same instance from multiple
- * threads.
- *
- * This class started as a copy of DfsGarbageCollector from Shawn O. Pearce
- * adapted to FileRepositories.
- */
+/// <summary>
+/// A garbage collector for git
+/// <see cref="FileRepository"/>. Instances of
+/// this class are not thread-safe. Don't use the same instance from multiple
+/// threads.
+///
+/// This class started as a copy of DfsGarbageCollector from Shawn O. Pearce
+/// adapted to FileRepositories.
+/// </summary>
 public class GC {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(GC));
 
@@ -83,13 +87,11 @@ public class GC {
 
 	private static volatile ExecutorService executor;
 
-	/*
-	 * Set the executor for running auto-gc in the background. If no executor is
-	 * set JGit's own WorkQueue will be used.
-	 *
-	 * @param e
-	 *            the executor to be used for running auto-gc
-	 */
+	/// <summary>
+	/// Set the executor for running auto-gc in the background. If no executor is
+	/// set JGit's own WorkQueue will be used.
+	/// </summary>
+	/// <param name="e">the executor to be used for running auto-gc</param>
 	public static void SetExecutor(ExecutorService e) {
 		executor = e;
 	}
@@ -112,38 +114,32 @@ public class GC {
 
 	private global::NGit.GcConfig gcConfig;
 
-	/*
-	 * the refs which existed during the last call to {@link #repack()}. This is
-	 * needed during {@link #prune(Set)} where we can optimize by looking at the
-	 * difference between the current refs and the refs which existed during
-	 * last {@link #repack()}.
-	 */
+	/// <summary>
+	/// the refs which existed during the last call to <see cref="GC.Repack"/>. This is
+	/// needed during <see cref="GC.Prune"/> where we can optimize by looking at the
+	/// difference between the current refs and the refs which existed during
+	/// last <see cref="GC.Repack"/>.
+	/// </summary>
 	private Collection<Ref> lastPackedRefs;
 
-	/*
-	 * Holds the starting time of the last repack() execution. This is needed in
-	 * prune() to inspect only those reflog entries which have been added since
-	 * last repack().
-	 */
+	/// <summary>
+	/// Holds the starting time of the last repack() execution. This is needed in
+	/// prune() to inspect only those reflog entries which have been added since
+	/// last repack().
+	/// </summary>
 	private Instant lastRepackTime = Instant.EPOCH;
 
-	/*
-	 * Whether gc should do automatic housekeeping
-	 */
+	/// <summary>Whether gc should do automatic housekeeping</summary>
 	private bool automatic;
 
-	/*
-	 * Whether to run gc in a background thread
-	 */
+	/// <summary>Whether to run gc in a background thread</summary>
 	private bool background;
 
-	/*
-	 * Creates a new garbage collector with default values. An expirationTime of
-	 * two weeks and <code>null</code> as progress monitor will be used.
-	 *
-	 * @param repo
-	 *            the repo to work on
-	 */
+	/// <summary>
+	/// Creates a new garbage collector with default values. An expirationTime of
+	/// two weeks and <c>null</c> as progress monitor will be used.
+	/// </summary>
+	/// <param name="repo">the repo to work on</param>
 	public GC(FileRepository repo) {
 		this.repo = repo;
 		this.pconfig = new PackConfig(repo);
@@ -151,36 +147,35 @@ public class GC {
 		this.gcConfig = repo.GetConfig().Get<global::NGit.GcConfig>(global::NGit.GcConfig.KEY);
 	}
 
-	/*
-	 * Runs a garbage collector on a
-	 * {@link org.eclipse.jgit.internal.storage.file.FileRepository}. It will
-	 * <ul>
-	 * <li>pack loose references into packed-refs</li>
-	 * <li>repack all reachable objects into new pack files and delete the old
-	 * pack files</li>
-	 * <li>prune all loose objects which are now reachable by packs</li>
-	 * </ul>
-	 *
-	 * If {@link #setAuto(boolean)} was set to {@code true} {@code gc} will
-	 * first check whether any housekeeping is required; if not, it exits
-	 * without performing any work.
-	 *
-	 * If {@link #setBackground(boolean)} was set to {@code true}
-	 * {@code collectGarbage} will start the gc in the background, and then
-	 * return immediately. In this case, errors will not be reported except in
-	 * gc.log.
-	 *
-	 * @return the collection of
-	 *         {@link org.eclipse.jgit.internal.storage.file.Pack}'s which are
-	 *         newly created
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @throws java.text.ParseException
-	 *             If the configuration parameter "gc.pruneexpire" couldn't be
-	 *             parsed
-	 * @throws GitAPIException
-	 *             If packing refs failed
-	 */
+	/// <summary>
+	/// Runs a garbage collector on a
+	/// <see cref="FileRepository"/>. It will
+	/// </summary>
+	/// <returns>
+	/// the collection of
+	///         <see cref="Pack"/>'s which are
+	///         newly created
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <exception cref="GitAPIException">If packing refs failed</exception>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>pack loose references into packed-refs</description></item>
+	/// <item><description>repack all reachable objects into new pack files and delete the old
+	/// pack files</description></item>
+	/// <item><description>prune all loose objects which are now reachable by packs</description></item>
+	/// </list>
+	///
+	/// If <see cref="GC.SetAuto"/> was set to <c>true</c> <c>gc</c> will
+	/// first check whether any housekeeping is required; if not, it exits
+	/// without performing any work.
+	///
+	/// If <c>setBackground(boolean)</c> was set to <c>true</c>
+	/// <c>collectGarbage</c> will start the gc in the background, and then
+	/// return immediately. In this case, errors will not be reported except in
+	/// gc.log.<para>Throws <c>java.text.ParseException</c> If the configuration parameter "gc.pruneexpire" couldn't be
+	///             parsed</para>
+	/// </remarks>
 	public virtual CompletableFuture<Collection<Pack>> Gc() {
 		if (!background) {
 			return CompletableFuture.CompletedFuture<Collection<Pack>>(DoGc());
@@ -251,13 +246,9 @@ public class GC {
 		return (executor != null) ? executor : WorkQueue.GetExecutor();
 	}
 
-	/*
-	 * Set the gc configuration.
-	 *
-	 * @param gcConfig
-	 *            the gc configuration
-	 * @return this instance
-	 */
+	/// <summary>Set the gc configuration.</summary>
+	/// <param name="gcConfig">the gc configuration</param>
+	/// <returns>this instance</returns>
 	public virtual GC SetGcConfig(global::NGit.GcConfig gcConfig) {
 		this.gcConfig = gcConfig;
 		return this;
@@ -288,21 +279,15 @@ public class GC {
 		}
 	}
 
-	/*
-	 * Loosen objects in a pack file which are not also in the newly-created
-	 * pack files.
-	 *
-	 * @param inserter
-	 *            used to insert objects
-	 * @param reader
-	 *            used to read objects
-	 * @param pack
-	 *            the pack file to loosen objects for
-	 * @param existing
-	 *            existing objects
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Loosen objects in a pack file which are not also in the newly-created
+	/// pack files.
+	/// </summary>
+	/// <param name="inserter">used to insert objects</param>
+	/// <param name="reader">used to read objects</param>
+	/// <param name="pack">the pack file to loosen objects for</param>
+	/// <param name="existing">existing objects</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private void Loosen(ObjectDirectoryInserter inserter, ObjectReader reader, Pack pack, HashSet<ObjectId> existing) {
 		foreach (PackIndex.MutableEntry entry in pack) {
 			ObjectId oid = entry.ToObjectId();
@@ -315,26 +300,22 @@ public class GC {
 		}
 	}
 
-	/*
-	 * Delete old pack files. What is 'old' is defined by specifying a set of
-	 * old pack files and a set of new pack files. Each pack file contained in
-	 * old pack files but not contained in new pack files will be deleted. If
-	 * preserveOldPacks is set, keep a copy of the pack file in the preserve
-	 * directory. If an expirationDate is set then pack files which are younger
-	 * than the expirationDate will not be deleted nor preserved.
-	 * <p>
-	 * If we're not immediately expiring loose objects, loosen any objects in
-	 * the old pack files which aren't in the new pack files.
-	 *
-	 * @param oldPacks
-	 *            old pack files
-	 * @param newPacks
-	 *            new pack files
-	 * @throws ParseException
-	 *             if an error occurred during parsing
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Delete old pack files. What is 'old' is defined by specifying a set of
+	/// old pack files and a set of new pack files. Each pack file contained in
+	/// old pack files but not contained in new pack files will be deleted. If
+	/// preserveOldPacks is set, keep a copy of the pack file in the preserve
+	/// directory. If an expirationDate is set then pack files which are younger
+	/// than the expirationDate will not be deleted nor preserved.
+	/// </summary>
+	/// <param name="oldPacks">old pack files</param>
+	/// <param name="newPacks">new pack files</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// <para>
+	/// If we're not immediately expiring loose objects, loosen any objects in
+	/// the old pack files which aren't in the new pack files.</para><para>Throws <c>ParseException</c> if an error occurred during parsing</para>
+	/// </remarks>
 	private void DeleteOldPacks(Collection<Pack> oldPacks, Collection<Pack> newPacks) {
 		HashSet<ObjectId> ids = new HashSet<ObjectId>();
 		foreach (Pack pack in newPacks) {
@@ -374,17 +355,13 @@ public class GC {
 		repo.ObjectDatabase.Close();
 	}
 
-	/*
-	 * Deletes old pack file, unless 'preserve-oldpacks' is set, in which case
-	 * it moves the pack file to the preserved directory
-	 *
-	 * @param packFile
-	 *            the packfile to delete
-	 * @param deleteOptions
-	 *            delete option flags
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Deletes old pack file, unless 'preserve-oldpacks' is set, in which case
+	/// it moves the pack file to the preserved directory
+	/// </summary>
+	/// <param name="packFile">the packfile to delete</param>
+	/// <param name="deleteOptions">delete option flags</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private void RemoveOldPack(PackFile packFile, int deleteOptions) {
 		if (!packFile.Exists()) {
 			return;
@@ -400,9 +377,7 @@ public class GC {
 		}
 	}
 
-	/*
-	 * Delete the preserved directory including all pack files within
-	 */
+	/// <summary>Delete the preserved directory including all pack files within</summary>
 	private void PrunePreserved() {
 		if (pconfig.PrunePreserved) {
 			try {
@@ -414,17 +389,15 @@ public class GC {
 		}
 	}
 
-	/*
-	 * Delete files associated with a single pack file. First try to delete the
-	 * ".pack" file because on some platforms the ".pack" file may be locked and
-	 * can't be deleted. In such a case it is better to detect this early and
-	 * give up on deleting files for this packfile. Otherwise we may delete the
-	 * ".index" file and when failing to delete the ".pack" file we are left
-	 * with a ".pack" file without a ".index" file.
-	 *
-	 * @param packFile
-	 *            the pack file to prune files for
-	 */
+	/// <summary>
+	/// Delete files associated with a single pack file. First try to delete the
+	/// ".pack" file because on some platforms the ".pack" file may be locked and
+	/// can't be deleted. In such a case it is better to detect this early and
+	/// give up on deleting files for this packfile. Otherwise we may delete the
+	/// ".index" file and when failing to delete the ".pack" file we are left
+	/// with a ".pack" file without a ".index" file.
+	/// </summary>
+	/// <param name="packFile">the pack file to prune files for</param>
 	private void PrunePack(PackFile packFile) {
 		try {
 			// Delete the .pack file first and if this fails give up on deleting
@@ -445,14 +418,12 @@ public class GC {
 		}
 	}
 
-	/*
-	 * Like "git prune-packed" this method tries to prune all loose objects
-	 * which can be found in packs. If certain objects can't be pruned (e.g.
-	 * because the filesystem delete operation fails) this is silently ignored.
-	 *
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Like "git prune-packed" this method tries to prune all loose objects
+	/// which can be found in packs. If certain objects can't be pruned (e.g.
+	/// because the filesystem delete operation fails) this is silently ignored.
+	/// </summary>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void PrunePacked() {
 		ObjectDirectory objdb = repo.ObjectDatabase;
 		Collection<Pack> packs = objdb.Packs;
@@ -505,19 +476,17 @@ public class GC {
 		}
 	}
 
-	/*
-	 * Like "git prune" this method tries to prune all loose objects which are
-	 * unreferenced. If certain objects can't be pruned (e.g. because the
-	 * filesystem delete operation fails) this is silently ignored.
-	 *
-	 * @param objectsToKeep
-	 *            a set of objects which should explicitly not be pruned
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @throws java.text.ParseException
-	 *             If the configuration parameter "gc.pruneexpire" couldn't be
-	 *             parsed
-	 */
+	/// <summary>
+	/// Like "git prune" this method tries to prune all loose objects which are
+	/// unreferenced. If certain objects can't be pruned (e.g. because the
+	/// filesystem delete operation fails) this is silently ignored.
+	/// </summary>
+	/// <param name="objectsToKeep">a set of objects which should explicitly not be pruned</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// Throws <c>java.text.ParseException</c> If the configuration parameter "gc.pruneexpire" couldn't be
+	///             parsed
+	/// </remarks>
 	public virtual void Prune(Set<ObjectId> objectsToKeep) {
 		long expireDate = GetExpireDate();
 		// Collect all loose objects which are old enough, not referenced from
@@ -703,28 +672,19 @@ public class GC {
 		return packExpire != null ? packExpire.ToEpochMilli() : Long.MAX_VALUE;
 	}
 
-	/*
-	 * Get the gc configuration.
-	 *
-	 * @return the gc configuration.
-	 */
+	/// <summary>Get the gc configuration.</summary>
+	/// <value>the gc configuration.</value>
 	public virtual global::NGit.GcConfig GcConfig => gcConfig;
 
-	/*
-	 * Remove all entries from a map which key is the id of an object referenced
-	 * by the given ObjectWalk
-	 *
-	 * @param id2File
-	 *            mapping objectIds to files
-	 * @param w
-	 *            used to walk objects
-	 * @throws MissingObjectException
-	 *             if an object is missing
-	 * @throws IncorrectObjectTypeException
-	 *             if an object has an unexpected tyoe
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Remove all entries from a map which key is the id of an object referenced
+	/// by the given ObjectWalk
+	/// </summary>
+	/// <param name="id2File">mapping objectIds to files</param>
+	/// <param name="w">used to walk objects</param>
+	/// <exception cref="MissingObjectException">if an object is missing</exception>
+	/// <exception cref="IncorrectObjectTypeException">if an object has an unexpected tyoe</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private void RemoveReferenced(Map<ObjectId, File> id2File, ObjectWalk w) {
 		RevObject ro = w.Next();
 		while (ro != null) {
@@ -754,20 +714,20 @@ public class GC {
 		return !r2.IsSymbolic && Objects.Equals(r1.ObjectId, r2.ObjectId);
 	}
 
-	/*
-	 * Packs all objects which reachable from any of the heads into one pack
-	 * file. Additionally all objects which are not reachable from any head but
-	 * which are reachable from any of the other refs (e.g. tags), special refs
-	 * (e.g. FETCH_HEAD) or index are packed into a separate pack file. Objects
-	 * included in pack files which have a .keep file associated are never
-	 * repacked. All old pack files which existed before are deleted.
-	 *
-	 * @return a collection of the newly created pack files
-	 * @throws java.io.IOException
-	 *             when during reading of refs, index, packfiles, objects,
-	 *             reflog-entries or during writing to the packfiles
-	 *             {@link java.io.IOException} occurs
-	 */
+	/// <summary>
+	/// Packs all objects which reachable from any of the heads into one pack
+	/// file. Additionally all objects which are not reachable from any head but
+	/// which are reachable from any of the other refs (e.g. tags), special refs
+	/// (e.g. FETCH_HEAD) or index are packed into a separate pack file. Objects
+	/// included in pack files which have a .keep file associated are never
+	/// repacked. All old pack files which existed before are deleted.
+	/// </summary>
+	/// <returns>a collection of the newly created pack files</returns>
+	/// <exception cref="System.IO.IOException">
+	/// when during reading of refs, index, packfiles, objects,
+	///             reflog-entries or during writing to the packfiles
+	///             <see cref="System.IO.IOException"/> occurs
+	/// </exception>
 	public virtual Collection<Pack> Repack() {
 		Collection<Pack> toBeDeleted = repo.ObjectDatabase.Packs;
 		Instant time = SystemReader.GetInstance().Now();
@@ -868,15 +828,12 @@ public class GC {
 		return objectIds;
 	}
 
-	/*
-	 * Generate a new commit-graph file when 'core.commitGraph' is true.
-	 *
-	 * @param wants
-	 *            the list of wanted objects, writer walks commits starting at
-	 *            these. Must not be {@code null}.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Generate a new commit-graph file when 'core.commitGraph' is true.</summary>
+	/// <param name="wants">
+	/// the list of wanted objects, writer walks commits starting at
+	///            these. Must not be <c>null</c>.
+	/// </param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	internal virtual void WriteCommitGraph<T0_>(Set<T0_> wants) where T0_ : ObjectId {
 		if (!repo.GetConfig().Get<CoreConfig>(CoreConfig.KEY).EnableCommitGraph()) {
 			return;
@@ -940,20 +897,14 @@ public class GC {
 		}
 	}
 
-	/*
-	 * If {@code true}, will rewrite the commit-graph file when gc is run.
-	 *
-	 * @return true if commit-graph should be written. Default is {@code false}.
-	 */
+	/// <summary>If <c>true</c>, will rewrite the commit-graph file when gc is run.</summary>
+	/// <returns>true if commit-graph should be written. Default is <c>false</c>.</returns>
 	internal virtual bool ShouldWriteCommitGraphWhenGc() {
 		return repo.GetConfig().GetBoolean(ConfigConstants.CONFIG_GC_SECTION, ConfigConstants.CONFIG_KEY_WRITE_COMMIT_GRAPH, DEFAULT_WRITE_COMMIT_GRAPH);
 	}
 
-	/*
-	 * If {@code true}, generates bloom filter in the commit-graph file.
-	 *
-	 * @return true if bloom filter should be written. Default is {@code false}.
-	 */
+	/// <summary>If <c>true</c>, generates bloom filter in the commit-graph file.</summary>
+	/// <returns>true if bloom filter should be written. Default is <c>false</c>.</returns>
 	internal virtual bool ShouldWriteBloomFilter() {
 		return repo.GetConfig().GetBoolean(ConfigConstants.CONFIG_GC_SECTION, ConfigConstants.CONFIG_KEY_WRITE_CHANGED_PATHS, DEFAULT_WRITE_BLOOM_FILTER);
 	}
@@ -1034,13 +985,11 @@ public class GC {
 		}
 	}
 
-	/*
-	 * Deletes orphans
-	 * <p>
-	 * A file is considered an orphan if it is some type of index file, but
-	 * there is not a corresponding pack or keep file present in the directory.
-	 * </p>
-	 */
+	/// <summary>Deletes orphans</summary>
+	/// <remarks>
+	/// A file is considered an orphan if it is some type of index file, but
+	/// there is not a corresponding pack or keep file present in the directory.
+	/// </remarks>
 	private void DeleteOrphans() {
 		Path packDir = repo.ObjectDatabase.PackDirectory.ToPath();
 		List<PackFile> childFiles;
@@ -1103,16 +1052,13 @@ public class GC {
 		}
 	}
 
-	/*
-	 * @param ref
-	 *            the ref which log should be inspected
-	 * @param minTime
-	 *            only reflog entries equal or younger than this time are
-	 *            processed
-	 * @return the {@link ObjectId}s contained in the reflog
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <param name="ref">the ref which log should be inspected</param>
+	/// <param name="minTime">
+	/// only reflog entries equal or younger than this time are
+	///            processed
+	/// </param>
+	/// <returns>the <see cref="ObjectId"/>s contained in the reflog</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private Set<ObjectId> ListRefLogObjects(Ref @ref, Instant minTime) {
 		ReflogReader reflogReader = repo.RefDatabase.GetReflogReader(@ref);
 		List<ReflogEntry> rlEntries = reflogReader.GetReverseEntries();
@@ -1136,18 +1082,16 @@ public class GC {
 		return ret;
 	}
 
-	/*
-	 * Returns a collection of all refs and additional refs.
-	 *
-	 * Additional refs which don't start with "refs/" are not returned because
-	 * they should not save objects from being garbage collected. Examples for
-	 * such references are ORIG_HEAD, MERGE_HEAD, FETCH_HEAD and
-	 * CHERRY_PICK_HEAD.
-	 *
-	 * @return a collection of refs pointing to live objects.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Returns a collection of all refs and additional refs.
+	///
+	/// Additional refs which don't start with "refs/" are not returned because
+	/// they should not save objects from being garbage collected. Examples for
+	/// such references are ORIG_HEAD, MERGE_HEAD, FETCH_HEAD and
+	/// CHERRY_PICK_HEAD.
+	/// </summary>
+	/// <value>a collection of refs pointing to live objects.</value>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private Collection<Ref> AllRefs {
 		get {
 			RefDatabase refdb = repo.RefDatabase;
@@ -1169,18 +1113,14 @@ public class GC {
 		}
 	}
 
-	/*
-	 * Return a list of those objects in the index which differ from whats in
-	 * HEAD
-	 *
-	 * @return a set of ObjectIds of changed objects in the index
-	 * @throws IOException
-	 *             if an IO error occurred
-	 * @throws CorruptObjectException
-	 *             if an object is corrupt
-	 * @throws NoWorkTreeException
-	 *             if the repository has no working directory
-	 */
+	/// <summary>
+	/// Return a list of those objects in the index which differ from whats in
+	/// HEAD
+	/// </summary>
+	/// <returns>a set of ObjectIds of changed objects in the index</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <exception cref="CorruptObjectException">if an object is corrupt</exception>
+	/// <exception cref="NoWorkTreeException">if the repository has no working directory</exception>
 	private Set<ObjectId> ListNonHEADIndexObjects() {
 		if (repo.IsBare) {
 			return Collections.EmptySet<ObjectId>();
@@ -1396,11 +1336,8 @@ public class GC {
 		}
 	}
 
-	/*
-	 * Define whether to include objects in `.keep` files when repacking.
-	 *
-	 * @param packKeptObjects Whether to include objects in `.keep` files when repacking.
-	 */
+	/// <summary>Define whether to include objects in `.keep` files when repacking.</summary>
+	/// <param name="packKeptObjects">Whether to include objects in `.keep` files when repacking.</param>
 	public virtual void SetPackKeptObjects(bool packKeptObjects) {
 		this.packKeptObjects = Boolean.ValueOf(packKeptObjects);
 	}
@@ -1409,68 +1346,52 @@ public class GC {
 		return Optional.OfNullable<bool?>(packKeptObjects).OrElse(pconfig.IsPackKeptObjects).Value;
 	}
 
-	/*
-	 * A class holding statistical data for a FileRepository regarding how many
-	 * objects are stored as loose or packed objects
-	 */
+	/// <summary>
+	/// A class holding statistical data for a FileRepository regarding how many
+	/// objects are stored as loose or packed objects
+	/// </summary>
 	public class RepoStatistics {
-		/*
-		 * The number of objects stored in pack files. If the same object is
-		 * stored in multiple pack files then it is counted as often as it
-		 * occurs in pack files.
-		 */
+		/// <summary>
+		/// The number of objects stored in pack files. If the same object is
+		/// stored in multiple pack files then it is counted as often as it
+		/// occurs in pack files.
+		/// </summary>
 		public long numberOfPackedObjects;
 
-		/*
-		 * The number of pack files
-		 */
+		/// <summary>The number of pack files</summary>
 		public long numberOfPackFiles;
 
-		/*
-		 * The number of pack files that were created since the last bitmap
-		 * generation.
-		 */
+		/// <summary>
+		/// The number of pack files that were created since the last bitmap
+		/// generation.
+		/// </summary>
 		public long numberOfPackFilesSinceBitmap;
 
-		/*
-		 * The number of objects stored in pack files and as loose object
-		 * created after the last bitmap generation.
-		 */
+		/// <summary>
+		/// The number of objects stored in pack files and as loose object
+		/// created after the last bitmap generation.
+		/// </summary>
 		public long numberOfObjectsSinceBitmap;
 
-		/*
-		 * The number of objects stored as loose objects.
-		 */
+		/// <summary>The number of objects stored as loose objects.</summary>
 		public long numberOfLooseObjects;
 
-		/*
-		 * The sum of the sizes of all files used to persist loose objects.
-		 */
+		/// <summary>The sum of the sizes of all files used to persist loose objects.</summary>
 		public long sizeOfLooseObjects;
 
-		/*
-		 * The sum of the sizes of all pack files.
-		 */
+		/// <summary>The sum of the sizes of all pack files.</summary>
 		public long sizeOfPackedObjects;
 
-		/*
-		 * The number of loose refs.
-		 */
+		/// <summary>The number of loose refs.</summary>
 		public long numberOfLooseRefs;
 
-		/*
-		 * The number of refs stored in pack files.
-		 */
+		/// <summary>The number of refs stored in pack files.</summary>
 		public long numberOfPackedRefs;
 
-		/*
-		 * The number of bitmaps in the bitmap indices.
-		 */
+		/// <summary>The number of bitmaps in the bitmap indices.</summary>
 		public long numberOfBitmaps;
 
-		/*
-		 * The number of objects in the size-index of the packs
-		 */
+		/// <summary>The number of objects in the size-index of the packs</summary>
 		public long numberOfSizeIndexedObjects;
 
 		public override string ToString() {
@@ -1498,13 +1419,9 @@ public class GC {
 		}
 	}
 
-	/*
-	 * Returns information about objects and pack files for a FileRepository.
-	 *
-	 * @return information about objects and pack files for a FileRepository
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Returns information about objects and pack files for a FileRepository.</summary>
+	/// <returns>information about objects and pack files for a FileRepository</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual GC.RepoStatistics GetStatistics() {
 		GC.RepoStatistics ret = new GC.RepoStatistics();
 		Collection<Pack> packs = repo.ObjectDatabase.Packs;
@@ -1562,199 +1479,183 @@ public class GC {
 		return ret;
 	}
 
-	/*
-	 * Set the progress monitor used for garbage collection methods.
-	 *
-	 * @param pm a {@link org.eclipse.jgit.lib.ProgressMonitor} object.
-	 * @return this
-	 */
+	/// <summary>Set the progress monitor used for garbage collection methods.</summary>
+	/// <param name="pm">a <see cref="ProgressMonitor"/> object.</param>
+	/// <returns>this</returns>
 	public virtual GC SetProgressMonitor(ProgressMonitor pm) {
 		this.pm = (pm == null) ? NullProgressMonitor.INSTANCE : pm;
 		return this;
 	}
 
-	/*
-	 * During gc() or prune() each unreferenced, loose object which has been
-	 * created or modified in the last <code>expireAgeMillis</code> milliseconds
-	 * will not be pruned. Only older objects may be pruned. If set to 0 then
-	 * every object is a candidate for pruning.
-	 *
-	 * @param expireAgeMillis
-	 *            minimal age of objects to be pruned in milliseconds.
-	 * @deprecated use {@link #setExpireAge(Duration)} instead
-	 */
+	/// <summary>
+	/// During gc() or prune() each unreferenced, loose object which has been
+	/// created or modified in the last <c>expireAgeMillis</c> milliseconds
+	/// will not be pruned. Only older objects may be pruned. If set to 0 then
+	/// every object is a candidate for pruning.
+	/// </summary>
+	/// <param name="expireAgeMillis">minimal age of objects to be pruned in milliseconds.</param>
+	/// <remarks>Deprecated. use <see cref="GC.SetExpireAge"/> instead</remarks>
 	public virtual void SetExpireAgeMillis(long expireAgeMillis) {
 		this.expireAge = expireAgeMillis < 0 ? null : Duration.OfMillis(expireAgeMillis);
 		expire = null;
 	}
 
-	/*
-	 * During gc() or prune() each unreferenced, loose object which has been
-	 * created or modified within the last <code>expireAge</code> duration will
-	 * not be pruned. Only older objects may be pruned. If set to
-	 * {@link Duration#ZERO} then every object is a candidate for pruning.
-	 *
-	 * @param expireAge
-	 *            minimal age of objects to be pruned, or {@code null} to reset
-	 *            to the configured default
-	 * @since 8.0
-	 */
+	/// <summary>
+	/// During gc() or prune() each unreferenced, loose object which has been
+	/// created or modified within the last <c>expireAge</c> duration will
+	/// not be pruned. Only older objects may be pruned. If set to
+	/// <c>Duration.ZERO</c> then every object is a candidate for pruning.
+	/// </summary>
+	/// <param name="expireAge">
+	/// minimal age of objects to be pruned, or <c>null</c> to reset
+	///            to the configured default
+	/// </param>
 	public virtual void SetExpireAge(Duration expireAge) {
 		this.expireAge = expireAge;
 		expire = null;
 	}
 
-	/*
-	 * During gc() or prune() packfiles which are created or modified in the
-	 * last <code>packExpireAgeMillis</code> milliseconds will not be deleted.
-	 * Only older packfiles may be deleted. If set to 0 then every packfile is a
-	 * candidate for deletion.
-	 *
-	 * @param packExpireAgeMillis
-	 *            minimal age of packfiles to be deleted in milliseconds.
-	 * @deprecated use {@link #setPackExpireAge(Duration)} instead
-	 */
+	/// <summary>
+	/// During gc() or prune() packfiles which are created or modified in the
+	/// last <c>packExpireAgeMillis</c> milliseconds will not be deleted.
+	/// Only older packfiles may be deleted. If set to 0 then every packfile is a
+	/// candidate for deletion.
+	/// </summary>
+	/// <param name="packExpireAgeMillis">minimal age of packfiles to be deleted in milliseconds.</param>
+	/// <remarks>Deprecated. use <see cref="GC.SetPackExpireAge"/> instead</remarks>
 	public virtual void SetPackExpireAgeMillis(long packExpireAgeMillis) {
 		this.packExpireAge = packExpireAgeMillis < 0 ? null : Duration.OfMillis(packExpireAgeMillis);
 		packExpire = null;
 	}
 
-	/*
-	 * During gc() or prune() packfiles which are created or modified within the
-	 * last <code>packExpireAge</code> duration will not be deleted. Only older
-	 * packfiles may be deleted. If set to {@link Duration#ZERO} then every
-	 * packfile is a candidate for deletion.
-	 *
-	 * @param packExpireAge
-	 *            minimal age of packfiles to be deleted, or {@code null} to
-	 *            reset to the configured default
-	 * @since 8.0
-	 */
+	/// <summary>
+	/// During gc() or prune() packfiles which are created or modified within the
+	/// last <c>packExpireAge</c> duration will not be deleted. Only older
+	/// packfiles may be deleted. If set to <c>Duration.ZERO</c> then every
+	/// packfile is a candidate for deletion.
+	/// </summary>
+	/// <param name="packExpireAge">
+	/// minimal age of packfiles to be deleted, or <c>null</c> to
+	///            reset to the configured default
+	/// </param>
 	public virtual void SetPackExpireAge(Duration packExpireAge) {
 		this.packExpireAge = packExpireAge;
 		packExpire = null;
 	}
 
-	/*
-	 * Set the PackConfig used when (re-)writing packfiles. This allows to
-	 * influence how packs are written and to implement something similar to
-	 * "git gc --aggressive"
-	 *
-	 * @param pconfig
-	 *            the {@link org.eclipse.jgit.storage.pack.PackConfig} used when
-	 *            writing packs
-	 */
+	/// <summary>
+	/// Set the PackConfig used when (re-)writing packfiles. This allows to
+	/// influence how packs are written and to implement something similar to
+	/// "git gc --aggressive"
+	/// </summary>
+	/// <param name="pconfig">
+	/// the <see cref="PackConfig"/> used when
+	///            writing packs
+	/// </param>
 	public virtual void SetPackConfig(PackConfig pconfig) {
 		this.pconfig = pconfig;
 	}
 
-	/*
-	 * During gc() or prune() each unreferenced, loose object which has been
-	 * created or modified after or at <code>expire</code> will not be pruned.
-	 * Only older objects may be pruned. If set to null then every object is a
-	 * candidate for pruning.
-	 *
-	 * @param expire
-	 *            instant in time which defines object expiration objects with
-	 *            modification time before this instant are expired objects with
-	 *            modification time newer or equal to this instant are not
-	 *            expired
-	 * @deprecated use {@link #setExpire(Instant)} instead
-	 */
+	/// <summary>
+	/// During gc() or prune() each unreferenced, loose object which has been
+	/// created or modified after or at <c>expire</c> will not be pruned.
+	/// Only older objects may be pruned. If set to null then every object is a
+	/// candidate for pruning.
+	/// </summary>
+	/// <param name="expire">
+	/// instant in time which defines object expiration objects with
+	///            modification time before this instant are expired objects with
+	///            modification time newer or equal to this instant are not
+	///            expired
+	/// </param>
+	/// <remarks>Deprecated. use <see cref="GC.SetExpire"/> instead</remarks>
 	public virtual void SetExpire(Date expire) {
 		this.expire = expire.ToInstant();
 		expireAge = null;
 	}
 
-	/*
-	 * During gc() or prune() each unreferenced, loose object which has been
-	 * created or modified after or at <code>expire</code> will not be pruned.
-	 * Only older objects may be pruned. If set to null then every object is a
-	 * candidate for pruning.
-	 *
-	 * @param expire
-	 *            instant in time which defines object expiration objects with
-	 *            modification time before this instant are expired objects with
-	 *            modification time newer or equal to this instant are not
-	 *            expired
-	 */
+	/// <summary>
+	/// During gc() or prune() each unreferenced, loose object which has been
+	/// created or modified after or at <c>expire</c> will not be pruned.
+	/// Only older objects may be pruned. If set to null then every object is a
+	/// candidate for pruning.
+	/// </summary>
+	/// <param name="expire">
+	/// instant in time which defines object expiration objects with
+	///            modification time before this instant are expired objects with
+	///            modification time newer or equal to this instant are not
+	///            expired
+	/// </param>
 	public virtual void SetExpire(Instant expire) {
 		this.expire = expire;
 		expireAge = null;
 	}
 
-	/*
-	 * During gc() or prune() packfiles which are created or modified after or
-	 * at <code>packExpire</code> will not be deleted. Only older packfiles may
-	 * be deleted. If set to null then every packfile is a candidate for
-	 * deletion.
-	 *
-	 * @param packExpire
-	 *            instant in time which defines packfile expiration
-	 * @deprecated use {@link #setPackExpire(Instant)} instead
-	 */
+	/// <summary>
+	/// During gc() or prune() packfiles which are created or modified after or
+	/// at <c>packExpire</c> will not be deleted. Only older packfiles may
+	/// be deleted. If set to null then every packfile is a candidate for
+	/// deletion.
+	/// </summary>
+	/// <param name="packExpire">instant in time which defines packfile expiration</param>
+	/// <remarks>Deprecated. use <see cref="GC.SetPackExpire"/> instead</remarks>
 	public virtual void SetPackExpire(Date packExpire) {
 		this.packExpire = packExpire.ToInstant();
 		packExpireAge = null;
 	}
 
-	/*
-	 * During gc() or prune() packfiles which are created or modified after or
-	 * at <code>packExpire</code> will not be deleted. Only older packfiles may
-	 * be deleted. If set to null then every packfile is a candidate for
-	 * deletion.
-	 *
-	 * @param packExpire
-	 *            instant in time which defines packfile expiration
-	 */
+	/// <summary>
+	/// During gc() or prune() packfiles which are created or modified after or
+	/// at <c>packExpire</c> will not be deleted. Only older packfiles may
+	/// be deleted. If set to null then every packfile is a candidate for
+	/// deletion.
+	/// </summary>
+	/// <param name="packExpire">instant in time which defines packfile expiration</param>
 	public virtual void SetPackExpire(Instant packExpire) {
 		this.packExpire = packExpire;
 		packExpireAge = null;
 	}
 
-	/*
-	 * Set the {@code gc --auto} option.
-	 *
-	 * With this option, gc checks whether any housekeeping is required; if not,
-	 * it exits without performing any work. Some JGit commands run
-	 * {@code gc --auto} after performing operations that could create many
-	 * loose objects.
-	 * <p>
-	 * Housekeeping is required if there are too many loose objects or too many
-	 * packs in the repository. If the number of loose objects exceeds the value
-	 * of the gc.auto option JGit GC consolidates all existing packs into a
-	 * single pack (equivalent to {@code -A} option), whereas git-core would
-	 * combine all loose objects into a single pack using {@code repack -d -l}.
-	 * Setting the value of {@code gc.auto} to 0 disables automatic packing of
-	 * loose objects.
-	 * <p>
-	 * If the number of packs exceeds the value of {@code gc.autoPackLimit},
-	 * then existing packs (except those marked with a .keep file) are
-	 * consolidated into a single pack by using the {@code -A} option of repack.
-	 * Setting {@code gc.autoPackLimit} to 0 disables automatic consolidation of
-	 * packs.
-	 * <p>
-	 * Like git the following jgit commands run auto gc:
-	 * <ul>
-	 * <li>fetch</li>
-	 * <li>merge</li>
-	 * <li>rebase</li>
-	 * <li>receive-pack</li>
-	 * </ul>
-	 * The auto gc for receive-pack can be suppressed by setting the config
-	 * option {@code receive.autogc = false}
-	 *
-	 * @param auto
-	 *            defines whether gc should do automatic housekeeping
-	 */
+	/// <summary>
+	/// Set the <c>gc --auto</c> option.
+	///
+	/// With this option, gc checks whether any housekeeping is required; if not,
+	/// it exits without performing any work. Some JGit commands run
+	/// <c>gc --auto</c> after performing operations that could create many
+	/// loose objects.
+	/// </summary>
+	/// <param name="auto">defines whether gc should do automatic housekeeping</param>
+	/// <remarks>
+	/// <para>
+	/// Housekeeping is required if there are too many loose objects or too many
+	/// packs in the repository. If the number of loose objects exceeds the value
+	/// of the gc.auto option JGit GC consolidates all existing packs into a
+	/// single pack (equivalent to <c>-A</c> option), whereas git-core would
+	/// combine all loose objects into a single pack using <c>repack -d -l</c>.
+	/// Setting the value of <c>gc.auto</c> to 0 disables automatic packing of
+	/// loose objects.
+	/// </para><para>
+	/// If the number of packs exceeds the value of <c>gc.autoPackLimit</c>,
+	/// then existing packs (except those marked with a .keep file) are
+	/// consolidated into a single pack by using the <c>-A</c> option of repack.
+	/// Setting <c>gc.autoPackLimit</c> to 0 disables automatic consolidation of
+	/// packs.
+	/// </para><para>
+	/// Like git the following jgit commands run auto gc:
+	/// </para><list type="bullet">
+	/// <item><description>fetch</description></item>
+	/// <item><description>merge</description></item>
+	/// <item><description>rebase</description></item>
+	/// <item><description>receive-pack</description></item>
+	/// </list>
+	/// The auto gc for receive-pack can be suppressed by setting the config
+	/// option <c>receive.autogc = false</c>
+	/// </remarks>
 	public virtual void SetAuto(bool auto) {
 		this.automatic = auto;
 	}
 
-	/*
-	 * @param background
-	 *            whether to run the gc in a background thread.
-	 */
+	/// <param name="background">whether to run the gc in a background thread.</param>
 	internal virtual void SetBackground(bool background) {
 		this.background = background;
 	}
@@ -1775,12 +1676,11 @@ public class GC {
 		// method needs to be implemented
 	}
 
-	/*
-	 * Whether number of packs exceeds gc.autopacklimit
-	 *
-	 * @return {@code true} if number of packs &gt; gc.autopacklimit (default
-	 *         50)
-	 */
+	/// <summary>Whether number of packs exceeds gc.autopacklimit</summary>
+	/// <returns>
+	/// <c>true</c> if number of packs &gt; gc.autopacklimit (default
+	///         50)
+	/// </returns>
 	internal virtual bool TooManyPacks() {
 		int autopacklimit = repo.GetConfig().GetInt(ConfigConstants.CONFIG_GC_SECTION, ConfigConstants.CONFIG_KEY_AUTOPACKLIMIT, DEFAULT_AUTOPACKLIMIT);
 		if (autopacklimit <= 0) {
@@ -1791,13 +1691,14 @@ public class GC {
 		return repo.ObjectDatabase.Packs.Size() > (autopacklimit + 1);
 	}
 
-	/*
-	 * Quickly estimate number of loose objects, SHA1 is distributed evenly so
-	 * counting objects in one directory (bucket 17) is sufficient
-	 *
-	 * @return {@code true} if number of loose objects &gt; gc.auto (default
-	 *         6700)
-	 */
+	/// <summary>
+	/// Quickly estimate number of loose objects, SHA1 is distributed evenly so
+	/// counting objects in one directory (bucket 17) is sufficient
+	/// </summary>
+	/// <returns>
+	/// <c>true</c> if number of loose objects &gt; gc.auto (default
+	///         6700)
+	/// </returns>
 	internal virtual bool TooManyLooseObjects() {
 		int auto = GetLooseObjectLimit();
 		if (auto <= 0) {

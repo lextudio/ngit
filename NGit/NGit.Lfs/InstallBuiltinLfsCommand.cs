@@ -19,12 +19,10 @@ using Repository = NGit.Repository;
 using StoredConfig = NGit.StoredConfig;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * Installs all required LFS properties for the current user, analogous to 'git
- * lfs install', but defaulting to using JGit builtin hooks.
- *
- * @since 4.11
- */
+/// <summary>
+/// Installs all required LFS properties for the current user, analogous to 'git
+/// lfs install', but defaulting to using JGit builtin hooks.
+/// </summary>
 public class InstallBuiltinLfsCommand : LfsFactory.LfsInstallCommand {
 	private static readonly string[] ARGS_USER = new string[] { "lfs", "install" };
 
@@ -34,18 +32,15 @@ public class InstallBuiltinLfsCommand : LfsFactory.LfsInstallCommand {
 	//$NON-NLS-1$
 	private Repository repository;
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * @throws IOException
-	 *             if an I/O error occurs while accessing a git config or
-	 *             executing {@code git lfs install} in an external process
-	 * @throws InvalidConfigurationException
-	 *             if a git configuration is invalid
-	 * @throws InterruptedException
-	 *             if the current thread is interrupted while waiting for the
-	 *             {@code git lfs install} executed in an external process
-	 */
+	/// <exception cref="System.IO.IOException">
+	/// if an I/O error occurs while accessing a git config or
+	///             executing <c>git lfs install</c> in an external process
+	/// </exception>
+	/// <exception cref="InvalidConfigurationException">if a git configuration is invalid</exception>
+	/// <exception cref="System.Threading.ThreadInterruptedException">
+	/// if the current thread is interrupted while waiting for the
+	///             <c>git lfs install</c> executed in an external process
+	/// </exception>
 	public virtual object Call() {
 		StoredConfig cfg = null;
 		if (repository == null) {
@@ -72,14 +67,12 @@ public class InstallBuiltinLfsCommand : LfsFactory.LfsInstallCommand {
 		return null;
 	}
 
-	/*
-	 * Set the repository to install LFS for
-	 *
-	 * @param repo
-	 *            the repository to install LFS into locally instead of the user
-	 *            configuration
-	 * @return this command
-	 */
+	/// <summary>Set the repository to install LFS for</summary>
+	/// <param name="repo">
+	/// the repository to install LFS into locally instead of the user
+	///            configuration
+	/// </param>
+	/// <returns>this command</returns>
 	public virtual LfsFactory.LfsInstallCommand SetRepository(Repository repo) {
 		this.repository = repo;
 		return this;

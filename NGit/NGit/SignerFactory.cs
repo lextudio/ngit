@@ -11,24 +11,16 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * A factory for {@link Signer}s.
- *
- * @since 7.0
- */
+/// <summary>A factory for <see cref="Signer"/>s.</summary>
 public interface SignerFactory {
-	/*
-	 * Tells what kind of {@link Signer} this factory creates.
-	 *
-	 * @return the {@link GpgConfig.GpgFormat} of the signer
-	 */
+	/// <summary>Tells what kind of <see cref="Signer"/> this factory creates.</summary>
+	/// <value>the <see cref="GpgConfig.GpgFormat"/> of the signer</value>
 	GpgConfig.GpgFormat Type { get; }
 
-	/*
-	 * Creates a new instance of a {@link Signer} that can produce signatures of
-	 * type {@link #getType()}.
-	 *
-	 * @return a new {@link Signer}
-	 */
+	/// <summary>
+	/// Creates a new instance of a <see cref="Signer"/> that can produce signatures of
+	/// type <see cref="SignerFactory.Type"/>.
+	/// </summary>
+	/// <returns>a new <see cref="Signer"/></returns>
 	Signer Create();
 }

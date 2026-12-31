@@ -24,12 +24,8 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Add object notes.
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-notes.html"
- *      >Git documentation about Notes</a>
- */
+/// <summary>Add object notes.</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-notes.html"/>
 public class AddNoteCommand : GitCommand<Note> {
 	private RevObject id;
 
@@ -37,12 +33,8 @@ public class AddNoteCommand : GitCommand<Note> {
 
 	private string notesRef = Constants.R_NOTES_COMMITS;
 
-	/*
-	 * Constructor for AddNoteCommand
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for AddNoteCommand</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal AddNoteCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
@@ -71,27 +63,21 @@ public class AddNoteCommand : GitCommand<Note> {
 		}
 	}
 
-	/*
-	 * Sets the object id of object you want a note on. If the object already
-	 * has a note, the existing note will be replaced.
-	 *
-	 * @param id
-	 *            a {@link org.eclipse.jgit.revwalk.RevObject}
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Sets the object id of object you want a note on. If the object already
+	/// has a note, the existing note will be replaced.
+	/// </summary>
+	/// <param name="id">a <see cref="RevObject"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual AddNoteCommand SetObjectId(RevObject id) {
 		CheckCallable();
 		this.id = id;
 		return this;
 	}
 
-	/*
-	 * Set the notes message
-	 *
-	 * @param message
-	 *            the notes message used when adding a note
-	 * @return {@code this}
-	 */
+	/// <summary>Set the notes message</summary>
+	/// <param name="message">the notes message used when adding a note</param>
+	/// <returns><c>this</c></returns>
 	public virtual AddNoteCommand SetMessage(string message) {
 		CheckCallable();
 		this.message = message;
@@ -121,16 +107,14 @@ public class AddNoteCommand : GitCommand<Note> {
 		refUpdate.Update(walk);
 	}
 
-	/*
-	 * Set name of a {@code Ref} to read notes from
-	 *
-	 * @param notesRef
-	 *            the ref to read notes from. Note, the default value of
-	 *            {@link org.eclipse.jgit.lib.Constants#R_NOTES_COMMITS} will be
-	 *            used if nothing is set
-	 * @return {@code this}
-	 * @see Constants#R_NOTES_COMMITS
-	 */
+	/// <summary>Set name of a <c>Ref</c> to read notes from</summary>
+	/// <param name="notesRef">
+	/// the ref to read notes from. Note, the default value of
+	///            <see cref="Constants.R_NOTES_COMMITS"/> will be
+	///            used if nothing is set
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <seealso cref="Constants.R_NOTES_COMMITS"/>
 	public virtual AddNoteCommand SetNotesRef(string notesRef) {
 		CheckCallable();
 		this.notesRef = notesRef;

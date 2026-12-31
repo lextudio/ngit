@@ -15,21 +15,16 @@ using FS = NGit.Util.FS;
 using FileUtils = NGit.Util.FileUtils;
 using PackLock = NGit.Transport.PackLock;
 
-/*
- * Keeps track of a {@link org.eclipse.jgit.internal.storage.file.Pack}'s
- * associated <code>.keep</code> file.
- */
+/// <summary>
+/// Keeps track of a <see cref="Pack"/>'s
+/// associated <c>.keep</c> file.
+/// </summary>
 public class PackLockImpl : PackLock {
 	private readonly File keepFile;
 
-	/*
-	 * Create a new lock for a pack file.
-	 *
-	 * @param packFile
-	 *            location of the <code>pack-*.pack</code> file.
-	 * @param fs
-	 *            the filesystem abstraction used by the repository.
-	 */
+	/// <summary>Create a new lock for a pack file.</summary>
+	/// <param name="packFile">location of the <c>pack-*.pack</c> file.</param>
+	/// <param name="fs">the filesystem abstraction used by the repository.</param>
 	public PackLockImpl(File packFile, FS fs) {
 		File p = packFile.GetParentFile();
 		string n = packFile.GetName();
@@ -37,15 +32,10 @@ public class PackLockImpl : PackLock {
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Create the <code>pack-*.keep</code> file, with the given message.
-	 *
-	 * @param msg
-	 *            message to store in the file.
-	 * @return true if the keep file was successfully written; false otherwise.
-	 * @throws java.io.IOException
-	 *             the keep file could not be written.
-	 */
+	/// <summary>Create the <c>pack-*.keep</c> file, with the given message.</summary>
+	/// <param name="msg">message to store in the file.</param>
+	/// <returns>true if the keep file was successfully written; false otherwise.</returns>
+	/// <exception cref="System.IO.IOException">the keep file could not be written.</exception>
 	public virtual bool Lock(string msg) {
 		if (msg == null) {
 			return false;

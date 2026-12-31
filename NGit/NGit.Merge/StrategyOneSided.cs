@@ -16,26 +16,20 @@ using ObjectId = NGit.ObjectId;
 using ObjectInserter = NGit.ObjectInserter;
 using Repository = NGit.Repository;
 
-/*
- * Trivial merge strategy to make the resulting tree exactly match an input.
- * <p>
- * This strategy can be used to cauterize an entire side branch of history, by
- * setting the output tree to one of the inputs, and ignoring any of the paths
- * of the other inputs.
- */
+/// <summary>Trivial merge strategy to make the resulting tree exactly match an input.</summary>
+/// <remarks>
+/// This strategy can be used to cauterize an entire side branch of history, by
+/// setting the output tree to one of the inputs, and ignoring any of the paths
+/// of the other inputs.
+/// </remarks>
 public class StrategyOneSided : MergeStrategy {
 	private readonly string strategyName;
 
 	private readonly int treeIndex;
 
-	/*
-	 * Create a new merge strategy to select a specific input tree.
-	 *
-	 * @param name
-	 *            name of this strategy.
-	 * @param index
-	 *            the position of the input tree to accept as the result.
-	 */
+	/// <summary>Create a new merge strategy to select a specific input tree.</summary>
+	/// <param name="name">name of this strategy.</param>
+	/// <param name="index">the position of the input tree to accept as the result.</param>
 	protected internal StrategyOneSided(string name, int index) {
 		strategyName = name;
 		treeIndex = index;

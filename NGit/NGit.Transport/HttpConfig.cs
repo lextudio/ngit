@@ -18,78 +18,58 @@ using StoredConfig = NGit.StoredConfig;
 using StringUtils = NGit.Util.StringUtils;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * A representation of the "http.*" config values in a git
- * {@link org.eclipse.jgit.lib.Config}. git provides for setting values for
- * specific URLs through "http.&lt;url&gt;.*" subsections. git always considers
- * only the initial original URL for such settings, not any redirected URL.
- *
- * @since 4.9
- */
+/// <summary>
+/// A representation of the "http.*" config values in a git
+/// <see cref="Config"/>. git provides for setting values for
+/// specific URLs through "http.&lt;url&gt;.*" subsections. git always considers
+/// only the initial original URL for such settings, not any redirected URL.
+/// </summary>
 public class HttpConfig {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(HttpConfig));
 
 	private const string FTP = "ftp";
 
 	//$NON-NLS-1$
-	/* git config section key for http settings. */
+	/// <summary>git config section key for http settings.</summary>
 	public const string HTTP = "http";
 
 	//$NON-NLS-1$
-	/* git config key for the "followRedirects" setting. */
+	/// <summary>git config key for the "followRedirects" setting.</summary>
 	public const string FOLLOW_REDIRECTS_KEY = "followRedirects";
 
 	//$NON-NLS-1$
-	/* git config key for the "maxRedirects" setting. */
+	/// <summary>git config key for the "maxRedirects" setting.</summary>
 	public const string MAX_REDIRECTS_KEY = "maxRedirects";
 
 	//$NON-NLS-1$
-	/* git config key for the "postBuffer" setting. */
+	/// <summary>git config key for the "postBuffer" setting.</summary>
 	public const string POST_BUFFER_KEY = "postBuffer";
 
 	//$NON-NLS-1$
-	/* git config key for the "sslVerify" setting. */
+	/// <summary>git config key for the "sslVerify" setting.</summary>
 	public const string SSL_VERIFY_KEY = "sslVerify";
 
 	//$NON-NLS-1$
-	/*
-	 * git config key for the "userAgent" setting.
-	 *
-	 * @since 5.10
-	 */
+	/// <summary>git config key for the "userAgent" setting.</summary>
 	public const string USER_AGENT = "userAgent";
 
 	//$NON-NLS-1$
-	/*
-	 * git config key for the "extraHeader" setting.
-	 *
-	 * @since 5.10
-	 */
+	/// <summary>git config key for the "extraHeader" setting.</summary>
 	public const string EXTRA_HEADER = "extraHeader";
 
 	//$NON-NLS-1$
-	/*
-	 * git config key for the "cookieFile" setting.
-	 *
-	 * @since 5.4
-	 */
+	/// <summary>git config key for the "cookieFile" setting.</summary>
 	public const string COOKIE_FILE_KEY = "cookieFile";
 
 	//$NON-NLS-1$
-	/*
-	 * git config key for the "saveCookies" setting.
-	 *
-	 * @since 5.4
-	 */
+	/// <summary>git config key for the "saveCookies" setting.</summary>
 	public const string SAVE_COOKIES_KEY = "saveCookies";
 
 	//$NON-NLS-1$
-	/*
-	 * Custom JGit config key which holds the maximum number of cookie files to
-	 * keep in the cache.
-	 *
-	 * @since 5.4
-	 */
+	/// <summary>
+	/// Custom JGit config key which holds the maximum number of cookie files to
+	/// keep in the cache.
+	/// </summary>
 	public const string COOKIE_FILE_CACHE_LIMIT_KEY = "cookieFileCacheLimit";
 
 	//$NON-NLS-1$
@@ -124,22 +104,20 @@ public class HttpConfig {
 	private const string ENV_HTTP_USER_AGENT = "GIT_HTTP_USER_AGENT";
 
 	//$NON-NLS-1$
-	/*
-	 * Config values for http.followRedirect.
-	 */
+	/// <summary>Config values for http.followRedirect.</summary>
 	public class HttpRedirectMode : Sharpen.Enum, Config.ConfigEnum {
-		/* Always follow redirects (up to the http.maxRedirects limit). */
+		/// <summary>Always follow redirects (up to the http.maxRedirects limit).</summary>
 		public static readonly HttpRedirectMode TRUE = (HttpRedirectMode)new HttpRedirectMode("true").Init("TRUE", 0);
 
 		//$NON-NLS-1$
-		/*
-		 * Only follow redirects on the initial GET request. This is the
-		 * default.
-		 */
+		/// <summary>
+		/// Only follow redirects on the initial GET request. This is the
+		/// default.
+		/// </summary>
 		public static readonly HttpRedirectMode INITIAL = (HttpRedirectMode)new HttpRedirectMode("initial").Init("INITIAL", 1);
 
 		//$NON-NLS-1$
-		/* Never follow redirects. */
+		/// <summary>Never follow redirects.</summary>
 		public static readonly HttpRedirectMode FALSE = (HttpRedirectMode)new HttpRedirectMode("false").Init("FALSE", 2);
 
 		private static readonly HttpRedirectMode[] values_ = { TRUE, INITIAL, FALSE };
@@ -186,98 +164,60 @@ public class HttpConfig {
 
 	private int cookieFileCacheLimit;
 
-	/*
-	 * Get the "http.postBuffer" setting
-	 *
-	 * @return the value of the "http.postBuffer" setting
-	 */
+	/// <summary>Get the "http.postBuffer" setting</summary>
+	/// <value>the value of the "http.postBuffer" setting</value>
 	public virtual int PostBuffer => postBuffer;
 
-	/*
-	 * Get the "http.sslVerify" setting
-	 *
-	 * @return the value of the "http.sslVerify" setting
-	 */
+	/// <summary>Get the "http.sslVerify" setting</summary>
+	/// <value>the value of the "http.sslVerify" setting</value>
 	public virtual bool IsSslVerify => sslVerify;
 
-	/*
-	 * Get the "http.followRedirects" setting
-	 *
-	 * @return the value of the "http.followRedirects" setting
-	 */
+	/// <summary>Get the "http.followRedirects" setting</summary>
+	/// <value>the value of the "http.followRedirects" setting</value>
 	public virtual HttpConfig.HttpRedirectMode FollowRedirects => followRedirects;
 
-	/*
-	 * Get the "http.maxRedirects" setting
-	 *
-	 * @return the value of the "http.maxRedirects" setting
-	 */
+	/// <summary>Get the "http.maxRedirects" setting</summary>
+	/// <value>the value of the "http.maxRedirects" setting</value>
 	public virtual int MaxRedirects => maxRedirects;
 
-	/*
-	 * Get the "http.userAgent" setting
-	 *
-	 * @return the value of the "http.userAgent" setting
-	 * @since 5.10
-	 */
+	/// <summary>Get the "http.userAgent" setting</summary>
+	/// <value>the value of the "http.userAgent" setting</value>
 	public virtual string UserAgent => userAgent;
 
-	/*
-	 * Get the "http.extraHeader" setting
-	 *
-	 * @return the value of the "http.extraHeader" setting
-	 * @since 5.10
-	 */
+	/// <summary>Get the "http.extraHeader" setting</summary>
+	/// <value>the value of the "http.extraHeader" setting</value>
 	public virtual List<string> ExtraHeaders => extraHeaders == null ? Collections.EmptyList<string>() : extraHeaders;
 
-	/*
-	 * Get the "http.cookieFile" setting
-	 *
-	 * @return the value of the "http.cookieFile" setting
-	 *
-	 * @since 5.4
-	 */
+	/// <summary>Get the "http.cookieFile" setting</summary>
+	/// <value>the value of the "http.cookieFile" setting</value>
 	public virtual string CookieFile => cookieFile;
 
-	/*
-	 * Get the "http.saveCookies" setting
-	 *
-	 * @return the value of the "http.saveCookies" setting
-	 *
-	 * @since 5.4
-	 */
+	/// <summary>Get the "http.saveCookies" setting</summary>
+	/// <value>the value of the "http.saveCookies" setting</value>
 	public virtual bool SaveCookies => saveCookies;
 
-	/*
-	 * Get the "http.cookieFileCacheLimit" setting (gives the maximum number of
-	 * cookie files to keep in the LRU cache)
-	 *
-	 * @return the value of the "http.cookieFileCacheLimit" setting
-	 *
-	 * @since 5.4
-	 */
+	/// <summary>
+	/// Get the "http.cookieFileCacheLimit" setting (gives the maximum number of
+	/// cookie files to keep in the LRU cache)
+	/// </summary>
+	/// <value>the value of the "http.cookieFileCacheLimit" setting</value>
 	public virtual int CookieFileCacheLimit => cookieFileCacheLimit;
 
-	/*
-	 * Creates a new {@link org.eclipse.jgit.transport.HttpConfig} tailored to
-	 * the given {@link org.eclipse.jgit.transport.URIish}.
-	 *
-	 * @param config
-	 *            to read the {@link org.eclipse.jgit.transport.HttpConfig} from
-	 * @param uri
-	 *            to get the configuration values for
-	 */
+	/// <summary>
+	/// Creates a new <see cref="HttpConfig"/> tailored to
+	/// the given <see cref="URIish"/>.
+	/// </summary>
+	/// <param name="config">to read the <see cref="HttpConfig"/> from</param>
+	/// <param name="uri">to get the configuration values for</param>
 	public HttpConfig(Config config, URIish uri) {
 		Init(config, uri);
 	}
 
-	/*
-	 * Creates a {@link org.eclipse.jgit.transport.HttpConfig} that reads values
-	 * solely from the user config.
-	 *
-	 * @param uri
-	 *            to get the configuration values for
-	 */
+	/// <summary>
+	/// Creates a <see cref="HttpConfig"/> that reads values
+	/// solely from the user config.
+	/// </summary>
+	/// <param name="uri">to get the configuration values for</param>
 	public HttpConfig(URIish uri) {
 		StoredConfig userConfig = null;
 		try {
@@ -371,17 +311,16 @@ public class HttpConfig {
 		return -1;
 	}
 
-	/*
-	 * Determines the best match from a set of subsection names (representing
-	 * prefix URLs) for the given {@link URIish}.
-	 *
-	 * @param names
-	 *            to match against the {@code uri}
-	 * @param uri
-	 *            to find a match for
-	 * @return the best matching subsection name, or {@code null} if no
-	 *         subsection matches
-	 */
+	/// <summary>
+	/// Determines the best match from a set of subsection names (representing
+	/// prefix URLs) for the given <see cref="URIish"/>.
+	/// </summary>
+	/// <param name="names">to match against the <c>uri</c></param>
+	/// <param name="uri">to find a match for</param>
+	/// <returns>
+	/// the best matching subsection name, or <c>null</c> if no
+	///         subsection matches
+	/// </returns>
 	private string FindMatch(Set<string> names, URIish uri) {
 		string bestMatch = null;
 		int bestMatchLength = -1;

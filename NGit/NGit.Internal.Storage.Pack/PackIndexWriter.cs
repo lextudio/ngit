@@ -12,26 +12,26 @@ namespace NGit.Internal.Storage.Pack;
 using Sharpen;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 
-/*
- * Represents a function that accepts a collection of objects to write into a
- * primary pack index storage format.
- */
+/// <summary>
+/// Represents a function that accepts a collection of objects to write into a
+/// primary pack index storage format.
+/// </summary>
 public interface PackIndexWriter {
-	/*
-	 * Write all object entries to the index stream.
-	 *
-	 * @param toStore
-	 *            sorted list of objects to store in the index. The caller must
-	 *            have previously sorted the list using
-	 *            {@link org.eclipse.jgit.transport.PackedObjectInfo}'s native
-	 *            {@link java.lang.Comparable} implementation.
-	 * @param packDataChecksum
-	 *            checksum signature of the entire pack data content. This is
-	 *            traditionally the last 20 bytes of the pack file's own stream.
-	 * @throws java.io.IOException
-	 *             an error occurred while writing to the output stream, or the
-	 *             underlying format cannot store the object data supplied.
-	 */
+	/// <summary>Write all object entries to the index stream.</summary>
+	/// <param name="toStore">
+	/// sorted list of objects to store in the index. The caller must
+	///            have previously sorted the list using
+	///            <see cref="PackedObjectInfo"/>'s native
+	///            <c>java.lang.Comparable</c> implementation.
+	/// </param>
+	/// <param name="packDataChecksum">
+	/// checksum signature of the entire pack data content. This is
+	///            traditionally the last 20 bytes of the pack file's own stream.
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// an error occurred while writing to the output stream, or the
+	///             underlying format cannot store the object data supplied.
+	/// </exception>
 	void Write<T0_>(List<T0_> toStore, byte[] packDataChecksum) where T0_ : PackedObjectInfo;
 }
 

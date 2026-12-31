@@ -13,17 +13,12 @@ namespace NGit.Util;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Simple limited size cache based on ConcurrentHashMap purging entries in LRU
- * order when reaching size limit
- *
- * @param <K>
- *            the type of keys maintained by this cache
- * @param <V>
- *            the type of mapped values
- *
- * @since 5.1.9
- */
+/// <summary>
+/// Simple limited size cache based on ConcurrentHashMap purging entries in LRU
+/// order when reaching size limit
+/// </summary>
+/// <typeparam name="K">the type of keys maintained by this cache</typeparam>
+/// <typeparam name="V">the type of mapped values</typeparam>
 public class SimpleLruCache<K, V> {
 	internal Lock @lock = new ReentrantLock();
 
@@ -36,44 +31,38 @@ public class SimpleLruCache<K, V> {
 	// pseudo clock to implement LRU order of access to entries
 	internal long time = 0L;
 
-	/*
-	 * Create a new cache
-	 *
-	 * @param maxSize
-	 *            maximum size of the cache, to reduce need for synchronization
-	 *            this is not a hard limit. The real size of the cache could be
-	 *            slightly above this maximum if multiple threads put new values
-	 *            concurrently
-	 * @param purgeFactor
-	 *            when the size of the map reaches maxSize the oldest entries
-	 *            will be purged to free up some space for new entries,
-	 *            {@code purgeFactor} is the fraction of {@code maxSize} to
-	 *            purge when this happens
-	 */
+	/// <summary>Create a new cache</summary>
+	/// <param name="maxSize">
+	/// maximum size of the cache, to reduce need for synchronization
+	///            this is not a hard limit. The real size of the cache could be
+	///            slightly above this maximum if multiple threads put new values
+	///            concurrently
+	/// </param>
+	/// <param name="purgeFactor">
+	/// when the size of the map reaches maxSize the oldest entries
+	///            will be purged to free up some space for new entries,
+	///            <c>purgeFactor</c> is the fraction of <c>maxSize</c> to
+	///            purge when this happens
+	/// </param>
 	public SimpleLruCache(int maxSize, float purgeFactor) {
 		SimpleLruCache.CheckPurgeFactor(purgeFactor);
 		this.maximumSize = maxSize;
 		this.purgeSize = SimpleLruCache.PurgeSize(maxSize, purgeFactor);
 	}
 
-	/*
-	 * Returns the value to which the specified key is mapped, or {@code null}
-	 * if this map contains no mapping for the key.
-	 *
-	 * <p>
-	 * More formally, if this cache contains a mapping from a key {@code k} to a
-	 * value {@code v} such that {@code key.equals(k)}, then this method returns
-	 * {@code v}; otherwise it returns {@code null}. (There can be at most one
-	 * such mapping.)
-	 *
-	 * @param key
-	 *            the key
-	 *
-	 * @throws NullPointerException
-	 *             if the specified key is null
-	 *
-	 * @return value mapped for this key, or {@code null} if no value is mapped
-	 */
+	/// <summary>
+	/// Returns the value to which the specified key is mapped, or <c>null</c>
+	/// if this map contains no mapping for the key.
+	/// </summary>
+	/// <param name="key">the key</param>
+	/// <exception cref="System.NullReferenceException">if the specified key is null</exception>
+	/// <returns>value mapped for this key, or <c>null</c> if no value is mapped</returns>
+	/// <remarks>
+	/// More formally, if this cache contains a mapping from a key <c>k</c> to a
+	/// value <c>v</c> such that <c>key.equals(k)</c>, then this method returns
+	/// <c>v</c>; otherwise it returns <c>null</c>. (There can be at most one
+	/// such mapping.)
+	/// </remarks>
 	public virtual V Get(object key) {
 		SimpleLruCache.Entry<K, V> entry = map.Get(key);
 		if (entry != null) {
@@ -83,23 +72,21 @@ public class SimpleLruCache<K, V> {
 		return default;
 	}
 
-	/*
-	 * Maps the specified key to the specified value in this cache. Neither the
-	 * key nor the value can be null.
-	 *
-	 * <p>
-	 * The value can be retrieved by calling the {@code get} method with a key
-	 * that is equal to the original key.
-	 *
-	 * @param key
-	 *            key with which the specified value is to be associated
-	 * @param value
-	 *            value to be associated with the specified key
-	 * @return the previous value associated with {@code key}, or {@code null}
-	 *         if there was no mapping for {@code key}
-	 * @throws NullPointerException
-	 *             if the specified key or value is null
-	 */
+	/// <summary>
+	/// Maps the specified key to the specified value in this cache. Neither the
+	/// key nor the value can be null.
+	/// </summary>
+	/// <param name="key">key with which the specified value is to be associated</param>
+	/// <param name="value">value to be associated with the specified key</param>
+	/// <returns>
+	/// the previous value associated with <c>key</c>, or <c>null</c>
+	///         if there was no mapping for <c>key</c>
+	/// </returns>
+	/// <exception cref="System.NullReferenceException">if the specified key or value is null</exception>
+	/// <remarks>
+	/// The value can be retrieved by calling the <c>get</c> method with a key
+	/// that is equal to the original key.
+	/// </remarks>
 	public virtual V Put(K key, V value) {
 		map.Put(key, new SimpleLruCache.Entry<K, V>(key, value, Tick()));
 		if (map.Size() > maximumSize) {
@@ -112,28 +99,23 @@ public class SimpleLruCache<K, V> {
 		return ++time;
 	}
 
-	/*
-	 * Returns the current size of this cache
-	 *
-	 * @return the number of key-value mappings in this cache
-	 */
+	/// <summary>Returns the current size of this cache</summary>
+	/// <returns>the number of key-value mappings in this cache</returns>
 	public virtual int Size() {
 		return map.Size();
 	}
 
-	/*
-	 * Reconfigures the cache. If {@code maxSize} is reduced some entries will
-	 * be purged.
-	 *
-	 * @param maxSize
-	 *            maximum size of the cache
-	 *
-	 * @param purgeFactor
-	 *            when the size of the map reaches maxSize the oldest entries
-	 *            will be purged to free up some space for new entries,
-	 *            {@code purgeFactor} is the fraction of {@code maxSize} to
-	 *            purge when this happens
-	 */
+	/// <summary>
+	/// Reconfigures the cache. If <c>maxSize</c> is reduced some entries will
+	/// be purged.
+	/// </summary>
+	/// <param name="maxSize">maximum size of the cache</param>
+	/// <param name="purgeFactor">
+	/// when the size of the map reaches maxSize the oldest entries
+	///            will be purged to free up some space for new entries,
+	///            <c>purgeFactor</c> is the fraction of <c>maxSize</c> to
+	///            purge when this happens
+	/// </param>
 	public virtual void Configure(int maxSize, float purgeFactor) {
 		@lock.Lock();
 		try {

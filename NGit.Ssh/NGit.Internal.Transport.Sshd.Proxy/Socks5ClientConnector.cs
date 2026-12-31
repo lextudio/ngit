@@ -20,11 +20,8 @@ using Readable = SshdSharp.Common.Util.Readable;
 using SshConstants = NGit.Transport.SshConstants;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 
-/*
- * A {@link AbstractClientProxyConnector} to connect through a SOCKS5 proxy.
- *
- * @see <a href="https://tools.ietf.org/html/rfc1928">RFC 1928</a>
- */
+/// <summary>A <see cref="AbstractClientProxyConnector"/> to connect through a SOCKS5 proxy.</summary>
+/// <seealso href="https://tools.ietf.org/html/rfc1928"/>
 public class Socks5ClientConnector : AbstractClientProxyConnector {
 	// private static final byte SOCKS_VERSION_4 = 4;
 	private const byte SOCKS_VERSION_5 = 5;
@@ -59,13 +56,8 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 
 	private const byte SOCKS_REPLY_ADDRESS_UNSUPPORTED = 8;
 
-	/*
-	 * Authentication methods for SOCKS5.
-	 *
-	 * @see <a href=
-	 *      "https://www.iana.org/assignments/socks-methods/socks-methods.xhtml">SOCKS
-	 *      Methods, IANA.org</a>
-	 */
+	/// <summary>Authentication methods for SOCKS5.</summary>
+	/// <seealso href="https://www.iana.org/assignments/socks-methods/socks-methods.xhtml"/>
 	internal class SocksAuthenticationMethod : Sharpen.Enum {
 		public static readonly SocksAuthenticationMethod ANONYMOUS = (SocksAuthenticationMethod)new SocksAuthenticationMethod(0).Init("ANONYMOUS", 0);
 
@@ -174,31 +166,23 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 	// Part of the connect reply received so far, while it is incomplete
 	private Buffer pendingReply;
 
-	/*
-	 * Creates a new {@link Socks5ClientConnector}. The connector supports
-	 * anonymous connections as well as username-password authentication.
-	 *
-	 * @param proxyAddress
-	 *            of the proxy server we're connecting to
-	 * @param remoteAddress
-	 *            of the target server to connect to
-	 */
+	/// <summary>
+	/// Creates a new <see cref="Socks5ClientConnector"/>. The connector supports
+	/// anonymous connections as well as username-password authentication.
+	/// </summary>
+	/// <param name="proxyAddress">of the proxy server we're connecting to</param>
+	/// <param name="remoteAddress">of the target server to connect to</param>
 	public Socks5ClientConnector(InetSocketAddress proxyAddress, InetSocketAddress remoteAddress) : this(proxyAddress, remoteAddress, null, null) {
 	}
 
-	/*
-	 * Creates a new {@link Socks5ClientConnector}. The connector supports
-	 * anonymous connections as well as username-password authentication.
-	 *
-	 * @param proxyAddress
-	 *            of the proxy server we're connecting to
-	 * @param remoteAddress
-	 *            of the target server to connect to
-	 * @param proxyUser
-	 *            to authenticate at the proxy with
-	 * @param proxyPassword
-	 *            to authenticate at the proxy with
-	 */
+	/// <summary>
+	/// Creates a new <see cref="Socks5ClientConnector"/>. The connector supports
+	/// anonymous connections as well as username-password authentication.
+	/// </summary>
+	/// <param name="proxyAddress">of the proxy server we're connecting to</param>
+	/// <param name="remoteAddress">of the target server to connect to</param>
+	/// <param name="proxyUser">to authenticate at the proxy with</param>
+	/// <param name="proxyPassword">to authenticate at the proxy with</param>
 	public Socks5ClientConnector(InetSocketAddress proxyAddress, InetSocketAddress remoteAddress, string proxyUser, char[] proxyPassword) : base(proxyAddress, remoteAddress, proxyUser, proxyPassword) {
 		this.state = Socks5ClientConnector.ProtocolState.NONE;
 	}
@@ -501,9 +485,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 		return ipAddress.GetAddress();
 	}
 
-	/*
-	 * @see <a href="https://tools.ietf.org/html/rfc1929">RFC 1929</a>
-	 */
+	/// <seealso href="https://tools.ietf.org/html/rfc1929"/>
 	internal class SocksBasicAuthentication : global::NGit.Internal.Transport.Sshd.Auth.BasicAuthentication<Buffer, Buffer> {
 		internal const byte SOCKS_BASIC_PROTOCOL_VERSION = 1;
 

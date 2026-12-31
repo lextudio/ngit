@@ -12,21 +12,18 @@ namespace NGit.Internal.Storage.File;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Chooses the specific implementation of the object-size index based on the
- * file version.
- */
+/// <summary>
+/// Chooses the specific implementation of the object-size index based on the
+/// file version.
+/// </summary>
 public class PackObjectSizeIndexLoader {
-	/*
-	 * Read an object size index from the stream
-	 *
-	 * @param in
-	 *            input stream at the beginning of the object size data
-	 * @return an implementation of the object size index
-	 * @throws IOException
-	 *             error reading the stream, empty stream or content is not an
-	 *             object size index
-	 */
+	/// <summary>Read an object size index from the stream</summary>
+	/// <param name="in">input stream at the beginning of the object size data</param>
+	/// <returns>an implementation of the object size index</returns>
+	/// <exception cref="System.IO.IOException">
+	/// error reading the stream, empty stream or content is not an
+	///             object size index
+	/// </exception>
 	public static PackObjectSizeIndex Load(InputStream @in) {
 		byte[] header = @in.ReadNBytes(4);
 		if (!Arrays.Equals(header, PackObjectSizeIndexWriter.HEADER)) {

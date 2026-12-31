@@ -26,9 +26,7 @@ using StoredConfig = NGit.StoredConfig;
 using StringUtils = NGit.Util.StringUtils;
 using URIish = NGit.Transport.URIish;
 
-/*
- * Provides means to get a valid LFS connection for a given repository.
- */
+/// <summary>Provides means to get a valid LFS connection for a given repository.</summary>
 public class LfsConnectionFactory {
 	private const int SSH_AUTH_TIMEOUT_SECONDS = 30;
 
@@ -40,25 +38,24 @@ public class LfsConnectionFactory {
 	//$NON-NLS-1$
 	private static readonly Map<string, LfsConnectionFactory.AuthCache> sshAuthCache = new TreeMap<string, LfsConnectionFactory.AuthCache>();
 
-	/*
-	 * Determine URL of LFS server by looking into config parameters lfs.url,
-	 * lfs.[remote].url or remote.[remote].url. The LFS server URL is computed
-	 * from remote.[remote].url by appending "/info/lfs". In case there is no
-	 * URL configured, a SSH remote URI can be used to auto-detect the LFS URI
-	 * by using the remote "git-lfs-authenticate" command.
-	 *
-	 * @param db
-	 *            the repository to work with
-	 * @param method
-	 *            the method (GET,PUT,...) of the request this connection will
-	 *            be used for
-	 * @param purpose
-	 *            the action, e.g. Protocol.OPERATION_DOWNLOAD
-	 * @return the connection for the lfs server. e.g.
-	 *         "https://github.com/github/git-lfs.git/info/lfs"
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Determine URL of LFS server by looking into config parameters lfs.url,
+	/// lfs.[remote].url or remote.[remote].url. The LFS server URL is computed
+	/// from remote.[remote].url by appending "/info/lfs". In case there is no
+	/// URL configured, a SSH remote URI can be used to auto-detect the LFS URI
+	/// by using the remote "git-lfs-authenticate" command.
+	/// </summary>
+	/// <param name="db">the repository to work with</param>
+	/// <param name="method">
+	/// the method (GET,PUT,...) of the request this connection will
+	///            be used for
+	/// </param>
+	/// <param name="purpose">the action, e.g. Protocol.OPERATION_DOWNLOAD</param>
+	/// <returns>
+	/// the connection for the lfs server. e.g.
+	///         "https://github.com/github/git-lfs.git/info/lfs"
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static HttpConnection GetLfsConnection(Repository db, string method, string purpose) {
 		StoredConfig config = db.GetConfig();
 		Map<string, string> additionalHeaders = new TreeMap<string, string>();
@@ -76,23 +73,16 @@ public class LfsConnectionFactory {
 		return connection;
 	}
 
-	/*
-	 * Get LFS Server URL.
-	 *
-	 * @param db
-	 *            the repository to work with
-	 * @param purpose
-	 *            the action, e.g. Protocol.OPERATION_DOWNLOAD
-	 * @param additionalHeaders
-	 *            additional headers that can be used to connect to LFS server
-	 * @return the URL for the LFS server. e.g.
-	 *         "https://github.com/github/git-lfs.git/info/lfs"
-	 * @throws IOException
-	 *             if the LFS config is invalid or cannot be accessed
-	 * @see <a href=
-	 *      "https://github.com/git-lfs/git-lfs/blob/main/docs/api/server-discovery.md">
-	 *      Server Discovery documentation</a>
-	 */
+	/// <summary>Get LFS Server URL.</summary>
+	/// <param name="db">the repository to work with</param>
+	/// <param name="purpose">the action, e.g. Protocol.OPERATION_DOWNLOAD</param>
+	/// <param name="additionalHeaders">additional headers that can be used to connect to LFS server</param>
+	/// <returns>
+	/// the URL for the LFS server. e.g.
+	///         "https://github.com/github/git-lfs.git/info/lfs"
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if the LFS config is invalid or cannot be accessed</exception>
+	/// <seealso href="https://github.com/git-lfs/git-lfs/blob/main/docs/api/server-discovery.md"/>
 	private static string GetLfsUrl(Repository db, string purpose, Map<string, string> additionalHeaders) {
 		LfsConfig config = new LfsConfig(db);
 		string lfsUrl = config.GetString(ConfigConstants.CONFIG_SECTION_LFS, null, ConfigConstants.CONFIG_KEY_URL);
@@ -162,20 +152,15 @@ public class LfsConnectionFactory {
 		return action;
 	}
 
-	/*
-	 * Create a connection for the specified
-	 * {@link org.eclipse.jgit.lfs.Protocol.Action}.
-	 *
-	 * @param repo
-	 *            the repo to fetch required configuration from
-	 * @param action
-	 *            the action for which to create a connection
-	 * @param method
-	 *            the target method (GET or PUT)
-	 * @return a connection. output mode is not set.
-	 * @throws IOException
-	 *             in case of any error.
-	 */
+	/// <summary>
+	/// Create a connection for the specified
+	/// <see cref="Protocol.Action"/>.
+	/// </summary>
+	/// <param name="repo">the repo to fetch required configuration from</param>
+	/// <param name="action">the action for which to create a connection</param>
+	/// <param name="method">the target method (GET or PUT)</param>
+	/// <returns>a connection. output mode is not set.</returns>
+	/// <exception cref="System.IO.IOException">in case of any error.</exception>
 	public static HttpConnection GetLfsContentConnection(Repository repo, Protocol.Action action, string method) {
 		URL contentUrl = new URL(action.href);
 		HttpConnection contentServerConn = HttpTransport.GetConnectionFactory().Create(contentUrl, HttpSupport.ProxyFor(ProxySelector.GetDefault(), contentUrl));
@@ -203,15 +188,10 @@ public class LfsConnectionFactory {
 		return path;
 	}
 
-	/*
-	 * Create request that can be serialized to JSON
-	 *
-	 * @param operation
-	 *            the operation to perform, e.g. Protocol.OPERATION_DOWNLOAD
-	 * @param resources
-	 *            the LFS resources affected
-	 * @return a request that can be serialized to JSON
-	 */
+	/// <summary>Create request that can be serialized to JSON</summary>
+	/// <param name="operation">the operation to perform, e.g. Protocol.OPERATION_DOWNLOAD</param>
+	/// <param name="resources">the LFS resources affected</param>
+	/// <returns>a request that can be serialized to JSON</returns>
 	public static Protocol.Request ToRequest(string operation, params LfsPointer[] resources) {
 		Protocol.Request req = new Protocol.Request();
 		req.operation = operation;
@@ -233,15 +213,12 @@ public class LfsConnectionFactory {
 		internal static readonly DateTimeFormatter ISO_FORMAT = DateTimeFormatter.OfPattern("yyyy-MM-dd'T'HH:mm:ss.SSSX");
 
 		//$NON-NLS-1$
-		/*
-		 * Creates a cache entry for an authentication response.
-		 * <p>
-		 * The timeout of the cache token is extracted from the given action. If
-		 * no timeout can be determined, the token will be used only once.
-		 *
-		 * @param action
-		 *            action with an additional expiration timestamp
-		 */
+		/// <summary>Creates a cache entry for an authentication response.</summary>
+		/// <param name="action">action with an additional expiration timestamp</param>
+		/// <remarks>
+		/// The timeout of the cache token is extracted from the given action. If
+		/// no timeout can be determined, the token will be used only once.
+		/// </remarks>
 		public AuthCache(Protocol.ExpiringAction action) {
 			this.cachedAction = action;
 			try {

@@ -21,6 +21,7 @@ using IO = NGit.Util.IO;
 using InvalidObjectIdException = NGit.Errors.InvalidObjectIdException;
 using JGitText = NGit.Internal.JGitText;
 using LockFailedException = NGit.Errors.LockFailedException;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
 using ObjectIdRef = NGit.ObjectIdRef;
 using ObjectWritingException = NGit.Errors.ObjectWritingException;
@@ -43,29 +44,29 @@ using RevWalk = NGit.Revwalk.RevWalk;
 using StringUtils = NGit.Util.StringUtils;
 using SymbolicRef = NGit.SymbolicRef;
 
-/*
- * Traditional file system based {@link org.eclipse.jgit.lib.RefDatabase}.
- * <p>
- * This is the classical reference database representation for a Git repository.
- * References are stored in two formats: loose, and packed.
- * <p>
- * Loose references are stored as individual files within the {@code refs/}
- * directory. The file name matches the reference name and the file contents is
- * the current {@link org.eclipse.jgit.lib.ObjectId} in string form.
- * <p>
- * Packed references are stored in a single text file named {@code packed-refs}.
- * In the packed format, each reference is stored on its own line. This file
- * reduces the number of files needed for large reference spaces, reducing the
- * overall size of a Git repository on disk.
- */
+/// <summary>Traditional file system based <see cref="RefDatabase"/>.</summary>
+/// <remarks>
+/// <para>
+/// This is the classical reference database representation for a Git repository.
+/// References are stored in two formats: loose, and packed.
+/// </para><para>
+/// Loose references are stored as individual files within the <c>refs/</c>
+/// directory. The file name matches the reference name and the file contents is
+/// the current <see cref="ObjectId"/> in string form.
+/// </para><para>
+/// Packed references are stored in a single text file named <c>packed-refs</c>.
+/// In the packed format, each reference is stored on its own line. This file
+/// reduces the number of files needed for large reference spaces, reducing the
+/// overall size of a Git repository on disk.</para>
+/// </remarks>
 public class RefDirectory : RefDatabase {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(RefDirectory));
 
-	/* Magic string denoting the start of a symbolic reference file. */
+	/// <summary>Magic string denoting the start of a symbolic reference file.</summary>
 	public const string SYMREF = "ref: ";
 
 	//$NON-NLS-1$
-	/* Magic string denoting the header of a packed-refs file. */
+	/// <summary>Magic string denoting the header of a packed-refs file.</summary>
 	public const string PACKED_REFS_HEADER = "# pack-refs with:";
 
 	//$NON-NLS-1$
@@ -85,51 +86,50 @@ public class RefDirectory : RefDatabase {
 
 	internal readonly File logsRefsDir;
 
-	/*
-	 * Immutable sorted list of loose references.
-	 * <p>
-	 * Symbolic references in this collection are stored unresolved, that is
-	 * their target appears to be a new reference with no ObjectId. These are
-	 * converted into resolved references during a get operation, ensuring the
-	 * live value is always returned.
-	 */
+	/// <summary>Immutable sorted list of loose references.</summary>
+	/// <remarks>
+	/// Symbolic references in this collection are stored unresolved, that is
+	/// their target appears to be a new reference with no ObjectId. These are
+	/// converted into resolved references during a get operation, ensuring the
+	/// live value is always returned.
+	/// </remarks>
 	private readonly AtomicReference<global::NGit.Util.RefList<RefDirectory.LooseRef>> looseRefs = new AtomicReference<global::NGit.Util.RefList<RefDirectory.LooseRef>>();
 
-	/* Immutable sorted list of packed references. */
+	/// <summary>Immutable sorted list of packed references.</summary>
 	internal readonly AtomicReference<RefDirectory.PackedRefList> packedRefs = new AtomicReference<RefDirectory.PackedRefList>();
 
 	internal readonly AtomicReference<RefDirectory.PackedRefsRefresher> packedRefsRefresher;
 
-	/*
-	 * Lock for coordinating operations within a single process that may contend
-	 * on the {@code packed-refs} file.
-	 * <p>
-	 * All operations that write {@code packed-refs} must still acquire a
-	 * {@link LockFile} on {@link #packedRefsFile}, even after they have acquired
-	 * this lock, since there may be multiple {@link RefDirectory} instances or
-	 * other processes operating on the same repo on disk.
-	 * <p>
-	 * This lock exists so multiple threads in the same process can wait in a fair
-	 * queue without trying, failing, and retrying to acquire the on-disk lock. If
-	 * {@code RepositoryCache} is used, this lock instance will be used by all
-	 * threads.
-	 */
+	/// <summary>
+	/// Lock for coordinating operations within a single process that may contend
+	/// on the <c>packed-refs</c> file.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// All operations that write <c>packed-refs</c> must still acquire a
+	/// <see cref="LockFile"/> on <c>packedRefsFile</c>, even after they have acquired
+	/// this lock, since there may be multiple <see cref="RefDirectory"/> instances or
+	/// other processes operating on the same repo on disk.
+	/// </para><para>
+	/// This lock exists so multiple threads in the same process can wait in a fair
+	/// queue without trying, failing, and retrying to acquire the on-disk lock. If
+	/// <c>RepositoryCache</c> is used, this lock instance will be used by all
+	/// threads.</para>
+	/// </remarks>
 	internal readonly ReentrantLock inProcessPackedRefsLock;
 
-	/*
-	 * Number of modifications made to this database.
-	 * <p>
-	 * This counter is incremented when a change is made, or detected from the
-	 * filesystem during a read operation.
-	 */
+	/// <summary>Number of modifications made to this database.</summary>
+	/// <remarks>
+	/// This counter is incremented when a change is made, or detected from the
+	/// filesystem during a read operation.
+	/// </remarks>
 	private readonly AtomicInteger modCnt = new AtomicInteger();
 
-	/*
-	 * Last {@link #modCnt} that we sent to listeners.
-	 * <p>
-	 * This value is compared to {@link #modCnt}, and a notification is sent to
-	 * the listeners only when it differs.
-	 */
+	/// <summary>Last <c>modCnt</c> that we sent to listeners.</summary>
+	/// <remarks>
+	/// This value is compared to <c>modCnt</c>, and a notification is sent to
+	/// the listeners only when it differs.
+	/// </remarks>
 	private readonly AtomicInteger lastNotifiedModCnt = new AtomicInteger();
 
 	private List<int?> retrySleepMs = RETRY_SLEEP_MS;
@@ -173,14 +173,12 @@ public class RefDirectory : RefDatabase {
 		return new ReflogWriter(this, force);
 	}
 
-	/*
-	 * Locate the log file on disk for a single reference name.
-	 *
-	 * @param name
-	 *            name of the ref, relative to the Git repository top level
-	 *            directory (so typically starts with refs/).
-	 * @return the log file location.
-	 */
+	/// <summary>Locate the log file on disk for a single reference name.</summary>
+	/// <param name="name">
+	/// name of the ref, relative to the Git repository top level
+	///            directory (so typically starts with refs/).
+	/// </param>
+	/// <returns>the log file location.</returns>
 	public virtual File LogFor(string name) {
 		if (name.StartsWithOrdinal(Constants.R_REFS)) {
 			name = name.Substring(Constants.R_REFS.Length);
@@ -189,11 +187,8 @@ public class RefDirectory : RefDatabase {
 		return new File(logsDir, name);
 	}
 
-	/*
-	 * Create a cache of this {@link RefDirectory}.
-	 *
-	 * @return a cached RefDirectory.
-	 */
+	/// <summary>Create a cache of this <see cref="RefDirectory"/>.</summary>
+	/// <returns>a cached RefDirectory.</returns>
 	public virtual SnapshottingRefDirectory CreateSnapshottingRefDirectory() {
 		return new SnapshottingRefDirectory(this);
 	}
@@ -219,13 +214,11 @@ public class RefDirectory : RefDatabase {
 		ClearReferences();
 	}
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * For a RefDirectory database, by default this packs non-symbolic, loose
-	 * tag refs into packed-refs. If {@code all} flag is set, this packs all the
-	 * non-symbolic, loose refs.
-	 */
+	/// <summary>
+	/// For a RefDirectory database, by default this packs non-symbolic, loose
+	/// tag refs into packed-refs. If <c>all</c> flag is set, this packs all the
+	/// non-symbolic, loose refs.
+	/// </summary>
 	public override void PackRefs(ProgressMonitor pm, PackRefsCommand packRefs) {
 		string prefix = packRefs.IsAll ? Constants.R_REFS : Constants.R_TAGS;
 		Collection<Ref> refs = GetRefsByPrefix(prefix);
@@ -599,17 +592,15 @@ public class RefDirectory : RefDatabase {
 		return new PackedBatchRefUpdate(this);
 	}
 
-	/*
-	 * Create a new batch update to attempt on this database.
-	 *
-	 * @param shouldLockLooseRefs
-	 *            whether loose refs should be locked during the batch ref
-	 *            update. Note that this should only be set to {@code false} if
-	 *            the application using this ensures that no other ref updates
-	 *            run concurrently to avoid lost updates caused by a race. In
-	 *            such cases it can improve performance.
-	 * @return a new batch update object
-	 */
+	/// <summary>Create a new batch update to attempt on this database.</summary>
+	/// <param name="shouldLockLooseRefs">
+	/// whether loose refs should be locked during the batch ref
+	///            update. Note that this should only be set to <c>false</c> if
+	///            the application using this ensures that no other ref updates
+	///            run concurrently to avoid lost updates caused by a race. In
+	///            such cases it can improve performance.
+	/// </param>
+	/// <returns>a new batch update object</returns>
 	public virtual PackedBatchRefUpdate NewBatchUpdate(bool shouldLockLooseRefs) {
 		return new PackedBatchRefUpdate(this, shouldLockLooseRefs);
 	}
@@ -691,18 +682,15 @@ public class RefDirectory : RefDatabase {
 		FireRefsChanged();
 	}
 
-	/*
-	 * Adds a set of refs to the set of packed-refs. Only non-symbolic refs are
-	 * added. If a ref with the given name already existed in packed-refs it is
-	 * updated with the new value. Each loose ref which was added to the
-	 * packed-ref file is deleted. If a given ref can't be locked it will not be
-	 * added to the pack file.
-	 *
-	 * @param refs
-	 *            the refs to be added. Must be fully qualified.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Adds a set of refs to the set of packed-refs. Only non-symbolic refs are
+	/// added. If a ref with the given name already existed in packed-refs it is
+	/// updated with the new value. Each loose ref which was added to the
+	/// packed-ref file is deleted. If a given ref can't be locked it will not be
+	/// added to the pack file.
+	/// </summary>
+	/// <param name="refs">the refs to be added. Must be fully qualified.</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void Pack(List<string> refs) {
 		Pack(refs, Collections.EmptyMap<string, LockFile>());
 	}
@@ -846,19 +834,15 @@ public class RefDirectory : RefDatabase {
 		return lck;
 	}
 
-	/*
-	 * Make sure a ref is peeled and has the Storage PACKED. If the given ref
-	 * has this attributes simply return it. Otherwise create a new peeled
-	 * {@link ObjectIdRef} where Storage is set to PACKED.
-	 *
-	 * @param ref
-	 *            given ref
-	 * @return a ref for Storage PACKED having the same name, id, peeledId as f
-	 * @throws MissingObjectException
-	 *             if an object is missing
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Make sure a ref is peeled and has the Storage PACKED. If the given ref
+	/// has this attributes simply return it. Otherwise create a new peeled
+	/// <see cref="ObjectIdRef"/> where Storage is set to PACKED.
+	/// </summary>
+	/// <param name="ref">given ref</param>
+	/// <returns>a ref for Storage PACKED having the same name, id, peeledId as f</returns>
+	/// <exception cref="MissingObjectException">if an object is missing</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private Ref PeeledPackedRef(Ref @ref) {
 		if (@ref.GetStorage().IsPacked && @ref.IsPeeled) {
 			return @ref;
@@ -1269,15 +1253,13 @@ public class RefDirectory : RefDatabase {
 		return new RefDirectory.LooseUnpeeled(loose.snapshot, name, id);
 	}
 
-	/*
-	 * Workaround for issues caused by NFS caching. Refresh directories starting
-	 * from the repository root to a loose ref by opening an input stream. This
-	 * refreshes file attributes of the loose ref (at least on some NFS
-	 * clients).
-	 *
-	 * @param refPath
-	 *            path of a loose ref relative to the repository root
-	 */
+	/// <summary>
+	/// Workaround for issues caused by NFS caching. Refresh directories starting
+	/// from the repository root to a loose ref by opening an input stream. This
+	/// refreshes file attributes of the loose ref (at least on some NFS
+	/// clients).
+	/// </summary>
+	/// <param name="refPath">path of a loose ref relative to the repository root</param>
 	internal virtual void RefreshPathToLooseRef(Path refPath) {
 		for (int i = 1; i < refPath.GetNameCount(); i++) {
 			File dir = FileFor(refPath.Subpath(0, i).ToString());
@@ -1304,13 +1286,9 @@ public class RefDirectory : RefDatabase {
 		return buf[0] == 'r' && buf[1] == 'e' && buf[2] == 'f' && buf[3] == ':' && buf[4] == ' ';
 	}
 
-	/*
-	 * Detect if we are in a clone command execution
-	 *
-	 * @return {@code true} if we are currently cloning a repository
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Detect if we are in a clone command execution</summary>
+	/// <returns><c>true</c> if we are currently cloning a repository</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	internal virtual bool IsInClone() {
 		return HasDanglingHead() && !packedRefsFile.Exists() && !HasLooseRef();
 	}
@@ -1331,7 +1309,7 @@ public class RefDirectory : RefDatabase {
 		}
 	}
 
-	/* If the parent should fire listeners, fires them. */
+	/// <summary>If the parent should fire listeners, fires them.</summary>
 	internal virtual void FireRefsChanged() {
 		int last = lastNotifiedModCnt.Get();
 		int curr = modCnt.Get();
@@ -1340,13 +1318,9 @@ public class RefDirectory : RefDatabase {
 		}
 	}
 
-	/*
-	 * Create a reference update to write a temporary reference.
-	 *
-	 * @return an update for a new temporary reference.
-	 * @throws IOException
-	 *             a temporary name cannot be allocated.
-	 */
+	/// <summary>Create a reference update to write a temporary reference.</summary>
+	/// <returns>an update for a new temporary reference.</returns>
+	/// <exception cref="System.IO.IOException">a temporary name cannot be allocated.</exception>
 	internal virtual RefDirectoryUpdate NewTemporaryUpdate() {
 		File tmp = File.CreateTempFile("renamed_", "_ref", refsDir);
 		//$NON-NLS-1$ //$NON-NLS-2$
@@ -1355,14 +1329,12 @@ public class RefDirectory : RefDatabase {
 		return CreateRefDirectoryUpdate(@ref);
 	}
 
-	/*
-	 * Locate the file on disk for a single reference name.
-	 *
-	 * @param name
-	 *            name of the ref, relative to the Git repository top level
-	 *            directory (so typically starts with refs/).
-	 * @return the loose file location.
-	 */
+	/// <summary>Locate the file on disk for a single reference name.</summary>
+	/// <param name="name">
+	/// name of the ref, relative to the Git repository top level
+	///            directory (so typically starts with refs/).
+	/// </param>
+	/// <returns>the loose file location.</returns>
 	internal virtual File FileFor(string name) {
 		if (name.StartsWithOrdinal(Constants.R_REFS)) {
 			name = name.Substring(Constants.R_REFS.Length);
@@ -1423,17 +1395,16 @@ public class RefDirectory : RefDatabase {
 		}
 	}
 
-	/*
-	 * Delete the empty parent directories of the given loose refs.
-	 * <p>
-	 * Each directory is tried at most once, and only after any of its
-	 * subdirectories that are also tried, so that parent directories shared by
-	 * many refs are not tried repeatedly.
-	 *
-	 * @param names
-	 *            names of the refs whose parent directories should be deleted
-	 *            if empty
-	 */
+	/// <summary>Delete the empty parent directories of the given loose refs.</summary>
+	/// <param name="names">
+	/// names of the refs whose parent directories should be deleted
+	///            if empty
+	/// </param>
+	/// <remarks>
+	/// Each directory is tried at most once, and only after any of its
+	/// subdirectories that are also tried, so that parent directories shared by
+	/// many refs are not tried repeatedly.
+	/// </remarks>
 	internal virtual void DeleteEmptyParentDirs(Collection<string> names) {
 		Set<File> dirs = new HashSet<File>();
 		foreach (string name in names) {
@@ -1473,29 +1444,29 @@ public class RefDirectory : RefDatabase {
 		}
 	}
 
-	/*
-	 * Get times to sleep while retrying a possibly contentious operation.
-	 * <p>
-	 * For retrying an operation that might have high contention, such as locking
-	 * the {@code packed-refs} file, the caller may implement a retry loop using
-	 * the returned values:
-	 *
-	 * <pre>
-	 * for (int toSleepMs : getRetrySleepMs()) {
-	 *   sleep(toSleepMs);
-	 *   if (isSuccessful(doSomething())) {
-	 *     return success;
-	 *   }
-	 * }
-	 * return failure;
-	 * </pre>
-	 *
-	 * The first value in the returned iterable is 0, and the caller should treat
-	 * a fully-consumed iterator as a timeout.
-	 *
-	 * @return iterable of times, in milliseconds, that the caller should sleep
-	 *         before attempting an operation.
-	 */
+	/// <summary>Get times to sleep while retrying a possibly contentious operation.</summary>
+	/// <value>
+	/// iterable of times, in milliseconds, that the caller should sleep
+	///         before attempting an operation.
+	/// </value>
+	/// <remarks>
+	/// For retrying an operation that might have high contention, such as locking
+	/// the <c>packed-refs</c> file, the caller may implement a retry loop using
+	/// the returned values:
+	///
+	/// <code>
+	/// for (int toSleepMs : getRetrySleepMs()) {
+	///   sleep(toSleepMs);
+	///   if (isSuccessful(doSomething())) {
+	///     return success;
+	///   }
+	/// }
+	/// return failure;
+	/// </code>
+	///
+	/// The first value in the returned iterable is 0, and the caller should treat
+	/// a fully-consumed iterator as a timeout.
+	/// </remarks>
 	internal virtual Iterable<int?> RetrySleepMs => retrySleepMs;
 
 	internal virtual void SetRetrySleepMs(List<int?> retrySleepMs) {
@@ -1505,15 +1476,11 @@ public class RefDirectory : RefDatabase {
 		this.retrySleepMs = retrySleepMs;
 	}
 
-	/*
-	 * Sleep with {@link Thread#sleep(long)}, converting {@link
-	 * InterruptedException} to {@link InterruptedIOException}.
-	 *
-	 * @param ms
-	 *            time to sleep, in milliseconds; zero or negative is a no-op.
-	 * @throws InterruptedIOException
-	 *             if sleeping was interrupted.
-	 */
+	/// <summary>
+	/// Sleep with <c>Thread.sleep(long)</c>, converting <see cref="System.Threading.ThreadInterruptedException"/> to <c>InterruptedIOException</c>.
+	/// </summary>
+	/// <param name="ms">time to sleep, in milliseconds; zero or negative is a no-op.</param>
+	/// <remarks>Throws <c>InterruptedIOException</c> if sleeping was interrupted.</remarks>
 	internal static void Sleep(long ms) {
 		if (ms <= 0) {
 			return;

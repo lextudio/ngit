@@ -17,49 +17,50 @@ using Constants = NGit.Constants;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using ObjectReader = NGit.ObjectReader;
 
-/*
- * Iterate and update a {@link org.eclipse.jgit.dircache.DirCache} as part of a
- * <code>TreeWalk</code>.
- * <p>
- * Like {@link org.eclipse.jgit.dircache.DirCacheIterator} this iterator allows
- * a DirCache to be used in parallel with other sorts of iterators in a
- * TreeWalk. However any entry which appears in the source DirCache and which is
- * skipped by the TreeFilter is automatically copied into
- * {@link org.eclipse.jgit.dircache.DirCacheBuilder}, thus retaining it in the
- * newly updated index.
- * <p>
- * This iterator is suitable for update processes, or even a simple delete
- * algorithm. For example deleting a path:
- *
- * <pre>
- * final DirCache dirc = db.lockDirCache();
- * final DirCacheBuilder edit = dirc.builder();
- *
- * final TreeWalk walk = new TreeWalk(db);
- * walk.reset();
- * walk.setRecursive(true);
- * walk.setFilter(PathFilter.create(&quot;name/to/remove&quot;));
- * walk.addTree(new DirCacheBuildIterator(edit));
- *
- * while (walk.next())
- * 	; // do nothing on a match as we want to remove matches
- * edit.commit();
- * </pre>
- */
+/// <summary>
+/// Iterate and update a <see cref="DirCache"/> as part of a
+/// <c>TreeWalk</c>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Like <see cref="DirCacheIterator"/> this iterator allows
+/// a DirCache to be used in parallel with other sorts of iterators in a
+/// TreeWalk. However any entry which appears in the source DirCache and which is
+/// skipped by the TreeFilter is automatically copied into
+/// <see cref="DirCacheBuilder"/>, thus retaining it in the
+/// newly updated index.
+/// </para><para>
+/// This iterator is suitable for update processes, or even a simple delete
+/// algorithm. For example deleting a path:
+///
+/// <code>
+/// final DirCache dirc = db.lockDirCache();
+/// final DirCacheBuilder edit = dirc.builder();
+///
+/// final TreeWalk walk = new TreeWalk(db);
+/// walk.reset();
+/// walk.setRecursive(true);
+/// walk.setFilter(PathFilter.create(&quot;name/to/remove&quot;));
+/// walk.addTree(new DirCacheBuildIterator(edit));
+///
+/// while (walk.next())
+/// 	; // do nothing on a match as we want to remove matches
+/// edit.commit();
+/// </code></para>
+/// </remarks>
 public class DirCacheBuildIterator : DirCacheIterator {
 	private readonly DirCacheBuilder builder;
 
-	/*
-	 * Create a new iterator for an already loaded DirCache instance.
-	 * <p>
-	 * The iterator implementation may copy part of the cache's data during
-	 * construction, so the cache must be read in prior to creating the
-	 * iterator.
-	 *
-	 * @param dcb
-	 *            the cache builder for the cache to walk. The cache must be
-	 *            already loaded into memory.
-	 */
+	/// <summary>Create a new iterator for an already loaded DirCache instance.</summary>
+	/// <param name="dcb">
+	/// the cache builder for the cache to walk. The cache must be
+	///            already loaded into memory.
+	/// </param>
+	/// <remarks>
+	/// The iterator implementation may copy part of the cache's data during
+	/// construction, so the cache must be read in prior to creating the
+	/// iterator.
+	/// </remarks>
 	public DirCacheBuildIterator(DirCacheBuilder dcb) : base(dcb.DirCache) {
 		builder = dcb;
 	}

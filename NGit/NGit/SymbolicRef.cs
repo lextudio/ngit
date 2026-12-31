@@ -11,13 +11,14 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * A reference that indirectly points at another
- * {@link org.eclipse.jgit.lib.Ref}.
- * <p>
- * A symbolic reference always derives its current value from the target
- * reference.
- */
+/// <summary>
+/// A reference that indirectly points at another
+/// <see cref="Ref"/>.
+/// </summary>
+/// <remarks>
+/// A symbolic reference always derives its current value from the target
+/// reference.
+/// </remarks>
 public class SymbolicRef : Ref {
 	private readonly string name;
 
@@ -25,31 +26,19 @@ public class SymbolicRef : Ref {
 
 	private readonly long updateIndex;
 
-	/*
-	 * Create a new ref pairing.
-	 *
-	 * @param refName
-	 *            name of this ref.
-	 * @param target
-	 *            the ref we reference and derive our value from.
-	 */
+	/// <summary>Create a new ref pairing.</summary>
+	/// <param name="refName">name of this ref.</param>
+	/// <param name="target">the ref we reference and derive our value from.</param>
 	public SymbolicRef(string refName, Ref target) {
 		this.name = refName;
 		this.target = target;
 		this.updateIndex = Ref.UNDEFINED_UPDATE_INDEX;
 	}
 
-	/*
-	 * Create a new ref pairing.
-	 *
-	 * @param refName
-	 *            name of this ref.
-	 * @param target
-	 *            the ref we reference and derive our value from.
-	 * @param updateIndex
-	 *            index that increases with each update of the reference
-	 * @since 5.3
-	 */
+	/// <summary>Create a new ref pairing.</summary>
+	/// <param name="refName">name of this ref.</param>
+	/// <param name="target">the ref we reference and derive our value from.</param>
+	/// <param name="updateIndex">index that increases with each update of the reference</param>
 	public SymbolicRef(string refName, Ref target, long updateIndex) {
 		this.name = refName;
 		this.target = target;
@@ -82,10 +71,6 @@ public class SymbolicRef : Ref {
 
 	public virtual bool IsPeeled => Leaf.IsPeeled;
 
-	/*
-	 * {@inheritDoc}
-	 * @since 5.3
-	 */
 	public virtual long UpdateIndex {
 		get {
 			if (updateIndex == Ref.UNDEFINED_UPDATE_INDEX) {

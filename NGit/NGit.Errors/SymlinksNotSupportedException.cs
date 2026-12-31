@@ -12,16 +12,13 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * An exception thrown when a symlink entry is found and cannot be
- * handled.
- */
+/// <summary>
+/// An exception thrown when a symlink entry is found and cannot be
+/// handled.
+/// </summary>
 public class SymlinksNotSupportedException : System.IO.IOException {
-	/*
-	 * Construct a SymlinksNotSupportedException for the specified link
-	 *
-	 * @param s name of link in tree or workdir
-	 */
+	/// <summary>Construct a SymlinksNotSupportedException for the specified link</summary>
+	/// <param name="s">name of link in tree or workdir</param>
 	public SymlinksNotSupportedException(string s) : base(s) {
 	}
 }

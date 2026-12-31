@@ -31,21 +31,21 @@ using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
 using StoredObjectRepresentation = NGit.Internal.Storage.Pack.StoredObjectRepresentation;
 
-/*
- * Combine several pack files into one pack.
- * <p>
- * The compactor combines several pack files together by including all objects
- * contained in each pack file into the same output pack. If an object appears
- * multiple times, it is only included once in the result. Because the new pack
- * is constructed by enumerating the indexes of the source packs, it is quicker
- * than doing a full repack of the repository, however the result is not nearly
- * as space efficient as new delta compression is disabled.
- * <p>
- * This method is suitable for quickly combining several packs together after
- * receiving a number of small fetch or push operations into a repository,
- * allowing the system to maintain reasonable read performance without expending
- * a lot of time repacking the entire repository.
- */
+/// <summary>Combine several pack files into one pack.</summary>
+/// <remarks>
+/// <para>
+/// The compactor combines several pack files together by including all objects
+/// contained in each pack file into the same output pack. If an object appears
+/// multiple times, it is only included once in the result. Because the new pack
+/// is constructed by enumerating the indexes of the source packs, it is quicker
+/// than doing a full repack of the repository, however the result is not nearly
+/// as space efficient as new delta compression is disabled.
+/// </para><para>
+/// This method is suitable for quickly combining several packs together after
+/// receiving a number of small fetch or push operations into a repository,
+/// allowing the system to maintain reasonable read performance without expending
+/// a lot of time repacking the entire repository.</para>
+/// </remarks>
 public class DfsPackCompactor {
 	private readonly DfsRepository repo;
 
@@ -69,26 +69,18 @@ public class DfsPackCompactor {
 
 	private RevFlag isBase;
 
-	/*
-	 * Hook invoked after the compact calculation is done, but before committing
-	 * the resulting packs.
-	 * <p>
-	 * The hook implementations must not modify the incoming collections.
-	 * Instead, they should return any extra packs to commit or remove in a
-	 * {@link Packs} record, which the caller will combine with the calculated
-	 * results.
-	 */
+	/// <summary>
+	/// Hook invoked after the compact calculation is done, but before committing
+	/// the resulting packs.
+	/// </summary>
+	/// <remarks>
+	/// The hook implementations must not modify the incoming collections.
+	/// Instead, they should return any extra packs to commit or remove in a
+	/// <see cref="DfsPackCompactor.PreCommitHook.Packs"/> record, which the caller will combine with the calculated
+	/// results.
+	/// </remarks>
 	public interface PreCommitHook {
-		/*
-		 * Extra packs to commit and remove as result of the hook execution.
-		 *
-		 * @param toCommit
-		 *            packs that this hook wants to add to the compactor
-		 *            transaction
-		 * @param toRemove
-		 *            packs that this hook wants to remove in the compactor
-		 *            transaction
-		 */
+		/// <summary>Extra packs to commit and remove as result of the hook execution.</summary>
 		public sealed class Packs {
 			internal readonly List<DfsPackDescription> toCommit;
 
@@ -99,12 +91,12 @@ public class DfsPackCompactor {
 				this.toRemove = toRemove;
 			}
 
-			/* @return toCommit */
+			/// <returns>toCommit</returns>
 			public List<DfsPackDescription> ToCommit() {
 				return toCommit;
 			}
 
-			/* @return toRemove */
+			/// <returns>toRemove</returns>
 			public List<DfsPackDescription> ToRemove() {
 				return toRemove;
 			}
@@ -126,19 +118,17 @@ public class DfsPackCompactor {
 			}
 		}
 
-		/*
-		 * Apply the hook.
-		 *
-		 * @param newPacks
-		 *            new packs created by this compaction. Read only.
-		 * @param removedPacks
-		 *            packs that are being replaced by this compaction. Read
-		 *            only.
-		 * @return Packs containing extra packs to commit and remove, or null if
-		 *         none.
-		 * @throws IOException
-		 *             an error occurred in the hook.
-		 */
+		/// <summary>Apply the hook.</summary>
+		/// <param name="newPacks">new packs created by this compaction. Read only.</param>
+		/// <param name="removedPacks">
+		/// packs that are being replaced by this compaction. Read
+		///            only.
+		/// </param>
+		/// <returns>
+		/// Packs containing extra packs to commit and remove, or null if
+		///         none.
+		/// </returns>
+		/// <exception cref="System.IO.IOException">an error occurred in the hook.</exception>
 		DfsPackCompactor.PreCommitHook.Packs Apply(List<DfsPackDescription> newPacks, Set<DfsPackDescription> removedPacks);
 	}
 
@@ -150,24 +140,16 @@ public class DfsPackCompactor {
 
 	private DfsPackCompactor.PreCommitHook preCommitHook;
 
-	/*
-	 * Set the pre-commit hook.
-	 *
-	 * @param hook
-	 *            pre-commit hook.
-	 * @return {@code this}
-	 */
+	/// <summary>Set the pre-commit hook.</summary>
+	/// <param name="hook">pre-commit hook.</param>
+	/// <returns><c>this</c></returns>
 	public virtual DfsPackCompactor SetPreCommitHook(DfsPackCompactor.PreCommitHook hook) {
 		this.preCommitHook = hook;
 		return this;
 	}
 
-	/*
-	 * Initialize a pack compactor.
-	 *
-	 * @param repository
-	 *            repository objects to be packed will be read from.
-	 */
+	/// <summary>Initialize a pack compactor.</summary>
+	/// <param name="repository">repository objects to be packed will be read from.</param>
 	public DfsPackCompactor(DfsRepository repository) {
 		repo = repository;
 		srcPacks = new ArrayList<DfsPackFile>();
@@ -176,69 +158,51 @@ public class DfsPackCompactor {
 		prune = new ArrayList<DfsPackDescription>();
 	}
 
-	/*
-	 * Set configuration to write a reftable.
-	 *
-	 * @param cfg
-	 *            configuration to write a reftable. Reftable compacting is
-	 *            disabled (default) when {@code cfg} is {@code null}.
-	 * @return {@code this}
-	 */
+	/// <summary>Set configuration to write a reftable.</summary>
+	/// <param name="cfg">
+	/// configuration to write a reftable. Reftable compacting is
+	///            disabled (default) when <c>cfg</c> is <c>null</c>.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual DfsPackCompactor SetReftableConfig(ReftableConfig cfg) {
 		reftableConfig = cfg;
 		return this;
 	}
 
-	/*
-	 * Add a pack to be compacted.
-	 * <p>
-	 * All of the objects in this pack will be copied into the resulting pack.
-	 * The resulting pack will order objects according to the source pack's own
-	 * description ordering (which is based on creation date), and then by the
-	 * order the objects appear in the source pack.
-	 *
-	 * @param pack
-	 *            a pack to combine into the resulting pack.
-	 * @return {@code this}
-	 */
+	/// <summary>Add a pack to be compacted.</summary>
+	/// <param name="pack">a pack to combine into the resulting pack.</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// All of the objects in this pack will be copied into the resulting pack.
+	/// The resulting pack will order objects according to the source pack's own
+	/// description ordering (which is based on creation date), and then by the
+	/// order the objects appear in the source pack.
+	/// </remarks>
 	public virtual DfsPackCompactor Add(DfsPackFile pack) {
 		srcPacks.Add(pack);
 		return this;
 	}
 
-	/*
-	 * Add a reftable to be compacted.
-	 *
-	 * @param table
-	 *            a reftable to combine.
-	 * @return {@code this}
-	 */
+	/// <summary>Add a reftable to be compacted.</summary>
+	/// <param name="table">a reftable to combine.</param>
+	/// <returns><c>this</c></returns>
 	public virtual DfsPackCompactor Add(DfsReftable table) {
 		srcReftables.Add(table);
 		return this;
 	}
 
-	/*
-	 * Exclude objects from the compacted pack.
-	 *
-	 * @param set
-	 *            objects to not include.
-	 * @return {@code this}.
-	 */
+	/// <summary>Exclude objects from the compacted pack.</summary>
+	/// <param name="set">objects to not include.</param>
+	/// <returns><c>this</c>.</returns>
 	public virtual DfsPackCompactor Exclude(ObjectIdSet set) {
 		exclude.Add(set);
 		return this;
 	}
 
-	/*
-	 * Exclude objects from the compacted pack.
-	 *
-	 * @param pack
-	 *            objects to not include.
-	 * @return {@code this}.
-	 * @throws java.io.IOException
-	 *             pack index cannot be loaded.
-	 */
+	/// <summary>Exclude objects from the compacted pack.</summary>
+	/// <param name="pack">objects to not include.</param>
+	/// <returns><c>this</c>.</returns>
+	/// <exception cref="System.IO.IOException">pack index cannot be loaded.</exception>
 	public virtual DfsPackCompactor Exclude(DfsPackFile pack) {
 		ObjectIdSet objectIdSet;
 		using (DfsReader ctx = (DfsReader)repo.NewObjectReader())
@@ -248,27 +212,20 @@ public class DfsPackCompactor {
 		return Exclude(objectIdSet);
 	}
 
-	/*
-	 * Delete also this pack when writing to the db the compacted packs
-	 *
-	 * @param pack
-	 *            a pack to delete
-	 * @return {@code this}
-	 */
+	/// <summary>Delete also this pack when writing to the db the compacted packs</summary>
+	/// <param name="pack">a pack to delete</param>
+	/// <returns><c>this</c></returns>
 	public virtual DfsPackCompactor Prune(DfsPackFile pack) {
 		prune.Add(pack.PackDescription);
 		return this;
 	}
 
-	/*
-	 * Compact the pack files together.
-	 *
-	 * @param pm
-	 *            progress monitor to receive updates on as packing may take a
-	 *            while, depending on the size of the repository.
-	 * @throws java.io.IOException
-	 *             the packs cannot be compacted.
-	 */
+	/// <summary>Compact the pack files together.</summary>
+	/// <param name="pm">
+	/// progress monitor to receive updates on as packing may take a
+	///            while, depending on the size of the repository.
+	/// </param>
+	/// <exception cref="System.IO.IOException">the packs cannot be compacted.</exception>
 	public virtual void Compact(ProgressMonitor pm) {
 		if (pm == null) {
 			pm = NullProgressMonitor.INSTANCE;
@@ -368,11 +325,8 @@ public class DfsPackCompactor {
 		}
 	}
 
-	/*
-	 * Get all of the source packs that fed into this compaction.
-	 *
-	 * @return all of the source packs that fed into this compaction.
-	 */
+	/// <summary>Get all of the source packs that fed into this compaction.</summary>
+	/// <value>all of the source packs that fed into this compaction.</value>
 	public virtual Collection<DfsPackDescription> SourcePacks {
 		get {
 			Set<DfsPackDescription> src = new HashSet<DfsPackDescription>();
@@ -386,20 +340,15 @@ public class DfsPackCompactor {
 		}
 	}
 
-	/*
-	 * Get new packs created by this compaction.
-	 *
-	 * @return new packs created by this compaction.
-	 */
+	/// <summary>Get new packs created by this compaction.</summary>
+	/// <value>new packs created by this compaction.</value>
 	public virtual List<DfsPackDescription> NewPacks => outDesc != null ? Collections.SingletonList<DfsPackDescription>(outDesc) : Collections.EmptyList<DfsPackDescription>();
 
-	/*
-	 * Get statistics corresponding to the {@link #getNewPacks()}.
-	 * May be null if statistics are not available.
-	 *
-	 * @return statistics corresponding to the {@link #getNewPacks()}.
-	 *
-	 */
+	/// <summary>
+	/// Get statistics corresponding to the <see cref="DfsPackCompactor.NewPacks"/>.
+	/// May be null if statistics are not available.
+	/// </summary>
+	/// <value>statistics corresponding to the <see cref="DfsPackCompactor.NewPacks"/>.</value>
 	public virtual List<PackStatistics> NewPackStatistics => outDesc != null ? Collections.SingletonList<PackStatistics>(newStats) : Collections.EmptyList<PackStatistics>();
 
 	private Set<DfsPackDescription> ToPrune() {

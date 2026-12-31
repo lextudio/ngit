@@ -13,37 +13,31 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * Result of push operation to the remote repository. Holding information of
- * {@link org.eclipse.jgit.transport.OperationResult} and remote refs updates
- * status.
- *
- * @see Transport#push(org.eclipse.jgit.lib.ProgressMonitor, Collection)
- */
+/// <summary>
+/// Result of push operation to the remote repository. Holding information of
+/// <see cref="OperationResult"/> and remote refs updates
+/// status.
+/// </summary>
+/// <seealso cref="Transport.Push"/>
 public class PushResult : OperationResult {
 	private Map<string, RemoteRefUpdate> remoteUpdates = Collections.EmptyMap<string, RemoteRefUpdate>();
 
-	/*
-	 * Get status of remote refs updates. Together with
-	 * {@link #getAdvertisedRefs()} it provides full description/status of each
-	 * ref update.
-	 * <p>
-	 * Returned collection is not sorted in any order.
-	 * </p>
-	 *
-	 * @return collection of remote refs updates
-	 */
+	/// <summary>
+	/// Get status of remote refs updates. Together with
+	/// <see cref="OperationResult.AdvertisedRefs"/> it provides full description/status of each
+	/// ref update.
+	/// </summary>
+	/// <value>collection of remote refs updates</value>
+	/// <remarks>Returned collection is not sorted in any order.</remarks>
 	public virtual Collection<RemoteRefUpdate> RemoteUpdates => Collections.UnmodifiableCollection<RemoteRefUpdate>(remoteUpdates.Values());
 
-	/*
-	 * Get status of specific remote ref update by remote ref name. Together
-	 * with {@link #getAdvertisedRef(String)} it provide full description/status
-	 * of this ref update.
-	 *
-	 * @param refName
-	 *            remote ref name
-	 * @return status of remote ref update
-	 */
+	/// <summary>
+	/// Get status of specific remote ref update by remote ref name. Together
+	/// with <see cref="OperationResult.GetAdvertisedRef"/> it provide full description/status
+	/// of this ref update.
+	/// </summary>
+	/// <param name="refName">remote ref name</param>
+	/// <returns>status of remote ref update</returns>
 	public virtual RemoteRefUpdate GetRemoteUpdate(string refName) {
 		return remoteUpdates.Get(refName);
 	}

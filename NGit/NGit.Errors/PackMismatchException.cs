@@ -11,39 +11,24 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * Thrown when a Pack no longer matches the PackIndex.
- */
+/// <summary>Thrown when a Pack no longer matches the PackIndex.</summary>
 public class PackMismatchException : System.IO.IOException {
 	private bool permanent;
 
-	/*
-	 * Construct a pack modification error.
-	 *
-	 * @param why
-	 *            description of the type of error.
-	 */
+	/// <summary>Construct a pack modification error.</summary>
+	/// <param name="why">description of the type of error.</param>
 	public PackMismatchException(string why) : base(why) {
 	}
 
-	/*
-	 * Check if this is a permanent problem
-	 *
-	 * @return if this is a permanent problem and repeatedly scanning the
-	 *         packlist couldn't fix it
-	 * @since 5.9.1
-	 */
+	/// <summary>Check if this is a permanent problem</summary>
+	/// <value>
+	/// if this is a permanent problem and repeatedly scanning the
+	///         packlist couldn't fix it
+	/// </value>
 	public virtual bool IsPermanent {
 		get {
 			return permanent;
 		}
-		/*
-		 * Set the type of the exception
-		 *
-		 * @param permanent
-		 *            whether the exception is considered permanent
-		 * @since 5.9.1
-		 */
 		set {
 			this.permanent = value;
 		}

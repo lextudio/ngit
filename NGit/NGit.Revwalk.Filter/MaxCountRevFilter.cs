@@ -15,21 +15,15 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using StopWalkException = NGit.Errors.StopWalkException;
 
-/*
- * Limits the number of commits output.
- */
+/// <summary>Limits the number of commits output.</summary>
 public class MaxCountRevFilter : RevFilter {
 	private int maxCount;
 
 	private int count;
 
-	/*
-	 * Create a new max count filter.
-	 *
-	 * @param maxCount
-	 *            the limit
-	 * @return a new filter
-	 */
+	/// <summary>Create a new max count filter.</summary>
+	/// <param name="maxCount">the limit</param>
+	/// <returns>a new filter</returns>
 	public static RevFilter Create(int maxCount) {
 		if (maxCount < 0) {
 			throw new System.ArgumentException(JGitText.Get().maxCountMustBeNonNegative);

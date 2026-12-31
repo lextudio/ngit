@@ -12,43 +12,26 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * Thrown when a pattern passed in an argument was wrong.
- */
+/// <summary>Thrown when a pattern passed in an argument was wrong.</summary>
 public class InvalidPatternException : System.Exception {
 	private readonly string pattern;
 
-	/*
-	 * Constructor for InvalidPatternException
-	 *
-	 * @param message
-	 *            explains what was wrong with the pattern.
-	 * @param pattern
-	 *            the invalid pattern.
-	 */
+	/// <summary>Constructor for InvalidPatternException</summary>
+	/// <param name="message">explains what was wrong with the pattern.</param>
+	/// <param name="pattern">the invalid pattern.</param>
 	public InvalidPatternException(string message, string pattern) : base(message) {
 		this.pattern = pattern;
 	}
 
-	/*
-	 * Constructor for InvalidPatternException
-	 *
-	 * @param message
-	 *            explains what was wrong with the pattern.
-	 * @param pattern
-	 *            the invalid pattern.
-	 * @param cause
-	 *            the cause.
-	 * @since 4.10
-	 */
+	/// <summary>Constructor for InvalidPatternException</summary>
+	/// <param name="message">explains what was wrong with the pattern.</param>
+	/// <param name="pattern">the invalid pattern.</param>
+	/// <param name="cause">the cause.</param>
 	public InvalidPatternException(string message, string pattern, System.Exception cause) : this(message, pattern) {
 		this.InitCause(cause);
 	}
 
-	/*
-	 * Get the invalid pattern
-	 *
-	 * @return the invalid pattern.
-	 */
+	/// <summary>Get the invalid pattern</summary>
+	/// <value>the invalid pattern.</value>
 	public virtual string Pattern => pattern;
 }

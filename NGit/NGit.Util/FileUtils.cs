@@ -15,59 +15,40 @@ using Sharpen;
 using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * File Utilities
- */
+/// <summary>File Utilities</summary>
 public class FileUtils {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(FileUtils));
 
 	private static readonly Random RNG = new Random();
 
-	/*
-	 * Option to delete given {@code File}
-	 */
+	/// <summary>Option to delete given <c>File</c></summary>
 	public const int NONE = 0;
 
-	/*
-	 * Option to recursively delete given {@code File}
-	 */
+	/// <summary>Option to recursively delete given <c>File</c></summary>
 	public const int RECURSIVE = 1;
 
-	/*
-	 * Option to retry deletion if not successful
-	 */
+	/// <summary>Option to retry deletion if not successful</summary>
 	public const int RETRY = 2;
 
-	/*
-	 * Option to skip deletion if file doesn't exist
-	 */
+	/// <summary>Option to skip deletion if file doesn't exist</summary>
 	public const int SKIP_MISSING = 4;
 
-	/*
-	 * Option not to throw exceptions when a deletion finally doesn't succeed.
-	 * @since 2.0
-	 */
+	/// <summary>Option not to throw exceptions when a deletion finally doesn't succeed.</summary>
 	public const int IGNORE_ERRORS = 8;
 
-	/*
-	 * Option to only delete empty directories. This option can be combined with
-	 * {@link #RECURSIVE}
-	 *
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// Option to only delete empty directories. This option can be combined with
+	/// <see cref="FileUtils.RECURSIVE"/>
+	/// </summary>
 	public const int EMPTY_DIRECTORIES_ONLY = 16;
 
-	/*
-	 * Safe conversion from {@link java.io.File} to {@link java.nio.file.Path}.
-	 *
-	 * @param f
-	 *            {@code File} to be converted to {@code Path}
-	 * @return the path represented by the file
-	 * @throws java.io.IOException
-	 *             in case the path represented by the file is not valid (
-	 *             {@link java.nio.file.InvalidPathException})
-	 * @since 4.10
-	 */
+	/// <summary>Safe conversion from <c>java.io.File</c> to <c>java.nio.file.Path</c>.</summary>
+	/// <param name="f"><c>File</c> to be converted to <c>Path</c></param>
+	/// <returns>the path represented by the file</returns>
+	/// <exception cref="System.IO.IOException">
+	/// in case the path represented by the file is not valid (
+	///             <c>java.nio.file.InvalidPathException</c>)
+	/// </exception>
 	public static Path ToPath(File f) {
 		try {
 			return f.ToPath();
@@ -77,38 +58,33 @@ public class FileUtils {
 		}
 	}
 
-	/*
-	 * Delete file or empty folder
-	 *
-	 * @param f
-	 *            {@code File} to be deleted
-	 * @throws java.io.IOException
-	 *             if deletion of {@code f} fails. This may occur if {@code f}
-	 *             didn't exist when the method was called. This can therefore
-	 *             cause java.io.IOExceptions during race conditions when
-	 *             multiple concurrent threads all try to delete the same file.
-	 */
+	/// <summary>Delete file or empty folder</summary>
+	/// <param name="f"><c>File</c> to be deleted</param>
+	/// <exception cref="System.IO.IOException">
+	/// if deletion of <c>f</c> fails. This may occur if <c>f</c>
+	///             didn't exist when the method was called. This can therefore
+	///             cause java.io.IOExceptions during race conditions when
+	///             multiple concurrent threads all try to delete the same file.
+	/// </exception>
 	public static void Delete(File f) {
 		Delete(f, NONE);
 	}
 
-	/*
-	 * Delete file or folder
-	 *
-	 * @param f
-	 *            {@code File} to be deleted
-	 * @param options
-	 *            deletion options, {@code RECURSIVE} for recursive deletion of
-	 *            a subtree, {@code RETRY} to retry when deletion failed.
-	 *            Retrying may help if the underlying file system doesn't allow
-	 *            deletion of files being read by another thread.
-	 * @throws java.io.IOException
-	 *             if deletion of {@code f} fails. This may occur if {@code f}
-	 *             didn't exist when the method was called. This can therefore
-	 *             cause java.io.IOExceptions during race conditions when
-	 *             multiple concurrent threads all try to delete the same file.
-	 *             This exception is not thrown when IGNORE_ERRORS is set.
-	 */
+	/// <summary>Delete file or folder</summary>
+	/// <param name="f"><c>File</c> to be deleted</param>
+	/// <param name="options">
+	/// deletion options, <c>RECURSIVE</c> for recursive deletion of
+	///            a subtree, <c>RETRY</c> to retry when deletion failed.
+	///            Retrying may help if the underlying file system doesn't allow
+	///            deletion of files being read by another thread.
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// if deletion of <c>f</c> fails. This may occur if <c>f</c>
+	///             didn't exist when the method was called. This can therefore
+	///             cause java.io.IOExceptions during race conditions when
+	///             multiple concurrent threads all try to delete the same file.
+	///             This exception is not thrown when IGNORE_ERRORS is set.
+	/// </exception>
 	public static void Delete(File f, int options) {
 		FS fs = FS.DETECTED;
 		if ((options & SKIP_MISSING) != 0 && !fs.Exists(f)) {
@@ -208,61 +184,52 @@ public class FileUtils {
 		}
 	}
 
-	/*
-	 * Rename a file or folder. If the rename fails and if we are running on a
-	 * filesystem where it makes sense to repeat a failing rename then repeat
-	 * the rename operation up to 9 times with 100ms sleep time between two
-	 * calls. Furthermore if the destination exists and is directory hierarchy
-	 * with only directories in it, the whole directory hierarchy will be
-	 * deleted. If the target represents a non-empty directory structure, empty
-	 * subdirectories within that structure may or may not be deleted even if
-	 * the method fails. Furthermore if the destination exists and is a file
-	 * then the file will be deleted and then the rename is retried.
-	 * <p>
-	 * This operation is <em>not</em> atomic.
-	 *
-	 * @see FS#retryFailedLockFileCommit()
-	 * @param src
-	 *            the old {@code File}
-	 * @param dst
-	 *            the new {@code File}
-	 * @throws java.io.IOException
-	 *             if the rename has failed
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// Rename a file or folder. If the rename fails and if we are running on a
+	/// filesystem where it makes sense to repeat a failing rename then repeat
+	/// the rename operation up to 9 times with 100ms sleep time between two
+	/// calls. Furthermore if the destination exists and is directory hierarchy
+	/// with only directories in it, the whole directory hierarchy will be
+	/// deleted. If the target represents a non-empty directory structure, empty
+	/// subdirectories within that structure may or may not be deleted even if
+	/// the method fails. Furthermore if the destination exists and is a file
+	/// then the file will be deleted and then the rename is retried.
+	/// </summary>
+	/// <seealso cref="FS.RetryFailedLockFileCommit"/>
+	/// <param name="src">the old <c>File</c></param>
+	/// <param name="dst">the new <c>File</c></param>
+	/// <exception cref="System.IO.IOException">if the rename has failed</exception>
+	/// <remarks>This operation is not atomic.</remarks>
 	public static void Rename(File src, File dst) {
 		Rename(src, dst, StandardCopyOption.REPLACE_EXISTING);
 	}
 
-	/*
-	 * Rename a file or folder using the passed
-	 * {@link java.nio.file.CopyOption}s. If the rename fails and if we are
-	 * running on a filesystem where it makes sense to repeat a failing rename
-	 * then repeat the rename operation up to 9 times with 100ms sleep time
-	 * between two calls. Furthermore if the destination exists and is a
-	 * directory hierarchy with only directories in it, the whole directory
-	 * hierarchy will be deleted. If the target represents a non-empty directory
-	 * structure, empty subdirectories within that structure may or may not be
-	 * deleted even if the method fails. Furthermore if the destination exists
-	 * and is a file then the file will be replaced if
-	 * {@link java.nio.file.StandardCopyOption#REPLACE_EXISTING} has been set.
-	 * If {@link java.nio.file.StandardCopyOption#ATOMIC_MOVE} has been set the
-	 * rename will be done atomically or fail with an
-	 * {@link java.nio.file.AtomicMoveNotSupportedException}
-	 *
-	 * @param src
-	 *            the old file
-	 * @param dst
-	 *            the new file
-	 * @param options
-	 *            options to pass to
-	 *            {@link java.nio.file.Files#move(java.nio.file.Path, java.nio.file.Path, CopyOption...)}
-	 * @throws java.nio.file.AtomicMoveNotSupportedException
-	 *             if file cannot be moved as an atomic file system operation
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 4.1
-	 */
+	/// <summary>
+	/// Rename a file or folder using the passed
+	/// <c>java.nio.file.CopyOption</c>s. If the rename fails and if we are
+	/// running on a filesystem where it makes sense to repeat a failing rename
+	/// then repeat the rename operation up to 9 times with 100ms sleep time
+	/// between two calls. Furthermore if the destination exists and is a
+	/// directory hierarchy with only directories in it, the whole directory
+	/// hierarchy will be deleted. If the target represents a non-empty directory
+	/// structure, empty subdirectories within that structure may or may not be
+	/// deleted even if the method fails. Furthermore if the destination exists
+	/// and is a file then the file will be replaced if
+	/// <c>java.nio.file.StandardCopyOption.REPLACE_EXISTING</c> has been set.
+	/// If <c>java.nio.file.StandardCopyOption.ATOMIC_MOVE</c> has been set the
+	/// rename will be done atomically or fail with an
+	/// <c>java.nio.file.AtomicMoveNotSupportedException</c>
+	/// </summary>
+	/// <param name="src">the old file</param>
+	/// <param name="dst">the new file</param>
+	/// <param name="options">
+	/// options to pass to
+	///            <c>java.nio.file.Files.move(java.nio.file.Path, java.nio.file.Path, CopyOption...)</c>
+	/// </param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// Throws <c>java.nio.file.AtomicMoveNotSupportedException</c> if file cannot be moved as an atomic file system operation
+	/// </remarks>
 	public static void Rename(File src, File dst, params CopyOption[] options) {
 		int attempts = FS.DETECTED.RetryFailedLockFileCommit() ? 10 : 1;
 		System.IO.IOException finalError = null;
@@ -303,37 +270,32 @@ public class FileUtils {
 		throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().renameFileFailed, src.GetAbsolutePath(), dst.GetAbsolutePath()), finalError);
 	}
 
-	/*
-	 * Creates the directory named by this abstract pathname.
-	 *
-	 * @param d
-	 *            directory to be created
-	 * @throws java.io.IOException
-	 *             if creation of {@code d} fails. This may occur if {@code d}
-	 *             did exist when the method was called. This can therefore
-	 *             cause java.io.IOExceptions during race conditions when
-	 *             multiple concurrent threads all try to create the same
-	 *             directory.
-	 */
+	/// <summary>Creates the directory named by this abstract pathname.</summary>
+	/// <param name="d">directory to be created</param>
+	/// <exception cref="System.IO.IOException">
+	/// if creation of <c>d</c> fails. This may occur if <c>d</c>
+	///             did exist when the method was called. This can therefore
+	///             cause java.io.IOExceptions during race conditions when
+	///             multiple concurrent threads all try to create the same
+	///             directory.
+	/// </exception>
 	public static void Mkdir(File d) {
 		Mkdir(d, false);
 	}
 
-	/*
-	 * Creates the directory named by this abstract pathname.
-	 *
-	 * @param d
-	 *            directory to be created
-	 * @param skipExisting
-	 *            if {@code true} skip creation of the given directory if it
-	 *            already exists in the file system
-	 * @throws java.io.IOException
-	 *             if creation of {@code d} fails. This may occur if {@code d}
-	 *             did exist when the method was called. This can therefore
-	 *             cause java.io.IOExceptions during race conditions when
-	 *             multiple concurrent threads all try to create the same
-	 *             directory.
-	 */
+	/// <summary>Creates the directory named by this abstract pathname.</summary>
+	/// <param name="d">directory to be created</param>
+	/// <param name="skipExisting">
+	/// if <c>true</c> skip creation of the given directory if it
+	///            already exists in the file system
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// if creation of <c>d</c> fails. This may occur if <c>d</c>
+	///             did exist when the method was called. This can therefore
+	///             cause java.io.IOExceptions during race conditions when
+	///             multiple concurrent threads all try to create the same
+	///             directory.
+	/// </exception>
 	public static void Mkdir(File d, bool skipExisting) {
 		if (!d.Mkdir()) {
 			if (skipExisting && d.IsDirectory()) {
@@ -343,43 +305,42 @@ public class FileUtils {
 		}
 	}
 
-	/*
-	 * Creates the directory named by this abstract pathname, including any
-	 * necessary but nonexistent parent directories. Note that if this operation
-	 * fails it may have succeeded in creating some of the necessary parent
-	 * directories.
-	 *
-	 * @param d
-	 *            directory to be created
-	 * @throws java.io.IOException
-	 *             if creation of {@code d} fails. This may occur if {@code d}
-	 *             did exist when the method was called. This can therefore
-	 *             cause java.io.IOExceptions during race conditions when
-	 *             multiple concurrent threads all try to create the same
-	 *             directory.
-	 */
+	/// <summary>
+	/// Creates the directory named by this abstract pathname, including any
+	/// necessary but nonexistent parent directories. Note that if this operation
+	/// fails it may have succeeded in creating some of the necessary parent
+	/// directories.
+	/// </summary>
+	/// <param name="d">directory to be created</param>
+	/// <exception cref="System.IO.IOException">
+	/// if creation of <c>d</c> fails. This may occur if <c>d</c>
+	///             did exist when the method was called. This can therefore
+	///             cause java.io.IOExceptions during race conditions when
+	///             multiple concurrent threads all try to create the same
+	///             directory.
+	/// </exception>
 	public static void Mkdirs(File d) {
 		Mkdirs(d, false);
 	}
 
-	/*
-	 * Creates the directory named by this abstract pathname, including any
-	 * necessary but nonexistent parent directories. Note that if this operation
-	 * fails it may have succeeded in creating some of the necessary parent
-	 * directories.
-	 *
-	 * @param d
-	 *            directory to be created
-	 * @param skipExisting
-	 *            if {@code true} skip creation of the given directory if it
-	 *            already exists in the file system
-	 * @throws java.io.IOException
-	 *             if creation of {@code d} fails. This may occur if {@code d}
-	 *             did exist when the method was called. This can therefore
-	 *             cause java.io.IOExceptions during race conditions when
-	 *             multiple concurrent threads all try to create the same
-	 *             directory.
-	 */
+	/// <summary>
+	/// Creates the directory named by this abstract pathname, including any
+	/// necessary but nonexistent parent directories. Note that if this operation
+	/// fails it may have succeeded in creating some of the necessary parent
+	/// directories.
+	/// </summary>
+	/// <param name="d">directory to be created</param>
+	/// <param name="skipExisting">
+	/// if <c>true</c> skip creation of the given directory if it
+	///            already exists in the file system
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// if creation of <c>d</c> fails. This may occur if <c>d</c>
+	///             did exist when the method was called. This can therefore
+	///             cause java.io.IOExceptions during race conditions when
+	///             multiple concurrent threads all try to create the same
+	///             directory.
+	/// </exception>
 	public static void Mkdirs(File d, bool skipExisting) {
 		if (!d.Mkdirs()) {
 			if (skipExisting && d.IsDirectory()) {
@@ -389,40 +350,31 @@ public class FileUtils {
 		}
 	}
 
-	/*
-	 * Atomically creates a new, empty file named by this abstract pathname if
-	 * and only if a file with this name does not yet exist. The check for the
-	 * existence of the file and the creation of the file if it does not exist
-	 * are a single operation that is atomic with respect to all other
-	 * filesystem activities that might affect the file.
-	 * <p>
-	 * Note: this method should not be used for file-locking, as the resulting
-	 * protocol cannot be made to work reliably. The
-	 * {@link java.nio.channels.FileLock} facility should be used instead.
-	 *
-	 * @param f
-	 *            the file to be created
-	 * @throws java.io.IOException
-	 *             if the named file already exists or if an I/O error occurred
-	 */
+	/// <summary>
+	/// Atomically creates a new, empty file named by this abstract pathname if
+	/// and only if a file with this name does not yet exist. The check for the
+	/// existence of the file and the creation of the file if it does not exist
+	/// are a single operation that is atomic with respect to all other
+	/// filesystem activities that might affect the file.
+	/// </summary>
+	/// <param name="f">the file to be created</param>
+	/// <exception cref="System.IO.IOException">if the named file already exists or if an I/O error occurred</exception>
+	/// <remarks>
+	/// Note: this method should not be used for file-locking, as the resulting
+	/// protocol cannot be made to work reliably. The
+	/// <c>java.nio.channels.FileLock</c> facility should be used instead.
+	/// </remarks>
 	public static void CreateNewFile(File f) {
 		if (!f.CreateNewFile()) {
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().createNewFileFailed, f));
 		}
 	}
 
-	/*
-	 * Create a symbolic link
-	 *
-	 * @param path
-	 *            the path of the symbolic link to create
-	 * @param target
-	 *            the target of the symbolic link
-	 * @return the path to the symbolic link
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 4.2
-	 */
+	/// <summary>Create a symbolic link</summary>
+	/// <param name="path">the path of the symbolic link to create</param>
+	/// <param name="target">the target of the symbolic link</param>
+	/// <returns>the path to the symbolic link</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static Path CreateSymLink(File path, string target) {
 		Path nioPath = ToPath(path);
 		if (Files.Exists(nioPath, LinkOption.NOFOLLOW_LINKS)) {
@@ -441,16 +393,10 @@ public class FileUtils {
 		return Files.CreateSymbolicLink(nioPath, nioTarget);
 	}
 
-	/*
-	 * Read target path of the symlink.
-	 *
-	 * @param path
-	 *            a {@link java.io.File} object.
-	 * @return target path of the symlink, or null if it is not a symbolic link
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 3.0
-	 */
+	/// <summary>Read target path of the symlink.</summary>
+	/// <param name="path">a <c>java.io.File</c> object.</param>
+	/// <returns>target path of the symlink, or null if it is not a symbolic link</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static string ReadSymLink(File path) {
 		Path nioPath = ToPath(path);
 		Path target = Files.ReadSymbolicLink(nioPath);
@@ -464,20 +410,12 @@ public class FileUtils {
 		return targetString;
 	}
 
-	/*
-	 * Create a temporary directory.
-	 *
-	 * @param prefix
-	 *            prefix string
-	 * @param suffix
-	 *            suffix string
-	 * @param dir
-	 *            The parent dir, can be null to use system default temp dir.
-	 * @return the temp dir created.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 3.4
-	 */
+	/// <summary>Create a temporary directory.</summary>
+	/// <param name="prefix">prefix string</param>
+	/// <param name="suffix">suffix string</param>
+	/// <param name="dir">The parent dir, can be null to use system default temp dir.</param>
+	/// <returns>the temp dir created.</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static File CreateTempDir(string prefix, string suffix, File dir) {
 		int RETRIES = 1;
 		// When something bad happens, retry once.
@@ -494,76 +432,66 @@ public class FileUtils {
 		throw new System.IO.IOException(JGitText.Get().cannotCreateTempDir);
 	}
 
-	/*
-	 * Expresses <code>other</code> as a relative file path from
-	 * <code>base</code>. File-separator and case sensitivity are based on the
-	 * current file system.
-	 *
-	 * See also
-	 * {@link org.eclipse.jgit.util.FileUtils#relativizePath(String, String, String, boolean)}.
-	 *
-	 * @param base
-	 *            Base path
-	 * @param other
-	 *            Destination path
-	 * @return Relative path from <code>base</code> to <code>other</code>
-	 * @since 4.8
-	 */
+	/// <summary>
+	/// Expresses <c>other</c> as a relative file path from
+	/// <c>base</c>. File-separator and case sensitivity are based on the
+	/// current file system.
+	///
+	/// See also
+	/// <see cref="FileUtils.RelativizePath"/>.
+	/// </summary>
+	/// <param name="base">Base path</param>
+	/// <param name="other">Destination path</param>
+	/// <returns>Relative path from <c>base</c> to <c>other</c></returns>
 	public static string RelativizeNativePath(string @base, string other) {
 		return FS.DETECTED.Relativize(@base, other);
 	}
 
-	/*
-	 * Expresses <code>other</code> as a relative file path from
-	 * <code>base</code>. File-separator and case sensitivity are based on Git's
-	 * internal representation of files (which matches Unix).
-	 *
-	 * See also
-	 * {@link org.eclipse.jgit.util.FileUtils#relativizePath(String, String, String, boolean)}.
-	 *
-	 * @param base
-	 *            Base path
-	 * @param other
-	 *            Destination path
-	 * @return Relative path from <code>base</code> to <code>other</code>
-	 * @since 4.8
-	 */
+	/// <summary>
+	/// Expresses <c>other</c> as a relative file path from
+	/// <c>base</c>. File-separator and case sensitivity are based on Git's
+	/// internal representation of files (which matches Unix).
+	///
+	/// See also
+	/// <see cref="FileUtils.RelativizePath"/>.
+	/// </summary>
+	/// <param name="base">Base path</param>
+	/// <param name="other">Destination path</param>
+	/// <returns>Relative path from <c>base</c> to <c>other</c></returns>
 	public static string RelativizeGitPath(string @base, string other) {
 		return RelativizePath(@base, other, "/", false);
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Expresses <code>other</code> as a relative file path from <code>base</code>
-	 * <p>
-	 * For example, if called with the two following paths :
-	 *
-	 * <pre>
-	 * <code>base = "c:\\Users\\jdoe\\eclipse\\git\\project"</code>
-	 * <code>other = "c:\\Users\\jdoe\\eclipse\\git\\another_project\\pom.xml"</code>
-	 * </pre>
-	 *
-	 * This will return "..\\another_project\\pom.xml".
-	 *
-	 * <p>
-	 * <b>Note</b> that this will return the empty String if <code>base</code>
-	 * and <code>other</code> are equal.
-	 * </p>
-	 *
-	 * @param base
-	 *            The path against which <code>other</code> should be
-	 *            relativized. This will be assumed to denote the path to a
-	 *            folder and not a file.
-	 * @param other
-	 *            The path that will be made relative to <code>base</code>.
-	 * @param dirSeparator
-	 *            A string that separates components of the path. In practice, this is "/" or "\\".
-	 * @param caseSensitive
-	 *            Whether to consider differently-cased directory names as distinct
-	 * @return A relative path that, when resolved against <code>base</code>,
-	 *         will yield the original <code>other</code>.
-	 * @since 4.8
-	 */
+	/// <summary>Expresses <c>other</c> as a relative file path from <c>base</c></summary>
+	/// <param name="base">
+	/// The path against which <c>other</c> should be
+	///            relativized. This will be assumed to denote the path to a
+	///            folder and not a file.
+	/// </param>
+	/// <param name="other">The path that will be made relative to <c>base</c>.</param>
+	/// <param name="dirSeparator">A string that separates components of the path. In practice, this is "/" or "\\".</param>
+	/// <param name="caseSensitive">Whether to consider differently-cased directory names as distinct</param>
+	/// <returns>
+	/// A relative path that, when resolved against <c>base</c>,
+	///         will yield the original <c>other</c>.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// For example, if called with the two following paths :
+	///
+	/// <code>
+	/// base = "c:\\Users\\jdoe\\eclipse\\git\\project"
+	/// other = "c:\\Users\\jdoe\\eclipse\\git\\another_project\\pom.xml"
+	/// </code>
+	///
+	/// This will return "..\\another_project\\pom.xml".
+	///
+	/// </para><para>
+	/// Note that this will return the empty String if <c>base</c>
+	/// and <c>other</c> are equal.
+	/// </para>
+	/// </remarks>
 	public static string RelativizePath(string @base, string other, string dirSeparator, bool caseSensitive) {
 		if (@base.Equals(other)) {
 			return "";
@@ -597,30 +525,24 @@ public class FileUtils {
 		return builder.ToString();
 	}
 
-	/*
-	 * Determine if an IOException is a stale NFS file handle
-	 *
-	 * @param ioe
-	 *            an {@link java.io.IOException} object.
-	 * @return a boolean true if the IOException is a stale NFS file handle
-	 * @since 4.1
-	 */
+	/// <summary>Determine if an IOException is a stale NFS file handle</summary>
+	/// <param name="ioe">an <see cref="System.IO.IOException"/> object.</param>
+	/// <returns>a boolean true if the IOException is a stale NFS file handle</returns>
 	public static bool IsStaleFileHandle(System.IO.IOException ioe) {
 		string msg = ioe.Message;
 		return msg != null && msg.ToLowerCase(Locale.ROOT).Matches("stale .*file .*handle");
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Determine if a throwable or a cause in its causal chain is a stale NFS
-	 * file handle
-	 *
-	 * @param throwable
-	 *            a {@link java.lang.Throwable} object.
-	 * @return a boolean true if the throwable or a cause in its causal chain is
-	 *         a stale NFS file handle
-	 * @since 4.7
-	 */
+	/// <summary>
+	/// Determine if a throwable or a cause in its causal chain is a stale NFS
+	/// file handle
+	/// </summary>
+	/// <param name="throwable">a <c>java.lang.Throwable</c> object.</param>
+	/// <returns>
+	/// a boolean true if the throwable or a cause in its causal chain is
+	///         a stale NFS file handle
+	/// </returns>
 	public static bool IsStaleFileHandleInCausalChain(System.Exception throwable) {
 		while (throwable != null) {
 			if (throwable is System.IO.IOException && IsStaleFileHandle((System.IO.IOException)throwable)) {
@@ -631,26 +553,17 @@ public class FileUtils {
 		return false;
 	}
 
-	/*
-	 * Like a {@link java.util.function.Function} but throwing an
-	 * {@link Exception}.
-	 *
-	 * @param <A>
-	 *            input type
-	 * @param <B>
-	 *            output type
-	 * @since 6.2
-	 */
+	/// <summary>
+	/// Like a <c>java.util.function.Function</c> but throwing an
+	/// <see cref="System.Exception"/>.
+	/// </summary>
+	/// <typeparam name="A">input type</typeparam>
+	/// <typeparam name="B">output type</typeparam>
 	public interface IOFunction<A, B> {
-		/*
-		 * Performs the function.
-		 *
-		 * @param t
-		 *            input to operate on
-		 * @return the output
-		 * @throws Exception
-		 *             if a problem occurs
-		 */
+		/// <summary>Performs the function.</summary>
+		/// <param name="t">input to operate on</param>
+		/// <returns>the output</returns>
+		/// <exception cref="System.Exception">if a problem occurs</exception>
 		B Apply(A t);
 	}
 
@@ -674,23 +587,19 @@ public class FileUtils {
 		}
 	}
 
-	/*
-	 * Invokes the given {@link IOFunction}, performing a limited number of
-	 * re-tries if exceptions occur that indicate either a stale NFS file handle
-	 * or that indicate that the file may be written concurrently.
-	 *
-	 * @param <T>
-	 *            result type
-	 * @param file
-	 *            to read
-	 * @param reader
-	 *            for reading the file and creating an instance of {@code T}
-	 * @return the result of the {@code reader}, or {@code null} if the file
-	 *         does not exist
-	 * @throws Exception
-	 *             if a problem occurs
-	 * @since 6.2
-	 */
+	/// <summary>
+	/// Invokes the given <see cref="FileUtils.IOFunction{A,B}"/>, performing a limited number of
+	/// re-tries if exceptions occur that indicate either a stale NFS file handle
+	/// or that indicate that the file may be written concurrently.
+	/// </summary>
+	/// <typeparam name="T">result type</typeparam>
+	/// <param name="file">to read</param>
+	/// <param name="reader">for reading the file and creating an instance of <c>T</c></param>
+	/// <returns>
+	/// the result of the <c>reader</c>, or <c>null</c> if the file
+	///         does not exist
+	/// </returns>
+	/// <exception cref="System.Exception">if a problem occurs</exception>
 	public static T ReadWithRetries<T>(File file, FileUtils.IOFunction<File, T> reader) {
 		int maxStaleRetries = 5;
 		int retries = 0;
@@ -727,25 +636,19 @@ public class FileUtils {
 		}
 	}
 
-	/*
-	 * Check if file is a symlink
-	 *
-	 * @param file
-	 *            the file to be checked if it is a symbolic link
-	 * @return {@code true} if the passed file is a symbolic link
-	 */
+	/// <summary>Check if file is a symlink</summary>
+	/// <param name="file">the file to be checked if it is a symbolic link</param>
+	/// <returns><c>true</c> if the passed file is a symbolic link</returns>
 	internal static bool IsSymlink(File file) {
 		return Files.IsSymbolicLink(file.ToPath());
 	}
 
-	/*
-	 * Get last modified timestamp of a file
-	 *
-	 * @param path
-	 *            file path
-	 * @return lastModified attribute for given file, not following symbolic
-	 *         links
-	 */
+	/// <summary>Get last modified timestamp of a file</summary>
+	/// <param name="path">file path</param>
+	/// <returns>
+	/// lastModified attribute for given file, not following symbolic
+	///         links
+	/// </returns>
 	internal static Instant LastModifiedInstant(Path path) {
 		try {
 			return Files.GetLastModifiedTime(path, LinkOption.NOFOLLOW_LINKS).ToInstant();
@@ -760,85 +663,52 @@ public class FileUtils {
 		}
 	}
 
-	/*
-	 * Return all the attributes of a file, without following symbolic links.
-	 *
-	 * @param file
-	 *            the file
-	 * @return {@link BasicFileAttributes} of the file
-	 * @throws IOException
-	 *             in case of any I/O errors accessing the file
-	 *
-	 * @since 4.5.6
-	 */
+	/// <summary>Return all the attributes of a file, without following symbolic links.</summary>
+	/// <param name="file">the file</param>
+	/// <returns><c>BasicFileAttributes</c> of the file</returns>
+	/// <exception cref="System.IO.IOException">in case of any I/O errors accessing the file</exception>
 	internal static BasicFileAttributes FileAttributes(File file) {
 		return Files.ReadAttributes<BasicFileAttributes>(file.ToPath(), typeof(BasicFileAttributes), LinkOption.NOFOLLOW_LINKS);
 	}
 
-	/*
-	 * Set the last modified time of a file system object.
-	 *
-	 * @param path
-	 *            file path
-	 * @param time
-	 *            last modified timestamp of the file
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Set the last modified time of a file system object.</summary>
+	/// <param name="path">file path</param>
+	/// <param name="time">last modified timestamp of the file</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	internal static void SetLastModified(Path path, Instant time) {
 		Files.SetLastModifiedTime(path, FileTime.From(time));
 	}
 
-	/*
-	 * Whether the file exists
-	 *
-	 * @param file
-	 *            the file
-	 * @return {@code true} if the given file exists, not following symbolic
-	 *         links
-	 */
+	/// <summary>Whether the file exists</summary>
+	/// <param name="file">the file</param>
+	/// <returns>
+	/// <c>true</c> if the given file exists, not following symbolic
+	///         links
+	/// </returns>
 	internal static bool Exists(File file) {
 		return Files.Exists(file.ToPath(), LinkOption.NOFOLLOW_LINKS);
 	}
 
-	/*
-	 * Check if file is hidden (on Windows)
-	 *
-	 * @param file
-	 *            the file
-	 * @return {@code true} if the given file is hidden
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Check if file is hidden (on Windows)</summary>
+	/// <param name="file">the file</param>
+	/// <returns><c>true</c> if the given file is hidden</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	internal static bool IsHidden(File file) {
 		return Files.IsHidden(ToPath(file));
 	}
 
-	/*
-	 * Set a file hidden (on Windows)
-	 *
-	 * @param file
-	 *            a {@link java.io.File} object.
-	 * @param hidden
-	 *            a boolean.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 4.1
-	 */
+	/// <summary>Set a file hidden (on Windows)</summary>
+	/// <param name="file">a <c>java.io.File</c> object.</param>
+	/// <param name="hidden">a boolean.</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static void SetHidden(File file, bool hidden) {
 		Files.SetAttribute(ToPath(file), "dos:hidden", Boolean.ValueOf(hidden), LinkOption.NOFOLLOW_LINKS);
 	}
 
-	/*
-	 * Get file length
-	 *
-	 * @param file
-	 *            a {@link java.io.File}.
-	 * @return length of the given file
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 4.1
-	 */
+	/// <summary>Get file length</summary>
+	/// <param name="file">a <c>java.io.File</c>.</param>
+	/// <returns>length of the given file</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static long GetLength(File file) {
 		Path nioPath = ToPath(file);
 		if (Files.IsSymbolicLink(nioPath)) {
@@ -847,41 +717,30 @@ public class FileUtils {
 		return Files.Size(nioPath);
 	}
 
-	/*
-	 * Check if file is directory
-	 *
-	 * @param file
-	 *            the file
-	 * @return {@code true} if the given file is a directory, not following
-	 *         symbolic links
-	 */
+	/// <summary>Check if file is directory</summary>
+	/// <param name="file">the file</param>
+	/// <returns>
+	/// <c>true</c> if the given file is a directory, not following
+	///         symbolic links
+	/// </returns>
 	internal static bool IsDirectory(File file) {
 		return Files.IsDirectory(file.ToPath(), LinkOption.NOFOLLOW_LINKS);
 	}
 
-	/*
-	 * Check if File is a file
-	 *
-	 * @param file
-	 *            the file
-	 * @return {@code true} if the given file is a file, not following symbolic
-	 *         links
-	 */
+	/// <summary>Check if File is a file</summary>
+	/// <param name="file">the file</param>
+	/// <returns>
+	/// <c>true</c> if the given file is a file, not following symbolic
+	///         links
+	/// </returns>
 	internal static bool IsFile(File file) {
 		return Files.IsRegularFile(file.ToPath(), LinkOption.NOFOLLOW_LINKS);
 	}
 
-	/*
-	 * Whether the path is a directory with files in it.
-	 *
-	 * @param dir
-	 *            directory path
-	 * @return {@code true} if the given directory path contains files
-	 * @throws IOException
-	 *             on any I/O errors accessing the path
-	 *
-	 * @since 5.11
-	 */
+	/// <summary>Whether the path is a directory with files in it.</summary>
+	/// <param name="dir">directory path</param>
+	/// <returns><c>true</c> if the given directory path contains files</returns>
+	/// <exception cref="System.IO.IOException">on any I/O errors accessing the path</exception>
 	public static bool HasFiles(Path dir) {
 		using (Stream<Path> stream = Files.List(dir))
 		{
@@ -889,14 +748,9 @@ public class FileUtils {
 		}
 	}
 
-	/*
-	 * Whether the given file can be executed.
-	 *
-	 * @param file
-	 *            a {@link java.io.File} object.
-	 * @return {@code true} if the given file can be executed.
-	 * @since 4.1
-	 */
+	/// <summary>Whether the given file can be executed.</summary>
+	/// <param name="file">a <c>java.io.File</c> object.</param>
+	/// <returns><c>true</c> if the given file can be executed.</returns>
 	public static bool CanExecute(File file) {
 		if (!IsFile(file)) {
 			return false;
@@ -904,15 +758,10 @@ public class FileUtils {
 		return Files.IsExecutable(file.ToPath());
 	}
 
-	/*
-	 * Get basic file attributes
-	 *
-	 * @param fs
-	 *            a {@link org.eclipse.jgit.util.FS} object.
-	 * @param file
-	 *            the file
-	 * @return non null attributes object
-	 */
+	/// <summary>Get basic file attributes</summary>
+	/// <param name="fs">a <see cref="FS"/> object.</param>
+	/// <param name="file">the file</param>
+	/// <returns>non null attributes object</returns>
 	internal static FS.Attributes GetFileAttributesBasic(FS fs, File file) {
 		try {
 			Path nioPath = ToPath(file);
@@ -925,16 +774,10 @@ public class FileUtils {
 		}
 	}
 
-	/*
-	 * Get file system attributes for the given file.
-	 *
-	 * @param fs
-	 *            a {@link org.eclipse.jgit.util.FS} object.
-	 * @param file
-	 *            a {@link java.io.File}.
-	 * @return file system attributes for the given file.
-	 * @since 4.1
-	 */
+	/// <summary>Get file system attributes for the given file.</summary>
+	/// <param name="fs">a <see cref="FS"/> object.</param>
+	/// <param name="file">a <c>java.io.File</c>.</param>
+	/// <returns>file system attributes for the given file.</returns>
 	public static FS.Attributes GetFileAttributesPosix(FS fs, File file) {
 		try {
 			Path nioPath = ToPath(file);
@@ -947,15 +790,12 @@ public class FileUtils {
 		}
 	}
 
-	/*
-	 * NFC normalize a file (on Mac), otherwise do nothing
-	 *
-	 * @param file
-	 *            a {@link java.io.File}.
-	 * @return on Mac: NFC normalized {@link java.io.File}, otherwise the passed
-	 *         file
-	 * @since 4.1
-	 */
+	/// <summary>NFC normalize a file (on Mac), otherwise do nothing</summary>
+	/// <param name="file">a <c>java.io.File</c>.</param>
+	/// <returns>
+	/// on Mac: NFC normalized <c>java.io.File</c>, otherwise the passed
+	///         file
+	/// </returns>
 	public static File Normalize(File file) {
 		if (SystemReader.GetInstance().IsMacOS) {
 			// TODO: Would it be faster to check with isNormalized first
@@ -966,14 +806,9 @@ public class FileUtils {
 		return file;
 	}
 
-	/*
-	 * On Mac: get NFC normalized form of given name, otherwise the given name.
-	 *
-	 * @param name
-	 *            a {@link java.lang.String} object.
-	 * @return on Mac: NFC normalized form of given name
-	 * @since 4.1
-	 */
+	/// <summary>On Mac: get NFC normalized form of given name, otherwise the given name.</summary>
+	/// <param name="name">a <c>java.lang.String</c> object.</param>
+	/// <returns>on Mac: NFC normalized form of given name</returns>
 	public static string Normalize(string name) {
 		if (SystemReader.GetInstance().IsMacOS) {
 			if (name == null) {
@@ -984,19 +819,17 @@ public class FileUtils {
 		return name;
 	}
 
-	/*
-	 * Best-effort variation of {@link java.io.File#getCanonicalFile()}
-	 * returning the input file if the file cannot be canonicalized instead of
-	 * throwing {@link java.io.IOException}.
-	 *
-	 * @param file
-	 *            to be canonicalized; may be {@code null}
-	 * @return canonicalized file, or the unchanged input file if
-	 *         canonicalization failed or if {@code file == null}
-	 * @throws java.lang.SecurityException
-	 *             if {@link java.io.File#getCanonicalFile()} throws one
-	 * @since 4.2
-	 */
+	/// <summary>
+	/// Best-effort variation of <c>java.io.File.getCanonicalFile()</c>
+	/// returning the input file if the file cannot be canonicalized instead of
+	/// throwing <see cref="System.IO.IOException"/>.
+	/// </summary>
+	/// <param name="file">to be canonicalized; may be <c>null</c></param>
+	/// <returns>
+	/// canonicalized file, or the unchanged input file if
+	///         canonicalization failed or if <c>file == null</c>
+	/// </returns>
+	/// <exception cref="System.Security.SecurityException">if <c>java.io.File.getCanonicalFile()</c> throws one</exception>
 	public static File Canonicalize(File file) {
 		if (file == null) {
 			return null;
@@ -1009,14 +842,9 @@ public class FileUtils {
 		}
 	}
 
-	/*
-	 * Convert a path to String, replacing separators as necessary.
-	 *
-	 * @param file
-	 *            a {@link java.io.File}.
-	 * @return file's path as a String
-	 * @since 4.10
-	 */
+	/// <summary>Convert a path to String, replacing separators as necessary.</summary>
+	/// <param name="file">a <c>java.io.File</c>.</param>
+	/// <returns>file's path as a String</returns>
 	public static string PathToString(File file) {
 		string path = file.GetPath();
 		if (SystemReader.GetInstance().IsWindows) {
@@ -1025,15 +853,9 @@ public class FileUtils {
 		return path;
 	}
 
-	/*
-	 * Touch the given file
-	 *
-	 * @param f
-	 *            the file to touch
-	 * @throws IOException
-	 *             if an IO error occurred
-	 * @since 5.1.8
-	 */
+	/// <summary>Touch the given file</summary>
+	/// <param name="f">the file to touch</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static void Touch(Path f) {
 		using (FileChannel _ = FileChannel.Open(f, StandardOpenOption.CREATE, StandardOpenOption.APPEND, StandardOpenOption.SYNC))
 		{
@@ -1042,21 +864,15 @@ public class FileUtils {
 		Files.SetLastModifiedTime(f, FileTime.From(Instant.Now()));
 	}
 
-	/*
-	 * Compute a delay in a {@code min..max} interval with random jitter.
-	 *
-	 * @param last
-	 *            amount of delay waited before the last attempt. This is used
-	 *            to seed the next delay interval. Should be 0 if there was no
-	 *            prior delay.
-	 * @param min
-	 *            shortest amount of allowable delay between attempts.
-	 * @param max
-	 *            longest amount of allowable delay between attempts.
-	 * @return new amount of delay to wait before the next attempt.
-	 *
-	 * @since 5.6
-	 */
+	/// <summary>Compute a delay in a <c>min..max</c> interval with random jitter.</summary>
+	/// <param name="last">
+	/// amount of delay waited before the last attempt. This is used
+	///            to seed the next delay interval. Should be 0 if there was no
+	///            prior delay.
+	/// </param>
+	/// <param name="min">shortest amount of allowable delay between attempts.</param>
+	/// <param name="max">longest amount of allowable delay between attempts.</param>
+	/// <returns>new amount of delay to wait before the next attempt.</returns>
 	public static long Delay(long last, long min, long max) {
 		long r = JavaMath.Max(0, last * 3 - min);
 		if (r > 0) {

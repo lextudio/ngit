@@ -11,64 +11,37 @@ namespace NGit.Api;
 
 using Sharpen;
 
-/*
- * The result of a submodule deinit command for a particular path
- *
- * @since 4.10
- */
+/// <summary>The result of a submodule deinit command for a particular path</summary>
 public class SubmoduleDeinitResult {
 	private string path;
 
 	private SubmoduleDeinitCommand.SubmoduleDeinitStatus status;
 
-	/*
-	 * Constructor for SubmoduleDeinitResult
-	 *
-	 * @param path
-	 *            path of the submodule
-	 * @param status
-	 *            effect of a SubmoduleDeinitCommand's execution
-	 */
+	/// <summary>Constructor for SubmoduleDeinitResult</summary>
+	/// <param name="path">path of the submodule</param>
+	/// <param name="status">effect of a SubmoduleDeinitCommand's execution</param>
 	public SubmoduleDeinitResult(string path, SubmoduleDeinitCommand.SubmoduleDeinitStatus status) {
 		this.path = path;
 		this.status = status;
 	}
 
-	/*
-	 * Get the path of the submodule
-	 *
-	 * @return path of the submodule
-	 */
+	/// <summary>Get the path of the submodule</summary>
+	/// <value>path of the submodule</value>
 	public virtual string Path {
 		get {
 			return path;
 		}
-		/*
-		 * Set the path of the submodule
-		 *
-		 * @param path
-		 *            path of the submodule
-		 */
 		set {
 			this.path = value;
 		}
 	}
 
-	/*
-	 * Get the status of the command
-	 *
-	 * @return the status of the command
-	 */
+	/// <summary>Get the status of the command</summary>
+	/// <value>the status of the command</value>
 	public virtual SubmoduleDeinitCommand.SubmoduleDeinitStatus Status {
 		get {
 			return status;
 		}
-		/*
-		 * Set the status of the command
-		 *
-		 * @param status
-		 *            the status of the command
-		 */
 		set {
 			this.status = value;
 		}

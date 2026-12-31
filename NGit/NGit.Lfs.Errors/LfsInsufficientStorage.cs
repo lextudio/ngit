@@ -11,18 +11,10 @@ namespace NGit.Lfs.Errors;
 
 using Sharpen;
 
-/*
- * Thrown when there is insufficient storage on the server.
- *
- * @since 4.5
- */
+/// <summary>Thrown when there is insufficient storage on the server.</summary>
 public class LfsInsufficientStorage : LfsException {
-	/*
-	 * <p>Constructor for LfsInsufficientStorage.</p>
-	 *
-	 * @param message
-	 *            error message, which may be shown to an end-user.
-	 */
+	/// <summary>Constructor for LfsInsufficientStorage.</summary>
+	/// <param name="message">error message, which may be shown to an end-user.</param>
 	public LfsInsufficientStorage(string message) : base(message) {
 	}
 }

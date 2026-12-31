@@ -19,35 +19,29 @@ using SshSessionFactory = NGit.Transport.SshSessionFactory;
 using StreamCopyThread = NGit.Util.Io.StreamCopyThread;
 using URIish = NGit.Transport.URIish;
 
-/*
- * Extra utilities to support usage of SSH.
- *
- * @since 5.0
- */
+/// <summary>Extra utilities to support usage of SSH.</summary>
 public class SshSupport {
-	/*
-	 * Utility to execute a remote SSH command and read the first line of
-	 * output.
-	 *
-	 * @param sshUri
-	 *            the SSH remote URI
-	 * @param provider
-	 *            the {@link CredentialsProvider} or <code>null</code>.
-	 * @param fs
-	 *            the {@link FS} implementation passed to
-	 *            {@link SshSessionFactory}
-	 * @param command
-	 *            the remote command to execute.
-	 * @param timeout
-	 *            a timeout in seconds. The timeout may be exceeded in corner
-	 *            cases.
-	 * @return The entire output read from stdout.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 * @throws CommandFailedException
-	 *             if the ssh command execution failed, error message contains
-	 *             the content of stderr.
-	 */
+	/// <summary>
+	/// Utility to execute a remote SSH command and read the first line of
+	/// output.
+	/// </summary>
+	/// <param name="sshUri">the SSH remote URI</param>
+	/// <param name="provider">the <see cref="CredentialsProvider"/> or <c>null</c>.</param>
+	/// <param name="fs">
+	/// the <see cref="FS"/> implementation passed to
+	///            <see cref="SshSessionFactory"/>
+	/// </param>
+	/// <param name="command">the remote command to execute.</param>
+	/// <param name="timeout">
+	/// a timeout in seconds. The timeout may be exceeded in corner
+	///            cases.
+	/// </param>
+	/// <returns>The entire output read from stdout.</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <exception cref="CommandFailedException">
+	/// if the ssh command execution failed, error message contains
+	///             the content of stderr.
+	/// </exception>
 	public static string RunSshCommand(URIish sshUri, CredentialsProvider provider, FS fs, string command, int timeout) {
 		RemoteSession session = null;
 		Process process = null;

@@ -10,6 +10,7 @@
 namespace NGit.Internal.Storage.Dfs;
 
 using Sharpen;
+using BatchRefUpdate = NGit.BatchRefUpdate;
 using BlockSource = NGit.Internal.Storage.Io.BlockSource;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
@@ -20,10 +21,10 @@ using ReftableConfig = NGit.Internal.Storage.Reftable.ReftableConfig;
 using ReftableReader = NGit.Internal.Storage.Reftable.ReftableReader;
 using ReftableWriter = NGit.Internal.Storage.Reftable.ReftableWriter;
 
-/*
- * {@link org.eclipse.jgit.lib.BatchRefUpdate} for
- * {@link org.eclipse.jgit.internal.storage.dfs.DfsReftableDatabase}.
- */
+/// <summary>
+/// <see cref="BatchRefUpdate"/> for
+/// <see cref="DfsReftableDatabase"/>.
+/// </summary>
 public class DfsReftableBatchRefUpdate : ReftableBatchRefUpdate {
 	private const int AVG_BYTES = 36;
 
@@ -31,14 +32,9 @@ public class DfsReftableBatchRefUpdate : ReftableBatchRefUpdate {
 
 	private readonly DfsObjDatabase odb;
 
-	/*
-	 * Initialize batch update.
-	 *
-	 * @param refdb
-	 *            database the update will modify.
-	 * @param odb
-	 *            object database to store the reftable.
-	 */
+	/// <summary>Initialize batch update.</summary>
+	/// <param name="refdb">database the update will modify.</param>
+	/// <param name="odb">object database to store the reftable.</param>
 	protected internal DfsReftableBatchRefUpdate(DfsReftableDatabase refdb, DfsObjDatabase odb) : base(refdb, refdb.reftableDatabase, refdb.Lock, refdb.Repository) {
 		this.refdb = refdb;
 		this.odb = odb;

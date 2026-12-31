@@ -14,28 +14,21 @@ namespace NGit.Revwalk;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * An ordered list of {@link org.eclipse.jgit.revwalk.RevObject} subclasses.
- *
- * @param <E>
- *            type of subclass of RevObject the list is storing.
- */
+/// <summary>An ordered list of <see cref="RevObject"/> subclasses.</summary>
+/// <typeparam name="E">type of subclass of RevObject the list is storing.</typeparam>
 public class RevObjectList<E> : AbstractList<E> where E : RevObject {
-	/*
-	 * Items stored in this list.
-	 * <p>
-	 * If {@link Block#shift} = 0 this block holds the list elements; otherwise
-	 * it holds pointers to other {@link Block} instances which use a shift that
-	 * is {@link #BLOCK_SHIFT} smaller.
-	 */
+	/// <summary>Items stored in this list.</summary>
+	/// <remarks>
+	/// If <c>Block.shift</c> = 0 this block holds the list elements; otherwise
+	/// it holds pointers to other <see cref="RevObjectList.Block"/> instances which use a shift that
+	/// is <c>BLOCK_SHIFT</c> smaller.
+	/// </remarks>
 	protected internal RevObjectList.Block contents = new RevObjectList.Block(0);
 
-	/* Current number of elements in the list. */
+	/// <summary>Current number of elements in the list.</summary>
 	protected internal int size = 0;
 
-	/*
-	 * Create an empty object list.
-	 */
+	/// <summary>Create an empty object list.</summary>
 	public RevObjectList() {
 		// Initialized above.
 	}
@@ -96,7 +89,7 @@ public static class RevObjectList {
 
 	internal const int BLOCK_SIZE = 1 << RevObjectList.BLOCK_SHIFT;
 
-	/* One level of contents, either an intermediate level or a leaf level. */
+	/// <summary>One level of contents, either an intermediate level or a leaf level.</summary>
 	public class Block {
 		internal readonly object[] contents = new object[RevObjectList.BLOCK_SIZE];
 

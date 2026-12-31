@@ -20,22 +20,20 @@ using ServerKeyVerifier = SshdSharp.Client.Keyverifier.ServerKeyVerifier;
 using SshConstants = NGit.Transport.SshConstants;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-/*
- * A bridge between the {@link ServerKeyVerifier} from Apache MINA sshd and our
- * {@link ServerKeyDatabase}.
- */
+/// <summary>
+/// A bridge between the <see cref="ServerKeyVerifier"/> from Apache MINA sshd and our
+/// <see cref="ServerKeyDatabase"/>.
+/// </summary>
 public class JGitServerKeyVerifier : ServerKeyVerifier, ServerKeyLookup {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(JGitServerKeyVerifier));
 
 	private readonly ServerKeyDatabase database;
 
-	/*
-	 * Creates a new {@link JGitServerKeyVerifier} using the given
-	 * {@link ServerKeyDatabase}.
-	 *
-	 * @param database
-	 *            to use
-	 */
+	/// <summary>
+	/// Creates a new <see cref="JGitServerKeyVerifier"/> using the given
+	/// <see cref="ServerKeyDatabase"/>.
+	/// </summary>
+	/// <param name="database">to use</param>
 	public JGitServerKeyVerifier(ServerKeyDatabase database) {
 		this.database = database;
 	}

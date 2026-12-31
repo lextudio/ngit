@@ -19,41 +19,41 @@ using ObjectInserter = NGit.ObjectInserter;
 using ObjectReader = NGit.ObjectReader;
 using TreeFormatter = NGit.TreeFormatter;
 
-/*
- * A note tree holding only note subtrees, each named using a 2 digit hex name.
- *
- * The fanout buckets/trees contain on average 256 subtrees, naming the subtrees
- * by a slice of the ObjectId contained within them, from "00" through "ff".
- *
- * Each fanout bucket has a {@link #prefixLen} that defines how many digits it
- * skips in an ObjectId before it gets to the digits matching {@link #table}.
- *
- * The root tree has {@code prefixLen == 0}, and thus does not skip any digits.
- * For ObjectId "c0ffee...", the note (if it exists) will be stored within the
- * bucket {@code table[0xc0]}.
- *
- * The first level tree has {@code prefixLen == 2}, and thus skips the first two
- * digits. For the same example "c0ffee..." object, its note would be found
- * within the {@code table[0xff]} bucket (as first 2 digits "c0" are skipped).
- *
- * Each subtree is loaded on-demand, reducing startup latency for reads that
- * only need to examine a few objects. However, due to the rather uniform
- * distribution of the SHA-1 hash that is used for ObjectIds, accessing 256
- * objects is very likely to load all of the subtrees into memory.
- *
- * A FanoutBucket must be parsed from a tree object by {@link NoteParser}.
- */
+/// <summary>
+/// A note tree holding only note subtrees, each named using a 2 digit hex name.
+///
+/// The fanout buckets/trees contain on average 256 subtrees, naming the subtrees
+/// by a slice of the ObjectId contained within them, from "00" through "ff".
+///
+/// Each fanout bucket has a <c>prefixLen</c> that defines how many digits it
+/// skips in an ObjectId before it gets to the digits matching <c>table</c>.
+///
+/// The root tree has <c>prefixLen == 0</c>, and thus does not skip any digits.
+/// For ObjectId "c0ffee...", the note (if it exists) will be stored within the
+/// bucket <c>table[0xc0]</c>.
+///
+/// The first level tree has <c>prefixLen == 2</c>, and thus skips the first two
+/// digits. For the same example "c0ffee..." object, its note would be found
+/// within the <c>table[0xff]</c> bucket (as first 2 digits "c0" are skipped).
+///
+/// Each subtree is loaded on-demand, reducing startup latency for reads that
+/// only need to examine a few objects. However, due to the rather uniform
+/// distribution of the SHA-1 hash that is used for ObjectIds, accessing 256
+/// objects is very likely to load all of the subtrees into memory.
+///
+/// A FanoutBucket must be parsed from a tree object by <see cref="NoteParser"/>.
+/// </summary>
 internal class FanoutBucket : InMemoryNoteBucket {
-	/*
-	 * Fan-out table similar to the PackIndex structure.
-	 *
-	 * Notes for an object are stored within the sub-bucket that is held here as
-	 * {@code table[ objectId.getByte( prefixLen / 2 ) ]}. If the slot is null
-	 * there are no notes with that prefix.
-	 */
+	/// <summary>
+	/// Fan-out table similar to the PackIndex structure.
+	///
+	/// Notes for an object are stored within the sub-bucket that is held here as
+	/// <c>table[ objectId.getByte( prefixLen / 2 ) ]</c>. If the slot is null
+	/// there are no notes with that prefix.
+	/// </summary>
 	private readonly NoteBucket[] table;
 
-	/* Number of non-null slots in {@link #table}. */
+	/// <summary>Number of non-null slots in <c>table</c>.</summary>
 	private int cnt;
 
 	internal FanoutBucket(int prefixLen) : base(prefixLen) {

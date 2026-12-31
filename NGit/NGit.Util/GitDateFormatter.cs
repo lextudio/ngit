@@ -12,13 +12,14 @@ namespace NGit.Util;
 using Sharpen;
 using PersonIdent = NGit.PersonIdent;
 
-/*
- * A utility for formatting dates according to the Git log.date formats plus
- * extensions.
- * <p>
- * The enum {@link org.eclipse.jgit.util.GitDateFormatter.Format} defines the
- * available types.
- */
+/// <summary>
+/// A utility for formatting dates according to the Git log.date formats plus
+/// extensions.
+/// </summary>
+/// <remarks>
+/// The enum <see cref="GitDateFormatter.Format"/> defines the
+/// available types.
+/// </remarks>
 public class GitDateFormatter {
 	private DateTimeFormatter dateTimeFormat;
 
@@ -26,53 +27,33 @@ public class GitDateFormatter {
 
 	private readonly GitDateFormatter.Format format;
 
-	/*
-	 * Git and JGit formats
-	 */
+	/// <summary>Git and JGit formats</summary>
 	public class Format : Sharpen.Enum {
-		/*
-		 * Git format: Time and original time zone
-		 */
+		/// <summary>Git format: Time and original time zone</summary>
 		public static readonly Format DEFAULT = (Format)new Format().Init("DEFAULT", 0);
 
-		/*
-		 * Git format: Relative time stamp
-		 */
+		/// <summary>Git format: Relative time stamp</summary>
 		public static readonly Format RELATIVE = (Format)new Format().Init("RELATIVE", 1);
 
-		/*
-		 * Git format: Date and time in local time zone
-		 */
+		/// <summary>Git format: Date and time in local time zone</summary>
 		public static readonly Format LOCAL = (Format)new Format().Init("LOCAL", 2);
 
-		/*
-		 * Git format: ISO 8601 plus time zone
-		 */
+		/// <summary>Git format: ISO 8601 plus time zone</summary>
 		public static readonly Format ISO = (Format)new Format().Init("ISO", 3);
 
-		/*
-		 * Git formt: RFC 2822 plus time zone
-		 */
+		/// <summary>Git formt: RFC 2822 plus time zone</summary>
 		public static readonly Format RFC = (Format)new Format().Init("RFC", 4);
 
-		/*
-		 * Git format: YYYY-MM-DD
-		 */
+		/// <summary>Git format: YYYY-MM-DD</summary>
 		public static readonly Format SHORT = (Format)new Format().Init("SHORT", 5);
 
-		/*
-		 * Git format: Seconds size 1970 in UTC plus time zone
-		 */
+		/// <summary>Git format: Seconds size 1970 in UTC plus time zone</summary>
 		public static readonly Format RAW = (Format)new Format().Init("RAW", 6);
 
-		/*
-		 * Locale dependent formatting with original time zone
-		 */
+		/// <summary>Locale dependent formatting with original time zone</summary>
 		public static readonly Format LOCALE = (Format)new Format().Init("LOCALE", 7);
 
-		/*
-		 * Locale dependent formatting in local time zone
-		 */
+		/// <summary>Locale dependent formatting in local time zone</summary>
 		public static readonly Format LOCALELOCAL = (Format)new Format().Init("LOCALELOCAL", 8);
 
 		private static readonly Format[] values_ = { DEFAULT, RELATIVE, LOCAL, ISO, RFC, SHORT, RAW, LOCALE, LOCALELOCAL };
@@ -86,13 +67,11 @@ public class GitDateFormatter {
 		}
 	}
 
-	/*
-	 * Create a new Git oriented date formatter
-	 *
-	 * @param format
-	 *            a {@link org.eclipse.jgit.util.GitDateFormatter.Format}
-	 *            object.
-	 */
+	/// <summary>Create a new Git oriented date formatter</summary>
+	/// <param name="format">
+	/// a <see cref="GitDateFormatter.Format"/>
+	///            object.
+	/// </param>
 	public GitDateFormatter(GitDateFormatter.Format format) {
 		this.format = format;
 		switch (format.Ordinal()) {
@@ -124,14 +103,12 @@ public class GitDateFormatter {
 		}
 	}
 
-	/*
-	 * Format committer, author or tagger ident according to this formatter's
-	 * specification.
-	 *
-	 * @param ident
-	 *            a {@link org.eclipse.jgit.lib.PersonIdent} object.
-	 * @return formatted version of date, time and time zone
-	 */
+	/// <summary>
+	/// Format committer, author or tagger ident according to this formatter's
+	/// specification.
+	/// </summary>
+	/// <param name="ident">a <see cref="PersonIdent"/> object.</param>
+	/// <returns>formatted version of date, time and time zone</returns>
 	public virtual string FormatDate(PersonIdent ident) {
 		switch (format.Ordinal()) {
 		case 6 /* RAW */:

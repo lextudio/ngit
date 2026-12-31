@@ -39,19 +39,15 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when a merge command was called without specifying the
- * proper amount/type of merge heads. E.g. a non-octopus merge strategy was
- * confronted with more than one head to be merged into HEAD. Another
- * case would be if a merge was called without including any head.
- */
+/// <summary>
+/// Exception thrown when a merge command was called without specifying the
+/// proper amount/type of merge heads. E.g. a non-octopus merge strategy was
+/// confronted with more than one head to be merged into HEAD. Another
+/// case would be if a merge was called without including any head.
+/// </summary>
 public class InvalidMergeHeadsException : GitAPIException {
-	/*
-	 * Constructor for InvalidMergeHeadsException.
-	 *
-	 * @param msg
-	 *            error message
-	 */
+	/// <summary>Constructor for InvalidMergeHeadsException.</summary>
+	/// <param name="msg">error message</param>
 	public InvalidMergeHeadsException(string msg) : base(msg) {
 	}
 }

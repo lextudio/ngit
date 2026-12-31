@@ -39,29 +39,16 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when the configured gpg.format is not supported.
- *
- * @since 5.3
- */
+/// <summary>Exception thrown when the configured gpg.format is not supported.</summary>
 public class UnsupportedSigningFormatException : GitAPIException {
-	/*
-	 * Constructor for UnsupportedGpgFormatException
-	 *
-	 * @param message
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable}
-	 */
+	/// <summary>Constructor for UnsupportedGpgFormatException</summary>
+	/// <param name="message">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c></param>
 	public UnsupportedSigningFormatException(string message, System.Exception cause) : base(message, cause) {
 	}
 
-	/*
-	 * Constructor for UnsupportedGpgFormatException
-	 *
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Constructor for UnsupportedGpgFormatException</summary>
+	/// <param name="message">error message</param>
 	public UnsupportedSigningFormatException(string message) : base(message) {
 	}
 }

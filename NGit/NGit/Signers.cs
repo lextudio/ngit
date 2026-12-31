@@ -12,11 +12,7 @@ namespace NGit;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Manages the available signers.
- *
- * @since 7.0
- */
+/// <summary>Manages the available signers.</summary>
 public sealed class Signers {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(Signers));
 
@@ -48,14 +44,12 @@ public sealed class Signers {
 		// No instantiation
 	}
 
-	/*
-	 * Retrieves a {@link Signer} that can produce signatures of the given type
-	 * {@code format}.
-	 *
-	 * @param format
-	 *            {@link GpgConfig.GpgFormat} the signer must support
-	 * @return a {@link Signer}, or {@code null} if none is available
-	 */
+	/// <summary>
+	/// Retrieves a <see cref="Signer"/> that can produce signatures of the given type
+	/// <c>format</c>.
+	/// </summary>
+	/// <param name="format"><see cref="GpgConfig.GpgFormat"/> the signer must support</param>
+	/// <returns>a <see cref="Signer"/>, or <c>null</c> if none is available</returns>
 	public static Signer Get(GpgConfig.GpgFormat format) {
 		return SIGNERS.ComputeIfAbsent(format, new FunctionLambda<GpgConfig.GpgFormat, Signer>((f) => {
 			SignerFactory factory = SIGNER_FACTORIES.Get(format);
@@ -66,16 +60,13 @@ public sealed class Signers {
 		}));
 	}
 
-	/*
-	 * Sets a specific signer to use for a specific signature type.
-	 *
-	 * @param format
-	 *            signature type to set the {@code signer} for
-	 * @param signer
-	 *            the {@link Signer} to use for signatures of type
-	 *            {@code format}; if {@code null}, a default implementation, if
-	 *            available, may be used.
-	 */
+	/// <summary>Sets a specific signer to use for a specific signature type.</summary>
+	/// <param name="format">signature type to set the <c>signer</c> for</param>
+	/// <param name="signer">
+	/// the <see cref="Signer"/> to use for signatures of type
+	///            <c>format</c>; if <c>null</c>, a default implementation, if
+	///            available, may be used.
+	/// </param>
 	public static void Set(GpgConfig.GpgFormat format, Signer signer) {
 		if (signer == null) {
 			SIGNERS.Remove(format);

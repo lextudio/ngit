@@ -19,30 +19,24 @@ using NB = NGit.Util.NB;
 using SilentFileInputStream = NGit.Util.Io.SilentFileInputStream;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * The loader returns the representation of the commit-graph file content.
- */
+/// <summary>The loader returns the representation of the commit-graph file content.</summary>
 public class CommitGraphLoader {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(CommitGraphLoader));
 
-	/*
-	 * Open an existing commit-graph file for reading.
-	 * <p>
-	 * The format of the file will be automatically detected and a proper access
-	 * implementation for that format will be constructed and returned to the
-	 * caller. The file may or may not be held open by the returned instance.
-	 *
-	 * @param graphFile
-	 *            existing commit-graph to read.
-	 * @return a copy of the commit-graph file in memory
-	 * @throws FileNotFoundException
-	 *             the file does not exist.
-	 * @throws CommitGraphFormatException
-	 *             commit-graph file's format is different from we expected.
-	 * @throws java.io.IOException
-	 *             the file exists but could not be read due to security errors
-	 *             or unexpected data corruption.
-	 */
+	/// <summary>Open an existing commit-graph file for reading.</summary>
+	/// <param name="graphFile">existing commit-graph to read.</param>
+	/// <returns>a copy of the commit-graph file in memory</returns>
+	/// <exception cref="System.IO.FileNotFoundException">the file does not exist.</exception>
+	/// <exception cref="CommitGraphFormatException">commit-graph file's format is different from we expected.</exception>
+	/// <exception cref="System.IO.IOException">
+	/// the file exists but could not be read due to security errors
+	///             or unexpected data corruption.
+	/// </exception>
+	/// <remarks>
+	/// The format of the file will be automatically detected and a proper access
+	/// implementation for that format will be constructed and returned to the
+	/// caller. The file may or may not be held open by the returned instance.
+	/// </remarks>
 	public static CommitGraph Open(File graphFile) {
 		using (SilentFileInputStream fd = new SilentFileInputStream(graphFile))
 		{
@@ -58,24 +52,20 @@ public class CommitGraphLoader {
 		}
 	}
 
-	/*
-	 * Read an existing commit-graph file from a buffered stream.
-	 * <p>
-	 * The format of the file will be automatically detected and a proper access
-	 * implementation for that format will be constructed and returned to the
-	 * caller. The file may or may not be held open by the returned instance.
-	 *
-	 * @param fd
-	 *            stream to read the commit-graph file from. The stream must be
-	 *            buffered as some small IOs are performed against the stream.
-	 *            The caller is responsible for closing the stream.
-	 *
-	 * @return a copy of the commit-graph file in memory
-	 * @throws CommitGraphFormatException
-	 *             the commit-graph file's format is different from we expected.
-	 * @throws java.io.IOException
-	 *             the stream cannot be read.
-	 */
+	/// <summary>Read an existing commit-graph file from a buffered stream.</summary>
+	/// <param name="fd">
+	/// stream to read the commit-graph file from. The stream must be
+	///            buffered as some small IOs are performed against the stream.
+	///            The caller is responsible for closing the stream.
+	/// </param>
+	/// <returns>a copy of the commit-graph file in memory</returns>
+	/// <exception cref="CommitGraphFormatException">the commit-graph file's format is different from we expected.</exception>
+	/// <exception cref="System.IO.IOException">the stream cannot be read.</exception>
+	/// <remarks>
+	/// The format of the file will be automatically detected and a proper access
+	/// implementation for that format will be constructed and returned to the
+	/// caller. The file may or may not be held open by the returned instance.
+	/// </remarks>
 	public static CommitGraph Read(InputStream fd) {
 		int changedPathsVersion;
 		try {
@@ -101,28 +91,24 @@ public class CommitGraphLoader {
 		return Read(fd, changedPathsVersion);
 	}
 
-	/*
-	 * Read an existing commit-graph file from a buffered stream.
-	 * <p>
-	 * The format of the file will be automatically detected and a proper access
-	 * implementation for that format will be constructed and returned to the
-	 * caller. The file may or may not be held open by the returned instance.
-	 *
-	 * @param fd
-	 *            stream to read the commit-graph file from. The stream must be
-	 *            buffered as some small IOs are performed against the stream.
-	 *            The caller is responsible for closing the stream.
-	 *
-	 * @param changedPathsVersion
-	 *            the version of changed path bloom filters to read (-1 for any
-	 *            supported version, 0 to disable reading, 1 for v1, etc.).
-	 *
-	 * @return a copy of the commit-graph file in memory
-	 * @throws CommitGraphFormatException
-	 *             the commit-graph file's format is different from we expected.
-	 * @throws java.io.IOException
-	 *             the stream cannot be read.
-	 */
+	/// <summary>Read an existing commit-graph file from a buffered stream.</summary>
+	/// <param name="fd">
+	/// stream to read the commit-graph file from. The stream must be
+	///            buffered as some small IOs are performed against the stream.
+	///            The caller is responsible for closing the stream.
+	/// </param>
+	/// <param name="changedPathsVersion">
+	/// the version of changed path bloom filters to read (-1 for any
+	///            supported version, 0 to disable reading, 1 for v1, etc.).
+	/// </param>
+	/// <returns>a copy of the commit-graph file in memory</returns>
+	/// <exception cref="CommitGraphFormatException">the commit-graph file's format is different from we expected.</exception>
+	/// <exception cref="System.IO.IOException">the stream cannot be read.</exception>
+	/// <remarks>
+	/// The format of the file will be automatically detected and a proper access
+	/// implementation for that format will be constructed and returned to the
+	/// caller. The file may or may not be held open by the returned instance.
+	/// </remarks>
 	public static CommitGraph Read(InputStream fd, int changedPathsVersion) {
 		byte[] hdr = new byte[8];
 		IO.ReadFully(fd, hdr, 0, hdr.Length);

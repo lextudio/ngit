@@ -12,9 +12,7 @@ namespace NGit.Util.Io;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * OutputStream with a configurable timeout.
- */
+/// <summary>OutputStream with a configurable timeout.</summary>
 public class TimeoutOutputStream : OutputStream {
 	private readonly OutputStream dst;
 
@@ -22,36 +20,23 @@ public class TimeoutOutputStream : OutputStream {
 
 	private int timeout;
 
-	/*
-	 * Wrap an output stream with a timeout on all write operations.
-	 *
-	 * @param destination
-	 *            base input stream (to write to). The stream must be
-	 *            interruptible (most socket streams are).
-	 * @param timer
-	 *            timer to manage the timeouts during writes.
-	 */
+	/// <summary>Wrap an output stream with a timeout on all write operations.</summary>
+	/// <param name="destination">
+	/// base input stream (to write to). The stream must be
+	///            interruptible (most socket streams are).
+	/// </param>
+	/// <param name="timer">timer to manage the timeouts during writes.</param>
 	public TimeoutOutputStream(OutputStream destination, InterruptTimer timer) {
 		dst = destination;
 		myTimer = timer;
 	}
 
-	/*
-	 * Get number of milliseconds before aborting a write.
-	 *
-	 * @return number of milliseconds before aborting a write.
-	 */
+	/// <summary>Get number of milliseconds before aborting a write.</summary>
+	/// <value>number of milliseconds before aborting a write.</value>
 	public virtual int Timeout {
 		get {
 			return timeout;
 		}
-		/*
-		 * Set number of milliseconds before aborting a write.
-		 *
-		 * @param millis
-		 *            number of milliseconds before aborting a write. Must be &gt;
-		 *            0.
-		 */
 		set {
 			if (value < 0) {
 				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidTimeout, Integer.ValueOf(value)));

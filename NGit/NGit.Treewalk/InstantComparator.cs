@@ -11,30 +11,28 @@ namespace NGit.Treewalk;
 
 using Sharpen;
 
-/*
- * Specialized comparator for {@link Instant}s. If either timestamp has a zero
- * fraction, compares only seconds. If either timestamp has no time fraction
- * smaller than a millisecond, compares only milliseconds. If either timestamp
- * has no fraction smaller than a microsecond, compares only microseconds.
- */
+/// <summary>
+/// Specialized comparator for <c>Instant</c>s. If either timestamp has a zero
+/// fraction, compares only seconds. If either timestamp has no time fraction
+/// smaller than a millisecond, compares only milliseconds. If either timestamp
+/// has no fraction smaller than a microsecond, compares only microseconds.
+/// </summary>
 internal class InstantComparator : Comparator<Instant> {
 	public virtual int Compare(Instant a, Instant b) {
 		return Compare(a, b, false);
 	}
 
-	/*
-	 * Compares two {@link Instant}s to the lower resolution of the two
-	 * instants. See {@link InstantComparator}.
-	 *
-	 * @param a
-	 *            first {@link Instant} to compare
-	 * @param b
-	 *            second {@link Instant} to compare
-	 * @param forceSecondsOnly
-	 *            whether to omit all fraction comparison
-	 * @return a value &lt; 0 if a &lt; b, a value &gt; 0 if a &gt; b, and 0 if
-	 *         a == b
-	 */
+	/// <summary>
+	/// Compares two <c>Instant</c>s to the lower resolution of the two
+	/// instants. See <see cref="InstantComparator"/>.
+	/// </summary>
+	/// <param name="a">first <c>Instant</c> to compare</param>
+	/// <param name="b">second <c>Instant</c> to compare</param>
+	/// <param name="forceSecondsOnly">whether to omit all fraction comparison</param>
+	/// <returns>
+	/// a value &lt; 0 if a &lt; b, a value &gt; 0 if a &gt; b, and 0 if
+	///         a == b
+	/// </returns>
 	public virtual int Compare(Instant a, Instant b, bool forceSecondsOnly) {
 		long aSeconds = a.GetEpochSecond();
 		long bSeconds = b.GetEpochSecond();

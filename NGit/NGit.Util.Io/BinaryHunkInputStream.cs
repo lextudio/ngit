@@ -13,11 +13,7 @@ using Sharpen;
 using Base85 = NGit.Util.Base85;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * A stream that decodes git binary patch data on the fly.
- *
- * @since 5.12
- */
+/// <summary>A stream that decodes git binary patch data on the fly.</summary>
 public class BinaryHunkInputStream : InputStream {
 	private readonly InputStream @in;
 
@@ -27,13 +23,11 @@ public class BinaryHunkInputStream : InputStream {
 
 	private int pos = 0;
 
-	/*
-	 * Creates a new {@link BinaryHunkInputStream}.
-	 *
-	 * @param in
-	 *            {@link InputStream} to read the base-85 encoded patch data
-	 *            from
-	 */
+	/// <summary>Creates a new <see cref="BinaryHunkInputStream"/>.</summary>
+	/// <param name="in">
+	/// <c>InputStream</c> to read the base-85 encoded patch data
+	///            from
+	/// </param>
 	public BinaryHunkInputStream(InputStream @in) {
 		this.@in = @in;
 	}

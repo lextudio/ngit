@@ -15,13 +15,9 @@ using Sharpen;
 using ObjectId = NGit.ObjectId;
 using ObjectReader = NGit.ObjectReader;
 
-/*
- * Iterator over an empty tree (a directory with no files).
- */
+/// <summary>Iterator over an empty tree (a directory with no files).</summary>
 public class EmptyTreeIterator : AbstractTreeIterator {
-	/*
-	 * Create a new iterator with no parent.
-	 */
+	/// <summary>Create a new iterator with no parent.</summary>
 	public EmptyTreeIterator() {
 		// Create a root empty tree.
 	}
@@ -30,22 +26,19 @@ public class EmptyTreeIterator : AbstractTreeIterator {
 		pathLen = pathOffset;
 	}
 
-	/*
-	 * Create an iterator for a subtree of an existing iterator.
-	 * <p>
-	 * The caller is responsible for setting up the path of the child iterator.
-	 *
-	 * @param p
-	 *            parent tree iterator.
-	 * @param childPath
-	 *            path array to be used by the child iterator. This path must
-	 *            contain the path from the top of the walk to the first child
-	 *            and must end with a '/'.
-	 * @param childPathOffset
-	 *            position within <code>childPath</code> where the child can
-	 *            insert its data. The value at
-	 *            <code>childPath[childPathOffset-1]</code> must be '/'.
-	 */
+	/// <summary>Create an iterator for a subtree of an existing iterator.</summary>
+	/// <param name="p">parent tree iterator.</param>
+	/// <param name="childPath">
+	/// path array to be used by the child iterator. This path must
+	///            contain the path from the top of the walk to the first child
+	///            and must end with a '/'.
+	/// </param>
+	/// <param name="childPathOffset">
+	/// position within <c>childPath</c> where the child can
+	///            insert its data. The value at
+	///            <c>childPath[childPathOffset-1]</c> must be '/'.
+	/// </param>
+	/// <remarks>The caller is responsible for setting up the path of the child iterator.</remarks>
 	public EmptyTreeIterator(AbstractTreeIterator p, byte[] childPath, int childPathOffset) : base(p, childPath, childPathOffset) {
 		pathLen = childPathOffset - 1;
 	}

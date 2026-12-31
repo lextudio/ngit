@@ -16,37 +16,33 @@ using DfsRepository = NGit.Internal.Storage.Dfs.DfsRepository;
 using FileRepository = NGit.Internal.Storage.File.FileRepository;
 using GC = NGit.Internal.Storage.File.GC;
 using GcConfig = NGit.GcConfig;
+using GitAPIException = NGit.Api.Errors.GitAPIException;
+using GitDateParser = NGit.Util.GitDateParser;
+using GitTimeParser = NGit.Util.GitTimeParser;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using PackConfig = NGit.Storage.Pack.PackConfig;
 using ProgressMonitor = NGit.ProgressMonitor;
 using StoredConfig = NGit.StoredConfig;
 
-/*
- * A class used to execute a {@code gc} command. It has setters for all
- * supported options and arguments of this command and a {@link #call()} method
- * to finally execute the command. Each instance of this class should only be
- * used for one invocation of the command (means: one call to {@link #call()})
- *
- * @since 2.2
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-gc.html"
- *      >Git documentation about gc</a>
- */
+/// <summary>
+/// A class used to execute a <c>gc</c> command. It has setters for all
+/// supported options and arguments of this command and a <c>call()</c> method
+/// to finally execute the command. Each instance of this class should only be
+/// used for one invocation of the command (means: one call to <c>call()</c>)
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-gc.html"/>
 public class GarbageCollectCommand : GitCommand<Properties> {
-	/*
-	 * Default value of maximum delta chain depth during aggressive garbage
-	 * collection: {@value}
-	 *
-	 * @since 3.6
-	 */
+	/// <summary>
+	/// Default value of maximum delta chain depth during aggressive garbage
+	/// collection:
+	/// </summary>
 	public const int DEFAULT_GC_AGGRESSIVE_DEPTH = 250;
 
-	/*
-	 * Default window size during packing during aggressive garbage collection:
-	 * * {@value}
-	 *
-	 * @since 3.6
-	 */
+	/// <summary>
+	/// Default window size during packing during aggressive garbage collection:
+	/// *
+	/// </summary>
 	public const int DEFAULT_GC_AGGRESSIVE_WINDOW = 250;
 
 	private ProgressMonitor monitor;
@@ -59,41 +55,31 @@ public class GarbageCollectCommand : GitCommand<Properties> {
 
 	private GcConfig gcConfig;
 
-	/*
-	 * Constructor for GarbageCollectCommand.
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Constructor for GarbageCollectCommand.</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	protected internal GarbageCollectCommand(global::NGit.Repository repo) : base(repo) {
 		pconfig = new PackConfig(repo);
 		gcConfig = repo.GetConfig().Get<GcConfig>(GcConfig.KEY);
 	}
 
-	/*
-	 * Set progress monitor
-	 *
-	 * @param monitor
-	 *            a progress monitor
-	 * @return this instance
-	 */
+	/// <summary>Set progress monitor</summary>
+	/// <param name="monitor">a progress monitor</param>
+	/// <returns>this instance</returns>
 	public virtual GarbageCollectCommand SetProgressMonitor(ProgressMonitor monitor) {
 		this.monitor = monitor;
 		return this;
 	}
 
-	/*
-	 * During gc() or prune() each unreferenced, loose object which has been
-	 * created or modified after <code>expire</code> will not be pruned. Only
-	 * older objects may be pruned. If set to null then every object is a
-	 * candidate for pruning. Use {@link org.eclipse.jgit.util.GitDateParser} to
-	 * parse time formats used by git gc.
-	 *
-	 * @param expire
-	 *            minimal age of objects to be pruned.
-	 * @return this instance
-	 * @deprecated use {@link #setExpire(Instant)} instead
-	 */
+	/// <summary>
+	/// During gc() or prune() each unreferenced, loose object which has been
+	/// created or modified after <c>expire</c> will not be pruned. Only
+	/// older objects may be pruned. If set to null then every object is a
+	/// candidate for pruning. Use <see cref="GitDateParser"/> to
+	/// parse time formats used by git gc.
+	/// </summary>
+	/// <param name="expire">minimal age of objects to be pruned.</param>
+	/// <returns>this instance</returns>
+	/// <remarks>Deprecated. use <see cref="GarbageCollectCommand.SetExpire"/> instead</remarks>
 	public virtual GarbageCollectCommand SetExpire(Date expire) {
 		if (expire != null) {
 			this.expire = expire.ToInstant();
@@ -101,35 +87,29 @@ public class GarbageCollectCommand : GitCommand<Properties> {
 		return this;
 	}
 
-	/*
-	 * During gc() or prune() each unreferenced, loose object which has been
-	 * created or modified after <code>expire</code> will not be pruned. Only
-	 * older objects may be pruned. If set to null then every object is a
-	 * candidate for pruning. Use {@link org.eclipse.jgit.util.GitTimeParser} to
-	 * parse time formats used by git gc.
-	 *
-	 * @param expire
-	 *            minimal age of objects to be pruned.
-	 * @return this instance
-	 * @since 7.2
-	 */
+	/// <summary>
+	/// During gc() or prune() each unreferenced, loose object which has been
+	/// created or modified after <c>expire</c> will not be pruned. Only
+	/// older objects may be pruned. If set to null then every object is a
+	/// candidate for pruning. Use <see cref="GitTimeParser"/> to
+	/// parse time formats used by git gc.
+	/// </summary>
+	/// <param name="expire">minimal age of objects to be pruned.</param>
+	/// <returns>this instance</returns>
 	public virtual GarbageCollectCommand SetExpire(Instant expire) {
 		this.expire = expire;
 		return this;
 	}
 
-	/*
-	 * Whether to use aggressive mode or not. If set to true JGit behaves more
-	 * similar to native git's "git gc --aggressive". If set to
-	 * <code>true</code> compressed objects found in old packs are not reused
-	 * but every object is compressed again. Configuration variables pack.window
-	 * and pack.depth are set to 250 for this GC.
-	 *
-	 * @since 3.6
-	 * @param aggressive
-	 *            whether to turn on or off aggressive mode
-	 * @return this instance
-	 */
+	/// <summary>
+	/// Whether to use aggressive mode or not. If set to true JGit behaves more
+	/// similar to native git's "git gc --aggressive". If set to
+	/// <c>true</c> compressed objects found in old packs are not reused
+	/// but every object is compressed again. Configuration variables pack.window
+	/// and pack.depth are set to 250 for this GC.
+	/// </summary>
+	/// <param name="aggressive">whether to turn on or off aggressive mode</param>
+	/// <returns>this instance</returns>
 	public virtual GarbageCollectCommand SetAggressive(bool aggressive) {
 		if (aggressive) {
 			StoredConfig repoConfig = repo.GetConfig();
@@ -143,27 +123,17 @@ public class GarbageCollectCommand : GitCommand<Properties> {
 		return this;
 	}
 
-	/*
-	 * Whether to include objects in `.keep` packs when repacking.
-	 *
-	 * @param packKeptObjects
-	 *            whether to include objects in `.keep` files when repacking.
-	 * @return this instance
-	 * @since 5.13.3
-	 */
+	/// <summary>Whether to include objects in `.keep` packs when repacking.</summary>
+	/// <param name="packKeptObjects">whether to include objects in `.keep` files when repacking.</param>
+	/// <returns>this instance</returns>
 	public virtual GarbageCollectCommand SetPackKeptObjects(bool packKeptObjects) {
 		this.packKeptObjects = Boolean.ValueOf(packKeptObjects);
 		return this;
 	}
 
-	/*
-	 * Whether to preserve old pack files instead of deleting them.
-	 *
-	 * @since 4.7
-	 * @param preserveOldPacks
-	 *            whether to preserve old pack files
-	 * @return this instance
-	 */
+	/// <summary>Whether to preserve old pack files instead of deleting them.</summary>
+	/// <param name="preserveOldPacks">whether to preserve old pack files</param>
+	/// <returns>this instance</returns>
 	public virtual GarbageCollectCommand SetPreserveOldPacks(bool preserveOldPacks) {
 		if (pconfig == null) {
 			pconfig = new PackConfig(repo);
@@ -172,14 +142,9 @@ public class GarbageCollectCommand : GitCommand<Properties> {
 		return this;
 	}
 
-	/*
-	 * Whether to prune preserved pack files in the preserved directory.
-	 *
-	 * @since 4.7
-	 * @param prunePreserved
-	 *            whether to prune preserved pack files
-	 * @return this instance
-	 */
+	/// <summary>Whether to prune preserved pack files in the preserved directory.</summary>
+	/// <param name="prunePreserved">whether to prune preserved pack files</param>
+	/// <returns>this instance</returns>
 	public virtual GarbageCollectCommand SetPrunePreserved(bool prunePreserved) {
 		if (pconfig == null) {
 			pconfig = new PackConfig(repo);
@@ -188,14 +153,9 @@ public class GarbageCollectCommand : GitCommand<Properties> {
 		return this;
 	}
 
-	/*
-	 * Set the gc configuration
-	 *
-	 * @param gcConfig
-	 *            the gc configuration
-	 * @return {@code this}
-	 * @since 7.6
-	 */
+	/// <summary>Set the gc configuration</summary>
+	/// <param name="gcConfig">the gc configuration</param>
+	/// <returns><c>this</c></returns>
 	public virtual GarbageCollectCommand SetGcConfig(GcConfig gcConfig) {
 		this.gcConfig = gcConfig;
 		return this;
@@ -244,14 +204,9 @@ public class GarbageCollectCommand : GitCommand<Properties> {
 		}
 	}
 
-	/*
-	 * Computes and returns the repository statistics.
-	 *
-	 * @return the repository statistics
-	 * @throws org.eclipse.jgit.api.errors.GitAPIException
-	 *             thrown if the repository statistics cannot be computed
-	 * @since 3.0
-	 */
+	/// <summary>Computes and returns the repository statistics.</summary>
+	/// <value>the repository statistics</value>
+	/// <exception cref="GitAPIException">thrown if the repository statistics cannot be computed</exception>
 	public virtual Properties Statistics {
 		get {
 			try {

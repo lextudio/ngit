@@ -43,42 +43,31 @@ namespace NGit.Merge;
 
 using Sharpen;
 
-/*
- * An output stream which is aware of newlines and can be asked to begin a new
- * line if not already in one.
- */
+/// <summary>
+/// An output stream which is aware of newlines and can be asked to begin a new
+/// line if not already in one.
+/// </summary>
 internal class EolAwareOutputStream : OutputStream {
 	private readonly OutputStream @out;
 
 	private bool bol = true;
 
-	/*
-	 * Initialize a new EOL aware stream.
-	 *
-	 * @param out
-	 *            stream to output all writes to.
-	 */
+	/// <summary>Initialize a new EOL aware stream.</summary>
+	/// <param name="out">stream to output all writes to.</param>
 	internal EolAwareOutputStream(OutputStream @out) {
 		this.@out = @out;
 	}
 
-	/*
-	 * Begin a new line if not already in one.
-	 *
-	 * @exception IOException
-	 *                if an I/O error occurs.
-	 */
+	/// <summary>Begin a new line if not already in one.</summary>
+	/// <exception cref="System.IO.IOException">if an I/O error occurs.</exception>
 	internal virtual void Beginln() {
 		if (!bol) {
 			Write('\n');
 		}
 	}
 
-	/*
-	 * Whether a new line has just begun
-	 *
-	 * @return true if a new line has just begun.
-	 */
+	/// <summary>Whether a new line has just begun</summary>
+	/// <value>true if a new line has just begun.</value>
 	internal virtual bool IsBeginln => bol;
 
 	public override void Write(int val) {

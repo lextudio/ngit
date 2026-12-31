@@ -11,54 +11,40 @@ namespace NGit.Hooks;
 
 using Sharpen;
 
-/*
- * The <code>commit-msg</code> hook implementation. This hook is run before the
- * commit and can reject the commit. It passes one argument to the hook script,
- * which is the path to the COMMIT_MSG file, relative to the repository
- * workTree, or absolute if the file is outside the workTree.
- *
- * @since 4.0
- */
+/// <summary>
+/// The <c>commit-msg</c> hook implementation. This hook is run before the
+/// commit and can reject the commit. It passes one argument to the hook script,
+/// which is the path to the COMMIT_MSG file, relative to the repository
+/// workTree, or absolute if the file is outside the workTree.
+/// </summary>
 public class CommitMsgHook : GitHook<string> {
-	/*
-	 * Constant indicating the name of the commit-smg hook.
-	 */
+	/// <summary>Constant indicating the name of the commit-smg hook.</summary>
 	public const string NAME = "commit-msg";
 
 	//$NON-NLS-1$
-	/*
-	 * The commit message.
-	 */
+	/// <summary>The commit message.</summary>
 	private string commitMessage;
 
-	/*
-	 * Constructor for CommitMsgHook
-	 * <p>
-	 * This constructor will use the default error stream.
-	 * </p>
-	 *
-	 * @param repo
-	 *            The repository
-	 * @param outputStream
-	 *            The output stream the hook must use. {@code null} is allowed,
-	 *            in which case the hook will use {@code System.out}.
-	 */
+	/// <summary>Constructor for CommitMsgHook</summary>
+	/// <param name="repo">The repository</param>
+	/// <param name="outputStream">
+	/// The output stream the hook must use. <c>null</c> is allowed,
+	///            in which case the hook will use <c>System.out</c>.
+	/// </param>
+	/// <remarks>This constructor will use the default error stream.</remarks>
 	protected internal CommitMsgHook(global::NGit.Repository repo, PrintStream outputStream) : base(repo, outputStream) {
 	}
 
-	/*
-	 * Constructor for CommitMsgHook
-	 *
-	 * @param repo
-	 *            The repository
-	 * @param outputStream
-	 *            The output stream the hook must use. {@code null} is allowed,
-	 *            in which case the hook will use {@code System.out}.
-	 * @param errorStream
-	 *            The error stream the hook must use. {@code null} is allowed,
-	 *            in which case the hook will use {@code System.err}.
-	 * @since 5.6
-	 */
+	/// <summary>Constructor for CommitMsgHook</summary>
+	/// <param name="repo">The repository</param>
+	/// <param name="outputStream">
+	/// The output stream the hook must use. <c>null</c> is allowed,
+	///            in which case the hook will use <c>System.out</c>.
+	/// </param>
+	/// <param name="errorStream">
+	/// The error stream the hook must use. <c>null</c> is allowed,
+	///            in which case the hook will use <c>System.err</c>.
+	/// </param>
 	protected internal CommitMsgHook(global::NGit.Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
 	}
 
@@ -74,41 +60,42 @@ public class CommitMsgHook : GitHook<string> {
 		return commitMessage;
 	}
 
-	/*
-	 * @return {@code true} if and only if the path to the message commit file
-	 *         is not null (which would happen in a bare repository) and the
-	 *         commit message is also not null.
-	 */
+	/// <returns>
+	/// <c>true</c> if and only if the path to the message commit file
+	///         is not null (which would happen in a bare repository) and the
+	///         commit message is also not null.
+	/// </returns>
 	private bool CanRun() {
 		return CommitEditMessageFilePath != null && commitMessage != null;
 	}
 
 	public override string HookName => NAME;
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * This hook receives one parameter, which is the path to the file holding
-	 * the current commit-msg, relative to the repository's work tree, or
-	 * absolute if the file is outside the work tree.
-	 */
+	/// <summary>
+	/// This hook receives one parameter, which is the path to the file holding
+	/// the current commit-msg, relative to the repository's work tree, or
+	/// absolute if the file is outside the work tree.
+	/// </summary>
 	protected internal override string[] Parameters => new string[] { CommitEditMessageFilePath };
 
-	/*
-	 * @return The path to the commit edit message file relative to the
-	 *         repository's work tree (absolute if outside of it), or null if
-	 *         the repository is bare.
-	 */
+	/// <summary>
+	/// The path to the commit edit message file relative to the
+	///         repository's work tree (absolute if outside of it), or null if
+	///         the repository is bare.
+	/// </summary>
+	/// <value>
+	/// The path to the commit edit message file relative to the
+	///         repository's work tree (absolute if outside of it), or null if
+	///         the repository is bare.
+	/// </value>
 	private string CommitEditMessageFilePath => GitHook.GetCommitEditMessageFilePath(Repository);
 
-	/*
-	 * It is mandatory to call this method with a non-null value before actually
-	 * calling the hook.
-	 *
-	 * @param commitMessage
-	 *            The commit message before the hook has run.
-	 * @return {@code this} for convenience.
-	 */
+	/// <summary>
+	/// It is mandatory to call this method with a non-null value before actually
+	/// calling the hook.
+	/// </summary>
+	/// <param name="commitMessage">The commit message before the hook has run.</param>
+	/// <returns><c>this</c> for convenience.</returns>
 	public virtual CommitMsgHook SetCommitMessage(string commitMessage) {
 		this.commitMessage = commitMessage;
 		return this;

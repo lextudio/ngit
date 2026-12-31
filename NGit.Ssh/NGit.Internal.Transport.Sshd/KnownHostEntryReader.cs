@@ -17,18 +17,18 @@ using KnownHostEntry = SshdSharp.Client.Config.Hosts.KnownHostEntry;
 using KnownHostHashValue = SshdSharp.Client.Config.Hosts.KnownHostHashValue;
 using PublicKeyEntry = SshdSharp.Common.Config.Keys.PublicKeyEntry;
 
-/*
- * Apache MINA sshd 2.0.0 KnownHostEntry cannot read a host entry line like
- * "host:port ssh-rsa &lt;key&gt;"; it complains about an illegal character in
- * the host name (correct would be "[host]:port"). The default known_hosts
- * reader also aborts reading on the first error.
- * <p>
- * This reader is a bit more robust and tries to handle this case if there is
- * only one colon (otherwise it might be an IPv6 address (without port)), and it
- * skips and logs invalid entries, but still returns all other valid entries
- * from the file.
- * </p>
- */
+/// <summary>
+/// Apache MINA sshd 2.0.0 KnownHostEntry cannot read a host entry line like
+/// "host:port ssh-rsa &lt;key&gt;"; it complains about an illegal character in
+/// the host name (correct would be "[host]:port"). The default known_hosts
+/// reader also aborts reading on the first error.
+/// </summary>
+/// <remarks>
+/// This reader is a bit more robust and tries to handle this case if there is
+/// only one colon (otherwise it might be an IPv6 address (without port)), and it
+/// skips and logs invalid entries, but still returns all other valid entries
+/// from the file.
+/// </remarks>
 public class KnownHostEntryReader {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(KnownHostEntryReader));
 
@@ -36,16 +36,13 @@ public class KnownHostEntryReader {
 		// No instantiation
 	}
 
-	/*
-	 * Reads a known_hosts file and returns all valid entries. Invalid entries
-	 * are skipped (and a message is logged).
-	 *
-	 * @param path
-	 *            of the file to read
-	 * @return a {@link List} of all valid entries read from the file
-	 * @throws IOException
-	 *             if the file cannot be read.
-	 */
+	/// <summary>
+	/// Reads a known_hosts file and returns all valid entries. Invalid entries
+	/// are skipped (and a message is logged).
+	/// </summary>
+	/// <param name="path">of the file to read</param>
+	/// <returns>a <c>List</c> of all valid entries read from the file</returns>
+	/// <exception cref="System.IO.IOException">if the file cannot be read.</exception>
 	public static List<KnownHostEntry> ReadFromFile(Path path) {
 		List<KnownHostEntry> result = new ArrayList<KnownHostEntry>();
 		using (BufferedReader r = Files.NewBufferedReader(path, StandardCharsets.UTF_8))

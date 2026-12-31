@@ -19,6 +19,7 @@ using ByteBufferInputStream = NGit.Util.Io.ByteBufferInputStream;
 using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
 using CoreConfig = NGit.CoreConfig;
+using DirCache = NGit.Dircache.DirCache;
 using DirCacheEntry = NGit.Dircache.DirCacheEntry;
 using EolStreamTypeUtil = NGit.Util.Io.EolStreamTypeUtil;
 using FS = NGit.Util.FS;
@@ -43,130 +44,117 @@ using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
 using SystemReader = NGit.Util.SystemReader;
 using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 
-/*
- * Walks a working directory tree as part of a
- * {@link org.eclipse.jgit.treewalk.TreeWalk}.
- * <p>
- * Most applications will want to use the standard implementation of this
- * iterator, {@link org.eclipse.jgit.treewalk.FileTreeIterator}, as that does
- * all IO through the standard <code>java.io</code> package. Plugins for a Java
- * based IDE may however wish to create their own implementations of this class
- * to allow traversal of the IDE's project space, as well as benefit from any
- * caching the IDE may have.
- *
- * @see FileTreeIterator
- */
+/// <summary>
+/// Walks a working directory tree as part of a
+/// <see cref="TreeWalk"/>.
+/// </summary>
+/// <seealso cref="FileTreeIterator"/>
+/// <remarks>
+/// Most applications will want to use the standard implementation of this
+/// iterator, <see cref="FileTreeIterator"/>, as that does
+/// all IO through the standard <c>java.io</c> package. Plugins for a Java
+/// based IDE may however wish to create their own implementations of this class
+/// to allow traversal of the IDE's project space, as well as benefit from any
+/// caching the IDE may have.
+/// </remarks>
 public abstract class WorkingTreeIterator : AbstractTreeIterator {
 	private const int MAX_EXCEPTION_TEXT_SIZE = 10 * 1024;
 
-	/* An empty entry array, suitable for {@link #init(Entry[])}. */
+	/// <summary>An empty entry array, suitable for <see cref="WorkingTreeIterator.Init"/>.</summary>
 	protected internal static readonly WorkingTreeIterator.Entry[] EOF_ENTRIES = new WorkingTreeIterator.Entry[] {  };
 
-	/* Size we perform file IO in if we have to read and hash a file. */
+	/// <summary>Size we perform file IO in if we have to read and hash a file.</summary>
 	internal const int BUFFER_SIZE = 2048;
 
-	/*
-	 * Maximum size of files which may be read fully into memory for performance
-	 * reasons.
-	 */
+	/// <summary>
+	/// Maximum size of files which may be read fully into memory for performance
+	/// reasons.
+	/// </summary>
 	private const long MAXIMUM_FILE_SIZE_TO_READ_FULLY = 65536;
 
-	/* Inherited state of this iterator, describing working tree, etc. */
+	/// <summary>Inherited state of this iterator, describing working tree, etc.</summary>
 	private readonly WorkingTreeIterator.IteratorState state;
 
-	/* The {@link #idBuffer()} for the current entry. */
+	/// <summary>The <see cref="WorkingTreeIterator.IdBuffer"/> for the current entry.</summary>
 	private byte[] contentId;
 
-	/* Index within {@link #entries} that {@link #contentId} came from. */
+	/// <summary>Index within <c>entries</c> that <c>contentId</c> came from.</summary>
 	private int contentIdFromPtr;
 
-	/* List of entries obtained from the subclass. */
+	/// <summary>List of entries obtained from the subclass.</summary>
 	private WorkingTreeIterator.Entry[] entries;
 
-	/* Total number of entries in {@link #entries} that are valid. */
+	/// <summary>Total number of entries in <c>entries</c> that are valid.</summary>
 	private int entryCnt;
 
-	/* Current position within {@link #entries}. */
+	/// <summary>Current position within <c>entries</c>.</summary>
 	private int ptr;
 
-	/* If there is a .gitignore file present, the parsed rules from it. */
+	/// <summary>If there is a .gitignore file present, the parsed rules from it.</summary>
 	private global::NGit.Ignore.IgnoreNode ignoreNode;
 
-	/*
-	 * cached clean filter command. Use a Ref in order to distinguish between
-	 * the ref not cached yet and the value null
-	 */
+	/// <summary>
+	/// cached clean filter command. Use a Ref in order to distinguish between
+	/// the ref not cached yet and the value null
+	/// </summary>
 	private global::NGit.Util.Holder<string> cleanFilterCommandHolder;
 
-	/*
-	 * cached eol stream type. Use a Ref in order to distinguish between the ref
-	 * not cached yet and the value null
-	 */
+	/// <summary>
+	/// cached eol stream type. Use a Ref in order to distinguish between the ref
+	/// not cached yet and the value null
+	/// </summary>
 	private global::NGit.Util.Holder<CoreConfig.EolStreamType> eolStreamTypeHolder;
 
-	/* Repository that is the root level being iterated over */
+	/// <summary>Repository that is the root level being iterated over</summary>
 	protected internal global::NGit.Repository repository;
 
-	/* Cached canonical length, initialized from {@link #idBuffer()} */
+	/// <summary>Cached canonical length, initialized from <see cref="WorkingTreeIterator.IdBuffer"/></summary>
 	private long canonLen = -1;
 
-	/* The offset of the content id in {@link #idBuffer()} */
+	/// <summary>The offset of the content id in <see cref="WorkingTreeIterator.IdBuffer"/></summary>
 	private int contentIdOffset;
 
-	/* A comparator for {@link Instant}s. */
+	/// <summary>A comparator for <c>Instant</c>s.</summary>
 	private readonly InstantComparator timestampComparator = new InstantComparator();
 
-	/*
-	 * Create a new iterator with no parent.
-	 *
-	 * @param options
-	 *            working tree options to be used
-	 */
+	/// <summary>Create a new iterator with no parent.</summary>
+	/// <param name="options">working tree options to be used</param>
 	protected internal WorkingTreeIterator(WorkingTreeOptions options) {
 		state = new WorkingTreeIterator.IteratorState(options);
 	}
 
-	/*
-	 * Create a new iterator with no parent and a prefix.
-	 * <p>
-	 * The prefix path supplied is inserted in front of all paths generated by
-	 * this iterator. It is intended to be used when an iterator is being
-	 * created for a subsection of an overall repository and needs to be
-	 * combined with other iterators that are created to run over the entire
-	 * repository namespace.
-	 *
-	 * @param prefix
-	 *            position of this iterator in the repository tree. The value
-	 *            may be null or the empty string to indicate the prefix is the
-	 *            root of the repository. A trailing slash ('/') is
-	 *            automatically appended if the prefix does not end in '/'.
-	 * @param options
-	 *            working tree options to be used
-	 */
+	/// <summary>Create a new iterator with no parent and a prefix.</summary>
+	/// <param name="prefix">
+	/// position of this iterator in the repository tree. The value
+	///            may be null or the empty string to indicate the prefix is the
+	///            root of the repository. A trailing slash ('/') is
+	///            automatically appended if the prefix does not end in '/'.
+	/// </param>
+	/// <param name="options">working tree options to be used</param>
+	/// <remarks>
+	/// The prefix path supplied is inserted in front of all paths generated by
+	/// this iterator. It is intended to be used when an iterator is being
+	/// created for a subsection of an overall repository and needs to be
+	/// combined with other iterators that are created to run over the entire
+	/// repository namespace.
+	/// </remarks>
 	protected internal WorkingTreeIterator(string prefix, WorkingTreeOptions options) : base(prefix) {
 		state = new WorkingTreeIterator.IteratorState(options);
 	}
 
-	/*
-	 * Create an iterator for a subtree of an existing iterator.
-	 *
-	 * @param p
-	 *            parent tree iterator.
-	 */
+	/// <summary>Create an iterator for a subtree of an existing iterator.</summary>
+	/// <param name="p">parent tree iterator.</param>
 	protected internal WorkingTreeIterator(WorkingTreeIterator p) : base(p) {
 		state = p.state;
 		repository = p.repository;
 	}
 
-	/*
-	 * Initialize this iterator for the root level of a repository.
-	 * <p>
-	 * This method should only be invoked after calling {@link #init(Entry[])},
-	 * and only for the root iterator.
-	 *
-	 * @param repo
-	 *            the repository.
-	 */
+	/// <summary>Initialize this iterator for the root level of a repository.</summary>
+	/// <param name="repo">the repository.</param>
+	/// <remarks>
+	/// This method should only be invoked after calling <see cref="WorkingTreeIterator.Init"/>,
+	/// and only for the root iterator.
+	/// </remarks>
 	protected internal virtual void InitRootIterator(global::NGit.Repository repo) {
 		repository = repo;
 		WorkingTreeIterator.Entry entry;
@@ -179,34 +167,33 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		ignoreNode = new WorkingTreeIterator.RootIgnoreNode(entry, repo);
 	}
 
-	/*
-	 * Define the matching {@link org.eclipse.jgit.dircache.DirCacheIterator},
-	 * to optimize ObjectIds.
-	 *
-	 * Once the DirCacheIterator has been set this iterator must only be
-	 * advanced by the TreeWalk that is supplied, as it assumes that itself and
-	 * the corresponding DirCacheIterator are positioned on the same file path
-	 * whenever {@link #idBuffer()} is invoked.
-	 *
-	 * @param walk
-	 *            the walk that will be advancing this iterator.
-	 * @param treeId
-	 *            index of the matching
-	 *            {@link org.eclipse.jgit.dircache.DirCacheIterator}.
-	 */
+	/// <summary>
+	/// Define the matching <see cref="global::NGit.Dircache.DirCacheIterator"/>,
+	/// to optimize ObjectIds.
+	///
+	/// Once the DirCacheIterator has been set this iterator must only be
+	/// advanced by the TreeWalk that is supplied, as it assumes that itself and
+	/// the corresponding DirCacheIterator are positioned on the same file path
+	/// whenever <see cref="WorkingTreeIterator.IdBuffer"/> is invoked.
+	/// </summary>
+	/// <param name="walk">the walk that will be advancing this iterator.</param>
+	/// <param name="treeId">
+	/// index of the matching
+	///            <see cref="global::NGit.Dircache.DirCacheIterator"/>.
+	/// </param>
 	public virtual void SetDirCacheIterator(TreeWalk walk, int treeId) {
 		state.walk = walk;
 		state.dirCacheTree = treeId;
 	}
 
-	/*
-	 * Retrieves the {@link DirCacheIterator} at the current entry if
-	 * {@link #setDirCacheIterator(TreeWalk, int)} was called.
-	 *
-	 * @return the DirCacheIterator, or {@code null} if not set or not at the
-	 *         current entry
-	 * @since 5.0
-	 */
+	/// <summary>
+	/// Retrieves the <see cref="global::NGit.Dircache.DirCacheIterator"/> at the current entry if
+	/// <see cref="WorkingTreeIterator.SetDirCacheIterator"/> was called.
+	/// </summary>
+	/// <value>
+	/// the DirCacheIterator, or <c>null</c> if not set or not at the
+	///         current entry
+	/// </value>
 	protected internal virtual global::NGit.Dircache.DirCacheIterator DirCacheIterator {
 		get {
 			if (state.dirCacheTree >= 0 && state.walk != null) {
@@ -216,25 +203,20 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		}
 	}
 
-	/*
-	 * Defines whether this {@link WorkingTreeIterator} walks ignored
-	 * directories.
-	 *
-	 * @param includeIgnored
-	 *            {@code false} to skip ignored directories, if possible;
-	 *            {@code true} to always include them in the walk
-	 * @since 5.0
-	 */
+	/// <summary>
+	/// Defines whether this <see cref="WorkingTreeIterator"/> walks ignored
+	/// directories.
+	/// </summary>
+	/// <param name="includeIgnored">
+	/// <c>false</c> to skip ignored directories, if possible;
+	///            <c>true</c> to always include them in the walk
+	/// </param>
 	public virtual void SetWalkIgnoredDirectories(bool includeIgnored) {
 		state.walkIgnored = includeIgnored;
 	}
 
-	/*
-	 * Tells whether this {@link WorkingTreeIterator} walks ignored directories.
-	 *
-	 * @return {@code true} if it does, {@code false} otherwise
-	 * @since 5.0
-	 */
+	/// <summary>Tells whether this <see cref="WorkingTreeIterator"/> walks ignored directories.</summary>
+	/// <returns><c>true</c> if it does, <c>false</c> otherwise</returns>
 	public virtual bool WalksIgnoredDirectories() {
 		return state.walkIgnored;
 	}
@@ -282,14 +264,12 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 
 	public override bool IsWorkTree => true;
 
-	/*
-	 * Get submodule id for given entry.
-	 *
-	 * @param e
-	 *            a {@link org.eclipse.jgit.treewalk.WorkingTreeIterator.Entry}
-	 *            object.
-	 * @return non-null submodule id
-	 */
+	/// <summary>Get submodule id for given entry.</summary>
+	/// <param name="e">
+	/// a <see cref="WorkingTreeIterator.Entry"/>
+	///            object.
+	/// </param>
+	/// <returns>non-null submodule id</returns>
 	protected internal virtual byte[] IdSubmodule(WorkingTreeIterator.Entry e) {
 		if (repository == null) {
 			return AbstractTreeIterator.zeroid;
@@ -304,17 +284,16 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		return IdSubmodule(directory, e);
 	}
 
-	/*
-	 * Get submodule id using the repository at the location of the entry
-	 * relative to the directory.
-	 *
-	 * @param directory
-	 *            a {@link java.io.File} object.
-	 * @param e
-	 *            a {@link org.eclipse.jgit.treewalk.WorkingTreeIterator.Entry}
-	 *            object.
-	 * @return non-null submodule id
-	 */
+	/// <summary>
+	/// Get submodule id using the repository at the location of the entry
+	/// relative to the directory.
+	/// </summary>
+	/// <param name="directory">a <c>java.io.File</c> object.</param>
+	/// <param name="e">
+	/// a <see cref="WorkingTreeIterator.Entry"/>
+	///            object.
+	/// </param>
+	/// <returns>non-null submodule id</returns>
 	protected internal virtual byte[] IdSubmodule(File directory, WorkingTreeIterator.Entry e) {
 		try {
 			using (global::NGit.Repository submoduleRepo = SubmoduleWalk.GetSubmoduleRepository(directory, e.Name, repository != null ? repository.FS : FS.DETECTED))
@@ -469,20 +448,15 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		return @in;
 	}
 
-	/*
-	 * Returns the working tree options used by this iterator.
-	 *
-	 * @return working tree options
-	 */
+	/// <summary>Returns the working tree options used by this iterator.</summary>
+	/// <value>working tree options</value>
 	public virtual WorkingTreeOptions Options => state.options;
 
-	/*
-	 * Retrieves the {@link Repository} this {@link WorkingTreeIterator}
-	 * operates on.
-	 *
-	 * @return the {@link Repository}
-	 * @since 5.9
-	 */
+	/// <summary>
+	/// Retrieves the <see cref="global::NGit.Repository"/> this <see cref="WorkingTreeIterator"/>
+	/// operates on.
+	/// </summary>
+	/// <value>the <see cref="global::NGit.Repository"/></value>
 	public virtual global::NGit.Repository Repository => repository;
 
 	public override int IdOffset() {
@@ -530,20 +504,13 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		eolStreamTypeHolder = null;
 	}
 
-	/*
-	 * Get the raw byte length of this entry.
-	 *
-	 * @return size of this file, in bytes.
-	 */
+	/// <summary>Get the raw byte length of this entry.</summary>
+	/// <value>size of this file, in bytes.</value>
 	public virtual long EntryLength => Current().Length;
 
-	/*
-	 * Get the filtered input length of this entry
-	 *
-	 * @return size of the content, in bytes
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Get the filtered input length of this entry</summary>
+	/// <returns>size of the content, in bytes</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual long GetEntryContentLength() {
 		if (canonLen == -1) {
 			long rawLen = EntryLength;
@@ -557,30 +524,24 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		return canonLen;
 	}
 
-	/*
-	 * Get the last modified time of this entry.
-	 *
-	 * @return last modified time of this file
-	 * @since 5.1.9
-	 */
+	/// <summary>Get the last modified time of this entry.</summary>
+	/// <value>last modified time of this file</value>
 	public virtual Instant EntryLastModifiedInstant => Current().LastModifiedInstant;
 
-	/*
-	 * Obtain an input stream to read the file content.
-	 * <p>
-	 * Efficient implementations are not required. The caller will usually
-	 * obtain the stream only once per entry, if at all.
-	 * <p>
-	 * The input stream should not use buffering if the implementation can avoid
-	 * it. The caller will buffer as necessary to perform efficient block IO
-	 * operations.
-	 * <p>
-	 * The caller will close the stream once complete.
-	 *
-	 * @return a stream to read from the file.
-	 * @throws java.io.IOException
-	 *             the file could not be opened for reading.
-	 */
+	/// <summary>Obtain an input stream to read the file content.</summary>
+	/// <returns>a stream to read from the file.</returns>
+	/// <exception cref="System.IO.IOException">the file could not be opened for reading.</exception>
+	/// <remarks>
+	/// <para>
+	/// Efficient implementations are not required. The caller will usually
+	/// obtain the stream only once per entry, if at all.
+	/// </para><para>
+	/// The input stream should not use buffering if the implementation can avoid
+	/// it. The caller will buffer as necessary to perform efficient block IO
+	/// operations.
+	/// </para><para>
+	/// The caller will close the stream once complete.</para>
+	/// </remarks>
 	public virtual InputStream OpenEntryStream() {
 		InputStream rawis = Current().OpenInputStream();
 		if (CleanFilterCommand == null && GetEolStreamType(TreeWalk.OperationType.CHECKIN_OP) == CoreConfig.EolStreamType.DIRECT) {
@@ -589,41 +550,26 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		return FilterClean(rawis);
 	}
 
-	/*
-	 * Determine if the current entry path is ignored by an ignore rule.
-	 *
-	 * @return true if the entry was ignored by an ignore rule file.
-	 * @throws java.io.IOException
-	 *             a relevant ignore rule file exists but cannot be read.
-	 */
+	/// <summary>Determine if the current entry path is ignored by an ignore rule.</summary>
+	/// <returns>true if the entry was ignored by an ignore rule file.</returns>
+	/// <exception cref="System.IO.IOException">a relevant ignore rule file exists but cannot be read.</exception>
 	public virtual bool IsEntryIgnored() {
 		return IsEntryIgnored(pathLen);
 	}
 
-	/*
-	 * Determine if the entry path is ignored by an ignore rule.
-	 *
-	 * @param pLen
-	 *            the length of the path in the path buffer.
-	 * @return true if the entry is ignored by an ignore rule.
-	 * @throws java.io.IOException
-	 *             a relevant ignore rule file exists but cannot be read.
-	 */
+	/// <summary>Determine if the entry path is ignored by an ignore rule.</summary>
+	/// <param name="pLen">the length of the path in the path buffer.</param>
+	/// <returns>true if the entry is ignored by an ignore rule.</returns>
+	/// <exception cref="System.IO.IOException">a relevant ignore rule file exists but cannot be read.</exception>
 	protected internal virtual bool IsEntryIgnored(int pLen) {
 		return IsEntryIgnored(pLen, mode);
 	}
 
-	/*
-	 * Determine if the entry path is ignored by an ignore rule.
-	 *
-	 * @param pLen
-	 *            the length of the path in the path buffer.
-	 * @param fileMode
-	 *            the original iterator file mode
-	 * @return true if the entry is ignored by an ignore rule.
-	 * @throws IOException
-	 *             a relevant ignore rule file exists but cannot be read.
-	 */
+	/// <summary>Determine if the entry path is ignored by an ignore rule.</summary>
+	/// <param name="pLen">the length of the path in the path buffer.</param>
+	/// <param name="fileMode">the original iterator file mode</param>
+	/// <returns>true if the entry is ignored by an ignore rule.</returns>
+	/// <exception cref="System.IO.IOException">a relevant ignore rule file exists but cannot be read.</exception>
 	private bool IsEntryIgnored(int pLen, int fileMode) {
 		// The ignore code wants path to start with a '/' if possible.
 		// If we have the '/' in our path buffer because we are inside
@@ -668,15 +614,15 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		}
 	}
 
-	/*
-	 * Retrieves the {@link org.eclipse.jgit.attributes.AttributesNode} for the
-	 * current entry.
-	 *
-	 * @return the {@link org.eclipse.jgit.attributes.AttributesNode} for the
-	 *         current entry.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Retrieves the <see cref="AttributesNode"/> for the
+	/// current entry.
+	/// </summary>
+	/// <value>
+	/// the <see cref="AttributesNode"/> for the
+	///         current entry.
+	/// </value>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual AttributesNode EntryAttributesNode {
 		get {
 			if (attributesNode is WorkingTreeIterator.PerDirectoryAttributesNode) {
@@ -688,13 +634,11 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 
 	private static readonly Comparator<WorkingTreeIterator.Entry> ENTRY_CMP = new ComparatorLambda<WorkingTreeIterator.Entry>((a, b) => Paths.Compare(a.encodedName, 0, a.encodedNameLen, a.Mode.Bits, b.encodedName, 0, b.encodedNameLen, b.Mode.Bits));
 
-	/*
-	 * Constructor helper.
-	 *
-	 * @param list
-	 *            files in the subtree of the work tree this iterator operates
-	 *            on
-	 */
+	/// <summary>Constructor helper.</summary>
+	/// <param name="list">
+	/// files in the subtree of the work tree this iterator operates
+	///            on
+	/// </param>
 	protected internal virtual void Init(WorkingTreeIterator.Entry[] list) {
 		// Filter out nulls, . and .. as these are not valid tree entries,
 		// also cache the encoded forms of the path names for efficient use
@@ -746,40 +690,37 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		return FileMode.REGULAR_FILE.Equals(mode) || FileMode.EXECUTABLE_FILE.Equals(mode);
 	}
 
-	/*
-	 * Obtain the current entry from this iterator.
-	 *
-	 * @return the currently selected entry.
-	 */
+	/// <summary>Obtain the current entry from this iterator.</summary>
+	/// <returns>the currently selected entry.</returns>
 	protected internal virtual WorkingTreeIterator.Entry Current() {
 		return entries[ptr];
 	}
 
-	/*
-	 * The result of a metadata-comparison between the current entry and a
-	 * {@link DirCacheEntry}
-	 */
+	/// <summary>
+	/// The result of a metadata-comparison between the current entry and a
+	/// <see cref="DirCacheEntry"/>
+	/// </summary>
 	public class MetadataDiff : Sharpen.Enum {
-		/*
-		 * The entries are equal by metaData (mode, length,
-		 * modification-timestamp) or the <code>assumeValid</code> attribute of
-		 * the index entry is set
-		 */
+		/// <summary>
+		/// The entries are equal by metaData (mode, length,
+		/// modification-timestamp) or the <c>assumeValid</c> attribute of
+		/// the index entry is set
+		/// </summary>
 		public static readonly MetadataDiff EQUAL = (MetadataDiff)new MetadataDiff().Init("EQUAL", 0);
 
-		/*
-		 * The entries are not equal by metaData (mode, length) or the
-		 * <code>isUpdateNeeded</code> attribute of the index entry is set
-		 */
+		/// <summary>
+		/// The entries are not equal by metaData (mode, length) or the
+		/// <c>isUpdateNeeded</c> attribute of the index entry is set
+		/// </summary>
 		public static readonly MetadataDiff DIFFER_BY_METADATA = (MetadataDiff)new MetadataDiff().Init("DIFFER_BY_METADATA", 1);
 
-		/* index entry is smudged - can't use that entry for comparison */
+		/// <summary>index entry is smudged - can't use that entry for comparison</summary>
 		public static readonly MetadataDiff SMUDGED = (MetadataDiff)new MetadataDiff().Init("SMUDGED", 2);
 
-		/*
-		 * The entries are equal by metaData (mode, length) but differ by
-		 * modification-timestamp.
-		 */
+		/// <summary>
+		/// The entries are equal by metaData (mode, length) but differ by
+		/// modification-timestamp.
+		/// </summary>
 		public static readonly MetadataDiff DIFFER_BY_TIMESTAMP = (MetadataDiff)new MetadataDiff().Init("DIFFER_BY_TIMESTAMP", 3);
 
 		private static readonly MetadataDiff[] values_ = { EQUAL, DIFFER_BY_METADATA, SMUDGED, DIFFER_BY_TIMESTAMP };
@@ -793,13 +734,9 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		}
 	}
 
-	/*
-	 * Is the file mode of the current entry different than the given raw mode?
-	 *
-	 * @param rawMode
-	 *            an int.
-	 * @return true if different, false otherwise
-	 */
+	/// <summary>Is the file mode of the current entry different than the given raw mode?</summary>
+	/// <param name="rawMode">an int.</param>
+	/// <returns>true if different, false otherwise</returns>
 	public virtual bool IsModeDifferent(int rawMode) {
 		// Determine difference in mode-bits of file and index-entry. In the
 		// bitwise presentation of modeDiff we'll have a '1' when the two modes
@@ -823,17 +760,19 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		return modeDiff != 0;
 	}
 
-	/*
-	 * Compare the metadata (mode, length, modification-timestamp) of the
-	 * current entry and a {@link org.eclipse.jgit.dircache.DirCacheEntry}
-	 *
-	 * @param entry
-	 *            the {@link org.eclipse.jgit.dircache.DirCacheEntry} to compare
-	 *            with
-	 * @return a
-	 *         {@link org.eclipse.jgit.treewalk.WorkingTreeIterator.MetadataDiff}
-	 *         which tells whether and how the entries metadata differ
-	 */
+	/// <summary>
+	/// Compare the metadata (mode, length, modification-timestamp) of the
+	/// current entry and a <see cref="DirCacheEntry"/>
+	/// </summary>
+	/// <param name="entry">
+	/// the <see cref="DirCacheEntry"/> to compare
+	///            with
+	/// </param>
+	/// <returns>
+	/// a
+	///         <see cref="WorkingTreeIterator.MetadataDiff"/>
+	///         which tells whether and how the entries metadata differ
+	/// </returns>
 	public virtual WorkingTreeIterator.MetadataDiff CompareMetadata(DirCacheEntry entry) {
 		if (entry.IsAssumeValid) {
 			return WorkingTreeIterator.MetadataDiff.EQUAL;
@@ -869,26 +808,22 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		return WorkingTreeIterator.MetadataDiff.EQUAL;
 	}
 
-	/*
-	 * Checks whether this entry differs from a given entry from the
-	 * {@link org.eclipse.jgit.dircache.DirCache}.
-	 *
-	 * File status information is used and if status is same we consider the
-	 * file identical to the state in the working directory. Native git uses
-	 * more stat fields than we have accessible in Java.
-	 *
-	 * @param entry
-	 *            the entry from the dircache we want to compare against
-	 * @param forceContentCheck
-	 *            True if the actual file content should be checked if
-	 *            modification time differs.
-	 * @param reader
-	 *            access to repository objects if necessary. Should not be null.
-	 * @return true if content is most likely different.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 3.3
-	 */
+	/// <summary>
+	/// Checks whether this entry differs from a given entry from the
+	/// <see cref="DirCache"/>.
+	///
+	/// File status information is used and if status is same we consider the
+	/// file identical to the state in the working directory. Native git uses
+	/// more stat fields than we have accessible in Java.
+	/// </summary>
+	/// <param name="entry">the entry from the dircache we want to compare against</param>
+	/// <param name="forceContentCheck">
+	/// True if the actual file content should be checked if
+	///            modification time differs.
+	/// </param>
+	/// <param name="reader">access to repository objects if necessary. Should not be null.</param>
+	/// <returns>true if content is most likely different.</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual bool IsModified(DirCacheEntry entry, bool forceContentCheck, ObjectReader reader) {
 		if (entry == null) {
 			return !FileMode.MISSING.Equals(EntryFileMode);
@@ -934,17 +869,17 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		}
 	}
 
-	/*
-	 * Get the file mode to use for the current entry when it is to be updated
-	 * in the index.
-	 *
-	 * @param indexIter
-	 *            {@link org.eclipse.jgit.dircache.DirCacheIterator} positioned
-	 *            at the same entry as this iterator or null if no
-	 *            {@link org.eclipse.jgit.dircache.DirCacheIterator} is
-	 *            available at this iterator's current entry
-	 * @return index file mode
-	 */
+	/// <summary>
+	/// Get the file mode to use for the current entry when it is to be updated
+	/// in the index.
+	/// </summary>
+	/// <param name="indexIter">
+	/// <see cref="global::NGit.Dircache.DirCacheIterator"/> positioned
+	///            at the same entry as this iterator or null if no
+	///            <see cref="global::NGit.Dircache.DirCacheIterator"/> is
+	///            available at this iterator's current entry
+	/// </param>
+	/// <returns>index file mode</returns>
 	public virtual FileMode GetIndexFileMode(global::NGit.Dircache.DirCacheIterator indexIter) {
 		FileMode wtMode = EntryFileMode;
 		if (indexIter == null) {
@@ -974,19 +909,17 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		return wtMode;
 	}
 
-	/*
-	 * Compares the entries content with the content in the filesystem.
-	 * Unsmudges the entry when it is detected that it is clean.
-	 *
-	 * @param entry
-	 *            the entry to be checked
-	 * @param reader
-	 *            acccess to repository data if necessary
-	 * @return <code>true</code> if the content doesn't match,
-	 *         <code>false</code> if it matches
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Compares the entries content with the content in the filesystem.
+	/// Unsmudges the entry when it is detected that it is clean.
+	/// </summary>
+	/// <param name="entry">the entry to be checked</param>
+	/// <param name="reader">acccess to repository data if necessary</param>
+	/// <returns>
+	/// <c>true</c> if the content doesn't match,
+	///         <c>false</c> if it matches
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private bool ContentCheck(DirCacheEntry entry, ObjectReader reader) {
 		if (GetEntryObjectId().Equals(entry.ObjectId)) {
 			// Content has not changed
@@ -1014,19 +947,15 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		return FS.Detect().Normalize(RawParseUtils.Decode(cachedBytes));
 	}
 
-	/*
-	 * Reads the target of a symlink as a string. This default implementation
-	 * fully reads the entry's input stream and converts it to a normalized
-	 * string. Subclasses may override to provide more specialized
-	 * implementations.
-	 *
-	 * @param entry
-	 *            to read
-	 * @return the entry's content as a normalized string
-	 * @throws java.io.IOException
-	 *             if the entry cannot be read or does not denote a symlink
-	 * @since 4.6
-	 */
+	/// <summary>
+	/// Reads the target of a symlink as a string. This default implementation
+	/// fully reads the entry's input stream and converts it to a normalized
+	/// string. Subclasses may override to provide more specialized
+	/// implementations.
+	/// </summary>
+	/// <param name="entry">to read</param>
+	/// <returns>the entry's content as a normalized string</returns>
+	/// <exception cref="System.IO.IOException">if the entry cannot be read or does not denote a symlink</exception>
 	protected internal virtual string ReadSymlinkTarget(WorkingTreeIterator.Entry entry) {
 		if (!entry.Mode.Equals(FileMode.SYMLINK)) {
 			throw new NotLinkException(entry.Name);
@@ -1088,11 +1017,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		return contentDigest.Digest();
 	}
 
-	/*
-	 * A single entry within a working directory tree.
-	 *
-	 * @since 5.0
-	 */
+	/// <summary>A single entry within a working directory tree.</summary>
 	public abstract class Entry {
 		internal byte[] encodedName;
 
@@ -1121,76 +1046,68 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 			//$NON-NLS-1$
 		}
 
-		/*
-		 * Get the type of this entry.
-		 * <p>
-		 * <b>Note: Efficient implementation required.</b>
-		 * <p>
-		 * The implementation of this method must be efficient. If a subclass
-		 * needs to compute the value they should cache the reference within an
-		 * instance member instead.
-		 *
-		 * @return a file mode constant from {@link FileMode}.
-		 */
+		/// <summary>Get the type of this entry.</summary>
+		/// <value>a file mode constant from <see cref="FileMode"/>.</value>
+		/// <remarks>
+		/// <para>
+		/// Note: Efficient implementation required.
+		/// </para><para>
+		/// The implementation of this method must be efficient. If a subclass
+		/// needs to compute the value they should cache the reference within an
+		/// instance member instead.</para>
+		/// </remarks>
 		public abstract FileMode Mode { get; }
 
-		/*
-		 * Get the byte length of this entry.
-		 * <p>
-		 * <b>Note: Efficient implementation required.</b>
-		 * <p>
-		 * The implementation of this method must be efficient. If a subclass
-		 * needs to compute the value they should cache the reference within an
-		 * instance member instead.
-		 *
-		 * @return size of this file, in bytes.
-		 */
+		/// <summary>Get the byte length of this entry.</summary>
+		/// <value>size of this file, in bytes.</value>
+		/// <remarks>
+		/// <para>
+		/// Note: Efficient implementation required.
+		/// </para><para>
+		/// The implementation of this method must be efficient. If a subclass
+		/// needs to compute the value they should cache the reference within an
+		/// instance member instead.</para>
+		/// </remarks>
 		public abstract long Length { get; }
 
-		/*
-		 * Get the last modified time of this entry.
-		 * <p>
-		 * <b>Note: Efficient implementation required.</b>
-		 * <p>
-		 * The implementation of this method must be efficient. If a subclass
-		 * needs to compute the value they should cache the reference within an
-		 * instance member instead.
-		 *
-		 * @return time of the last change.
-		 * @since 5.1.9
-		 */
+		/// <summary>Get the last modified time of this entry.</summary>
+		/// <value>time of the last change.</value>
+		/// <remarks>
+		/// <para>
+		/// Note: Efficient implementation required.
+		/// </para><para>
+		/// The implementation of this method must be efficient. If a subclass
+		/// needs to compute the value they should cache the reference within an
+		/// instance member instead.</para>
+		/// </remarks>
 		public abstract Instant LastModifiedInstant { get; }
 
-		/*
-		 * Get the name of this entry within its directory.
-		 * <p>
-		 * Efficient implementations are not required. The caller will obtain
-		 * the name only once and cache it once obtained.
-		 *
-		 * @return name of the entry.
-		 */
+		/// <summary>Get the name of this entry within its directory.</summary>
+		/// <value>name of the entry.</value>
+		/// <remarks>
+		/// Efficient implementations are not required. The caller will obtain
+		/// the name only once and cache it once obtained.
+		/// </remarks>
 		public abstract string Name { get; }
 
-		/*
-		 * Obtain an input stream to read the file content.
-		 * <p>
-		 * Efficient implementations are not required. The caller will usually
-		 * obtain the stream only once per entry, if at all.
-		 * <p>
-		 * The input stream should not use buffering if the implementation can
-		 * avoid it. The caller will buffer as necessary to perform efficient
-		 * block IO operations.
-		 * <p>
-		 * The caller will close the stream once complete.
-		 *
-		 * @return a stream to read from the file.
-		 * @throws IOException
-		 *             the file could not be opened for reading.
-		 */
+		/// <summary>Obtain an input stream to read the file content.</summary>
+		/// <returns>a stream to read from the file.</returns>
+		/// <exception cref="System.IO.IOException">the file could not be opened for reading.</exception>
+		/// <remarks>
+		/// <para>
+		/// Efficient implementations are not required. The caller will usually
+		/// obtain the stream only once per entry, if at all.
+		/// </para><para>
+		/// The input stream should not use buffering if the implementation can
+		/// avoid it. The caller will buffer as necessary to perform efficient
+		/// block IO operations.
+		/// </para><para>
+		/// The caller will close the stream once complete.</para>
+		/// </remarks>
 		public abstract InputStream OpenInputStream();
 	}
 
-	/* Magic type indicating we know rules exist, but they aren't loaded. */
+	/// <summary>Magic type indicating we know rules exist, but they aren't loaded.</summary>
 	internal class PerDirectoryIgnoreNode : global::NGit.Ignore.IgnoreNode {
 		protected internal readonly WorkingTreeIterator.Entry entry;
 
@@ -1215,7 +1132,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		}
 	}
 
-	/* Magic type indicating there may be rules for the top level. */
+	/// <summary>Magic type indicating there may be rules for the top level.</summary>
 	internal class RootIgnoreNode : WorkingTreeIterator.PerDirectoryIgnoreNode {
 		internal readonly global::NGit.Repository repository;
 
@@ -1295,7 +1212,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		}
 	}
 
-	/* Magic type indicating we know rules exist, but they aren't loaded. */
+	/// <summary>Magic type indicating we know rules exist, but they aren't loaded.</summary>
 	internal class PerDirectoryAttributesNode : AttributesNode {
 		internal readonly WorkingTreeIterator.Entry entry;
 
@@ -1314,22 +1231,22 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 	}
 
 	internal sealed class IteratorState {
-		/* Options used to process the working tree. */
+		/// <summary>Options used to process the working tree.</summary>
 		internal readonly WorkingTreeOptions options;
 
-		/* File name character encoder. */
+		/// <summary>File name character encoder.</summary>
 		internal readonly CharsetEncoder nameEncoder;
 
-		/* Buffer used to perform {@link #contentId} computations. */
+		/// <summary>Buffer used to perform <c>contentId</c> computations.</summary>
 		internal byte[] contentReadBuffer;
 
-		/* TreeWalk with a (supposedly) matching DirCacheIterator. */
+		/// <summary>TreeWalk with a (supposedly) matching DirCacheIterator.</summary>
 		internal TreeWalk walk;
 
-		/* Position of the matching {@link DirCacheIterator}. */
+		/// <summary>Position of the matching <see cref="global::NGit.Dircache.DirCacheIterator"/>.</summary>
 		internal int dirCacheTree = -1;
 
-		/* Whether the iterator shall walk ignored directories. */
+		/// <summary>Whether the iterator shall walk ignored directories.</summary>
 		internal bool walkIgnored = false;
 
 		internal readonly Map<string, bool?> directoryToIgnored = new HashMap<string, bool?>();
@@ -1346,15 +1263,12 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		}
 	}
 
-	/*
-	 * Get the clean filter command for the current entry.
-	 *
-	 * @return the clean filter command for the current entry or
-	 *         <code>null</code> if no such command is defined
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 4.2
-	 */
+	/// <summary>Get the clean filter command for the current entry.</summary>
+	/// <value>
+	/// the clean filter command for the current entry or
+	///         <c>null</c> if no such command is defined
+	/// </value>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual string CleanFilterCommand {
 		get {
 			if (cleanFilterCommandHolder == null) {
@@ -1368,31 +1282,26 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		}
 	}
 
-	/*
-	 * Get the eol stream type for the current entry.
-	 *
-	 * @return the eol stream type for the current entry or <code>null</code> if
-	 *         it cannot be determined. When state or state.walk is null or the
-	 *         {@link org.eclipse.jgit.treewalk.TreeWalk} is not based on a
-	 *         {@link org.eclipse.jgit.lib.Repository} then null is returned.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 4.3
-	 */
+	/// <summary>Get the eol stream type for the current entry.</summary>
+	/// <returns>
+	/// the eol stream type for the current entry or <c>null</c> if
+	///         it cannot be determined. When state or state.walk is null or the
+	///         <see cref="TreeWalk"/> is not based on a
+	///         <see cref="global::NGit.Repository"/> then null is returned.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual CoreConfig.EolStreamType GetEolStreamType() {
 		return GetEolStreamType(null);
 	}
 
-	/*
-	 * @param opType
-	 *            The operationtype (checkin/checkout) which should be used
-	 * @return the eol stream type for the current entry or <code>null</code> if
-	 *         it cannot be determined. When state or state.walk is null or the
-	 *         {@link TreeWalk} is not based on a {@link Repository} then null
-	 *         is returned.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <param name="opType">The operationtype (checkin/checkout) which should be used</param>
+	/// <returns>
+	/// the eol stream type for the current entry or <c>null</c> if
+	///         it cannot be determined. When state or state.walk is null or the
+	///         <see cref="TreeWalk"/> is not based on a <see cref="global::NGit.Repository"/> then null
+	///         is returned.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private CoreConfig.EolStreamType GetEolStreamType(TreeWalk.OperationType opType) {
 		if (eolStreamTypeHolder == null) {
 			CoreConfig.EolStreamType type = null;
@@ -1421,16 +1330,18 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		return eolStreamTypeHolder.Get();
 	}
 
-	/*
-	 * Determines whether the file was committed un-normalized. If the iterator
-	 * points to a conflict entry, checks the "ours" version.
-	 *
-	 * @param dirCache
-	 *            iterator pointing to the current entry for the file in the
-	 *            index
-	 * @return {@code true} if the file in the index is not binary and has CR/LF
-	 *         line endings, {@code false} otherwise
-	 */
+	/// <summary>
+	/// Determines whether the file was committed un-normalized. If the iterator
+	/// points to a conflict entry, checks the "ours" version.
+	/// </summary>
+	/// <param name="dirCache">
+	/// iterator pointing to the current entry for the file in the
+	///            index
+	/// </param>
+	/// <returns>
+	/// <c>true</c> if the file in the index is not binary and has CR/LF
+	///         line endings, <c>false</c> otherwise
+	/// </returns>
 	private bool HasCrLfInIndex(global::NGit.Dircache.DirCacheIterator dirCache) {
 		if (dirCache == null) {
 			return false;

@@ -43,11 +43,7 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * Hook to allow callers to take over advertising refs to the client.
- *
- * @since 2.0
- */
+/// <summary>Hook to allow callers to take over advertising refs to the client.</summary>
 public interface AdvertiseRefsHook {
 	internal sealed class AdvertiseRefsHook_1 : AdvertiseRefsHook {
 		internal AdvertiseRefsHook_1() {
@@ -62,39 +58,30 @@ public interface AdvertiseRefsHook {
 		}
 	}
 
-	/*
-	 * A simple hook that advertises the default refs.
-	 * <p>
-	 * The method implementations do nothing to preserve the default behavior;
-	 * see {@link UploadPack#setAdvertisedRefs(java.util.Map)} and
-	 * {@link ReceivePack#setAdvertisedRefs(java.util.Map,java.util.Set)}.
-	 */
+	/// <summary>A simple hook that advertises the default refs.</summary>
+	/// <remarks>
+	/// The method implementations do nothing to preserve the default behavior;
+	/// see <see cref="UploadPack.SetAdvertisedRefs"/> and
+	/// <see cref="ReceivePack.SetAdvertisedRefs"/>.
+	/// </remarks>
 	public static readonly AdvertiseRefsHook DEFAULT = new AdvertiseRefsHook_1();
 
-	/*
-	 * Advertise refs for upload-pack.
-	 *
-	 * @param uploadPack
-	 *            instance on which to call
-	 *            {@link org.eclipse.jgit.transport.UploadPack#setAdvertisedRefs(java.util.Map)}
-	 *            if necessary.
-	 * @throws org.eclipse.jgit.transport.ServiceMayNotContinueException
-	 *             abort; the message will be sent to the user.
-	 */
+	/// <summary>Advertise refs for upload-pack.</summary>
+	/// <param name="uploadPack">
+	/// instance on which to call
+	///            <see cref="UploadPack.SetAdvertisedRefs"/>
+	///            if necessary.
+	/// </param>
+	/// <exception cref="ServiceMayNotContinueException">abort; the message will be sent to the user.</exception>
 	void AdvertiseRefs(UploadPack uploadPack);
 
-	/*
-	 * Advertise refs for receive-pack.
-	 *
-	 * @param receivePack
-	 *            instance on which to call
-	 *            {@link org.eclipse.jgit.transport.ReceivePack#setAdvertisedRefs(java.util.Map,java.util.Set)}
-	 *            if necessary.
-	 * @throws org.eclipse.jgit.transport.ServiceMayNotContinueException
-	 *             abort; the message will be sent to the user.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 * @since 5.6
-	 */
+	/// <summary>Advertise refs for receive-pack.</summary>
+	/// <param name="receivePack">
+	/// instance on which to call
+	///            <see cref="ReceivePack.SetAdvertisedRefs"/>
+	///            if necessary.
+	/// </param>
+	/// <exception cref="ServiceMayNotContinueException">abort; the message will be sent to the user.</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	void AdvertiseRefs(ReceivePack receivePack);
 }

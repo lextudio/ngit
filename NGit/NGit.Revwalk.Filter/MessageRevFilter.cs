@@ -15,25 +15,23 @@ using RawCharSequence = NGit.Util.RawCharSequence;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using RevCommit = NGit.Revwalk.RevCommit;
 
-/*
- * Matches only commits whose message matches the pattern.
- */
+/// <summary>Matches only commits whose message matches the pattern.</summary>
 public class MessageRevFilter {
-	/*
-	 * Create a message filter.
-	 * <p>
-	 * An optimized substring search may be automatically selected if the
-	 * pattern does not contain any regular expression meta-characters.
-	 * <p>
-	 * The search is performed using a case-insensitive comparison. The
-	 * character encoding of the commit message itself is not respected. The
-	 * filter matches on raw UTF-8 byte sequences.
-	 *
-	 * @param pattern
-	 *            regular expression pattern to match.
-	 * @return a new filter that matches the given expression against the
-	 *         message body of the commit.
-	 */
+	/// <summary>Create a message filter.</summary>
+	/// <param name="pattern">regular expression pattern to match.</param>
+	/// <returns>
+	/// a new filter that matches the given expression against the
+	///         message body of the commit.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// An optimized substring search may be automatically selected if the
+	/// pattern does not contain any regular expression meta-characters.
+	/// </para><para>
+	/// The search is performed using a case-insensitive comparison. The
+	/// character encoding of the commit message itself is not respected. The
+	/// filter matches on raw UTF-8 byte sequences.</para>
+	/// </remarks>
 	public static RevFilter Create(string pattern) {
 		if (pattern.Length == 0) {
 			throw new System.ArgumentException(JGitText.Get().cannotMatchOnEmptyString);

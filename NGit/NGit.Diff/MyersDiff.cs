@@ -16,83 +16,79 @@ using IntList = NGit.Util.IntList;
 using JGitText = NGit.Internal.JGitText;
 using LongList = NGit.Util.LongList;
 
-/*
- * Diff algorithm, based on "An O(ND) Difference Algorithm and its Variations",
- * by Eugene Myers.
- * <p>
- * The basic idea is to put the line numbers of text A as columns ("x") and the
- * lines of text B as rows ("y"). Now you try to find the shortest "edit path"
- * from the upper left corner to the lower right corner, where you can always go
- * horizontally or vertically, but diagonally from (x,y) to (x+1,y+1) only if
- * line x in text A is identical to line y in text B.
- * <p>
- * Myers' fundamental concept is the "furthest reaching D-path on diagonal k": a
- * D-path is an edit path starting at the upper left corner and containing
- * exactly D non-diagonal elements ("differences"). The furthest reaching D-path
- * on diagonal k is the one that contains the most (diagonal) elements which
- * ends on diagonal k (where k = y - x).
- * <p>
- * Example:
- *
- * <pre>
- *    H E L L O   W O R L D
- *    ____
- *  L     \___
- *  O         \___
- *  W             \________
- * </pre>
- * <p>
- * Since every D-path has exactly D horizontal or vertical elements, it can only
- * end on the diagonals -D, -D+2, ..., D-2, D.
- * <p>
- * Since every furthest reaching D-path contains at least one furthest reaching
- * (D-1)-path (except for D=0), we can construct them recursively.
- * <p>
- * Since we are really interested in the shortest edit path, we can start
- * looking for a 0-path, then a 1-path, and so on, until we find a path that
- * ends in the lower right corner.
- * <p>
- * To save space, we do not need to store all paths (which has quadratic space
- * requirements), but generate the D-paths simultaneously from both sides. When
- * the ends meet, we will have found "the middle" of the path. From the end
- * points of that diagonal part, we can generate the rest recursively.
- * <p>
- * This only requires linear space.
- * <p>
- * The overall (runtime) complexity is:
- *
- * <pre>
- *     O(N * D^2 + 2 * N/2 * (D/2)^2 + 4 * N/4 * (D/4)^2 + ...)
- *     = O(N * D^2 * 5 / 4) = O(N * D^2),
- * </pre>
- * <p>
- * (With each step, we have to find the middle parts of twice as many regions as
- * before, but the regions (as well as the D) are halved.)
- * <p>
- * So the overall runtime complexity stays the same with linear space, albeit
- * with a larger constant factor.
- *
- * @param <S>
- *            type of sequence.
- */
+/// <summary>
+/// Diff algorithm, based on "An O(ND) Difference Algorithm and its Variations",
+/// by Eugene Myers.
+/// </summary>
+/// <typeparam name="S">type of sequence.</typeparam>
+/// <remarks>
+/// <para>
+/// The basic idea is to put the line numbers of text A as columns ("x") and the
+/// lines of text B as rows ("y"). Now you try to find the shortest "edit path"
+/// from the upper left corner to the lower right corner, where you can always go
+/// horizontally or vertically, but diagonally from (x,y) to (x+1,y+1) only if
+/// line x in text A is identical to line y in text B.
+/// </para><para>
+/// Myers' fundamental concept is the "furthest reaching D-path on diagonal k": a
+/// D-path is an edit path starting at the upper left corner and containing
+/// exactly D non-diagonal elements ("differences"). The furthest reaching D-path
+/// on diagonal k is the one that contains the most (diagonal) elements which
+/// ends on diagonal k (where k = y - x).
+/// </para><para>
+/// Example:
+///
+/// <code>
+///    H E L L O   W O R L D
+///    ____
+///  L     \___
+///  O         \___
+///  W             \________
+/// </code>
+/// </para><para>
+/// Since every D-path has exactly D horizontal or vertical elements, it can only
+/// end on the diagonals -D, -D+2, ..., D-2, D.
+/// </para><para>
+/// Since every furthest reaching D-path contains at least one furthest reaching
+/// (D-1)-path (except for D=0), we can construct them recursively.
+/// </para><para>
+/// Since we are really interested in the shortest edit path, we can start
+/// looking for a 0-path, then a 1-path, and so on, until we find a path that
+/// ends in the lower right corner.
+/// </para><para>
+/// To save space, we do not need to store all paths (which has quadratic space
+/// requirements), but generate the D-paths simultaneously from both sides. When
+/// the ends meet, we will have found "the middle" of the path. From the end
+/// points of that diagonal part, we can generate the rest recursively.
+/// </para><para>
+/// This only requires linear space.
+/// </para><para>
+/// The overall (runtime) complexity is:
+///
+/// <code>
+///     O(N * D^2 + 2 * N/2 * (D/2)^2 + 4 * N/4 * (D/4)^2 + ...)
+///     = O(N * D^2 * 5 / 4) = O(N * D^2),
+/// </code>
+/// </para><para>
+/// (With each step, we have to find the middle parts of twice as many regions as
+/// before, but the regions (as well as the D) are halved.)
+/// </para><para>
+/// So the overall runtime complexity stays the same with linear space, albeit
+/// with a larger constant factor.</para>
+/// </remarks>
 public class MyersDiff<S> where S : Sequence {
-	/*
-	 * The list of edits found during the last call to
-	 * {@link #calculateEdits(Edit)}
-	 */
+	/// <summary>
+	/// The list of edits found during the last call to
+	/// <c>calculateEdits(Edit)</c>
+	/// </summary>
 	protected internal EditList edits;
 
-	/* Comparison function for sequences. */
+	/// <summary>Comparison function for sequences.</summary>
 	protected internal HashedSequenceComparator<S> cmp;
 
-	/*
-	 * The first text to be compared. Referred to as "Text A" in the comments
-	 */
+	/// <summary>The first text to be compared. Referred to as "Text A" in the comments</summary>
 	protected internal HashedSequence<S> a;
 
-	/*
-	 * The second text to be compared. Referred to as "Text B" in the comments
-	 */
+	/// <summary>The second text to be compared. Referred to as "Text B" in the comments</summary>
 	protected internal HashedSequence<S> b;
 
 	internal MyersDiff(EditList edits, HashedSequenceComparator<S> cmp, HashedSequence<S> a, HashedSequence<S> b, Edit region) {
@@ -107,11 +103,11 @@ public class MyersDiff<S> where S : Sequence {
 	// TODO: use ThreadLocal for future multi-threaded operations
 	internal MyersDiff<S>.MiddleEdit middle;
 
-	/*
-	 * Entrypoint into the algorithm this class is all about. This method triggers that the
-	 * differences between A and B are calculated in form of a list of edits.
-	 * @param r portion of the sequences to examine.
-	 */
+	/// <summary>
+	/// Entrypoint into the algorithm this class is all about. This method triggers that the
+	/// differences between A and B are calculated in form of a list of edits.
+	/// </summary>
+	/// <param name="r">portion of the sequences to examine.</param>
 	internal void CalculateEdits(Edit r) {
 		middle.Initialize(r.beginA, r.endA, r.beginB, r.endB);
 		if (middle.beginA >= middle.endA && middle.beginB >= middle.endB) {
@@ -120,23 +116,26 @@ public class MyersDiff<S> where S : Sequence {
 		CalculateEdits(middle.beginA, middle.endA, middle.beginB, middle.endB);
 	}
 
-	/*
-	 * Calculates the differences between a given part of A against another
-	 * given part of B
-	 *
-	 * @param beginA
-	 *            start of the part of A which should be compared
-	 *            (0&lt;=beginA&lt;sizeof(A))
-	 * @param endA
-	 *            end of the part of A which should be compared
-	 *            (beginA&lt;=endA&lt;sizeof(A))
-	 * @param beginB
-	 *            start of the part of B which should be compared
-	 *            (0&lt;=beginB&lt;sizeof(B))
-	 * @param endB
-	 *            end of the part of B which should be compared
-	 *            (beginB&lt;=endB&lt;sizeof(B))
-	 */
+	/// <summary>
+	/// Calculates the differences between a given part of A against another
+	/// given part of B
+	/// </summary>
+	/// <param name="beginA">
+	/// start of the part of A which should be compared
+	///            (0&lt;=beginA&lt;sizeof(A))
+	/// </param>
+	/// <param name="endA">
+	/// end of the part of A which should be compared
+	///            (beginA&lt;=endA&lt;sizeof(A))
+	/// </param>
+	/// <param name="beginB">
+	/// start of the part of B which should be compared
+	///            (0&lt;=beginB&lt;sizeof(B))
+	/// </param>
+	/// <param name="endB">
+	/// end of the part of B which should be compared
+	///            (beginB&lt;=endB&lt;sizeof(B))
+	/// </param>
 	protected internal virtual void CalculateEdits(int beginA, int endA, int beginB, int endB) {
 		Edit edit = middle.Calculate(beginA, endA, beginB, endB);
 		if (beginA < edit.beginA || beginB < edit.beginB) {
@@ -155,15 +154,15 @@ public class MyersDiff<S> where S : Sequence {
 		}
 	}
 
-	/*
-	 * A class to help bisecting the sequences a and b to find minimal
-	 * edit paths.
-	 *
-	 * As the arrays are reused for space efficiency, you will need one
-	 * instance per thread.
-	 *
-	 * The entry function is the calculate() method.
-	 */
+	/// <summary>
+	/// A class to help bisecting the sequences a and b to find minimal
+	/// edit paths.
+	///
+	/// As the arrays are reused for space efficiency, you will need one
+	/// instance per thread.
+	///
+	/// The entry function is the calculate() method.
+	/// </summary>
 	internal class MiddleEdit {
 		internal virtual void Initialize(int beginA, int endA, int beginB, int endB) {
 			this.beginA = beginA;
@@ -584,15 +583,11 @@ public static class MyersDiff {
 		}
 	}
 
-	/* Singleton instance of MyersDiff. */
+	/// <summary>Singleton instance of MyersDiff.</summary>
 	public static readonly DiffAlgorithm INSTANCE = new LowLevelDiffAlgorithm_1();
 
-	/*
-	 * Main method
-	 *
-	 * @param args
-	 *            two filenames specifying the contents to be diffed
-	 */
+	/// <summary>Main method</summary>
+	/// <param name="args">two filenames specifying the contents to be diffed</param>
 	public static void Main(string[] args) {
 		if (args.Length != 2) {
 			MyersDiff.Err().Println(JGitText.Get().need2Arguments);

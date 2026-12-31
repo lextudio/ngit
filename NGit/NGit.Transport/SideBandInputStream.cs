@@ -18,22 +18,20 @@ using ProgressMonitor = NGit.ProgressMonitor;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using TransportException = NGit.Errors.TransportException;
 
-/*
- * Unmultiplexes the data portion of a side-band channel.
- * <p>
- * Reading from this input stream obtains data from channel 1, which is
- * typically the bulk data stream.
- * <p>
- * Channel 2 is transparently unpacked and "scraped" to update a progress
- * monitor. The scraping is performed behind the scenes as part of any of the
- * read methods offered by this stream.
- * <p>
- * Channel 3 results in an exception being thrown, as the remote side has issued
- * an unrecoverable error.
- *
- * @see SideBandOutputStream
- * @since 4.11
- */
+/// <summary>Unmultiplexes the data portion of a side-band channel.</summary>
+/// <seealso cref="SideBandOutputStream"/>
+/// <remarks>
+/// <para>
+/// Reading from this input stream obtains data from channel 1, which is
+/// typically the bulk data stream.
+/// </para><para>
+/// Channel 2 is transparently unpacked and "scraped" to update a progress
+/// monitor. The scraping is performed behind the scenes as part of any of the
+/// read methods offered by this stream.
+/// </para><para>
+/// Channel 3 results in an exception being thrown, as the remote side has issued
+/// an unrecoverable error.</para>
+/// </remarks>
 public class SideBandInputStream : InputStream {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SideBandInputStream));
 
@@ -203,9 +201,7 @@ public class SideBandInputStream : InputStream {
 		monitor.BeginTask(Remote(currentTask), totalWorkUnits);
 	}
 
-	/*
-	 * Forces any buffered progress messages to be written.
-	 */
+	/// <summary>Forces any buffered progress messages to be written.</summary>
 	internal virtual void DrainMessages() {
 		if (!progressBuffer.IsEmpty()) {
 			try {

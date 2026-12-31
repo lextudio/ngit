@@ -15,14 +15,12 @@ using ConfigConstants = NGit.ConfigConstants;
 using PackConfig = NGit.Storage.Pack.PackConfig;
 using WindowCache = NGit.Internal.Storage.File.WindowCache;
 
-/*
- * Configuration parameters for JVM-wide buffer cache used by JGit.
- */
+/// <summary>Configuration parameters for JVM-wide buffer cache used by JGit.</summary>
 public class WindowCacheConfig {
-	/* 1024 (number of bytes in one kibibyte/kilobyte) */
+	/// <summary>1024 (number of bytes in one kibibyte/kilobyte)</summary>
 	public const int KB = 1024;
 
-	/* 1024 {@link #KB} (number of bytes in one mebibyte/megabyte) */
+	/// <summary>1024 <see cref="WindowCacheConfig.KB"/> (number of bytes in one mebibyte/megabyte)</summary>
 	public const int MB = 1024 * KB;
 
 	private int packedGitOpenFiles;
@@ -43,9 +41,7 @@ public class WindowCacheConfig {
 
 	private bool exposeStats;
 
-	/*
-	 * Create a default configuration.
-	 */
+	/// <summary>Create a default configuration.</summary>
 	public WindowCacheConfig() {
 		packedGitOpenFiles = 128;
 		packedGitLimit = 10 * MB;
@@ -58,243 +54,164 @@ public class WindowCacheConfig {
 		exposeStats = true;
 	}
 
-	/*
-	 * Get maximum number of streams to open at a time.
-	 *
-	 * @return maximum number of streams to open at a time. Open packs count
-	 *         against the process limits. <b>Default is 128.</b>
-	 */
+	/// <summary>Get maximum number of streams to open at a time.</summary>
+	/// <value>
+	/// maximum number of streams to open at a time. Open packs count
+	///         against the process limits. Default is 128.
+	/// </value>
 	public virtual int PackedGitOpenFiles {
 		get {
 			return packedGitOpenFiles;
 		}
-		/*
-		 * Set maximum number of streams to open at a time.
-		 *
-		 * @param fdLimit
-		 *            maximum number of streams to open at a time. Open packs count
-		 *            against the process limits
-		 */
 		set {
 			packedGitOpenFiles = value;
 		}
 	}
 
-	/*
-	 * Get maximum number bytes of heap memory to dedicate to caching pack file
-	 * data.
-	 *
-	 * @return maximum number bytes of heap memory to dedicate to caching pack
-	 *         file data. <b>Default is 10 MB.</b>
-	 */
+	/// <summary>
+	/// Get maximum number bytes of heap memory to dedicate to caching pack file
+	/// data.
+	/// </summary>
+	/// <value>
+	/// maximum number bytes of heap memory to dedicate to caching pack
+	///         file data. Default is 10 MB.
+	/// </value>
 	public virtual long PackedGitLimit {
 		get {
 			return packedGitLimit;
 		}
-		/*
-		 * Set maximum number bytes of heap memory to dedicate to caching pack file
-		 * data.
-		 *
-		 * @param newLimit
-		 *            maximum number bytes of heap memory to dedicate to caching
-		 *            pack file data.
-		 */
 		set {
 			packedGitLimit = value;
 		}
 	}
 
-	/*
-	 * Get whether the window cache should use strong references or
-	 * SoftReferences
-	 *
-	 * @return {@code true} if the window cache should use strong references,
-	 *         otherwise it will use {@link java.lang.ref.SoftReference}s
-	 * @since 5.1.13
-	 */
+	/// <summary>
+	/// Get whether the window cache should use strong references or
+	/// SoftReferences
+	/// </summary>
+	/// <value>
+	/// <c>true</c> if the window cache should use strong references,
+	///         otherwise it will use <c>java.lang.ref.SoftReference</c>s
+	/// </value>
 	public virtual bool IsPackedGitUseStrongRefs {
 		get {
 			return useStrongRefs;
 		}
-		/*
-		 * Set if the cache should use strong refs or soft refs
-		 *
-		 * @param useStrongRefs
-		 *            if @{code true} the cache strongly references cache pages
-		 *            otherwise it uses {@link java.lang.ref.SoftReference}s which
-		 *            can be evicted by the Java gc if heap is almost full
-		 * @since 5.1.13
-		 */
 		set {
 			this.useStrongRefs = value;
 		}
 	}
 
-	/*
-	 * Get whether the Pack indices cache should use strong references or
-	 * SoftReferences
-	 *
-	 * @return {@code true} if the cached Pack indices should use strong references,
-	 *         otherwise it will use {@link java.lang.ref.SoftReference}s
-	 * @since 6.7
-	 */
+	/// <summary>
+	/// Get whether the Pack indices cache should use strong references or
+	/// SoftReferences
+	/// </summary>
+	/// <value>
+	/// <c>true</c> if the cached Pack indices should use strong references,
+	///         otherwise it will use <c>java.lang.ref.SoftReference</c>s
+	/// </value>
 	public virtual bool IsPackedIndexGitUseStrongRefs {
 		get {
 			return useStrongIndexRefs;
 		}
-		/*
-		 * Set if the Pack indices cache should use strong refs or soft refs
-		 *
-		 * @param useStrongRefs
-		 *            if @{code true} the Pack strongly references cached indices
-		 *            otherwise it uses {@link java.lang.ref.SoftReference}s which
-		 *            can be evicted by the Java gc if heap is almost full
-		 * @since 6.7
-		 */
 		set {
 			this.useStrongIndexRefs = value;
 		}
 	}
 
-	/*
-	 * Get size in bytes of a single window mapped or read in from the pack
-	 * file.
-	 *
-	 * @return size in bytes of a single window mapped or read in from the pack
-	 *         file. <b>Default is 8 KB.</b>
-	 */
+	/// <summary>
+	/// Get size in bytes of a single window mapped or read in from the pack
+	/// file.
+	/// </summary>
+	/// <value>
+	/// size in bytes of a single window mapped or read in from the pack
+	///         file. Default is 8 KB.
+	/// </value>
 	public virtual int PackedGitWindowSize {
 		get {
 			return packedGitWindowSize;
 		}
-		/*
-		 * Set size in bytes of a single window read in from the pack file.
-		 *
-		 * @param newSize
-		 *            size in bytes of a single window read in from the pack file.
-		 */
 		set {
 			packedGitWindowSize = value;
 		}
 	}
 
-	/*
-	 * Whether to use Java NIO virtual memory mapping for windows
-	 *
-	 * @return {@code true} enables use of Java NIO virtual memory mapping for
-	 *         windows; false reads entire window into a byte[] with standard
-	 *         read calls. <b>Default false.</b>
-	 */
+	/// <summary>Whether to use Java NIO virtual memory mapping for windows</summary>
+	/// <value>
+	/// <c>true</c> enables use of Java NIO virtual memory mapping for
+	///         windows; false reads entire window into a byte[] with standard
+	///         read calls. Default false.
+	/// </value>
 	public virtual bool IsPackedGitMMAP {
 		get {
 			return packedGitMMAP;
 		}
-		/*
-		 * Set whether to enable use of Java NIO virtual memory mapping for windows
-		 *
-		 * @param usemmap
-		 *            {@code true} enables use of Java NIO virtual memory mapping
-		 *            for windows; false reads entire window into a byte[] with
-		 *            standard read calls.
-		 */
 		set {
 			packedGitMMAP = value;
 		}
 	}
 
-	/*
-	 * Get maximum number of bytes to cache in delta base cache for inflated,
-	 * recently accessed objects, without delta chains.
-	 *
-	 * @return maximum number of bytes to cache in delta base cache for
-	 *         inflated, recently accessed objects, without delta chains.
-	 *         <b>Default 10 MB.</b>
-	 */
+	/// <summary>
+	/// Get maximum number of bytes to cache in delta base cache for inflated,
+	/// recently accessed objects, without delta chains.
+	/// </summary>
+	/// <value>
+	/// maximum number of bytes to cache in delta base cache for
+	///         inflated, recently accessed objects, without delta chains.
+	///         Default 10 MB.
+	/// </value>
 	public virtual int DeltaBaseCacheLimit {
 		get {
 			return deltaBaseCacheLimit;
 		}
-		/*
-		 * Set maximum number of bytes to cache in delta base cache for inflated,
-		 * recently accessed objects, without delta chains.
-		 *
-		 * @param newLimit
-		 *            maximum number of bytes to cache in delta base cache for
-		 *            inflated, recently accessed objects, without delta chains.
-		 */
 		set {
 			deltaBaseCacheLimit = value;
 		}
 	}
 
-	/*
-	 * Get the size threshold beyond which objects must be streamed.
-	 *
-	 * @return the size threshold beyond which objects must be streamed.
-	 */
+	/// <summary>Get the size threshold beyond which objects must be streamed.</summary>
+	/// <value>the size threshold beyond which objects must be streamed.</value>
 	public virtual int StreamFileThreshold {
 		get {
 			return streamFileThreshold;
 		}
-		/*
-		 * Set new byte limit for objects that must be streamed.
-		 *
-		 * @param newLimit
-		 *            new byte limit for objects that must be streamed. Objects
-		 *            smaller than this size can be obtained as a contiguous byte
-		 *            array, while objects bigger than this size require using an
-		 *            {@link org.eclipse.jgit.lib.ObjectStream}.
-		 */
 		set {
 			streamFileThreshold = value;
 		}
 	}
 
-	/*
-	 * Tell whether the statistics JMX bean should be automatically registered.
-	 * <p>
-	 * Registration of that bean via JMX is additionally subject to a boolean
-	 * JGit-specific user config "jmx.WindowCacheStats". The bean will be
-	 * registered only if this user config is {@code true} <em>and</em>
-	 * {@code getExposeStatsViaJmx() == true}.
-	 * </p>
-	 * <p>
-	 * By default, this returns {@code true} unless changed via
-	 * {@link #setExposeStatsViaJmx(boolean)}.
-	 *
-	 * @return whether to expose WindowCacheStats statistics via JMX upon
-	 *         {@link #install()}
-	 * @since 5.8
-	 */
+	/// <summary>Tell whether the statistics JMX bean should be automatically registered.</summary>
+	/// <value>
+	/// whether to expose WindowCacheStats statistics via JMX upon
+	///         <see cref="WindowCacheConfig.Install"/>
+	/// </value>
+	/// <remarks>
+	/// <para>
+	/// Registration of that bean via JMX is additionally subject to a boolean
+	/// JGit-specific user config "jmx.WindowCacheStats". The bean will be
+	/// registered only if this user config is <c>true</c> and
+	/// <c>getExposeStatsViaJmx() == true</c>.
+	/// </para>
+	/// <para>
+	/// By default, this returns <c>true</c> unless changed via
+	/// <see cref="WindowCacheConfig.ExposeStatsViaJmx"/>.</para>
+	/// </remarks>
 	public virtual bool ExposeStatsViaJmx {
 		get {
 			return exposeStats;
 		}
-		/*
-		 * Defines whether the statistics JMX MBean should be automatically set up.
-		 * (By default {@code true}.) If set to {@code false}, the JMX monitoring
-		 * bean is not registered.
-		 *
-		 * @param expose
-		 *            whether to register the JMX Bean
-		 * @since 5.8
-		 */
 		set {
 			exposeStats = value;
 		}
 	}
 
-	/*
-	 * Update properties by setting fields from the configuration.
-	 * <p>
-	 * If a property is not defined in the configuration, then it is left
-	 * unmodified.
-	 *
-	 * @param rc
-	 *            configuration to read properties from.
-	 * @return {@code this}.
-	 * @since 3.0
-	 */
+	/// <summary>Update properties by setting fields from the configuration.</summary>
+	/// <param name="rc">configuration to read properties from.</param>
+	/// <returns><c>this</c>.</returns>
+	/// <remarks>
+	/// If a property is not defined in the configuration, then it is left
+	/// unmodified.
+	/// </remarks>
 	public virtual WindowCacheConfig FromConfig(Config rc) {
 		IsPackedGitUseStrongRefs = rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_PACKED_GIT_USE_STRONGREFS, IsPackedGitUseStrongRefs);
 		IsPackedIndexGitUseStrongRefs = rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_PACKED_INDEX_GIT_USE_STRONGREFS, IsPackedIndexGitUseStrongRefs);
@@ -313,15 +230,12 @@ public class WindowCacheConfig {
 		return this;
 	}
 
-	/*
-	 * Install this configuration as the live settings.
-	 * <p>
-	 * The new configuration is applied immediately. If the new limits are
-	 * smaller than what is currently cached, older entries will be purged
-	 * as soon as possible to allow the cache to meet the new limit.
-	 *
-	 * @since 3.0
-	 */
+	/// <summary>Install this configuration as the live settings.</summary>
+	/// <remarks>
+	/// The new configuration is applied immediately. If the new limits are
+	/// smaller than what is currently cached, older entries will be purged
+	/// as soon as possible to allow the cache to meet the new limit.
+	/// </remarks>
 	public virtual void Install() {
 		WindowCache.Reconfigure(this);
 	}

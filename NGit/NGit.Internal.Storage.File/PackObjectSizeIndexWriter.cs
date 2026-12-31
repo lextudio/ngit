@@ -15,9 +15,7 @@ using JGitText = NGit.Internal.JGitText;
 using NB = NGit.Util.NB;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 
-/*
- * Write an object index in the output stream
- */
+/// <summary>Write an object index in the output stream</summary>
 public abstract class PackObjectSizeIndexWriter {
 	private const int MAX_24BITS_UINT = 0xffffff;
 
@@ -32,20 +30,17 @@ public abstract class PackObjectSizeIndexWriter {
 
 	private static readonly PackObjectSizeIndexWriter NULL_WRITER = new PackObjectSizeIndexWriter_1();
 
-	/* Magic constant for the object size index file */
+	/// <summary>Magic constant for the object size index file</summary>
 	protected internal static readonly byte[] HEADER = new byte[] { unchecked((byte)(-1)), unchecked((byte)('s')), unchecked((byte)('i')), unchecked((byte)('z')) };
 
-	/*
-	 * Returns a writer for the latest index version
-	 *
-	 * @param os
-	 *            Output stream where to write the index
-	 * @param minSize
-	 *            objects strictly smaller than this size won't be added to the
-	 *            index. Negative size won't write AT ALL. Other sizes could write
-	 *            an empty index.
-	 * @return the index writer
-	 */
+	/// <summary>Returns a writer for the latest index version</summary>
+	/// <param name="os">Output stream where to write the index</param>
+	/// <param name="minSize">
+	/// objects strictly smaller than this size won't be added to the
+	///            index. Negative size won't write AT ALL. Other sizes could write
+	///            an empty index.
+	/// </param>
+	/// <returns>the index writer</returns>
 	public static PackObjectSizeIndexWriter CreateWriter(OutputStream os, int minSize) {
 		if (minSize < 0) {
 			return NULL_WRITER;
@@ -53,80 +48,77 @@ public abstract class PackObjectSizeIndexWriter {
 		return new PackObjectSizeIndexWriter.PackObjectSizeWriterV1(os, minSize);
 	}
 
-	/*
-	 * Add the objects to the index
-	 *
-	 * @param objs
-	 *            objects in the pack, in sha1 order. Their position in the list
-	 *            matches their position in the primary index.
-	 * @throws IOException
-	 *             problem writing to the stream
-	 */
+	/// <summary>Add the objects to the index</summary>
+	/// <param name="objs">
+	/// objects in the pack, in sha1 order. Their position in the list
+	///            matches their position in the primary index.
+	/// </param>
+	/// <exception cref="System.IO.IOException">problem writing to the stream</exception>
 	public abstract void Write<T0_>(List<T0_> objs) where T0_ : PackedObjectInfo;
 
-	/*
-	 * Object size index v1.
-	 *
-	 * Store position (in the main index) to size as parallel arrays.
-	 *
-	 * <p>
-	 * Positions in the main index fit well in unsigned 24 bits (16M) for most
-	 * repositories, but some outliers have even more objects, so we need to
-	 * store also 32 bits positions.
-	 *
-	 * <p>
-	 * Sizes are stored as a first array parallel to positions. If a size
-	 * doesn't fit in an element of that array, then we encode there a position
-	 * on the next-size array. This "overflow" array doesn't have entries for
-	 * all positions.
-	 *
-	 * <pre>
-	 *
-	 *      positions       [10, 500, 1000, 1001]
-	 *      sizes (32bits)  [15MB, -1, 6MB, -2]
-	 *                          ___/  ______/
-	 *                        /     /
-	 *      sizes (64 bits) [3GB, 6GB]
-	 * </pre>
-	 *
-	 * <p>
-	 * For sizes we use 32 bits as the first level and 64 for the rare objects
-	 * over 2GB.
-	 *
-	 * <p>
-	 * A 24/32/64 bits hierarchy of arrays saves space if we have a lot of small
-	 * objects, but wastes space if we have only big ones. The min size to index
-	 * is controlled by conf and in principle we want to index only rather big
-	 * objects (e.g. > 10MB). We could support more dynamics read/write of sizes
-	 * (e.g. 24 only if the threshold will include many of those objects) but it
-	 * complicates a lot code and spec. If needed it could go for a v2 of the
-	 * protocol.
-	 *
-	 * <p>
-	 * Format:
-	 * <ul>
-	 * <li>A header with the magic number (4 bytes)
-	 * <li>The index version (1 byte)
-	 * <li>The minimum object size (4 bytes)
-	 * <li>Total count of objects indexed (C, 4 bytes)
-	 * </ul>
-	 * (if count == 0, stop here)
-	 * <p>
-	 * Blocks of
-	 * <ul>
-	 * <li>Size per entry in bits (1 byte, either 24 (0x18) or 32 (0x20))
-	 * <li>Count of entries (4 bytes) (c, as a signed int)
-	 * <li>positions encoded in s bytes each (i.e s*c bytes)
-	 *
-	 * <li>0 (as a "size-per-entry = 0", marking end of the section)
-	 *
-	 * <li>32 bit sizes (C * 4 bytes). Negative size means
-	 * nextLevel[abs(size)-1]
-	 * <li>Count of 64 bit sizes (s64) (or 0 if no more indirections)
-	 * <li>64 bit sizes (s64 * 8 bytes)
-	 * <li>0 (end)
-	 * </ul>
-	 */
+	/// <summary>
+	/// Object size index v1.
+	///
+	/// Store position (in the main index) to size as parallel arrays.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Positions in the main index fit well in unsigned 24 bits (16M) for most
+	/// repositories, but some outliers have even more objects, so we need to
+	/// store also 32 bits positions.
+	///
+	/// </para><para>
+	/// Sizes are stored as a first array parallel to positions. If a size
+	/// doesn't fit in an element of that array, then we encode there a position
+	/// on the next-size array. This "overflow" array doesn't have entries for
+	/// all positions.
+	///
+	/// <code>
+	///      positions       [10, 500, 1000, 1001]
+	///      sizes (32bits)  [15MB, -1, 6MB, -2]
+	///                          ___/  ______/
+	///                        /     /
+	///      sizes (64 bits) [3GB, 6GB]
+	/// </code>
+	///
+	/// </para><para>
+	/// For sizes we use 32 bits as the first level and 64 for the rare objects
+	/// over 2GB.
+	///
+	/// </para><para>
+	/// A 24/32/64 bits hierarchy of arrays saves space if we have a lot of small
+	/// objects, but wastes space if we have only big ones. The min size to index
+	/// is controlled by conf and in principle we want to index only rather big
+	/// objects (e.g. &gt; 10MB). We could support more dynamics read/write of sizes
+	/// (e.g. 24 only if the threshold will include many of those objects) but it
+	/// complicates a lot code and spec. If needed it could go for a v2 of the
+	/// protocol.
+	///
+	/// </para><para>
+	/// Format:
+	/// </para><list type="bullet">
+	/// <item><description>A header with the magic number (4 bytes)
+	/// </description></item><item><description>The index version (1 byte)
+	/// </description></item><item><description>The minimum object size (4 bytes)
+	/// </description></item><item><description>Total count of objects indexed (C, 4 bytes)
+	/// </description></item></list>
+	/// (if count == 0, stop here)
+	/// <para>
+	/// Blocks of
+	/// </para><list type="bullet">
+	/// <item><description>Size per entry in bits (1 byte, either 24 (0x18) or 32 (0x20))
+	/// </description></item><item><description>Count of entries (4 bytes) (c, as a signed int)
+	/// </description></item><item><description>positions encoded in s bytes each (i.e s*c bytes)
+	///
+	/// </description></item><item><description>0 (as a "size-per-entry = 0", marking end of the section)
+	///
+	/// </description></item><item><description>32 bit sizes (C * 4 bytes). Negative size means
+	/// nextLevel[abs(size)-1]
+	/// </description></item><item><description>Count of 64 bit sizes (s64) (or 0 if no more indirections)
+	/// </description></item><item><description>64 bit sizes (s64 * 8 bytes)
+	/// </description></item><item><description>0 (end)
+	/// </description></item></list>
+	/// </remarks>
 	internal class PackObjectSizeWriterV1 : PackObjectSizeIndexWriter {
 		internal readonly OutputStream os;
 

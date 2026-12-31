@@ -15,23 +15,17 @@ using CachedPack = NGit.Internal.Storage.Pack.CachedPack;
 using ProgressMonitor = NGit.ProgressMonitor;
 using Ref = NGit.Ref;
 
-/* Writes {@link DfsRepository} to a Git bundle. */
+/// <summary>Writes <see cref="DfsRepository"/> to a Git bundle.</summary>
 public class DfsBundleWriter {
-	/*
-	 * Writes the entire {@link DfsRepository} to a Git bundle.
-	 * <p>
-	 * This method try to avoid traversing the pack files as much as possible
-	 * and dumps all objects as-is to a Git bundle.
-	 *
-	 * @param pm
-	 *            progress monitor
-	 * @param os
-	 *            Git bundle output
-	 * @param db
-	 *            repository
-	 * @throws IOException
-	 *             thrown if the output stream throws one.
-	 */
+	/// <summary>Writes the entire <see cref="DfsRepository"/> to a Git bundle.</summary>
+	/// <param name="pm">progress monitor</param>
+	/// <param name="os">Git bundle output</param>
+	/// <param name="db">repository</param>
+	/// <exception cref="System.IO.IOException">thrown if the output stream throws one.</exception>
+	/// <remarks>
+	/// This method try to avoid traversing the pack files as much as possible
+	/// and dumps all objects as-is to a Git bundle.
+	/// </remarks>
 	public static void WriteEntireRepositoryAsBundle(ProgressMonitor pm, OutputStream os, DfsRepository db) {
 		BundleWriter bw = new BundleWriter(db);
 		db.RefDatabase.GetRefs().ForEach(new ConsumerLambda<Ref>((arg0) => bw.Include(arg0)));

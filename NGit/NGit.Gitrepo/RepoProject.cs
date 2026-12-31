@@ -12,12 +12,8 @@ namespace NGit.Gitrepo;
 using Sharpen;
 using Repository = NGit.Repository;
 
-/*
- * The representation of a repo sub project.
- *
- * @see <a href="https://gerrit.googlesource.com/git-repo/">git-repo project page</a>
- * @since 4.0
- */
+/// <summary>The representation of a repo sub project.</summary>
+/// <seealso href="https://gerrit.googlesource.com/git-repo/"/>
 public class RepoProject : Comparable<RepoProject> {
 	private readonly string name;
 
@@ -45,11 +41,7 @@ public class RepoProject : Comparable<RepoProject> {
 
 	private string defaultRevision;
 
-	/*
-	 * The representation of a reference file configuration.
-	 *
-	 * @since 4.8
-	 */
+	/// <summary>The representation of a reference file configuration.</summary>
 	public class ReferenceFile {
 		internal readonly Repository repo;
 
@@ -59,16 +51,10 @@ public class RepoProject : Comparable<RepoProject> {
 
 		internal readonly string dest;
 
-		/*
-		 * @param repo
-		 *            the super project.
-		 * @param path
-		 *            the path of the project containing this copyfile config.
-		 * @param src
-		 *            the source path relative to the sub repo.
-		 * @param dest
-		 *            the destination path relative to the super project.
-		 */
+		/// <param name="repo">the super project.</param>
+		/// <param name="path">the path of the project containing this copyfile config.</param>
+		/// <param name="src">the source path relative to the sub repo.</param>
+		/// <param name="dest">the destination path relative to the super project.</param>
 		public ReferenceFile(Repository repo, string path, string src, string dest) {
 			this.repo = repo;
 			this.path = path;
@@ -77,29 +63,17 @@ public class RepoProject : Comparable<RepoProject> {
 		}
 	}
 
-	/*
-	 * The representation of a copy file configuration.
-	 */
+	/// <summary>The representation of a copy file configuration.</summary>
 	public class CopyFile : RepoProject.ReferenceFile {
-		/*
-		 * @param repo
-		 *            the super project.
-		 * @param path
-		 *            the path of the project containing this copyfile config.
-		 * @param src
-		 *            the source path relative to the sub repo.
-		 * @param dest
-		 *            the destination path relative to the super project.
-		 */
+		/// <param name="repo">the super project.</param>
+		/// <param name="path">the path of the project containing this copyfile config.</param>
+		/// <param name="src">the source path relative to the sub repo.</param>
+		/// <param name="dest">the destination path relative to the super project.</param>
 		public CopyFile(Repository repo, string path, string src, string dest) : base(repo, path, src, dest) {
 		}
 
-		/*
-		 * Do the copy file action.
-		 *
-		 * @throws IOException
-		 *             if an IO error occurred
-		 */
+		/// <summary>Do the copy file action.</summary>
+		/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 		public virtual void Copy() {
 			File srcFile = new File(repo.WorkTree, path + "/" + src);
 			//$NON-NLS-1$
@@ -114,43 +88,23 @@ public class RepoProject : Comparable<RepoProject> {
 		}
 	}
 
-	/*
-	 * The representation of a link file configuration.
-	 *
-	 * @since 4.8
-	 */
+	/// <summary>The representation of a link file configuration.</summary>
 	public class LinkFile : RepoProject.ReferenceFile {
-		/*
-		 * @param repo
-		 *            the super project.
-		 * @param path
-		 *            the path of the project containing this linkfile config.
-		 * @param src
-		 *            the source path relative to the sub repo.
-		 * @param dest
-		 *            the destination path relative to the super project.
-		 */
+		/// <param name="repo">the super project.</param>
+		/// <param name="path">the path of the project containing this linkfile config.</param>
+		/// <param name="src">the source path relative to the sub repo.</param>
+		/// <param name="dest">the destination path relative to the super project.</param>
 		public LinkFile(Repository repo, string path, string src, string dest) : base(repo, path, src, dest) {
 		}
 	}
 
-	/*
-	 * Constructor for RepoProject
-	 *
-	 * @param name
-	 *            the relative path to the {@code remote}
-	 * @param path
-	 *            the relative path to the super project
-	 * @param revision
-	 *            a SHA-1 or branch name or tag name
-	 * @param remote
-	 *            name of the remote definition
-	 * @param groups
-	 *            set of groups
-	 * @param recommendShallow
-	 *            recommendation for shallowness
-	 * @since 4.4
-	 */
+	/// <summary>Constructor for RepoProject</summary>
+	/// <param name="name">the relative path to the <c>remote</c></param>
+	/// <param name="path">the relative path to the super project</param>
+	/// <param name="revision">a SHA-1 or branch name or tag name</param>
+	/// <param name="remote">name of the remote definition</param>
+	/// <param name="groups">set of groups</param>
+	/// <param name="recommendShallow">recommendation for shallowness</param>
 	public RepoProject(string name, string path, string revision, string remote, Set<string> groups, string recommendShallow) {
 		if (name == null) {
 			throw new System.NullReferenceException();
@@ -170,46 +124,29 @@ public class RepoProject : Comparable<RepoProject> {
 		linkfiles = new ArrayList<RepoProject.LinkFile>();
 	}
 
-	/*
-	 * Constructor for RepoProject
-	 *
-	 * @param name
-	 *            the relative path to the {@code remote}
-	 * @param path
-	 *            the relative path to the super project
-	 * @param revision
-	 *            a SHA-1 or branch name or tag name
-	 * @param remote
-	 *            name of the remote definition
-	 * @param groupsParam
-	 *            comma separated group list
-	 */
+	/// <summary>Constructor for RepoProject</summary>
+	/// <param name="name">the relative path to the <c>remote</c></param>
+	/// <param name="path">the relative path to the super project</param>
+	/// <param name="revision">a SHA-1 or branch name or tag name</param>
+	/// <param name="remote">name of the remote definition</param>
+	/// <param name="groupsParam">comma separated group list</param>
 	public RepoProject(string name, string path, string revision, string remote, string groupsParam) : this(name, path, revision, remote, new HashSet<string>(), null) {
 		if (groupsParam != null && groupsParam.Length > 0) {
 			this.SetGroups(groupsParam);
 		}
 	}
 
-	/*
-	 * Set the url of the sub repo.
-	 *
-	 * @param url
-	 *            project url
-	 * @return this for chaining.
-	 */
+	/// <summary>Set the url of the sub repo.</summary>
+	/// <param name="url">project url</param>
+	/// <returns>this for chaining.</returns>
 	public virtual RepoProject SetUrl(string url) {
 		this.url = url;
 		return this;
 	}
 
-	/*
-	 * Set the url of the sub repo.
-	 *
-	 * @param groupsParam
-	 *            comma separated group list
-	 * @return this for chaining.
-	 * @since 4.4
-	 */
+	/// <summary>Set the url of the sub repo.</summary>
+	/// <param name="groupsParam">comma separated group list</param>
+	/// <returns>this for chaining.</returns>
 	public virtual RepoProject SetGroups(string groupsParam) {
 		this.groups.Clear();
 		this.groups.AddAll(Arrays.AsList<string>(groupsParam.SplitRegex(",")));
@@ -217,237 +154,129 @@ public class RepoProject : Comparable<RepoProject> {
 		return this;
 	}
 
-	/*
-	 * Set the default revision for the sub repo.
-	 *
-	 * @param defaultRevision
-	 *            the name of the default revision
-	 * @return this for chaining.
-	 */
+	/// <summary>Set the default revision for the sub repo.</summary>
+	/// <param name="defaultRevision">the name of the default revision</param>
+	/// <returns>this for chaining.</returns>
 	public virtual RepoProject SetDefaultRevision(string defaultRevision) {
 		this.defaultRevision = defaultRevision;
 		return this;
 	}
 
-	/*
-	 * Get the name (relative path to the {@code remote}) of this sub repo.
-	 *
-	 * @return {@code name}
-	 */
+	/// <summary>Get the name (relative path to the <c>remote</c>) of this sub repo.</summary>
+	/// <value><c>name</c></value>
 	public virtual string Name => name;
 
-	/*
-	 * Get the path (relative path to the super project) of this sub repo.
-	 *
-	 * @return {@code path}
-	 */
+	/// <summary>Get the path (relative path to the super project) of this sub repo.</summary>
+	/// <value><c>path</c></value>
 	public virtual string Path => path;
 
-	/*
-	 * Get the revision of the sub repo.
-	 *
-	 * @return {@code revision} if set, or {@code defaultRevision}.
-	 */
+	/// <summary>Get the revision of the sub repo.</summary>
+	/// <value><c>revision</c> if set, or <c>defaultRevision</c>.</value>
 	public virtual string Revision => revision == null ? defaultRevision : revision;
 
-	/*
-	 * Getter for the copyfile configurations.
-	 *
-	 * @return Immutable copy of {@code copyfiles}
-	 */
+	/// <summary>Getter for the copyfile configurations.</summary>
+	/// <value>Immutable copy of <c>copyfiles</c></value>
 	public virtual List<RepoProject.CopyFile> CopyFiles => Collections.UnmodifiableList<RepoProject.CopyFile>(copyfiles);
 
-	/*
-	 * Getter for the linkfile configurations.
-	 *
-	 * @return Immutable copy of {@code linkfiles}
-	 * @since 4.8
-	 */
+	/// <summary>Getter for the linkfile configurations.</summary>
+	/// <value>Immutable copy of <c>linkfiles</c></value>
 	public virtual List<RepoProject.LinkFile> LinkFiles => Collections.UnmodifiableList<RepoProject.LinkFile>(linkfiles);
 
-	/*
-	 * Get the url of the sub repo.
-	 *
-	 * @return {@code url}
-	 */
+	/// <summary>Get the url of the sub repo.</summary>
+	/// <value><c>url</c></value>
 	public virtual string Url => url;
 
-	/*
-	 * Get the name of the remote definition of the sub repo.
-	 *
-	 * @return {@code remote}
-	 */
+	/// <summary>Get the name of the remote definition of the sub repo.</summary>
+	/// <value><c>remote</c></value>
 	public virtual string Remote => remote;
 
-	/*
-	 * Test whether this sub repo belongs to a specified group.
-	 *
-	 * @param group
-	 *            a group
-	 * @return true if {@code group} is present.
-	 */
+	/// <summary>Test whether this sub repo belongs to a specified group.</summary>
+	/// <param name="group">a group</param>
+	/// <returns>true if <c>group</c> is present.</returns>
 	public virtual bool InGroup(string group) {
 		return groups.Contains(group);
 	}
 
-	/*
-	 * Return the set of groups.
-	 *
-	 * @return a Set of groups.
-	 * @since 4.4
-	 */
+	/// <summary>Return the set of groups.</summary>
+	/// <value>a Set of groups.</value>
 	public virtual Set<string> Groups => groups;
 
-	/*
-	 * Return the recommendation for shallowness.
-	 *
-	 * @return the String of "clone-depth"
-	 * @since 4.4
-	 */
+	/// <summary>Return the recommendation for shallowness.</summary>
+	/// <value>the String of "clone-depth"</value>
 	public virtual string RecommendShallow {
 		get {
 			return recommendShallow;
 		}
-		/*
-		 * Sets the recommendation for shallowness.
-		 *
-		 * @param recommendShallow
-		 *            recommendation for shallowness
-		 * @since 4.4
-		 */
 		set {
 			this.recommendShallow = value;
 		}
 	}
 
-	/*
-	 * Return the Gerrit review server URL defined by the project's remote.
-	 *
-	 * @return the review server URL
-	 * @since 7.8
-	 */
+	/// <summary>Return the Gerrit review server URL defined by the project's remote.</summary>
+	/// <value>the review server URL</value>
 	public virtual string Review {
 		get {
 			return review;
 		}
-		/*
-		 * Sets the Gerrit review server URL.
-		 *
-		 * @param review the review server URL
-		 * @since 7.8
-		 */
 		set {
 			this.review = value;
 		}
 	}
 
-	/*
-	 * Add a copy file configuration.
-	 *
-	 * @param copyfile a {@link org.eclipse.jgit.gitrepo.RepoProject.CopyFile} object.
-	 */
+	/// <summary>Add a copy file configuration.</summary>
+	/// <param name="copyfile">a <see cref="RepoProject.CopyFile"/> object.</param>
 	public virtual void AddCopyFile(RepoProject.CopyFile copyfile) {
 		copyfiles.Add(copyfile);
 	}
 
-	/*
-	 * Add a bunch of copyfile configurations.
-	 *
-	 * @param copyFiles
-	 *            a collection of
-	 *            {@link org.eclipse.jgit.gitrepo.RepoProject.CopyFile} objects
-	 */
+	/// <summary>Add a bunch of copyfile configurations.</summary>
+	/// <param name="copyFiles">
+	/// a collection of
+	///            <see cref="RepoProject.CopyFile"/> objects
+	/// </param>
 	public virtual void AddCopyFiles(Collection<RepoProject.CopyFile> copyFiles) {
 		this.copyfiles.AddAll(copyFiles);
 	}
 
-	/*
-	 * Clear all the copyfiles.
-	 *
-	 * @since 4.2
-	 */
+	/// <summary>Clear all the copyfiles.</summary>
 	public virtual void ClearCopyFiles() {
 		this.copyfiles.Clear();
 	}
 
-	/*
-	 * Add a link file configuration.
-	 *
-	 * @param linkfile a {@link org.eclipse.jgit.gitrepo.RepoProject.LinkFile} object.
-	 * @since 4.8
-	 */
+	/// <summary>Add a link file configuration.</summary>
+	/// <param name="linkfile">a <see cref="RepoProject.LinkFile"/> object.</param>
 	public virtual void AddLinkFile(RepoProject.LinkFile linkfile) {
 		linkfiles.Add(linkfile);
 	}
 
-	/*
-	 * Add a bunch of linkfile configurations.
-	 *
-	 * @param linkFiles
-	 *            a collection of {@link LinkFile}s
-	 * @since 4.8
-	 */
+	/// <summary>Add a bunch of linkfile configurations.</summary>
+	/// <param name="linkFiles">a collection of <see cref="RepoProject.LinkFile"/>s</param>
 	public virtual void AddLinkFiles(Collection<RepoProject.LinkFile> linkFiles) {
 		this.linkfiles.AddAll(linkFiles);
 	}
 
-	/*
-	 * Clear all the linkfiles.
-	 *
-	 * @since 4.8
-	 */
+	/// <summary>Clear all the linkfiles.</summary>
 	public virtual void ClearLinkFiles() {
 		this.linkfiles.Clear();
 	}
 
-	/*
-	 * Return the upstream attribute of the project
-	 *
-	 * @return the upstream value if present, null otherwise.
-	 *
-	 * @since 6.10
-	 */
+	/// <summary>Return the upstream attribute of the project</summary>
+	/// <value>the upstream value if present, null otherwise.</value>
 	public virtual string Upstream {
 		get {
 			return this.upstream;
 		}
-		/*
-		 * Set the upstream attribute of the project
-		 *
-		 * Name of the git ref in which a sha1 can be found, when the revision is a
-		 * sha1.
-		 *
-		 * @param upstream
-		 *            value of the attribute in the manifest
-		 *
-		 * @since 6.10
-		 */
 		set {
 			this.upstream = value;
 		}
 	}
 
-	/*
-	 * Return the dest-branch attribute of the project
-	 *
-	 * @return the dest-branch value if present, null otherwise.
-	 *
-	 * @since 6.10
-	 */
+	/// <summary>Return the dest-branch attribute of the project</summary>
+	/// <value>the dest-branch value if present, null otherwise.</value>
 	public virtual string DestBranch {
 		get {
 			return this.destBranch;
 		}
-		/*
-		 * Set the dest-branch attribute of the project
-		 *
-		 * Name of a Git branch.
-		 *
-		 * @param destBranch
-		 *            value of the attribute in the manifest
-		 *
-		 * @since 6.10
-		 */
 		set {
 			this.destBranch = value;
 		}
@@ -464,25 +293,16 @@ public class RepoProject : Comparable<RepoProject> {
 		}
 	}
 
-	/*
-	 * Check if this sub repo is the ancestor of given sub repo.
-	 *
-	 * @param that
-	 *            non null
-	 * @return true if this sub repo is the ancestor of given sub repo.
-	 */
+	/// <summary>Check if this sub repo is the ancestor of given sub repo.</summary>
+	/// <param name="that">non null</param>
+	/// <returns>true if this sub repo is the ancestor of given sub repo.</returns>
 	public virtual bool IsAncestorOf(RepoProject that) {
 		return IsAncestorOf(that.PathWithSlash);
 	}
 
-	/*
-	 * Check if this sub repo is an ancestor of the given path.
-	 *
-	 * @param thatPath
-	 *            path to be checked to see if it is within this repository
-	 * @return true if this sub repo is an ancestor of the given path.
-	 * @since 4.2
-	 */
+	/// <summary>Check if this sub repo is an ancestor of the given path.</summary>
+	/// <param name="thatPath">path to be checked to see if it is within this repository</param>
+	/// <returns>true if this sub repo is an ancestor of the given path.</returns>
 	public virtual bool IsAncestorOf(string thatPath) {
 		return thatPath.StartsWithOrdinal(PathWithSlash);
 	}

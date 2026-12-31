@@ -11,15 +11,13 @@ namespace NGit.Transport.Sshd;
 
 using Sharpen;
 
-/*
- * Read-only snapshot of an SSH session's identity, endpoints, protocol
- * versions, negotiated key-exchange parameters, and state at the time a
- * {@link SshdSessionListener} event was emitted. Mirrors the read-only metadata
- * of Apache MINA sshd's {@code SessionContext} and {@code ClientSession}
- * without exposing Apache MINA sshd types.
- *
- * @since 8.1
- */
+/// <summary>
+/// Read-only snapshot of an SSH session's identity, endpoints, protocol
+/// versions, negotiated key-exchange parameters, and state at the time a
+/// <see cref="SshdSessionListener"/> event was emitted. Mirrors the read-only metadata
+/// of Apache MINA sshd's <c>SessionContext</c> and <c>ClientSession</c>
+/// without exposing Apache MINA sshd types.
+/// </summary>
 public sealed class SshdSessionContext {
 	private readonly SocketAddress connectAddress;
 
@@ -54,114 +52,103 @@ public sealed class SshdSessionContext {
 		this.open = builder.open;
 	}
 
-	/*
-	 * Creates a new {@link Builder} for constructing an
-	 * {@link SshdSessionContext} snapshot.
-	 *
-	 * @return a new {@link Builder}
-	 */
+	/// <summary>
+	/// Creates a new <see cref="SshdSessionContext.Builder"/> for constructing an
+	/// <see cref="SshdSessionContext"/> snapshot.
+	/// </summary>
+	/// <returns>a new <see cref="SshdSessionContext.Builder"/></returns>
 	public static SshdSessionContext.Builder DoBuilder() {
 		return new SshdSessionContext.Builder();
 	}
 
-	/*
-	 * Returns the original address (after host configuration translation, if
-	 * any) requested to connect. Contains the original host or address string
-	 * that was used, which may differ from {@link #getRemoteAddress()}.
-	 *
-	 * @return the original requested {@link SocketAddress}, or {@code null} if
-	 *         not available
-	 */
+	/// <summary>
+	/// Returns the original address (after host configuration translation, if
+	/// any) requested to connect. Contains the original host or address string
+	/// that was used, which may differ from <see cref="SshdSessionContext.RemoteAddress"/>.
+	/// </summary>
+	/// <value>
+	/// the original requested <c>SocketAddress</c>, or <c>null</c> if
+	///         not available
+	/// </value>
 	public SocketAddress ConnectAddress => connectAddress;
 
-	/*
-	 * Returns the socket address of the local machine associated with this
-	 * session.
-	 *
-	 * @return the local {@link SocketAddress}, or {@code null} if not available
-	 */
+	/// <summary>
+	/// Returns the socket address of the local machine associated with this
+	/// session.
+	/// </summary>
+	/// <value>the local <c>SocketAddress</c>, or <c>null</c> if not available</value>
 	public SocketAddress LocalAddress => localAddress;
 
-	/*
-	 * Returns the socket address of the remote peer. For {@code ProxyJump}
-	 * configurations this identifies the specific hop or target connection.
-	 *
-	 * @return the peer {@link SocketAddress}, or {@code null} if not available
-	 */
+	/// <summary>
+	/// Returns the socket address of the remote peer. For <c>ProxyJump</c>
+	/// configurations this identifies the specific hop or target connection.
+	/// </summary>
+	/// <value>the peer <c>SocketAddress</c>, or <c>null</c> if not available</value>
 	public SocketAddress RemoteAddress => remoteAddress;
 
-	/*
-	 * Returns the attached SSH username.
-	 *
-	 * @return the attached username - may be {@code null}/empty if not yet
-	 *         initialized
-	 */
+	/// <summary>Returns the attached SSH username.</summary>
+	/// <value>
+	/// the attached username - may be <c>null</c>/empty if not yet
+	///         initialized
+	/// </value>
 	public string Username => username;
 
-	/*
-	 * Returns the client SSH identification version for this session.
-	 *
-	 * @return the client version - may be {@code null}/empty if versions are
-	 *         not yet exchanged
-	 */
+	/// <summary>Returns the client SSH identification version for this session.</summary>
+	/// <value>
+	/// the client version - may be <c>null</c>/empty if versions are
+	///         not yet exchanged
+	/// </value>
 	public string ClientVersion => clientVersion;
 
-	/*
-	 * Returns the server SSH identification version for this session.
-	 *
-	 * @return the server version - may be {@code null}/empty if versions are
-	 *         not yet exchanged
-	 */
+	/// <summary>Returns the server SSH identification version for this session.</summary>
+	/// <value>
+	/// the server version - may be <c>null</c>/empty if versions are
+	///         not yet exchanged
+	/// </value>
 	public string ServerVersion => serverVersion;
 
-	/*
-	 * Returns a clone of the established session identifier.
-	 *
-	 * @return a clone of the established session identifier - {@code null} if
-	 *         not yet established
-	 */
+	/// <summary>Returns a clone of the established session identifier.</summary>
+	/// <value>
+	/// a clone of the established session identifier - <c>null</c> if
+	///         not yet established
+	/// </value>
 	public byte[] SessionId => sessionId != null ? ((byte[])sessionId.Clone()) : null;
 
-	/*
-	 * Returns an unmodifiable map of the negotiated key-exchange parameters.
-	 *
-	 * @return unmodifiable map of negotiated key-exchange parameters (empty if
-	 *         key exchange has not yet completed)
-	 */
+	/// <summary>Returns an unmodifiable map of the negotiated key-exchange parameters.</summary>
+	/// <value>
+	/// unmodifiable map of negotiated key-exchange parameters (empty if
+	///         key exchange has not yet completed)
+	/// </value>
 	public Map<KexProposalOption, string> KexNegotiationResult => kexNegotiationResult;
 
-	/*
-	 * Retrieves one of the negotiated values from the KEX stage.
-	 *
-	 * @param paramType
-	 *            the requested {@link KexProposalOption} value - ignored if
-	 *            {@code null}
-	 * @return the negotiated parameter value - {@code null} if invalid
-	 *         parameter or no negotiated value
-	 */
+	/// <summary>Retrieves one of the negotiated values from the KEX stage.</summary>
+	/// <param name="paramType">
+	/// the requested <see cref="KexProposalOption"/> value - ignored if
+	///            <c>null</c>
+	/// </param>
+	/// <returns>
+	/// the negotiated parameter value - <c>null</c> if invalid
+	///         parameter or no negotiated value
+	/// </returns>
 	public string GetNegotiatedKexParameter(KexProposalOption paramType) {
 		return paramType != null ? KexNegotiationResult.Get(paramType) : null;
 	}
 
-	/*
-	 * Returns whether the session has successfully completed the authentication
-	 * phase.
-	 *
-	 * @return {@code true} if authenticated
-	 */
+	/// <summary>
+	/// Returns whether the session has successfully completed the authentication
+	/// phase.
+	/// </summary>
+	/// <value><c>true</c> if authenticated</value>
 	public bool IsAuthenticated => authenticated;
 
-	/*
-	 * Returns whether the underlying session was open when this snapshot was
-	 * taken.
-	 *
-	 * @return {@code true} if open
-	 */
+	/// <summary>
+	/// Returns whether the underlying session was open when this snapshot was
+	/// taken.
+	/// </summary>
+	/// <value><c>true</c> if open</value>
 	public bool IsOpen => open;
 
-	/*
-	 * Builder for {@link SshdSessionContext}.
-	 */
+	/// <summary>Builder for <see cref="SshdSessionContext"/>.</summary>
 	public sealed class Builder {
 		internal SocketAddress connectAddress;
 
@@ -187,99 +174,71 @@ public sealed class SshdSessionContext {
 			// Use SshdSessionContext.builder()
 		}
 
-		/*
-		 * Sets the original requested connect address.
-		 *
-		 * @param value
-		 *            original requested {@link SocketAddress}, or {@code null}
-		 * @return this {@link Builder}
-		 */
+		/// <summary>Sets the original requested connect address.</summary>
+		/// <param name="value">original requested <c>SocketAddress</c>, or <c>null</c></param>
+		/// <returns>this <see cref="SshdSessionContext.Builder"/></returns>
 		public SshdSessionContext.Builder ConnectAddress(SocketAddress value) {
 			this.connectAddress = value;
 			return this;
 		}
 
-		/*
-		 * Sets the local socket address.
-		 *
-		 * @param value
-		 *            local {@link SocketAddress}, or {@code null}
-		 * @return this {@link Builder}
-		 */
+		/// <summary>Sets the local socket address.</summary>
+		/// <param name="value">local <c>SocketAddress</c>, or <c>null</c></param>
+		/// <returns>this <see cref="SshdSessionContext.Builder"/></returns>
 		public SshdSessionContext.Builder LocalAddress(SocketAddress value) {
 			this.localAddress = value;
 			return this;
 		}
 
-		/*
-		 * Sets the remote peer socket address.
-		 *
-		 * @param value
-		 *            remote peer {@link SocketAddress}, or {@code null}
-		 * @return this {@link Builder}
-		 */
+		/// <summary>Sets the remote peer socket address.</summary>
+		/// <param name="value">remote peer <c>SocketAddress</c>, or <c>null</c></param>
+		/// <returns>this <see cref="SshdSessionContext.Builder"/></returns>
 		public SshdSessionContext.Builder RemoteAddress(SocketAddress value) {
 			this.remoteAddress = value;
 			return this;
 		}
 
-		/*
-		 * Sets the attached SSH username.
-		 *
-		 * @param value
-		 *            attached username, or {@code null}
-		 * @return this {@link Builder}
-		 */
+		/// <summary>Sets the attached SSH username.</summary>
+		/// <param name="value">attached username, or <c>null</c></param>
+		/// <returns>this <see cref="SshdSessionContext.Builder"/></returns>
 		public SshdSessionContext.Builder Username(string value) {
 			this.username = value;
 			return this;
 		}
 
-		/*
-		 * Sets the client SSH identification version.
-		 *
-		 * @param value
-		 *            client identification version, or {@code null}
-		 * @return this {@link Builder}
-		 */
+		/// <summary>Sets the client SSH identification version.</summary>
+		/// <param name="value">client identification version, or <c>null</c></param>
+		/// <returns>this <see cref="SshdSessionContext.Builder"/></returns>
 		public SshdSessionContext.Builder ClientVersion(string value) {
 			this.clientVersion = value;
 			return this;
 		}
 
-		/*
-		 * Sets the server SSH identification version.
-		 *
-		 * @param value
-		 *            server identification version, or {@code null}
-		 * @return this {@link Builder}
-		 */
+		/// <summary>Sets the server SSH identification version.</summary>
+		/// <param name="value">server identification version, or <c>null</c></param>
+		/// <returns>this <see cref="SshdSessionContext.Builder"/></returns>
 		public SshdSessionContext.Builder ServerVersion(string value) {
 			this.serverVersion = value;
 			return this;
 		}
 
-		/*
-		 * Sets the established session identifier (defensively copied).
-		 *
-		 * @param value
-		 *            session identifier bytes, or {@code null}
-		 * @return this {@link Builder}
-		 */
+		/// <summary>Sets the established session identifier (defensively copied).</summary>
+		/// <param name="value">session identifier bytes, or <c>null</c></param>
+		/// <returns>this <see cref="SshdSessionContext.Builder"/></returns>
 		public SshdSessionContext.Builder SessionId(byte[] value) {
 			this.sessionId = value != null ? ((byte[])value.Clone()) : null;
 			return this;
 		}
 
-		/*
-		 * Sets the negotiated key-exchange parameters (copied on
-		 * {@link #build()}).
-		 *
-		 * @param value
-		 *            negotiated key-exchange parameters, or {@code null} to
-		 *            clear
-		 * @return this {@link Builder}
-		 */
+		/// <summary>
+		/// Sets the negotiated key-exchange parameters (copied on
+		/// <see cref="SshdSessionContext.Builder.Build"/>).
+		/// </summary>
+		/// <param name="value">
+		/// negotiated key-exchange parameters, or <c>null</c> to
+		///            clear
+		/// </param>
+		/// <returns>this <see cref="SshdSessionContext.Builder"/></returns>
 		public SshdSessionContext.Builder KexNegotiationResult(Map<KexProposalOption, string> value) {
 			this.kexNegotiationResult.Clear();
 			if (value != null) {
@@ -288,35 +247,24 @@ public sealed class SshdSessionContext {
 			return this;
 		}
 
-		/*
-		 * Sets whether the session is authenticated.
-		 *
-		 * @param value
-		 *            {@code true} if authenticated
-		 * @return this {@link Builder}
-		 */
+		/// <summary>Sets whether the session is authenticated.</summary>
+		/// <param name="value"><c>true</c> if authenticated</param>
+		/// <returns>this <see cref="SshdSessionContext.Builder"/></returns>
 		public SshdSessionContext.Builder Authenticated(bool value) {
 			this.authenticated = value;
 			return this;
 		}
 
-		/*
-		 * Sets whether the session is open.
-		 *
-		 * @param value
-		 *            {@code true} if open
-		 * @return this {@link Builder}
-		 */
+		/// <summary>Sets whether the session is open.</summary>
+		/// <param name="value"><c>true</c> if open</param>
+		/// <returns>this <see cref="SshdSessionContext.Builder"/></returns>
 		public SshdSessionContext.Builder Open(bool value) {
 			this.open = value;
 			return this;
 		}
 
-		/*
-		 * Builds an immutable {@link SshdSessionContext} snapshot.
-		 *
-		 * @return the built {@link SshdSessionContext}
-		 */
+		/// <summary>Builds an immutable <see cref="SshdSessionContext"/> snapshot.</summary>
+		/// <returns>the built <see cref="SshdSessionContext"/></returns>
 		public SshdSessionContext Build() {
 			return new SshdSessionContext(this);
 		}

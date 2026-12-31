@@ -12,19 +12,13 @@ namespace NGit.Lfs.Errors;
 using Sharpen;
 using LfsText = NGit.Lfs.Internal.LfsText;
 
-/*
- * Thrown when the user has read, but not write access. Only applicable when the
- * operation in the request is "upload".
- *
- * @since 4.5
- */
+/// <summary>
+/// Thrown when the user has read, but not write access. Only applicable when the
+/// operation in the request is "upload".
+/// </summary>
 public class LfsRepositoryReadOnly : LfsException {
-	/*
-	 * <p>Constructor for LfsRepositoryReadOnly.</p>
-	 *
-	 * @param name
-	 *            the repository name.
-	 */
+	/// <summary>Constructor for LfsRepositoryReadOnly.</summary>
+	/// <param name="name">the repository name.</param>
 	public LfsRepositoryReadOnly(string name) : base(MessageFormat.Format(LfsText.Get().repositoryReadOnly, name)) {
 	}
 }

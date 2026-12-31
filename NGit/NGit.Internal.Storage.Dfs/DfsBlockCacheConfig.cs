@@ -15,18 +15,18 @@ using ConfigConstants = NGit.ConfigConstants;
 using JGitText = NGit.Internal.JGitText;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 
-/*
- * Configuration parameters for
- * {@link org.eclipse.jgit.internal.storage.dfs.DfsBlockCache}.
- */
+/// <summary>
+/// Configuration parameters for
+/// <see cref="DfsBlockCache"/>.
+/// </summary>
 public class DfsBlockCacheConfig {
-	/* 1024 (number of bytes in one kibibyte/kilobyte) */
+	/// <summary>1024 (number of bytes in one kibibyte/kilobyte)</summary>
 	public const int KB = 1024;
 
-	/* 1024 {@link #KB} (number of bytes in one mebibyte/megabyte) */
+	/// <summary>1024 <see cref="DfsBlockCacheConfig.KB"/> (number of bytes in one mebibyte/megabyte)</summary>
 	public const int MB = 1024 * KB;
 
-	/* Default number of max cache hits. */
+	/// <summary>Default number of max cache hits.</summary>
 	public const int DEFAULT_CACHE_HOT_MAX = 1;
 
 	internal const string DEFAULT_NAME = "<default>";
@@ -50,9 +50,7 @@ public class DfsBlockCacheConfig {
 
 	private List<DfsBlockCacheConfig.DfsBlockCachePackExtConfig> packExtCacheConfigurations;
 
-	/*
-	 * Create a default configuration.
-	 */
+	/// <summary>Create a default configuration.</summary>
 	public DfsBlockCacheConfig() {
 		name = DEFAULT_NAME;
 		SetBlockLimit(32 * MB);
@@ -63,28 +61,20 @@ public class DfsBlockCacheConfig {
 		packExtCacheConfigurations = Collections.EmptyList<DfsBlockCacheConfig.DfsBlockCachePackExtConfig>();
 	}
 
-	/*
-	 * Print the current cache configuration to the given {@link PrintWriter}.
-	 *
-	 * @param writer
-	 *            {@link PrintWriter} to write the cache's configuration to.
-	 */
+	/// <summary>Print the current cache configuration to the given <c>PrintWriter</c>.</summary>
+	/// <param name="writer"><c>PrintWriter</c> to write the cache's configuration to.</param>
 	public virtual void Print(PrintWriter writer) {
 		Print("", "  ", writer);
 		//$NON-NLS-1$//$NON-NLS-2$
 	}
 
-	/*
-	 * Print the current cache configuration to the given {@link PrintWriter}.
-	 *
-	 * @param linePrefix
-	 *            prefix to prepend all writen lines with. Ex a string of 0 or
-	 *            more " " entries.
-	 * @param pad
-	 *            filler used to extend linePrefix. Ex a multiple of " ".
-	 * @param writer
-	 *            {@link PrintWriter} to write the cache's configuration to.
-	 */
+	/// <summary>Print the current cache configuration to the given <c>PrintWriter</c>.</summary>
+	/// <param name="linePrefix">
+	/// prefix to prepend all writen lines with. Ex a string of 0 or
+	///            more " " entries.
+	/// </param>
+	/// <param name="pad">filler used to extend linePrefix. Ex a multiple of " ".</param>
+	/// <param name="writer"><c>PrintWriter</c> to write the cache's configuration to.</param>
 	private void Print(string linePrefix, string pad, PrintWriter writer) {
 		string currentPrefixLevel = linePrefix;
 		if (!name.IsEmpty() || !packExtCacheConfigurations.IsEmpty()) {
@@ -103,50 +93,44 @@ public class DfsBlockCacheConfig {
 		}
 	}
 
-	/*
-	 * Get the name for the block cache configured by this cache config.
-	 *
-	 * @return the name for the block cache configured by this cache config.
-	 */
+	/// <summary>Get the name for the block cache configured by this cache config.</summary>
+	/// <value>the name for the block cache configured by this cache config.</value>
 	public virtual string Name => name;
 
-	/*
-	 * Set the name for the block cache configured by this cache config.
-	 * <p>
-	 * Made visible for testing.
-	 *
-	 * @param name
-	 *            the name for the block cache configured by this cache config.
-	 * @return {@code this}
-	 */
+	/// <summary>Set the name for the block cache configured by this cache config.</summary>
+	/// <param name="name">the name for the block cache configured by this cache config.</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>Made visible for testing.</remarks>
 	internal virtual DfsBlockCacheConfig SetName(string name) {
 		this.name = name;
 		return this;
 	}
 
-	/*
-	 * Get maximum number bytes of heap memory to dedicate to caching pack file
-	 * data.
-	 *
-	 * @return maximum number bytes of heap memory to dedicate to caching pack
-	 *         file data. <b>Default is 32 MB.</b>
-	 */
+	/// <summary>
+	/// Get maximum number bytes of heap memory to dedicate to caching pack file
+	/// data.
+	/// </summary>
+	/// <value>
+	/// maximum number bytes of heap memory to dedicate to caching pack
+	///         file data. Default is 32 MB.
+	/// </value>
 	public virtual long BlockLimit => blockLimit;
 
-	/*
-	 * Set maximum number bytes of heap memory to dedicate to caching pack file
-	 * data.
-	 * <p>
-	 * It is strongly recommended to set the block limit to be an integer
-	 * multiple of the block size. This constraint is not enforced by this
-	 * method (since it may be called before {@link #setBlockSize(int)}), but it
-	 * is enforced by {@link #fromConfig(Config)}.
-	 *
-	 * @param newLimit
-	 *            maximum number bytes of heap memory to dedicate to caching
-	 *            pack file data; must be positive.
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Set maximum number bytes of heap memory to dedicate to caching pack file
+	/// data.
+	/// </summary>
+	/// <param name="newLimit">
+	/// maximum number bytes of heap memory to dedicate to caching
+	///            pack file data; must be positive.
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// It is strongly recommended to set the block limit to be an integer
+	/// multiple of the block size. This constraint is not enforced by this
+	/// method (since it may be called before <see cref="DfsBlockCacheConfig.SetBlockSize"/>), but it
+	/// is enforced by <see cref="DfsBlockCacheConfig.FromConfig"/>.
+	/// </remarks>
 	public virtual DfsBlockCacheConfig SetBlockLimit(long newLimit) {
 		if (newLimit <= 0) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().blockLimitNotPositive, Long.ValueOf(newLimit)));
@@ -155,23 +139,22 @@ public class DfsBlockCacheConfig {
 		return this;
 	}
 
-	/*
-	 * Get size in bytes of a single window mapped or read in from the pack
-	 * file.
-	 *
-	 * @return size in bytes of a single window mapped or read in from the pack
-	 *         file. <b>Default is 64 KB.</b>
-	 */
+	/// <summary>
+	/// Get size in bytes of a single window mapped or read in from the pack
+	/// file.
+	/// </summary>
+	/// <value>
+	/// size in bytes of a single window mapped or read in from the pack
+	///         file. Default is 64 KB.
+	/// </value>
 	public virtual int BlockSize => blockSize;
 
-	/*
-	 * Set size in bytes of a single window read in from the pack file.
-	 *
-	 * @param newSize
-	 *            size in bytes of a single window read in from the pack file.
-	 *            The value must be a power of 2.
-	 * @return {@code this}
-	 */
+	/// <summary>Set size in bytes of a single window read in from the pack file.</summary>
+	/// <param name="newSize">
+	/// size in bytes of a single window read in from the pack file.
+	///            The value must be a power of 2.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual DfsBlockCacheConfig SetBlockSize(int newSize) {
 		int size = JavaMath.Max(512, newSize);
 		if ((size & (size - 1)) != 0) {
@@ -181,82 +164,62 @@ public class DfsBlockCacheConfig {
 		return this;
 	}
 
-	/*
-	 * Get the estimated number of threads concurrently accessing the cache.
-	 *
-	 * @return the estimated number of threads concurrently accessing the cache.
-	 *         <b>Default is 32.</b>
-	 */
+	/// <summary>Get the estimated number of threads concurrently accessing the cache.</summary>
+	/// <value>
+	/// the estimated number of threads concurrently accessing the cache.
+	///         Default is 32.
+	/// </value>
 	public virtual int ConcurrencyLevel => concurrencyLevel;
 
-	/*
-	 * Set the estimated number of threads concurrently accessing the cache.
-	 *
-	 * @param newConcurrencyLevel
-	 *            the estimated number of threads concurrently accessing the
-	 *            cache.
-	 * @return {@code this}
-	 */
+	/// <summary>Set the estimated number of threads concurrently accessing the cache.</summary>
+	/// <param name="newConcurrencyLevel">
+	/// the estimated number of threads concurrently accessing the
+	///            cache.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual DfsBlockCacheConfig SetConcurrencyLevel(int newConcurrencyLevel) {
 		concurrencyLevel = newConcurrencyLevel;
 		return this;
 	}
 
-	/*
-	 * Get highest percentage of {@link #getBlockLimit()} a single pack can
-	 * occupy while being copied by the pack reuse strategy.
-	 *
-	 * @return highest percentage of {@link #getBlockLimit()} a single pack can
-	 *         occupy while being copied by the pack reuse strategy. <b>Default
-	 *         is 0.30, or 30%</b>.
-	 */
+	/// <summary>
+	/// Get highest percentage of <see cref="DfsBlockCacheConfig.BlockLimit"/> a single pack can
+	/// occupy while being copied by the pack reuse strategy.
+	/// </summary>
+	/// <value>
+	/// highest percentage of <see cref="DfsBlockCacheConfig.BlockLimit"/> a single pack can
+	///         occupy while being copied by the pack reuse strategy. Default
+	///         is 0.30, or 30%.
+	/// </value>
 	public virtual double StreamRatio => streamRatio;
 
-	/*
-	 * Set percentage of cache to occupy with a copied pack.
-	 *
-	 * @param ratio
-	 *            percentage of cache to occupy with a copied pack.
-	 * @return {@code this}
-	 */
+	/// <summary>Set percentage of cache to occupy with a copied pack.</summary>
+	/// <param name="ratio">percentage of cache to occupy with a copied pack.</param>
+	/// <returns><c>this</c></returns>
 	public virtual DfsBlockCacheConfig SetStreamRatio(double ratio) {
 		streamRatio = JavaMath.Max(0, JavaMath.Min(ratio, 1.0));
 		return this;
 	}
 
-	/*
-	 * Get the consumer of the object reference lock wait time in milliseconds.
-	 *
-	 * @return consumer of wait time in milliseconds.
-	 */
+	/// <summary>Get the consumer of the object reference lock wait time in milliseconds.</summary>
+	/// <value>consumer of wait time in milliseconds.</value>
 	public virtual Consumer<long?> RefLockWaitTimeConsumer => refLock;
 
-	/*
-	 * Set the consumer for lock wait time.
-	 *
-	 * @param c
-	 *            consumer of wait time in milliseconds.
-	 * @return {@code this}
-	 */
+	/// <summary>Set the consumer for lock wait time.</summary>
+	/// <param name="c">consumer of wait time in milliseconds.</param>
+	/// <returns><c>this</c></returns>
 	public virtual DfsBlockCacheConfig SetRefLockWaitTimeConsumer(Consumer<long?> c) {
 		refLock = c;
 		return this;
 	}
 
-	/*
-	 * Get the map of hot count per pack extension for {@code DfsBlockCache}.
-	 *
-	 * @return map of hot count per pack extension for {@code DfsBlockCache}.
-	 */
+	/// <summary>Get the map of hot count per pack extension for <c>DfsBlockCache</c>.</summary>
+	/// <value>map of hot count per pack extension for <c>DfsBlockCache</c>.</value>
 	public virtual Map<PackExt, int?> CacheHotMap => cacheHotMap;
 
-	/*
-	 * Set the map of hot count per pack extension for {@code DfsBlockCache}.
-	 *
-	 * @param cacheHotMap
-	 *            map of hot count per pack extension for {@code DfsBlockCache}.
-	 * @return {@code this}
-	 */
+	/// <summary>Set the map of hot count per pack extension for <c>DfsBlockCache</c>.</summary>
+	/// <param name="cacheHotMap">map of hot count per pack extension for <c>DfsBlockCache</c>.</param>
+	/// <returns><c>this</c></returns>
 	/*
 	 * TODO The cache HotMap configuration should be set as a config option and
 	 * not passed in through a setter.
@@ -273,61 +236,47 @@ public class DfsBlockCacheConfig {
 		}
 	}
 
-	/*
-	 * Get the consumer of cache index events.
-	 *
-	 * @return consumer of cache index events.
-	 */
+	/// <summary>Get the consumer of cache index events.</summary>
+	/// <returns>consumer of cache index events.</returns>
 	public virtual DfsBlockCacheConfig.IndexEventConsumer GetIndexEventConsumer() {
 		return indexEventConsumer;
 	}
 
-	/*
-	 * Set the consumer of cache index events.
-	 *
-	 * @param indexEventConsumer
-	 *            consumer of cache index events.
-	 * @return {@code this}
-	 */
+	/// <summary>Set the consumer of cache index events.</summary>
+	/// <param name="indexEventConsumer">consumer of cache index events.</param>
+	/// <returns><c>this</c></returns>
 	public virtual DfsBlockCacheConfig SetIndexEventConsumer(DfsBlockCacheConfig.IndexEventConsumer indexEventConsumer) {
 		this.indexEventConsumer = indexEventConsumer;
 		return this;
 	}
 
-	/*
-	 * Get the list of pack ext cache configs.
-	 *
-	 * @return the list of pack ext cache configs.
-	 */
+	/// <summary>Get the list of pack ext cache configs.</summary>
+	/// <value>the list of pack ext cache configs.</value>
 	internal virtual List<DfsBlockCacheConfig.DfsBlockCachePackExtConfig> PackExtCacheConfigurations => packExtCacheConfigurations;
 
-	/*
-	 * Set the list of pack ext cache configs.
-	 *
-	 * Made visible for testing.
-	 *
-	 * @param packExtCacheConfigurations
-	 *            the list of pack ext cache configs to set.
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Set the list of pack ext cache configs.
+	///
+	/// Made visible for testing.
+	/// </summary>
+	/// <param name="packExtCacheConfigurations">the list of pack ext cache configs to set.</param>
+	/// <returns><c>this</c></returns>
 	internal virtual DfsBlockCacheConfig SetPackExtCacheConfigurations(List<DfsBlockCacheConfig.DfsBlockCachePackExtConfig> packExtCacheConfigurations) {
 		this.packExtCacheConfigurations = packExtCacheConfigurations;
 		return this;
 	}
 
-	/*
-	 * Update properties by setting fields from the configuration.
-	 * <p>
-	 * If a property is not defined in the configuration, then it is left
-	 * unmodified.
-	 * <p>
-	 * Enforces certain constraints on the combination of settings in the
-	 * config, for example that the block limit is a multiple of the block size.
-	 *
-	 * @param rc
-	 *            configuration to read properties from.
-	 * @return {@code this}
-	 */
+	/// <summary>Update properties by setting fields from the configuration.</summary>
+	/// <param name="rc">configuration to read properties from.</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// <para>
+	/// If a property is not defined in the configuration, then it is left
+	/// unmodified.
+	/// </para><para>
+	/// Enforces certain constraints on the combination of settings in the
+	/// config, for example that the block limit is a multiple of the block size.</para>
+	/// </remarks>
 	public virtual DfsBlockCacheConfig FromConfig(Config rc) {
 		FromConfig(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_DFS_SECTION, rc);
 		LoadPackExtConfigs(rc);
@@ -391,49 +340,37 @@ public class DfsBlockCacheConfig {
 		return ret;
 	}
 
-	/* Consumer of DfsBlockCache loading and eviction events for indexes. */
+	/// <summary>Consumer of DfsBlockCache loading and eviction events for indexes.</summary>
 	public interface IndexEventConsumer {
-		/*
-		 * Accept an event of an index requested. It could be loaded from either
-		 * cache or storage.
-		 *
-		 * @param packExtPos
-		 *            position in {@code PackExt} enum
-		 * @param cacheHit
-		 *            true if an index was already in cache. Otherwise, the
-		 *            index was loaded from storage into the cache in the
-		 *            current request,
-		 * @param loadMicros
-		 *            time to load an index from cache or storage in
-		 *            microseconds
-		 * @param bytes
-		 *            number of bytes loaded
-		 * @param lastEvictionDuration
-		 *            time since last eviction, 0 if was not evicted yet
-		 */
+		/// <summary>
+		/// Accept an event of an index requested. It could be loaded from either
+		/// cache or storage.
+		/// </summary>
+		/// <param name="packExtPos">position in <c>PackExt</c> enum</param>
+		/// <param name="cacheHit">
+		/// true if an index was already in cache. Otherwise, the
+		///            index was loaded from storage into the cache in the
+		///            current request,
+		/// </param>
+		/// <param name="loadMicros">
+		/// time to load an index from cache or storage in
+		///            microseconds
+		/// </param>
+		/// <param name="bytes">number of bytes loaded</param>
+		/// <param name="lastEvictionDuration">time since last eviction, 0 if was not evicted yet</param>
 		void AcceptRequestedEvent(int packExtPos, bool cacheHit, long loadMicros, long bytes, Duration lastEvictionDuration);
 
-		/*
-		 * Accept an event of an index evicted from cache.
-		 *
-		 * @param packExtPos
-		 *            position in {@code PackExt} enum
-		 * @param bytes
-		 *            number of bytes evicted
-		 * @param totalCacheHitCount
-		 *            number of times an index was accessed while in cache
-		 * @param lastEvictionDuration
-		 *            time since last eviction, 0 if was not evicted yet
-		 */
+		/// <summary>Accept an event of an index evicted from cache.</summary>
+		/// <param name="packExtPos">position in <c>PackExt</c> enum</param>
+		/// <param name="bytes">number of bytes evicted</param>
+		/// <param name="totalCacheHitCount">number of times an index was accessed while in cache</param>
+		/// <param name="lastEvictionDuration">time since last eviction, 0 if was not evicted yet</param>
 		void AcceptEvictedEvent(int packExtPos, long bytes, int totalCacheHitCount, Duration lastEvictionDuration) {
 			// Off by default.
 		}
 
-		/*
-		 * Whether evicted events should be reported
-		 *
-		 * @return true if reporting evicted events is enabled.
-		 */
+		/// <summary>Whether evicted events should be reported</summary>
+		/// <returns>true if reporting evicted events is enabled.</returns>
 		bool ShouldReportEvictedEvent() {
 			return false;
 		}
@@ -445,33 +382,35 @@ public class DfsBlockCacheConfig {
 		}
 	}
 
-	/*
-	 * A configuration for a single cache table storing 1 or more Pack
-	 * extensions.
-	 * <p>
-	 * The current pack ext cache tables implementation supports the same
-	 * parameters the ClockBlockCacheTable (current default implementation).
-	 * <p>
-	 * Configuration falls back to the defaults coded values defined in the
-	 * {@link DfsBlockCacheConfig} when not set on each cache table
-	 * configuration and NOT the values of the basic dfs section.
-	 * <p>
-	 * <code>
-	 *
-	 * Format:
-	 * [core "dfs.packCache"]
-	 *   packExtensions = "PACK"
-	 *   blockSize = 512
-	 *   blockLimit = 100
-	 *   concurrencyLevel = 5
-	 *
-	 * [core "dfs.multipleExtensionCache"]
-	 *   packExtensions = "INDEX REFTABLE BITMAP_INDEX"
-	 *   blockSize = 512
-	 *   blockLimit = 100
-	 *   concurrencyLevel = 5
-	 * </code>
-	 */
+	/// <summary>
+	/// A configuration for a single cache table storing 1 or more Pack
+	/// extensions.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The current pack ext cache tables implementation supports the same
+	/// parameters the ClockBlockCacheTable (current default implementation).
+	/// </para><para>
+	/// Configuration falls back to the defaults coded values defined in the
+	/// <see cref="DfsBlockCacheConfig"/> when not set on each cache table
+	/// configuration and NOT the values of the basic dfs section.
+	/// </para><para>
+	/// <c>
+	///
+	/// Format:
+	/// [core "dfs.packCache"]
+	///   packExtensions = "PACK"
+	///   blockSize = 512
+	///   blockLimit = 100
+	///   concurrencyLevel = 5
+	///
+	/// [core "dfs.multipleExtensionCache"]
+	///   packExtensions = "INDEX REFTABLE BITMAP_INDEX"
+	///   blockSize = 512
+	///   blockLimit = 100
+	///   concurrencyLevel = 5
+	/// </c></para>
+	/// </remarks>
 	internal class DfsBlockCachePackExtConfig {
 		// Set of pack extensions that will map to the cache instance.
 		internal readonly EnumSet<PackExt> packExts;
@@ -479,14 +418,9 @@ public class DfsBlockCacheConfig {
 		// Configuration for the cache instance.
 		internal readonly DfsBlockCacheConfig packExtCacheConfiguration;
 
-		/*
-		 * Made visible for testing.
-		 *
-		 * @param packExts
-		 *            Set of {@link PackExt}s associated to this cache config.
-		 * @param packExtCacheConfiguration
-		 *            {@link DfsBlockCacheConfig} for this cache config.
-		 */
+		/// <summary>Made visible for testing.</summary>
+		/// <param name="packExts">Set of <see cref="PackExt"/>s associated to this cache config.</param>
+		/// <param name="packExtCacheConfiguration"><see cref="DfsBlockCacheConfig"/> for this cache config.</param>
 		internal DfsBlockCachePackExtConfig(EnumSet<PackExt> packExts, DfsBlockCacheConfig packExtCacheConfiguration) {
 			this.packExts = packExts;
 			this.packExtCacheConfiguration = packExtCacheConfiguration;

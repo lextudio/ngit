@@ -20,6 +20,7 @@ using JGitText = NGit.Internal.JGitText;
 using LockFailedException = NGit.Errors.LockFailedException;
 using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
+using ObjectInserter = NGit.ObjectInserter;
 using PackConfig = NGit.Storage.Pack.PackConfig;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using PackIndexWriter = NGit.Internal.Storage.Pack.PackIndexWriter;
@@ -28,62 +29,63 @@ using PackParser = NGit.Transport.PackParser;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 using ProgressMonitor = NGit.ProgressMonitor;
 
-/*
- * Consumes a pack stream and stores as a pack file in
- * {@link org.eclipse.jgit.internal.storage.file.ObjectDirectory}.
- * <p>
- * To obtain an instance of a parser, applications should use
- * {@link org.eclipse.jgit.lib.ObjectInserter#newPackParser(InputStream)}.
- */
+/// <summary>
+/// Consumes a pack stream and stores as a pack file in
+/// <see cref="ObjectDirectory"/>.
+/// </summary>
+/// <remarks>
+/// To obtain an instance of a parser, applications should use
+/// <see cref="ObjectInserter.NewPackParser"/>.
+/// </remarks>
 public class ObjectDirectoryPackParser : PackParser {
 	private readonly FileObjectDatabase db;
 
-	/* CRC-32 computation for objects that are appended onto the pack. */
+	/// <summary>CRC-32 computation for objects that are appended onto the pack.</summary>
 	private readonly CRC32 crc;
 
-	/* Running SHA-1 of any base objects appended after {@link #origEnd}. */
+	/// <summary>Running SHA-1 of any base objects appended after <c>origEnd</c>.</summary>
 	private readonly MessageDigest tailDigest;
 
-	/* Preferred format version of the pack-*.idx file to generate. */
+	/// <summary>Preferred format version of the pack-*.idx file to generate.</summary>
 	private int indexVersion;
 
-	/* If true, pack with 0 objects will be stored. Usually these are deleted. */
+	/// <summary>If true, pack with 0 objects will be stored. Usually these are deleted.</summary>
 	private bool keepEmpty;
 
-	/* Path of the temporary file holding the pack data. */
+	/// <summary>Path of the temporary file holding the pack data.</summary>
 	private File tmpPack;
 
-	/*
-	 * Path of the index created for the pack, to find objects quickly at read
-	 * time.
-	 */
+	/// <summary>
+	/// Path of the index created for the pack, to find objects quickly at read
+	/// time.
+	/// </summary>
 	private File tmpIdx;
 
-	/*
-	 * Path of the object-size index created for the pack, to filter quickly
-	 * objects by size in partial clones
-	 */
+	/// <summary>
+	/// Path of the object-size index created for the pack, to filter quickly
+	/// objects by size in partial clones
+	/// </summary>
 	private File tmpObjectSizeIndex;
 
-	/* Read/write handle to {@link #tmpPack} while it is being parsed. */
+	/// <summary>Read/write handle to <c>tmpPack</c> while it is being parsed.</summary>
 	private RandomAccessFile @out;
 
-	/* Length of the original pack stream, before missing bases were appended. */
+	/// <summary>Length of the original pack stream, before missing bases were appended.</summary>
 	private long origEnd;
 
-	/* The original checksum of data up to {@link #origEnd}. */
+	/// <summary>The original checksum of data up to <c>origEnd</c>.</summary>
 	private byte[] origHash;
 
-	/* Current end of the pack file. */
+	/// <summary>Current end of the pack file.</summary>
 	private long packEnd;
 
-	/* Checksum of the entire pack file. */
+	/// <summary>Checksum of the entire pack file.</summary>
 	private byte[] packHash;
 
-	/* Compresses delta bases when completing a thin pack. */
+	/// <summary>Compresses delta bases when completing a thin pack.</summary>
 	private Deflater def;
 
-	/* The pack that was created, if parsing was successful. */
+	/// <summary>The pack that was created, if parsing was successful.</summary>
 	private global::NGit.Internal.Storage.File.Pack newPack;
 
 	private PackConfig pconfig;
@@ -96,40 +98,33 @@ public class ObjectDirectoryPackParser : PackParser {
 		indexVersion = db.Config.Get<CoreConfig>(CoreConfig.KEY).PackIndexVersion;
 	}
 
-	/*
-	 * Set the pack index file format version this instance will create.
-	 *
-	 * @param version
-	 *            the version to write. The special version 0 designates the
-	 *            oldest (most compatible) format available for the objects.
-	 * @see BasePackIndexWriter
-	 */
+	/// <summary>Set the pack index file format version this instance will create.</summary>
+	/// <param name="version">
+	/// the version to write. The special version 0 designates the
+	///            oldest (most compatible) format available for the objects.
+	/// </param>
+	/// <seealso cref="BasePackIndexWriter"/>
 	public virtual void SetIndexVersion(int version) {
 		indexVersion = version;
 	}
 
-	/*
-	 * Configure this index pack instance to keep an empty pack.
-	 * <p>
-	 * By default an empty pack (a pack with no objects) is not kept, as doi so
-	 * is completely pointless. With no objects in the pack there is no d stored
-	 * by it, so the pack is unnecessary.
-	 *
-	 * @param empty
-	 *            true to enable keeping an empty pack.
-	 */
+	/// <summary>Configure this index pack instance to keep an empty pack.</summary>
+	/// <param name="empty">true to enable keeping an empty pack.</param>
+	/// <remarks>
+	/// By default an empty pack (a pack with no objects) is not kept, as doi so
+	/// is completely pointless. With no objects in the pack there is no d stored
+	/// by it, so the pack is unnecessary.
+	/// </remarks>
 	public virtual void SetKeepEmpty(bool empty) {
 		keepEmpty = empty;
 	}
 
-	/*
-	 * Get the imported {@link org.eclipse.jgit.internal.storage.file.Pack}.
-	 * <p>
-	 * This method is supplied only to support testing; applications shouldn't
-	 * be using it directly to access the imported data.
-	 *
-	 * @return the imported PackFile, if parsing was successful.
-	 */
+	/// <summary>Get the imported <see cref="global::NGit.Internal.Storage.File.Pack"/>.</summary>
+	/// <value>the imported PackFile, if parsing was successful.</value>
+	/// <remarks>
+	/// This method is supplied only to support testing; applications shouldn't
+	/// be using it directly to access the imported data.
+	/// </remarks>
 	public virtual global::NGit.Internal.Storage.File.Pack Pack => newPack;
 
 	public override long PackSize {

@@ -17,26 +17,20 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevSort = NGit.Revwalk.RevSort;
 
-/*
- * Checks if all objects are reachable from certain starting points doing a
- * walk.
- */
+/// <summary>
+/// Checks if all objects are reachable from certain starting points doing a
+/// walk.
+/// </summary>
 public class PedestrianObjectReachabilityChecker : ObjectReachabilityChecker {
 	private readonly ObjectWalk walk;
 
-	/*
-	 * New instance of the reachability checker using a existing walk.
-	 *
-	 * @param walk
-	 *            ObjectWalk instance to reuse. Caller retains ownership.
-	 */
+	/// <summary>New instance of the reachability checker using a existing walk.</summary>
+	/// <param name="walk">ObjectWalk instance to reuse. Caller retains ownership.</param>
 	public PedestrianObjectReachabilityChecker(ObjectWalk walk) {
 		this.walk = walk;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 */
+	/// <inheritdoc/>
 	public virtual Optional<RevObject> AreAllReachable(Collection<RevObject> targets, Stream<RevObject> starters) {
 		try {
 			walk.Reset();

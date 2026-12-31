@@ -11,38 +11,39 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * Hook invoked by {@link org.eclipse.jgit.transport.ReceivePack} after all
- * updates are executed.
- * <p>
- * The hook is called after all commands have been processed. Only commands with
- * a status of {@link org.eclipse.jgit.transport.ReceiveCommand.Result#OK} are
- * passed into the hook. To get all commands within the hook, see
- * {@link org.eclipse.jgit.transport.ReceivePack#getAllCommands()}.
- * <p>
- * Any post-receive hook implementation should not update the status of a
- * command, as the command has already completed or failed, and the status has
- * already been returned to the client.
- * <p>
- * Hooks should execute quickly, as they block the server and the client from
- * completing the connection.
- */
+/// <summary>
+/// Hook invoked by <see cref="ReceivePack"/> after all
+/// updates are executed.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The hook is called after all commands have been processed. Only commands with
+/// a status of <see cref="ReceiveCommand.Result.OK"/> are
+/// passed into the hook. To get all commands within the hook, see
+/// <see cref="ReceivePack.AllCommands"/>.
+/// </para><para>
+/// Any post-receive hook implementation should not update the status of a
+/// command, as the command has already completed or failed, and the status has
+/// already been returned to the client.
+/// </para><para>
+/// Hooks should execute quickly, as they block the server and the client from
+/// completing the connection.</para>
+/// </remarks>
 public interface PostReceiveHook {
-	/* A simple no-op hook. */
+	/// <summary>A simple no-op hook.</summary>
 	public static readonly PostReceiveHook NULL = new PostReceiveHookLambda((rp, commands) => {
 		// Do nothing.
 	});
 
-	/*
-	 * Invoked after all commands are executed and status has been returned.
-	 *
-	 * @param rp
-	 *            the process handling the current receive. Hooks may obtain
-	 *            details about the destination repository through this handle.
-	 * @param commands
-	 *            unmodifiable set of successfully completed commands. May be
-	 *            the empty set.
-	 */
+	/// <summary>Invoked after all commands are executed and status has been returned.</summary>
+	/// <param name="rp">
+	/// the process handling the current receive. Hooks may obtain
+	///            details about the destination repository through this handle.
+	/// </param>
+	/// <param name="commands">
+	/// unmodifiable set of successfully completed commands. May be
+	///            the empty set.
+	/// </param>
 	void OnPostReceive(ReceivePack rp, Collection<ReceiveCommand> commands);
 }
 

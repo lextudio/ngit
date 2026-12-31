@@ -124,11 +124,8 @@ internal sealed class GroupHead : AbstractHead {
 	}
 
 	internal interface CharacterPattern {
-		/*
-		 * @param c
-		 *            the character to test
-		 * @return returns true if the character matches a pattern.
-		 */
+		/// <param name="c">the character to test</param>
+		/// <returns>returns true if the character matches a pattern.</returns>
 		bool Matches(char c);
 	}
 

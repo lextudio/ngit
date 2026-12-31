@@ -12,39 +12,27 @@ namespace NGit.Transport.Resolver;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Indicates that the requested service requires authentication that
- * the current user has not provided.
- * <p>
- * This corresponds to response code
- * {@code HttpServletResponse.SC_UNAUTHORIZED}.
- */
+/// <summary>
+/// Indicates that the requested service requires authentication that
+/// the current user has not provided.
+/// </summary>
+/// <remarks>
+/// This corresponds to response code
+/// <c>HttpServletResponse.SC_UNAUTHORIZED</c>.
+/// </remarks>
 public class ServiceNotAuthorizedException : System.Exception {
-	/*
-	 * Constructor for ServiceNotAuthorizedException.
-	 *
-	 * @param message
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable} object.
-	 * @since 4.1
-	 */
+	/// <summary>Constructor for ServiceNotAuthorizedException.</summary>
+	/// <param name="message">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c> object.</param>
 	public ServiceNotAuthorizedException(string message, System.Exception cause) : base(message, cause) {
 	}
 
-	/*
-	 * Constructor for ServiceNotAuthorizedException.
-	 *
-	 * @param message
-	 *            error message
-	 * @since 4.1
-	 */
+	/// <summary>Constructor for ServiceNotAuthorizedException.</summary>
+	/// <param name="message">error message</param>
 	public ServiceNotAuthorizedException(string message) : base(message) {
 	}
 
-	/*
-	 * Indicates that the requested service requires authentication.
-	 */
+	/// <summary>Indicates that the requested service requires authentication.</summary>
 	public ServiceNotAuthorizedException() : base(JGitText.Get().unauthorized) {
 	}
 }

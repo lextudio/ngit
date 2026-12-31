@@ -18,30 +18,27 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevTree = NGit.Revwalk.RevTree;
 using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 
-/*
- * Mutable formatter to construct a single tree object.
- *
- * This formatter does not process subtrees. Callers must handle creating each
- * subtree on their own.
- *
- * To maintain good performance for bulk operations, this formatter does not
- * validate its input. Callers are responsible for ensuring the resulting tree
- * object is correctly well formed by writing entries in the correct order.
- */
+/// <summary>
+/// Mutable formatter to construct a single tree object.
+///
+/// This formatter does not process subtrees. Callers must handle creating each
+/// subtree on their own.
+///
+/// To maintain good performance for bulk operations, this formatter does not
+/// validate its input. Callers are responsible for ensuring the resulting tree
+/// object is correctly well formed by writing entries in the correct order.
+/// </summary>
 public class TreeFormatter {
-	/*
-	 * Compute the size of a tree entry record.
-	 *
-	 * This method can be used to estimate the correct size of a tree prior to
-	 * allocating a formatter. Getting the size correct at allocation time
-	 * ensures the internal buffer is sized correctly, reducing copying.
-	 *
-	 * @param mode
-	 *            the mode the entry will have.
-	 * @param nameLen
-	 *            the length of the name, in bytes.
-	 * @return the length of the record.
-	 */
+	/// <summary>
+	/// Compute the size of a tree entry record.
+	///
+	/// This method can be used to estimate the correct size of a tree prior to
+	/// allocating a formatter. Getting the size correct at allocation time
+	/// ensures the internal buffer is sized correctly, reducing copying.
+	/// </summary>
+	/// <param name="mode">the mode the entry will have.</param>
+	/// <param name="nameLen">the length of the name, in bytes.</param>
+	/// <returns>the length of the record.</returns>
 	public static int EntrySize(FileMode mode, int nameLen) {
 		return mode.CopyToLength() + nameLen + Constants.OBJECT_ID_LENGTH + 2;
 	}
@@ -52,128 +49,85 @@ public class TreeFormatter {
 
 	private TemporaryBuffer.Heap overflowBuffer;
 
-	/*
-	 * Create an empty formatter with a default buffer size.
-	 */
+	/// <summary>Create an empty formatter with a default buffer size.</summary>
 	public TreeFormatter() : this(8192) {
 	}
 
-	/*
-	 * Create an empty formatter with the specified buffer size.
-	 *
-	 * @param size
-	 *            estimated size of the tree, in bytes. Callers can use
-	 *            {@link #entrySize(FileMode, int)} to estimate the size of each
-	 *            entry in advance of allocating the formatter.
-	 */
+	/// <summary>Create an empty formatter with the specified buffer size.</summary>
+	/// <param name="size">
+	/// estimated size of the tree, in bytes. Callers can use
+	///            <see cref="TreeFormatter.EntrySize"/> to estimate the size of each
+	///            entry in advance of allocating the formatter.
+	/// </param>
 	public TreeFormatter(int size) {
 		buf = new byte[size];
 	}
 
-	/*
-	 * Add a link to a submodule commit, mode is {@link org.eclipse.jgit.lib.FileMode#GITLINK}.
-	 *
-	 * @param name
-	 *            name of the entry.
-	 * @param commit
-	 *            the ObjectId to store in this entry.
-	 */
+	/// <summary>Add a link to a submodule commit, mode is <see cref="FileMode.GITLINK"/>.</summary>
+	/// <param name="name">name of the entry.</param>
+	/// <param name="commit">the ObjectId to store in this entry.</param>
 	public virtual void Append(string name, RevCommit commit) {
 		Append(name, FileMode.GITLINK, commit);
 	}
 
-	/*
-	 * Add a subtree, mode is {@link org.eclipse.jgit.lib.FileMode#TREE}.
-	 *
-	 * @param name
-	 *            name of the entry.
-	 * @param tree
-	 *            the ObjectId to store in this entry.
-	 */
+	/// <summary>Add a subtree, mode is <see cref="FileMode.TREE"/>.</summary>
+	/// <param name="name">name of the entry.</param>
+	/// <param name="tree">the ObjectId to store in this entry.</param>
 	public virtual void Append(string name, RevTree tree) {
 		Append(name, FileMode.TREE, tree);
 	}
 
-	/*
-	 * Add a regular file, mode is {@link org.eclipse.jgit.lib.FileMode#REGULAR_FILE}.
-	 *
-	 * @param name
-	 *            name of the entry.
-	 * @param blob
-	 *            the ObjectId to store in this entry.
-	 */
+	/// <summary>Add a regular file, mode is <see cref="FileMode.REGULAR_FILE"/>.</summary>
+	/// <param name="name">name of the entry.</param>
+	/// <param name="blob">the ObjectId to store in this entry.</param>
 	public virtual void Append(string name, RevBlob blob) {
 		Append(name, FileMode.REGULAR_FILE, blob);
 	}
 
-	/*
-	 * Append any entry to the tree.
-	 *
-	 * @param name
-	 *            name of the entry.
-	 * @param mode
-	 *            mode describing the treatment of {@code id}.
-	 * @param id
-	 *            the ObjectId to store in this entry.
-	 */
+	/// <summary>Append any entry to the tree.</summary>
+	/// <param name="name">name of the entry.</param>
+	/// <param name="mode">mode describing the treatment of <c>id</c>.</param>
+	/// <param name="id">the ObjectId to store in this entry.</param>
 	public virtual void Append(string name, FileMode mode, AnyObjectId id) {
 		Append(Constants.Encode(name), mode, id);
 	}
 
-	/*
-	 * Append any entry to the tree.
-	 *
-	 * @param name
-	 *            name of the entry. The name should be UTF-8 encoded, but file
-	 *            name encoding is not a well defined concept in Git.
-	 * @param mode
-	 *            mode describing the treatment of {@code id}.
-	 * @param id
-	 *            the ObjectId to store in this entry.
-	 */
+	/// <summary>Append any entry to the tree.</summary>
+	/// <param name="name">
+	/// name of the entry. The name should be UTF-8 encoded, but file
+	///            name encoding is not a well defined concept in Git.
+	/// </param>
+	/// <param name="mode">mode describing the treatment of <c>id</c>.</param>
+	/// <param name="id">the ObjectId to store in this entry.</param>
 	public virtual void Append(byte[] name, FileMode mode, AnyObjectId id) {
 		Append(name, 0, name.Length, mode, id);
 	}
 
-	/*
-	 * Append any entry to the tree.
-	 *
-	 * @param nameBuf
-	 *            buffer holding the name of the entry. The name should be UTF-8
-	 *            encoded, but file name encoding is not a well defined concept
-	 *            in Git.
-	 * @param namePos
-	 *            first position within {@code nameBuf} of the name data.
-	 * @param nameLen
-	 *            number of bytes from {@code nameBuf} to use as the name.
-	 * @param mode
-	 *            mode describing the treatment of {@code id}.
-	 * @param id
-	 *            the ObjectId to store in this entry.
-	 */
+	/// <summary>Append any entry to the tree.</summary>
+	/// <param name="nameBuf">
+	/// buffer holding the name of the entry. The name should be UTF-8
+	///            encoded, but file name encoding is not a well defined concept
+	///            in Git.
+	/// </param>
+	/// <param name="namePos">first position within <c>nameBuf</c> of the name data.</param>
+	/// <param name="nameLen">number of bytes from <c>nameBuf</c> to use as the name.</param>
+	/// <param name="mode">mode describing the treatment of <c>id</c>.</param>
+	/// <param name="id">the ObjectId to store in this entry.</param>
 	public virtual void Append(byte[] nameBuf, int namePos, int nameLen, FileMode mode, AnyObjectId id) {
 		Append(nameBuf, namePos, nameLen, mode, id, false);
 	}
 
-	/*
-	 * Append any entry to the tree.
-	 *
-	 * @param nameBuf
-	 *            buffer holding the name of the entry. The name should be UTF-8
-	 *            encoded, but file name encoding is not a well defined concept
-	 *            in Git.
-	 * @param namePos
-	 *            first position within {@code nameBuf} of the name data.
-	 * @param nameLen
-	 *            number of bytes from {@code nameBuf} to use as the name.
-	 * @param mode
-	 *            mode describing the treatment of {@code id}.
-	 * @param id
-	 *            the ObjectId to store in this entry.
-	 * @param allowEmptyName
-	 *            allow an empty filename (creating a corrupt tree)
-	 * @since 4.6
-	 */
+	/// <summary>Append any entry to the tree.</summary>
+	/// <param name="nameBuf">
+	/// buffer holding the name of the entry. The name should be UTF-8
+	///            encoded, but file name encoding is not a well defined concept
+	///            in Git.
+	/// </param>
+	/// <param name="namePos">first position within <c>nameBuf</c> of the name data.</param>
+	/// <param name="nameLen">number of bytes from <c>nameBuf</c> to use as the name.</param>
+	/// <param name="mode">mode describing the treatment of <c>id</c>.</param>
+	/// <param name="id">the ObjectId to store in this entry.</param>
+	/// <param name="allowEmptyName">allow an empty filename (creating a corrupt tree)</param>
 	public virtual void Append(byte[] nameBuf, int namePos, int nameLen, FileMode mode, AnyObjectId id, bool allowEmptyName) {
 		if (nameLen == 0 && !allowEmptyName) {
 			throw new System.ArgumentException(JGitText.Get().invalidTreeZeroLengthName);
@@ -194,24 +148,17 @@ public class TreeFormatter {
 		}
 	}
 
-	/*
-	 * Append any entry to the tree.
-	 *
-	 * @param nameBuf
-	 *            buffer holding the name of the entry. The name should be UTF-8
-	 *            encoded, but file name encoding is not a well defined concept
-	 *            in Git.
-	 * @param namePos
-	 *            first position within {@code nameBuf} of the name data.
-	 * @param nameLen
-	 *            number of bytes from {@code nameBuf} to use as the name.
-	 * @param mode
-	 *            mode describing the treatment of {@code id}.
-	 * @param idBuf
-	 *            buffer holding the raw ObjectId of the entry.
-	 * @param idPos
-	 *            first position within {@code idBuf} to copy the id from.
-	 */
+	/// <summary>Append any entry to the tree.</summary>
+	/// <param name="nameBuf">
+	/// buffer holding the name of the entry. The name should be UTF-8
+	///            encoded, but file name encoding is not a well defined concept
+	///            in Git.
+	/// </param>
+	/// <param name="namePos">first position within <c>nameBuf</c> of the name data.</param>
+	/// <param name="nameLen">number of bytes from <c>nameBuf</c> to use as the name.</param>
+	/// <param name="mode">mode describing the treatment of <c>id</c>.</param>
+	/// <param name="idBuf">buffer holding the raw ObjectId of the entry.</param>
+	/// <param name="idPos">first position within <c>idBuf</c> to copy the id from.</param>
 	public virtual void Append(byte[] nameBuf, int namePos, int nameLen, FileMode mode, byte[] idBuf, int idPos) {
 		if (FmtBuf(nameBuf, namePos, nameLen, mode)) {
 			JavaSystem.Arraycopy(idBuf, idPos, buf, ptr, Constants.OBJECT_ID_LENGTH);
@@ -254,15 +201,10 @@ public class TreeFormatter {
 		overflowBuffer.Write((sbyte)(unchecked((byte)(0))));
 	}
 
-	/*
-	 * Insert this tree and obtain its ObjectId.
-	 *
-	 * @param ins
-	 *            the inserter to store the tree.
-	 * @return computed ObjectId of the tree
-	 * @throws java.io.IOException
-	 *             the tree could not be stored.
-	 */
+	/// <summary>Insert this tree and obtain its ObjectId.</summary>
+	/// <param name="ins">the inserter to store the tree.</param>
+	/// <returns>computed ObjectId of the tree</returns>
+	/// <exception cref="System.IO.IOException">the tree could not be stored.</exception>
 	public virtual ObjectId InsertTo(ObjectInserter ins) {
 		if (buf != null) {
 			return ins.Insert(Constants.OBJ_TREE, buf, 0, ptr);
@@ -271,12 +213,9 @@ public class TreeFormatter {
 		return ins.Insert(Constants.OBJ_TREE, len, overflowBuffer.OpenInputStream());
 	}
 
-	/*
-	 * Compute the ObjectId for this tree
-	 *
-	 * @param ins a {@link org.eclipse.jgit.lib.ObjectInserter} object.
-	 * @return ObjectId for this tree
-	 */
+	/// <summary>Compute the ObjectId for this tree</summary>
+	/// <param name="ins">a <see cref="ObjectInserter"/> object.</param>
+	/// <returns>ObjectId for this tree</returns>
 	public virtual ObjectId ComputeId(ObjectInserter ins) {
 		if (buf != null) {
 			return ins.IdFor(Constants.OBJ_TREE, buf, 0, ptr);
@@ -291,17 +230,16 @@ public class TreeFormatter {
 		}
 	}
 
-	/*
-	 * Copy this formatter's buffer into a byte array.
-	 *
-	 * This method is not efficient, as it needs to create a copy of the
-	 * internal buffer in order to supply an array of the correct size to the
-	 * caller. If the buffer is just to pass to an ObjectInserter, consider
-	 * using {@link org.eclipse.jgit.lib.ObjectInserter#insert(TreeFormatter)}
-	 * instead.
-	 *
-	 * @return a copy of this formatter's buffer.
-	 */
+	/// <summary>
+	/// Copy this formatter's buffer into a byte array.
+	///
+	/// This method is not efficient, as it needs to create a copy of the
+	/// internal buffer in order to supply an array of the correct size to the
+	/// caller. If the buffer is just to pass to an ObjectInserter, consider
+	/// using <see cref="ObjectInserter.Insert"/>
+	/// instead.
+	/// </summary>
+	/// <returns>a copy of this formatter's buffer.</returns>
 	public virtual byte[] ToByteArray() {
 		if (buf != null) {
 			byte[] r = new byte[ptr];

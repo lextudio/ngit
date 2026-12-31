@@ -16,20 +16,20 @@ using FileMode = NGit.FileMode;
 using JGitText = NGit.Internal.JGitText;
 using Paths = NGit.Util.Paths;
 
-/*
- * Updates a {@link org.eclipse.jgit.dircache.DirCache} by supplying discrete
- * edit commands.
- * <p>
- * An editor updates a DirCache by taking a list of
- * {@link org.eclipse.jgit.dircache.DirCacheEditor.PathEdit} commands and
- * executing them against the entries of the destination cache to produce a new
- * cache. This edit style allows applications to insert a few commands and then
- * have the editor compute the proper entry indexes necessary to perform an
- * efficient in-order update of the index records. This can be easier to use
- * than {@link org.eclipse.jgit.dircache.DirCacheBuilder}.
- *
- * @see DirCacheBuilder
- */
+/// <summary>
+/// Updates a <see cref="DirCache"/> by supplying discrete
+/// edit commands.
+/// </summary>
+/// <seealso cref="DirCacheBuilder"/>
+/// <remarks>
+/// An editor updates a DirCache by taking a list of
+/// <see cref="DirCacheEditor.PathEdit"/> commands and
+/// executing them against the entries of the destination cache to produce a new
+/// cache. This edit style allows applications to insert a few commands and then
+/// have the editor compute the proper entry indexes necessary to perform an
+/// efficient in-order update of the index records. This can be easier to use
+/// than <see cref="DirCacheBuilder"/>.
+/// </remarks>
 public class DirCacheEditor : BaseDirCacheEditor {
 	private static readonly Comparator<DirCacheEditor.PathEdit> EDIT_CMP = new ComparatorLambda<DirCacheEditor.PathEdit>((o1, o2) => {
 		byte[] a = o1.path;
@@ -41,29 +41,23 @@ public class DirCacheEditor : BaseDirCacheEditor {
 
 	private int editIdx;
 
-	/*
-	 * Construct a new editor.
-	 *
-	 * @param dc
-	 *            the cache this editor will eventually update.
-	 * @param ecnt
-	 *            estimated number of entries the editor will have upon
-	 *            completion. This sizes the initial entry table.
-	 */
+	/// <summary>Construct a new editor.</summary>
+	/// <param name="dc">the cache this editor will eventually update.</param>
+	/// <param name="ecnt">
+	/// estimated number of entries the editor will have upon
+	///            completion. This sizes the initial entry table.
+	/// </param>
 	protected internal DirCacheEditor(global::NGit.Dircache.DirCache dc, int ecnt) : base(dc, ecnt) {
 		edits = new ArrayList<DirCacheEditor.PathEdit>();
 	}
 
-	/*
-	 * Append one edit command to the list of commands to be applied.
-	 * <p>
-	 * Edit commands may be added in any order chosen by the application. They
-	 * are automatically rearranged by the builder to provide the most efficient
-	 * update possible.
-	 *
-	 * @param edit
-	 *            another edit command.
-	 */
+	/// <summary>Append one edit command to the list of commands to be applied.</summary>
+	/// <param name="edit">another edit command.</param>
+	/// <remarks>
+	/// Edit commands may be added in any order chosen by the application. They
+	/// are automatically rearranged by the builder to provide the most efficient
+	/// update possible.
+	/// </remarks>
 	public virtual void Add(DirCacheEditor.PathEdit edit) {
 		edits.Add(edit);
 	}
@@ -245,28 +239,23 @@ public class DirCacheEditor : BaseDirCacheEditor {
 		return 0;
 	}
 
-	/*
-	 * Any index record update.
-	 * <p>
-	 * Applications should subclass and provide their own implementation for the
-	 * {@link #apply(DirCacheEntry)} method. The editor will invoke apply once
-	 * for each record in the index which matches the path name. If there are
-	 * multiple records (for example in stages 1, 2 and 3), the edit instance
-	 * will be called multiple times, once for each stage. If any of these calls
-	 * resets the stage to 0, only this entry will be taken and entries for
-	 * other stages are discarded.
-	 */
+	/// <summary>Any index record update.</summary>
+	/// <remarks>
+	/// Applications should subclass and provide their own implementation for the
+	/// <see cref="DirCacheEditor.PathEdit.Apply"/> method. The editor will invoke apply once
+	/// for each record in the index which matches the path name. If there are
+	/// multiple records (for example in stages 1, 2 and 3), the edit instance
+	/// will be called multiple times, once for each stage. If any of these calls
+	/// resets the stage to 0, only this entry will be taken and entries for
+	/// other stages are discarded.
+	/// </remarks>
 	public abstract class PathEdit {
 		internal readonly byte[] path;
 
 		internal bool replace = true;
 
-		/*
-		 * Create a new update command by path name.
-		 *
-		 * @param entryPath
-		 *            path of the file within the repository.
-		 */
+		/// <summary>Create a new update command by path name.</summary>
+		/// <param name="entryPath">path of the file within the repository.</param>
 		public PathEdit(string entryPath) {
 			path = Constants.Encode(entryPath);
 		}
@@ -275,43 +264,36 @@ public class DirCacheEditor : BaseDirCacheEditor {
 			this.path = path;
 		}
 
-		/*
-		 * Create a new update command for an existing entry instance.
-		 *
-		 * @param ent
-		 *            entry instance to match path of. Only the path of this
-		 *            entry is actually considered during command evaluation.
-		 */
+		/// <summary>Create a new update command for an existing entry instance.</summary>
+		/// <param name="ent">
+		/// entry instance to match path of. Only the path of this
+		///            entry is actually considered during command evaluation.
+		/// </param>
 		public PathEdit(DirCacheEntry ent) {
 			path = ent.path;
 		}
 
-		/*
-		 * Configure if a file can replace a directory (or vice versa).
-		 * <p>
-		 * Default is {@code true} as this is usually the desired behavior.
-		 *
-		 * @param ok
-		 *            if true a file can replace a directory, or a directory can
-		 *            replace a file.
-		 * @return {@code this}
-		 * @since 4.2
-		 */
+		/// <summary>Configure if a file can replace a directory (or vice versa).</summary>
+		/// <param name="ok">
+		/// if true a file can replace a directory, or a directory can
+		///            replace a file.
+		/// </param>
+		/// <returns><c>this</c></returns>
+		/// <remarks>Default is <c>true</c> as this is usually the desired behavior.</remarks>
 		public virtual DirCacheEditor.PathEdit SetReplace(bool ok) {
 			replace = ok;
 			return this;
 		}
 
-		/*
-		 * Apply the update to a single cache entry matching the path.
-		 * <p>
-		 * After apply is invoked the entry is added to the output table, and
-		 * will be included in the new index.
-		 *
-		 * @param ent
-		 *            the entry being processed. All fields are zeroed out if
-		 *            the path is a new path in the index.
-		 */
+		/// <summary>Apply the update to a single cache entry matching the path.</summary>
+		/// <param name="ent">
+		/// the entry being processed. All fields are zeroed out if
+		///            the path is a new path in the index.
+		/// </param>
+		/// <remarks>
+		/// After apply is invoked the entry is added to the output table, and
+		/// will be included in the new index.
+		/// </remarks>
 		public abstract void Apply(DirCacheEntry ent);
 
 		public override string ToString() {
@@ -320,32 +302,24 @@ public class DirCacheEditor : BaseDirCacheEditor {
 		}
 	}
 
-	/*
-	 * Deletes a single file entry from the index.
-	 * <p>
-	 * This deletion command removes only a single file at the given location,
-	 * but removes multiple stages (if present) for that path. To remove a
-	 * complete subtree use {@link DeleteTree} instead.
-	 *
-	 * @see DeleteTree
-	 */
+	/// <summary>Deletes a single file entry from the index.</summary>
+	/// <seealso cref="DirCacheEditor.DeleteTree"/>
+	/// <remarks>
+	/// This deletion command removes only a single file at the given location,
+	/// but removes multiple stages (if present) for that path. To remove a
+	/// complete subtree use <see cref="DirCacheEditor.DeleteTree"/> instead.
+	/// </remarks>
 	public sealed class DeletePath : DirCacheEditor.PathEdit {
-		/*
-		 * Create a new deletion command by path name.
-		 *
-		 * @param entryPath
-		 *            path of the file within the repository.
-		 */
+		/// <summary>Create a new deletion command by path name.</summary>
+		/// <param name="entryPath">path of the file within the repository.</param>
 		public DeletePath(string entryPath) : base(entryPath) {
 		}
 
-		/*
-		 * Create a new deletion command for an existing entry instance.
-		 *
-		 * @param ent
-		 *            entry instance to remove. Only the path of this entry is
-		 *            actually considered during command evaluation.
-		 */
+		/// <summary>Create a new deletion command for an existing entry instance.</summary>
+		/// <param name="ent">
+		/// entry instance to remove. Only the path of this entry is
+		///            actually considered during command evaluation.
+		/// </param>
 		public DeletePath(DirCacheEntry ent) : base(ent) {
 		}
 
@@ -354,28 +328,25 @@ public class DirCacheEditor : BaseDirCacheEditor {
 		}
 	}
 
-	/*
-	 * Recursively deletes all paths under a subtree.
-	 * <p>
-	 * This deletion command is more generic than {@link DeletePath} as it can
-	 * remove all records which appear recursively under the same subtree.
-	 * Multiple stages are removed (if present) for any deleted entry.
-	 * <p>
-	 * This command will not remove a single file entry. To remove a single file
-	 * use {@link DeletePath}.
-	 *
-	 * @see DeletePath
-	 */
+	/// <summary>Recursively deletes all paths under a subtree.</summary>
+	/// <seealso cref="DirCacheEditor.DeletePath"/>
+	/// <remarks>
+	/// <para>
+	/// This deletion command is more generic than <see cref="DirCacheEditor.DeletePath"/> as it can
+	/// remove all records which appear recursively under the same subtree.
+	/// Multiple stages are removed (if present) for any deleted entry.
+	/// </para><para>
+	/// This command will not remove a single file entry. To remove a single file
+	/// use <see cref="DirCacheEditor.DeletePath"/>.</para>
+	/// </remarks>
 	public sealed class DeleteTree : DirCacheEditor.PathEdit {
-		/*
-		 * Create a new tree deletion command by path name.
-		 *
-		 * @param entryPath
-		 *            path of the subtree within the repository. If the path
-		 *            does not end with "/" a "/" is implicitly added to ensure
-		 *            only the subtree's contents are matched by the command.
-		 *            The special case "" (not "/"!) deletes all entries.
-		 */
+		/// <summary>Create a new tree deletion command by path name.</summary>
+		/// <param name="entryPath">
+		/// path of the subtree within the repository. If the path
+		///            does not end with "/" a "/" is implicitly added to ensure
+		///            only the subtree's contents are matched by the command.
+		///            The special case "" (not "/"!) deletes all entries.
+		/// </param>
 		public DeleteTree(string entryPath) : base(entryPath.IsEmpty() || entryPath[entryPath.Length - 1] == '/' ? entryPath : entryPath + '/') {
 		}
 

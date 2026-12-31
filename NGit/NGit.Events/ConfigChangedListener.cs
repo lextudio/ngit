@@ -11,16 +11,10 @@ namespace NGit.Events;
 
 using Sharpen;
 
-/*
- * Receives {@link org.eclipse.jgit.events.ConfigChangedEvent}s.
- */
+/// <summary>Receives <see cref="ConfigChangedEvent"/>s.</summary>
 public interface ConfigChangedListener : RepositoryListener {
-	/*
-	 * Invoked when any change is made to the configuration.
-	 *
-	 * @param event
-	 *            information about the changes.
-	 */
+	/// <summary>Invoked when any change is made to the configuration.</summary>
+	/// <param name="event">information about the changes.</param>
 	void OnConfigChanged(ConfigChangedEvent @event);
 }
 

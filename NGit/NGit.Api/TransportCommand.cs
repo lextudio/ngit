@@ -13,103 +13,79 @@ using Sharpen;
 using CredentialsProvider = NGit.Transport.CredentialsProvider;
 using Transport = NGit.Transport.Transport;
 
-/*
- * Base class for commands that use a
- * {@link org.eclipse.jgit.transport.Transport} during execution.
- * <p>
- * This class provides standard configuration of a transport for options such as
- * a {@link org.eclipse.jgit.transport.CredentialsProvider}, a timeout, and a
- * {@link org.eclipse.jgit.api.TransportConfigCallback}.
- *
- * @param <C>
- *            concrete type of this {@code GitCommand}
- * @param <T>
- *            the return type of the {@code GitCommand}'s {@code call()} method
- */
+/// <summary>
+/// Base class for commands that use a
+/// <see cref="Transport"/> during execution.
+/// </summary>
+/// <typeparam name="C">concrete type of this <c>GitCommand</c></typeparam>
+/// <typeparam name="T">the return type of the <c>GitCommand</c>'s <c>call()</c> method</typeparam>
+/// <remarks>
+/// This class provides standard configuration of a transport for options such as
+/// a <see cref="CredentialsProvider"/>, a timeout, and a
+/// <see cref="TransportConfigCallback"/>.
+/// </remarks>
 public abstract class TransportCommand<C, T> : GitCommand<T> where C : GitCommand<T> {
-	/*
-	 * Configured credentials provider
-	 */
+	/// <summary>Configured credentials provider</summary>
 	protected internal CredentialsProvider credentialsProvider;
 
-	/*
-	 * Configured transport timeout
-	 */
+	/// <summary>Configured transport timeout</summary>
 	protected internal int timeout;
 
-	/*
-	 * Configured callback for transport configuration
-	 */
+	/// <summary>Configured callback for transport configuration</summary>
 	protected internal TransportConfigCallback transportConfigCallback;
 
-	/*
-	 * <p>Constructor for TransportCommand.</p>
-	 *
-	 * @param repo a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Constructor for TransportCommand.</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	protected internal TransportCommand(global::NGit.Repository repo) : base(repo) {
 		SetCredentialsProvider(CredentialsProvider.GetDefault());
 	}
 
-	/*
-	 * Set the <code>credentialsProvider</code>.
-	 *
-	 * @param credentialsProvider
-	 *            the {@link org.eclipse.jgit.transport.CredentialsProvider} to
-	 *            use
-	 * @return {@code this}
-	 */
+	/// <summary>Set the <c>credentialsProvider</c>.</summary>
+	/// <param name="credentialsProvider">
+	/// the <see cref="CredentialsProvider"/> to
+	///            use
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual C SetCredentialsProvider(CredentialsProvider credentialsProvider) {
 		this.credentialsProvider = credentialsProvider;
 		return Self();
 	}
 
-	/*
-	 * Set <code>timeout</code>.
-	 *
-	 * @param timeout
-	 *            the timeout (in seconds) used for the transport step
-	 * @return {@code this}
-	 */
+	/// <summary>Set <c>timeout</c>.</summary>
+	/// <param name="timeout">the timeout (in seconds) used for the transport step</param>
+	/// <returns><c>this</c></returns>
 	public virtual C SetTimeout(int timeout) {
 		this.timeout = timeout;
 		return Self();
 	}
 
-	/*
-	 * Set the <code>TransportConfigCallback</code>.
-	 *
-	 * @param transportConfigCallback
-	 *            if set, the callback will be invoked after the
-	 *            {@link org.eclipse.jgit.transport.Transport} has created, but
-	 *            before the {@link org.eclipse.jgit.transport.Transport} is
-	 *            used. The callback can use this opportunity to set additional
-	 *            type-specific configuration on the
-	 *            {@link org.eclipse.jgit.transport.Transport} instance.
-	 * @return {@code this}
-	 */
+	/// <summary>Set the <c>TransportConfigCallback</c>.</summary>
+	/// <param name="transportConfigCallback">
+	/// if set, the callback will be invoked after the
+	///            <see cref="Transport"/> has created, but
+	///            before the <see cref="Transport"/> is
+	///            used. The callback can use this opportunity to set additional
+	///            type-specific configuration on the
+	///            <see cref="Transport"/> instance.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual C SetTransportConfigCallback(TransportConfigCallback transportConfigCallback) {
 		this.transportConfigCallback = transportConfigCallback;
 		return Self();
 	}
 
-	/*
-	 * Return this command cast to {@code C}
-	 *
-	 * @return {@code this} cast to {@code C}
-	 */
+	/// <summary>Return this command cast to <c>C</c></summary>
+	/// <returns><c>this</c> cast to <c>C</c></returns>
 	protected internal C Self() {
 		return (C)(object)this;
 	}
 
-	/*
-	 * Configure transport with credentials provider, timeout, and config
-	 * callback
-	 *
-	 * @param transport
-	 *            a {@link org.eclipse.jgit.transport.Transport} object.
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Configure transport with credentials provider, timeout, and config
+	/// callback
+	/// </summary>
+	/// <param name="transport">a <see cref="Transport"/> object.</param>
+	/// <returns><c>this</c></returns>
 	protected internal virtual C Configure(Transport transport) {
 		if (credentialsProvider != null) {
 			transport.CredentialsProvider = credentialsProvider;
@@ -121,14 +97,12 @@ public abstract class TransportCommand<C, T> : GitCommand<T> where C : GitComman
 		return Self();
 	}
 
-	/*
-	 * Configure a child command with the current configuration set in
-	 * {@code this} command
-	 *
-	 * @param childCommand
-	 *            a {@link org.eclipse.jgit.api.TransportCommand} object.
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Configure a child command with the current configuration set in
+	/// <c>this</c> command
+	/// </summary>
+	/// <param name="childCommand">a <see cref="TransportCommand{C,T}"/> object.</param>
+	/// <returns><c>this</c></returns>
 	protected internal virtual C Configure<D, U>(TransportCommand<D, U> childCommand) where D : GitCommand<U> {
 		childCommand.SetCredentialsProvider(credentialsProvider);
 		childCommand.SetTimeout(timeout);

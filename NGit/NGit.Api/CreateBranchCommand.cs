@@ -25,13 +25,8 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using StoredConfig = NGit.StoredConfig;
 
-/*
- * Used to create a local branch.
- *
- * @see <a
- *      href="http://www.kernel.org/pub/software/scm/git/docs/git-branch.html"
- *      >Git documentation about Branch</a>
- */
+/// <summary>Used to create a local branch.</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-branch.html"/>
 public class CreateBranchCommand : GitCommand<Ref> {
 	private string name;
 
@@ -43,25 +38,18 @@ public class CreateBranchCommand : GitCommand<Ref> {
 
 	private RevCommit startCommit;
 
-	/*
-	 * The modes available for setting up the upstream configuration
-	 * (corresponding to the --set-upstream, --track, --no-track options
-	 *
-	 */
+	/// <summary>
+	/// The modes available for setting up the upstream configuration
+	/// (corresponding to the --set-upstream, --track, --no-track options
+	/// </summary>
 	public class SetupUpstreamMode : Sharpen.Enum {
-		/*
-		 * Corresponds to the --track option
-		 */
+		/// <summary>Corresponds to the --track option</summary>
 		public static readonly SetupUpstreamMode TRACK = (SetupUpstreamMode)new SetupUpstreamMode().Init("TRACK", 0);
 
-		/*
-		 * Corresponds to the --no-track option
-		 */
+		/// <summary>Corresponds to the --no-track option</summary>
 		public static readonly SetupUpstreamMode NOTRACK = (SetupUpstreamMode)new SetupUpstreamMode().Init("NOTRACK", 1);
 
-		/*
-		 * Corresponds to the --set-upstream option
-		 */
+		/// <summary>Corresponds to the --set-upstream option</summary>
 		public static readonly SetupUpstreamMode SET_UPSTREAM = (SetupUpstreamMode)new SetupUpstreamMode().Init("SET_UPSTREAM", 2);
 
 		private static readonly SetupUpstreamMode[] values_ = { TRACK, NOTRACK, SET_UPSTREAM };
@@ -75,12 +63,8 @@ public class CreateBranchCommand : GitCommand<Ref> {
 		}
 	}
 
-	/*
-	 * Constructor for CreateBranchCommand
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for CreateBranchCommand</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal CreateBranchCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
@@ -249,15 +233,9 @@ public class CreateBranchCommand : GitCommand<Ref> {
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Check if the given branch name is valid
-	 *
-	 * @param branchName
-	 *            branch name to check
-	 * @return {@code true} if the branch name is valid
-	 *
-	 * @since 5.0
-	 */
+	/// <summary>Check if the given branch name is valid</summary>
+	/// <param name="branchName">branch name to check</param>
+	/// <returns><c>true</c> if the branch name is valid</returns>
 	public static bool IsValidBranchName(string branchName) {
 		if (Constants.HEAD.Equals(branchName)) {
 			return false;
@@ -266,43 +244,35 @@ public class CreateBranchCommand : GitCommand<Ref> {
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Set the name of the new branch
-	 *
-	 * @param name
-	 *            the name of the new branch
-	 * @return this instance
-	 */
+	/// <summary>Set the name of the new branch</summary>
+	/// <param name="name">the name of the new branch</param>
+	/// <returns>this instance</returns>
 	public virtual CreateBranchCommand SetName(string name) {
 		CheckCallable();
 		this.name = name;
 		return this;
 	}
 
-	/*
-	 * Set whether to create the branch forcefully
-	 *
-	 * @param force
-	 *            if <code>true</code> and the branch with the given name
-	 *            already exists, the start-point of an existing branch will be
-	 *            set to a new start-point; if false, the existing branch will
-	 *            not be changed
-	 * @return this instance
-	 */
+	/// <summary>Set whether to create the branch forcefully</summary>
+	/// <param name="force">
+	/// if <c>true</c> and the branch with the given name
+	///            already exists, the start-point of an existing branch will be
+	///            set to a new start-point; if false, the existing branch will
+	///            not be changed
+	/// </param>
+	/// <returns>this instance</returns>
 	public virtual CreateBranchCommand SetForce(bool force) {
 		CheckCallable();
 		this.force = force;
 		return this;
 	}
 
-	/*
-	 * Set the start point
-	 *
-	 * @param startPoint
-	 *            corresponds to the start-point option; if <code>null</code>,
-	 *            the current HEAD will be used
-	 * @return this instance
-	 */
+	/// <summary>Set the start point</summary>
+	/// <param name="startPoint">
+	/// corresponds to the start-point option; if <c>null</c>,
+	///            the current HEAD will be used
+	/// </param>
+	/// <returns>this instance</returns>
 	public virtual CreateBranchCommand SetStartPoint(string startPoint) {
 		CheckCallable();
 		this.startPoint = startPoint;
@@ -310,14 +280,12 @@ public class CreateBranchCommand : GitCommand<Ref> {
 		return this;
 	}
 
-	/*
-	 * Set the start point
-	 *
-	 * @param startPoint
-	 *            corresponds to the start-point option; if <code>null</code>,
-	 *            the current HEAD will be used
-	 * @return this instance
-	 */
+	/// <summary>Set the start point</summary>
+	/// <param name="startPoint">
+	/// corresponds to the start-point option; if <c>null</c>,
+	///            the current HEAD will be used
+	/// </param>
+	/// <returns>this instance</returns>
 	public virtual CreateBranchCommand SetStartPoint(RevCommit startPoint) {
 		CheckCallable();
 		this.startCommit = startPoint;
@@ -325,14 +293,12 @@ public class CreateBranchCommand : GitCommand<Ref> {
 		return this;
 	}
 
-	/*
-	 * Set the upstream mode
-	 *
-	 * @param mode
-	 *            corresponds to the --track/--no-track/--set-upstream options;
-	 *            may be <code>null</code>
-	 * @return this instance
-	 */
+	/// <summary>Set the upstream mode</summary>
+	/// <param name="mode">
+	/// corresponds to the --track/--no-track/--set-upstream options;
+	///            may be <c>null</c>
+	/// </param>
+	/// <returns>this instance</returns>
 	public virtual CreateBranchCommand SetUpstreamMode(CreateBranchCommand.SetupUpstreamMode mode) {
 		CheckCallable();
 		this.upstreamMode = mode;

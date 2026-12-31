@@ -15,37 +15,32 @@ using FileRepository = NGit.Internal.Storage.File.FileRepository;
 using Repository = NGit.Repository;
 using RepositoryNotFoundException = NGit.Errors.RepositoryNotFoundException;
 
-/*
- * Constructs a {@link org.eclipse.jgit.internal.storage.file.FileRepository}.
- * <p>
- * Applications must set one of {@link #setGitDir(File)} or
- * {@link #setWorkTree(File)}, or use {@link #readEnvironment()} or
- * {@link #findGitDir()} in order to configure the minimum property set
- * necessary to open a repository.
- * <p>
- * Single repository applications trying to be compatible with other Git
- * implementations are encouraged to use a model such as:
- *
- * <pre>
- * new FileRepositoryBuilder() //
- * 		.setGitDir(gitDirArgument) // --git-dir if supplied, no-op if null
- * 		.readEnvironment() // scan environment GIT_* variables
- * 		.findGitDir() // scan up the file system tree
- * 		.build()
- * </pre>
- */
+/// <summary>Constructs a <see cref="FileRepository"/>.</summary>
+/// <remarks>
+/// <para>
+/// Applications must set one of <see cref="BaseRepositoryBuilder.SetGitDir"/> or
+/// <see cref="BaseRepositoryBuilder.SetWorkTree"/>, or use <see cref="BaseRepositoryBuilder.ReadEnvironment"/> or
+/// <see cref="BaseRepositoryBuilder.FindGitDir"/> in order to configure the minimum property set
+/// necessary to open a repository.
+/// </para><para>
+/// Single repository applications trying to be compatible with other Git
+/// implementations are encouraged to use a model such as:
+///
+/// <code>
+/// new FileRepositoryBuilder() //
+/// 		.setGitDir(gitDirArgument) // --git-dir if supplied, no-op if null
+/// 		.readEnvironment() // scan environment GIT_* variables
+/// 		.findGitDir() // scan up the file system tree
+/// 		.build()
+/// </code></para>
+/// </remarks>
 public class FileRepositoryBuilder : BaseRepositoryBuilder {
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Create a repository matching the configuration in this builder.
-	 * <p>
-	 * If an option was not set, the build method will try to default the option
-	 * based on other options. If insufficient information is available, an
-	 * exception is thrown to the caller.
-	 *
-	 * @since 3.0
-	 */
+	/// <summary>Create a repository matching the configuration in this builder.</summary>
+	/// <remarks>
+	/// If an option was not set, the build method will try to default the option
+	/// based on other options. If insufficient information is available, an
+	/// exception is thrown to the caller.
+	/// </remarks>
 	public override Repository Build() {
 		FileRepository repo = new FileRepository(Setup());
 		if (IsMustExist && !repo.ObjectDatabase.Exists()) {
@@ -54,18 +49,16 @@ public class FileRepositoryBuilder : BaseRepositoryBuilder {
 		return repo;
 	}
 
-	/*
-	 * Convenience factory method to construct a
-	 * {@link org.eclipse.jgit.internal.storage.file.FileRepository}.
-	 *
-	 * @param gitDir
-	 *            {@code GIT_DIR}, the repository meta directory.
-	 * @return a repository matching this configuration.
-	 * @throws java.io.IOException
-	 *             the repository could not be accessed to configure the rest of
-	 *             the builder's parameters.
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// Convenience factory method to construct a
+	/// <see cref="FileRepository"/>.
+	/// </summary>
+	/// <param name="gitDir"><c>GIT_DIR</c>, the repository meta directory.</param>
+	/// <returns>a repository matching this configuration.</returns>
+	/// <exception cref="System.IO.IOException">
+	/// the repository could not be accessed to configure the rest of
+	///             the builder's parameters.
+	/// </exception>
 	public static Repository Create(File gitDir) {
 		return (new FileRepositoryBuilder()).SetGitDir(gitDir).ReadEnvironment().Build();
 	}

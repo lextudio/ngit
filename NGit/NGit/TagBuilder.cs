@@ -16,17 +16,19 @@ using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using References = NGit.Util.References;
 using RevObject = NGit.Revwalk.RevObject;
+using RevTag = NGit.Revwalk.RevTag;
+using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Mutable builder to construct an annotated tag recording a project state.
- *
- * Applications should use this object when they need to manually construct a
- * tag and want precise control over its fields.
- *
- * To read a tag object, construct a {@link org.eclipse.jgit.revwalk.RevWalk}
- * and obtain a {@link org.eclipse.jgit.revwalk.RevTag} instance by calling
- * {@link org.eclipse.jgit.revwalk.RevWalk#parseTag(AnyObjectId)}.
- */
+/// <summary>
+/// Mutable builder to construct an annotated tag recording a project state.
+///
+/// Applications should use this object when they need to manually construct a
+/// tag and want precise control over its fields.
+///
+/// To read a tag object, construct a <see cref="RevWalk"/>
+/// and obtain a <see cref="RevTag"/> instance by calling
+/// <see cref="RevWalk.ParseTag"/>.
+/// </summary>
 public class TagBuilder : ObjectBuilder {
 	private static readonly byte[] hobject = Constants.EncodeASCII("object");
 
@@ -46,91 +48,55 @@ public class TagBuilder : ObjectBuilder {
 
 	private string tag;
 
-	/*
-	 * Get the type of object this tag refers to.
-	 *
-	 * @return the type of object this tag refers to.
-	 */
+	/// <summary>Get the type of object this tag refers to.</summary>
+	/// <value>the type of object this tag refers to.</value>
 	public virtual int ObjectType => type;
 
-	/*
-	 * Get the object this tag refers to.
-	 *
-	 * @return the object this tag refers to.
-	 */
+	/// <summary>Get the object this tag refers to.</summary>
+	/// <value>the object this tag refers to.</value>
 	public virtual global::NGit.ObjectId ObjectId => @object;
 
-	/*
-	 * Set the object this tag refers to, and its type.
-	 *
-	 * @param obj
-	 *            the object.
-	 * @param objType
-	 *            the type of {@code obj}. Must be a valid type code.
-	 */
+	/// <summary>Set the object this tag refers to, and its type.</summary>
+	/// <param name="obj">the object.</param>
+	/// <param name="objType">the type of <c>obj</c>. Must be a valid type code.</param>
 	public virtual void SetObjectId(AnyObjectId obj, int objType) {
 		@object = obj.Copy();
 		type = objType;
 	}
 
-	/*
-	 * Set the object this tag refers to, and infer its type.
-	 *
-	 * @param obj
-	 *            the object the tag will refer to.
-	 */
+	/// <summary>Set the object this tag refers to, and infer its type.</summary>
+	/// <param name="obj">the object the tag will refer to.</param>
 	public virtual void SetObjectId(RevObject obj) {
 		SetObjectId(obj, obj.Type);
 	}
 
-	/*
-	 * Get short name of the tag (no {@code refs/tags/} prefix).
-	 *
-	 * @return short name of the tag (no {@code refs/tags/} prefix).
-	 */
+	/// <summary>Get short name of the tag (no <c>refs/tags/</c> prefix).</summary>
+	/// <value>short name of the tag (no <c>refs/tags/</c> prefix).</value>
 	public virtual string Tag {
 		get {
 			return tag;
 		}
-		/*
-		 * Set the name of this tag.
-		 *
-		 * @param shortName
-		 *            new short name of the tag. This short name should not start
-		 *            with {@code refs/} as typically a tag is stored under the
-		 *            reference derived from {@code "refs/tags/" + getTag()}.
-		 */
 		set {
 			this.tag = value;
 		}
 	}
 
-	/*
-	 * Get creator of this tag.
-	 *
-	 * @return creator of this tag. May be null.
-	 */
+	/// <summary>Get creator of this tag.</summary>
+	/// <value>creator of this tag. May be null.</value>
 	public virtual PersonIdent Tagger {
 		get {
 			return Author;
 		}
-		/*
-		 * Set the creator of this tag.
-		 *
-		 * @param taggerIdent
-		 *            the creator. May be null.
-		 */
 		set {
 			Author = value;
 		}
 	}
 
-	/*
-	 * Format this builder's state as an annotated tag object.
-	 *
-	 * @return this object in the canonical annotated tag format, suitable for
-	 *         storage in a repository.
-	 */
+	/// <summary>Format this builder's state as an annotated tag object.</summary>
+	/// <returns>
+	/// this object in the canonical annotated tag format, suitable for
+	///         storage in a repository.
+	/// </returns>
 	public override byte[] Build() {
 		ByteArrayOutputStream os = new ByteArrayOutputStream();
 		try {

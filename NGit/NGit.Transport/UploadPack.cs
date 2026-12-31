@@ -43,40 +43,35 @@ using RevTag = NGit.Revwalk.RevTag;
 using TimeoutInputStream = NGit.Util.Io.TimeoutInputStream;
 using TimeoutOutputStream = NGit.Util.Io.TimeoutOutputStream;
 
-/*
- * Implements the server side of a fetch connection, transmitting objects.
- */
+/// <summary>Implements the server side of a fetch connection, transmitting objects.</summary>
 public class UploadPack : Closeable {
-	/* Policy the server uses to validate client requests */
+	/// <summary>Policy the server uses to validate client requests</summary>
 	public class RequestPolicy : Sharpen.Enum {
-		/* Client may only ask for objects the server advertised a reference for. */
+		/// <summary>Client may only ask for objects the server advertised a reference for.</summary>
 		public static readonly RequestPolicy ADVERTISED = (RequestPolicy)new RequestPolicy(0x08).Init("ADVERTISED", 0);
 
-		/*
-		 * Client may ask for any commit reachable from a reference advertised by
-		 * the server.
-		 */
+		/// <summary>
+		/// Client may ask for any commit reachable from a reference advertised by
+		/// the server.
+		/// </summary>
 		public static readonly RequestPolicy REACHABLE_COMMIT = (RequestPolicy)new RequestPolicy(0x02).Init("REACHABLE_COMMIT", 1);
 
-		/*
-		 * Client may ask for objects that are the tip of any reference, even if not
-		 * advertised.
-		 * <p>
-		 * This may happen, for example, when a custom {@link RefFilter} is set.
-		 *
-		 * @since 3.1
-		 */
+		/// <summary>
+		/// Client may ask for objects that are the tip of any reference, even if not
+		/// advertised.
+		/// </summary>
+		/// <remarks>
+		/// This may happen, for example, when a custom <see cref="global::NGit.Transport.RefFilter"/> is set.
+		/// </remarks>
 		public static readonly RequestPolicy TIP = (RequestPolicy)new RequestPolicy(0x01).Init("TIP", 2);
 
-		/*
-		 * Client may ask for any commit reachable from any reference, even if that
-		 * reference wasn't advertised, implies REACHABLE_COMMIT and TIP.
-		 *
-		 * @since 3.1
-		 */
+		/// <summary>
+		/// Client may ask for any commit reachable from any reference, even if that
+		/// reference wasn't advertised, implies REACHABLE_COMMIT and TIP.
+		/// </summary>
 		public static readonly RequestPolicy REACHABLE_COMMIT_TIP = (RequestPolicy)new RequestPolicy(0x03).Init("REACHABLE_COMMIT_TIP", 3);
 
-		/* Client may ask for any SHA-1 in the repository, implies REACHABLE_COMMIT_TIP. */
+		/// <summary>Client may ask for any SHA-1 in the repository, implies REACHABLE_COMMIT_TIP.</summary>
 		public static readonly RequestPolicy ANY = (RequestPolicy)new RequestPolicy(0x07).Init("ANY", 4);
 
 		private static readonly RequestPolicy[] values_ = { ADVERTISED, REACHABLE_COMMIT, TIP, REACHABLE_COMMIT_TIP, ANY };
@@ -95,61 +90,43 @@ public class UploadPack : Closeable {
 			this.bitmask = bitmask;
 		}
 
-		/*
-		 * Check if the current policy implies another, based on its bitmask.
-		 *
-		 * @param implied
-		 *            the implied policy based on its bitmask.
-		 * @return true if the policy is implied.
-		 * @since 6.10.1
-		 */
+		/// <summary>Check if the current policy implies another, based on its bitmask.</summary>
+		/// <param name="implied">the implied policy based on its bitmask.</param>
+		/// <returns>true if the policy is implied.</returns>
 		public virtual bool Implies(UploadPack.RequestPolicy implied) {
 			return (bitmask & implied.bitmask) != 0;
 		}
 	}
 
-	/*
-	 * Validator for client requests.
-	 *
-	 * @since 3.1
-	 */
+	/// <summary>Validator for client requests.</summary>
 	public interface RequestValidator {
-		/*
-		 * Check a list of client wants against the request policy.
-		 *
-		 * @param up
-		 *            {@link UploadPack} instance.
-		 * @param wants
-		 *            objects the client requested that were not advertised.
-		 *
-		 * @throws PackProtocolException
-		 *            if one or more wants is not valid.
-		 * @throws IOException
-		 *            if a low-level exception occurred.
-		 * @since 3.1
-		 */
+		/// <summary>Check a list of client wants against the request policy.</summary>
+		/// <param name="up"><see cref="UploadPack"/> instance.</param>
+		/// <param name="wants">objects the client requested that were not advertised.</param>
+		/// <exception cref="PackProtocolException">if one or more wants is not valid.</exception>
+		/// <exception cref="System.IO.IOException">if a low-level exception occurred.</exception>
 		void CheckWants(UploadPack up, List<ObjectId> wants);
 
-		/*
-		 * Returns whether this validator requires {@link UploadPack} to compute
-		 * the set of advertised references before validating wants.
-		 *
-		 * <p>
-		 * Validators that only permit objects reachable from advertised
-		 * references (such as {@link AdvertisedRequestValidator} and
-		 * {@link ReachableCommitRequestValidator}) return {@code true}.
-		 * Validators that may permit unadvertised objects (such as
-		 * {@link TipRequestValidator},
-		 * {@link ReachableCommitTipRequestValidator}, and
-		 * {@link AnyRequestValidator}) return {@code false}, allowing
-		 * {@link UploadPack} to avoid loading the full reference advertisement
-		 * when it is not needed.
-		 *
-		 * @return {@code true} if advertised references must be computed for
-		 *         validation (default); {@code false} if this validator does
-		 *         not depend on advertised references.
-		 * @since 8.0
-		 */
+		/// <summary>
+		/// Returns whether this validator requires <see cref="UploadPack"/> to compute
+		/// the set of advertised references before validating wants.
+		/// </summary>
+		/// <returns>
+		/// <c>true</c> if advertised references must be computed for
+		///         validation (default); <c>false</c> if this validator does
+		///         not depend on advertised references.
+		/// </returns>
+		/// <remarks>
+		/// Validators that only permit objects reachable from advertised
+		/// references (such as <see cref="UploadPack.AdvertisedRequestValidator"/> and
+		/// <see cref="UploadPack.ReachableCommitRequestValidator"/>) return <c>true</c>.
+		/// Validators that may permit unadvertised objects (such as
+		/// <see cref="UploadPack.TipRequestValidator"/>,
+		/// <see cref="UploadPack.ReachableCommitTipRequestValidator"/>, and
+		/// <see cref="UploadPack.AnyRequestValidator"/>) return <c>false</c>, allowing
+		/// <see cref="UploadPack"/> to avoid loading the full reference advertisement
+		/// when it is not needed.
+		/// </remarks>
 		bool RequiresAdvertisedRefs() {
 			return true;
 		}
@@ -161,13 +138,11 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * {@link java.util.function.Consumer} doesn't allow throwing checked
-	 * exceptions. Define our own to propagate IOExceptions.
-	 *
-	 * @param <R>
-	 *            input argument
-	 */
+	/// <summary>
+	/// <c>java.util.function.Consumer</c> doesn't allow throwing checked
+	/// exceptions. Define our own to propagate IOExceptions.
+	/// </summary>
+	/// <typeparam name="R">input argument</typeparam>
 	internal interface IOConsumer<R> {
 		void Accept(R t);
 	}
@@ -178,41 +153,41 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/* Database we read the objects from. */
+	/// <summary>Database we read the objects from.</summary>
 	private readonly global::NGit.Repository db;
 
-	/* Revision traversal support over {@link #db}. */
+	/// <summary>Revision traversal support over <c>db</c>.</summary>
 	private readonly global::NGit.Revwalk.RevWalk walk;
 
-	/* Configuration to pass into the PackWriter. */
+	/// <summary>Configuration to pass into the PackWriter.</summary>
 	private PackConfig packConfig;
 
-	/* Configuration for various transfer options. */
+	/// <summary>Configuration for various transfer options.</summary>
 	private TransferConfig transferConfig;
 
-	/* Timeout in seconds to wait for client interaction. */
+	/// <summary>Timeout in seconds to wait for client interaction.</summary>
 	private int timeout;
 
-	/*
-	 * Is the client connection a bi-directional socket or pipe?
-	 * <p>
-	 * If true, this class assumes it can perform multiple read and write cycles
-	 * with the client over the input and output streams. This matches the
-	 * functionality available with a standard TCP/IP connection, or a local
-	 * operating system or in-memory pipe.
-	 * <p>
-	 * If false, this class runs in a read everything then output results mode,
-	 * making it suitable for single round-trip systems RPCs such as HTTP.
-	 */
+	/// <summary>Is the client connection a bi-directional socket or pipe?</summary>
+	/// <remarks>
+	/// <para>
+	/// If true, this class assumes it can perform multiple read and write cycles
+	/// with the client over the input and output streams. This matches the
+	/// functionality available with a standard TCP/IP connection, or a local
+	/// operating system or in-memory pipe.
+	/// </para><para>
+	/// If false, this class runs in a read everything then output results mode,
+	/// making it suitable for single round-trip systems RPCs such as HTTP.</para>
+	/// </remarks>
 	private bool biDirectionalPipe = true;
 
-	/* Timer to manage {@link #timeout}. */
+	/// <summary>Timer to manage <c>timeout</c>.</summary>
 	private InterruptTimer timer;
 
-	/*
-	 * Whether the client requested to use protocol V2 through a side
-	 * channel (such as the Git-Protocol HTTP header).
-	 */
+	/// <summary>
+	/// Whether the client requested to use protocol V2 through a side
+	/// channel (such as the Git-Protocol HTTP header).
+	/// </summary>
 	private bool clientRequestedV2;
 
 	private InputStream rawIn;
@@ -225,63 +200,63 @@ public class UploadPack : Closeable {
 
 	private UploadPack.ErrorWriter errOut;
 
-	/*
-	 * Refs eligible for advertising to the client, set using
-	 * {@link #setAdvertisedRefs}.
-	 */
+	/// <summary>
+	/// Refs eligible for advertising to the client, set using
+	/// <see cref="UploadPack.SetAdvertisedRefs"/>.
+	/// </summary>
 	private Map<string, Ref> refs;
 
-	/* Hook used while processing Git protocol v2 requests. */
+	/// <summary>Hook used while processing Git protocol v2 requests.</summary>
 	private global::NGit.Transport.ProtocolV2Hook protocolV2Hook = global::NGit.Transport.ProtocolV2Hook.DEFAULT;
 
-	/* Hook used while advertising the refs to the client. */
+	/// <summary>Hook used while advertising the refs to the client.</summary>
 	private global::NGit.Transport.AdvertiseRefsHook advertiseRefsHook = global::NGit.Transport.AdvertiseRefsHook.DEFAULT;
 
-	/* Whether the {@link #advertiseRefsHook} has been invoked. */
+	/// <summary>Whether the <c>advertiseRefsHook</c> has been invoked.</summary>
 	private bool advertiseRefsHookCalled;
 
-	/* Filter used while advertising the refs to the client. */
+	/// <summary>Filter used while advertising the refs to the client.</summary>
 	private global::NGit.Transport.RefFilter refFilter = global::NGit.Transport.RefFilter.DEFAULT;
 
-	/* Hook handling the various upload phases. */
+	/// <summary>Hook handling the various upload phases.</summary>
 	private global::NGit.Transport.PreUploadHook preUploadHook = global::NGit.Transport.PreUploadHook.NULL;
 
-	/* Hook for taking post upload actions. */
+	/// <summary>Hook for taking post upload actions.</summary>
 	private global::NGit.Transport.PostUploadHook postUploadHook = global::NGit.Transport.PostUploadHook.NULL;
 
-	/* Caller user agent */
+	/// <summary>Caller user agent</summary>
 	internal string userAgent;
 
-	/* Raw ObjectIds the client has asked for, before validating them. */
+	/// <summary>Raw ObjectIds the client has asked for, before validating them.</summary>
 	private Set<ObjectId> wantIds = new HashSet<ObjectId>();
 
-	/* Objects the client wants to obtain. */
+	/// <summary>Objects the client wants to obtain.</summary>
 	private readonly Set<RevObject> wantAll = new HashSet<RevObject>();
 
-	/* Objects on both sides, these don't have to be sent. */
+	/// <summary>Objects on both sides, these don't have to be sent.</summary>
 	private readonly Set<RevObject> commonBase = new HashSet<RevObject>();
 
-	/* Commit time of the oldest common commit, in seconds. */
+	/// <summary>Commit time of the oldest common commit, in seconds.</summary>
 	private int oldestTime;
 
-	/* null if {@link #commonBase} should be examined again. */
+	/// <summary>null if <c>commonBase</c> should be examined again.</summary>
 	private bool? okToGiveUp;
 
 	private bool sentReady;
 
-	/* Objects we sent in our advertisement list. */
+	/// <summary>Objects we sent in our advertisement list.</summary>
 	private Set<ObjectId> advertised;
 
-	/* Marked on objects the client has asked us to give them. */
+	/// <summary>Marked on objects the client has asked us to give them.</summary>
 	private readonly RevFlag WANT;
 
-	/* Marked on objects both we and the client have. */
+	/// <summary>Marked on objects both we and the client have.</summary>
 	private readonly RevFlag PEER_HAS;
 
-	/* Marked on objects in {@link #commonBase}. */
+	/// <summary>Marked on objects in <c>commonBase</c>.</summary>
 	private readonly RevFlag COMMON;
 
-	/* Objects where we found a path from the want list to a common base. */
+	/// <summary>Objects where we found a path from the want list to a common base.</summary>
 	private readonly RevFlag SATISFIED;
 
 	private readonly RevFlagSet SAVE;
@@ -294,23 +269,18 @@ public class UploadPack : Closeable {
 
 	private PackStatistics statistics;
 
-	/*
-	 * Request this instance is handling.
-	 *
-	 * We need to keep a reference to it for {@link PreUploadHook pre upload
-	 * hooks}. They receive a reference this instance and invoke methods like
-	 * getDepth() to get information about the request.
-	 */
+	/// <summary>
+	/// Request this instance is handling.
+	///
+	/// We need to keep a reference to it for <see cref="global::NGit.Transport.PreUploadHook">pre upload hooks</see>. They receive a reference this instance and invoke methods like
+	/// getDepth() to get information about the request.
+	/// </summary>
 	private FetchRequest currentRequest;
 
 	private CachedPackUriProvider cachedPackUriProvider;
 
-	/*
-	 * Create a new pack upload for an open repository.
-	 *
-	 * @param copyFrom
-	 *            the source repository.
-	 */
+	/// <summary>Create a new pack upload for an open repository.</summary>
+	/// <param name="copyFrom">the source repository.</param>
 	public UploadPack(global::NGit.Repository copyFrom) {
 		Init_();
 		db = copyFrom;
@@ -333,43 +303,35 @@ public class UploadPack : Closeable {
 		SetTransferConfig(null);
 	}
 
-	/*
-	 * Get the repository this upload is reading from.
-	 *
-	 * @return the repository this upload is reading from.
-	 */
+	/// <summary>Get the repository this upload is reading from.</summary>
+	/// <value>the repository this upload is reading from.</value>
 	public global::NGit.Repository Repository => db;
 
-	/*
-	 * Get the RevWalk instance used by this connection.
-	 *
-	 * @return the RevWalk instance used by this connection.
-	 */
+	/// <summary>Get the RevWalk instance used by this connection.</summary>
+	/// <value>the RevWalk instance used by this connection.</value>
 	public global::NGit.Revwalk.RevWalk RevWalk => walk;
 
-	/*
-	 * Get refs which were advertised to the client.
-	 *
-	 * @return all refs which were advertised to the client. Only valid during
-	 *         the negotiation phase. Will return {@code null} if
-	 *         {@link #setAdvertisedRefs(Map)} has not been called yet or if
-	 *         {@code #sendPack()} has been called.
-	 */
+	/// <summary>Get refs which were advertised to the client.</summary>
+	/// <value>
+	/// all refs which were advertised to the client. Only valid during
+	///         the negotiation phase. Will return <c>null</c> if
+	///         <see cref="UploadPack.SetAdvertisedRefs"/> has not been called yet or if
+	///         <c>#sendPack()</c> has been called.
+	/// </value>
 	public Map<string, Ref> AdvertisedRefs => refs;
 
-	/*
-	 * Set the refs advertised by this UploadPack.
-	 * <p>
-	 * Intended to be called from a
-	 * {@link org.eclipse.jgit.transport.PreUploadHook}.
-	 *
-	 * @param allRefs
-	 *            explicit set of references to claim as advertised by this
-	 *            UploadPack instance. This overrides any references that may
-	 *            exist in the source repository. The map is passed to the
-	 *            configured {@link #getRefFilter()}. If null, assumes all refs
-	 *            were advertised.
-	 */
+	/// <summary>Set the refs advertised by this UploadPack.</summary>
+	/// <param name="allRefs">
+	/// explicit set of references to claim as advertised by this
+	///            UploadPack instance. This overrides any references that may
+	///            exist in the source repository. The map is passed to the
+	///            configured <see cref="UploadPack.RefFilter"/>. If null, assumes all refs
+	///            were advertised.
+	/// </param>
+	/// <remarks>
+	/// Intended to be called from a
+	/// <see cref="global::NGit.Transport.PreUploadHook"/>.
+	/// </remarks>
 	public virtual void SetAdvertisedRefs(Map<string, Ref> allRefs) {
 		if (allRefs != null) {
 			refs = allRefs;
@@ -385,62 +347,39 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Get timeout (in seconds) before aborting an IO operation.
-	 *
-	 * @return timeout (in seconds) before aborting an IO operation.
-	 */
+	/// <summary>Get timeout (in seconds) before aborting an IO operation.</summary>
+	/// <value>timeout (in seconds) before aborting an IO operation.</value>
 	public virtual int Timeout {
 		get {
 			return timeout;
 		}
-		/*
-		 * Set the timeout before willing to abort an IO call.
-		 *
-		 * @param seconds
-		 *            number of seconds to wait (with no data transfer occurring)
-		 *            before aborting an IO read or write operation with the
-		 *            connected client.
-		 */
 		set {
 			timeout = value;
 		}
 	}
 
-	/*
-	 * Whether this class expects a bi-directional pipe opened between the
-	 * client and itself.
-	 *
-	 * @return true if this class expects a bi-directional pipe opened between
-	 *         the client and itself. The default is true.
-	 */
+	/// <summary>
+	/// Whether this class expects a bi-directional pipe opened between the
+	/// client and itself.
+	/// </summary>
+	/// <value>
+	/// true if this class expects a bi-directional pipe opened between
+	///         the client and itself. The default is true.
+	/// </value>
 	public virtual bool IsBiDirectionalPipe {
 		get {
 			return biDirectionalPipe;
 		}
-		/*
-		 * Set whether this class will assume the socket is a fully bidirectional
-		 * pipe between the two peers
-		 *
-		 * @param twoWay
-		 *            if true, this class will assume the socket is a fully
-		 *            bidirectional pipe between the two peers and takes advantage
-		 *            of that by first transmitting the known refs, then waiting to
-		 *            read commands. If false, this class assumes it must read the
-		 *            commands before writing output and does not perform the
-		 *            initial advertising.
-		 */
 		set {
 			biDirectionalPipe = value;
 		}
 	}
 
-	/*
-	 * Get policy used by the service to validate client requests
-	 *
-	 * @return policy used by the service to validate client requests, or null
-	 *         for a custom request validator.
-	 */
+	/// <summary>Get policy used by the service to validate client requests</summary>
+	/// <returns>
+	/// policy used by the service to validate client requests, or null
+	///         for a custom request validator.
+	/// </returns>
 	public virtual UploadPack.RequestPolicy GetRequestPolicy() {
 		if (requestValidator is UploadPack.AdvertisedRequestValidator) {
 			return UploadPack.RequestPolicy.ADVERTISED;
@@ -460,23 +399,21 @@ public class UploadPack : Closeable {
 		return null;
 	}
 
-	/*
-	 * Set the policy used to enforce validation of a client's want list.
-	 *
-	 * @param policy
-	 *            the policy used to enforce validation of a client's want list.
-	 *            By default the policy is
-	 *            {@link org.eclipse.jgit.transport.UploadPack.RequestPolicy#ADVERTISED},
-	 *            which is the Git default requiring clients to only ask for an
-	 *            object that a reference directly points to. This may be
-	 *            relaxed to
-	 *            {@link org.eclipse.jgit.transport.UploadPack.RequestPolicy#REACHABLE_COMMIT}
-	 *            or
-	 *            {@link org.eclipse.jgit.transport.UploadPack.RequestPolicy#REACHABLE_COMMIT_TIP}
-	 *            when callers have {@link #setBiDirectionalPipe(boolean)} set
-	 *            to false. Overrides any policy specified in a
-	 *            {@link org.eclipse.jgit.transport.TransferConfig}.
-	 */
+	/// <summary>Set the policy used to enforce validation of a client's want list.</summary>
+	/// <param name="policy">
+	/// the policy used to enforce validation of a client's want list.
+	///            By default the policy is
+	///            <see cref="UploadPack.RequestPolicy.ADVERTISED"/>,
+	///            which is the Git default requiring clients to only ask for an
+	///            object that a reference directly points to. This may be
+	///            relaxed to
+	///            <see cref="UploadPack.RequestPolicy.REACHABLE_COMMIT"/>
+	///            or
+	///            <see cref="UploadPack.RequestPolicy.REACHABLE_COMMIT_TIP"/>
+	///            when callers have <see cref="UploadPack.IsBiDirectionalPipe"/> set
+	///            to false. Overrides any policy specified in a
+	///            <see cref="TransferConfig"/>.
+	/// </param>
 	public virtual void SetRequestPolicy(UploadPack.RequestPolicy policy) {
 		switch (policy.Ordinal()) {
 		case 0 /* ADVERTISED */:
@@ -498,152 +435,81 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Set custom validator for client want list.
-	 *
-	 * @param validator
-	 *            custom validator for client want list.
-	 * @since 3.1
-	 */
+	/// <summary>Set custom validator for client want list.</summary>
+	/// <param name="validator">custom validator for client want list.</param>
 	public virtual void SetRequestValidator(UploadPack.RequestValidator validator) {
 		requestValidator = validator != null ? validator : new UploadPack.AdvertisedRequestValidator();
 	}
 
-	/*
-	 * Get the hook used while advertising the refs to the client.
-	 *
-	 * @return the hook used while advertising the refs to the client.
-	 */
+	/// <summary>Get the hook used while advertising the refs to the client.</summary>
+	/// <value>the hook used while advertising the refs to the client.</value>
 	public virtual global::NGit.Transport.AdvertiseRefsHook AdvertiseRefsHook {
 		get {
 			return advertiseRefsHook;
 		}
-		/*
-		 * Set the hook used while advertising the refs to the client.
-		 * <p>
-		 * If the {@link org.eclipse.jgit.transport.AdvertiseRefsHook} chooses to
-		 * call {@link #setAdvertisedRefs(Map)}, only refs set by this hook
-		 * <em>and</em> selected by the {@link org.eclipse.jgit.transport.RefFilter}
-		 * will be shown to the client.
-		 *
-		 * @param advertiseRefsHook
-		 *            the hook; may be null to show all refs.
-		 */
 		set {
 			this.advertiseRefsHook = value != null ? value : global::NGit.Transport.AdvertiseRefsHook.DEFAULT;
 		}
 	}
 
-	/*
-	 * Get the filter used while advertising the refs to the client.
-	 *
-	 * @return the filter used while advertising the refs to the client.
-	 */
+	/// <summary>Get the filter used while advertising the refs to the client.</summary>
+	/// <value>the filter used while advertising the refs to the client.</value>
 	public virtual global::NGit.Transport.RefFilter RefFilter {
 		get {
 			return refFilter;
 		}
-		/*
-		 * Set the filter used while advertising the refs to the client.
-		 * <p>
-		 * Only refs allowed by this filter will be sent to the client. The filter
-		 * is run against the refs specified by the
-		 * {@link org.eclipse.jgit.transport.AdvertiseRefsHook} (if applicable). If
-		 * null or not set, uses the filter implied by the
-		 * {@link org.eclipse.jgit.transport.TransferConfig}.
-		 *
-		 * @param refFilter
-		 *            the filter; may be null to show all refs.
-		 */
 		set {
 			this.refFilter = value != null ? value : global::NGit.Transport.RefFilter.DEFAULT;
 		}
 	}
 
-	/*
-	 * Get the currently installed protocol v2 hook.
-	 *
-	 * @return the hook or a default implementation if none installed.
-	 *
-	 * @since 5.5
-	 */
+	/// <summary>Get the currently installed protocol v2 hook.</summary>
+	/// <value>the hook or a default implementation if none installed.</value>
 	public virtual global::NGit.Transport.ProtocolV2Hook ProtocolV2Hook {
 		get {
 			return this.protocolV2Hook != null ? this.protocolV2Hook : global::NGit.Transport.ProtocolV2Hook.DEFAULT;
 		}
-		/*
-		 * Set the protocol V2 hook.
-		 *
-		 * @param hook
-		 *            the hook; if null no special actions are taken.
-		 * @since 5.1
-		 */
 		set {
 			this.protocolV2Hook = value != null ? value : global::NGit.Transport.ProtocolV2Hook.DEFAULT;
 		}
 	}
 
-	/*
-	 * Get the configured pre upload hook.
-	 *
-	 * @return the configured pre upload hook.
-	 */
+	/// <summary>Get the configured pre upload hook.</summary>
+	/// <value>the configured pre upload hook.</value>
 	public virtual global::NGit.Transport.PreUploadHook PreUploadHook {
 		get {
 			return preUploadHook;
 		}
-		/*
-		 * Set the hook that controls how this instance will behave.
-		 *
-		 * @param hook
-		 *            the hook; if null no special actions are taken.
-		 */
 		set {
 			preUploadHook = value != null ? value : global::NGit.Transport.PreUploadHook.NULL;
 		}
 	}
 
-	/*
-	 * Get the configured post upload hook.
-	 *
-	 * @return the configured post upload hook.
-	 * @since 4.1
-	 */
+	/// <summary>Get the configured post upload hook.</summary>
+	/// <value>the configured post upload hook.</value>
 	public virtual global::NGit.Transport.PostUploadHook PostUploadHook {
 		get {
 			return postUploadHook;
 		}
-		/*
-		 * Set the hook for post upload actions (logging, repacking).
-		 *
-		 * @param hook
-		 *            the hook; if null no special actions are taken.
-		 * @since 4.1
-		 */
 		set {
 			postUploadHook = value != null ? value : global::NGit.Transport.PostUploadHook.NULL;
 		}
 	}
 
-	/*
-	 * Set the configuration used by the pack generator.
-	 *
-	 * @param pc
-	 *            configuration controlling packing parameters. If null the
-	 *            source repository's settings will be used.
-	 */
+	/// <summary>Set the configuration used by the pack generator.</summary>
+	/// <param name="pc">
+	/// configuration controlling packing parameters. If null the
+	///            source repository's settings will be used.
+	/// </param>
 	public virtual void SetPackConfig(PackConfig pc) {
 		this.packConfig = pc;
 	}
 
-	/*
-	 * Set configuration controlling transfer options.
-	 *
-	 * @param tc
-	 *            configuration controlling transfer options. If null the source
-	 *            repository's settings will be used.
-	 * @since 3.1
-	 */
+	/// <summary>Set configuration controlling transfer options.</summary>
+	/// <param name="tc">
+	/// configuration controlling transfer options. If null the source
+	///            repository's settings will be used.
+	/// </param>
 	public virtual void SetTransferConfig(TransferConfig tc) {
 		this.transferConfig = tc != null ? tc : new TransferConfig(db);
 		if (transferConfig.IsAllowAnySha1InWant) {
@@ -658,17 +524,17 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Check whether the client expects a side-band stream.
-	 *
-	 * @return true if the client has advertised a side-band capability, false
-	 *     otherwise.
-	 * @throws org.eclipse.jgit.transport.RequestNotYetReadException
-	 *             if the client's request has not yet been read from the wire, so
-	 *             we do not know if they expect side-band. Note that the client
-	 *             may have already written the request, it just has not been
-	 *             read.
-	 */
+	/// <summary>Check whether the client expects a side-band stream.</summary>
+	/// <value>
+	/// true if the client has advertised a side-band capability, false
+	///     otherwise.
+	/// </value>
+	/// <exception cref="RequestNotYetReadException">
+	/// if the client's request has not yet been read from the wire, so
+	///             we do not know if they expect side-band. Note that the client
+	///             may have already written the request, it just has not been
+	///             read.
+	/// </exception>
 	public virtual bool IsSideBand {
 		get {
 			if (currentRequest == null) {
@@ -679,31 +545,26 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Set the Extra Parameters provided by the client.
-	 *
-	 * <p>These are parameters passed by the client through a side channel
-	 * such as the Git-Protocol HTTP header, to allow a client to request
-	 * a newer response format while remaining compatible with older servers
-	 * that do not understand different request formats.
-	 *
-	 * @param params
-	 *            parameters supplied by the client, split at colons or NUL
-	 *            bytes.
-	 * @since 5.0
-	 */
+	/// <summary>Set the Extra Parameters provided by the client.</summary>
+	/// <param name="params">
+	/// parameters supplied by the client, split at colons or NUL
+	///            bytes.
+	/// </param>
+	/// <remarks>
+	/// These are parameters passed by the client through a side channel
+	/// such as the Git-Protocol HTTP header, to allow a client to request
+	/// a newer response format while remaining compatible with older servers
+	/// that do not understand different request formats.
+	/// </remarks>
 	public virtual void SetExtraParameters(Collection<string> @params) {
 		this.clientRequestedV2 = @params.Contains(GitProtocolConstants.VERSION_2_REQUEST);
 	}
 
-	/*
-	 * Set provider of cached pack URIs
-	 *
-	 * @param p
-	 *            provider of URIs corresponding to cached packs (to support the
-	 *            packfile URIs feature)
-	 * @since 5.5
-	 */
+	/// <summary>Set provider of cached pack URIs</summary>
+	/// <param name="p">
+	/// provider of URIs corresponding to cached packs (to support the
+	///            packfile URIs feature)
+	/// </param>
 	public virtual void SetCachedPackUriProvider(CachedPackUriProvider p) {
 		cachedPackUriProvider = p;
 	}
@@ -723,28 +584,22 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Execute the upload task on the socket.
-	 *
-	 * <p>
-	 * Same as {@link #uploadWithExceptionPropagation} except that the thrown
-	 * exceptions are handled in the method, and the error messages are sent to
-	 * the clients.
-	 *
-	 * <p>
-	 * Call this method if the caller does not have an error handling mechanism.
-	 * Call {@link #uploadWithExceptionPropagation} if the caller wants to have
-	 * its own error handling mechanism.
-	 *
-	 * @param input
-	 *            input stream
-	 * @param output
-	 *            output stream
-	 * @param messages
-	 *            stream for messages
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Execute the upload task on the socket.</summary>
+	/// <param name="input">input stream</param>
+	/// <param name="output">output stream</param>
+	/// <param name="messages">stream for messages</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// <para>
+	/// Same as <see cref="UploadPack.UploadWithExceptionPropagation"/> except that the thrown
+	/// exceptions are handled in the method, and the error messages are sent to
+	/// the clients.
+	///
+	/// </para><para>
+	/// Call this method if the caller does not have an error handling mechanism.
+	/// Call <see cref="UploadPack.UploadWithExceptionPropagation"/> if the caller wants to have
+	/// its own error handling mechanism.</para>
+	/// </remarks>
 	public virtual void Upload(InputStream input, OutputStream output, OutputStream messages) {
 		try {
 			UploadWithExceptionPropagation(input, output, messages);
@@ -809,36 +664,35 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Execute the upload task on the socket.
-	 *
-	 * <p>
-	 * If the client passed extra parameters (e.g., "version=2") through a side
-	 * channel, the caller must call setExtraParameters first to supply them.
-	 * Callers of this method should call {@link #close()} to terminate the
-	 * internal interrupt timer thread. If the caller fails to terminate the
-	 * thread, it will (eventually) terminate itself when the InterruptTimer
-	 * instance is garbage collected.
-	 *
-	 * @param input
-	 *            raw input to read client commands from. Caller must ensure the
-	 *            input is buffered, otherwise read performance may suffer.
-	 * @param output
-	 *            response back to the Git network client, to write the pack
-	 *            data onto. Caller must ensure the output is buffered,
-	 *            otherwise write performance may suffer.
-	 * @param messages
-	 *            secondary "notice" channel to send additional messages out
-	 *            through. When run over SSH this should be tied back to the
-	 *            standard error channel of the command execution. For most
-	 *            other network connections this should be null.
-	 * @throws ServiceMayNotContinueException
-	 *             thrown if one of the hooks throws this.
-	 * @throws IOException
-	 *             thrown if the server or the client I/O fails, or there's an
-	 *             internal server error.
-	 * @since 5.6
-	 */
+	/// <summary>Execute the upload task on the socket.</summary>
+	/// <param name="input">
+	/// raw input to read client commands from. Caller must ensure the
+	///            input is buffered, otherwise read performance may suffer.
+	/// </param>
+	/// <param name="output">
+	/// response back to the Git network client, to write the pack
+	///            data onto. Caller must ensure the output is buffered,
+	///            otherwise write performance may suffer.
+	/// </param>
+	/// <param name="messages">
+	/// secondary "notice" channel to send additional messages out
+	///            through. When run over SSH this should be tied back to the
+	///            standard error channel of the command execution. For most
+	///            other network connections this should be null.
+	/// </param>
+	/// <exception cref="ServiceMayNotContinueException">thrown if one of the hooks throws this.</exception>
+	/// <exception cref="System.IO.IOException">
+	/// thrown if the server or the client I/O fails, or there's an
+	///             internal server error.
+	/// </exception>
+	/// <remarks>
+	/// If the client passed extra parameters (e.g., "version=2") through a side
+	/// channel, the caller must call setExtraParameters first to supply them.
+	/// Callers of this method should call <c>close()</c> to terminate the
+	/// internal interrupt timer thread. If the caller fails to terminate the
+	/// thread, it will (eventually) terminate itself when the InterruptTimer
+	/// instance is garbage collected.
+	/// </remarks>
 	public virtual void UploadWithExceptionPropagation(InputStream input, OutputStream output, OutputStream messages) {
 		try {
 			rawIn = input;
@@ -875,21 +729,16 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Get the PackWriter's statistics if a pack was sent to the client.
-	 *
-	 * @return statistics about pack output, if a pack was sent. Null if no pack
-	 *         was sent, such as during the negotiation phase of a smart HTTP
-	 *         connection, or if the client was already up-to-date.
-	 * @since 4.1
-	 */
+	/// <summary>Get the PackWriter's statistics if a pack was sent to the client.</summary>
+	/// <value>
+	/// statistics about pack output, if a pack was sent. Null if no pack
+	///         was sent, such as during the negotiation phase of a smart HTTP
+	///         connection, or if the client was already up-to-date.
+	/// </value>
 	public virtual PackStatistics Statistics => statistics;
 
-	/*
-	 * Extract the full list of refs from the ref-db.
-	 *
-	 * @return Map of all refname/ref
-	 */
+	/// <summary>Extract the full list of refs from the ref-db.</summary>
+	/// <value>Map of all refname/ref</value>
 	private Map<string, Ref> AllRefs {
 		get {
 			try {
@@ -940,37 +789,31 @@ public class UploadPack : Closeable {
 		return refs.Values().Stream().Filter(new PredicateLambda<Ref>((@ref) => refPrefixes.Stream().AnyMatch(new PredicateLambda<string>((arg0) => @ref.Name.StartsWithOrdinal(arg0))))).Collect<RefMap, object>(RefMap.ToRefMap(new BinaryOperatorLambda<Ref>((a, b) => b)));
 	}
 
-	/*
-	 * Returns the specified references.
-	 * <p>
-	 * This produces an immutable map containing whatever subset of the
-	 * refs named by the caller are present in the supplied {@code refs}
-	 * map.
-	 *
-	 * @param refs
-	 *            Map to search for refs to return.
-	 * @param names
-	 *            which refs to search for in {@code refs}.
-	 * @return the requested Refs, omitting any that are null or missing.
-	 */
+	/// <summary>Returns the specified references.</summary>
+	/// <param name="refs">Map to search for refs to return.</param>
+	/// <param name="names">which refs to search for in <c>refs</c>.</param>
+	/// <returns>the requested Refs, omitting any that are null or missing.</returns>
+	/// <remarks>
+	/// This produces an immutable map containing whatever subset of the
+	/// refs named by the caller are present in the supplied <c>refs</c>
+	/// map.
+	/// </remarks>
 	private static Map<string, Ref> MapRefs(Map<string, Ref> refs, List<string> names) {
 		return Collections.UnmodifiableMap<string, Ref>(names.Stream().Map<Ref>(new FunctionLambda<string, Ref>((arg0) => refs.Get(arg0))).Filter(new PredicateLambda<Ref>((a0_) => Objects.NonNull(a0_))).Collect<RefMap, object>(RefMap.ToRefMap(new BinaryOperatorLambda<Ref>((a, b) => b))));
 	}
 
-	/*
-	 * Read refs on behalf of the client.
-	 * <p>
-	 * This checks whether the refs are present in the ref advertisement
-	 * since otherwise the client might not be supposed to be able to
-	 * read them.
-	 *
-	 * @param names
-	 *            unabbreviated names of references.
-	 * @return the requested Refs, omitting any that are not visible or
-	 *         do not exist.
-	 * @throws java.io.IOException
-	 *            on failure to read a ref or check it for visibility.
-	 */
+	/// <summary>Read refs on behalf of the client.</summary>
+	/// <param name="names">unabbreviated names of references.</param>
+	/// <returns>
+	/// the requested Refs, omitting any that are not visible or
+	///         do not exist.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">on failure to read a ref or check it for visibility.</exception>
+	/// <remarks>
+	/// This checks whether the refs are present in the ref advertisement
+	/// since otherwise the client might not be supposed to be able to
+	/// read them.
+	/// </remarks>
 	private Map<string, Ref> ExactRefs(List<string> names) {
 		if (refs != null) {
 			return MapRefs(refs, names);
@@ -987,20 +830,20 @@ public class UploadPack : Closeable {
 		return MapRefs(AdvertisedOrDefaultRefs, names);
 	}
 
-	/*
-	 * Find a ref in the usual search path on behalf of the client.
-	 * <p>
-	 * This checks that the ref is present in the ref advertisement since
-	 * otherwise the client might not be supposed to be able to read it.
-	 *
-	 * @param name
-	 *            short name of the ref to find, e.g. "master" to find
-	 *            "refs/heads/master".
-	 * @return the requested Ref, or {@code null} if it is not visible or
-	 *         does not exist.
-	 * @throws java.io.IOException
-	 *            on failure to read the ref or check it for visibility.
-	 */
+	/// <summary>Find a ref in the usual search path on behalf of the client.</summary>
+	/// <param name="name">
+	/// short name of the ref to find, e.g. "master" to find
+	///            "refs/heads/master".
+	/// </param>
+	/// <returns>
+	/// the requested Ref, or <c>null</c> if it is not visible or
+	///         does not exist.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">on failure to read the ref or check it for visibility.</exception>
+	/// <remarks>
+	/// This checks that the ref is present in the ref advertisement since
+	/// otherwise the client might not be supposed to be able to read it.
+	/// </remarks>
 	private Ref FindRef(string name) {
 		if (refs != null) {
 			return RefDatabase.FindRef(refs, name);
@@ -1453,36 +1296,24 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Generate an advertisement of available refs and capabilities.
-	 *
-	 * @param adv
-	 *            the advertisement formatter.
-	 * @throws java.io.IOException
-	 *            the formatter failed to write an advertisement.
-	 * @throws org.eclipse.jgit.transport.ServiceMayNotContinueException
-	 *            the hook denied advertisement.
-	 */
+	/// <summary>Generate an advertisement of available refs and capabilities.</summary>
+	/// <param name="adv">the advertisement formatter.</param>
+	/// <exception cref="System.IO.IOException">the formatter failed to write an advertisement.</exception>
+	/// <exception cref="ServiceMayNotContinueException">the hook denied advertisement.</exception>
 	public virtual void SendAdvertisedRefs(RefAdvertiser adv) {
 		SendAdvertisedRefs(adv, null);
 	}
 
-	/*
-	 * Generate an advertisement of available refs and capabilities.
-	 *
-	 * @param adv
-	 *            the advertisement formatter.
-	 * @param serviceName
-	 *            if not null, also output "# service=serviceName" followed by a
-	 *            flush packet before the advertisement. This is required
-	 *            in v0 of the HTTP protocol, described in Git's
-	 *            Documentation/technical/http-protocol.txt.
-	 * @throws java.io.IOException
-	 *            the formatter failed to write an advertisement.
-	 * @throws org.eclipse.jgit.transport.ServiceMayNotContinueException
-	 *            the hook denied advertisement.
-	 * @since 5.0
-	 */
+	/// <summary>Generate an advertisement of available refs and capabilities.</summary>
+	/// <param name="adv">the advertisement formatter.</param>
+	/// <param name="serviceName">
+	/// if not null, also output "# service=serviceName" followed by a
+	///            flush packet before the advertisement. This is required
+	///            in v0 of the HTTP protocol, described in Git's
+	///            Documentation/technical/http-protocol.txt.
+	/// </param>
+	/// <exception cref="System.IO.IOException">the formatter failed to write an advertisement.</exception>
+	/// <exception cref="ServiceMayNotContinueException">the hook denied advertisement.</exception>
 	public virtual void SendAdvertisedRefs(RefAdvertiser adv, string serviceName) {
 		if (UseProtocolV2()) {
 			// The equivalent in v2 is only the capabilities
@@ -1534,17 +1365,15 @@ public class UploadPack : Closeable {
 		adv.End();
 	}
 
-	/*
-	 * Send a message to the client, if it supports receiving them.
-	 * <p>
-	 * If the client doesn't support receiving messages, the message will be
-	 * discarded, with no other indication to the caller or to the client.
-	 *
-	 * @param what
-	 *            string describing the problem identified by the hook. The
-	 *            string must not end with an LF, and must not contain an LF.
-	 * @since 3.1
-	 */
+	/// <summary>Send a message to the client, if it supports receiving them.</summary>
+	/// <param name="what">
+	/// string describing the problem identified by the hook. The
+	///            string must not end with an LF, and must not contain an LF.
+	/// </param>
+	/// <remarks>
+	/// If the client doesn't support receiving messages, the message will be
+	/// discarded, with no other indication to the caller or to the client.
+	/// </remarks>
 	public virtual void SendMessage(string what) {
 		try {
 			msgOut.Write(Constants.Encode(what + '\n'));
@@ -1554,21 +1383,15 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Get an underlying stream for sending messages to the client
-	 *
-	 * @return an underlying stream for sending messages to the client, or null.
-	 * @since 3.1
-	 */
+	/// <summary>Get an underlying stream for sending messages to the client</summary>
+	/// <value>an underlying stream for sending messages to the client, or null.</value>
 	public virtual OutputStream MessageOutputStream => msgOut;
 
-	/*
-	 * Returns the clone/fetch depth. Valid only after calling recvWants(). A
-	 * depth of 1 means return only the wants.
-	 *
-	 * @return the depth requested by the client, or 0 if unbounded.
-	 * @since 4.0
-	 */
+	/// <summary>
+	/// Returns the clone/fetch depth. Valid only after calling recvWants(). A
+	/// depth of 1 means return only the wants.
+	/// </summary>
+	/// <value>the depth requested by the client, or 0 if unbounded.</value>
 	public virtual int Depth {
 		get {
 			if (currentRequest == null) {
@@ -1578,14 +1401,12 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Returns the filter spec for the current request. Valid only after
-	 * calling recvWants(). This may be a no-op filter spec, but it won't be
-	 * null.
-	 *
-	 * @return filter requested by the client
-	 * @since 5.4
-	 */
+	/// <summary>
+	/// Returns the filter spec for the current request. Valid only after
+	/// calling recvWants(). This may be a no-op filter spec, but it won't be
+	/// null.
+	/// </summary>
+	/// <value>filter requested by the client</value>
 	public global::NGit.Transport.FilterSpec FilterSpec {
 		get {
 			if (currentRequest == null) {
@@ -1595,21 +1416,21 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Get the user agent of the client.
-	 * <p>
-	 * If the client is new enough to use {@code agent=} capability that value
-	 * will be returned. Older HTTP clients may also supply their version using
-	 * the HTTP {@code User-Agent} header. The capability overrides the HTTP
-	 * header if both are available.
-	 * <p>
-	 * When an HTTP request has been received this method returns the HTTP
-	 * {@code User-Agent} header value until capabilities have been parsed.
-	 *
-	 * @return user agent supplied by the client. Available only if the client
-	 *         is new enough to advertise its user agent.
-	 * @since 4.0
-	 */
+	/// <summary>Get the user agent of the client.</summary>
+	/// <value>
+	/// user agent supplied by the client. Available only if the client
+	///         is new enough to advertise its user agent.
+	/// </value>
+	/// <remarks>
+	/// <para>
+	/// If the client is new enough to use <c>agent=</c> capability that value
+	/// will be returned. Older HTTP clients may also supply their version using
+	/// the HTTP <c>User-Agent</c> header. The capability overrides the HTTP
+	/// header if both are available.
+	/// </para><para>
+	/// When an HTTP request has been received this method returns the HTTP
+	/// <c>User-Agent</c> header value until capabilities have been parsed.</para>
+	/// </remarks>
 	public virtual string PeerUserAgent {
 		get {
 			if (currentRequest != null && currentRequest.Agent != null) {
@@ -1619,12 +1440,8 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Get the session ID if received from the client.
-	 *
-	 * @return The session ID if it has been received from the client.
-	 * @since 6.4
-	 */
+	/// <summary>Get the session ID if received from the client.</summary>
+	/// <value>The session ID if it has been received from the client.</value>
 	public virtual string ClientSID {
 		get {
 			if (currentRequest == null) {
@@ -1866,11 +1683,7 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Validator corresponding to {@link RequestPolicy#ADVERTISED}.
-	 *
-	 * @since 3.1
-	 */
+	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.ADVERTISED"/>.</summary>
 	public sealed class AdvertisedRequestValidator : UploadPack.RequestValidator {
 		public void CheckWants(UploadPack up, List<ObjectId> wants) {
 			if (!up.IsBiDirectionalPipe || !wants.IsEmpty()) {
@@ -1879,22 +1692,14 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Validator corresponding to {@link RequestPolicy#REACHABLE_COMMIT}.
-	 *
-	 * @since 3.1
-	 */
+	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.REACHABLE_COMMIT"/>.</summary>
 	public sealed class ReachableCommitRequestValidator : UploadPack.RequestValidator {
 		public void CheckWants(UploadPack up, List<ObjectId> wants) {
 			UploadPack.CheckNotAdvertisedWants(up, wants, up.AdvertisedRefs.Values());
 		}
 	}
 
-	/*
-	 * Validator corresponding to {@link RequestPolicy#TIP}.
-	 *
-	 * @since 3.1
-	 */
+	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.TIP"/>.</summary>
 	public sealed class TipRequestValidator : UploadPack.RequestValidator {
 		public void CheckWants(UploadPack up, List<ObjectId> wants) {
 			if (!up.IsBiDirectionalPipe) {
@@ -1915,11 +1720,7 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Validator corresponding to {@link RequestPolicy#REACHABLE_COMMIT_TIP}.
-	 *
-	 * @since 3.1
-	 */
+	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.REACHABLE_COMMIT_TIP"/>.</summary>
 	public sealed class ReachableCommitTipRequestValidator : UploadPack.RequestValidator {
 		public void CheckWants(UploadPack up, List<ObjectId> wants) {
 			UploadPack.CheckNotAdvertisedWants(up, wants, up.Repository.RefDatabase.GetRefs());
@@ -1930,11 +1731,7 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Validator corresponding to {@link RequestPolicy#ANY}.
-	 *
-	 * @since 3.1
-	 */
+	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.ANY"/>.</summary>
 	public sealed class AnyRequestValidator : UploadPack.RequestValidator {
 		public void CheckWants(UploadPack up, List<ObjectId> wants) {
 			// All requests are valid.
@@ -2014,15 +1811,10 @@ public class UploadPack : Closeable {
 		return @ref.ObjectId != null ? @ref.ObjectId : @ref.PeeledObjectId;
 	}
 
-	/*
-	 * Translate an object id to a RevCommit.
-	 *
-	 * @param walk
-	 *            walk on the relevant object storae
-	 * @param objectId
-	 *            Object Id
-	 * @return RevCommit instance or null if the object is missing
-	 */
+	/// <summary>Translate an object id to a RevCommit.</summary>
+	/// <param name="walk">walk on the relevant object storae</param>
+	/// <param name="objectId">Object Id</param>
+	/// <returns>RevCommit instance or null if the object is missing</returns>
 	private static RevCommit ObjectIdToRevCommit(global::NGit.Revwalk.RevWalk walk, ObjectId objectId) {
 		if (objectId == null) {
 			return null;
@@ -2035,15 +1827,10 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Translate an object id to a RevObject.
-	 *
-	 * @param walk
-	 *            walk on the relevant object storage
-	 * @param objectId
-	 *            Object Id
-	 * @return RevObject instance or null if the object is missing
-	 */
+	/// <summary>Translate an object id to a RevObject.</summary>
+	/// <param name="walk">walk on the relevant object storage</param>
+	/// <param name="objectId">Object Id</param>
+	/// <returns>RevObject instance or null if the object is missing</returns>
 	private static RevObject ObjectIdToRevObject(global::NGit.Revwalk.RevWalk walk, ObjectId objectId) {
 		if (objectId == null) {
 			return null;
@@ -2125,26 +1912,18 @@ public class UploadPack : Closeable {
 		return false;
 	}
 
-	/*
-	 * Send the requested objects to the client.
-	 *
-	 * @param accumulator
-	 *            where to write statistics about the content of the pack.
-	 * @param req
-	 *            request in process
-	 * @param allTags
-	 *            refs to search for annotated tags to include in the pack if
-	 *            the {@link GitProtocolConstants#OPTION_INCLUDE_TAG} capability
-	 *            was requested.
-	 * @param unshallowCommits
-	 *            shallow commits on the client that are now becoming unshallow
-	 * @param deepenNots
-	 *            objects that the client specified using --shallow-exclude
-	 * @param pckOut
-	 *            output writer
-	 * @throws IOException
-	 *             if an error occurred while generating or writing the pack.
-	 */
+	/// <summary>Send the requested objects to the client.</summary>
+	/// <param name="accumulator">where to write statistics about the content of the pack.</param>
+	/// <param name="req">request in process</param>
+	/// <param name="allTags">
+	/// refs to search for annotated tags to include in the pack if
+	///            the <see cref="GitProtocolConstants.OPTION_INCLUDE_TAG"/> capability
+	///            was requested.
+	/// </param>
+	/// <param name="unshallowCommits">shallow commits on the client that are now becoming unshallow</param>
+	/// <param name="deepenNots">objects that the client specified using --shallow-exclude</param>
+	/// <param name="pckOut">output writer</param>
+	/// <exception cref="System.IO.IOException">if an error occurred while generating or writing the pack.</exception>
 	private void SendPack(PackStatistics.Accumulator accumulator, FetchRequest req, Collection<Ref> allTags, List<ObjectId> unshallowCommits, List<ObjectId> deepenNots, PacketLineOut pckOut) {
 		Set<string> caps = req.ClientCapabilities;
 		bool sideband = caps.Contains(GitProtocolConstants.OPTION_SIDE_BAND) || caps.Contains(GitProtocolConstants.OPTION_SIDE_BAND_64K);
@@ -2168,30 +1947,20 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/*
-	 * Send the requested objects to the client.
-	 *
-	 * @param pm
-	 *            progress monitor
-	 * @param pckOut
-	 *            PacketLineOut that shares the output with packOut
-	 * @param packOut
-	 *            packfile output
-	 * @param req
-	 *            request being processed
-	 * @param accumulator
-	 *            where to write statistics about the content of the pack.
-	 * @param allTags
-	 *            refs to search for annotated tags to include in the pack if
-	 *            the {@link GitProtocolConstants#OPTION_INCLUDE_TAG} capability
-	 *            was requested.
-	 * @param unshallowCommits
-	 *            shallow commits on the client that are now becoming unshallow
-	 * @param deepenNots
-	 *            objects that the client specified using --shallow-exclude
-	 * @throws IOException
-	 *             if an error occurred while generating or writing the pack.
-	 */
+	/// <summary>Send the requested objects to the client.</summary>
+	/// <param name="pm">progress monitor</param>
+	/// <param name="pckOut">PacketLineOut that shares the output with packOut</param>
+	/// <param name="packOut">packfile output</param>
+	/// <param name="req">request being processed</param>
+	/// <param name="accumulator">where to write statistics about the content of the pack.</param>
+	/// <param name="allTags">
+	/// refs to search for annotated tags to include in the pack if
+	///            the <see cref="GitProtocolConstants.OPTION_INCLUDE_TAG"/> capability
+	///            was requested.
+	/// </param>
+	/// <param name="unshallowCommits">shallow commits on the client that are now becoming unshallow</param>
+	/// <param name="deepenNots">objects that the client specified using --shallow-exclude</param>
+	/// <exception cref="System.IO.IOException">if an error occurred while generating or writing the pack.</exception>
 	private void SendPack(ProgressMonitor pm, PacketLineOut pckOut, OutputStream packOut, FetchRequest req, PackStatistics.Accumulator accumulator, Collection<Ref> allTags, List<ObjectId> unshallowCommits, List<ObjectId> deepenNots) {
 		if (wantAll.IsEmpty()) {
 			preUploadHook.OnSendPack(this, wantIds, commonBase);

@@ -10,15 +10,13 @@
 namespace NGit;
 
 using Sharpen;
+using CorruptObjectException = NGit.Errors.CorruptObjectException;
 
-/*
- * Verifies that a blob object is a valid object.
- * <p>
- * Unlike trees, commits and tags, there's no validity of blobs. Implementers
- * can optionally implement this blob checker to reject certain blobs.
- *
- * @since 4.9
- */
+/// <summary>Verifies that a blob object is a valid object.</summary>
+/// <remarks>
+/// Unlike trees, commits and tags, there's no validity of blobs. Implementers
+/// can optionally implement this blob checker to reject certain blobs.
+/// </remarks>
 public interface BlobObjectChecker {
 	internal sealed class BlobObjectChecker_1 : BlobObjectChecker {
 		internal BlobObjectChecker_1() {
@@ -33,28 +31,17 @@ public interface BlobObjectChecker {
 		}
 	}
 
-	/* No-op implementation of {@link BlobObjectChecker}. */
+	/// <summary>No-op implementation of <see cref="BlobObjectChecker"/>.</summary>
 	public static readonly BlobObjectChecker NULL_CHECKER = new BlobObjectChecker_1();
 
-	/*
-	 * Check a new fragment of the blob.
-	 *
-	 * @param in
-	 *            input array of bytes.
-	 * @param offset
-	 *            offset to start at from {@code in}.
-	 * @param len
-	 *            length of the fragment to check.
-	 */
+	/// <summary>Check a new fragment of the blob.</summary>
+	/// <param name="in">input array of bytes.</param>
+	/// <param name="offset">offset to start at from <c>in</c>.</param>
+	/// <param name="len">length of the fragment to check.</param>
 	void Update(byte[] @in, int offset, int len);
 
-	/*
-	 * Finalize the blob checking.
-	 *
-	 * @param id
-	 *            identity of the object being checked.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             if any error was detected.
-	 */
+	/// <summary>Finalize the blob checking.</summary>
+	/// <param name="id">identity of the object being checked.</param>
+	/// <exception cref="CorruptObjectException">if any error was detected.</exception>
 	void EndBlob(AnyObjectId id);
 }

@@ -10,32 +10,25 @@
 namespace NGit.Lfs.Lib;
 
 using Sharpen;
+using AnyObjectId = NGit.AnyObjectId;
 using NB = NGit.Util.NB;
+using ObjectReader = NGit.ObjectReader;
 using References = NGit.Util.References;
 
-/*
- * A (possibly mutable) SHA-256 abstraction.
- * <p>
- * If this is an instance of
- * {@link org.eclipse.jgit.lfs.lib.MutableLongObjectId} the concept of equality
- * with this instance can alter at any time, if this instance is modified to
- * represent a different object name.
- *
- * Ported to SHA-256 from {@link org.eclipse.jgit.lib.AnyObjectId}
- *
- * @since 4.3
- */
+/// <summary>A (possibly mutable) SHA-256 abstraction.</summary>
+/// <remarks>
+/// If this is an instance of
+/// <see cref="MutableLongObjectId"/> the concept of equality
+/// with this instance can alter at any time, if this instance is modified to
+/// represent a different object name.
+///
+/// Ported to SHA-256 from <see cref="AnyObjectId"/>
+/// </remarks>
 public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
-	/*
-	 * Compare two object identifier byte sequences for equality.
-	 *
-	 * @param firstObjectId
-	 *            the first identifier to compare. Must not be null.
-	 * @param secondObjectId
-	 *            the second identifier to compare. Must not be null.
-	 * @return true if the two identifiers are the same.
-	 * @since 5.4
-	 */
+	/// <summary>Compare two object identifier byte sequences for equality.</summary>
+	/// <param name="firstObjectId">the first identifier to compare. Must not be null.</param>
+	/// <param name="secondObjectId">the second identifier to compare. Must not be null.</param>
+	/// <returns>true if the two identifiers are the same.</returns>
 	public static bool IsEqual(AnyLongObjectId firstObjectId, AnyLongObjectId secondObjectId) {
 		if (References.IsSameObject<AnyLongObjectId>(firstObjectId, secondObjectId)) {
 			return true;
@@ -57,45 +50,48 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 
 	internal long w4;
 
-	/*
-	 * Get the first 8 bits of the LongObjectId.
-	 *
-	 * This is a faster version of {@code getByte(0)}.
-	 *
-	 * @return a discriminator usable for a fan-out style map. Returned values
-	 *         are unsigned and thus are in the range [0,255] rather than the
-	 *         signed byte range of [-128, 127].
-	 */
+	/// <summary>
+	/// Get the first 8 bits of the LongObjectId.
+	///
+	/// This is a faster version of <c>getByte(0)</c>.
+	/// </summary>
+	/// <value>
+	/// a discriminator usable for a fan-out style map. Returned values
+	///         are unsigned and thus are in the range [0,255] rather than the
+	///         signed byte range of [-128, 127].
+	/// </value>
 	public int FirstByte => (int)(w1 >>> 56);
 
-	/*
-	 * Get the second 8 bits of the LongObjectId.
-	 *
-	 * @return a discriminator usable for a fan-out style map. Returned values
-	 *         are unsigned and thus are in the range [0,255] rather than the
-	 *         signed byte range of [-128, 127].
-	 */
+	/// <summary>Get the second 8 bits of the LongObjectId.</summary>
+	/// <value>
+	/// a discriminator usable for a fan-out style map. Returned values
+	///         are unsigned and thus are in the range [0,255] rather than the
+	///         signed byte range of [-128, 127].
+	/// </value>
 	public int SecondByte => (int)((w1 >>> 48) & 0xff);
 
-	/*
-	 * Get any byte from the LongObjectId.
-	 *
-	 * Callers hard-coding {@code getByte(0)} should instead use the much faster
-	 * special case variant {@link #getFirstByte()}.
-	 *
-	 * @param index
-	 *            index of the byte to obtain from the raw form of the
-	 *            LongObjectId. Must be in range [0,
-	 *            {@link org.eclipse.jgit.lfs.lib.Constants#LONG_OBJECT_ID_LENGTH}).
-	 * @return the value of the requested byte at {@code index}. Returned values
-	 *         are unsigned and thus are in the range [0,255] rather than the
-	 *         signed byte range of [-128, 127].
-	 * @throws java.lang.ArrayIndexOutOfBoundsException
-	 *             {@code index} is less than 0, equal to
-	 *             {@link org.eclipse.jgit.lfs.lib.Constants#LONG_OBJECT_ID_LENGTH},
-	 *             or greater than
-	 *             {@link org.eclipse.jgit.lfs.lib.Constants#LONG_OBJECT_ID_LENGTH}.
-	 */
+	/// <summary>
+	/// Get any byte from the LongObjectId.
+	///
+	/// Callers hard-coding <c>getByte(0)</c> should instead use the much faster
+	/// special case variant <see cref="AnyLongObjectId.FirstByte"/>.
+	/// </summary>
+	/// <param name="index">
+	/// index of the byte to obtain from the raw form of the
+	///            LongObjectId. Must be in range [0,
+	///            <see cref="Constants.LONG_OBJECT_ID_LENGTH"/>).
+	/// </param>
+	/// <returns>
+	/// the value of the requested byte at <c>index</c>. Returned values
+	///         are unsigned and thus are in the range [0,255] rather than the
+	///         signed byte range of [-128, 127].
+	/// </returns>
+	/// <remarks>
+	/// Throws <c>java.lang.ArrayIndexOutOfBoundsException</c> <c>index</c> is less than 0, equal to
+	///             <see cref="Constants.LONG_OBJECT_ID_LENGTH"/>,
+	///             or greater than
+	///             <see cref="Constants.LONG_OBJECT_ID_LENGTH"/>.
+	/// </remarks>
 	public int GetByte(int index) {
 		long w;
 		switch (index >> 3) {
@@ -117,11 +113,7 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 		return (int)((w >>> (8 * (15 - (index & 15)))) & 0xff);
 	}
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * Compare this LongObjectId to another and obtain a sort ordering.
-	 */
+	/// <summary>Compare this LongObjectId to another and obtain a sort ordering.</summary>
 	public int CompareTo(AnyLongObjectId other) {
 		if (this == other) {
 			return 0;
@@ -142,17 +134,16 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 		return NB.CompareUInt64(w4, other.w4);
 	}
 
-	/*
-	 * Compare this LongObjectId to a network-byte-order LongObjectId.
-	 *
-	 * @param bs
-	 *            array containing the other LongObjectId in network byte order.
-	 * @param p
-	 *            position within {@code bs} to start the compare at. At least
-	 *            32 bytes, starting at this position are required.
-	 * @return a negative integer, zero, or a positive integer as this object is
-	 *         less than, equal to, or greater than the specified object.
-	 */
+	/// <summary>Compare this LongObjectId to a network-byte-order LongObjectId.</summary>
+	/// <param name="bs">array containing the other LongObjectId in network byte order.</param>
+	/// <param name="p">
+	/// position within <c>bs</c> to start the compare at. At least
+	///            32 bytes, starting at this position are required.
+	/// </param>
+	/// <returns>
+	/// a negative integer, zero, or a positive integer as this object is
+	///         less than, equal to, or greater than the specified object.
+	/// </returns>
 	public int CompareTo(byte[] bs, int p) {
 		int cmp;
 		cmp = NB.CompareUInt64(w1, NB.DecodeInt64(bs, p));
@@ -170,17 +161,16 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 		return NB.CompareUInt64(w4, NB.DecodeInt64(bs, p + 24));
 	}
 
-	/*
-	 * Compare this LongObjectId to a network-byte-order LongObjectId.
-	 *
-	 * @param bs
-	 *            array containing the other LongObjectId in network byte order.
-	 * @param p
-	 *            position within {@code bs} to start the compare at. At least 4
-	 *            longs, starting at this position are required.
-	 * @return a negative integer, zero, or a positive integer as this object is
-	 *         less than, equal to, or greater than the specified object.
-	 */
+	/// <summary>Compare this LongObjectId to a network-byte-order LongObjectId.</summary>
+	/// <param name="bs">array containing the other LongObjectId in network byte order.</param>
+	/// <param name="p">
+	/// position within <c>bs</c> to start the compare at. At least 4
+	///            longs, starting at this position are required.
+	/// </param>
+	/// <returns>
+	/// a negative integer, zero, or a positive integer as this object is
+	///         less than, equal to, or greater than the specified object.
+	/// </returns>
 	public int CompareTo(long[] bs, int p) {
 		int cmp;
 		cmp = NB.CompareUInt64(w1, bs[p]);
@@ -198,14 +188,12 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 		return NB.CompareUInt64(w4, bs[p + 3]);
 	}
 
-	/*
-	 * Tests if this LongObjectId starts with the given abbreviation.
-	 *
-	 * @param abbr
-	 *            the abbreviation.
-	 * @return true if this LongObjectId begins with the abbreviation; else
-	 *         false.
-	 */
+	/// <summary>Tests if this LongObjectId starts with the given abbreviation.</summary>
+	/// <param name="abbr">the abbreviation.</param>
+	/// <returns>
+	/// true if this LongObjectId begins with the abbreviation; else
+	///         false.
+	/// </returns>
 	public virtual bool StartsWith(AbbreviatedLongObjectId abbr) {
 		return abbr.PrefixCompare(this) == 0;
 	}
@@ -214,13 +202,9 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 		return (int)(w1 >> 32);
 	}
 
-	/*
-	 * Determine if this LongObjectId has exactly the same value as another.
-	 *
-	 * @param other
-	 *            the other id to compare to. May be null.
-	 * @return true only if both LongObjectIds have identical bits.
-	 */
+	/// <summary>Determine if this LongObjectId has exactly the same value as another.</summary>
+	/// <param name="other">the other id to compare to. May be null.</param>
+	/// <returns>true only if both LongObjectIds have identical bits.</returns>
 	public bool Equals(AnyLongObjectId other) {
 		return other != null ? IsEqual(this, other) : false;
 	}
@@ -232,12 +216,8 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 		return false;
 	}
 
-	/*
-	 * Copy this LongObjectId to an output writer in raw binary.
-	 *
-	 * @param w
-	 *            the buffer to copy to. Must be in big endian order.
-	 */
+	/// <summary>Copy this LongObjectId to an output writer in raw binary.</summary>
+	/// <param name="w">the buffer to copy to. Must be in big endian order.</param>
 	public virtual void CopyRawTo(ByteBuffer w) {
 		w.PutLong(w1);
 		w.PutLong(w2);
@@ -245,14 +225,9 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 		w.PutLong(w4);
 	}
 
-	/*
-	 * Copy this LongObjectId to a byte array.
-	 *
-	 * @param b
-	 *            the buffer to copy to.
-	 * @param o
-	 *            the offset within b to write at.
-	 */
+	/// <summary>Copy this LongObjectId to a byte array.</summary>
+	/// <param name="b">the buffer to copy to.</param>
+	/// <param name="o">the offset within b to write at.</param>
 	public virtual void CopyRawTo(byte[] b, int o) {
 		NB.EncodeInt64(b, o, w1);
 		NB.EncodeInt64(b, o + 8, w2);
@@ -260,14 +235,9 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 		NB.EncodeInt64(b, o + 24, w4);
 	}
 
-	/*
-	 * Copy this LongObjectId to an long array.
-	 *
-	 * @param b
-	 *            the buffer to copy to.
-	 * @param o
-	 *            the offset within b to write at.
-	 */
+	/// <summary>Copy this LongObjectId to an long array.</summary>
+	/// <param name="b">the buffer to copy to.</param>
+	/// <param name="o">the offset within b to write at.</param>
 	public virtual void CopyRawTo(long[] b, int o) {
 		b[o] = w1;
 		b[o + 1] = w2;
@@ -275,14 +245,9 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 		b[o + 3] = w4;
 	}
 
-	/*
-	 * Copy this LongObjectId to an output writer in raw binary.
-	 *
-	 * @param w
-	 *            the stream to write to.
-	 * @throws java.io.IOException
-	 *             the stream writing failed.
-	 */
+	/// <summary>Copy this LongObjectId to an output writer in raw binary.</summary>
+	/// <param name="w">the stream to write to.</param>
+	/// <exception cref="System.IO.IOException">the stream writing failed.</exception>
 	public virtual void CopyRawTo(OutputStream w) {
 		WriteRawLong(w, w1);
 		WriteRawLong(w, w2);
@@ -301,26 +266,16 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 		w.Write((int)v);
 	}
 
-	/*
-	 * Copy this LongObjectId to an output writer in hex format.
-	 *
-	 * @param w
-	 *            the stream to copy to.
-	 * @throws java.io.IOException
-	 *             the stream writing failed.
-	 */
+	/// <summary>Copy this LongObjectId to an output writer in hex format.</summary>
+	/// <param name="w">the stream to copy to.</param>
+	/// <exception cref="System.IO.IOException">the stream writing failed.</exception>
 	public virtual void CopyTo(OutputStream w) {
 		w.Write(ToHexByteArray());
 	}
 
-	/*
-	 * Copy this LongObjectId to a byte array in hex format.
-	 *
-	 * @param b
-	 *            the buffer to copy to.
-	 * @param o
-	 *            the offset within b to write at.
-	 */
+	/// <summary>Copy this LongObjectId to a byte array in hex format.</summary>
+	/// <param name="b">the buffer to copy to.</param>
+	/// <param name="o">the offset within b to write at.</param>
 	public virtual void CopyTo(byte[] b, int o) {
 		FormatHexByte(b, o + 0, w1);
 		FormatHexByte(b, o + 16, w2);
@@ -328,12 +283,8 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 		FormatHexByte(b, o + 48, w4);
 	}
 
-	/*
-	 * Copy this LongObjectId to a ByteBuffer in hex format.
-	 *
-	 * @param b
-	 *            the buffer to copy to.
-	 */
+	/// <summary>Copy this LongObjectId to a ByteBuffer in hex format.</summary>
+	/// <param name="b">the buffer to copy to.</param>
 	public virtual void CopyTo(ByteBuffer b) {
 		b.Put(ToHexByteArray());
 	}
@@ -360,45 +311,33 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 		}
 	}
 
-	/*
-	 * Copy this LongObjectId to an output writer in hex format.
-	 *
-	 * @param w
-	 *            the stream to copy to.
-	 * @throws java.io.IOException
-	 *             the stream writing failed.
-	 */
+	/// <summary>Copy this LongObjectId to an output writer in hex format.</summary>
+	/// <param name="w">the stream to copy to.</param>
+	/// <exception cref="System.IO.IOException">the stream writing failed.</exception>
 	public virtual void CopyTo(Writer w) {
 		w.Write(ToHexCharArray());
 	}
 
-	/*
-	 * Copy this LongObjectId to an output writer in hex format.
-	 *
-	 * @param tmp
-	 *            temporary char array to buffer construct into before writing.
-	 *            Must be at least large enough to hold 2 digits for each byte
-	 *            of object id (64 characters or larger).
-	 * @param w
-	 *            the stream to copy to.
-	 * @throws java.io.IOException
-	 *             the stream writing failed.
-	 */
+	/// <summary>Copy this LongObjectId to an output writer in hex format.</summary>
+	/// <param name="tmp">
+	/// temporary char array to buffer construct into before writing.
+	///            Must be at least large enough to hold 2 digits for each byte
+	///            of object id (64 characters or larger).
+	/// </param>
+	/// <param name="w">the stream to copy to.</param>
+	/// <exception cref="System.IO.IOException">the stream writing failed.</exception>
 	public virtual void CopyTo(char[] tmp, Writer w) {
 		ToHexCharArray(tmp);
 		w.Write(tmp, 0, Constants.LONG_OBJECT_ID_STRING_LENGTH);
 	}
 
-	/*
-	 * Copy this LongObjectId to a StringBuilder in hex format.
-	 *
-	 * @param tmp
-	 *            temporary char array to buffer construct into before writing.
-	 *            Must be at least large enough to hold 2 digits for each byte
-	 *            of object id (64 characters or larger).
-	 * @param w
-	 *            the string to append onto.
-	 */
+	/// <summary>Copy this LongObjectId to a StringBuilder in hex format.</summary>
+	/// <param name="tmp">
+	/// temporary char array to buffer construct into before writing.
+	///            Must be at least large enough to hold 2 digits for each byte
+	///            of object id (64 characters or larger).
+	/// </param>
+	/// <param name="w">the string to append onto.</param>
 	public virtual void CopyTo(char[] tmp, StringBuilder w) {
 		ToHexCharArray(tmp);
 		w.Append(tmp, 0, Constants.LONG_OBJECT_ID_STRING_LENGTH);
@@ -434,37 +373,28 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 		return "AnyLongObjectId[" + Name() + "]";
 	}
 
-	/*
-	 * Get string form of the SHA-256
-	 *
-	 * @return string form of the SHA-256, in lower case hexadecimal.
-	 */
+	/// <summary>Get string form of the SHA-256</summary>
+	/// <returns>string form of the SHA-256, in lower case hexadecimal.</returns>
 	public string Name() {
 		return Strings.New(ToHexCharArray());
 	}
 
-	/*
-	 * Get string form of the SHA-256
-	 *
-	 * @return string form of the SHA-256, in lower case hexadecimal.
-	 */
+	/// <summary>Get string form of the SHA-256</summary>
+	/// <returns>string form of the SHA-256, in lower case hexadecimal.</returns>
 	public string GetName() {
 		return Name();
 	}
 
-	/*
-	 * Return an abbreviation (prefix) of this object SHA-256.
-	 * <p>
-	 * This implementation does not guarantee uniqueness. Callers should instead
-	 * use
-	 * {@link org.eclipse.jgit.lib.ObjectReader#abbreviate(AnyObjectId, int)} to
-	 * obtain a unique abbreviation within the scope of a particular object
-	 * database.
-	 *
-	 * @param len
-	 *            length of the abbreviated string.
-	 * @return SHA-256 abbreviation.
-	 */
+	/// <summary>Return an abbreviation (prefix) of this object SHA-256.</summary>
+	/// <param name="len">length of the abbreviated string.</param>
+	/// <returns>SHA-256 abbreviation.</returns>
+	/// <remarks>
+	/// This implementation does not guarantee uniqueness. Callers should instead
+	/// use
+	/// <see cref="ObjectReader.Abbreviate"/> to
+	/// obtain a unique abbreviation within the scope of a particular object
+	/// database.
+	/// </remarks>
 	public virtual AbbreviatedLongObjectId Abbreviate(int len) {
 		long a = AbbreviatedLongObjectId.Mask(len, 1, w1);
 		long b = AbbreviatedLongObjectId.Mask(len, 2, w2);
@@ -473,19 +403,18 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 		return new AbbreviatedLongObjectId(len, a, b, c, d);
 	}
 
-	/*
-	 * Obtain an immutable copy of this current object.
-	 * <p>
-	 * Only returns <code>this</code> if this instance is an unsubclassed
-	 * instance of {@link org.eclipse.jgit.lfs.lib.LongObjectId}; otherwise a
-	 * new instance is returned holding the same value.
-	 * <p>
-	 * This method is useful to shed any additional memory that may be tied to
-	 * the subclass, yet retain the unique identity of the object id for future
-	 * lookups within maps and repositories.
-	 *
-	 * @return an immutable copy, using the smallest memory footprint possible.
-	 */
+	/// <summary>Obtain an immutable copy of this current object.</summary>
+	/// <returns>an immutable copy, using the smallest memory footprint possible.</returns>
+	/// <remarks>
+	/// <para>
+	/// Only returns <c>this</c> if this instance is an unsubclassed
+	/// instance of <see cref="LongObjectId"/>; otherwise a
+	/// new instance is returned holding the same value.
+	/// </para><para>
+	/// This method is useful to shed any additional memory that may be tied to
+	/// the subclass, yet retain the unique identity of the object id for future
+	/// lookups within maps and repositories.</para>
+	/// </remarks>
 	public LongObjectId Copy() {
 		if (this.GetType() == typeof(LongObjectId)) {
 			return (LongObjectId)this;
@@ -493,15 +422,15 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 		return new LongObjectId(this);
 	}
 
-	/*
-	 * Obtain an immutable copy of this current object.
-	 * <p>
-	 * See {@link #copy()} if <code>this</code> is a possibly subclassed (but
-	 * immutable) identity and the application needs a lightweight identity
-	 * <i>only</i> reference.
-	 *
-	 * @return an immutable copy. May be <code>this</code> if this is already an
-	 *         immutable instance.
-	 */
+	/// <summary>Obtain an immutable copy of this current object.</summary>
+	/// <returns>
+	/// an immutable copy. May be <c>this</c> if this is already an
+	///         immutable instance.
+	/// </returns>
+	/// <remarks>
+	/// See <see cref="AnyLongObjectId.Copy"/> if <c>this</c> is a possibly subclassed (but
+	/// immutable) identity and the application needs a lightweight identity
+	/// only reference.
+	/// </remarks>
 	public abstract LongObjectId ToObjectId();
 }

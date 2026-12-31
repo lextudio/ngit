@@ -15,9 +15,7 @@ using FileUtils = NGit.Util.FileUtils;
 using GitTimeParser = NGit.Util.GitTimeParser;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 
-/*
- * This class manages the gc.log file for a {@link FileRepository}.
- */
+/// <summary>This class manages the gc.log file for a <see cref="FileRepository"/>.</summary>
 internal class GcLog {
 	private readonly FileRepository repo;
 
@@ -32,12 +30,8 @@ internal class GcLog {
 	//$NON-NLS-1$
 	private bool nonEmpty = false;
 
-	/*
-	 * Construct a GcLog object for a {@link FileRepository}
-	 *
-	 * @param repo
-	 *            the repository
-	 */
+	/// <summary>Construct a GcLog object for a <see cref="FileRepository"/></summary>
+	/// <param name="repo">the repository</param>
 	internal GcLog(FileRepository repo) {
 		this.repo = repo;
 		logFile = new File(repo.CommonDirectory, "gc.log");
@@ -76,11 +70,8 @@ internal class GcLog {
 		return false;
 	}
 
-	/*
-	 * Lock the GC log file for updates
-	 *
-	 * @return {@code true} if we hold the lock
-	 */
+	/// <summary>Lock the GC log file for updates</summary>
+	/// <returns><c>true</c> if we hold the lock</returns>
 	internal virtual bool Lock() {
 		try {
 			if (!@lock.Lock()) {
@@ -97,19 +88,16 @@ internal class GcLog {
 		return true;
 	}
 
-	/*
-	 * Unlock (roll back) the GC log lock
-	 */
+	/// <summary>Unlock (roll back) the GC log lock</summary>
 	internal virtual void Unlock() {
 		@lock.Unlock();
 	}
 
-	/*
-	 * Commit changes to the gc log, if there have been any writes. Otherwise,
-	 * just unlock and delete the existing file (if any)
-	 *
-	 * @return true if committing (or unlocking/deleting) succeeds.
-	 */
+	/// <summary>
+	/// Commit changes to the gc log, if there have been any writes. Otherwise,
+	/// just unlock and delete the existing file (if any)
+	/// </summary>
+	/// <returns>true if committing (or unlocking/deleting) succeeds.</returns>
 	internal virtual bool Commit() {
 		if (nonEmpty) {
 			return @lock.Commit();
@@ -119,15 +107,12 @@ internal class GcLog {
 		return true;
 	}
 
-	/*
-	 * Write to the pending gc log. Content will be committed upon a call to
-	 * commit()
-	 *
-	 * @param content
-	 *            The content to write
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Write to the pending gc log. Content will be committed upon a call to
+	/// commit()
+	/// </summary>
+	/// <param name="content">The content to write</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	internal virtual void Write(string content) {
 		if (content.Length > 0) {
 			nonEmpty = true;

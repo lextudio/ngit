@@ -12,38 +12,23 @@ namespace NGit.Internal.Diffmergetool;
 using Sharpen;
 using DiffEntry = NGit.Diff.DiffEntry;
 
-/*
- * The element used as left or right file for compare.
- *
- */
+/// <summary>The element used as left or right file for compare.</summary>
 public class FileElement {
-	/*
-	 * The file element type.
-	 */
+	/// <summary>The file element type.</summary>
 	public class Type : Sharpen.Enum {
-		/*
-		 * The local file element (ours).
-		 */
+		/// <summary>The local file element (ours).</summary>
 		public static readonly Type LOCAL = (Type)new Type().Init("LOCAL", 0);
 
-		/*
-		 * The remote file element (theirs).
-		 */
+		/// <summary>The remote file element (theirs).</summary>
 		public static readonly Type REMOTE = (Type)new Type().Init("REMOTE", 1);
 
-		/*
-		 * The merged file element (path in worktree).
-		 */
+		/// <summary>The merged file element (path in worktree).</summary>
 		public static readonly Type MERGED = (Type)new Type().Init("MERGED", 2);
 
-		/*
-		 * The base file element (of ours and theirs).
-		 */
+		/// <summary>The base file element (of ours and theirs).</summary>
 		public static readonly Type BASE = (Type)new Type().Init("BASE", 3);
 
-		/*
-		 * The backup file element (copy of merged / conflicted).
-		 */
+		/// <summary>The backup file element (copy of merged / conflicted).</summary>
 		public static readonly Type BACKUP = (Type)new Type().Init("BACKUP", 4);
 
 		private static readonly Type[] values_ = { LOCAL, REMOTE, MERGED, BASE, BACKUP };
@@ -67,45 +52,33 @@ public class FileElement {
 
 	private global::Sharpen.File tempFile;
 
-	/*
-	 * Creates file element for path.
-	 *
-	 * @param path
-	 *            the file path
-	 * @param type
-	 *            the element type
-	 */
+	/// <summary>Creates file element for path.</summary>
+	/// <param name="path">the file path</param>
+	/// <param name="type">the element type</param>
 	public FileElement(string path, FileElement.Type type) : this(path, type, null) {
 	}
 
-	/*
-	 * Creates file element for path.
-	 *
-	 * @param path
-	 *            the file path
-	 * @param type
-	 *            the element type
-	 * @param workDir
-	 *            the working directory of the path (can be null, then current
-	 *            working dir is used)
-	 */
+	/// <summary>Creates file element for path.</summary>
+	/// <param name="path">the file path</param>
+	/// <param name="type">the element type</param>
+	/// <param name="workDir">
+	/// the working directory of the path (can be null, then current
+	///            working dir is used)
+	/// </param>
 	public FileElement(string path, FileElement.Type type, global::Sharpen.File workDir) : this(path, type, workDir, null) {
 	}
 
-	/*
-	 * Create file element
-	 *
-	 * @param path
-	 *            the file path
-	 * @param type
-	 *            the element type
-	 * @param workDir
-	 *            the working directory of the path (can be null, then current
-	 *            working dir is used)
-	 * @param stream
-	 *            the object stream to load and write on demand, @see getFile(),
-	 *            to tempFile once (can be null)
-	 */
+	/// <summary>Create file element</summary>
+	/// <param name="path">the file path</param>
+	/// <param name="type">the element type</param>
+	/// <param name="workDir">
+	/// the working directory of the path (can be null, then current
+	///            working dir is used)
+	/// </param>
+	/// <param name="stream">
+	/// the object stream to load and write on demand, @see getFile(),
+	///            to tempFile once (can be null)
+	/// </param>
 	public FileElement(string path, FileElement.Type type, global::Sharpen.File workDir, InputStream stream) {
 		this.path = path;
 		this.type = type;
@@ -113,40 +86,32 @@ public class FileElement {
 		this.stream = stream;
 	}
 
-	/*
-	 * Get path
-	 *
-	 * @return the file path
-	 */
+	/// <summary>Get path</summary>
+	/// <value>the file path</value>
 	public virtual string Path => path;
 
-	/*
-	 * Get type
-	 *
-	 * @return the element type
-	 */
+	/// <summary>Get type</summary>
+	/// <returns>the element type</returns>
 	public virtual FileElement.Type GetType() {
 		return type;
 	}
 
-	/*
-	 * Get file
-	 * <p>
-	 * Return
-	 * <ul>
-	 * <li>a temporary file if already created and stream is not valid</li>
-	 * <li>OR a real file from work tree: if no temp file was created (@see
-	 * createTempFile()) and if no stream was set</li>
-	 * <li>OR an empty temporary file if path is "/dev/null"</li>
-	 * <li>OR a temporary file with stream content if stream is valid (not
-	 * null); stream is closed and invalidated (set to null) after write to temp
-	 * file, so stream is used only once during first call!</li>
-	 * </ul>
-	 *
-	 * @return the object stream
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Get file</summary>
+	/// <value>the object stream</value>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// <para>
+	/// Return
+	/// </para><list type="bullet">
+	/// <item><description>a temporary file if already created and stream is not valid</description></item>
+	/// <item><description>OR a real file from work tree: if no temp file was created (@see
+	/// createTempFile()) and if no stream was set</description></item>
+	/// <item><description>OR an empty temporary file if path is "/dev/null"</description></item>
+	/// <item><description>OR a temporary file with stream content if stream is valid (not
+	/// null); stream is closed and invalidated (set to null) after write to temp
+	/// file, so stream is used only once during first call!</description></item>
+	/// </list>
+	/// </remarks>
 	public virtual global::Sharpen.File File {
 		get {
 			// if we have already temp file and no stream
@@ -172,23 +137,17 @@ public class FileElement {
 		}
 	}
 
-	/*
-	 * Check if path id "/dev/null"
-	 *
-	 * @return true if path is "/dev/null"
-	 */
+	/// <summary>Check if path id "/dev/null"</summary>
+	/// <value>true if path is "/dev/null"</value>
 	public virtual bool IsNullPath => path.Equals(DiffEntry.DEV_NULL);
 
-	/*
-	 * Create temporary file in given or system temporary directory.
-	 *
-	 * @param directory
-	 *            the directory for the file (can be null); if null system
-	 *            temporary directory is used
-	 * @return temporary file in directory or in the system temporary directory
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Create temporary file in given or system temporary directory.</summary>
+	/// <param name="directory">
+	/// the directory for the file (can be null); if null system
+	///            temporary directory is used
+	/// </param>
+	/// <returns>temporary file in directory or in the system temporary directory</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual global::Sharpen.File CreateTempFile(global::Sharpen.File directory) {
 		if (tempFile == null) {
 			tempFile = GetTempFile(new global::Sharpen.File(path), type.Name(), directory);
@@ -196,9 +155,7 @@ public class FileElement {
 		return tempFile;
 	}
 
-	/*
-	 * Delete and invalidate temporary file if necessary.
-	 */
+	/// <summary>Delete and invalidate temporary file if necessary.</summary>
 	public virtual void CleanTemporaries() {
 		if (tempFile != null && tempFile.Exists()) {
 			tempFile.Delete();
@@ -206,28 +163,18 @@ public class FileElement {
 		tempFile = null;
 	}
 
-	/*
-	 * Replace variable in input.
-	 *
-	 * @param input
-	 *            the input string
-	 * @return the replaced input string
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Replace variable in input.</summary>
+	/// <param name="input">the input string</param>
+	/// <returns>the replaced input string</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual string ReplaceVariable(string input) {
 		return input.Replace("$" + type.Name(), File.GetPath());
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Add variable to environment map.
-	 *
-	 * @param env
-	 *            the environment where this element should be added
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Add variable to environment map.</summary>
+	/// <param name="env">the environment where this element should be added</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void AddToEnv(Map<string, string> env) {
 		env.Put(type.Name(), File.GetPath());
 	}

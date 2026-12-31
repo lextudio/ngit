@@ -14,9 +14,7 @@ using Sharpen;
 using IntList = NGit.Util.IntList;
 using RawCharUtil = NGit.Util.RawCharUtil;
 
-/*
- * Equivalence function for {@link org.eclipse.jgit.diff.RawText}.
- */
+/// <summary>Equivalence function for <see cref="RawText"/>.</summary>
 public abstract class RawTextComparator : SequenceComparator<RawText> {
 	internal sealed class RawTextComparator_1 : RawTextComparator {
 		internal RawTextComparator_1() {
@@ -49,7 +47,7 @@ public abstract class RawTextComparator : SequenceComparator<RawText> {
 		}
 	}
 
-	/* No special treatment. */
+	/// <summary>No special treatment.</summary>
 	public static readonly RawTextComparator DEFAULT = new RawTextComparator_1();
 
 	internal sealed class RawTextComparator_2 : RawTextComparator {
@@ -97,7 +95,7 @@ public abstract class RawTextComparator : SequenceComparator<RawText> {
 		}
 	}
 
-	/* Ignores all whitespace. */
+	/// <summary>Ignores all whitespace.</summary>
 	public static readonly RawTextComparator WS_IGNORE_ALL = new RawTextComparator_2();
 
 	internal sealed class RawTextComparator_3 : RawTextComparator {
@@ -134,9 +132,7 @@ public abstract class RawTextComparator : SequenceComparator<RawText> {
 		}
 	}
 
-	/*
-	 * Ignore leading whitespace.
-	 **/
+	/// <summary>Ignore leading whitespace.</summary>
 	public static readonly RawTextComparator WS_IGNORE_LEADING = new RawTextComparator_3();
 
 	internal sealed class RawTextComparator_4 : RawTextComparator {
@@ -173,7 +169,7 @@ public abstract class RawTextComparator : SequenceComparator<RawText> {
 		}
 	}
 
-	/* Ignores trailing whitespace. */
+	/// <summary>Ignores trailing whitespace.</summary>
 	public static readonly RawTextComparator WS_IGNORE_TRAILING = new RawTextComparator_4();
 
 	internal sealed class RawTextComparator_5 : RawTextComparator {
@@ -218,7 +214,7 @@ public abstract class RawTextComparator : SequenceComparator<RawText> {
 		}
 	}
 
-	/* Ignores whitespace occurring between non-whitespace characters. */
+	/// <summary>Ignores whitespace occurring between non-whitespace characters.</summary>
 	public static readonly RawTextComparator WS_IGNORE_CHANGE = new RawTextComparator_5();
 
 	public override int Hash(RawText seq, int lno) {
@@ -286,16 +282,10 @@ public abstract class RawTextComparator : SequenceComparator<RawText> {
 		return idx;
 	}
 
-	/*
-	 * Compute a hash code for a region.
-	 *
-	 * @param raw
-	 *            the raw file content.
-	 * @param ptr
-	 *            first byte of the region to hash.
-	 * @param end
-	 *            1 past the last byte of the region.
-	 * @return hash code for the region <code>[ptr, end)</code> of raw.
-	 */
+	/// <summary>Compute a hash code for a region.</summary>
+	/// <param name="raw">the raw file content.</param>
+	/// <param name="ptr">first byte of the region to hash.</param>
+	/// <param name="end">1 past the last byte of the region.</param>
+	/// <returns>hash code for the region <c>[ptr, end)</c> of raw.</returns>
 	protected internal abstract int HashRegion(byte[] raw, int ptr, int end);
 }

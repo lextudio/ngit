@@ -10,23 +10,21 @@
 namespace NGit;
 
 using Sharpen;
+using Sha1CollisionException = NGit.Util.Sha1.Sha1CollisionException;
 
-/*
- * The hash algorithms Git uses to name objects.
- * <p>
- * A repository uses one object format, set in its configuration as
- * {@code extensions.objectFormat}; a repository without it uses SHA-1. There is
- * deliberately no process-wide default: the format is a property of the
- * repository.
- *
- * @since 8.0
- */
+/// <summary>The hash algorithms Git uses to name objects.</summary>
+/// <remarks>
+/// A repository uses one object format, set in its configuration as
+/// <c>extensions.objectFormat</c>; a repository without it uses SHA-1. There is
+/// deliberately no process-wide default: the format is a property of the
+/// repository.
+/// </remarks>
 public class ObjectFormat : Sharpen.Enum {
-	/* SHA-1 hash format. */
+	/// <summary>SHA-1 hash format.</summary>
 	public static readonly ObjectFormat SHA1 = (ObjectFormat)new ObjectFormat("sha1", "SHA-1", 20, 1, "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391", "4b825dc642cb6eb9a060e54bf8d69288fbee4904").Init("SHA1", 0);
 
 	//$NON-NLS-1$
-	/* SHA-256 hash format. */
+	/// <summary>SHA-256 hash format.</summary>
 	public static readonly ObjectFormat SHA256 = (ObjectFormat)new ObjectFormat("sha256", "SHA-256", 32, 2, "473a0f4c3be8a93681a267e3b1e9a7dcda1185436fe141f7749120a303721813", "6ef19b41225c5369f1c104d45d8d85efa9b057b53b14b4b9b939dd74decc5321").Init("SHA256", 1);
 
 	private static readonly ObjectFormat[] values_ = { SHA1, SHA256 };
@@ -61,77 +59,60 @@ public class ObjectFormat : Sharpen.Enum {
 		this.emptyTreeId = emptyTreeId;
 	}
 
-	/*
-	 * Get the id of the empty blob in this format.
-	 *
-	 * @return the id of the empty blob
-	 */
+	/// <summary>Get the id of the empty blob in this format.</summary>
+	/// <value>the id of the empty blob</value>
 	public virtual ObjectId EmptyBlobId => ObjectId.FromString(emptyBlobId);
 
-	/*
-	 * Get the id of the empty tree in this format.
-	 *
-	 * @return the id of the empty tree
-	 */
+	/// <summary>Get the id of the empty tree in this format.</summary>
+	/// <value>the id of the empty tree</value>
 	public virtual ObjectId EmptyTreeId => ObjectId.FromString(emptyTreeId);
 
-	/*
-	 * Get the all-zeros id of this format, which Git uses where there is no
-	 * object, such as the old id of a ref that is being created.
-	 *
-	 * @return the all-zeros id
-	 */
+	/// <summary>
+	/// Get the all-zeros id of this format, which Git uses where there is no
+	/// object, such as the old id of a ref that is being created.
+	/// </summary>
+	/// <returns>the all-zeros id</returns>
 	public virtual ObjectId ZeroId() {
 		return this == SHA1 ? ObjectId.ZeroId() : ObjectFormat.Sha256ZeroId.ID;
 	}
 
-	/*
-	 * Holds the SHA-256 all-zeros id, parsed once on first use so that
-	 * {@link ObjectFormat#zeroId()} does not allocate.
-	 */
+	/// <summary>
+	/// Holds the SHA-256 all-zeros id, parsed once on first use so that
+	/// <see cref="ObjectFormat.ZeroId"/> does not allocate.
+	/// </summary>
 	internal sealed class Sha256ZeroId {
 		internal static readonly ObjectId ID = ObjectId.FromString("0".Repeat(SHA256.StringLength));
 	}
 
-	/*
-	 * Get the name of this format in Git configuration.
-	 *
-	 * @return {@code "sha1"} or {@code "sha256"}, as in
-	 *         {@code extensions.objectFormat}
-	 */
+	/// <summary>Get the name of this format in Git configuration.</summary>
+	/// <value>
+	/// <c>"sha1"</c> or <c>"sha256"</c>, as in
+	///         <c>extensions.objectFormat</c>
+	/// </value>
 	public virtual string Key => key;
 
-	/*
-	 * Get the number of hex digits in an object id of this format.
-	 *
-	 * @return 40 for SHA-1, 64 for SHA-256
-	 */
+	/// <summary>Get the number of hex digits in an object id of this format.</summary>
+	/// <value>40 for SHA-1, 64 for SHA-256</value>
 	public virtual int StringLength => numBytes * 2;
 
-	/*
-	 * Get the number of bytes in an object id of this format.
-	 *
-	 * @return 20 for SHA-1, 32 for SHA-256
-	 */
+	/// <summary>Get the number of bytes in an object id of this format.</summary>
+	/// <value>20 for SHA-1, 32 for SHA-256</value>
 	public virtual int NumBytes => numBytes;
 
-	/*
-	 * Get the hash function id Git writes in commit-graph, multi-pack-index and
-	 * reverse index headers.
-	 *
-	 * @return 1 for SHA-1, 2 for SHA-256
-	 */
+	/// <summary>
+	/// Get the hash function id Git writes in commit-graph, multi-pack-index and
+	/// reverse index headers.
+	/// </summary>
+	/// <value>1 for SHA-1, 2 for SHA-256</value>
 	public virtual int AlgorithmIndex => algorithmIndex;
 
-	/*
-	 * Create a standard digest for this format's hash algorithm.
-	 * <p>
-	 * Use it for checksums, such as pack and index trailers. Compute object
-	 * names with {@link #newObjectDigest()}, which detects SHA-1 collision
-	 * attacks.
-	 *
-	 * @return a new digest
-	 */
+	/// <summary>Create a standard digest for this format's hash algorithm.</summary>
+	/// <returns>a new digest</returns>
+	/// <remarks>
+	/// Use it for checksums, such as pack and index trailers. Compute object
+	/// names with <see cref="ObjectFormat.NewObjectDigest"/>, which detects SHA-1 collision
+	/// attacks.
+	/// </remarks>
 	public virtual MessageDigest NewMessageDigest() {
 		try {
 			return MessageDigest.GetInstance(algorithmName);
@@ -142,17 +123,15 @@ public class ObjectFormat : Sharpen.Enum {
 		}
 	}
 
-	/*
-	 * Create a digest for computing object names in this format.
-	 * <p>
-	 * For SHA-1 this is JGit's collision-detecting
-	 * {@link org.eclipse.jgit.util.sha1.SHA1} (SHA-1DC):
-	 * {@link MessageDigest#digest()} throws
-	 * {@link org.eclipse.jgit.util.sha1.Sha1CollisionException} if the input
-	 * contains a known collision attack. SHA-256 uses the standard digest.
-	 *
-	 * @return a new digest for object names in this format
-	 */
+	/// <summary>Create a digest for computing object names in this format.</summary>
+	/// <returns>a new digest for object names in this format</returns>
+	/// <remarks>
+	/// For SHA-1 this is JGit's collision-detecting
+	/// <see cref="global::NGit.Util.Sha1.SHA1"/> (SHA-1DC):
+	/// <c>MessageDigest.digest()</c> throws
+	/// <see cref="Sha1CollisionException"/> if the input
+	/// contains a known collision attack. SHA-256 uses the standard digest.
+	/// </remarks>
 	public virtual MessageDigest NewObjectDigest() {
 		if (this == SHA1) {
 			return new ObjectFormat.CollisionDetectingSha1();
@@ -160,10 +139,10 @@ public class ObjectFormat : Sharpen.Enum {
 		return NewMessageDigest();
 	}
 
-	/*
-	 * Adapts the collision-detecting {@link org.eclipse.jgit.util.sha1.SHA1} to
-	 * {@link MessageDigest}.
-	 */
+	/// <summary>
+	/// Adapts the collision-detecting <see cref="global::NGit.Util.Sha1.SHA1"/> to
+	/// <c>MessageDigest</c>.
+	/// </summary>
 	internal sealed class CollisionDetectingSha1 : MessageDigest {
 		// Fully qualified: inside this enum, SHA1 names the constant.
 		internal readonly global::NGit.Util.Sha1.SHA1 sha1 = global::NGit.Util.Sha1.SHA1.NewInstance();
@@ -198,13 +177,9 @@ public class ObjectFormat : Sharpen.Enum {
 		}
 	}
 
-	/*
-	 * Look up the format whose hex representation has the given length.
-	 *
-	 * @param len
-	 *            number of hex digits in a complete id
-	 * @return the format with ids of that length, or {@code null} if none
-	 */
+	/// <summary>Look up the format whose hex representation has the given length.</summary>
+	/// <param name="len">number of hex digits in a complete id</param>
+	/// <returns>the format with ids of that length, or <c>null</c> if none</returns>
 	public static ObjectFormat ForStringLength(int len) {
 		foreach (ObjectFormat f in Values()) {
 			if (f.StringLength == len) {
@@ -214,15 +189,10 @@ public class ObjectFormat : Sharpen.Enum {
 		return null;
 	}
 
-	/*
-	 * Look up a format by its name in Git configuration, ignoring case.
-	 *
-	 * @param name
-	 *            the name, such as the value of {@code extensions.objectFormat}
-	 * @return the format with that name
-	 * @throws IllegalArgumentException
-	 *             if {@code name} is not a recognized object format
-	 */
+	/// <summary>Look up a format by its name in Git configuration, ignoring case.</summary>
+	/// <param name="name">the name, such as the value of <c>extensions.objectFormat</c></param>
+	/// <returns>the format with that name</returns>
+	/// <exception cref="System.ArgumentException">if <c>name</c> is not a recognized object format</exception>
 	public static ObjectFormat FromKey(string name) {
 		foreach (ObjectFormat f in Values()) {
 			if (f.key.EqualsIgnoreCase(name)) {

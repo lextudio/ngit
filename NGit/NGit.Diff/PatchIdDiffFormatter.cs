@@ -14,24 +14,17 @@ using Constants = NGit.Constants;
 using NullOutputStream = NGit.Util.Io.NullOutputStream;
 using ObjectId = NGit.ObjectId;
 
-/*
- * A DiffFormatter used to calculate the patch-id of the diff.
- */
+/// <summary>A DiffFormatter used to calculate the patch-id of the diff.</summary>
 public class PatchIdDiffFormatter : DiffFormatter {
 	private readonly MessageDigest digest;
 
-	/*
-	 * Initialize a formatter to compute a patch id.
-	 */
+	/// <summary>Initialize a formatter to compute a patch id.</summary>
 	public PatchIdDiffFormatter() : base(new DigestOutputStream(NullOutputStream.INSTANCE, Constants.NewMessageDigest())) {
 		digest = ((DigestOutputStream)OutputStream).GetMessageDigest();
 	}
 
-	/*
-	 * Should be called after having called one of the format methods
-	 *
-	 * @return the patch id calculated for the provided diff.
-	 */
+	/// <summary>Should be called after having called one of the format methods</summary>
+	/// <value>the patch id calculated for the provided diff.</value>
 	public virtual ObjectId CalulatedPatchId => ObjectId.FromRaw(digest.Digest());
 
 	protected internal override void WriteHunkHeader(int aStartLine, int aEndLine, int bStartLine, int bEndLine, string funcName) {

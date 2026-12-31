@@ -20,9 +20,7 @@ using QuotedString = NGit.Util.QuotedString;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 
-/*
- * Patch header describing an action for a single file path.
- */
+/// <summary>Patch header describing an action for a single file path.</summary>
 public class FileHeader : DiffEntry {
 	private static readonly byte[] OLD_MODE = Constants.EncodeASCII("old mode ");
 
@@ -69,15 +67,15 @@ public class FileHeader : DiffEntry {
 	internal static readonly byte[] NEW_NAME = Constants.EncodeASCII("+++ ");
 
 	//$NON-NLS-1$
-	/* Type of patch used by this file. */
+	/// <summary>Type of patch used by this file.</summary>
 	public class PatchType : Sharpen.Enum {
-		/* A traditional unified diff style patch of a text file. */
+		/// <summary>A traditional unified diff style patch of a text file.</summary>
 		public static readonly PatchType UNIFIED = (PatchType)new PatchType().Init("UNIFIED", 0);
 
-		/* An empty patch with a message "Binary files ... differ" */
+		/// <summary>An empty patch with a message "Binary files ... differ"</summary>
 		public static readonly PatchType BINARY = (PatchType)new PatchType().Init("BINARY", 1);
 
-		/* A Git binary patch, holding pre and post image deltas */
+		/// <summary>A Git binary patch, holding pre and post image deltas</summary>
 		public static readonly PatchType GIT_BINARY = (PatchType)new PatchType().Init("GIT_BINARY", 2);
 
 		private static readonly PatchType[] values_ = { UNIFIED, BINARY, GIT_BINARY };
@@ -91,37 +89,31 @@ public class FileHeader : DiffEntry {
 		}
 	}
 
-	/* Buffer holding the patch data for this file. */
+	/// <summary>Buffer holding the patch data for this file.</summary>
 	internal readonly byte[] buf;
 
-	/* Offset within {@link #buf} to the "diff ..." line. */
+	/// <summary>Offset within <c>buf</c> to the "diff ..." line.</summary>
 	internal readonly int startOffset;
 
-	/* Position 1 past the end of this file within {@link #buf}. */
+	/// <summary>Position 1 past the end of this file within <c>buf</c>.</summary>
 	internal int endOffset;
 
-	/* Type of patch used to modify this file */
+	/// <summary>Type of patch used to modify this file</summary>
 	internal FileHeader.PatchType patchType;
 
-	/* The hunks of this file */
+	/// <summary>The hunks of this file</summary>
 	private List<HunkHeader> hunks;
 
-	/* If {@link #patchType} is {@link PatchType#GIT_BINARY}, the new image */
+	/// <summary>If <c>patchType</c> is <see cref="FileHeader.PatchType.GIT_BINARY"/>, the new image</summary>
 	internal BinaryHunk forwardBinaryHunk;
 
-	/* If {@link #patchType} is {@link PatchType#GIT_BINARY}, the old image */
+	/// <summary>If <c>patchType</c> is <see cref="FileHeader.PatchType.GIT_BINARY"/>, the old image</summary>
 	internal BinaryHunk reverseBinaryHunk;
 
-	/*
-	 * Constructs a new FileHeader
-	 *
-	 * @param headerLines
-	 *            buffer holding the diff header for this file
-	 * @param edits
-	 *            the edits for this file
-	 * @param type
-	 *            the type of patch used to modify this file
-	 */
+	/// <summary>Constructs a new FileHeader</summary>
+	/// <param name="headerLines">buffer holding the diff header for this file</param>
+	/// <param name="edits">the edits for this file</param>
+	/// <param name="type">the type of patch used to modify this file</param>
 	public FileHeader(byte[] headerLines, EditList edits, FileHeader.PatchType type) : this(headerLines, 0) {
 		endOffset = headerLines.Length;
 		int ptr = ParseGitFileName(Patch.DIFF_GIT.Length, headerLines.Length);
@@ -140,59 +132,41 @@ public class FileHeader : DiffEntry {
 
 	public virtual int ParentCount => 1;
 
-	/*
-	 * Get the byte array holding this file's patch script.
-	 *
-	 * @return the byte array holding this file's patch script.
-	 */
+	/// <summary>Get the byte array holding this file's patch script.</summary>
+	/// <value>the byte array holding this file's patch script.</value>
 	public virtual byte[] Buffer => buf;
 
-	/*
-	 * Get offset of the start of this file's script in {@link #getBuffer()}.
-	 *
-	 * @return offset of the start of this file's script in
-	 *         {@link #getBuffer()}.
-	 */
+	/// <summary>Get offset of the start of this file's script in <see cref="FileHeader.Buffer"/>.</summary>
+	/// <value>
+	/// offset of the start of this file's script in
+	///         <see cref="FileHeader.Buffer"/>.
+	/// </value>
 	public virtual int StartOffset => startOffset;
 
-	/*
-	 * Get offset one past the end of the file script.
-	 *
-	 * @return offset one past the end of the file script.
-	 */
+	/// <summary>Get offset one past the end of the file script.</summary>
+	/// <value>offset one past the end of the file script.</value>
 	public virtual int EndOffset => endOffset;
 
-	/*
-	 * Convert the patch script for this file into a string.
-	 * <p>
-	 * The default character encoding
-	 * ({@link java.nio.charset.StandardCharsets#UTF_8}) is assumed for both the
-	 * old and new files.
-	 *
-	 * @return the patch script, as a Unicode string.
-	 */
+	/// <summary>Convert the patch script for this file into a string.</summary>
+	/// <value>the patch script, as a Unicode string.</value>
+	/// <remarks>
+	/// The default character encoding
+	/// (<c>java.nio.charset.StandardCharsets.UTF_8</c>) is assumed for both the
+	/// old and new files.
+	/// </remarks>
 	public virtual string ScriptText => GetScriptText(null, null);
 
-	/*
-	 * Convert the patch script for this file into a string.
-	 *
-	 * @param oldCharset
-	 *            hint character set to decode the old lines with.
-	 * @param newCharset
-	 *            hint character set to decode the new lines with.
-	 * @return the patch script, as a Unicode string.
-	 */
+	/// <summary>Convert the patch script for this file into a string.</summary>
+	/// <param name="oldCharset">hint character set to decode the old lines with.</param>
+	/// <param name="newCharset">hint character set to decode the new lines with.</param>
+	/// <returns>the patch script, as a Unicode string.</returns>
 	public virtual string GetScriptText(Charset oldCharset, Charset newCharset) {
 		return GetScriptText(new Charset[] { oldCharset, newCharset });
 	}
 
-	/*
-	 * Convert the patch script for this file into a string.
-	 *
-	 * @param charsetGuess
-	 *            hint which charset is used
-	 * @return the patch script, as a Unicode string.
-	 */
+	/// <summary>Convert the patch script for this file into a string.</summary>
+	/// <param name="charsetGuess">hint which charset is used</param>
+	/// <returns>the patch script, as a Unicode string.</returns>
 	public virtual string GetScriptText(Charset[] charsetGuess) {
 		if (Hunks.IsEmpty()) {
 			// If we have no hunks then we can safely assume the entire
@@ -275,29 +249,20 @@ public class FileHeader : DiffEntry {
 		}
 	}
 
-	/*
-	 * Get style of patch used to modify this file.
-	 *
-	 * @return style of patch used to modify this file.
-	 */
+	/// <summary>Get style of patch used to modify this file.</summary>
+	/// <returns>style of patch used to modify this file.</returns>
 	public virtual FileHeader.PatchType GetPatchType() {
 		return patchType;
 	}
 
-	/*
-	 * Whether this patch modifies metadata about a file
-	 *
-	 * @return {@code true} if this patch modifies metadata about a file .
-	 */
+	/// <summary>Whether this patch modifies metadata about a file</summary>
+	/// <returns><c>true</c> if this patch modifies metadata about a file .</returns>
 	public virtual bool HasMetaDataChanges() {
 		return changeType != DiffEntry.ChangeType.MODIFY || newMode != oldMode;
 	}
 
-	/*
-	 * Get hunks altering this file; in order of appearance in patch
-	 *
-	 * @return hunks altering this file; in order of appearance in patch.
-	 */
+	/// <summary>Get hunks altering this file; in order of appearance in patch</summary>
+	/// <value>hunks altering this file; in order of appearance in patch.</value>
 	public virtual List<HunkHeader> Hunks {
 		get {
 			if (hunks == null) {
@@ -321,29 +286,28 @@ public class FileHeader : DiffEntry {
 		return new HunkHeader(this, offset);
 	}
 
-	/*
-	 * Get the new-image delta/literal if this is a
-	 * {@link PatchType#GIT_BINARY}.
-	 *
-	 * @return the new-image delta/literal if this is a
-	 *         {@link PatchType#GIT_BINARY}.
-	 */
+	/// <summary>
+	/// Get the new-image delta/literal if this is a
+	/// <see cref="FileHeader.PatchType.GIT_BINARY"/>.
+	/// </summary>
+	/// <value>
+	/// the new-image delta/literal if this is a
+	///         <see cref="FileHeader.PatchType.GIT_BINARY"/>.
+	/// </value>
 	public virtual BinaryHunk ForwardBinaryHunk => forwardBinaryHunk;
 
-	/*
-	 * Get the old-image delta/literal if this is a
-	 * {@link PatchType#GIT_BINARY}.
-	 *
-	 * @return the old-image delta/literal if this is a
-	 *         {@link PatchType#GIT_BINARY}.
-	 */
+	/// <summary>
+	/// Get the old-image delta/literal if this is a
+	/// <see cref="FileHeader.PatchType.GIT_BINARY"/>.
+	/// </summary>
+	/// <value>
+	/// the old-image delta/literal if this is a
+	///         <see cref="FileHeader.PatchType.GIT_BINARY"/>.
+	/// </value>
 	public virtual BinaryHunk ReverseBinaryHunk => reverseBinaryHunk;
 
-	/*
-	 * Convert to a list describing the content edits performed on this file.
-	 *
-	 * @return a list describing the content edits performed on this file.
-	 */
+	/// <summary>Convert to a list describing the content edits performed on this file.</summary>
+	/// <returns>a list describing the content edits performed on this file.</returns>
 	public virtual EditList ToEditList() {
 		EditList r = new EditList();
 		foreach (HunkHeader hunk in hunks) {
@@ -352,15 +316,10 @@ public class FileHeader : DiffEntry {
 		return r;
 	}
 
-	/*
-	 * Parse a "diff --git" or "diff --cc" line.
-	 *
-	 * @param ptr
-	 *            first character after the "diff --git " or "diff --cc " part.
-	 * @param end
-	 *            one past the last position to parse.
-	 * @return first character after the LF at the end of the line; -1 on error.
-	 */
+	/// <summary>Parse a "diff --git" or "diff --cc" line.</summary>
+	/// <param name="ptr">first character after the "diff --git " or "diff --cc " part.</param>
+	/// <param name="end">one past the last position to parse.</param>
+	/// <returns>first character after the LF at the end of the line; -1 on error.</returns>
 	internal virtual int ParseGitFileName(int ptr, int end) {
 		int eol = RawParseUtils.NextLF(buf, ptr);
 		int bol = ptr;
@@ -596,23 +555,21 @@ public class FileHeader : DiffEntry {
 		return true;
 	}
 
-	/*
-	 * Determine if this is a patch hunk header.
-	 *
-	 * @param buf
-	 *            the buffer to scan
-	 * @param start
-	 *            first position in the buffer to evaluate
-	 * @param end
-	 *            last position to consider; usually the end of the buffer (
-	 *            <code>buf.length</code>) or the first position on the next
-	 *            line. This is only used to avoid very long runs of '@' from
-	 *            killing the scan loop.
-	 * @return the number of "ancestor revisions" in the hunk header. A
-	 *         traditional two-way diff ("@@ -...") returns 1; a combined diff
-	 *         for a 3 way-merge returns 3. If this is not a hunk header, 0 is
-	 *         returned instead.
-	 */
+	/// <summary>Determine if this is a patch hunk header.</summary>
+	/// <param name="buf">the buffer to scan</param>
+	/// <param name="start">first position in the buffer to evaluate</param>
+	/// <param name="end">
+	/// last position to consider; usually the end of the buffer (
+	///            <c>buf.length</c>) or the first position on the next
+	///            line. This is only used to avoid very long runs of '@' from
+	///            killing the scan loop.
+	/// </param>
+	/// <returns>
+	/// the number of "ancestor revisions" in the hunk header. A
+	///         traditional two-way diff ("@@ -...") returns 1; a combined diff
+	///         for a 3 way-merge returns 3. If this is not a hunk header, 0 is
+	///         returned instead.
+	/// </returns>
 	internal static int IsHunkHdr(byte[] buf, int start, int end) {
 		int ptr = start;
 		while (ptr < end && buf[ptr] == '@') {

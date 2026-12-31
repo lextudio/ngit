@@ -46,6 +46,7 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevTag = NGit.Revwalk.RevTag;
 using RevWalk = NGit.Revwalk.RevWalk;
+using ServiceUnavailableException = NGit.Api.Errors.ServiceUnavailableException;
 using Signer = NGit.Signer;
 using Signers = NGit.Signers;
 using TreeWalk = NGit.Treewalk.TreeWalk;
@@ -54,15 +55,12 @@ using UnmergedPathsException = NGit.Api.Errors.UnmergedPathsException;
 using UnsupportedSigningFormatException = NGit.Api.Errors.UnsupportedSigningFormatException;
 using WrongRepositoryStateException = NGit.Api.Errors.WrongRepositoryStateException;
 
-/*
- * A class used to execute a {@code Commit} command. It has setters for all
- * supported options and arguments of this command and a {@link #call()} method
- * to finally execute the command.
- *
- * @see <a
- *      href="http://www.kernel.org/pub/software/scm/git/docs/git-commit.html"
- *      >Git documentation about Commit</a>
- */
+/// <summary>
+/// A class used to execute a <c>Commit</c> command. It has setters for all
+/// supported options and arguments of this command and a <c>call()</c> method
+/// to finally execute the command.
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-commit.html"/>
 public class CommitCommand : GitCommand<RevCommit> {
 	private static readonly Logger log = LoggerFactory.GetLogger(typeof(CommitCommand));
 
@@ -82,26 +80,24 @@ public class CommitCommand : GitCommand<RevCommit> {
 
 	private bool insertChangeId;
 
-	/*
-	 * parents this commit should have. The current HEAD will be in this list
-	 * and also all commits mentioned in .git/MERGE_HEAD
-	 */
+	/// <summary>
+	/// parents this commit should have. The current HEAD will be in this list
+	/// and also all commits mentioned in .git/MERGE_HEAD
+	/// </summary>
 	private List<ObjectId> parents = new ArrayList<ObjectId>();
 
 	private string reflogComment;
 
 	private bool useDefaultReflogMessage = true;
 
-	/*
-	 * Setting this option bypasses the pre-commit and commit-msg hooks.
-	 */
+	/// <summary>Setting this option bypasses the pre-commit and commit-msg hooks.</summary>
 	private bool noVerify;
 
-	/*
-	 * Whether to skip the prepare-commit-msg hook. Only set by JGit commands
-	 * that commit internally and can't stop in a resumable state if the hook
-	 * fails.
-	 */
+	/// <summary>
+	/// Whether to skip the prepare-commit-msg hook. Only set by JGit commands
+	/// that commit internally and can't stop in a resumable state if the hook
+	/// fails.
+	/// </summary>
 	private bool skipPrepareCommitMsgHook;
 
 	private HashMap<string, PrintStream> hookOutRedirect = new HashMap<string, PrintStream>(3);
@@ -126,28 +122,22 @@ public class CommitCommand : GitCommand<RevCommit> {
 
 	private char? commentChar;
 
-	/*
-	 * Constructor for CommitCommand
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for CommitCommand</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal CommitCommand(global::NGit.Repository repo) : base(repo) {
 		this.credentialsProvider = CredentialsProvider.GetDefault();
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code commit} command with all the options and parameters
-	 * collected by the setter methods of this class. Each instance of this
-	 * class should only be used for one invocation of the command (means: one
-	 * call to {@link #call()})
-	 *
-	 * @throws ServiceUnavailableException
-	 *             if signing service is not available e.g. since it isn't
-	 *             installed
-	 */
+	/// <summary>
+	/// Executes the <c>commit</c> command with all the options and parameters
+	/// collected by the setter methods of this class. Each instance of this
+	/// class should only be used for one invocation of the command (means: one
+	/// call to <c>call()</c>)
+	/// </summary>
+	/// <exception cref="ServiceUnavailableException">
+	/// if signing service is not available e.g. since it isn't
+	///             installed
+	/// </exception>
 	public override RevCommit Call() {
 		CheckCallable();
 		Collections.Sort<string>(only);
@@ -514,18 +504,16 @@ public class CommitCommand : GitCommand<RevCommit> {
 		return inCoreIndex;
 	}
 
-	/*
-	 * Look an entry's path up in the list of paths specified by the --only/ -o
-	 * option
-	 *
-	 * In case the complete (file) path (e.g. "d1/d2/f1") cannot be found in
-	 * <code>only</code>, lookup is also tried with (parent) directory paths
-	 * (e.g. "d1/d2" and "d1").
-	 *
-	 * @param pathString
-	 *            entry's path
-	 * @return the item's index in <code>only</code>; -1 if no item matches
-	 */
+	/// <summary>
+	/// Look an entry's path up in the list of paths specified by the --only/ -o
+	/// option
+	///
+	/// In case the complete (file) path (e.g. "d1/d2/f1") cannot be found in
+	/// <c>only</c>, lookup is also tried with (parent) directory paths
+	/// (e.g. "d1/d2" and "d1").
+	/// </summary>
+	/// <param name="pathString">entry's path</param>
+	/// <returns>the item's index in <c>only</c>; -1 if no item matches</returns>
 	private int LookupOnly(string pathString) {
 		string p = pathString;
 		while (true) {
@@ -542,21 +530,15 @@ public class CommitCommand : GitCommand<RevCommit> {
 		return -1;
 	}
 
-	/*
-	 * Sets default values for not explicitly specified options. Then validates
-	 * that all required data has been provided.
-	 *
-	 * @param state
-	 *            the state of the repository we are working on
-	 * @param rw
-	 *            the RevWalk to use
-	 * @return the source of the commit message, or {@code null} if none
-	 *
-	 * @throws NoMessageException
-	 *             if the commit message has not been specified
-	 * @throws UnsupportedSigningFormatException
-	 *             if the configured gpg.format is not supported
-	 */
+	/// <summary>
+	/// Sets default values for not explicitly specified options. Then validates
+	/// that all required data has been provided.
+	/// </summary>
+	/// <param name="state">the state of the repository we are working on</param>
+	/// <param name="rw">the RevWalk to use</param>
+	/// <returns>the source of the commit message, or <c>null</c> if none</returns>
+	/// <exception cref="NoMessageException">if the commit message has not been specified</exception>
+	/// <exception cref="UnsupportedSigningFormatException">if the configured gpg.format is not supported</exception>
 	private PrepareCommitMsgHook.MessageSource ProcessOptions(RepositoryState state, RevWalk rw) {
 		PrepareCommitMsgHook.MessageSource messageSource = message != null ? PrepareCommitMsgHook.MessageSource.MESSAGE : null;
 		if (committer == null) {
@@ -629,197 +611,167 @@ public class CommitCommand : GitCommand<RevCommit> {
 		}
 	}
 
-	/*
-	 * Set the commit message
-	 *
-	 * @param message
-	 *            the commit message used for the {@code commit}
-	 * @return {@code this}
-	 */
+	/// <summary>Set the commit message</summary>
+	/// <param name="message">the commit message used for the <c>commit</c></param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetMessage(string message) {
 		CheckCallable();
 		this.message = message;
 		return this;
 	}
 
-	/*
-	 * Sets the {@link CleanupMode} to apply to the commit message. If not
-	 * called, {@link CommitCommand} applies {@link CleanupMode#VERBATIM}.
-	 *
-	 * @param mode
-	 *            {@link CleanupMode} to set
-	 * @return {@code this}
-	 * @since 6.1
-	 */
+	/// <summary>
+	/// Sets the <see cref="CommitConfig.CleanupMode"/> to apply to the commit message. If not
+	/// called, <see cref="CommitCommand"/> applies <see cref="CommitConfig.CleanupMode.VERBATIM"/>.
+	/// </summary>
+	/// <param name="mode"><see cref="CommitConfig.CleanupMode"/> to set</param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetCleanupMode(CommitConfig.CleanupMode mode) {
 		CheckCallable();
 		this.cleanupMode = mode;
 		return this;
 	}
 
-	/*
-	 * Sets the default clean mode if {@link #setCleanupMode(CleanupMode)
-	 * setCleanupMode(CleanupMode.DEFAULT)} is set and git config
-	 * {@code commit.cleanup = default} or is not set.
-	 *
-	 * @param strip
-	 *            if {@code true}, default to {@link CleanupMode#STRIP};
-	 *            otherwise default to {@link CleanupMode#WHITESPACE}
-	 * @return {@code this}
-	 * @since 6.1
-	 */
+	/// <summary>
+	/// Sets the default clean mode if <see cref="CommitCommand.SetCleanupMode">setCleanupMode(CleanupMode.DEFAULT)</see> is set and git config
+	/// <c>commit.cleanup = default</c> or is not set.
+	/// </summary>
+	/// <param name="strip">
+	/// if <c>true</c>, default to <see cref="CommitConfig.CleanupMode.STRIP"/>;
+	///            otherwise default to <see cref="CommitConfig.CleanupMode.WHITESPACE"/>
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetDefaultClean(bool strip) {
 		CheckCallable();
 		this.cleanDefaultIsStrip = strip;
 		return this;
 	}
 
-	/*
-	 * Sets the comment character to apply when cleaning a commit message. If
-	 * {@code null} (the default) and the {@link #setCleanupMode(CleanupMode)
-	 * clean-up mode} is {@link CleanupMode#STRIP} or
-	 * {@link CleanupMode#SCISSORS}, the value of git config
-	 * {@code core.commentChar} will be used.
-	 *
-	 * @param commentChar
-	 *            the comment character, or {@code null} to use the value from
-	 *            the git config
-	 * @return {@code this}
-	 * @since 6.1
-	 */
+	/// <summary>
+	/// Sets the comment character to apply when cleaning a commit message. If
+	/// <c>null</c> (the default) and the <see cref="CommitCommand.SetCleanupMode">clean-up mode</see> is <see cref="CommitConfig.CleanupMode.STRIP"/> or
+	/// <see cref="CommitConfig.CleanupMode.SCISSORS"/>, the value of git config
+	/// <c>core.commentChar</c> will be used.
+	/// </summary>
+	/// <param name="commentChar">
+	/// the comment character, or <c>null</c> to use the value from
+	///            the git config
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetCommentCharacter(char? commentChar) {
 		CheckCallable();
 		this.commentChar = commentChar;
 		return this;
 	}
 
-	/*
-	 * Set whether to allow to create an empty commit
-	 *
-	 * @param allowEmpty
-	 *            whether it should be allowed to create a commit which has the
-	 *            same tree as it's sole predecessor (a commit which doesn't
-	 *            change anything). By default when creating standard commits
-	 *            (without specifying paths) JGit allows to create such commits.
-	 *            When this flag is set to false an attempt to create an "empty"
-	 *            standard commit will lead to an EmptyCommitException.
-	 *            <p>
-	 *            By default when creating a commit containing only specified
-	 *            paths an attempt to create an empty commit leads to a
-	 *            {@link org.eclipse.jgit.api.errors.JGitInternalException}. By
-	 *            setting this flag to <code>true</code> this exception will not
-	 *            be thrown.
-	 * @return {@code this}
-	 * @since 4.2
-	 */
+	/// <summary>Set whether to allow to create an empty commit</summary>
+	/// <param name="allowEmpty">
+	/// whether it should be allowed to create a commit which has the
+	///            same tree as it's sole predecessor (a commit which doesn't
+	///            change anything). By default when creating standard commits
+	///            (without specifying paths) JGit allows to create such commits.
+	///            When this flag is set to false an attempt to create an "empty"
+	///            standard commit will lead to an EmptyCommitException.
+	///            <para>
+	///            By default when creating a commit containing only specified
+	///            paths an attempt to create an empty commit leads to a
+	///            <see cref="JGitInternalException"/>. By
+	///            setting this flag to <c>true</c> this exception will not
+	///            be thrown.</para>
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetAllowEmpty(bool allowEmpty) {
 		this.allowEmpty = Boolean.ValueOf(allowEmpty);
 		return this;
 	}
 
-	/*
-	 * Get the commit message
-	 *
-	 * @return the commit message used for the <code>commit</code>
-	 */
+	/// <summary>Get the commit message</summary>
+	/// <value>the commit message used for the <c>commit</c></value>
 	public virtual string Message => message;
 
-	/*
-	 * Sets the committer for this {@code commit}. If no committer is explicitly
-	 * specified because this method is never called or called with {@code null}
-	 * value then the committer will be deduced from config info in repository,
-	 * with current time.
-	 *
-	 * @param committer
-	 *            the committer used for the {@code commit}
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Sets the committer for this <c>commit</c>. If no committer is explicitly
+	/// specified because this method is never called or called with <c>null</c>
+	/// value then the committer will be deduced from config info in repository,
+	/// with current time.
+	/// </summary>
+	/// <param name="committer">the committer used for the <c>commit</c></param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetCommitter(PersonIdent committer) {
 		CheckCallable();
 		this.committer = committer;
 		return this;
 	}
 
-	/*
-	 * Sets the committer for this {@code commit}. If no committer is explicitly
-	 * specified because this method is never called then the committer will be
-	 * deduced from config info in repository, with current time.
-	 *
-	 * @param name
-	 *            the name of the committer used for the {@code commit}
-	 * @param email
-	 *            the email of the committer used for the {@code commit}
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Sets the committer for this <c>commit</c>. If no committer is explicitly
+	/// specified because this method is never called then the committer will be
+	/// deduced from config info in repository, with current time.
+	/// </summary>
+	/// <param name="name">the name of the committer used for the <c>commit</c></param>
+	/// <param name="email">the email of the committer used for the <c>commit</c></param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetCommitter(string name, string email) {
 		CheckCallable();
 		return SetCommitter(new PersonIdent(name, email));
 	}
 
-	/*
-	 * Get the committer
-	 *
-	 * @return the committer used for the {@code commit}. If no committer was
-	 *         specified {@code null} is returned and the default
-	 *         {@link org.eclipse.jgit.lib.PersonIdent} of this repo is used
-	 *         during execution of the command
-	 */
+	/// <summary>Get the committer</summary>
+	/// <value>
+	/// the committer used for the <c>commit</c>. If no committer was
+	///         specified <c>null</c> is returned and the default
+	///         <see cref="PersonIdent"/> of this repo is used
+	///         during execution of the command
+	/// </value>
 	public virtual PersonIdent Committer => committer;
 
-	/*
-	 * Sets the author for this {@code commit}. If no author is explicitly
-	 * specified because this method is never called or called with {@code null}
-	 * value then the author will be set to the committer or to the original
-	 * author when amending.
-	 *
-	 * @param author
-	 *            the author used for the {@code commit}
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Sets the author for this <c>commit</c>. If no author is explicitly
+	/// specified because this method is never called or called with <c>null</c>
+	/// value then the author will be set to the committer or to the original
+	/// author when amending.
+	/// </summary>
+	/// <param name="author">the author used for the <c>commit</c></param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetAuthor(PersonIdent author) {
 		CheckCallable();
 		this.author = author;
 		return this;
 	}
 
-	/*
-	 * Sets the author for this {@code commit}. If no author is explicitly
-	 * specified because this method is never called then the author will be set
-	 * to the committer or to the original author when amending.
-	 *
-	 * @param name
-	 *            the name of the author used for the {@code commit}
-	 * @param email
-	 *            the email of the author used for the {@code commit}
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Sets the author for this <c>commit</c>. If no author is explicitly
+	/// specified because this method is never called then the author will be set
+	/// to the committer or to the original author when amending.
+	/// </summary>
+	/// <param name="name">the name of the author used for the <c>commit</c></param>
+	/// <param name="email">the email of the author used for the <c>commit</c></param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetAuthor(string name, string email) {
 		CheckCallable();
 		return SetAuthor(new PersonIdent(name, email));
 	}
 
-	/*
-	 * Get the author
-	 *
-	 * @return the author used for the {@code commit}. If no author was
-	 *         specified {@code null} is returned and the default
-	 *         {@link org.eclipse.jgit.lib.PersonIdent} of this repo is used
-	 *         during execution of the command
-	 */
+	/// <summary>Get the author</summary>
+	/// <value>
+	/// the author used for the <c>commit</c>. If no author was
+	///         specified <c>null</c> is returned and the default
+	///         <see cref="PersonIdent"/> of this repo is used
+	///         during execution of the command
+	/// </value>
 	public virtual PersonIdent Author => author;
 
-	/*
-	 * If set to true the Commit command automatically stages files that have
-	 * been modified and deleted, but new files not known by the repository are
-	 * not affected. This corresponds to the parameter -a on the command line.
-	 *
-	 * @param all
-	 *            whether to auto-stage all files that have been modified and
-	 *            deleted
-	 * @return {@code this}
-	 * @throws JGitInternalException
-	 *             in case of an illegal combination of arguments/ options
-	 */
+	/// <summary>
+	/// If set to true the Commit command automatically stages files that have
+	/// been modified and deleted, but new files not known by the repository are
+	/// not affected. This corresponds to the parameter -a on the command line.
+	/// </summary>
+	/// <param name="all">
+	/// whether to auto-stage all files that have been modified and
+	///            deleted
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="JGitInternalException">in case of an illegal combination of arguments/ options</exception>
 	public virtual CommitCommand SetAll(bool all) {
 		CheckCallable();
 		if (all && !only.IsEmpty()) {
@@ -830,32 +782,27 @@ public class CommitCommand : GitCommand<RevCommit> {
 		return this;
 	}
 
-	/*
-	 * Used to amend the tip of the current branch. If set to {@code true}, the
-	 * previous commit will be amended. This is equivalent to --amend on the
-	 * command line.
-	 *
-	 * @param amend
-	 *            whether to amend the tip of the current branch
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Used to amend the tip of the current branch. If set to <c>true</c>, the
+	/// previous commit will be amended. This is equivalent to --amend on the
+	/// command line.
+	/// </summary>
+	/// <param name="amend">whether to amend the tip of the current branch</param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetAmend(bool amend) {
 		CheckCallable();
 		this.amend = amend;
 		return this;
 	}
 
-	/*
-	 * Commit dedicated path only.
-	 * <p>
-	 * This method can be called several times to add multiple paths. Full file
-	 * paths are supported as well as directory paths; in the latter case this
-	 * commits all files/directories below the specified path.
-	 *
-	 * @param only
-	 *            path to commit (with <code>/</code> as separator)
-	 * @return {@code this}
-	 */
+	/// <summary>Commit dedicated path only.</summary>
+	/// <param name="only">path to commit (with <c>/</c> as separator)</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// This method can be called several times to add multiple paths. Full file
+	/// paths are supported as well as directory paths; in the latter case this
+	/// commits all files/directories below the specified path.
+	/// </remarks>
 	public virtual CommitCommand SetOnly(string only) {
 		CheckCallable();
 		if (all) {
@@ -870,77 +817,66 @@ public class CommitCommand : GitCommand<RevCommit> {
 		return this;
 	}
 
-	/*
-	 * If set to true a change id will be inserted into the commit message
-	 *
-	 * An existing change id is not replaced. An initial change id (I000...)
-	 * will be replaced by the change id.
-	 *
-	 * @param insertChangeId
-	 *            whether to insert a change id
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// If set to true a change id will be inserted into the commit message
+	///
+	/// An existing change id is not replaced. An initial change id (I000...)
+	/// will be replaced by the change id.
+	/// </summary>
+	/// <param name="insertChangeId">whether to insert a change id</param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetInsertChangeId(bool insertChangeId) {
 		CheckCallable();
 		this.insertChangeId = insertChangeId;
 		return this;
 	}
 
-	/*
-	 * Override the message written to the reflog
-	 *
-	 * @param reflogComment
-	 *            the comment to be written into the reflog or <code>null</code>
-	 *            to specify that no reflog should be written
-	 * @return {@code this}
-	 */
+	/// <summary>Override the message written to the reflog</summary>
+	/// <param name="reflogComment">
+	/// the comment to be written into the reflog or <c>null</c>
+	///            to specify that no reflog should be written
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetReflogComment(string reflogComment) {
 		this.reflogComment = reflogComment;
 		useDefaultReflogMessage = false;
 		return this;
 	}
 
-	/*
-	 * Sets the {@link #noVerify} option on this commit command.
-	 * <p>
-	 * Both the pre-commit and commit-msg hooks can block a commit by their
-	 * return value; setting this option to <code>true</code> will bypass these
-	 * two hooks.
-	 * </p>
-	 *
-	 * @param noVerify
-	 *            Whether this commit should be verified by the pre-commit and
-	 *            commit-msg hooks.
-	 * @return {@code this}
-	 * @since 3.7
-	 */
+	/// <summary>Sets the <c>noVerify</c> option on this commit command.</summary>
+	/// <param name="noVerify">
+	/// Whether this commit should be verified by the pre-commit and
+	///            commit-msg hooks.
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// Both the pre-commit and commit-msg hooks can block a commit by their
+	/// return value; setting this option to <c>true</c> will bypass these
+	/// two hooks.
+	/// </remarks>
 	public virtual CommitCommand SetNoVerify(bool noVerify) {
 		this.noVerify = noVerify;
 		return this;
 	}
 
-	/*
-	 * Skips the prepare-commit-msg hook for commits that JGit commands create
-	 * internally (cherry-pick, rebase) and that can't yet stop in a resumable
-	 * state when the hook fails.
-	 *
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Skips the prepare-commit-msg hook for commits that JGit commands create
+	/// internally (cherry-pick, rebase) and that can't yet stop in a resumable
+	/// state when the hook fails.
+	/// </summary>
+	/// <returns><c>this</c></returns>
 	internal virtual CommitCommand SkipPrepareCommitMsgHook() {
 		this.skipPrepareCommitMsgHook = true;
 		return this;
 	}
 
-	/*
-	 * Set the output stream for all hook scripts executed by this command
-	 * (pre-commit, prepare-commit-msg, commit-msg, post-commit). If not set
-	 * it defaults to {@code System.out}.
-	 *
-	 * @param hookStdOut
-	 *            the output stream for hook scripts executed by this command
-	 * @return {@code this}
-	 * @since 3.7
-	 */
+	/// <summary>
+	/// Set the output stream for all hook scripts executed by this command
+	/// (pre-commit, prepare-commit-msg, commit-msg, post-commit). If not set
+	/// it defaults to <c>System.out</c>.
+	/// </summary>
+	/// <param name="hookStdOut">the output stream for hook scripts executed by this command</param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetHookOutputStream(PrintStream hookStdOut) {
 		SetHookOutputStream(PreCommitHook.NAME, hookStdOut);
 		SetHookOutputStream(PrepareCommitMsgHook.NAME, hookStdOut);
@@ -949,16 +885,13 @@ public class CommitCommand : GitCommand<RevCommit> {
 		return this;
 	}
 
-	/*
-	 * Set the error stream for all hook scripts executed by this command
-	 * (pre-commit, prepare-commit-msg, commit-msg, post-commit). If not set
-	 * it defaults to {@code System.err}.
-	 *
-	 * @param hookStdErr
-	 *            the error stream for hook scripts executed by this command
-	 * @return {@code this}
-	 * @since 5.6
-	 */
+	/// <summary>
+	/// Set the error stream for all hook scripts executed by this command
+	/// (pre-commit, prepare-commit-msg, commit-msg, post-commit). If not set
+	/// it defaults to <c>System.err</c>.
+	/// </summary>
+	/// <param name="hookStdErr">the error stream for hook scripts executed by this command</param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetHookErrorStream(PrintStream hookStdErr) {
 		SetHookErrorStream(PreCommitHook.NAME, hookStdErr);
 		SetHookErrorStream(PrepareCommitMsgHook.NAME, hookStdErr);
@@ -967,18 +900,14 @@ public class CommitCommand : GitCommand<RevCommit> {
 		return this;
 	}
 
-	/*
-	 * Set the output stream for a selected hook script executed by this command
-	 * (pre-commit, prepare-commit-msg, commit-msg, post-commit). If not set
-	 * it defaults to {@code System.out}.
-	 *
-	 * @param hookName
-	 *            name of the hook to set the output stream for
-	 * @param hookStdOut
-	 *            the output stream to use for the selected hook
-	 * @return {@code this}
-	 * @since 4.5
-	 */
+	/// <summary>
+	/// Set the output stream for a selected hook script executed by this command
+	/// (pre-commit, prepare-commit-msg, commit-msg, post-commit). If not set
+	/// it defaults to <c>System.out</c>.
+	/// </summary>
+	/// <param name="hookName">name of the hook to set the output stream for</param>
+	/// <param name="hookStdOut">the output stream to use for the selected hook</param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetHookOutputStream(string hookName, PrintStream hookStdOut) {
 		if (!(PreCommitHook.NAME.Equals(hookName) || PrepareCommitMsgHook.NAME.Equals(hookName) || CommitMsgHook.NAME.Equals(hookName) || PostCommitHook.NAME.Equals(hookName))) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().illegalHookName, hookName));
@@ -987,18 +916,14 @@ public class CommitCommand : GitCommand<RevCommit> {
 		return this;
 	}
 
-	/*
-	 * Set the error stream for a selected hook script executed by this command
-	 * (pre-commit, prepare-commit-msg, commit-msg, post-commit). If not set
-	 * it defaults to {@code System.err}.
-	 *
-	 * @param hookName
-	 *            name of the hook to set the output stream for
-	 * @param hookStdErr
-	 *            the output stream to use for the selected hook
-	 * @return {@code this}
-	 * @since 5.6
-	 */
+	/// <summary>
+	/// Set the error stream for a selected hook script executed by this command
+	/// (pre-commit, prepare-commit-msg, commit-msg, post-commit). If not set
+	/// it defaults to <c>System.err</c>.
+	/// </summary>
+	/// <param name="hookName">name of the hook to set the output stream for</param>
+	/// <param name="hookStdErr">the output stream to use for the selected hook</param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetHookErrorStream(string hookName, PrintStream hookStdErr) {
 		if (!(PreCommitHook.NAME.Equals(hookName) || PrepareCommitMsgHook.NAME.Equals(hookName) || CommitMsgHook.NAME.Equals(hookName) || PostCommitHook.NAME.Equals(hookName))) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().illegalHookName, hookName));
@@ -1007,83 +932,68 @@ public class CommitCommand : GitCommand<RevCommit> {
 		return this;
 	}
 
-	/*
-	 * Sets the signing key
-	 * <p>
-	 * Per spec of user.signingKey: this will be sent to the GPG program as is,
-	 * i.e. can be anything supported by the GPG program.
-	 * </p>
-	 * <p>
-	 * Note, if none was set or <code>null</code> is specified a default will be
-	 * obtained from the configuration.
-	 * </p>
-	 *
-	 * @param signingKey
-	 *            signing key (maybe <code>null</code>)
-	 * @return {@code this}
-	 * @since 5.3
-	 */
+	/// <summary>Sets the signing key</summary>
+	/// <param name="signingKey">signing key (maybe <c>null</c>)</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// <para>
+	/// Per spec of user.signingKey: this will be sent to the GPG program as is,
+	/// i.e. can be anything supported by the GPG program.
+	/// </para>
+	/// <para>
+	/// Note, if none was set or <c>null</c> is specified a default will be
+	/// obtained from the configuration.
+	/// </para>
+	/// </remarks>
 	public virtual CommitCommand SetSigningKey(string signingKey) {
 		CheckCallable();
 		this.signingKey = signingKey;
 		return this;
 	}
 
-	/*
-	 * Sets whether the commit should be signed.
-	 *
-	 * @param sign
-	 *            <code>true</code> to sign, <code>false</code> to not sign and
-	 *            <code>null</code> for default behavior (read from
-	 *            configuration)
-	 * @return {@code this}
-	 * @since 5.3
-	 */
+	/// <summary>Sets whether the commit should be signed.</summary>
+	/// <param name="sign">
+	/// <c>true</c> to sign, <c>false</c> to not sign and
+	///            <c>null</c> for default behavior (read from
+	///            configuration)
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetSign(bool? sign) {
 		CheckCallable();
 		this.signCommit = sign;
 		return this;
 	}
 
-	/*
-	 * Sets the {@link Signer} to use if the commit is to be signed.
-	 *
-	 * @param signer
-	 *            to use; if {@code null}, the default signer will be used
-	 * @return {@code this}
-	 * @since 7.0
-	 */
+	/// <summary>Sets the <see cref="Signer"/> to use if the commit is to be signed.</summary>
+	/// <param name="signer">to use; if <c>null</c>, the default signer will be used</param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetSigner(Signer signer) {
 		CheckCallable();
 		this.signer = signer;
 		return this;
 	}
 
-	/*
-	 * Sets an external {@link GpgConfig} to use. Whether it will be used is at
-	 * the discretion of the {@link #setSigner(Signer)}.
-	 *
-	 * @param config
-	 *            to set; if {@code null}, the config will be loaded from the
-	 *            git config of the repository
-	 * @return {@code this}
-	 * @since 5.11
-	 */
+	/// <summary>
+	/// Sets an external <see cref="GpgConfig"/> to use. Whether it will be used is at
+	/// the discretion of the <see cref="CommitCommand.SetSigner"/>.
+	/// </summary>
+	/// <param name="config">
+	/// to set; if <c>null</c>, the config will be loaded from the
+	///            git config of the repository
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetGpgConfig(GpgConfig config) {
 		CheckCallable();
 		this.gpgConfig = config;
 		return this;
 	}
 
-	/*
-	 * Sets a {@link CredentialsProvider}
-	 *
-	 * @param credentialsProvider
-	 *            the provider to use when querying for credentials (eg., during
-	 *            signing)
-	 * @return {@code this}
-	 * @since 6.0
-	 */
+	/// <summary>Sets a <see cref="CredentialsProvider"/></summary>
+	/// <param name="credentialsProvider">
+	/// the provider to use when querying for credentials (eg., during
+	///            signing)
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetCredentialsProvider(CredentialsProvider credentialsProvider) {
 		this.credentialsProvider = credentialsProvider;
 		return this;

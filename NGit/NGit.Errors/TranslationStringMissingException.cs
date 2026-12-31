@@ -11,38 +11,32 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * This exception will be thrown when a translation string for a translation
- * bundle and locale is missing.
- */
+/// <summary>
+/// This exception will be thrown when a translation string for a translation
+/// bundle and locale is missing.
+/// </summary>
 public class TranslationStringMissingException : TranslationBundleException {
 	private readonly string key;
 
-	/*
-	 * Construct a
-	 * {@link org.eclipse.jgit.errors.TranslationStringMissingException} for the
-	 * specified bundle class, locale and translation key
-	 *
-	 * @param bundleClass
-	 *            the bundle class for which a translation string was missing
-	 * @param locale
-	 *            the locale for which a translation string was missing
-	 * @param key
-	 *            the key of the missing translation string
-	 * @param cause
-	 *            the original exception thrown from the
-	 *            {@link java.util.ResourceBundle#getString(String)} method.
-	 */
+	/// <summary>
+	/// Construct a
+	/// <see cref="TranslationStringMissingException"/> for the
+	/// specified bundle class, locale and translation key
+	/// </summary>
+	/// <param name="bundleClass">the bundle class for which a translation string was missing</param>
+	/// <param name="locale">the locale for which a translation string was missing</param>
+	/// <param name="key">the key of the missing translation string</param>
+	/// <param name="cause">
+	/// the original exception thrown from the
+	///            <c>java.util.ResourceBundle.getString(String)</c> method.
+	/// </param>
 	public TranslationStringMissingException(System.Type bundleClass, global::Sharpen.Locale locale, string key, System.Exception cause) : base("Translation missing for [" + bundleClass.GetName() + ", " + locale.ToString() + ", " + key + "]", bundleClass, locale, cause) {
 		//$NON-NLS-1$ //$NON-NLS-2$
 		//$NON-NLS-1$ //$NON-NLS-2$
 		this.key = key;
 	}
 
-	/*
-	 * Get the key of the missing translation string
-	 *
-	 * @return the key of the missing translation string
-	 */
+	/// <summary>Get the key of the missing translation string</summary>
+	/// <value>the key of the missing translation string</value>
 	public virtual string Key => key;
 }

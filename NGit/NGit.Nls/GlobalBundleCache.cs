@@ -10,38 +10,36 @@
 namespace NGit.Nls;
 
 using Sharpen;
+using TranslationBundleLoadingException = NGit.Errors.TranslationBundleLoadingException;
+using TranslationStringMissingException = NGit.Errors.TranslationStringMissingException;
 
-/*
- * Global cache of translation bundles.
- * <p>
- * Every translation bundle will be cached here when it gets loaded for the
- * first time from a thread. Another lookup for the same translation bundle
- * (same locale and type) from the same or a different thread will return the
- * cached one.
- * <p>
- * Note that NLS instances maintain per-thread Map of loaded translation
- * bundles. Once a thread accesses a translation bundle it will keep reference
- * to it and will not call {@link #lookupBundle(Locale, Class)} again for the
- * same translation bundle as long as its locale doesn't change.
- */
+/// <summary>Global cache of translation bundles.</summary>
+/// <remarks>
+/// <para>
+/// Every translation bundle will be cached here when it gets loaded for the
+/// first time from a thread. Another lookup for the same translation bundle
+/// (same locale and type) from the same or a different thread will return the
+/// cached one.
+/// </para><para>
+/// Note that NLS instances maintain per-thread Map of loaded translation
+/// bundles. Once a thread accesses a translation bundle it will keep reference
+/// to it and will not call <c>lookupBundle(Locale, Class)</c> again for the
+/// same translation bundle as long as its locale doesn't change.</para>
+/// </remarks>
 internal class GlobalBundleCache {
 	private static readonly Map<Locale, Map<System.Type, TranslationBundle>> cachedBundles = new HashMap<Locale, Map<System.Type, TranslationBundle>>();
 
-	/*
-	 * Looks up for a translation bundle in the global cache. If found returns
-	 * the cached bundle. If not found creates a new instance puts it into the
-	 * cache and returns it.
-	 *
-	 * @param <T>
-	 *            required bundle type
-	 * @param locale
-	 *            the preferred locale
-	 * @param type
-	 *            required bundle type
-	 * @return an instance of the required bundle type
-	 * @exception TranslationBundleLoadingException see {@link TranslationBundle#load(Locale)}
-	 * @exception TranslationStringMissingException see {@link TranslationBundle#load(Locale)}
-	 */
+	/// <summary>
+	/// Looks up for a translation bundle in the global cache. If found returns
+	/// the cached bundle. If not found creates a new instance puts it into the
+	/// cache and returns it.
+	/// </summary>
+	/// <typeparam name="T">required bundle type</typeparam>
+	/// <param name="locale">the preferred locale</param>
+	/// <param name="type">required bundle type</param>
+	/// <returns>an instance of the required bundle type</returns>
+	/// <exception cref="TranslationBundleLoadingException">see <c>TranslationBundle.load(Locale)</c></exception>
+	/// <exception cref="TranslationStringMissingException">see <c>TranslationBundle.load(Locale)</c></exception>
 	internal static T LookupBundle<T>(Locale locale, System.Type type) where T : TranslationBundle {
 		lock (typeof(GlobalBundleCache)) {
 			try {

@@ -16,16 +16,10 @@ using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 
-/*
- * A binary file, or a symbolic link.
- */
+/// <summary>A binary file, or a symbolic link.</summary>
 public class RevBlob : RevObject {
-	/*
-	 * Create a new blob reference.
-	 *
-	 * @param id
-	 *            object name for the blob.
-	 */
+	/// <summary>Create a new blob reference.</summary>
+	/// <param name="id">object name for the blob.</param>
 	protected internal RevBlob(AnyObjectId id) : base(id) {
 	}
 

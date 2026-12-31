@@ -12,11 +12,7 @@ namespace NGit.Util.Io;
 using Sharpen;
 using Base85 = NGit.Util.Base85;
 
-/*
- * An {@link OutputStream} that encodes data for a git binary patch.
- *
- * @since 5.12
- */
+/// <summary>An <c>OutputStream</c> that encodes data for a git binary patch.</summary>
 public class BinaryHunkOutputStream : OutputStream {
 	private const int MAX_BYTES = 52;
 
@@ -26,29 +22,25 @@ public class BinaryHunkOutputStream : OutputStream {
 
 	private int pos;
 
-	/*
-	 * Creates a new {@link BinaryHunkOutputStream}.
-	 *
-	 * @param out
-	 *            {@link OutputStream} to write the encoded data to
-	 */
+	/// <summary>Creates a new <see cref="BinaryHunkOutputStream"/>.</summary>
+	/// <param name="out"><c>OutputStream</c> to write the encoded data to</param>
 	public BinaryHunkOutputStream(OutputStream @out) {
 		this.@out = @out;
 	}
 
-	/*
-	 * Flushes and closes this stream, and closes the underlying
-	 * {@link OutputStream}.
-	 */
+	/// <summary>
+	/// Flushes and closes this stream, and closes the underlying
+	/// <c>OutputStream</c>.
+	/// </summary>
 	public override void Close() {
 		Flush();
 		@out.Close();
 	}
 
-	/*
-	 * Writes any buffered output as a binary patch line to the underlying
-	 * {@link OutputStream} and flushes that stream, too.
-	 */
+	/// <summary>
+	/// Writes any buffered output as a binary patch line to the underlying
+	/// <c>OutputStream</c> and flushes that stream, too.
+	/// </summary>
 	public override void Flush() {
 		if (pos > 0) {
 			Encode(buffer, 0, pos);

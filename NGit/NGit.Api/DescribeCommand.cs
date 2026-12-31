@@ -13,8 +13,11 @@ using Sharpen;
 using AbbrevConfig = NGit.AbbrevConfig;
 using Constants = NGit.Constants;
 using FileNameMatcher = NGit.Fnmatch.FileNameMatcher;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
+using InvalidPatternException = NGit.Errors.InvalidPatternException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
 using Ref = NGit.Ref;
 using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
@@ -25,106 +28,70 @@ using RevTag = NGit.Revwalk.RevTag;
 using RevWalk = NGit.Revwalk.RevWalk;
 using TypedConfigGetter = NGit.TypedConfigGetter;
 
-/*
- * Given a commit, show the most recent tag that is reachable from a commit.
- *
- * @since 3.2
- */
+/// <summary>Given a commit, show the most recent tag that is reachable from a commit.</summary>
 public class DescribeCommand : GitCommand<string> {
 	private readonly RevWalk w;
 
-	/*
-	 * Commit to describe.
-	 */
+	/// <summary>Commit to describe.</summary>
 	private RevCommit target;
 
-	/*
-	 * How many tags we'll consider as candidates.
-	 * This can only go up to the number of flags JGit can support in a walk,
-	 * which is 24.
-	 */
+	/// <summary>
+	/// How many tags we'll consider as candidates.
+	/// This can only go up to the number of flags JGit can support in a walk,
+	/// which is 24.
+	/// </summary>
 	private int maxCandidates = 10;
 
-	/*
-	 * Whether to always use long output format or not.
-	 */
+	/// <summary>Whether to always use long output format or not.</summary>
 	private bool longDesc;
 
-	/*
-	 * Pattern matchers to be applied to tags under consideration.
-	 */
+	/// <summary>Pattern matchers to be applied to tags under consideration.</summary>
 	private List<FileNameMatcher> matchers = new ArrayList<FileNameMatcher>();
 
-	/*
-	 * Pattern matchers to be applied to tags for exclusion.
-	 */
+	/// <summary>Pattern matchers to be applied to tags for exclusion.</summary>
 	private List<FileNameMatcher> excludeMatchers = new ArrayList<FileNameMatcher>();
 
-	/*
-	 * Whether to use all refs in the refs/ namespace
-	 */
+	/// <summary>Whether to use all refs in the refs/ namespace</summary>
 	private bool useAll;
 
-	/*
-	 * Whether to use all tags (incl. lightweight) or not.
-	 */
+	/// <summary>Whether to use all tags (incl. lightweight) or not.</summary>
 	private bool useTags;
 
-	/*
-	 * Whether to show a uniquely abbreviated commit hash as a fallback or not.
-	 */
+	/// <summary>Whether to show a uniquely abbreviated commit hash as a fallback or not.</summary>
 	private bool always;
 
-	/*
-	 * The prefix length to use when abbreviating a commit hash.
-	 */
+	/// <summary>The prefix length to use when abbreviating a commit hash.</summary>
 	private int abbrev = TypedConfigGetter.UNSET_INT;
 
-	/*
-	 * Constructor for DescribeCommand.
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for DescribeCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal DescribeCommand(global::NGit.Repository repo) : base(repo) {
 		Init_();
 		w = new RevWalk(repo);
 		w.RetainBody = false;
 	}
 
-	/*
-	 * Sets the commit to be described.
-	 *
-	 * @param target
-	 * 		A non-null object ID to be described.
-	 * @return {@code this}
-	 * @throws MissingObjectException
-	 *             the supplied commit does not exist.
-	 * @throws IncorrectObjectTypeException
-	 *             the supplied id is not a commit or an annotated tag.
-	 * @throws java.io.IOException
-	 *             a pack file or loose object could not be read.
-	 */
+	/// <summary>Sets the commit to be described.</summary>
+	/// <param name="target">A non-null object ID to be described.</param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="MissingObjectException">the supplied commit does not exist.</exception>
+	/// <exception cref="IncorrectObjectTypeException">the supplied id is not a commit or an annotated tag.</exception>
+	/// <exception cref="System.IO.IOException">a pack file or loose object could not be read.</exception>
 	public virtual DescribeCommand SetTarget(ObjectId target) {
 		this.target = w.ParseCommit(target);
 		return this;
 	}
 
-	/*
-	 * Sets the commit to be described.
-	 *
-	 * @param rev
-	 *            Commit ID, tag, branch, ref, etc. See
-	 *            {@link org.eclipse.jgit.lib.Repository#resolve(String)} for
-	 *            allowed syntax.
-	 * @return {@code this}
-	 * @throws IncorrectObjectTypeException
-	 *             the supplied id is not a commit or an annotated tag.
-	 * @throws org.eclipse.jgit.api.errors.RefNotFoundException
-	 *             the given rev didn't resolve to any object.
-	 * @throws java.io.IOException
-	 *             a pack file or loose object could not be read.
-	 */
+	/// <summary>Sets the commit to be described.</summary>
+	/// <param name="rev">
+	/// Commit ID, tag, branch, ref, etc. See
+	///            <see cref="global::NGit.Repository.Resolve"/> for
+	///            allowed syntax.
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="IncorrectObjectTypeException">the supplied id is not a commit or an annotated tag.</exception>
+	/// <exception cref="RefNotFoundException">the given rev didn't resolve to any object.</exception>
+	/// <exception cref="System.IO.IOException">a pack file or loose object could not be read.</exception>
 	public virtual DescribeCommand SetTarget(string rev) {
 		ObjectId id = repo.Resolve(rev);
 		if (id == null) {
@@ -133,80 +100,69 @@ public class DescribeCommand : GitCommand<string> {
 		return SetTarget(id);
 	}
 
-	/*
-	 * Determine whether always to use the long format or not. When set to
-	 * <code>true</code> the long format is used even the commit matches a tag.
-	 *
-	 * @param longDesc
-	 *            <code>true</code> if always the long format should be used.
-	 * @return {@code this}
-	 * @see <a
-	 *      href="https://www.kernel.org/pub/software/scm/git/docs/git-describe.html"
-	 *      >Git documentation about describe</a>
-	 * @since 4.0
-	 */
+	/// <summary>
+	/// Determine whether always to use the long format or not. When set to
+	/// <c>true</c> the long format is used even the commit matches a tag.
+	/// </summary>
+	/// <param name="longDesc"><c>true</c> if always the long format should be used.</param>
+	/// <returns><c>this</c></returns>
+	/// <seealso href="https://www.kernel.org/pub/software/scm/git/docs/git-describe.html"/>
 	public virtual DescribeCommand SetLong(bool longDesc) {
 		this.longDesc = longDesc;
 		return this;
 	}
 
-	/*
-	 * Instead of using only the annotated tags, use any ref found in refs/
-	 * namespace. This option enables matching any known branch,
-	 * remote-tracking branch, or lightweight tag.
-	 *
-	 * @param all
-	 *            <code>true</code> enables matching any ref found in refs/
-	 *            like setting option --all in c git
-	 * @return {@code this}
-	 * @since 5.10
-	 */
+	/// <summary>
+	/// Instead of using only the annotated tags, use any ref found in refs/
+	/// namespace. This option enables matching any known branch,
+	/// remote-tracking branch, or lightweight tag.
+	/// </summary>
+	/// <param name="all">
+	/// <c>true</c> enables matching any ref found in refs/
+	///            like setting option --all in c git
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual DescribeCommand SetAll(bool all) {
 		this.useAll = all;
 		return this;
 	}
 
-	/*
-	 * Instead of using only the annotated tags, use any tag found in refs/tags
-	 * namespace. This option enables matching lightweight (non-annotated) tags
-	 * or not.
-	 *
-	 * @param tags
-	 *            <code>true</code> enables matching lightweight (non-annotated)
-	 *            tags like setting option --tags in c git
-	 * @return {@code this}
-	 * @since 5.0
-	 */
+	/// <summary>
+	/// Instead of using only the annotated tags, use any tag found in refs/tags
+	/// namespace. This option enables matching lightweight (non-annotated) tags
+	/// or not.
+	/// </summary>
+	/// <param name="tags">
+	/// <c>true</c> enables matching lightweight (non-annotated)
+	///            tags like setting option --tags in c git
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual DescribeCommand SetTags(bool tags) {
 		this.useTags = tags;
 		return this;
 	}
 
-	/*
-	 * Always describe the commit by eventually falling back to a uniquely
-	 * abbreviated commit hash if no other name matches.
-	 *
-	 * @param always
-	 *            <code>true</code> enables falling back to a uniquely
-	 *            abbreviated commit hash
-	 * @return {@code this}
-	 * @since 5.4
-	 */
+	/// <summary>
+	/// Always describe the commit by eventually falling back to a uniquely
+	/// abbreviated commit hash if no other name matches.
+	/// </summary>
+	/// <param name="always">
+	/// <c>true</c> enables falling back to a uniquely
+	///            abbreviated commit hash
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual DescribeCommand SetAlways(bool always) {
 		this.always = always;
 		return this;
 	}
 
-	/*
-	 * Sets the prefix length to use when abbreviating an object SHA-1.
-	 *
-	 * @param abbrev
-	 *            minimum length of the abbreviated string. Must be in the range
-	 *            [{@value AbbrevConfig#MIN_ABBREV},
-	 *            {@value Constants#OBJECT_ID_STRING_LENGTH}].
-	 * @return {@code this}
-	 * @since 6.1
-	 */
+	/// <summary>Sets the prefix length to use when abbreviating an object SHA-1.</summary>
+	/// <param name="abbrev">
+	/// minimum length of the abbreviated string. Must be in the range
+	///            [<c>AbbrevConfig#MIN_ABBREV</c>,
+	///            <c>Constants#OBJECT_ID_STRING_LENGTH</c>].
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual DescribeCommand SetAbbrev(int abbrev) {
 		if (abbrev == 0) {
 			this.abbrev = 0;
@@ -224,21 +180,15 @@ public class DescribeCommand : GitCommand<string> {
 		return Strings.Format("%s-%d-g%s", FormatRefName(tag.Name), Integer.ValueOf(depth), w.ObjectReader.Abbreviate(tip, abbrev).Name());
 	}
 
-	/*
-	 * Sets one or more {@code glob(7)} patterns that tags must match to be
-	 * considered. If multiple patterns are provided, tags only need match one
-	 * of them.
-	 *
-	 * @param patterns
-	 *            the {@code glob(7)} pattern or patterns
-	 * @return {@code this}
-	 * @throws org.eclipse.jgit.errors.InvalidPatternException
-	 *             if the pattern passed in was invalid.
-	 * @see <a href=
-	 *      "https://www.kernel.org/pub/software/scm/git/docs/git-describe.html"
-	 *      >Git documentation about describe</a>
-	 * @since 4.9
-	 */
+	/// <summary>
+	/// Sets one or more <c>glob(7)</c> patterns that tags must match to be
+	/// considered. If multiple patterns are provided, tags only need match one
+	/// of them.
+	/// </summary>
+	/// <param name="patterns">the <c>glob(7)</c> pattern or patterns</param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="InvalidPatternException">if the pattern passed in was invalid.</exception>
+	/// <seealso href="https://www.kernel.org/pub/software/scm/git/docs/git-describe.html"/>
 	public virtual DescribeCommand SetMatch(params string[] patterns) {
 		foreach (string p in patterns) {
 			matchers.Add(new FileNameMatcher(p, null));
@@ -246,20 +196,14 @@ public class DescribeCommand : GitCommand<string> {
 		return this;
 	}
 
-	/*
-	 * Sets one or more {@code glob(7)} patterns that tags must not match to be
-	 * considered. If multiple patterns are provided, they will all be applied.
-	 *
-	 * @param patterns
-	 *            the {@code glob(7)} pattern or patterns
-	 * @return {@code this}
-	 * @throws org.eclipse.jgit.errors.InvalidPatternException
-	 *             if the pattern passed in was invalid.
-	 * @see <a href=
-	 *      "https://www.kernel.org/pub/software/scm/git/docs/git-describe.html"
-	 *      >Git documentation about describe</a>
-	 * @since 7.2
-	 */
+	/// <summary>
+	/// Sets one or more <c>glob(7)</c> patterns that tags must not match to be
+	/// considered. If multiple patterns are provided, they will all be applied.
+	/// </summary>
+	/// <param name="patterns">the <c>glob(7)</c> pattern or patterns</param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="InvalidPatternException">if the pattern passed in was invalid.</exception>
+	/// <seealso href="https://www.kernel.org/pub/software/scm/git/docs/git-describe.html"/>
 	public virtual DescribeCommand SetExclude(params string[] patterns) {
 		foreach (string p in patterns) {
 			excludeMatchers.Add(new FileNameMatcher(p, null));
@@ -349,10 +293,10 @@ public class DescribeCommand : GitCommand<string> {
 
 		internal readonly RevFlag flag;
 
-		/*
-		 * This field counts number of commits that are reachable from
-		 * the tip but not reachable from the tag.
-		 */
+		/// <summary>
+		/// This field counts number of commits that are reachable from
+		/// the tip but not reachable from the tag.
+		/// </summary>
 		internal int depth;
 
 		internal Candidate_2(DescribeCommand outer_, RevFlagSet val_allFlags, RevCommit commit, Ref tag) {
@@ -371,9 +315,7 @@ public class DescribeCommand : GitCommand<string> {
 			commit.Carry(flag);
 		}
 
-		/*
-		 * Does this tag contain the given commit?
-		 */
+		/// <summary>Does this tag contain the given commit?</summary>
 		internal virtual bool Reaches(RevCommit c) {
 			return c.Has(flag);
 		}
@@ -387,12 +329,10 @@ public class DescribeCommand : GitCommand<string> {
 		internal readonly DescribeCommand outer_;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Describes the specified commit. Target defaults to HEAD if no commit was
-	 * set explicitly.
-	 */
+	/// <summary>
+	/// Describes the specified commit. Target defaults to HEAD if no commit was
+	/// set explicitly.
+	/// </summary>
 	public override string Call() {
 		try {
 			CheckCallable();
@@ -480,23 +420,19 @@ public class DescribeCommand : GitCommand<string> {
 		}
 	}
 
-	/*
-	 * Removes the refs/ or refs/tags prefix from tag names
-	 * @param name the name of the tag
-	 * @return the tag name with its prefix removed
-	 */
+	/// <summary>Removes the refs/ or refs/tags prefix from tag names</summary>
+	/// <param name="name">the name of the tag</param>
+	/// <returns>the tag name with its prefix removed</returns>
 	private string FormatRefName(string name) {
 		return name.StartsWithOrdinal(Constants.R_TAGS) ? name.Substring(Constants.R_TAGS.Length) : name.Substring(Constants.R_REFS.Length);
 	}
 
-	/*
-	 * Whether we use lightweight tags or not for describe Candidates
-	 *
-	 * @param ref
-	 *            reference under inspection
-	 * @return true if it should be used for describe or not regarding
-	 *         {@link org.eclipse.jgit.api.DescribeCommand#useTags}
-	 */
+	/// <summary>Whether we use lightweight tags or not for describe Candidates</summary>
+	/// <param name="ref">reference under inspection</param>
+	/// <returns>
+	/// true if it should be used for describe or not regarding
+	///         <c>org.eclipse.jgit.api.DescribeCommand.useTags</c>
+	/// </returns>
 	private bool FilterLightweightTags(Ref @ref) {
 		ObjectId id = @ref.ObjectId;
 		try {

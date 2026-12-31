@@ -11,47 +11,30 @@ namespace NGit.Internal.Diffmergetool;
 
 using Sharpen;
 
-/*
- * The pre-defined diff tool.
- */
+/// <summary>The pre-defined diff tool.</summary>
 public class PreDefinedDiffTool : UserDefinedDiffTool {
-	/*
-	 * Create a pre-defined diff tool
-	 *
-	 * @param name
-	 *            the name
-	 * @param path
-	 *            the path
-	 * @param parameters
-	 *            the tool parameters as one string that is used together with
-	 *            path as command
-	 */
+	/// <summary>Create a pre-defined diff tool</summary>
+	/// <param name="name">the name</param>
+	/// <param name="path">the path</param>
+	/// <param name="parameters">
+	/// the tool parameters as one string that is used together with
+	///            path as command
+	/// </param>
 	public PreDefinedDiffTool(string name, string path, string parameters) : base(name, path, parameters) {
 	}
 
-	/*
-	 * Creates the pre-defined diff tool
-	 *
-	 * @param tool
-	 *            the command line diff tool
-	 *
-	 */
+	/// <summary>Creates the pre-defined diff tool</summary>
+	/// <param name="tool">the command line diff tool</param>
 	public PreDefinedDiffTool(CommandLineDiffTool tool) : this(tool.Name(), tool.Path, tool.Parameters) {
 	}
 
-	/*
-	 * @param path
-	 *            path string
-	 */
+	/// <param name="path">path string</param>
 	public override void SetPath(string path) {
 		base.SetPath(path);
 	}
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * @return the concatenated path and command of the pre-defined diff tool
-	 */
+	/// <summary>The concatenated path and command of the pre-defined diff tool</summary>
+	/// <value>the concatenated path and command of the pre-defined diff tool</value>
 	public override string Command {
 		get {
 			return ExternalToolUtils.QuotePath(Path) + " " + base.Command;

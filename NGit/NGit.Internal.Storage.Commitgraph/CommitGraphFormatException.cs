@@ -11,16 +11,10 @@ namespace NGit.Internal.Storage.Commitgraph;
 
 using Sharpen;
 
-/*
- * Thrown when a commit-graph file's format is different from we expected
- */
+/// <summary>Thrown when a commit-graph file's format is different from we expected</summary>
 public class CommitGraphFormatException : System.IO.IOException {
-	/*
-	 * Construct an exception.
-	 *
-	 * @param why
-	 *            description of the type of error.
-	 */
+	/// <summary>Construct an exception.</summary>
+	/// <param name="why">description of the type of error.</param>
 	internal CommitGraphFormatException(string why) : base(why) {
 	}
 }

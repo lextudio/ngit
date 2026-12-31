@@ -13,82 +13,77 @@ using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 
-/*
- * Default implementation of the {@link DfsBlockCacheTable}.
- * <p>
- * This cache implements a clock replacement algorithm, giving each block at
- * least one chance to have been accessed during a sweep of the cache to save
- * itself from eviction. The number of swipe chances is configurable per pack
- * extension.
- * <p>
- * Entities created by the cache are held under hard references, preventing the
- * Java VM from clearing anything. Blocks are discarded by the replacement
- * algorithm when adding a new block would cause the cache to exceed its
- * configured maximum size.
- * <p>
- * Whenever a cache miss occurs, loading is invoked by exactly one thread for
- * the given <code>(DfsStreamKey,position)</code> key tuple. This is ensured by
- * an array of locks, with the tuple hashed to a lock instance.
- * <p>
- * The internal hash table does not expand at runtime, instead it is fixed in
- * size at cache creation time. The internal lock table used to gate load
- * invocations is also fixed in size.
- */
+/// <summary>Default implementation of the <see cref="DfsBlockCacheTable"/>.</summary>
+/// <remarks>
+/// <para>
+/// This cache implements a clock replacement algorithm, giving each block at
+/// least one chance to have been accessed during a sweep of the cache to save
+/// itself from eviction. The number of swipe chances is configurable per pack
+/// extension.
+/// </para><para>
+/// Entities created by the cache are held under hard references, preventing the
+/// Java VM from clearing anything. Blocks are discarded by the replacement
+/// algorithm when adding a new block would cause the cache to exceed its
+/// configured maximum size.
+/// </para><para>
+/// Whenever a cache miss occurs, loading is invoked by exactly one thread for
+/// the given <c>(DfsStreamKey,position)</c> key tuple. This is ensured by
+/// an array of locks, with the tuple hashed to a lock instance.
+/// </para><para>
+/// The internal hash table does not expand at runtime, instead it is fixed in
+/// size at cache creation time. The internal lock table used to gate load
+/// invocations is also fixed in size.</para>
+/// </remarks>
 internal sealed class ClockBlockCacheTable : DfsBlockCacheTable {
-	/*
-	 * Table name.
-	 */
+	/// <summary>Table name.</summary>
 	private readonly string name;
 
-	/* Number of entries in {@link #table}. */
+	/// <summary>Number of entries in <c>table</c>.</summary>
 	private readonly int tableSize;
 
-	/* Maximum number of bytes the cache should hold. */
+	/// <summary>Maximum number of bytes the cache should hold.</summary>
 	private readonly long maxBytes;
 
-	/*
-	 * Used to reserve space for blocks.
-	 * <p>
-	 * The value for blockSize must be a power of 2.
-	 */
+	/// <summary>Used to reserve space for blocks.</summary>
+	/// <remarks>The value for blockSize must be a power of 2.</remarks>
 	private readonly int blockSize;
 
 	private readonly ClockBlockCacheTable.Hash hash;
 
-	/* Hash bucket directory; entries are chained below. */
+	/// <summary>Hash bucket directory; entries are chained below.</summary>
 	private readonly AtomicReferenceArray<ClockBlockCacheTable.HashEntry> table;
 
-	/*
-	 * Locks to prevent concurrent loads for same (PackFile,position) block. The
-	 * number of locks is {@link DfsBlockCacheConfig#getConcurrencyLevel()} to
-	 * cap the overall concurrent block loads.
-	 */
+	/// <summary>
+	/// Locks to prevent concurrent loads for same (PackFile,position) block. The
+	/// number of locks is <see cref="DfsBlockCacheConfig.ConcurrencyLevel"/> to
+	/// cap the overall concurrent block loads.
+	/// </summary>
 	private readonly ReentrantLock[] loadLocks;
 
-	/*
-	 * A separate pool of locks per pack extension to prevent concurrent loads
-	 * for same index or bitmap from PackFile.
-	 */
+	/// <summary>
+	/// A separate pool of locks per pack extension to prevent concurrent loads
+	/// for same index or bitmap from PackFile.
+	/// </summary>
 	private readonly ReentrantLock[][] refLocks;
 
-	/* Protects the clock and its related data. */
+	/// <summary>Protects the clock and its related data.</summary>
 	private readonly ReentrantLock clockLock;
 
-	/* Current position of the clock. */
+	/// <summary>Current position of the clock.</summary>
 	private DfsBlockCache.AnyRef clockHand;
 
 	private readonly DfsBlockCacheStats dfsBlockCacheStats;
 
-	/*
-	 * A consumer of object reference lock wait time milliseconds. May be used
-	 * to build a metric.
-	 */
+	/// <summary>
+	/// A consumer of object reference lock wait time milliseconds. May be used
+	/// to build a metric.
+	/// </summary>
 	private readonly Consumer<long?> refLockWaitTime;
 
-	/* Consumer of loading and eviction events of indexes. */
+	/// <summary>Consumer of loading and eviction events of indexes.</summary>
 	private readonly DfsBlockCacheConfig.IndexEventConsumer indexEventConsumer;
 
-	/* Stores timestamps of the last eviction of indexes. */
+	/// <summary>Stores timestamps of the last eviction of indexes.</summary>
 	private readonly Map<ClockBlockCacheTable.EvictKey, long?> indexEvictionMap = new ConcurrentHashMap<ClockBlockCacheTable.EvictKey, long?>();
 
 	internal ClockBlockCacheTable(DfsBlockCacheConfig cfg) {
@@ -429,10 +424,10 @@ internal sealed class ClockBlockCacheTable : DfsBlockCacheTable {
 	}
 
 	internal sealed class HashEntry {
-		/* Next entry in the hash table's chain list. */
+		/// <summary>Next entry in the hash table's chain list.</summary>
 		internal readonly ClockBlockCacheTable.HashEntry next;
 
-		/* The referenced object. */
+		/// <summary>The referenced object.</summary>
 		internal readonly DfsBlockCache.AnyRef @ref;
 
 		internal HashEntry(ClockBlockCacheTable.HashEntry n, DfsBlockCache.AnyRef r) {
@@ -473,10 +468,10 @@ internal sealed class ClockBlockCacheTable : DfsBlockCacheTable {
 	}
 
 	internal sealed class Hash {
-		/*
-		 * As {@link #blockSize} is a power of 2, bits to shift for a /
-		 * blockSize.
-		 */
+		/// <summary>
+		/// As <c>blockSize</c> is a power of 2, bits to shift for a /
+		/// blockSize.
+		/// </summary>
 		internal readonly int blockSizeShift;
 
 		internal Hash(int blockSizeShift) {
@@ -489,9 +484,7 @@ internal sealed class ClockBlockCacheTable : DfsBlockCacheTable {
 	}
 
 	internal sealed class EvictKey {
-		/*
-		 * Provides the hash function to be used for this key's hashCode method.
-		 */
+		/// <summary>Provides the hash function to be used for this key's hashCode method.</summary>
 		internal readonly ClockBlockCacheTable.Hash hash;
 
 		internal readonly int keyHash;

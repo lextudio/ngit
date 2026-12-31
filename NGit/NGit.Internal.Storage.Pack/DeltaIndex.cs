@@ -11,91 +11,82 @@ namespace NGit.Internal.Storage.Pack;
 
 using Sharpen;
 
-/*
- * Index of blocks in a source file.
- * <p>
- * The index can be passed a result buffer, and output an instruction sequence
- * that transforms the source buffer used by the index into the result buffer.
- * The instruction sequence can be executed by
- * {@link org.eclipse.jgit.internal.storage.pack.BinaryDelta} to recreate the
- * result buffer.
- * <p>
- * An index stores the entire contents of the source buffer, but also a table of
- * block identities mapped to locations where the block appears in the source
- * buffer. The mapping table uses 12 bytes for every 16 bytes of source buffer,
- * and is therefore ~75% of the source buffer size. The overall index is ~1.75x
- * the size of the source buffer. This relationship holds for any JVM, as only a
- * constant number of objects are allocated per index. Callers can use the
- * method {@link #getIndexSize()} to obtain a reasonably accurate estimate of
- * the complete heap space used by this index.
- * <p>
- * A {@code DeltaIndex} is thread-safe. Concurrent threads can use the same
- * index to encode delta instructions for different result buffers.
- */
+/// <summary>Index of blocks in a source file.</summary>
+/// <remarks>
+/// <para>
+/// The index can be passed a result buffer, and output an instruction sequence
+/// that transforms the source buffer used by the index into the result buffer.
+/// The instruction sequence can be executed by
+/// <see cref="BinaryDelta"/> to recreate the
+/// result buffer.
+/// </para><para>
+/// An index stores the entire contents of the source buffer, but also a table of
+/// block identities mapped to locations where the block appears in the source
+/// buffer. The mapping table uses 12 bytes for every 16 bytes of source buffer,
+/// and is therefore ~75% of the source buffer size. The overall index is ~1.75x
+/// the size of the source buffer. This relationship holds for any JVM, as only a
+/// constant number of objects are allocated per index. Callers can use the
+/// method <see cref="DeltaIndex.IndexSize"/> to obtain a reasonably accurate estimate of
+/// the complete heap space used by this index.
+/// </para><para>
+/// A <c>DeltaIndex</c> is thread-safe. Concurrent threads can use the same
+/// index to encode delta instructions for different result buffers.</para>
+/// </remarks>
 public class DeltaIndex {
-	/* Number of bytes in a block. */
+	/// <summary>Number of bytes in a block.</summary>
 	internal const int BLKSZ = 16;
 
 	// must be 16, see unrolled loop in hashBlock
-	/*
-	 * Estimate the size of an index for a given source.
-	 * <p>
-	 * This is roughly a worst-case estimate. The actual index may be smaller.
-	 *
-	 * @param sourceLength
-	 *            length of the source, in bytes.
-	 * @return estimated size. Approximately {@code 1.75 * sourceLength}.
-	 */
+	/// <summary>Estimate the size of an index for a given source.</summary>
+	/// <param name="sourceLength">length of the source, in bytes.</param>
+	/// <returns>estimated size. Approximately <c>1.75 * sourceLength</c>.</returns>
+	/// <remarks>This is roughly a worst-case estimate. The actual index may be smaller.</remarks>
 	public static long EstimateIndexSize(int sourceLength) {
 		return sourceLength + (sourceLength * 3L / 4);
 	}
 
-	/*
-	 * Maximum number of positions to consider for a given content hash.
-	 * <p>
-	 * All positions with the same content hash are stored into a single chain.
-	 * The chain size is capped to ensure delta encoding stays linear time at
-	 * O(len_src + len_dst) rather than quadratic at O(len_src * len_dst).
-	 */
+	/// <summary>Maximum number of positions to consider for a given content hash.</summary>
+	/// <remarks>
+	/// All positions with the same content hash are stored into a single chain.
+	/// The chain size is capped to ensure delta encoding stays linear time at
+	/// O(len_src + len_dst) rather than quadratic at O(len_src * len_dst).
+	/// </remarks>
 	private const int MAX_CHAIN_LENGTH = 64;
 
-	/* Original source file that we indexed. */
+	/// <summary>Original source file that we indexed.</summary>
 	private readonly byte[] src;
 
-	/*
-	 * Pointers into the {@link #entries} table, indexed by block hash.
-	 * <p>
-	 * A block hash is masked with {@link #tableMask} to become the array index
-	 * of this table. The value stored here is the first index within
-	 * {@link #entries} that starts the consecutive list of blocks with that
-	 * same masked hash. If there are no matching blocks, 0 is stored instead.
-	 * <p>
-	 * Note that this table is always a power of 2 in size, to support fast
-	 * normalization of a block hash into an array index.
-	 */
+	/// <summary>Pointers into the <c>entries</c> table, indexed by block hash.</summary>
+	/// <remarks>
+	/// <para>
+	/// A block hash is masked with <c>tableMask</c> to become the array index
+	/// of this table. The value stored here is the first index within
+	/// <c>entries</c> that starts the consecutive list of blocks with that
+	/// same masked hash. If there are no matching blocks, 0 is stored instead.
+	/// </para><para>
+	/// Note that this table is always a power of 2 in size, to support fast
+	/// normalization of a block hash into an array index.</para>
+	/// </remarks>
 	private readonly int[] table;
 
-	/*
-	 * Pairs of block hash value and {@link #src} offsets.
-	 * <p>
-	 * The very first entry in this table at index 0 is always empty, this is to
-	 * allow fast evaluation when {@link #table} has no values under any given
-	 * slot. Remaining entries are pairs of integers, with the upper 32 bits
-	 * holding the block hash and the lower 32 bits holding the source offset.
-	 */
+	/// <summary>Pairs of block hash value and <c>src</c> offsets.</summary>
+	/// <remarks>
+	/// The very first entry in this table at index 0 is always empty, this is to
+	/// allow fast evaluation when <c>table</c> has no values under any given
+	/// slot. Remaining entries are pairs of integers, with the upper 32 bits
+	/// holding the block hash and the lower 32 bits holding the source offset.
+	/// </remarks>
 	private readonly long[] entries;
 
-	/* Mask to make block hashes into an array index for {@link #table}. */
+	/// <summary>Mask to make block hashes into an array index for <c>table</c>.</summary>
 	private readonly int tableMask;
 
-	/*
-	 * Construct an index from the source file.
-	 *
-	 * @param sourceBuffer
-	 *            the source file's raw contents. The buffer will be held by the
-	 *            index instance to facilitate matching, and therefore must not
-	 *            be modified by the caller.
-	 */
+	/// <summary>Construct an index from the source file.</summary>
+	/// <param name="sourceBuffer">
+	/// the source file's raw contents. The buffer will be held by the
+	///            index instance to facilitate matching, and therefore must not
+	///            be modified by the caller.
+	/// </param>
 	public DeltaIndex(byte[] sourceBuffer) {
 		src = sourceBuffer;
 		DeltaIndexScanner scan = new DeltaIndexScanner(src, src.Length);
@@ -155,21 +146,17 @@ public class DeltaIndex {
 		}
 	}
 
-	/*
-	 * Get size of the source buffer this index has scanned.
-	 *
-	 * @return size of the source buffer this index has scanned.
-	 */
+	/// <summary>Get size of the source buffer this index has scanned.</summary>
+	/// <value>size of the source buffer this index has scanned.</value>
 	public virtual long SourceSize => src.Length;
 
-	/*
-	 * Get an estimate of the memory required by this index.
-	 *
-	 * @return an approximation of the number of bytes used by this index in
-	 *         memory. The size includes the cached source buffer size from
-	 *         {@link #getSourceSize()}, as well as a rough approximation of JVM
-	 *         object overheads.
-	 */
+	/// <summary>Get an estimate of the memory required by this index.</summary>
+	/// <value>
+	/// an approximation of the number of bytes used by this index in
+	///         memory. The size includes the cached source buffer size from
+	///         <see cref="DeltaIndex.SourceSize"/>, as well as a rough approximation of JVM
+	///         object overheads.
+	/// </value>
 	public virtual long IndexSize {
 		get {
 			long sz = 8;
@@ -197,54 +184,54 @@ public class DeltaIndex {
 		return 12 + (len * entSize);
 	}
 
-	/*
-	 * Generate a delta sequence to recreate the result buffer.
-	 * <p>
-	 * There is no limit on the size of the delta sequence created. This is the
-	 * same as {@code encode(out, res, 0)}.
-	 *
-	 * @param out
-	 *            stream to receive the delta instructions that can transform
-	 *            this index's source buffer into {@code res}. This stream
-	 *            should be buffered, as instructions are written directly to it
-	 *            in small bursts.
-	 * @param res
-	 *            the desired result buffer. The generated instructions will
-	 *            recreate this buffer when applied to the source buffer stored
-	 *            within this index.
-	 * @throws java.io.IOException
-	 *             the output stream refused to write the instructions.
-	 */
+	/// <summary>Generate a delta sequence to recreate the result buffer.</summary>
+	/// <param name="out">
+	/// stream to receive the delta instructions that can transform
+	///            this index's source buffer into <c>res</c>. This stream
+	///            should be buffered, as instructions are written directly to it
+	///            in small bursts.
+	/// </param>
+	/// <param name="res">
+	/// the desired result buffer. The generated instructions will
+	///            recreate this buffer when applied to the source buffer stored
+	///            within this index.
+	/// </param>
+	/// <exception cref="System.IO.IOException">the output stream refused to write the instructions.</exception>
+	/// <remarks>
+	/// There is no limit on the size of the delta sequence created. This is the
+	/// same as <c>encode(out, res, 0)</c>.
+	/// </remarks>
 	public virtual void Encode(OutputStream @out, byte[] res) {
 		Encode(@out, res, 0);
 	}
 
-	/*
-	 * Generate a delta sequence to recreate the result buffer.
-	 *
-	 * @param out
-	 *            stream to receive the delta instructions that can transform
-	 *            this index's source buffer into {@code res}. This stream
-	 *            should be buffered, as instructions are written directly to it
-	 *            in small bursts. If the caller might need to discard the
-	 *            instructions (such as when deltaSizeLimit would be exceeded)
-	 *            the caller is responsible for discarding or rewinding the
-	 *            stream when this method returns false.
-	 * @param res
-	 *            the desired result buffer. The generated instructions will
-	 *            recreate this buffer when applied to the source buffer stored
-	 *            within this index.
-	 * @param deltaSizeLimit
-	 *            maximum number of bytes that the delta instructions can
-	 *            occupy. If the generated instructions would be longer than
-	 *            this amount, this method returns false. If 0, there is no
-	 *            limit on the length of delta created.
-	 * @return true if the delta is smaller than deltaSizeLimit; false if the
-	 *         encoder aborted because the encoded delta instructions would be
-	 *         longer than deltaSizeLimit bytes.
-	 * @throws java.io.IOException
-	 *             the output stream refused to write the instructions.
-	 */
+	/// <summary>Generate a delta sequence to recreate the result buffer.</summary>
+	/// <param name="out">
+	/// stream to receive the delta instructions that can transform
+	///            this index's source buffer into <c>res</c>. This stream
+	///            should be buffered, as instructions are written directly to it
+	///            in small bursts. If the caller might need to discard the
+	///            instructions (such as when deltaSizeLimit would be exceeded)
+	///            the caller is responsible for discarding or rewinding the
+	///            stream when this method returns false.
+	/// </param>
+	/// <param name="res">
+	/// the desired result buffer. The generated instructions will
+	///            recreate this buffer when applied to the source buffer stored
+	///            within this index.
+	/// </param>
+	/// <param name="deltaSizeLimit">
+	/// maximum number of bytes that the delta instructions can
+	///            occupy. If the generated instructions would be longer than
+	///            this amount, this method returns false. If 0, there is no
+	///            limit on the length of delta created.
+	/// </param>
+	/// <returns>
+	/// true if the delta is smaller than deltaSizeLimit; false if the
+	///         encoder aborted because the encoded delta instructions would be
+	///         longer than deltaSizeLimit bytes.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the output stream refused to write the instructions.</exception>
 	public virtual bool Encode(OutputStream @out, byte[] res, int deltaSizeLimit) {
 		int end = res.Length;
 		DeltaEncoder enc = NewEncoder(@out, end, deltaSizeLimit);

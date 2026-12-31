@@ -11,11 +11,9 @@ namespace NGit.Util.Io;
 
 using Sharpen;
 
-/*
- * An OutputStream which ignores everything written to it.
- */
+/// <summary>An OutputStream which ignores everything written to it.</summary>
 public class NullOutputStream : OutputStream {
-	/* The canonical instance. */
+	/// <summary>The canonical instance.</summary>
 	public static readonly NullOutputStream INSTANCE = new NullOutputStream();
 
 	private NullOutputStream() {
@@ -23,17 +21,17 @@ public class NullOutputStream : OutputStream {
 		// more than one instance from being created.
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override void Write(int b) {
 		// Discard.
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override void Write(byte[] buf) {
 		// Discard.
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override void Write(byte[] buf, int pos, int cnt) {
 		// Discard.
 	}

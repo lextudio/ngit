@@ -12,21 +12,13 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 
-/*
- * Key used by {@link org.eclipse.jgit.internal.storage.dfs.DfsBlockCache} to disambiguate streams.
- */
+/// <summary>Key used by <see cref="DfsBlockCache"/> to disambiguate streams.</summary>
 public abstract class DfsStreamKey {
-	/*
-	 * Create a {@code DfsStreamKey}
-	 *
-	 * @param repo
-	 *            description of the containing repository.
-	 * @param name
-	 *            compute the key from a string name.
-	 * @param ext
-	 *            pack file extension, or {@code null}.
-	 * @return key for {@code name}
-	 */
+	/// <summary>Create a <c>DfsStreamKey</c></summary>
+	/// <param name="repo">description of the containing repository.</param>
+	/// <param name="name">compute the key from a string name.</param>
+	/// <param name="ext">pack file extension, or <c>null</c>.</param>
+	/// <returns>key for <c>name</c></returns>
 	public static DfsStreamKey Of(DfsRepositoryDescription repo, string name, PackExt ext) {
 		return new DfsStreamKey.ByteArrayDfsStreamKey(repo, name.GetBytes(StandardCharsets.UTF_8), ext);
 	}
@@ -35,14 +27,9 @@ public abstract class DfsStreamKey {
 
 	internal readonly int packExtPos;
 
-	/*
-	 * Constructor for DfsStreamKey.
-	 *
-	 * @param hash
-	 *            hash of the other identifying components of the key.
-	 * @param ext
-	 *            pack file extension, or {@code null}.
-	 */
+	/// <summary>Constructor for DfsStreamKey.</summary>
+	/// <param name="hash">hash of the other identifying components of the key.</param>
+	/// <param name="ext">pack file extension, or <c>null</c>.</param>
 	protected internal DfsStreamKey(int hash, PackExt ext) {
 		// Multiply by 31 here so we can more directly combine with another
 		// value without doing the multiply there.

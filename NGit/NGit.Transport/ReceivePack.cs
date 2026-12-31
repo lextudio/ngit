@@ -21,6 +21,7 @@ using GitmoduleEntry = NGit.GitmoduleEntry;
 using InterruptTimer = NGit.Util.Io.InterruptTimer;
 using InvalidObjectIdException = NGit.Errors.InvalidObjectIdException;
 using JGitText = NGit.Internal.JGitText;
+using LargeObjectException = NGit.Errors.LargeObjectException;
 using LimitedInputStream = NGit.Util.Io.LimitedInputStream;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectChecker = NGit.ObjectChecker;
@@ -40,75 +41,73 @@ using TimeoutOutputStream = NGit.Util.Io.TimeoutOutputStream;
 using TooLargePackException = NGit.Errors.TooLargePackException;
 using UnpackException = NGit.Errors.UnpackException;
 
-/*
- * Implements the server side of a push connection, receiving objects.
- */
+/// <summary>Implements the server side of a push connection, receiving objects.</summary>
 public class ReceivePack {
-	/* Database we write the stored objects into. */
+	/// <summary>Database we write the stored objects into.</summary>
 	private readonly global::NGit.Repository db;
 
-	/* Revision traversal support over {@link #db}. */
+	/// <summary>Revision traversal support over <c>db</c>.</summary>
 	private readonly global::NGit.Revwalk.RevWalk walk;
 
-	/*
-	 * Is the client connection a bi-directional socket or pipe?
-	 * <p>
-	 * If true, this class assumes it can perform multiple read and write cycles
-	 * with the client over the input and output streams. This matches the
-	 * functionality available with a standard TCP/IP connection, or a local
-	 * operating system or in-memory pipe.
-	 * <p>
-	 * If false, this class runs in a read everything then output results mode,
-	 * making it suitable for single round-trip systems RPCs such as HTTP.
-	 */
+	/// <summary>Is the client connection a bi-directional socket or pipe?</summary>
+	/// <remarks>
+	/// <para>
+	/// If true, this class assumes it can perform multiple read and write cycles
+	/// with the client over the input and output streams. This matches the
+	/// functionality available with a standard TCP/IP connection, or a local
+	/// operating system or in-memory pipe.
+	/// </para><para>
+	/// If false, this class runs in a read everything then output results mode,
+	/// making it suitable for single round-trip systems RPCs such as HTTP.</para>
+	/// </remarks>
 	private bool biDirectionalPipe = true;
 
-	/* Expecting data after the pack footer */
+	/// <summary>Expecting data after the pack footer</summary>
 	private bool expectDataAfterPackFooter;
 
-	/* Should an incoming transfer validate objects? */
+	/// <summary>Should an incoming transfer validate objects?</summary>
 	private ObjectChecker objectChecker;
 
-	/* Should an incoming transfer permit create requests? */
+	/// <summary>Should an incoming transfer permit create requests?</summary>
 	private bool allowCreates;
 
-	/* Should an incoming transfer permit delete requests? */
+	/// <summary>Should an incoming transfer permit delete requests?</summary>
 	private bool allowAnyDeletes;
 
 	private bool allowBranchDeletes;
 
-	/* Should an incoming transfer permit non-fast-forward requests? */
+	/// <summary>Should an incoming transfer permit non-fast-forward requests?</summary>
 	private bool allowNonFastForwards;
 
-	/* Should an incoming transfer permit push options? **/
+	/// <summary>Should an incoming transfer permit push options? *</summary>
 	private bool allowPushOptions;
 
-	/*
-	 * Should the requested ref updates be performed as a single atomic
-	 * transaction?
-	 */
+	/// <summary>
+	/// Should the requested ref updates be performed as a single atomic
+	/// transaction?
+	/// </summary>
 	private bool atomic;
 
 	private bool allowOfsDelta;
 
 	private bool allowQuiet = true;
 
-	/* Should the server advertise and accept the session-id capability. */
+	/// <summary>Should the server advertise and accept the session-id capability.</summary>
 	private bool allowReceiveClientSID;
 
-	/* Identity to record action as within the reflog. */
+	/// <summary>Identity to record action as within the reflog.</summary>
 	private PersonIdent refLogIdent;
 
-	/* Hook used while advertising the refs to the client. */
+	/// <summary>Hook used while advertising the refs to the client.</summary>
 	private global::NGit.Transport.AdvertiseRefsHook advertiseRefsHook;
 
-	/* Filter used while advertising the refs to the client. */
+	/// <summary>Filter used while advertising the refs to the client.</summary>
 	private global::NGit.Transport.RefFilter refFilter;
 
-	/* Timeout in seconds to wait for client interaction. */
+	/// <summary>Timeout in seconds to wait for client interaction.</summary>
 	private int timeout;
 
-	/* Timer to manage {@link #timeout}. */
+	/// <summary>Timer to manage <c>timeout</c>.</summary>
 	private InterruptTimer timer;
 
 	private TimeoutInputStream timeoutIn;
@@ -117,37 +116,37 @@ public class ReceivePack {
 	// sideband.
 	private OutputStream origOut;
 
-	/* Raw input stream. */
+	/// <summary>Raw input stream.</summary>
 	private InputStream rawIn;
 
-	/* Raw output stream. */
+	/// <summary>Raw output stream.</summary>
 	private OutputStream rawOut;
 
-	/* Optional message output stream. */
+	/// <summary>Optional message output stream.</summary>
 	private OutputStream msgOut;
 
 	private SideBandOutputStream errOut;
 
-	/* Packet line input stream around {@link #rawIn}. */
+	/// <summary>Packet line input stream around <c>rawIn</c>.</summary>
 	private PacketLineIn pckIn;
 
-	/* Packet line output stream around {@link #rawOut}. */
+	/// <summary>Packet line output stream around <c>rawOut</c>.</summary>
 	private PacketLineOut pckOut;
 
 	private ReceivePack.MessageOutputWrapper msgOutWrapper;
 
 	private PackParser parser;
 
-	/* The refs we advertised as existing at the start of the connection. */
+	/// <summary>The refs we advertised as existing at the start of the connection.</summary>
 	private Map<string, Ref> refs;
 
-	/* All SHA-1s shown to the client, which can be possible edges. */
+	/// <summary>All SHA-1s shown to the client, which can be possible edges.</summary>
 	private Set<ObjectId> advertisedHaves;
 
-	/* Capabilities requested by the client. */
+	/// <summary>Capabilities requested by the client.</summary>
 	private Map<string, string> enabledCapabilities;
 
-	/* Session ID sent from the client. Null if none was received. */
+	/// <summary>Session ID sent from the client. Null if none was received.</summary>
 	private string clientSID;
 
 	internal string userAgent;
@@ -162,27 +161,25 @@ public class ReceivePack {
 
 	private StringBuilder advertiseError;
 
-	/*
-	 * If {@link BasePackPushConnection#CAPABILITY_SIDE_BAND_64K} is enabled.
-	 */
+	/// <summary>If <see cref="BasePackPushConnection.CAPABILITY_SIDE_BAND_64K"/> is enabled.</summary>
 	private bool sideBand;
 
 	private bool quiet;
 
-	/* Lock around the received pack file, while updating refs. */
+	/// <summary>Lock around the received pack file, while updating refs.</summary>
 	private PackLock packLock;
 
 	private bool checkReferencedAreReachable;
 
 	private bool retainParsedObjectIDs;
 
-	/* Git object size limit */
+	/// <summary>Git object size limit</summary>
 	private long maxObjectSizeLimit;
 
-	/* Total pack size limit */
+	/// <summary>Total pack size limit</summary>
 	private long maxPackSizeLimit = -1;
 
-	/* The size of the received pack, including index size */
+	/// <summary>The size of the received pack, including index size</summary>
 	private long? packSize;
 
 	private global::NGit.Transport.PushCertificateParser pushCertificateParser;
@@ -197,13 +194,10 @@ public class ReceivePack {
 
 	private long timeCheckingConnectivity;
 
-	/*
-	 * Connectivity checker to use.
-	 * @since 5.7
-	 */
+	/// <summary>Connectivity checker to use.</summary>
 	protected internal ConnectivityChecker connectivityChecker = new FullConnectivityChecker();
 
-	/* Hook to validate the update commands before execution. */
+	/// <summary>Hook to validate the update commands before execution.</summary>
 	private global::NGit.Transport.PreReceiveHook preReceive;
 
 	internal sealed class ReceiveCommandErrorHandler_1 : ReceiveCommandErrorHandler {
@@ -218,23 +212,19 @@ public class ReceivePack {
 
 	private global::NGit.Transport.UnpackErrorHandler unpackErrorHandler;
 
-	/* Hook to report on the commands after execution. */
+	/// <summary>Hook to report on the commands after execution.</summary>
 	private global::NGit.Transport.PostReceiveHook postReceive;
 
-	/* If {@link BasePackPushConnection#CAPABILITY_REPORT_STATUS} is enabled. */
+	/// <summary>If <see cref="BasePackPushConnection.CAPABILITY_REPORT_STATUS"/> is enabled.</summary>
 	private bool reportStatus;
 
-	/* Whether the client intends to use push options. */
+	/// <summary>Whether the client intends to use push options.</summary>
 	private bool usePushOptions;
 
 	private List<string> pushOptions;
 
-	/*
-	 * Create a new pack receive for an open repository.
-	 *
-	 * @param into
-	 *            the destination repository.
-	 */
+	/// <summary>Create a new pack receive for an open repository.</summary>
+	/// <param name="into">the destination repository.</param>
 	public ReceivePack(global::NGit.Repository into) {
 		Init_();
 		db = into;
@@ -261,7 +251,7 @@ public class ReceivePack {
 		postReceive = global::NGit.Transport.PostReceiveHook.NULL;
 	}
 
-	/* Configuration for receive operations. */
+	/// <summary>Configuration for receive operations.</summary>
 	internal class ReceiveConfig {
 		internal readonly bool allowCreates;
 
@@ -293,12 +283,11 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Output stream that wraps the current {@link #msgOut}.
-	 * <p>
-	 * We don't want to expose {@link #msgOut} directly because it can change
-	 * several times over the course of a session.
-	 */
+	/// <summary>Output stream that wraps the current <c>msgOut</c>.</summary>
+	/// <remarks>
+	/// We don't want to expose <c>msgOut</c> directly because it can change
+	/// several times over the course of a session.
+	/// </remarks>
 	internal class MessageOutputWrapper : OutputStream {
 		public override void Write(int ch) {
 			if (outer_.msgOut != null) {
@@ -344,47 +333,39 @@ public class ReceivePack {
 		internal readonly ReceivePack outer_;
 	}
 
-	/*
-	 * Get the repository this receive completes into.
-	 *
-	 * @return the repository this receive completes into.
-	 */
+	/// <summary>Get the repository this receive completes into.</summary>
+	/// <value>the repository this receive completes into.</value>
 	public virtual global::NGit.Repository Repository => db;
 
-	/*
-	 * Get the RevWalk instance used by this connection.
-	 *
-	 * @return the RevWalk instance used by this connection.
-	 */
+	/// <summary>Get the RevWalk instance used by this connection.</summary>
+	/// <value>the RevWalk instance used by this connection.</value>
 	public virtual global::NGit.Revwalk.RevWalk RevWalk => walk;
 
-	/*
-	 * Get refs which were advertised to the client.
-	 *
-	 * @return all refs which were advertised to the client, or null if
-	 *         {@link #setAdvertisedRefs(Map, Set)} has not been called yet.
-	 */
+	/// <summary>Get refs which were advertised to the client.</summary>
+	/// <value>
+	/// all refs which were advertised to the client, or null if
+	///         <see cref="ReceivePack.SetAdvertisedRefs"/> has not been called yet.
+	/// </value>
 	public virtual Map<string, Ref> AdvertisedRefs => refs;
 
-	/*
-	 * Set the refs advertised by this ReceivePack.
-	 * <p>
-	 * Intended to be called from a
-	 * {@link org.eclipse.jgit.transport.PreReceiveHook}.
-	 *
-	 * @param allRefs
-	 *            explicit set of references to claim as advertised by this
-	 *            ReceivePack instance. This overrides any references that may
-	 *            exist in the source repository. The map is passed to the
-	 *            configured {@link #getRefFilter()}. If null, assumes all refs
-	 *            were advertised.
-	 * @param additionalHaves
-	 *            explicit set of additional haves to claim as advertised. If
-	 *            null, assumes the default set of additional haves from the
-	 *            repository.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Set the refs advertised by this ReceivePack.</summary>
+	/// <param name="allRefs">
+	/// explicit set of references to claim as advertised by this
+	///            ReceivePack instance. This overrides any references that may
+	///            exist in the source repository. The map is passed to the
+	///            configured <see cref="ReceivePack.RefFilter"/>. If null, assumes all refs
+	///            were advertised.
+	/// </param>
+	/// <param name="additionalHaves">
+	/// explicit set of additional haves to claim as advertised. If
+	///            null, assumes the default set of additional haves from the
+	///            repository.
+	/// </param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// Intended to be called from a
+	/// <see cref="global::NGit.Transport.PreReceiveHook"/>.
+	/// </remarks>
 	public virtual void SetAdvertisedRefs(Map<string, Ref> allRefs, Set<ObjectId> additionalHaves) {
 		refs = allRefs != null ? allRefs : AllRefs;
 		refs = refFilter.Filter(refs);
@@ -406,145 +387,84 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Get objects advertised to the client.
-	 *
-	 * @return the set of objects advertised to the as present in this
-	 *         repository, or null if {@link #setAdvertisedRefs(Map, Set)} has
-	 *         not been called yet.
-	 */
+	/// <summary>Get objects advertised to the client.</summary>
+	/// <value>
+	/// the set of objects advertised to the as present in this
+	///         repository, or null if <see cref="ReceivePack.SetAdvertisedRefs"/> has
+	///         not been called yet.
+	/// </value>
 	public Set<ObjectId> AdvertisedObjects => advertisedHaves;
 
-	/*
-	 * Whether this instance will validate all referenced, but not supplied by
-	 * the client, objects are reachable from another reference.
-	 *
-	 * @return true if this instance will validate all referenced, but not
-	 *         supplied by the client, objects are reachable from another
-	 *         reference.
-	 */
+	/// <summary>
+	/// Whether this instance will validate all referenced, but not supplied by
+	/// the client, objects are reachable from another reference.
+	/// </summary>
+	/// <value>
+	/// true if this instance will validate all referenced, but not
+	///         supplied by the client, objects are reachable from another
+	///         reference.
+	/// </value>
 	public virtual bool CheckReferencedObjectsAreReachable {
 		get {
 			return checkReferencedAreReachable;
 		}
-		/*
-		 * Validate all referenced but not supplied objects are reachable.
-		 * <p>
-		 * If enabled, this instance will verify that references to objects not
-		 * contained within the received pack are already reachable through at least
-		 * one other reference displayed as part of {@link #getAdvertisedRefs()}.
-		 * <p>
-		 * This feature is useful when the application doesn't trust the client to
-		 * not provide a forged SHA-1 reference to an object, in an attempt to
-		 * access parts of the DAG that they aren't allowed to see and which have
-		 * been hidden from them via the configured
-		 * {@link org.eclipse.jgit.transport.AdvertiseRefsHook} or
-		 * {@link org.eclipse.jgit.transport.RefFilter}.
-		 * <p>
-		 * Enabling this feature may imply at least some, if not all, of the same
-		 * functionality performed by {@link #setCheckReceivedObjects(boolean)}.
-		 * Applications are encouraged to enable both features, if desired.
-		 *
-		 * @param b
-		 *            {@code true} to enable the additional check.
-		 */
 		set {
 			this.checkReferencedAreReachable = value;
 		}
 	}
 
-	/*
-	 * Whether the {@code PackParser} should retain object IDs.
-	 *
-	 * @return {@code true} if the parsed object IDs should be retained.
-	 * @since 7.7
-	 */
+	/// <summary>Whether the <c>PackParser</c> should retain object IDs.</summary>
+	/// <value><c>true</c> if the parsed object IDs should be retained.</value>
 	public virtual bool RetainParsedObjectIDs {
 		get {
 			return retainParsedObjectIDs;
 		}
-		/*
-		 * Set whether the {@code PackParser} should retain object IDs.
-		 *
-		 * @param retain
-		 *            {@code true} to retain the parsed object IDs.
-		 * @since 7.7
-		 */
 		set {
 			this.retainParsedObjectIDs = value;
 		}
 	}
 
-	/*
-	 * Whether this class expects a bi-directional pipe opened between the
-	 * client and itself.
-	 *
-	 * @return true if this class expects a bi-directional pipe opened between
-	 *         the client and itself. The default is true.
-	 */
+	/// <summary>
+	/// Whether this class expects a bi-directional pipe opened between the
+	/// client and itself.
+	/// </summary>
+	/// <value>
+	/// true if this class expects a bi-directional pipe opened between
+	///         the client and itself. The default is true.
+	/// </value>
 	public virtual bool IsBiDirectionalPipe {
 		get {
 			return biDirectionalPipe;
 		}
-		/*
-		 * Whether this class will assume the socket is a fully bidirectional pipe
-		 * between the two peers and takes advantage of that by first transmitting
-		 * the known refs, then waiting to read commands.
-		 *
-		 * @param twoWay
-		 *            if true, this class will assume the socket is a fully
-		 *            bidirectional pipe between the two peers and takes advantage
-		 *            of that by first transmitting the known refs, then waiting to
-		 *            read commands. If false, this class assumes it must read the
-		 *            commands before writing output and does not perform the
-		 *            initial advertising.
-		 */
 		set {
 			biDirectionalPipe = value;
 		}
 	}
 
-	/*
-	 * Whether there is data expected after the pack footer.
-	 *
-	 * @return {@code true} if there is data expected after the pack footer.
-	 */
+	/// <summary>Whether there is data expected after the pack footer.</summary>
+	/// <value><c>true</c> if there is data expected after the pack footer.</value>
 	public virtual bool ExpectDataAfterPackFooter {
 		get {
 			return expectDataAfterPackFooter;
 		}
-		/*
-		 * Whether there is additional data in InputStream after pack.
-		 *
-		 * @param e
-		 *            {@code true} if there is additional data in InputStream after
-		 *            pack.
-		 */
 		set {
 			expectDataAfterPackFooter = value;
 		}
 	}
 
-	/*
-	 * Whether this instance will verify received objects are formatted
-	 * correctly.
-	 *
-	 * @return {@code true} if this instance will verify received objects are
-	 *         formatted correctly. Validating objects requires more CPU time on
-	 *         this side of the connection.
-	 */
+	/// <summary>
+	/// Whether this instance will verify received objects are formatted
+	/// correctly.
+	/// </summary>
+	/// <value>
+	/// <c>true</c> if this instance will verify received objects are
+	///         formatted correctly. Validating objects requires more CPU time on
+	///         this side of the connection.
+	/// </value>
 	public virtual bool CheckReceivedObjects {
 		get {
 			return objectChecker != null;
 		}
-		/*
-		 * Whether to enable checking received objects
-		 *
-		 * @param check
-		 *            {@code true} to enable checking received objects; false to
-		 *            assume all received objects are valid.
-		 * @see #setObjectChecker(ObjectChecker)
-		 */
 		set {
 			if (value && objectChecker == null) {
 				SetObjectChecker(new ObjectChecker());
@@ -555,182 +475,99 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Set the object checking instance to verify each received object with
-	 *
-	 * @param impl
-	 *            if non-null the object checking instance to verify each
-	 *            received object with; null to disable object checking.
-	 * @since 3.4
-	 */
+	/// <summary>Set the object checking instance to verify each received object with</summary>
+	/// <param name="impl">
+	/// if non-null the object checking instance to verify each
+	///            received object with; null to disable object checking.
+	/// </param>
 	public virtual void SetObjectChecker(ObjectChecker impl) {
 		objectChecker = impl;
 	}
 
-	/*
-	 * Whether the client can request refs to be created.
-	 *
-	 * @return {@code true} if the client can request refs to be created.
-	 */
+	/// <summary>Whether the client can request refs to be created.</summary>
+	/// <value><c>true</c> if the client can request refs to be created.</value>
 	public virtual bool AllowCreates {
 		get {
 			return allowCreates;
 		}
-		/*
-		 * Whether to permit create ref commands to be processed.
-		 *
-		 * @param canCreate
-		 *            {@code true} to permit create ref commands to be processed.
-		 */
 		set {
 			allowCreates = value;
 		}
 	}
 
-	/*
-	 * Whether the client can request refs to be deleted.
-	 *
-	 * @return {@code true} if the client can request refs to be deleted.
-	 */
+	/// <summary>Whether the client can request refs to be deleted.</summary>
+	/// <value><c>true</c> if the client can request refs to be deleted.</value>
 	public virtual bool AllowDeletes {
 		get {
 			return allowAnyDeletes;
 		}
-		/*
-		 * Whether to permit delete ref commands to be processed.
-		 *
-		 * @param canDelete
-		 *            {@code true} to permit delete ref commands to be processed.
-		 */
 		set {
 			allowAnyDeletes = value;
 		}
 	}
 
-	/*
-	 * Whether the client can delete from {@code refs/heads/}.
-	 *
-	 * @return {@code true} if the client can delete from {@code refs/heads/}.
-	 * @since 3.6
-	 */
+	/// <summary>Whether the client can delete from <c>refs/heads/</c>.</summary>
+	/// <value><c>true</c> if the client can delete from <c>refs/heads/</c>.</value>
 	public virtual bool AllowBranchDeletes {
 		get {
 			return allowBranchDeletes;
 		}
-		/*
-		 * Configure whether to permit deletion of branches from the
-		 * {@code refs/heads/} namespace.
-		 *
-		 * @param canDelete
-		 *            {@code true} to permit deletion of branches from the
-		 *            {@code refs/heads/} namespace.
-		 * @since 3.6
-		 */
 		set {
 			allowBranchDeletes = value;
 		}
 	}
 
-	/*
-	 * Whether the client can request non-fast-forward updates of a ref,
-	 * possibly making objects unreachable.
-	 *
-	 * @return {@code true} if the client can request non-fast-forward updates
-	 *         of a ref, possibly making objects unreachable.
-	 */
+	/// <summary>
+	/// Whether the client can request non-fast-forward updates of a ref,
+	/// possibly making objects unreachable.
+	/// </summary>
+	/// <value>
+	/// <c>true</c> if the client can request non-fast-forward updates
+	///         of a ref, possibly making objects unreachable.
+	/// </value>
 	public virtual bool AllowNonFastForwards {
 		get {
 			return allowNonFastForwards;
 		}
-		/*
-		 * Configure whether to permit the client to ask for non-fast-forward
-		 * updates of an existing ref.
-		 *
-		 * @param canRewind
-		 *            {@code true} to permit the client to ask for non-fast-forward
-		 *            updates of an existing ref.
-		 */
 		set {
 			allowNonFastForwards = value;
 		}
 	}
 
-	/*
-	 * Whether the client's commands should be performed as a single atomic
-	 * transaction.
-	 *
-	 * @return {@code true} if the client's commands should be performed as a
-	 *         single atomic transaction.
-	 * @since 4.4
-	 */
+	/// <summary>
+	/// Whether the client's commands should be performed as a single atomic
+	/// transaction.
+	/// </summary>
+	/// <value>
+	/// <c>true</c> if the client's commands should be performed as a
+	///         single atomic transaction.
+	/// </value>
 	public virtual bool IsAtomic {
 		get {
 			return atomic;
 		}
-		/*
-		 * Configure whether to perform the client's commands as a single atomic
-		 * transaction.
-		 *
-		 * @param atomic
-		 *            {@code true} to perform the client's commands as a single
-		 *            atomic transaction.
-		 * @since 4.4
-		 */
 		set {
 			this.atomic = value;
 		}
 	}
 
-	/*
-	 * Get identity of the user making the changes in the reflog.
-	 *
-	 * @return identity of the user making the changes in the reflog.
-	 */
+	/// <summary>Get identity of the user making the changes in the reflog.</summary>
+	/// <value>identity of the user making the changes in the reflog.</value>
 	public virtual PersonIdent RefLogIdent {
 		get {
 			return refLogIdent;
 		}
-		/*
-		 * Set the identity of the user appearing in the affected reflogs.
-		 * <p>
-		 * The timestamp portion of the identity is ignored. A new identity with the
-		 * current timestamp will be created automatically when the updates occur
-		 * and the log records are written.
-		 *
-		 * @param pi
-		 *            identity of the user. If null the identity will be
-		 *            automatically determined based on the repository
-		 *            configuration.
-		 */
 		set {
 			refLogIdent = value;
 		}
 	}
 
-	/*
-	 * Get the hook used while advertising the refs to the client
-	 *
-	 * @return the hook used while advertising the refs to the client
-	 */
+	/// <summary>Get the hook used while advertising the refs to the client</summary>
+	/// <value>the hook used while advertising the refs to the client</value>
 	public virtual global::NGit.Transport.AdvertiseRefsHook AdvertiseRefsHook {
 		get {
 			return advertiseRefsHook;
 		}
-		/*
-		 * Set the hook used while advertising the refs to the client.
-		 * <p>
-		 * If the {@link org.eclipse.jgit.transport.AdvertiseRefsHook} chooses to
-		 * call {@link #setAdvertisedRefs(Map,Set)}, only refs set by this hook
-		 * <em>and</em> selected by the {@link org.eclipse.jgit.transport.RefFilter}
-		 * will be shown to the client. Clients may still attempt to create or
-		 * update a reference not advertised by the configured
-		 * {@link org.eclipse.jgit.transport.AdvertiseRefsHook}. These attempts
-		 * should be rejected by a matching
-		 * {@link org.eclipse.jgit.transport.PreReceiveHook}.
-		 *
-		 * @param advertiseRefsHook
-		 *            the hook; may be null to show all refs.
-		 */
 		set {
 			if (value != null) {
 				this.advertiseRefsHook = value;
@@ -741,106 +578,67 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Get the filter used while advertising the refs to the client
-	 *
-	 * @return the filter used while advertising the refs to the client
-	 */
+	/// <summary>Get the filter used while advertising the refs to the client</summary>
+	/// <value>the filter used while advertising the refs to the client</value>
 	public virtual global::NGit.Transport.RefFilter RefFilter {
 		get {
 			return refFilter;
 		}
-		/*
-		 * Set the filter used while advertising the refs to the client.
-		 * <p>
-		 * Only refs allowed by this filter will be shown to the client. The filter
-		 * is run against the refs specified by the
-		 * {@link org.eclipse.jgit.transport.AdvertiseRefsHook} (if applicable).
-		 *
-		 * @param refFilter
-		 *            the filter; may be null to show all refs.
-		 */
 		set {
 			this.refFilter = value != null ? value : global::NGit.Transport.RefFilter.DEFAULT;
 		}
 	}
 
-	/*
-	 * Get timeout (in seconds) before aborting an IO operation.
-	 *
-	 * @return timeout (in seconds) before aborting an IO operation.
-	 */
+	/// <summary>Get timeout (in seconds) before aborting an IO operation.</summary>
+	/// <value>timeout (in seconds) before aborting an IO operation.</value>
 	public virtual int Timeout {
 		get {
 			return timeout;
 		}
-		/*
-		 * Set the timeout before willing to abort an IO call.
-		 *
-		 * @param seconds
-		 *            number of seconds to wait (with no data transfer occurring)
-		 *            before aborting an IO read or write operation with the
-		 *            connected client.
-		 */
 		set {
 			timeout = value;
 		}
 	}
 
-	/*
-	 * Set the maximum number of command bytes to read from the client.
-	 *
-	 * @param limit
-	 *            command limit in bytes; if 0 there is no limit.
-	 * @since 4.7
-	 */
+	/// <summary>Set the maximum number of command bytes to read from the client.</summary>
+	/// <param name="limit">command limit in bytes; if 0 there is no limit.</param>
 	public virtual void SetMaxCommandBytes(long limit) {
 		maxCommandBytes = limit;
 	}
 
-	/*
-	 * Set the maximum number of command bytes to discard from the client.
-	 * <p>
-	 * Discarding remaining bytes allows this instance to consume the rest of
-	 * the command block and send a human readable over-limit error via the
-	 * side-band channel. If the client sends an excessive number of bytes this
-	 * limit kicks in and the instance disconnects, resulting in a non-specific
-	 * 'pipe closed', 'end of stream', or similar generic error at the client.
-	 * <p>
-	 * When the limit is set to {@code -1} the implementation will default to
-	 * the larger of {@code 3 * maxCommandBytes} or {@code 3 MiB}.
-	 *
-	 * @param limit
-	 *            discard limit in bytes; if 0 there is no limit; if -1 the
-	 *            implementation tries to set a reasonable default.
-	 * @since 4.7
-	 */
+	/// <summary>Set the maximum number of command bytes to discard from the client.</summary>
+	/// <param name="limit">
+	/// discard limit in bytes; if 0 there is no limit; if -1 the
+	///            implementation tries to set a reasonable default.
+	/// </param>
+	/// <remarks>
+	/// <para>
+	/// Discarding remaining bytes allows this instance to consume the rest of
+	/// the command block and send a human readable over-limit error via the
+	/// side-band channel. If the client sends an excessive number of bytes this
+	/// limit kicks in and the instance disconnects, resulting in a non-specific
+	/// 'pipe closed', 'end of stream', or similar generic error at the client.
+	/// </para><para>
+	/// When the limit is set to <c>-1</c> the implementation will default to
+	/// the larger of <c>3 * maxCommandBytes</c> or <c>3 MiB</c>.</para>
+	/// </remarks>
 	public virtual void SetMaxCommandDiscardBytes(long limit) {
 		maxDiscardBytes = limit;
 	}
 
-	/*
-	 * Set the maximum allowed Git object size.
-	 * <p>
-	 * If an object is larger than the given size the pack-parsing will throw an
-	 * exception aborting the receive-pack operation.
-	 *
-	 * @param limit
-	 *            the Git object size limit. If zero then there is not limit.
-	 */
+	/// <summary>Set the maximum allowed Git object size.</summary>
+	/// <param name="limit">the Git object size limit. If zero then there is not limit.</param>
+	/// <remarks>
+	/// If an object is larger than the given size the pack-parsing will throw an
+	/// exception aborting the receive-pack operation.
+	/// </remarks>
 	public virtual void SetMaxObjectSizeLimit(long limit) {
 		maxObjectSizeLimit = limit;
 	}
 
-	/*
-	 * Set the maximum allowed pack size.
-	 * <p>
-	 * A pack exceeding this size will be rejected.
-	 *
-	 * @param limit
-	 *            the pack size limit, in bytes
-	 * @since 3.3
-	 */
+	/// <summary>Set the maximum allowed pack size.</summary>
+	/// <param name="limit">the pack size limit, in bytes</param>
+	/// <remarks>A pack exceeding this size will be rejected.</remarks>
 	public virtual void SetMaxPackSizeLimit(long limit) {
 		if (limit < 0) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().receivePackInvalidLimit, Long.ValueOf(limit)));
@@ -848,17 +646,17 @@ public class ReceivePack {
 		maxPackSizeLimit = limit;
 	}
 
-	/*
-	 * Check whether the client expects a side-band stream.
-	 *
-	 * @return true if the client has advertised a side-band capability, false
-	 *         otherwise.
-	 * @throws org.eclipse.jgit.transport.RequestNotYetReadException
-	 *             if the client's request has not yet been read from the wire,
-	 *             so we do not know if they expect side-band. Note that the
-	 *             client may have already written the request, it just has not
-	 *             been read.
-	 */
+	/// <summary>Check whether the client expects a side-band stream.</summary>
+	/// <value>
+	/// true if the client has advertised a side-band capability, false
+	///         otherwise.
+	/// </value>
+	/// <exception cref="RequestNotYetReadException">
+	/// if the client's request has not yet been read from the wire,
+	///             so we do not know if they expect side-band. Note that the
+	///             client may have already written the request, it just has not
+	///             been read.
+	/// </exception>
 	public virtual bool IsSideBand {
 		get {
 			CheckRequestWasRead();
@@ -866,64 +664,36 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Whether clients may request avoiding noisy progress messages.
-	 *
-	 * @return true if clients may request avoiding noisy progress messages.
-	 * @since 4.0
-	 */
+	/// <summary>Whether clients may request avoiding noisy progress messages.</summary>
+	/// <value>true if clients may request avoiding noisy progress messages.</value>
 	public virtual bool AllowQuiet {
 		get {
 			return allowQuiet;
 		}
-		/*
-		 * Configure if clients may request the server skip noisy messages.
-		 *
-		 * @param allow
-		 *            true to allow clients to request quiet behavior; false to
-		 *            refuse quiet behavior and send messages anyway. This may be
-		 *            necessary if processing is slow and the client-server network
-		 *            connection can timeout.
-		 * @since 4.0
-		 */
 		set {
 			allowQuiet = value;
 		}
 	}
 
-	/*
-	 * Whether the server supports receiving push options.
-	 *
-	 * @return true if the server supports receiving push options.
-	 * @since 4.5
-	 */
+	/// <summary>Whether the server supports receiving push options.</summary>
+	/// <value>true if the server supports receiving push options.</value>
 	public virtual bool AllowPushOptions {
 		get {
 			return allowPushOptions;
 		}
-		/*
-		 * Configure if the server supports receiving push options.
-		 *
-		 * @param allow
-		 *            true to optionally accept option strings from the client.
-		 * @since 4.5
-		 */
 		set {
 			allowPushOptions = value;
 		}
 	}
 
-	/*
-	 * True if the client wants less verbose output.
-	 *
-	 * @return true if the client has requested the server to be less verbose.
-	 * @throws org.eclipse.jgit.transport.RequestNotYetReadException
-	 *             if the client's request has not yet been read from the wire,
-	 *             so we do not know if they expect side-band. Note that the
-	 *             client may have already written the request, it just has not
-	 *             been read.
-	 * @since 4.0
-	 */
+	/// <summary>True if the client wants less verbose output.</summary>
+	/// <value>true if the client has requested the server to be less verbose.</value>
+	/// <exception cref="RequestNotYetReadException">
+	/// if the client's request has not yet been read from the wire,
+	///             so we do not know if they expect side-band. Note that the
+	///             client may have already written the request, it just has not
+	///             been read.
+	/// </exception>
 	public virtual bool IsQuiet {
 		get {
 			CheckRequestWasRead();
@@ -931,15 +701,12 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Set the configuration for push certificate verification.
-	 *
-	 * @param cfg
-	 *            new configuration; if this object is null or its
-	 *            {@link SignedPushConfig#getCertNonceSeed()} is null, push
-	 *            certificate verification will be disabled.
-	 * @since 4.1
-	 */
+	/// <summary>Set the configuration for push certificate verification.</summary>
+	/// <param name="cfg">
+	/// new configuration; if this object is null or its
+	///            <see cref="SignedPushConfig.CertNonceSeed"/> is null, push
+	///            certificate verification will be disabled.
+	/// </param>
 	public virtual void SetSignedPushConfig(SignedPushConfig cfg) {
 		signedPushConfig = cfg;
 	}
@@ -953,21 +720,21 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Get the user agent of the client.
-	 * <p>
-	 * If the client is new enough to use {@code agent=} capability that value
-	 * will be returned. Older HTTP clients may also supply their version using
-	 * the HTTP {@code User-Agent} header. The capability overrides the HTTP
-	 * header if both are available.
-	 * <p>
-	 * When an HTTP request has been received this method returns the HTTP
-	 * {@code User-Agent} header value until capabilities have been parsed.
-	 *
-	 * @return user agent supplied by the client. Available only if the client
-	 *         is new enough to advertise its user agent.
-	 * @since 4.0
-	 */
+	/// <summary>Get the user agent of the client.</summary>
+	/// <returns>
+	/// user agent supplied by the client. Available only if the client
+	///         is new enough to advertise its user agent.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// If the client is new enough to use <c>agent=</c> capability that value
+	/// will be returned. Older HTTP clients may also supply their version using
+	/// the HTTP <c>User-Agent</c> header. The capability overrides the HTTP
+	/// header if both are available.
+	/// </para><para>
+	/// When an HTTP request has been received this method returns the HTTP
+	/// <c>User-Agent</c> header value until capabilities have been parsed.</para>
+	/// </remarks>
 	public virtual string GetPeerUserAgent() {
 		if (enabledCapabilities == null || enabledCapabilities.IsEmpty()) {
 			return userAgent;
@@ -975,49 +742,41 @@ public class ReceivePack {
 		return enabledCapabilities.GetOrDefault(GitProtocolConstants.OPTION_AGENT, userAgent);
 	}
 
-	/*
-	 * Get all of the command received by the current request.
-	 *
-	 * @return all of the command received by the current request.
-	 */
+	/// <summary>Get all of the command received by the current request.</summary>
+	/// <value>all of the command received by the current request.</value>
 	public virtual List<ReceiveCommand> AllCommands => Collections.UnmodifiableList<ReceiveCommand>(commands);
 
-	/*
-	 * Set an error handler for {@link ReceiveCommand}.
-	 *
-	 * @param receiveCommandErrorHandler
-	 *            the error handler
-	 * @since 5.7
-	 */
+	/// <summary>Set an error handler for <see cref="ReceiveCommand"/>.</summary>
+	/// <param name="receiveCommandErrorHandler">the error handler</param>
 	public virtual void SetReceiveCommandErrorHandler(ReceiveCommandErrorHandler receiveCommandErrorHandler) {
 		this.receiveCommandErrorHandler = receiveCommandErrorHandler;
 	}
 
-	/*
-	 * Send an error message to the client.
-	 * <p>
-	 * If any error messages are sent before the references are advertised to
-	 * the client, the errors will be sent instead of the advertisement and the
-	 * receive operation will be aborted. All clients should receive and display
-	 * such early stage errors.
-	 * <p>
-	 * If the reference advertisements have already been sent, messages are sent
-	 * in a side channel. If the client doesn't support receiving messages, the
-	 * message will be discarded, with no other indication to the caller or to
-	 * the client.
-	 * <p>
-	 * {@link org.eclipse.jgit.transport.PreReceiveHook}s should always try to
-	 * use
-	 * {@link org.eclipse.jgit.transport.ReceiveCommand#setResult(Result, String)}
-	 * with a result status of
-	 * {@link org.eclipse.jgit.transport.ReceiveCommand.Result#REJECTED_OTHER_REASON}
-	 * to indicate any reasons for rejecting an update. Messages attached to a
-	 * command are much more likely to be returned to the client.
-	 *
-	 * @param what
-	 *            string describing the problem identified by the hook. The
-	 *            string must not end with an LF, and must not contain an LF.
-	 */
+	/// <summary>Send an error message to the client.</summary>
+	/// <param name="what">
+	/// string describing the problem identified by the hook. The
+	///            string must not end with an LF, and must not contain an LF.
+	/// </param>
+	/// <remarks>
+	/// <para>
+	/// If any error messages are sent before the references are advertised to
+	/// the client, the errors will be sent instead of the advertisement and the
+	/// receive operation will be aborted. All clients should receive and display
+	/// such early stage errors.
+	/// </para><para>
+	/// If the reference advertisements have already been sent, messages are sent
+	/// in a side channel. If the client doesn't support receiving messages, the
+	/// message will be discarded, with no other indication to the caller or to
+	/// the client.
+	/// </para><para>
+	/// <see cref="global::NGit.Transport.PreReceiveHook"/>s should always try to
+	/// use
+	/// <see cref="ReceiveCommand.SetResult"/>
+	/// with a result status of
+	/// <see cref="ReceiveCommand.Result.REJECTED_OTHER_REASON"/>
+	/// to indicate any reasons for rejecting an update. Messages attached to a
+	/// command are much more likely to be returned to the client.</para>
+	/// </remarks>
 	public virtual void SendError(string what) {
 		if (refs == null) {
 			if (advertiseError == null) {
@@ -1046,52 +805,43 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Send a message to the client, if it supports receiving them.
-	 * <p>
-	 * If the client doesn't support receiving messages, the message will be
-	 * discarded, with no other indication to the caller or to the client.
-	 *
-	 * @param what
-	 *            string describing the problem identified by the hook. The
-	 *            string must not end with an LF, and must not contain an LF.
-	 */
+	/// <summary>Send a message to the client, if it supports receiving them.</summary>
+	/// <param name="what">
+	/// string describing the problem identified by the hook. The
+	///            string must not end with an LF, and must not contain an LF.
+	/// </param>
+	/// <remarks>
+	/// If the client doesn't support receiving messages, the message will be
+	/// discarded, with no other indication to the caller or to the client.
+	/// </remarks>
 	public virtual void SendMessage(string what) {
 		msgOutWrapper.Write(Constants.Encode(what + "\n"));
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Get an underlying stream for sending messages to the client.
-	 *
-	 * @return an underlying stream for sending messages to the client.
-	 */
+	/// <summary>Get an underlying stream for sending messages to the client.</summary>
+	/// <value>an underlying stream for sending messages to the client.</value>
 	public virtual OutputStream MessageOutputStream => msgOutWrapper;
 
-	/*
-	 * Get whether or not a pack has been received.
-	 *
-	 * This can be called before calling {@link #getPackSize()} to avoid causing
-	 * {@code IllegalStateException} when the pack size was not set because no
-	 * pack was received.
-	 *
-	 * @return true if a pack has been received.
-	 * @since 5.6
-	 */
+	/// <summary>
+	/// Get whether or not a pack has been received.
+	///
+	/// This can be called before calling <see cref="ReceivePack.PackSize"/> to avoid causing
+	/// <c>IllegalStateException</c> when the pack size was not set because no
+	/// pack was received.
+	/// </summary>
+	/// <returns>true if a pack has been received.</returns>
 	public virtual bool HasReceivedPack() {
 		return packSize != null;
 	}
 
-	/*
-	 * Get the size of the received pack file including the index size.
-	 *
-	 * This can only be called if the pack is already received.
-	 *
-	 * @return the size of the received pack including index size
-	 * @throws java.lang.IllegalStateException
-	 *             if called before the pack has been received
-	 * @since 3.3
-	 */
+	/// <summary>
+	/// Get the size of the received pack file including the index size.
+	///
+	/// This can only be called if the pack is already received.
+	/// </summary>
+	/// <value>the size of the received pack including index size</value>
+	/// <exception cref="System.InvalidOperationException">if called before the pack has been received</exception>
 	public virtual long PackSize {
 		get {
 			if (packSize != null) {
@@ -1101,54 +851,48 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Get the commits from the client's shallow file.
-	 *
-	 * @return if the client is a shallow repository, the list of edge commits
-	 *         that define the client's shallow boundary. Empty set if the
-	 *         client is earlier than Git 1.9, or is a full clone.
-	 * @since 7.7
-	 */
+	/// <summary>Get the commits from the client's shallow file.</summary>
+	/// <value>
+	/// if the client is a shallow repository, the list of edge commits
+	///         that define the client's shallow boundary. Empty set if the
+	///         client is earlier than Git 1.9, or is a full clone.
+	/// </value>
 	protected internal virtual Set<ObjectId> ClientShallowCommits => clientShallowCommits;
 
-	/*
-	 * Whether any commands to be executed have been read.
-	 *
-	 * @return {@code true} if any commands to be executed have been read.
-	 */
+	/// <summary>Whether any commands to be executed have been read.</summary>
+	/// <returns><c>true</c> if any commands to be executed have been read.</returns>
 	private bool HasCommands() {
 		return !commands.IsEmpty();
 	}
 
-	/*
-	 * Whether an error occurred that should be advertised.
-	 *
-	 * @return true if an error occurred that should be advertised.
-	 */
+	/// <summary>Whether an error occurred that should be advertised.</summary>
+	/// <returns>true if an error occurred that should be advertised.</returns>
 	private bool HasError() {
 		return advertiseError != null;
 	}
 
-	/*
-	 * Initialize the instance with the given streams.
-	 *
-	 * Visible for out-of-tree subclasses (e.g. tests that need to set the
-	 * streams without going through the {@link #service()} method).
-	 *
-	 * @param input
-	 *            raw input to read client commands and pack data from. Caller
-	 *            must ensure the input is buffered, otherwise read performance
-	 *            may suffer.
-	 * @param output
-	 *            response back to the Git network client. Caller must ensure
-	 *            the output is buffered, otherwise write performance may
-	 *            suffer.
-	 * @param messages
-	 *            secondary "notice" channel to send additional messages out
-	 *            through. When run over SSH this should be tied back to the
-	 *            standard error channel of the command execution. For most
-	 *            other network connections this should be null.
-	 */
+	/// <summary>
+	/// Initialize the instance with the given streams.
+	///
+	/// Visible for out-of-tree subclasses (e.g. tests that need to set the
+	/// streams without going through the <c>service()</c> method).
+	/// </summary>
+	/// <param name="input">
+	/// raw input to read client commands and pack data from. Caller
+	///            must ensure the input is buffered, otherwise read performance
+	///            may suffer.
+	/// </param>
+	/// <param name="output">
+	/// response back to the Git network client. Caller must ensure
+	///            the output is buffered, otherwise write performance may
+	///            suffer.
+	/// </param>
+	/// <param name="messages">
+	/// secondary "notice" channel to send additional messages out
+	///            through. When run over SSH this should be tied back to the
+	///            standard error channel of the command execution. For most
+	///            other network connections this should be null.
+	/// </param>
 	protected internal virtual void Init(InputStream input, OutputStream output, OutputStream messages) {
 		origOut = output;
 		rawIn = input;
@@ -1172,13 +916,9 @@ public class ReceivePack {
 		commands = new ArrayList<ReceiveCommand>();
 	}
 
-	/*
-	 * Get advertised refs, or the default if not explicitly advertised.
-	 *
-	 * @return advertised refs, or the default if not explicitly advertised.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Get advertised refs, or the default if not explicitly advertised.</summary>
+	/// <returns>advertised refs, or the default if not explicitly advertised.</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private Map<string, Ref> GetAdvertisedOrDefaultRefs() {
 		if (refs == null) {
 			SetAdvertisedRefs(null, null);
@@ -1186,21 +926,17 @@ public class ReceivePack {
 		return refs;
 	}
 
-	/*
-	 * Receive a pack from the stream and check connectivity if necessary.
-	 *
-	 * Visible for out-of-tree subclasses. Subclasses overriding this method
-	 * should invoke this implementation, as it alters the instance state (e.g.
-	 * it reads the pack from the input and parses it before running the
-	 * connectivity checks).
-	 *
-	 * @throws java.io.IOException
-	 *             an error occurred during unpacking or connectivity checking.
-	 * @throws LargeObjectException
-	 *             an large object needs to be opened for the check.
-	 * @throws SubmoduleValidationException
-	 *             fails to validate the submodule.
-	 */
+	/// <summary>
+	/// Receive a pack from the stream and check connectivity if necessary.
+	///
+	/// Visible for out-of-tree subclasses. Subclasses overriding this method
+	/// should invoke this implementation, as it alters the instance state (e.g.
+	/// it reads the pack from the input and parses it before running the
+	/// connectivity checks).
+	/// </summary>
+	/// <exception cref="System.IO.IOException">an error occurred during unpacking or connectivity checking.</exception>
+	/// <exception cref="LargeObjectException">an large object needs to be opened for the check.</exception>
+	/// <exception cref="SubmoduleValidator.SubmoduleValidationException">fails to validate the submodule.</exception>
 	protected internal virtual void ReceivePackAndCheckConnectivity() {
 		Instant start = Instant.Now();
 		DoReceivePack();
@@ -1213,12 +949,8 @@ public class ReceivePack {
 		parser = null;
 	}
 
-	/*
-	 * Unlock the pack written by this object.
-	 *
-	 * @throws java.io.IOException
-	 *             the pack could not be unlocked.
-	 */
+	/// <summary>Unlock the pack written by this object.</summary>
+	/// <exception cref="System.IO.IOException">the pack could not be unlocked.</exception>
 	private void UnlockPack() {
 		if (packLock != null) {
 			packLock.Unlock();
@@ -1226,16 +958,10 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Generate an advertisement of available refs and capabilities.
-	 *
-	 * @param adv
-	 *            the advertisement formatter.
-	 * @throws java.io.IOException
-	 *             the formatter failed to write an advertisement.
-	 * @throws org.eclipse.jgit.transport.ServiceMayNotContinueException
-	 *             the hook denied advertisement.
-	 */
+	/// <summary>Generate an advertisement of available refs and capabilities.</summary>
+	/// <param name="adv">the advertisement formatter.</param>
+	/// <exception cref="System.IO.IOException">the formatter failed to write an advertisement.</exception>
+	/// <exception cref="ServiceMayNotContinueException">the hook denied advertisement.</exception>
 	public virtual void SendAdvertisedRefs(RefAdvertiser adv) {
 		if (advertiseError != null) {
 			adv.WriteOne(Strings.Chars(GitProtocolConstants.PACKET_ERR + advertiseError));
@@ -1286,20 +1012,15 @@ public class ReceivePack {
 		adv.End();
 	}
 
-	/*
-	 * Returns the statistics on the received pack if available. This should be
-	 * called after {@link #receivePack} is called.
-	 *
-	 * @return ReceivedPackStatistics
-	 * @since 4.6
-	 */
+	/// <summary>
+	/// Returns the statistics on the received pack if available. This should be
+	/// called after <c>receivePack</c> is called.
+	/// </summary>
+	/// <value>ReceivedPackStatistics</value>
 	public virtual global::NGit.Transport.ReceivedPackStatistics ReceivedPackStatistics => stats;
 
-	/*
-	 * Extract the full list of refs from the ref-db.
-	 *
-	 * @return Map of all refname/ref
-	 */
+	/// <summary>Extract the full list of refs from the ref-db.</summary>
+	/// <value>Map of all refname/ref</value>
 	private Map<string, Ref> AllRefs {
 		get {
 			try {
@@ -1311,12 +1032,8 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Receive a list of commands from the input.
-	 *
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Receive a list of commands from the input.</summary>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private void RecvCommands() {
 		PacketLineIn pck = maxCommandBytes > 0 ? new PacketLineIn(rawIn, maxCommandBytes) : pckIn;
 		global::NGit.Transport.PushCertificateParser certParser = PushCertificateParser;
@@ -1409,21 +1126,18 @@ public class ReceivePack {
 		clientShallowCommits.Add(id);
 	}
 
-	/*
-	 * Validates that push options in the certificate match the post-command
-	 * push options. If they don't match, marks all commands as rejected.
-	 * <p>
-	 * This prevents tampering with signed push certificates by ensuring the
-	 * options that were signed match exactly the options sent after the
-	 * commands.
-	 *
-	 * @param certPushOptions
-	 *            the push options from the certificate
-	 * @param postCommandPushOptions
-	 *            the push options sent after commands (may be null)
-	 * @param commands
-	 *            the list of commands to reject if validation fails
-	 */
+	/// <summary>
+	/// Validates that push options in the certificate match the post-command
+	/// push options. If they don't match, marks all commands as rejected.
+	/// </summary>
+	/// <param name="certPushOptions">the push options from the certificate</param>
+	/// <param name="postCommandPushOptions">the push options sent after commands (may be null)</param>
+	/// <param name="commands">the list of commands to reject if validation fails</param>
+	/// <remarks>
+	/// This prevents tampering with signed push certificates by ensuring the
+	/// options that were signed match exactly the options sent after the
+	/// commands.
+	/// </remarks>
 	internal static void ValidateCertificatePushOptions(List<string> certPushOptions, List<string> postCommandPushOptions, List<ReceiveCommand> commands) {
 		List<string> postOptions = postCommandPushOptions == null ? Collections.EmptyList<string>() : postCommandPushOptions;
 		if (!Objects.Equals(certPushOptions, postOptions)) {
@@ -1434,12 +1148,8 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * @param in
-	 *            request stream.
-	 * @throws IOException
-	 *             request line cannot be read.
-	 */
+	/// <param name="in">request stream.</param>
+	/// <exception cref="System.IO.IOException">request line cannot be read.</exception>
 	internal virtual void ReadPostCommands(PacketLineIn @in) {
 		if (usePushOptions) {
 			pushOptions = new ArrayList<string>(4);
@@ -1453,9 +1163,7 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Enable capabilities based on a previously read capabilities line.
-	 */
+	/// <summary>Enable capabilities based on a previously read capabilities line.</summary>
 	private void EnableCapabilities() {
 		reportStatus = IsCapabilityEnabled(GitProtocolConstants.CAPABILITY_REPORT_STATUS);
 		usePushOptions = IsCapabilityEnabled(GitProtocolConstants.CAPABILITY_PUSH_OPTIONS);
@@ -1472,13 +1180,9 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Check if the peer requested a capability.
-	 *
-	 * @param name
-	 *            protocol name identifying the capability.
-	 * @return true if the peer requested the capability to be enabled.
-	 */
+	/// <summary>Check if the peer requested a capability.</summary>
+	/// <param name="name">protocol name identifying the capability.</param>
+	/// <returns>true if the peer requested the capability to be enabled.</returns>
 	private bool IsCapabilityEnabled(string name) {
 		return enabledCapabilities.ContainsKey(name);
 	}
@@ -1489,11 +1193,8 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Whether a pack is expected based on the list of commands.
-	 *
-	 * @return {@code true} if a pack is expected based on the list of commands.
-	 */
+	/// <summary>Whether a pack is expected based on the list of commands.</summary>
+	/// <returns><c>true</c> if a pack is expected based on the list of commands.</returns>
 	private bool NeedPack() {
 		foreach (ReceiveCommand cmd in commands) {
 			if (cmd.GetType() != ReceiveCommand.Type.DELETE) {
@@ -1503,12 +1204,8 @@ public class ReceivePack {
 		return false;
 	}
 
-	/*
-	 * Receive a pack from the input and store it in the repository.
-	 *
-	 * @throws IOException
-	 *             an error occurred reading or indexing the pack.
-	 */
+	/// <summary>Receive a pack from the input and store it in the repository.</summary>
+	/// <exception cref="System.IO.IOException">an error occurred reading or indexing the pack.</exception>
 	private void DoReceivePack() {
 		// It might take the client a while to pack the objects it needs
 		// to send to us. We should increase our timeout so we don't
@@ -1605,9 +1302,7 @@ public class ReceivePack {
 		return info;
 	}
 
-	/*
-	 * Validate the command list.
-	 */
+	/// <summary>Validate the command list.</summary>
 	private void ValidateCommands() {
 		foreach (ReceiveCommand cmd in commands) {
 			Ref @ref = cmd.Ref;
@@ -1734,11 +1429,8 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Whether any commands have been rejected so far.
-	 *
-	 * @return if any commands have been rejected so far.
-	 */
+	/// <summary>Whether any commands have been rejected so far.</summary>
+	/// <returns>if any commands have been rejected so far.</returns>
 	private bool AnyRejects() {
 		foreach (ReceiveCommand cmd in commands) {
 			if (cmd.GetResult() != ReceiveCommand.Result.NOT_ATTEMPTED && cmd.GetResult() != ReceiveCommand.Result.OK) {
@@ -1748,31 +1440,22 @@ public class ReceivePack {
 		return false;
 	}
 
-	/*
-	 * Set the result to fail for any command that was not processed yet.
-	 *
-	 */
+	/// <summary>Set the result to fail for any command that was not processed yet.</summary>
 	private void FailPendingCommands() {
 		ReceiveCommand.Abort(commands);
 	}
 
-	/*
-	 * Filter the list of commands according to result.
-	 *
-	 * @param want
-	 *            desired status to filter by.
-	 * @return a copy of the command list containing only those commands with
-	 *         the desired status.
-	 * @since 5.7
-	 */
+	/// <summary>Filter the list of commands according to result.</summary>
+	/// <param name="want">desired status to filter by.</param>
+	/// <returns>
+	/// a copy of the command list containing only those commands with
+	///         the desired status.
+	/// </returns>
 	protected internal virtual List<ReceiveCommand> FilterCommands(ReceiveCommand.Result want) {
 		return ReceiveCommand.Filter(commands, want);
 	}
 
-	/*
-	 * Execute commands to update references.
-	 * @since 5.7
-	 */
+	/// <summary>Execute commands to update references.</summary>
 	protected internal virtual void ExecuteCommands() {
 		List<ReceiveCommand> toApply = FilterCommands(ReceiveCommand.Result.NOT_ATTEMPTED);
 		if (toApply.IsEmpty()) {
@@ -1817,15 +1500,9 @@ public class ReceivePack {
 		internal readonly ReceivePack outer_;
 	}
 
-	/*
-	 * Send a status report.
-	 *
-	 * @param unpackError
-	 *            an error that occurred during unpacking, or {@code null}
-	 * @throws java.io.IOException
-	 *             an error occurred writing the status report.
-	 * @since 5.6
-	 */
+	/// <summary>Send a status report.</summary>
+	/// <param name="unpackError">an error that occurred during unpacking, or <c>null</c></param>
+	/// <exception cref="System.IO.IOException">an error occurred writing the status report.</exception>
 	private void SendStatusReport(System.Exception unpackError) {
 		ReceivePack.Reporter @out = new Reporter_3(this);
 		try {
@@ -1932,12 +1609,8 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Close and flush (if necessary) the underlying streams.
-	 *
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Close and flush (if necessary) the underlying streams.</summary>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private void Close() {
 		if (sideBand) {
 			// If we are using side band, we need to send a final
@@ -1964,12 +1637,8 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Release any resources used by this object.
-	 *
-	 * @throws java.io.IOException
-	 *             the pack could not be unlocked.
-	 */
+	/// <summary>Release any resources used by this object.</summary>
+	/// <exception cref="System.IO.IOException">the pack could not be unlocked.</exception>
 	private void Release() {
 		walk.Close();
 		UnlockPack();
@@ -1994,45 +1663,28 @@ public class ReceivePack {
 		}
 	}
 
-	/* Interface for reporting status messages. */
+	/// <summary>Interface for reporting status messages.</summary>
 	internal abstract class Reporter {
 		internal abstract void SendString(string s);
 	}
 
-	/*
-	 * Get the push certificate used to verify the pusher's identity.
-	 * <p>
-	 * Only valid after commands are read from the wire.
-	 *
-	 * @return the parsed certificate, or null if push certificates are disabled
-	 *         or no cert was presented by the client.
-	 * @since 4.1
-	 */
+	/// <summary>Get the push certificate used to verify the pusher's identity.</summary>
+	/// <value>
+	/// the parsed certificate, or null if push certificates are disabled
+	///         or no cert was presented by the client.
+	/// </value>
+	/// <remarks>Only valid after commands are read from the wire.</remarks>
 	public virtual global::NGit.Transport.PushCertificate PushCertificate {
 		get {
 			return pushCert;
 		}
-		/*
-		 * Set the push certificate used to verify the pusher's identity.
-		 * <p>
-		 * Should only be called if reconstructing an instance without going through
-		 * the normal {@link #recvCommands()} flow.
-		 *
-		 * @param cert
-		 *            the push certificate to set.
-		 * @since 4.1
-		 */
 		set {
 			pushCert = value;
 		}
 	}
 
-	/*
-	 * Gets an unmodifiable view of the option strings associated with the push.
-	 *
-	 * @return an unmodifiable view of pushOptions, or null (if pushOptions is).
-	 * @since 4.5
-	 */
+	/// <summary>Gets an unmodifiable view of the option strings associated with the push.</summary>
+	/// <value>an unmodifiable view of pushOptions, or null (if pushOptions is).</value>
 	public virtual List<string> PushOptions {
 		get {
 			if (AllowPushOptions && usePushOptions) {
@@ -2043,128 +1695,67 @@ public class ReceivePack {
 			// for push options and sent an empty list of them.
 			return null;
 		}
-		/*
-		 * Set the push options supplied by the client.
-		 * <p>
-		 * Should only be called if reconstructing an instance without going through
-		 * the normal {@link #recvCommands()} flow.
-		 *
-		 * @param options
-		 *            the list of options supplied by the client. The
-		 *            {@code ReceivePack} instance takes ownership of this list.
-		 *            Callers are encouraged to first create a copy if the list may
-		 *            be modified later.
-		 * @since 4.5
-		 */
 		set {
 			usePushOptions = value != null;
 			pushOptions = value;
 		}
 	}
 
-	/*
-	 * Get the hook invoked before updates occur.
-	 *
-	 * @return the hook invoked before updates occur.
-	 */
+	/// <summary>Get the hook invoked before updates occur.</summary>
+	/// <value>the hook invoked before updates occur.</value>
 	public virtual global::NGit.Transport.PreReceiveHook PreReceiveHook {
 		get {
 			return preReceive;
 		}
-		/*
-		 * Set the hook which is invoked prior to commands being executed.
-		 * <p>
-		 * Only valid commands (those which have no obvious errors according to the
-		 * received input and this instance's configuration) are passed into the
-		 * hook. The hook may mark a command with a result of any value other than
-		 * {@link org.eclipse.jgit.transport.ReceiveCommand.Result#NOT_ATTEMPTED} to
-		 * block its execution.
-		 * <p>
-		 * The hook may be called with an empty command collection if the current
-		 * set is completely invalid.
-		 *
-		 * @param h
-		 *            the hook instance; may be null to disable the hook.
-		 */
 		set {
 			preReceive = value != null ? value : global::NGit.Transport.PreReceiveHook.NULL;
 		}
 	}
 
-	/*
-	 * Get the hook invoked after updates occur.
-	 *
-	 * @return the hook invoked after updates occur.
-	 */
+	/// <summary>Get the hook invoked after updates occur.</summary>
+	/// <value>the hook invoked after updates occur.</value>
 	public virtual global::NGit.Transport.PostReceiveHook PostReceiveHook {
 		get {
 			return postReceive;
 		}
-		/*
-		 * Set the hook which is invoked after commands are executed.
-		 * <p>
-		 * Only successful commands (type is
-		 * {@link org.eclipse.jgit.transport.ReceiveCommand.Result#OK}) are passed
-		 * into the hook. The hook may be called with an empty command collection if
-		 * the current set all resulted in an error.
-		 *
-		 * @param h
-		 *            the hook instance; may be null to disable the hook.
-		 */
 		set {
 			postReceive = value != null ? value : global::NGit.Transport.PostReceiveHook.NULL;
 		}
 	}
 
-	/*
-	 * Get the current unpack error handler.
-	 *
-	 * @return the current unpack error handler.
-	 * @since 5.8
-	 */
+	/// <summary>Get the current unpack error handler.</summary>
+	/// <value>the current unpack error handler.</value>
 	public virtual global::NGit.Transport.UnpackErrorHandler UnpackErrorHandler {
 		get {
 			return unpackErrorHandler;
 		}
-		/*
-		 * Set the unpackErrorHandler
-		 *
-		 * @param unpackErrorHandler
-		 *            the unpackErrorHandler
-		 * @since 5.7
-		 */
 		set {
 			this.unpackErrorHandler = value;
 		}
 	}
 
-	/*
-	 * Get the client session-id
-	 *
-	 * @return The client session-id.
-	 * @since 6.4
-	 */
+	/// <summary>Get the client session-id</summary>
+	/// <value>The client session-id.</value>
 	public virtual string ClientSID => clientSID;
 
-	/*
-	 * Execute the receive task on the socket.
-	 *
-	 * @param input
-	 *            raw input to read client commands and pack data from. Caller
-	 *            must ensure the input is buffered, otherwise read performance
-	 *            may suffer.
-	 * @param output
-	 *            response back to the Git network client. Caller must ensure
-	 *            the output is buffered, otherwise write performance may
-	 *            suffer.
-	 * @param messages
-	 *            secondary "notice" channel to send additional messages out
-	 *            through. When run over SSH this should be tied back to the
-	 *            standard error channel of the command execution. For most
-	 *            other network connections this should be null.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Execute the receive task on the socket.</summary>
+	/// <param name="input">
+	/// raw input to read client commands and pack data from. Caller
+	///            must ensure the input is buffered, otherwise read performance
+	///            may suffer.
+	/// </param>
+	/// <param name="output">
+	/// response back to the Git network client. Caller must ensure
+	///            the output is buffered, otherwise write performance may
+	///            suffer.
+	/// </param>
+	/// <param name="messages">
+	/// secondary "notice" channel to send additional messages out
+	///            through. When run over SSH this should be tied back to the
+	///            standard error channel of the command execution. For most
+	///            other network connections this should be null.
+	/// </param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void Receive(InputStream input, OutputStream output, OutputStream messages) {
 		Init(input, output, messages);
 		try {
@@ -2189,30 +1780,28 @@ public class ReceivePack {
 		}
 	}
 
-	/*
-	 * Execute the receive task on the socket.
-	 *
-	 * <p>
-	 * Same as {@link #receive}, but the exceptions are not reported to the
-	 * client yet.
-	 *
-	 * @param input
-	 *            raw input to read client commands and pack data from. Caller
-	 *            must ensure the input is buffered, otherwise read performance
-	 *            may suffer.
-	 * @param output
-	 *            response back to the Git network client. Caller must ensure
-	 *            the output is buffered, otherwise write performance may
-	 *            suffer.
-	 * @param messages
-	 *            secondary "notice" channel to send additional messages out
-	 *            through. When run over SSH this should be tied back to the
-	 *            standard error channel of the command execution. For most
-	 *            other network connections this should be null.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 5.7
-	 */
+	/// <summary>Execute the receive task on the socket.</summary>
+	/// <param name="input">
+	/// raw input to read client commands and pack data from. Caller
+	///            must ensure the input is buffered, otherwise read performance
+	///            may suffer.
+	/// </param>
+	/// <param name="output">
+	/// response back to the Git network client. Caller must ensure
+	///            the output is buffered, otherwise write performance may
+	///            suffer.
+	/// </param>
+	/// <param name="messages">
+	/// secondary "notice" channel to send additional messages out
+	///            through. When run over SSH this should be tied back to the
+	///            standard error channel of the command execution. For most
+	///            other network connections this should be null.
+	/// </param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// Same as <see cref="ReceivePack.Receive"/>, but the exceptions are not reported to the
+	/// client yet.
+	/// </remarks>
 	public virtual void ReceiveWithExceptionPropagation(InputStream input, OutputStream output, OutputStream messages) {
 		Init(input, output, messages);
 		try {

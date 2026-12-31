@@ -16,22 +16,16 @@ using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using RevWalk = NGit.Revwalk.RevWalk;
 using RevWalkUtils = NGit.Revwalk.RevWalkUtils;
 
-/*
- * Status of a branch's relation to its remote-tracking branch.
- */
+/// <summary>Status of a branch's relation to its remote-tracking branch.</summary>
 public class BranchTrackingStatus {
-	/*
-	 * Compute the tracking status for the <code>branchName</code> in
-	 * <code>repository</code>.
-	 *
-	 * @param repository
-	 *            the git repository to compute the status from
-	 * @param branchName
-	 *            the local branch
-	 * @return the tracking status, or null if it is not known
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Compute the tracking status for the <c>branchName</c> in
+	/// <c>repository</c>.
+	/// </summary>
+	/// <param name="repository">the git repository to compute the status from</param>
+	/// <param name="branchName">the local branch</param>
+	/// <returns>the tracking status, or null if it is not known</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static BranchTrackingStatus Of(Repository repository, string branchName) {
 		string shortBranchName = Repository.ShortenRefName(branchName);
 		string fullBranchName = Constants.R_HEADS + shortBranchName;
@@ -76,28 +70,27 @@ public class BranchTrackingStatus {
 		this.behindCount = behindCount;
 	}
 
-	/*
-	 * Get full remote-tracking branch name
-	 *
-	 * @return full remote-tracking branch name
-	 */
+	/// <summary>Get full remote-tracking branch name</summary>
+	/// <value>full remote-tracking branch name</value>
 	public virtual string RemoteTrackingBranch => remoteTrackingBranch;
 
-	/*
-	 * Get number of commits that the local branch is ahead of the
-	 * remote-tracking branch
-	 *
-	 * @return number of commits that the local branch is ahead of the
-	 *         remote-tracking branch
-	 */
+	/// <summary>
+	/// Get number of commits that the local branch is ahead of the
+	/// remote-tracking branch
+	/// </summary>
+	/// <value>
+	/// number of commits that the local branch is ahead of the
+	///         remote-tracking branch
+	/// </value>
 	public virtual int AheadCount => aheadCount;
 
-	/*
-	 * Get number of commits that the local branch is behind of the
-	 * remote-tracking branch
-	 *
-	 * @return number of commits that the local branch is behind of the
-	 *         remote-tracking branch
-	 */
+	/// <summary>
+	/// Get number of commits that the local branch is behind of the
+	/// remote-tracking branch
+	/// </summary>
+	/// <value>
+	/// number of commits that the local branch is behind of the
+	///         remote-tracking branch
+	/// </value>
 	public virtual int BehindCount => behindCount;
 }

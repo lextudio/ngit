@@ -45,21 +45,15 @@ namespace NGit.Submodule;
 using Sharpen;
 using Sequence = NGit.Diff.Sequence;
 
-/*
- * Merges expect that conflicts will consist of Sequences, but that doesn't
- * really make sense for submodules. So this represents a submodule conflict.
- *
- * @since 4.11
- */
+/// <summary>
+/// Merges expect that conflicts will consist of Sequences, but that doesn't
+/// really make sense for submodules. So this represents a submodule conflict.
+/// </summary>
 public class SubmoduleConflict : Sequence {
 	private readonly global::NGit.ObjectId objectId;
 
-	/*
-	 * Create a SubmoduleConflict for the given submodule object id
-	 *
-	 * @param objectId
-	 *            the id of the object to create a submodule conflict for
-	 */
+	/// <summary>Create a SubmoduleConflict for the given submodule object id</summary>
+	/// <param name="objectId">the id of the object to create a submodule conflict for</param>
 	public SubmoduleConflict(global::NGit.ObjectId objectId) {
 		this.objectId = objectId;
 	}
@@ -68,10 +62,7 @@ public class SubmoduleConflict : Sequence {
 		return 1;
 	}
 
-	/*
-	 * Get objectId for the conflicting submodule
-	 *
-	 * @return the object id for the conflicting submodule
-	 */
+	/// <summary>Get objectId for the conflicting submodule</summary>
+	/// <value>the object id for the conflicting submodule</value>
 	public virtual global::NGit.ObjectId ObjectId => objectId;
 }

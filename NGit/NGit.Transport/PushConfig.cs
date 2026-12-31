@@ -14,31 +14,25 @@ using Config = NGit.Config;
 using ConfigConstants = NGit.ConfigConstants;
 using StringUtils = NGit.Util.StringUtils;
 
-/*
- * Push section of a Git configuration file.
- *
- * @since 4.9
- */
+/// <summary>Push section of a Git configuration file.</summary>
 public class PushConfig {
-	/*
-	 * Git config values for {@code push.recurseSubmodules}.
-	 */
+	/// <summary>Git config values for <c>push.recurseSubmodules</c>.</summary>
 	public class PushRecurseSubmodulesMode : Sharpen.Enum, Config.ConfigEnum {
-		/*
-		 * Verify that all submodule commits that changed in the revisions to be
-		 * pushed are available on at least one remote of the submodule.
-		 */
+		/// <summary>
+		/// Verify that all submodule commits that changed in the revisions to be
+		/// pushed are available on at least one remote of the submodule.
+		/// </summary>
 		public static readonly PushRecurseSubmodulesMode CHECK = (PushRecurseSubmodulesMode)new PushRecurseSubmodulesMode("check").Init("CHECK", 0);
 
 		//$NON-NLS-1$
-		/*
-		 * All submodules that changed in the revisions to be pushed will be
-		 * pushed.
-		 */
+		/// <summary>
+		/// All submodules that changed in the revisions to be pushed will be
+		/// pushed.
+		/// </summary>
 		public static readonly PushRecurseSubmodulesMode ON_DEMAND = (PushRecurseSubmodulesMode)new PushRecurseSubmodulesMode("on-demand").Init("ON_DEMAND", 1);
 
 		//$NON-NLS-1$
-		/* Default behavior of ignoring submodules when pushing is retained. */
+		/// <summary>Default behavior of ignoring submodules when pushing is retained.</summary>
 		public static readonly PushRecurseSubmodulesMode NO = (PushRecurseSubmodulesMode)new PushRecurseSubmodulesMode("false").Init("NO", 2);
 
 		private static readonly PushRecurseSubmodulesMode[] values_ = { CHECK, ON_DEMAND, NO };
@@ -71,39 +65,31 @@ public class PushConfig {
 		}
 	}
 
-	/*
-	 * Git config values for {@code push.default}.
-	 *
-	 * @since 6.1
-	 */
+	/// <summary>Git config values for <c>push.default</c>.</summary>
 	public class PushDefault : Sharpen.Enum, Config.ConfigEnum {
-		/*
-		 * Do not push if there are no explicit refspecs.
-		 */
+		/// <summary>Do not push if there are no explicit refspecs.</summary>
 		public static readonly PushDefault NOTHING = (PushDefault)new PushDefault().Init("NOTHING", 0);
 
-		/*
-		 * Push the current branch to an upstream branch of the same name.
-		 */
+		/// <summary>Push the current branch to an upstream branch of the same name.</summary>
 		public static readonly PushDefault CURRENT = (PushDefault)new PushDefault().Init("CURRENT", 1);
 
-		/*
-		 * Push the current branch to an upstream branch determined by git
-		 * config {@code branch.<currentBranch>.merge}.
-		 */
+		/// <summary>
+		/// Push the current branch to an upstream branch determined by git
+		/// config <c>branch.&lt;currentBranch&gt;.merge</c>.
+		/// </summary>
 		public static readonly PushDefault UPSTREAM = (PushDefault)new PushDefault("tracking").Init("UPSTREAM", 2);
 
 		//$NON-NLS-1$
-		/*
-		 * Like {@link #UPSTREAM}, but only if the upstream name is the same as
-		 * the name of the current local branch.
-		 */
+		/// <summary>
+		/// Like <see cref="PushConfig.PushDefault.UPSTREAM"/>, but only if the upstream name is the same as
+		/// the name of the current local branch.
+		/// </summary>
 		public static readonly PushDefault SIMPLE = (PushDefault)new PushDefault().Init("SIMPLE", 3);
 
-		/*
-		 * Push all current local branches that match a configured push refspec
-		 * of the remote configuration.
-		 */
+		/// <summary>
+		/// Push all current local branches that match a configured push refspec
+		/// of the remote configuration.
+		/// </summary>
 		public static readonly PushDefault MATCHING = (PushDefault)new PushDefault().Init("MATCHING", 4);
 
 		private static readonly PushDefault[] values_ = { NOTHING, CURRENT, UPSTREAM, SIMPLE, MATCHING };
@@ -139,32 +125,19 @@ public class PushConfig {
 
 	private readonly PushConfig.PushDefault pushDefault;
 
-	/*
-	 * Creates a new instance.
-	 *
-	 * @param config
-	 *            {@link Config} to fill the {@link PushConfig} from
-	 * @since 6.1
-	 */
+	/// <summary>Creates a new instance.</summary>
+	/// <param name="config"><see cref="Config"/> to fill the <see cref="PushConfig"/> from</param>
 	public PushConfig(Config config) {
 		recurseSubmodules = config.GetEnum<PushConfig.PushRecurseSubmodulesMode>(ConfigConstants.CONFIG_PUSH_SECTION, null, ConfigConstants.CONFIG_KEY_RECURSE_SUBMODULES, PushConfig.PushRecurseSubmodulesMode.NO);
 		pushDefault = config.GetEnum<PushConfig.PushDefault>(ConfigConstants.CONFIG_PUSH_SECTION, null, ConfigConstants.CONFIG_KEY_DEFAULT, PushConfig.PushDefault.SIMPLE);
 	}
 
-	/*
-	 * Retrieves the value of git config {@code push.recurseSubmodules}.
-	 *
-	 * @return the value
-	 * @since 6.1
-	 */
+	/// <summary>Retrieves the value of git config <c>push.recurseSubmodules</c>.</summary>
+	/// <value>the value</value>
 	public virtual PushConfig.PushRecurseSubmodulesMode RecurseSubmodules => recurseSubmodules;
 
-	/*
-	 * Retrieves the value of git config {@code push.default}.
-	 *
-	 * @return the value
-	 * @since 6.1
-	 */
+	/// <summary>Retrieves the value of git config <c>push.default</c>.</summary>
+	/// <returns>the value</returns>
 	public virtual PushConfig.PushDefault GetPushDefault() {
 		return pushDefault;
 	}

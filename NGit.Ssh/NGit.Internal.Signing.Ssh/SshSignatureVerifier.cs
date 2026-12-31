@@ -29,9 +29,7 @@ using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 using StringUtils = NGit.Util.StringUtils;
 using VerificationException = NGit.Signing.Ssh.VerificationException;
 
-/*
- * A {@link SignatureVerifier} for SSH signatures.
- */
+/// <summary>A <see cref="SignatureVerifier"/> for SSH signatures.</summary>
 public class SshSignatureVerifier : SignatureVerifier {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SshSignatureVerifier));
 

@@ -11,12 +11,10 @@ namespace NGit.Ignore.Internal;
 
 using Sharpen;
 using IMatcher = NGit.Ignore.IMatcher;
+using InvalidPatternException = NGit.Errors.InvalidPatternException;
 
-/*
- * Matcher built by patterns consists of multiple path segments.
- * <p>
- * This class is immutable and thread safe.
- */
+/// <summary>Matcher built by patterns consists of multiple path segments.</summary>
+/// <remarks>This class is immutable and thread safe.</remarks>
 public class PathMatcher : AbstractMatcher {
 	private static readonly WildMatcher WILD_NO_DIRECTORY = new WildMatcher(false);
 
@@ -59,20 +57,15 @@ public class PathMatcher : AbstractMatcher {
 		return matchers;
 	}
 
-	/*
-	 * Create path matcher
-	 *
-	 * @param pattern
-	 *            a pattern
-	 * @param pathSeparator
-	 *            if this parameter isn't null then this character will not
-	 *            match at wildcards(* and ? are wildcards).
-	 * @param dirOnly
-	 *            a boolean.
-	 * @return never null
-	 * @throws org.eclipse.jgit.errors.InvalidPatternException
-	 *             if pattern is invalid
-	 */
+	/// <summary>Create path matcher</summary>
+	/// <param name="pattern">a pattern</param>
+	/// <param name="pathSeparator">
+	/// if this parameter isn't null then this character will not
+	///            match at wildcards(* and ? are wildcards).
+	/// </param>
+	/// <param name="dirOnly">a boolean.</param>
+	/// <returns>never null</returns>
+	/// <exception cref="InvalidPatternException">if pattern is invalid</exception>
 	public static IMatcher CreatePathMatcher(string pattern, char? pathSeparator, bool dirOnly) {
 		pattern = Trim(pattern);
 		if (IsEscape(pattern, pattern.Length - 1) && !dirOnly) {
@@ -90,14 +83,12 @@ public class PathMatcher : AbstractMatcher {
 		return CreateNameMatcher0(pattern, pathSeparator, dirOnly, true);
 	}
 
-	/*
-	 * Trim trailing spaces, unless they are escaped with backslash, see
-	 * https://www.kernel.org/pub/software/scm/git/docs/gitignore.html
-	 *
-	 * @param pattern
-	 *            non null
-	 * @return trimmed pattern
-	 */
+	/// <summary>
+	/// Trim trailing spaces, unless they are escaped with backslash, see
+	/// https://www.kernel.org/pub/software/scm/git/docs/gitignore.html
+	/// </summary>
+	/// <param name="pattern">non null</param>
+	/// <returns>trimmed pattern</returns>
 	private static string Trim(string pattern) {
 		int i = pattern.Length - 1;
 		while (i >= 0 && pattern[i] == ' ') {

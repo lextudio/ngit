@@ -16,22 +16,17 @@ using JGitText = NGit.Internal.JGitText;
 using ProposedTimestamp = NGit.Util.Time.ProposedTimestamp;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * A combination of a person identity and time in Git.
- *
- * Git combines Name + email + time + time zone to specify who wrote or
- * committed something.
- */
+/// <summary>
+/// A combination of a person identity and time in Git.
+///
+/// Git combines Name + email + time + time zone to specify who wrote or
+/// committed something.
+/// </summary>
 public class PersonIdent {
-	/*
-	 * Get timezone object for the given offset.
-	 *
-	 * @param tzOffset
-	 *            timezone offset as in {@link #getTimeZoneOffset()}.
-	 * @return time zone object for the given offset.
-	 * @since 4.1
-	 * @deprecated use {@link #getZoneId(int)} instead
-	 */
+	/// <summary>Get timezone object for the given offset.</summary>
+	/// <param name="tzOffset">timezone offset as in <see cref="PersonIdent.TimeZoneOffset"/>.</param>
+	/// <returns>time zone object for the given offset.</returns>
+	/// <remarks>Deprecated. use <see cref="PersonIdent.GetZoneId"/> instead</remarks>
 	public static global::Sharpen.TimeZone GetTimeZone(int tzOffset) {
 		StringBuilder tzId = new StringBuilder(8);
 		tzId.Append("GMT");
@@ -40,13 +35,9 @@ public class PersonIdent {
 		return global::Sharpen.TimeZone.GetTimeZone(tzId.ToString());
 	}
 
-	/*
-	 * Translate a minutes offset into a ZoneId
-	 *
-	 * @param tzOffset as minutes east of UTC
-	 * @return a ZoneId for this offset (UTC if invalid)
-	 * @since 7.1
-	 */
+	/// <summary>Translate a minutes offset into a ZoneId</summary>
+	/// <param name="tzOffset">as minutes east of UTC</param>
+	/// <returns>a ZoneId for this offset (UTC if invalid)</returns>
 	public static global::Sharpen.ZoneId GetZoneId(int tzOffset) {
 		try {
 			return global::Sharpen.ZoneOffset.OfHoursMinutes(tzOffset / 60, tzOffset % 60);
@@ -56,15 +47,9 @@ public class PersonIdent {
 		}
 	}
 
-	/*
-	 * Format a timezone offset.
-	 *
-	 * @param r
-	 *            string builder to append to.
-	 * @param offset
-	 *            timezone offset as in {@link #getTimeZoneOffset()}.
-	 * @since 4.1
-	 */
+	/// <summary>Format a timezone offset.</summary>
+	/// <param name="r">string builder to append to.</param>
+	/// <param name="offset">timezone offset as in <see cref="PersonIdent.TimeZoneOffset"/>.</param>
 	public static void AppendTimezone(StringBuilder r, int offset) {
 		char sign;
 		int offsetHours;
@@ -89,20 +74,15 @@ public class PersonIdent {
 		r.Append(offsetMins);
 	}
 
-	/*
-	 * Sanitize the given string for use in an identity and append to output.
-	 * <p>
-	 * Trims whitespace from both ends and special characters
-	 * {@code \n \0 < >} that interfere with parsing; appends all other
-	 * characters to the output.
-	 * Analogous to the C git function {@code strbuf_addstr_without_crud}.
-	 *
-	 * @param r
-	 *            string builder to append to.
-	 * @param str
-	 *            input string.
-	 * @since 4.4
-	 */
+	/// <summary>Sanitize the given string for use in an identity and append to output.</summary>
+	/// <param name="r">string builder to append to.</param>
+	/// <param name="str">input string.</param>
+	/// <remarks>
+	/// Trims whitespace from both ends and special characters
+	/// <c>\n \0 &lt; &gt;</c> that interfere with parsing; appends all other
+	/// characters to the output.
+	/// Analogous to the C git function <c>strbuf_addstr_without_crud</c>.
+	/// </remarks>
 	public static void AppendSanitized(StringBuilder r, string str) {
 		// Trim any whitespace less than \u0020 as in String#trim().
 		int i = 0;
@@ -140,133 +120,87 @@ public class PersonIdent {
 
 	private readonly global::Sharpen.ZoneId tzOffset;
 
-	/*
-	 * Creates new PersonIdent from config info in repository, with current time.
-	 * This new PersonIdent gets the info from the default committer as available
-	 * from the configuration.
-	 *
-	 * @param repo a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>
+	/// Creates new PersonIdent from config info in repository, with current time.
+	/// This new PersonIdent gets the info from the default committer as available
+	/// from the configuration.
+	/// </summary>
+	/// <param name="repo">a <see cref="Repository"/> object.</param>
 	public PersonIdent(Repository repo) : this(repo.GetConfig().Get<UserConfig>(UserConfig.KEY)) {
 	}
 
-	/*
-	 * Copy a {@link org.eclipse.jgit.lib.PersonIdent}.
-	 *
-	 * @param pi
-	 *            Original {@link org.eclipse.jgit.lib.PersonIdent}
-	 */
+	/// <summary>Copy a <see cref="PersonIdent"/>.</summary>
+	/// <param name="pi">Original <see cref="PersonIdent"/></param>
 	public PersonIdent(PersonIdent pi) : this(pi.Name, pi.EmailAddress) {
 	}
 
-	/*
-	 * Construct a new {@link org.eclipse.jgit.lib.PersonIdent} with current
-	 * time.
-	 *
-	 * @param aName
-	 *            a {@link java.lang.String} object.
-	 * @param aEmailAddress
-	 *            a {@link java.lang.String} object.
-	 */
+	/// <summary>
+	/// Construct a new <see cref="PersonIdent"/> with current
+	/// time.
+	/// </summary>
+	/// <param name="aName">a <c>java.lang.String</c> object.</param>
+	/// <param name="aEmailAddress">a <c>java.lang.String</c> object.</param>
 	public PersonIdent(string aName, string aEmailAddress) : this(aName, aEmailAddress, SystemReader.GetInstance().Now()) {
 	}
 
-	/*
-	 * Construct a new {@link org.eclipse.jgit.lib.PersonIdent} with current
-	 * time.
-	 *
-	 * @param aName
-	 *            a {@link java.lang.String} object.
-	 * @param aEmailAddress
-	 *            a {@link java.lang.String} object.
-	 * @param when
-	 *            a {@link org.eclipse.jgit.util.time.ProposedTimestamp} object.
-	 * @since 4.6
-	 */
+	/// <summary>
+	/// Construct a new <see cref="PersonIdent"/> with current
+	/// time.
+	/// </summary>
+	/// <param name="aName">a <c>java.lang.String</c> object.</param>
+	/// <param name="aEmailAddress">a <c>java.lang.String</c> object.</param>
+	/// <param name="when">a <see cref="ProposedTimestamp"/> object.</param>
 	public PersonIdent(string aName, string aEmailAddress, ProposedTimestamp when) : this(aName, aEmailAddress, when.Instant()) {
 	}
 
-	/*
-	 * Copy a PersonIdent, but alter the clone's time stamp
-	 *
-	 * @param pi
-	 *            original {@link org.eclipse.jgit.lib.PersonIdent}
-	 * @param when
-	 *            local time
-	 * @param tz
-	 *            time zone
-	 * @deprecated Use {@link #PersonIdent(PersonIdent, Instant, ZoneId)} instead.
-	 */
+	/// <summary>Copy a PersonIdent, but alter the clone's time stamp</summary>
+	/// <param name="pi">original <see cref="PersonIdent"/></param>
+	/// <param name="when">local time</param>
+	/// <param name="tz">time zone</param>
+	/// <remarks>Deprecated. Use <see cref="PersonIdent"/> instead.</remarks>
 	public PersonIdent(PersonIdent pi, Date when, global::Sharpen.TimeZone tz) : this(pi.Name, pi.EmailAddress, when.ToInstant(), tz.ToZoneId()) {
 	}
 
-	/*
-	 * Copy a PersonIdent, but alter the clone's time stamp
-	 *
-	 * @param pi
-	 *            original {@link org.eclipse.jgit.lib.PersonIdent}
-	 * @param when
-	 *            local time
-	 * @param tz
-	 *            time zone offset
-	 * @since 7.1
-	 */
+	/// <summary>Copy a PersonIdent, but alter the clone's time stamp</summary>
+	/// <param name="pi">original <see cref="PersonIdent"/></param>
+	/// <param name="when">local time</param>
+	/// <param name="tz">time zone offset</param>
 	public PersonIdent(PersonIdent pi, Instant when, global::Sharpen.ZoneId tz) : this(pi.Name, pi.EmailAddress, when, tz) {
 	}
 
-	/*
-	 * Copy a {@link org.eclipse.jgit.lib.PersonIdent}, but alter the clone's
-	 * time stamp
-	 *
-	 * @param pi
-	 *            original {@link org.eclipse.jgit.lib.PersonIdent}
-	 * @param aWhen
-	 *            local time
-	 * @deprecated Use the variant with an Instant instead
-	 */
+	/// <summary>
+	/// Copy a <see cref="PersonIdent"/>, but alter the clone's
+	/// time stamp
+	/// </summary>
+	/// <param name="pi">original <see cref="PersonIdent"/></param>
+	/// <param name="aWhen">local time</param>
+	/// <remarks>Deprecated. Use the variant with an Instant instead</remarks>
 	public PersonIdent(PersonIdent pi, Date aWhen) : this(pi.Name, pi.EmailAddress, aWhen.ToInstant(), pi.tzOffset) {
 	}
 
-	/*
-	 * Copy a {@link org.eclipse.jgit.lib.PersonIdent}, but alter the clone's
-	 * time stamp
-	 *
-	 * @param pi
-	 *            original {@link org.eclipse.jgit.lib.PersonIdent}
-	 * @param aWhen
-	 *            local time as Instant
-	 * @since 6.1
-	 */
+	/// <summary>
+	/// Copy a <see cref="PersonIdent"/>, but alter the clone's
+	/// time stamp
+	/// </summary>
+	/// <param name="pi">original <see cref="PersonIdent"/></param>
+	/// <param name="aWhen">local time as Instant</param>
 	public PersonIdent(PersonIdent pi, Instant aWhen) : this(pi.Name, pi.EmailAddress, aWhen, pi.tzOffset) {
 	}
 
-	/*
-	 * Construct a PersonIdent from simple data
-	 *
-	 * @param aName a {@link java.lang.String} object.
-	 * @param aEmailAddress a {@link java.lang.String} object.
-	 * @param aWhen
-	 *            local time stamp
-	 * @param aTZ
-	 *            time zone
-	 * @deprecated Use the variant with Instant and ZoneId instead
-	 */
+	/// <summary>Construct a PersonIdent from simple data</summary>
+	/// <param name="aName">a <c>java.lang.String</c> object.</param>
+	/// <param name="aEmailAddress">a <c>java.lang.String</c> object.</param>
+	/// <param name="aWhen">local time stamp</param>
+	/// <param name="aTZ">time zone</param>
+	/// <remarks>Deprecated. Use the variant with Instant and ZoneId instead</remarks>
 	public PersonIdent(string aName, string aEmailAddress, Date aWhen, global::Sharpen.TimeZone aTZ) : this(aName, aEmailAddress, aWhen.ToInstant(), aTZ.ToZoneId()) {
 	}
 
-	/*
-	 * Construct a PersonIdent from simple data
-	 *
-	 * @param aName
-	 *            a {@link java.lang.String} object.
-	 * @param aEmailAddress
-	 *            a {@link java.lang.String} object.
-	 * @param aWhen
-	 *            local time stamp
-	 * @param zoneId
-	 *            time zone id
-	 * @since 6.1
-	 */
+	/// <summary>Construct a PersonIdent from simple data</summary>
+	/// <param name="aName">a <c>java.lang.String</c> object.</param>
+	/// <param name="aEmailAddress">a <c>java.lang.String</c> object.</param>
+	/// <param name="aWhen">local time stamp</param>
+	/// <param name="zoneId">time zone id</param>
 	public PersonIdent(string aName, string aEmailAddress, Instant aWhen, global::Sharpen.ZoneId zoneId) {
 		if (aName == null) {
 			throw new System.ArgumentException(JGitText.Get().personIdentNameNonNull);
@@ -280,17 +214,11 @@ public class PersonIdent {
 		tzOffset = zoneId;
 	}
 
-	/*
-	 * Copy a PersonIdent, but alter the clone's time stamp
-	 *
-	 * @param pi
-	 *            original {@link org.eclipse.jgit.lib.PersonIdent}
-	 * @param aWhen
-	 *            local time stamp
-	 * @param aTZ
-	 *            time zone
-	 * @deprecated Use the variant with Instant and ZoneId instead
-	 */
+	/// <summary>Copy a PersonIdent, but alter the clone's time stamp</summary>
+	/// <param name="pi">original <see cref="PersonIdent"/></param>
+	/// <param name="aWhen">local time stamp</param>
+	/// <param name="aTZ">time zone</param>
+	/// <remarks>Deprecated. Use the variant with Instant and ZoneId instead</remarks>
 	public PersonIdent(PersonIdent pi, long aWhen, int aTZ) : this(pi.Name, pi.EmailAddress, Instant.OfEpochMilli(aWhen), GetZoneId(aTZ)) {
 	}
 
@@ -300,97 +228,60 @@ public class PersonIdent {
 	private PersonIdent(UserConfig config) : this(config.CommitterName, config.CommitterEmail) {
 	}
 
-	/*
-	 * Construct a {@link org.eclipse.jgit.lib.PersonIdent}.
-	 * <p>
-	 * Whitespace in the name and email is preserved for the lifetime of this
-	 * object, but are trimmed by {@link #toExternalString()}. This means that
-	 * parsing the result of {@link #toExternalString()} may not return an
-	 * equivalent instance.
-	 *
-	 * @param aName
-	 *            a {@link java.lang.String} object.
-	 * @param aEmailAddress
-	 *            a {@link java.lang.String} object.
-	 * @param aWhen
-	 *            local time stamp
-	 * @param aTZ
-	 *            time zone
-	 * @deprecated Use  the variant with Instant and ZoneId instead
-	 */
+	/// <summary>Construct a <see cref="PersonIdent"/>.</summary>
+	/// <param name="aName">a <c>java.lang.String</c> object.</param>
+	/// <param name="aEmailAddress">a <c>java.lang.String</c> object.</param>
+	/// <param name="aWhen">local time stamp</param>
+	/// <param name="aTZ">time zone</param>
+	/// <remarks>
+	/// <para>
+	/// Whitespace in the name and email is preserved for the lifetime of this
+	/// object, but are trimmed by <see cref="PersonIdent.ToExternalString"/>. This means that
+	/// parsing the result of <see cref="PersonIdent.ToExternalString"/> may not return an
+	/// equivalent instance.</para><para>Deprecated. Use  the variant with Instant and ZoneId instead</para>
+	/// </remarks>
 	public PersonIdent(string aName, string aEmailAddress, long aWhen, int aTZ) : this(aName, aEmailAddress, Instant.OfEpochMilli(aWhen), GetZoneId(aTZ)) {
 	}
 
-	/*
-	 * Get name of person
-	 *
-	 * @return Name of person
-	 */
+	/// <summary>Get name of person</summary>
+	/// <value>Name of person</value>
 	public virtual string Name => name;
 
-	/*
-	 * Get email address of person
-	 *
-	 * @return email address of person
-	 */
+	/// <summary>Get email address of person</summary>
+	/// <value>email address of person</value>
 	public virtual string EmailAddress => emailAddress;
 
-	/*
-	 * Get timestamp
-	 *
-	 * @return timestamp
-	 *
-	 * @deprecated Use getWhenAsInstant instead
-	 */
+	/// <summary>Get timestamp</summary>
+	/// <value>timestamp</value>
+	/// <remarks>Deprecated. Use getWhenAsInstant instead</remarks>
 	public virtual Date When => Date.From(when);
 
-	/*
-	 * Get when attribute as instant
-	 *
-	 * @return timestamp
-	 * @since 6.1
-	 */
+	/// <summary>Get when attribute as instant</summary>
+	/// <value>timestamp</value>
 	public virtual Instant WhenAsInstant => when;
 
-	/*
-	 * Get this person's declared time zone
-	 *
-	 * @return this person's declared time zone; null if time zone is unknown.
-	 *
-	 * @deprecated Use getZoneId instead
-	 */
+	/// <summary>Get this person's declared time zone</summary>
+	/// <value>this person's declared time zone; null if time zone is unknown.</value>
+	/// <remarks>Deprecated. Use getZoneId instead</remarks>
 	public virtual global::Sharpen.TimeZone TimeZone => global::Sharpen.TimeZone.GetTimeZone(tzOffset);
 
-	/*
-	 * Get the time zone id
-	 *
-	 * @return the time zone id
-	 * @since 6.1
-	 */
+	/// <summary>Get the time zone id</summary>
+	/// <value>the time zone id</value>
 	public virtual global::Sharpen.ZoneId ZoneId => tzOffset;
 
-	/*
-	 * Return the offset in this timezone at the specific time
-	 *
-	 * @return the offset
-	 * @since 7.1
-	 */
+	/// <summary>Return the offset in this timezone at the specific time</summary>
+	/// <value>the offset</value>
 	public virtual global::Sharpen.ZoneOffset ZoneOffset => tzOffset.GetRules().GetOffset(when);
 
-	/*
-	 * Get this person's declared time zone as minutes east of UTC.
-	 *
-	 * @return this person's declared time zone as minutes east of UTC. If the
-	 *         timezone is to the west of UTC it is negative.
-	 * @deprecated Use {@link #getZoneOffset()} and read minutes from there
-	 */
+	/// <summary>Get this person's declared time zone as minutes east of UTC.</summary>
+	/// <value>
+	/// this person's declared time zone as minutes east of UTC. If the
+	///         timezone is to the west of UTC it is negative.
+	/// </value>
+	/// <remarks>Deprecated. Use <see cref="PersonIdent.ZoneOffset"/> and read minutes from there</remarks>
 	public virtual int TimeZoneOffset => ZoneOffset.GetTotalSeconds() / 60;
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Hashcode is based only on the email address and timestamp.
-	 */
+	/// <summary>Hashcode is based only on the email address and timestamp.</summary>
 	public override int GetHashCode() {
 		int hc = EmailAddress.GetHashCode();
 		hc *= 31;
@@ -406,11 +297,8 @@ public class PersonIdent {
 		return false;
 	}
 
-	/*
-	 * Format for Git storage.
-	 *
-	 * @return a string in the git author format
-	 */
+	/// <summary>Format for Git storage.</summary>
+	/// <returns>a string in the git author format</returns>
 	public virtual string ToExternalString() {
 		StringBuilder r = new StringBuilder();
 		AppendSanitized(r, Name);

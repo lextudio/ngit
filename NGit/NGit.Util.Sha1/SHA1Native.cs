@@ -14,10 +14,10 @@ using Constants = NGit.Constants;
 using MutableObjectId = NGit.MutableObjectId;
 using ObjectId = NGit.ObjectId;
 
-/*
- * SHA1 implementation using native implementation from JDK. It doesn't support
- * collision detection but is faster than the pure Java implementation.
- */
+/// <summary>
+/// SHA1 implementation using native implementation from JDK. It doesn't support
+/// collision detection but is faster than the pure Java implementation.
+/// </summary>
 internal class SHA1Native : SHA1 {
 	private readonly MessageDigest md;
 

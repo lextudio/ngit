@@ -14,23 +14,16 @@ namespace NGit.Errors;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Thrown when a pattern contains a character group which is open to the right
- * side or a character class which is open to the right side.
- */
+/// <summary>
+/// Thrown when a pattern contains a character group which is open to the right
+/// side or a character class which is open to the right side.
+/// </summary>
 public class NoClosingBracketException : InvalidPatternException {
-	/*
-	 * Constructor for NoClosingBracketException
-	 *
-	 * @param indexOfOpeningBracket
-	 *            the position of the [ character which has no ] character.
-	 * @param openingBracket
-	 *            the unclosed bracket.
-	 * @param closingBracket
-	 *            the missing closing bracket.
-	 * @param pattern
-	 *            the invalid pattern.
-	 */
+	/// <summary>Constructor for NoClosingBracketException</summary>
+	/// <param name="indexOfOpeningBracket">the position of the [ character which has no ] character.</param>
+	/// <param name="openingBracket">the unclosed bracket.</param>
+	/// <param name="closingBracket">the missing closing bracket.</param>
+	/// <param name="pattern">the invalid pattern.</param>
 	public NoClosingBracketException(int indexOfOpeningBracket, string openingBracket, string closingBracket, string pattern) : base(CreateMessage(indexOfOpeningBracket, openingBracket, closingBracket), pattern) {
 	}
 

@@ -17,128 +17,94 @@ using ProcessResult = NGit.Util.ProcessResult;
 using SystemReader = NGit.Util.SystemReader;
 using TeeOutputStream = NGit.Util.Io.TeeOutputStream;
 
-/*
- * Git can fire off custom scripts when certain important actions occur. These
- * custom scripts are called "hooks". There are two groups of hooks: client-side
- * (that run on local operations such as committing and merging), and
- * server-side (that run on network operations such as receiving pushed
- * commits). This is the abstract super-class of the different hook
- * implementations in JGit.
- *
- * @param <T>
- *            the return type which is expected from {@link #call()}
- * @see <a href="http://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks">Git
- *      Hooks on the git-scm official site</a>
- * @since 5.11
- */
+/// <summary>
+/// Git can fire off custom scripts when certain important actions occur. These
+/// custom scripts are called "hooks". There are two groups of hooks: client-side
+/// (that run on local operations such as committing and merging), and
+/// server-side (that run on network operations such as receiving pushed
+/// commits). This is the abstract super-class of the different hook
+/// implementations in JGit.
+/// </summary>
+/// <typeparam name="T">the return type which is expected from <c>call()</c></typeparam>
+/// <seealso href="http://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks"/>
 public abstract class GitHook<T> : Callable<T> {
 	internal readonly global::NGit.Repository repo;
 
-	/*
-	 * The output stream to be used by the hook.
-	 */
+	/// <summary>The output stream to be used by the hook.</summary>
 	internal readonly global::Sharpen.OutputStream outputStream;
 
-	/*
-	 * The error stream to be used by the hook.
-	 */
+	/// <summary>The error stream to be used by the hook.</summary>
 	internal readonly global::Sharpen.OutputStream errorStream;
 
-	/*
-	 * Constructor for GitHook.
-	 * <p>
-	 * This constructor will use stderr for the error stream.
-	 * </p>
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @param outputStream
-	 *            The output stream the hook must use. {@code null} is allowed,
-	 *            in which case the hook will use {@code System.out}.
-	 */
+	/// <summary>Constructor for GitHook.</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
+	/// <param name="outputStream">
+	/// The output stream the hook must use. <c>null</c> is allowed,
+	///            in which case the hook will use <c>System.out</c>.
+	/// </param>
+	/// <remarks>This constructor will use stderr for the error stream.</remarks>
 	protected internal GitHook(global::NGit.Repository repo, global::Sharpen.OutputStream outputStream) : this(repo, outputStream, null) {
 	}
 
-	/*
-	 * Constructor for GitHook
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @param outputStream
-	 *            The output stream the hook must use. {@code null} is allowed,
-	 *            in which case the hook will use {@code System.out}.
-	 * @param errorStream
-	 *            The error stream the hook must use. {@code null} is allowed,
-	 *            in which case the hook will use {@code System.err}.
-	 */
+	/// <summary>Constructor for GitHook</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
+	/// <param name="outputStream">
+	/// The output stream the hook must use. <c>null</c> is allowed,
+	///            in which case the hook will use <c>System.out</c>.
+	/// </param>
+	/// <param name="errorStream">
+	/// The error stream the hook must use. <c>null</c> is allowed,
+	///            in which case the hook will use <c>System.err</c>.
+	/// </param>
 	protected internal GitHook(global::NGit.Repository repo, global::Sharpen.OutputStream outputStream, global::Sharpen.OutputStream errorStream) {
 		this.repo = repo;
 		this.outputStream = outputStream;
 		this.errorStream = errorStream;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Run the hook.
-	 */
+	/// <summary>Run the hook.</summary>
 	public abstract T Call();
 
-	/*
-	 * Get name of the hook
-	 *
-	 * @return The name of the hook, which must not be {@code null}.
-	 */
+	/// <summary>Get name of the hook</summary>
+	/// <value>The name of the hook, which must not be <c>null</c>.</value>
 	public abstract string HookName { get; }
 
-	/*
-	 * Get the repository
-	 *
-	 * @return The repository.
-	 */
+	/// <summary>Get the repository</summary>
+	/// <value>The repository.</value>
 	protected internal virtual global::NGit.Repository Repository => repo;
 
-	/*
-	 * Override this method when needed to provide relevant parameters to the
-	 * underlying hook script. The default implementation returns an empty
-	 * array.
-	 *
-	 * @return The parameters the hook receives.
-	 */
+	/// <summary>
+	/// Override this method when needed to provide relevant parameters to the
+	/// underlying hook script. The default implementation returns an empty
+	/// array.
+	/// </summary>
+	/// <value>The parameters the hook receives.</value>
 	protected internal virtual string[] Parameters => new string[0];
 
-	/*
-	 * Override to provide relevant arguments via stdin to the underlying hook
-	 * script. The default implementation returns {@code null}.
-	 *
-	 * @return The parameters the hook receives.
-	 */
+	/// <summary>
+	/// Override to provide relevant arguments via stdin to the underlying hook
+	/// script. The default implementation returns <c>null</c>.
+	/// </summary>
+	/// <value>The parameters the hook receives.</value>
 	protected internal virtual string StdinArgs => null;
 
-	/*
-	 * Get output stream
-	 *
-	 * @return The output stream the hook must use. Never {@code null},
-	 *         {@code System.out} is returned by default.
-	 */
+	/// <summary>Get output stream</summary>
+	/// <value>
+	/// The output stream the hook must use. Never <c>null</c>,
+	///         <c>System.out</c> is returned by default.
+	/// </value>
 	protected internal virtual global::Sharpen.OutputStream OutputStream => outputStream == null ? JavaSystem.@out : outputStream;
 
-	/*
-	 * Get error stream
-	 *
-	 * @return The error stream the hook must use. Never {@code null},
-	 *         {@code System.err} is returned by default.
-	 */
+	/// <summary>Get error stream</summary>
+	/// <value>
+	/// The error stream the hook must use. Never <c>null</c>,
+	///         <c>System.err</c> is returned by default.
+	/// </value>
 	protected internal virtual global::Sharpen.OutputStream ErrorStream => errorStream == null ? JavaSystem.err : errorStream;
 
-	/*
-	 * Runs the hook, without performing any validity checks.
-	 *
-	 * @throws org.eclipse.jgit.api.errors.AbortedByHookException
-	 *             If the underlying hook script exited with non-zero.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Runs the hook, without performing any validity checks.</summary>
+	/// <exception cref="AbortedByHookException">If the underlying hook script exited with non-zero.</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal virtual void DoRun() {
 		ByteArrayOutputStream errorByteArray = new ByteArrayOutputStream();
 		TeeOutputStream stderrStream = new TeeOutputStream(errorByteArray, ErrorStream);
@@ -153,30 +119,23 @@ public abstract class GitHook<T> : Callable<T> {
 		}
 	}
 
-	/*
-	 * Process that the hook exited with an error. This default implementation
-	 * throws an {@link AbortedByHookException }. Hooks which need a different
-	 * behavior can overwrite this method.
-	 *
-	 * @param message
-	 *            error message
-	 * @param result
-	 *            The process result of the hook
-	 * @throws AbortedByHookException
-	 *             When the hook should be aborted
-	 * @since 5.11
-	 */
+	/// <summary>
+	/// Process that the hook exited with an error. This default implementation
+	/// throws an <see cref="AbortedByHookException"/>. Hooks which need a different
+	/// behavior can overwrite this method.
+	/// </summary>
+	/// <param name="message">error message</param>
+	/// <param name="result">The process result of the hook</param>
+	/// <exception cref="AbortedByHookException">When the hook should be aborted</exception>
 	protected internal virtual void HandleError(string message, ProcessResult result) {
 		throw new AbortedByHookException(message, HookName, result.ExitCode);
 	}
 
-	/*
-	 * Check whether a 'native' (i.e. script) hook is installed in the
-	 * repository.
-	 *
-	 * @return whether a native hook script is installed in the repository.
-	 * @since 4.11
-	 */
+	/// <summary>
+	/// Check whether a 'native' (i.e. script) hook is installed in the
+	/// repository.
+	/// </summary>
+	/// <value>whether a native hook script is installed in the repository.</value>
 	public virtual bool IsNativeHookPresent {
 		get {
 			FS fs = Repository.FS;
@@ -189,17 +148,17 @@ public abstract class GitHook<T> : Callable<T> {
 }
 
 public static class GitHook {
-	/*
-	 * Determines the path of the COMMIT_EDITMSG file to pass to a hook. Like
-	 * native git, the path is relative to the work tree if the file is inside
-	 * it, and absolute otherwise, e.g. in a linked worktree or with a separate
-	 * git directory.
-	 *
-	 * @param repository
-	 *            the repository
-	 * @return the path, using '/' as separator, or {@code null} if the
-	 *         repository has no git directory or is bare
-	 */
+	/// <summary>
+	/// Determines the path of the COMMIT_EDITMSG file to pass to a hook. Like
+	/// native git, the path is relative to the work tree if the file is inside
+	/// it, and absolute otherwise, e.g. in a linked worktree or with a separate
+	/// git directory.
+	/// </summary>
+	/// <param name="repository">the repository</param>
+	/// <returns>
+	/// the path, using '/' as separator, or <c>null</c> if the
+	///         repository has no git directory or is bare
+	/// </returns>
 	internal static string GetCommitEditMessageFilePath(global::NGit.Repository repository) {
 		File gitDir = repository.CommonDirectory;
 		if (gitDir == null || repository.IsBare) {

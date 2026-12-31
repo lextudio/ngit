@@ -15,22 +15,20 @@ using DirCacheEntry = NGit.Dircache.DirCacheEntry;
 using DirCacheIterator = NGit.Dircache.DirCacheIterator;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * To be used in combination with a DirCacheIterator: includes only tree entries
- * for which 'skipWorkTree' flag is not set.
- */
+/// <summary>
+/// To be used in combination with a DirCacheIterator: includes only tree entries
+/// for which 'skipWorkTree' flag is not set.
+/// </summary>
 public class SkipWorkTreeFilter : TreeFilter {
-	/* Index of DirCacheIterator to work on. */
+	/// <summary>Index of DirCacheIterator to work on.</summary>
 	private readonly int treeIdx;
 
-	/*
-	 * Create a filter to work on the specified DirCacheIterator.
-	 *
-	 * @param treeIdx
-	 *            index of DirCacheIterator to work on. If the index does not
-	 *            refer to a DirCacheIterator, the filter will include all
-	 *            entries.
-	 */
+	/// <summary>Create a filter to work on the specified DirCacheIterator.</summary>
+	/// <param name="treeIdx">
+	/// index of DirCacheIterator to work on. If the index does not
+	///            refer to a DirCacheIterator, the filter will include all
+	///            entries.
+	/// </param>
 	public SkipWorkTreeFilter(int treeIdx) {
 		this.treeIdx = treeIdx;
 	}

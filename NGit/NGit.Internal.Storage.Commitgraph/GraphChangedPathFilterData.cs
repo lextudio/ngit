@@ -12,9 +12,7 @@ namespace NGit.Internal.Storage.Commitgraph;
 using Sharpen;
 using NB = NGit.Util.NB;
 
-/*
- * Represents the BIDX and BDAT data found in a commit graph file.
- */
+/// <summary>Represents the BIDX and BDAT data found in a commit graph file.</summary>
 internal class GraphChangedPathFilterData {
 	private const int BIDX_BYTES_PER_ENTRY = 4;
 
@@ -24,14 +22,9 @@ internal class GraphChangedPathFilterData {
 
 	private readonly byte[] bloomFilterData;
 
-	/*
-	 * Initialize the GraphChangedPathFilterData.
-	 *
-	 * @param bloomFilterIndex
-	 *            content of BIDX chunk, if it exists
-	 * @param bloomFilterData
-	 *            content of BDAT chunk, if it exists
-	 */
+	/// <summary>Initialize the GraphChangedPathFilterData.</summary>
+	/// <param name="bloomFilterIndex">content of BIDX chunk, if it exists</param>
+	/// <param name="bloomFilterData">content of BDAT chunk, if it exists</param>
 	internal GraphChangedPathFilterData(byte[] bloomFilterIndex, byte[] bloomFilterData) {
 		if ((bloomFilterIndex == null) != (bloomFilterData == null)) {
 			bloomFilterIndex = null;

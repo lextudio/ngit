@@ -16,13 +16,12 @@ using DiffEntry = NGit.Diff.DiffEntry;
 using FileMode = NGit.FileMode;
 using RawParseUtils = NGit.Util.RawParseUtils;
 
-/*
- * A file in the Git "diff --cc" or "diff --combined" format.
- * <p>
- * A combined diff shows an n-way comparison between two or more ancestors and
- * the final revision. Its primary function is to perform code reviews on a
- * merge which introduces changes not in any ancestor.
- */
+/// <summary>A file in the Git "diff --cc" or "diff --combined" format.</summary>
+/// <remarks>
+/// A combined diff shows an n-way comparison between two or more ancestors and
+/// the final revision. Its primary function is to perform code reviews on a
+/// merge which introduces changes not in any ancestor.
+/// </remarks>
 public class CombinedFileHeader : FileHeader {
 	private static readonly byte[] MODE = Constants.EncodeASCII("mode ");
 
@@ -36,43 +35,28 @@ public class CombinedFileHeader : FileHeader {
 
 	public override List<HunkHeader> Hunks => base.Hunks;
 
-	/*
-	 * @return number of ancestor revisions mentioned in this diff.
-	 */
+	/// <summary>Number of ancestor revisions mentioned in this diff.</summary>
+	/// <value>number of ancestor revisions mentioned in this diff.</value>
 	public override int ParentCount => oldIds.Length;
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * @return get the file mode of the first parent.
-	 */
+	/// <summary>Get the file mode of the first parent.</summary>
+	/// <value>get the file mode of the first parent.</value>
 	public override FileMode OldMode => GetOldMode(0);
 
-	/*
-	 * Get the file mode of the nth ancestor
-	 *
-	 * @param nthParent
-	 *            the ancestor to get the mode of
-	 * @return the mode of the requested ancestor.
-	 */
+	/// <summary>Get the file mode of the nth ancestor</summary>
+	/// <param name="nthParent">the ancestor to get the mode of</param>
+	/// <returns>the mode of the requested ancestor.</returns>
 	public virtual FileMode GetOldMode(int nthParent) {
 		return oldModes[nthParent];
 	}
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * @return get the object id of the first parent.
-	 */
+	/// <summary>Get the object id of the first parent.</summary>
+	/// <value>get the object id of the first parent.</value>
 	public override AbbreviatedObjectId OldId => GetOldId(0);
 
-	/*
-	 * Get the ObjectId of the nth ancestor
-	 *
-	 * @param nthParent
-	 *            the ancestor to get the object id of
-	 * @return the id of the requested ancestor.
-	 */
+	/// <summary>Get the ObjectId of the nth ancestor</summary>
+	/// <param name="nthParent">the ancestor to get the object id of</param>
+	/// <returns>the id of the requested ancestor.</returns>
 	public virtual AbbreviatedObjectId GetOldId(int nthParent) {
 		return oldIds[nthParent];
 	}

@@ -17,50 +17,40 @@ using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * An expected object is missing.
- */
+/// <summary>An expected object is missing.</summary>
 public class MissingObjectException : System.IO.IOException {
 	private readonly global::NGit.ObjectId missing;
 
-	/*
-	 * Construct a MissingObjectException for the specified object id.
-	 * Expected type is reported to simplify tracking down the problem.
-	 *
-	 * @param id SHA-1
-	 * @param type object type
-	 */
+	/// <summary>
+	/// Construct a MissingObjectException for the specified object id.
+	/// Expected type is reported to simplify tracking down the problem.
+	/// </summary>
+	/// <param name="id">SHA-1</param>
+	/// <param name="type">object type</param>
 	public MissingObjectException(global::NGit.ObjectId id, string type) : base(MessageFormat.Format(JGitText.Get().missingObject, type, id.Name())) {
 		missing = id.Copy();
 	}
 
-	/*
-	 * Construct a MissingObjectException for the specified object id.
-	 * Expected type is reported to simplify tracking down the problem.
-	 *
-	 * @param id SHA-1
-	 * @param type object type
-	 */
+	/// <summary>
+	/// Construct a MissingObjectException for the specified object id.
+	/// Expected type is reported to simplify tracking down the problem.
+	/// </summary>
+	/// <param name="id">SHA-1</param>
+	/// <param name="type">object type</param>
 	public MissingObjectException(global::NGit.ObjectId id, int type) : this(id, Constants.TypeString(type)) {
 	}
 
-	/*
-	 * Construct a MissingObjectException for the specified object id. Expected
-	 * type is reported to simplify tracking down the problem.
-	 *
-	 * @param id
-	 *            SHA-1
-	 * @param type
-	 *            object type
-	 */
+	/// <summary>
+	/// Construct a MissingObjectException for the specified object id. Expected
+	/// type is reported to simplify tracking down the problem.
+	/// </summary>
+	/// <param name="id">SHA-1</param>
+	/// <param name="type">object type</param>
 	public MissingObjectException(AbbreviatedObjectId id, int type) : base(MessageFormat.Format(JGitText.Get().missingObject, Constants.TypeString(type), id.Name())) {
 		missing = null;
 	}
 
-	/*
-	 * Get the ObjectId that was not found
-	 *
-	 * @return the ObjectId that was not found
-	 */
+	/// <summary>Get the ObjectId that was not found</summary>
+	/// <value>the ObjectId that was not found</value>
 	public virtual global::NGit.ObjectId ObjectId => missing;
 }

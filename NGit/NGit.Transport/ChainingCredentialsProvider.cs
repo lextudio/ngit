@@ -11,24 +11,20 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * A credentials provider chaining multiple credentials providers
- *
- * @since 3.5
- */
+/// <summary>A credentials provider chaining multiple credentials providers</summary>
 public class ChainingCredentialsProvider : CredentialsProvider {
 	private List<CredentialsProvider> credentialProviders;
 
-	/*
-	 * Create a new chaining credential provider. This provider tries to
-	 * retrieve credentials from the chained credential providers in the order
-	 * they are given here. If multiple providers support the requested items
-	 * and have non-null credentials the first of them will be used.
-	 *
-	 * @param providers
-	 *            credential providers asked for credentials in the order given
-	 *            here
-	 */
+	/// <summary>
+	/// Create a new chaining credential provider. This provider tries to
+	/// retrieve credentials from the chained credential providers in the order
+	/// they are given here. If multiple providers support the requested items
+	/// and have non-null credentials the first of them will be used.
+	/// </summary>
+	/// <param name="providers">
+	/// credential providers asked for credentials in the order given
+	///            here
+	/// </param>
 	public ChainingCredentialsProvider(params CredentialsProvider[] providers) {
 		this.credentialProviders = new ArrayList<CredentialsProvider>(Arrays.AsList<CredentialsProvider>(providers));
 	}
@@ -53,14 +49,11 @@ public class ChainingCredentialsProvider : CredentialsProvider {
 		return false;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Populates the credential items with the credentials provided by the first
-	 * credential provider in the list which populates them with non-null values
-	 *
-	 * @see org.eclipse.jgit.transport.CredentialsProvider#supports(org.eclipse.jgit.transport.CredentialItem[])
-	 */
+	/// <summary>
+	/// Populates the credential items with the credentials provided by the first
+	/// credential provider in the list which populates them with non-null values
+	/// </summary>
+	/// <seealso cref="CredentialsProvider.Supports"/>
 	public override bool Get(URIish uri, params CredentialItem[] items) {
 		foreach (CredentialsProvider p in credentialProviders) {
 			if (p.Supports(items)) {

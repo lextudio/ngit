@@ -15,15 +15,14 @@ using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using CorruptPackIndexException = NGit.Errors.CorruptPackIndexException;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
+using ObjectChecker = NGit.ObjectChecker;
 using ObjectDatabase = NGit.ObjectDatabase;
 using PackIndex = NGit.Internal.Storage.File.PackIndex;
 using PackParser = NGit.Transport.PackParser;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 using ReadableChannel = NGit.Internal.Storage.Dfs.ReadableChannel;
 
-/*
- * A read-only pack parser for object validity checking.
- */
+/// <summary>A read-only pack parser for object validity checking.</summary>
 public class FsckPackParser : PackParser {
 	private readonly CRC32 crc;
 
@@ -37,14 +36,9 @@ public class FsckPackParser : PackParser {
 
 	private int blockSize;
 
-	/*
-	 * Constructor for FsckPackParser
-	 *
-	 * @param db
-	 *            the object database which stores repository's data.
-	 * @param channel
-	 *            readable channel of the pack file.
-	 */
+	/// <summary>Constructor for FsckPackParser</summary>
+	/// <param name="db">the object database which stores repository's data.</param>
+	/// <param name="channel">readable channel of the pack file.</param>
 	public FsckPackParser(ObjectDatabase db, ReadableChannel channel) : base(db, Channels.NewInputStream(channel)) {
 		this.channel = channel;
 		CheckObjectCollisions = false;
@@ -179,23 +173,19 @@ public class FsckPackParser : PackParser {
 		// Do nothing.
 	}
 
-	/*
-	 * Get corrupt objects reported by
-	 * {@link org.eclipse.jgit.lib.ObjectChecker}
-	 *
-	 * @return corrupt objects that are reported by
-	 *         {@link org.eclipse.jgit.lib.ObjectChecker}.
-	 */
+	/// <summary>
+	/// Get corrupt objects reported by
+	/// <see cref="ObjectChecker"/>
+	/// </summary>
+	/// <value>
+	/// corrupt objects that are reported by
+	///         <see cref="ObjectChecker"/>.
+	/// </value>
 	public virtual Set<FsckError.CorruptObject> CorruptObjects => corruptObjects;
 
-	/*
-	 * Verify the existing index file with all objects from the pack.
-	 *
-	 * @param idx
-	 *            index file associate with the pack
-	 * @throws org.eclipse.jgit.errors.CorruptPackIndexException
-	 *             when the index file is corrupt.
-	 */
+	/// <summary>Verify the existing index file with all objects from the pack.</summary>
+	/// <param name="idx">index file associate with the pack</param>
+	/// <exception cref="CorruptPackIndexException">when the index file is corrupt.</exception>
 	public virtual void VerifyIndex(PackIndex idx) {
 		global::NGit.ObjectIdOwnerMap<FsckPackParser.ObjFromPack> inPack = new global::NGit.ObjectIdOwnerMap<FsckPackParser.ObjFromPack>();
 		for (int i = 0; i < ObjectCount; i++) {
@@ -226,13 +216,11 @@ public class FsckPackParser : PackParser {
 		}
 	}
 
-	/*
-	 * Set the object count for overwriting the expected object count from pack
-	 * header.
-	 *
-	 * @param objectCount
-	 *            the actual expected object count.
-	 */
+	/// <summary>
+	/// Set the object count for overwriting the expected object count from pack
+	/// header.
+	/// </summary>
+	/// <param name="objectCount">the actual expected object count.</param>
 	public virtual void OverwriteObjectCount(long objectCount) {
 		this.expectedObjectCount = objectCount;
 	}

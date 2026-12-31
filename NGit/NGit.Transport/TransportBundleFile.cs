@@ -79,14 +79,9 @@ internal class TransportBundleFile : Transport, TransportBundle {
 		bundle = bundlePath;
 	}
 
-	/*
-	 * Constructor for TransportBundleFile.
-	 *
-	 * @param uri
-	 *            a {@link org.eclipse.jgit.transport.URIish} object.
-	 * @param bundlePath
-	 *            transport bundle path
-	 */
+	/// <summary>Constructor for TransportBundleFile.</summary>
+	/// <param name="uri">a <see cref="URIish"/> object.</param>
+	/// <param name="bundlePath">transport bundle path</param>
 	public TransportBundleFile(URIish uri, File bundlePath) : base(uri) {
 		bundle = bundlePath;
 	}

@@ -12,34 +12,24 @@ namespace NGit.Transport;
 using Sharpen;
 using UnsupportedCredentialItem = NGit.Errors.UnsupportedCredentialItem;
 
-/*
- * Simple {@link org.eclipse.jgit.transport.CredentialsProvider} that always
- * uses the same information.
- */
+/// <summary>
+/// Simple <see cref="CredentialsProvider"/> that always
+/// uses the same information.
+/// </summary>
 public class UsernamePasswordCredentialsProvider : CredentialsProvider {
 	private string username;
 
 	private char[] password;
 
-	/*
-	 * Initialize the provider with a single username and password.
-	 *
-	 * @param username
-	 *            user name
-	 * @param password
-	 *            password
-	 */
+	/// <summary>Initialize the provider with a single username and password.</summary>
+	/// <param name="username">user name</param>
+	/// <param name="password">password</param>
 	public UsernamePasswordCredentialsProvider(string username, string password) : this(username, password.ToCharArray()) {
 	}
 
-	/*
-	 * Initialize the provider with a single username and password.
-	 *
-	 * @param username
-	 *            user name
-	 * @param password
-	 *            password
-	 */
+	/// <summary>Initialize the provider with a single username and password.</summary>
+	/// <param name="username">user name</param>
+	/// <param name="password">password</param>
 	public UsernamePasswordCredentialsProvider(string username, char[] password) {
 		this.username = username;
 		this.password = password;
@@ -95,9 +85,7 @@ public class UsernamePasswordCredentialsProvider : CredentialsProvider {
 		return true;
 	}
 
-	/*
-	 * Destroy the saved username and password..
-	 */
+	/// <summary>Destroy the saved username and password..</summary>
 	public virtual void Clear() {
 		username = null;
 		if (password != null) {

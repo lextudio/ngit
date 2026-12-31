@@ -18,90 +18,73 @@ using LargeObjectException = NGit.Errors.LargeObjectException;
 using ObjectLoader = NGit.ObjectLoader;
 using RawParseUtils = NGit.Util.RawParseUtils;
 
-/*
- * A Sequence supporting UNIX formatted text in byte[] format.
- * <p>
- * Elements of the sequence are the lines of the file, as delimited by the UNIX
- * newline character ('\n'). The file content is treated as 8 bit binary text,
- * with no assumptions or requirements on character encoding.
- * <p>
- * Note that the first line of the file is element 0, as defined by the Sequence
- * interface API. Traditionally in a text editor a patch file the first line is
- * line number 1. Callers may need to subtract 1 prior to invoking methods if
- * they are converting from "line number" to "element index".
- */
+/// <summary>A Sequence supporting UNIX formatted text in byte[] format.</summary>
+/// <remarks>
+/// <para>
+/// Elements of the sequence are the lines of the file, as delimited by the UNIX
+/// newline character ('\n'). The file content is treated as 8 bit binary text,
+/// with no assumptions or requirements on character encoding.
+/// </para><para>
+/// Note that the first line of the file is element 0, as defined by the Sequence
+/// interface API. Traditionally in a text editor a patch file the first line is
+/// line number 1. Callers may need to subtract 1 prior to invoking methods if
+/// they are converting from "line number" to "element index".</para>
+/// </remarks>
 public class RawText : Sequence {
-	/* A RawText of length 0 */
+	/// <summary>A RawText of length 0</summary>
 	public static readonly RawText EMPTY_TEXT = new RawText(new byte[0]);
 
-	/*
-	 * Default and minimum for {@link #BUFFER_SIZE}.
-	 */
+	/// <summary>Default and minimum for <c>BUFFER_SIZE</c>.</summary>
 	private const int FIRST_FEW_BYTES = 8 * 1024;
 
-	/*
-	 * Number of bytes to check for heuristics in {@link #isBinary(byte[])}.
-	 */
+	/// <summary>Number of bytes to check for heuristics in <see cref="RawText.IsBinary"/>.</summary>
 	private static readonly AtomicInteger BUFFER_SIZE = new AtomicInteger(FIRST_FEW_BYTES);
 
-	/* The file content for this sequence. */
+	/// <summary>The file content for this sequence.</summary>
 	protected internal readonly byte[] content;
 
-	/* Map of line number to starting position within {@link #content}. */
+	/// <summary>Map of line number to starting position within <see cref="RawText.content"/>.</summary>
 	protected internal readonly IntList lines;
 
-	/*
-	 * Create a new sequence from an existing content byte array.
-	 * <p>
-	 * The entire array (indexes 0 through length-1) is used as the content.
-	 *
-	 * @param input
-	 *            the content array. The object retains a reference to this
-	 *            array, so it should be immutable.
-	 */
+	/// <summary>Create a new sequence from an existing content byte array.</summary>
+	/// <param name="input">
+	/// the content array. The object retains a reference to this
+	///            array, so it should be immutable.
+	/// </param>
+	/// <remarks>The entire array (indexes 0 through length-1) is used as the content.</remarks>
 	public RawText(byte[] input) : this(input, RawParseUtils.LineMap(input, 0, input.Length)) {
 	}
 
-	/*
-	 * Create a new sequence from the existing content byte array and the line
-	 * map indicating line boundaries.
-	 *
-	 * @param input
-	 *            the content array. The object retains a reference to this
-	 *            array, so it should be immutable.
-	 * @param lineMap
-	 *            an array with 1-based offsets for the start of each line.
-	 *            The first and last entries should be {@link Integer#MIN_VALUE}
-	 *            and an offset one past the end of the last line, respectively.
-	 * @since 5.0
-	 */
+	/// <summary>
+	/// Create a new sequence from the existing content byte array and the line
+	/// map indicating line boundaries.
+	/// </summary>
+	/// <param name="input">
+	/// the content array. The object retains a reference to this
+	///            array, so it should be immutable.
+	/// </param>
+	/// <param name="lineMap">
+	/// an array with 1-based offsets for the start of each line.
+	///            The first and last entries should be <c>Integer.MIN_VALUE</c>
+	///            and an offset one past the end of the last line, respectively.
+	/// </param>
 	public RawText(byte[] input, IntList lineMap) {
 		content = input;
 		lines = lineMap;
 	}
 
-	/*
-	 * Create a new sequence from a file.
-	 * <p>
-	 * The entire file contents are used.
-	 *
-	 * @param file
-	 *            the text file.
-	 * @throws java.io.IOException
-	 *             if Exceptions occur while reading the file
-	 */
+	/// <summary>Create a new sequence from a file.</summary>
+	/// <param name="file">the text file.</param>
+	/// <exception cref="System.IO.IOException">if Exceptions occur while reading the file</exception>
+	/// <remarks>The entire file contents are used.</remarks>
 	public RawText(File file) : this(IO.ReadFully(file)) {
 	}
 
-	/*
-	 * Get the raw content
-	 *
-	 * @return the raw, unprocessed content read.
-	 * @since 4.11
-	 */
+	/// <summary>Get the raw content</summary>
+	/// <value>the raw, unprocessed content read.</value>
 	public virtual byte[] RawContent => content;
 
-	/* @return total number of items in the sequence. */
+	/// <returns>total number of items in the sequence.</returns>
 	public override int Size() {
 		// The line map is always 2 entries larger than the number of lines in
 		// the file. Index 0 is padded out/unused. The last index is the total
@@ -110,24 +93,22 @@ public class RawText : Sequence {
 		return lines.Size() - 2;
 	}
 
-	/*
-	 * Write a specific line to the output stream, without its trailing LF.
-	 * <p>
-	 * The specified line is copied as-is, with no character encoding
-	 * translation performed.
-	 * <p>
-	 * If the specified line ends with an LF ('\n'), the LF is <b>not</b>
-	 * copied. It is up to the caller to write the LF, if desired, between
-	 * output lines.
-	 *
-	 * @param out
-	 *            stream to copy the line data onto.
-	 * @param i
-	 *            index of the line to extract. Note this is 0-based, so line
-	 *            number 1 is actually index 0.
-	 * @throws java.io.IOException
-	 *             the stream write operation failed.
-	 */
+	/// <summary>Write a specific line to the output stream, without its trailing LF.</summary>
+	/// <param name="out">stream to copy the line data onto.</param>
+	/// <param name="i">
+	/// index of the line to extract. Note this is 0-based, so line
+	///            number 1 is actually index 0.
+	/// </param>
+	/// <exception cref="System.IO.IOException">the stream write operation failed.</exception>
+	/// <remarks>
+	/// <para>
+	/// The specified line is copied as-is, with no character encoding
+	/// translation performed.
+	/// </para><para>
+	/// If the specified line ends with an LF ('\n'), the LF is not
+	/// copied. It is up to the caller to write the LF, if desired, between
+	/// output lines.</para>
+	/// </remarks>
 	public virtual void WriteLine(OutputStream @out, int i) {
 		int start = GetStart(i);
 		int end = GetEnd(i);
@@ -137,11 +118,8 @@ public class RawText : Sequence {
 		@out.Write(content, start, end - start);
 	}
 
-	/*
-	 * Determine if the file ends with a LF ('\n').
-	 *
-	 * @return true if the last line has an LF; false otherwise.
-	 */
+	/// <summary>Determine if the file ends with a LF ('\n').</summary>
+	/// <value>true if the last line has an LF; false otherwise.</value>
 	public virtual bool IsMissingNewlineAtEnd {
 		get {
 			int end = lines.Get(lines.Size() - 1);
@@ -152,30 +130,27 @@ public class RawText : Sequence {
 		}
 	}
 
-	/*
-	 * Get the text for a single line.
-	 *
-	 * @param i
-	 *            index of the line to extract. Note this is 0-based, so line
-	 *            number 1 is actually index 0.
-	 * @return the text for the line, without a trailing LF.
-	 */
+	/// <summary>Get the text for a single line.</summary>
+	/// <param name="i">
+	/// index of the line to extract. Note this is 0-based, so line
+	///            number 1 is actually index 0.
+	/// </param>
+	/// <returns>the text for the line, without a trailing LF.</returns>
 	public virtual string GetString(int i) {
 		return GetString(i, i + 1, true);
 	}
 
-	/*
-	 * Get the raw text for a single line.
-	 *
-	 * @param i
-	 *            index of the line to extract. Note this is 0-based, so line
-	 *            number 1 is actually index 0.
-	 * @return the text for the line, without a trailing LF, as a
-	 *         {@link ByteBuffer} that is backed by a slice of the
-	 *         {@link #getRawContent() raw content}, with the buffer's position
-	 *         on the start of the line and the limit at the end.
-	 * @since 5.12
-	 */
+	/// <summary>Get the raw text for a single line.</summary>
+	/// <param name="i">
+	/// index of the line to extract. Note this is 0-based, so line
+	///            number 1 is actually index 0.
+	/// </param>
+	/// <returns>
+	/// the text for the line, without a trailing LF, as a
+	///         <c>ByteBuffer</c> that is backed by a slice of the
+	///         <see cref="RawText.RawContent">raw content</see>, with the buffer's position
+	///         on the start of the line and the limit at the end.
+	/// </returns>
 	public virtual ByteBuffer GetRawString(int i) {
 		int s = GetStart(i);
 		int e = GetEnd(i);
@@ -185,19 +160,17 @@ public class RawText : Sequence {
 		return ByteBuffer.Wrap(content, s, e - s);
 	}
 
-	/*
-	 * Get the text for a region of lines.
-	 *
-	 * @param begin
-	 *            index of the first line to extract. Note this is 0-based, so
-	 *            line number 1 is actually index 0.
-	 * @param end
-	 *            index of one past the last line to extract.
-	 * @param dropLF
-	 *            if true the trailing LF ('\n') of the last returned line is
-	 *            dropped, if present.
-	 * @return the text for lines {@code [begin, end)}.
-	 */
+	/// <summary>Get the text for a region of lines.</summary>
+	/// <param name="begin">
+	/// index of the first line to extract. Note this is 0-based, so
+	///            line number 1 is actually index 0.
+	/// </param>
+	/// <param name="end">index of one past the last line to extract.</param>
+	/// <param name="dropLF">
+	/// if true the trailing LF ('\n') of the last returned line is
+	///            dropped, if present.
+	/// </param>
+	/// <returns>the text for lines <c>[begin, end)</c>.</returns>
 	public virtual string GetString(int begin, int end, bool dropLF) {
 		if (begin == end) {
 			return "";
@@ -211,19 +184,16 @@ public class RawText : Sequence {
 		return Decode(s, e);
 	}
 
-	/*
-	 * Decode a region of the text into a String.
-	 *
-	 * The default implementation of this method tries to guess the character
-	 * set by considering UTF-8, the platform default, and falling back on
-	 * ISO-8859-1 if neither of those can correctly decode the region given.
-	 *
-	 * @param start
-	 *            first byte of the content to decode.
-	 * @param end
-	 *            one past the last byte of the content to decode.
-	 * @return the region {@code [start, end)} decoded as a String.
-	 */
+	/// <summary>
+	/// Decode a region of the text into a String.
+	///
+	/// The default implementation of this method tries to guess the character
+	/// set by considering UTF-8, the platform default, and falling back on
+	/// ISO-8859-1 if neither of those can correctly decode the region given.
+	/// </summary>
+	/// <param name="start">first byte of the content to decode.</param>
+	/// <param name="end">one past the last byte of the content to decode.</param>
+	/// <returns>the region <c>[start, end)</c> decoded as a String.</returns>
 	protected internal virtual string Decode(int start, int end) {
 		return RawParseUtils.Decode(content, start, end);
 	}
@@ -236,48 +206,40 @@ public class RawText : Sequence {
 		return lines.Get(i + 2);
 	}
 
-	/*
-	 * Obtains the buffer size to use for analyzing whether certain content is
-	 * text or binary, or what line endings are used if it's text.
-	 *
-	 * @return the buffer size, by default {@link #FIRST_FEW_BYTES} bytes
-	 * @since 6.0
-	 */
+	/// <summary>
+	/// Obtains the buffer size to use for analyzing whether certain content is
+	/// text or binary, or what line endings are used if it's text.
+	/// </summary>
+	/// <returns>the buffer size, by default <c>FIRST_FEW_BYTES</c> bytes</returns>
 	public static int GetBufferSize() {
 		return BUFFER_SIZE.Get();
 	}
 
-	/*
-	 * Sets the buffer size to use for analyzing whether certain content is text
-	 * or binary, or what line endings are used if it's text. If the given
-	 * {@code bufferSize} is smaller than {@link #FIRST_FEW_BYTES} set the
-	 * buffer size to {@link #FIRST_FEW_BYTES}.
-	 *
-	 * @param bufferSize
-	 *            Size to set
-	 * @return the size actually set
-	 * @since 6.0
-	 */
+	/// <summary>
+	/// Sets the buffer size to use for analyzing whether certain content is text
+	/// or binary, or what line endings are used if it's text. If the given
+	/// <c>bufferSize</c> is smaller than <c>FIRST_FEW_BYTES</c> set the
+	/// buffer size to <c>FIRST_FEW_BYTES</c>.
+	/// </summary>
+	/// <param name="bufferSize">Size to set</param>
+	/// <returns>the size actually set</returns>
 	public static int SetBufferSize(int bufferSize) {
 		int newSize = JavaMath.Max(FIRST_FEW_BYTES, bufferSize);
 		return BUFFER_SIZE.UpdateAndGet(new IntUnaryOperatorLambda((curr) => newSize));
 	}
 
-	/*
-	 * Determine heuristically whether the bytes contained in a stream
-	 * represents binary (as opposed to text) content.
-	 *
-	 * Note: Do not further use this stream after having called this method! The
-	 * stream may not be fully read and will be left at an unknown position
-	 * after consuming an unknown number of bytes. The caller is responsible for
-	 * closing the stream.
-	 *
-	 * @param raw
-	 *            input stream containing the raw file content.
-	 * @return true if raw is likely to be a binary file, false otherwise
-	 * @throws java.io.IOException
-	 *             if input stream could not be read
-	 */
+	/// <summary>
+	/// Determine heuristically whether the bytes contained in a stream
+	/// represents binary (as opposed to text) content.
+	///
+	/// Note: Do not further use this stream after having called this method! The
+	/// stream may not be fully read and will be left at an unknown position
+	/// after consuming an unknown number of bytes. The caller is responsible for
+	/// closing the stream.
+	/// </summary>
+	/// <param name="raw">input stream containing the raw file content.</param>
+	/// <returns>true if raw is likely to be a binary file, false otherwise</returns>
+	/// <exception cref="System.IO.IOException">if input stream could not be read</exception>
 	public static bool IsBinary(InputStream raw) {
 		byte[] buffer = new byte[GetBufferSize() + 1];
 		int cnt = 0;
@@ -291,49 +253,43 @@ public class RawText : Sequence {
 		return IsBinary(buffer, cnt, cnt < buffer.Length);
 	}
 
-	/*
-	 * Determine heuristically whether a byte array represents binary (as
-	 * opposed to text) content.
-	 *
-	 * @param raw
-	 *            the raw file content.
-	 * @return true if raw is likely to be a binary file, false otherwise
-	 */
+	/// <summary>
+	/// Determine heuristically whether a byte array represents binary (as
+	/// opposed to text) content.
+	/// </summary>
+	/// <param name="raw">the raw file content.</param>
+	/// <returns>true if raw is likely to be a binary file, false otherwise</returns>
 	public static bool IsBinary(byte[] raw) {
 		return IsBinary(raw, raw.Length);
 	}
 
-	/*
-	 * Determine heuristically whether a byte array represents binary (as
-	 * opposed to text) content.
-	 *
-	 * @param raw
-	 *            the raw file content.
-	 * @param length
-	 *            number of bytes in {@code raw} to evaluate. This should be
-	 *            {@code raw.length} unless {@code raw} was over-allocated by
-	 *            the caller.
-	 * @return true if raw is likely to be a binary file, false otherwise
-	 */
+	/// <summary>
+	/// Determine heuristically whether a byte array represents binary (as
+	/// opposed to text) content.
+	/// </summary>
+	/// <param name="raw">the raw file content.</param>
+	/// <param name="length">
+	/// number of bytes in <c>raw</c> to evaluate. This should be
+	///            <c>raw.length</c> unless <c>raw</c> was over-allocated by
+	///            the caller.
+	/// </param>
+	/// <returns>true if raw is likely to be a binary file, false otherwise</returns>
 	public static bool IsBinary(byte[] raw, int length) {
 		return IsBinary(raw, length, false);
 	}
 
-	/*
-	 * Determine heuristically whether a byte array represents binary (as
-	 * opposed to text) content.
-	 *
-	 * @param raw
-	 *            the raw file content.
-	 * @param length
-	 *            number of bytes in {@code raw} to evaluate. This should be
-	 *            {@code raw.length} unless {@code raw} was over-allocated by
-	 *            the caller.
-	 * @param complete
-	 *            whether {@code raw} contains the whole data
-	 * @return true if raw is likely to be a binary file, false otherwise
-	 * @since 6.0
-	 */
+	/// <summary>
+	/// Determine heuristically whether a byte array represents binary (as
+	/// opposed to text) content.
+	/// </summary>
+	/// <param name="raw">the raw file content.</param>
+	/// <param name="length">
+	/// number of bytes in <c>raw</c> to evaluate. This should be
+	///            <c>raw.length</c> unless <c>raw</c> was over-allocated by
+	///            the caller.
+	/// </param>
+	/// <param name="complete">whether <c>raw</c> contains the whole data</param>
+	/// <returns>true if raw is likely to be a binary file, false otherwise</returns>
 	public static bool IsBinary(byte[] raw, int length, bool complete) {
 		// Similar heuristic as C Git. Differences:
 		// - limited buffer size; may be only the beginning of a large blob
@@ -366,53 +322,48 @@ public class RawText : Sequence {
 		return false;
 	}
 
-	/*
-	 * Determines from the last two bytes read from a source if it looks like
-	 * binary content.
-	 *
-	 * @param curr
-	 *            the last byte, read after {@code prev}
-	 * @param prev
-	 *            the previous byte, read before {@code last}
-	 * @return {@code true} if either byte is NUL, or if prev is CR and curr is
-	 *         not LF, {@code false} otherwise
-	 * @since 6.0
-	 */
+	/// <summary>
+	/// Determines from the last two bytes read from a source if it looks like
+	/// binary content.
+	/// </summary>
+	/// <param name="curr">the last byte, read after <c>prev</c></param>
+	/// <param name="prev">the previous byte, read before <c>last</c></param>
+	/// <returns>
+	/// <c>true</c> if either byte is NUL, or if prev is CR and curr is
+	///         not LF, <c>false</c> otherwise
+	/// </returns>
 	public static bool IsBinary(byte curr, byte prev) {
 		return curr == '\u0000' || (curr != '\n' && prev == '\r') || prev == '\u0000';
 	}
 
-	/*
-	 * Determine heuristically whether a byte array represents text content
-	 * using CR-LF as line separator.
-	 *
-	 * @param raw
-	 *            the raw file content.
-	 * @return {@code true} if raw is likely to be CR-LF delimited text,
-	 *         {@code false} otherwise
-	 * @since 5.3
-	 */
+	/// <summary>
+	/// Determine heuristically whether a byte array represents text content
+	/// using CR-LF as line separator.
+	/// </summary>
+	/// <param name="raw">the raw file content.</param>
+	/// <returns>
+	/// <c>true</c> if raw is likely to be CR-LF delimited text,
+	///         <c>false</c> otherwise
+	/// </returns>
 	public static bool IsCrLfText(byte[] raw) {
 		return IsCrLfText(raw, raw.Length);
 	}
 
-	/*
-	 * Determine heuristically whether the bytes contained in a stream represent
-	 * text content using CR-LF as line separator.
-	 *
-	 * Note: Do not further use this stream after having called this method! The
-	 * stream may not be fully read and will be left at an unknown position
-	 * after consuming an unknown number of bytes. The caller is responsible for
-	 * closing the stream.
-	 *
-	 * @param raw
-	 *            input stream containing the raw file content.
-	 * @return {@code true} if raw is likely to be CR-LF delimited text,
-	 *         {@code false} otherwise
-	 * @throws java.io.IOException
-	 *             if input stream could not be read
-	 * @since 5.3
-	 */
+	/// <summary>
+	/// Determine heuristically whether the bytes contained in a stream represent
+	/// text content using CR-LF as line separator.
+	///
+	/// Note: Do not further use this stream after having called this method! The
+	/// stream may not be fully read and will be left at an unknown position
+	/// after consuming an unknown number of bytes. The caller is responsible for
+	/// closing the stream.
+	/// </summary>
+	/// <param name="raw">input stream containing the raw file content.</param>
+	/// <returns>
+	/// <c>true</c> if raw is likely to be CR-LF delimited text,
+	///         <c>false</c> otherwise
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if input stream could not be read</exception>
 	public static bool IsCrLfText(InputStream raw) {
 		byte[] buffer = new byte[GetBufferSize()];
 		int cnt = 0;
@@ -426,36 +377,31 @@ public class RawText : Sequence {
 		return IsCrLfText(buffer, cnt);
 	}
 
-	/*
-	 * Determine heuristically whether a byte array represents text content
-	 * using CR-LF as line separator.
-	 *
-	 * @param raw
-	 *            the raw file content.
-	 * @param length
-	 *            number of bytes in {@code raw} to evaluate.
-	 * @return {@code true} if raw is likely to be CR-LF delimited text,
-	 *         {@code false} otherwise
-	 * @since 5.3
-	 */
+	/// <summary>
+	/// Determine heuristically whether a byte array represents text content
+	/// using CR-LF as line separator.
+	/// </summary>
+	/// <param name="raw">the raw file content.</param>
+	/// <param name="length">number of bytes in <c>raw</c> to evaluate.</param>
+	/// <returns>
+	/// <c>true</c> if raw is likely to be CR-LF delimited text,
+	///         <c>false</c> otherwise
+	/// </returns>
 	public static bool IsCrLfText(byte[] raw, int length) {
 		return IsCrLfText(raw, length, false);
 	}
 
-	/*
-	 * Determine heuristically whether a byte array represents text content
-	 * using CR-LF as line separator.
-	 *
-	 * @param raw
-	 *            the raw file content.
-	 * @param length
-	 *            number of bytes in {@code raw} to evaluate.
-	 * @return {@code true} if raw is likely to be CR-LF delimited text,
-	 *         {@code false} otherwise
-	 * @param complete
-	 *            whether {@code raw} contains the whole data
-	 * @since 6.0
-	 */
+	/// <summary>
+	/// Determine heuristically whether a byte array represents text content
+	/// using CR-LF as line separator.
+	/// </summary>
+	/// <param name="raw">the raw file content.</param>
+	/// <param name="length">number of bytes in <c>raw</c> to evaluate.</param>
+	/// <returns>
+	/// <c>true</c> if raw is likely to be CR-LF delimited text,
+	///         <c>false</c> otherwise
+	/// </returns>
+	/// <param name="complete">whether <c>raw</c> contains the whole data</param>
 	public static bool IsCrLfText(byte[] raw, int length, bool complete) {
 		bool has_crlf = false;
 		int ptr = -1;
@@ -482,12 +428,8 @@ public class RawText : Sequence {
 		return has_crlf;
 	}
 
-	/*
-	 * Get the line delimiter for the first line.
-	 *
-	 * @since 2.0
-	 * @return the line delimiter or <code>null</code>
-	 */
+	/// <summary>Get the line delimiter for the first line.</summary>
+	/// <value>the line delimiter or <c>null</c></value>
 	public virtual string LineDelimiter {
 		get {
 			if (Size() == 0) {
@@ -506,22 +448,18 @@ public class RawText : Sequence {
 		}
 	}
 
-	/*
-	 * Read a blob object into RawText, or throw BinaryBlobException if the blob
-	 * is binary.
-	 *
-	 * @param ldr
-	 *            the ObjectLoader for the blob
-	 * @param threshold
-	 *            if the blob is larger than this size, it is always assumed to
-	 *            be binary.
-	 * @since 4.10
-	 * @return the RawText representing the blob.
-	 * @throws org.eclipse.jgit.errors.BinaryBlobException
-	 *             if the blob contains binary data.
-	 * @throws java.io.IOException
-	 *             if the input could not be read.
-	 */
+	/// <summary>
+	/// Read a blob object into RawText, or throw BinaryBlobException if the blob
+	/// is binary.
+	/// </summary>
+	/// <param name="ldr">the ObjectLoader for the blob</param>
+	/// <param name="threshold">
+	/// if the blob is larger than this size, it is always assumed to
+	///            be binary.
+	/// </param>
+	/// <returns>the RawText representing the blob.</returns>
+	/// <exception cref="BinaryBlobException">if the blob contains binary data.</exception>
+	/// <exception cref="System.IO.IOException">if the input could not be read.</exception>
 	public static RawText Load(ObjectLoader ldr, int threshold) {
 		long sz = ldr.Size;
 		if (sz > threshold) {

@@ -21,57 +21,48 @@ using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using ObjectReader = NGit.ObjectReader;
 using ProgressMonitor = NGit.ProgressMonitor;
+using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using RevObject = NGit.Revwalk.RevObject;
 using RevTree = NGit.Revwalk.RevTree;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Instance of a specific {@link org.eclipse.jgit.merge.MergeStrategy} for a
- * single {@link org.eclipse.jgit.lib.Repository}.
- */
+/// <summary>
+/// Instance of a specific <see cref="MergeStrategy"/> for a
+/// single <see cref="Repository"/>.
+/// </summary>
 public abstract class Merger {
-	/*
-	 * The repository this merger operates on.
-	 * <p>
-	 * Null if and only if the merger was constructed with {@link
-	 * #Merger(ObjectInserter)}. Callers that want to assume the repo is not null
-	 * (e.g. because of a previous check that the merger is not in-core) may use
-	 * {@link #nonNullRepo()}.
-	 */
+	/// <summary>The repository this merger operates on.</summary>
+	/// <remarks>
+	/// Null if and only if the merger was constructed with <see cref="Merger"/>. Callers that want to assume the repo is not null
+	/// (e.g. because of a previous check that the merger is not in-core) may use
+	/// <see cref="Merger.NonNullRepo"/>.
+	/// </remarks>
 	protected internal readonly global::NGit.Repository db;
 
-	/* Reader to support {@link #walk} and other object loading. */
+	/// <summary>Reader to support <see cref="Merger.walk"/> and other object loading.</summary>
 	protected internal ObjectReader reader;
 
-	/* A RevWalk for computing merge bases, or listing incoming commits. */
+	/// <summary>A RevWalk for computing merge bases, or listing incoming commits.</summary>
 	protected internal RevWalk walk;
 
 	private global::NGit.ObjectInserter inserter;
 
-	/* The original objects supplied in the merge; this can be any tree-ish. */
+	/// <summary>The original objects supplied in the merge; this can be any tree-ish.</summary>
 	protected internal RevObject[] sourceObjects;
 
-	/* If {@link #sourceObjects}[i] is a commit, this is the commit. */
+	/// <summary>If <see cref="Merger.sourceObjects"/>[i] is a commit, this is the commit.</summary>
 	protected internal RevCommit[] sourceCommits;
 
-	/* The trees matching every entry in {@link #sourceObjects}. */
+	/// <summary>The trees matching every entry in <see cref="Merger.sourceObjects"/>.</summary>
 	protected internal RevTree[] sourceTrees;
 
-	/*
-	 * A progress monitor.
-	 *
-	 * @since 4.2
-	 */
+	/// <summary>A progress monitor.</summary>
 	protected internal ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
 
-	/*
-	 * Create a new merge instance for a repository.
-	 *
-	 * @param local
-	 *            the repository this merger will read and write data on.
-	 */
+	/// <summary>Create a new merge instance for a repository.</summary>
+	/// <param name="local">the repository this merger will read and write data on.</param>
 	protected internal Merger(global::NGit.Repository local) {
 		if (local == null) {
 			throw new System.NullReferenceException(JGitText.Get().repositoryIsRequired);
@@ -82,14 +73,11 @@ public abstract class Merger {
 		walk = new RevWalk(reader);
 	}
 
-	/*
-	 * Create a new in-core merge instance from an inserter.
-	 *
-	 * @param oi
-	 *            the inserter to write objects to. Will be closed at the
-	 *            conclusion of {@code merge}, unless {@code flush} is false.
-	 * @since 4.8
-	 */
+	/// <summary>Create a new in-core merge instance from an inserter.</summary>
+	/// <param name="oi">
+	/// the inserter to write objects to. Will be closed at the
+	///            conclusion of <c>merge</c>, unless <c>flush</c> is false.
+	/// </param>
 	protected internal Merger(global::NGit.ObjectInserter oi) {
 		db = null;
 		inserter = oi;
@@ -97,21 +85,13 @@ public abstract class Merger {
 		walk = new RevWalk(reader);
 	}
 
-	/*
-	 * Get the repository this merger operates on.
-	 *
-	 * @return the repository this merger operates on.
-	 */
+	/// <summary>Get the repository this merger operates on.</summary>
+	/// <value>the repository this merger operates on.</value>
 	public virtual global::NGit.Repository Repository => db;
 
-	/*
-	 * Get non-null repository instance
-	 *
-	 * @return non-null repository instance
-	 * @throws java.lang.NullPointerException
-	 *             if the merger was constructed without a repository.
-	 * @since 4.8
-	 */
+	/// <summary>Get non-null repository instance</summary>
+	/// <returns>non-null repository instance</returns>
+	/// <exception cref="System.NullReferenceException">if the merger was constructed without a repository.</exception>
 	protected internal virtual global::NGit.Repository NonNullRepo() {
 		if (db == null) {
 			throw new System.NullReferenceException(JGitText.Get().repositoryIsRequired);
@@ -119,30 +99,18 @@ public abstract class Merger {
 		return db;
 	}
 
-	/*
-	 * Get an object writer to create objects, writing objects to
-	 * {@link #getRepository()}
-	 *
-	 * @return an object writer to create objects, writing objects to
-	 *         {@link #getRepository()} (if a repository was provided).
-	 */
+	/// <summary>
+	/// Get an object writer to create objects, writing objects to
+	/// <see cref="Merger.Repository"/>
+	/// </summary>
+	/// <value>
+	/// an object writer to create objects, writing objects to
+	///         <see cref="Merger.Repository"/> (if a repository was provided).
+	/// </value>
 	public virtual global::NGit.ObjectInserter ObjectInserter {
 		get {
 			return inserter;
 		}
-		/*
-		 * Set the inserter this merger will use to create objects.
-		 * <p>
-		 * If an inserter was already set on this instance (such as by a prior set,
-		 * or a prior call to {@link #getObjectInserter()}), the prior inserter as
-		 * well as the in-progress walk will be released.
-		 *
-		 * @param oi
-		 *            the inserter instance to use. Must be associated with the
-		 *            repository instance returned by {@link #getRepository()} (if a
-		 *            repository was provided). Will be closed at the conclusion of
-		 *            {@code merge}, unless {@code flush} is false.
-		 */
 		set {
 			walk.Close();
 			reader.Close();
@@ -153,53 +121,59 @@ public abstract class Merger {
 		}
 	}
 
-	/*
-	 * Merge together two or more tree-ish objects.
-	 * <p>
-	 * Any tree-ish may be supplied as inputs. Commits and/or tags pointing at
-	 * trees or commits may be passed as input objects.
-	 *
-	 * @param tips
-	 *            source trees to be combined together. The merge base is not
-	 *            included in this set.
-	 * @return true if the merge was completed without conflicts; false if the
-	 *         merge strategy cannot handle this merge or there were conflicts
-	 *         preventing it from automatically resolving all paths.
-	 * @throws IncorrectObjectTypeException
-	 *             one of the input objects is not a commit, but the strategy
-	 *             requires it to be a commit.
-	 * @throws java.io.IOException
-	 *             one or more sources could not be read, or outputs could not
-	 *             be written to the Repository.
-	 */
+	/// <summary>Merge together two or more tree-ish objects.</summary>
+	/// <param name="tips">
+	/// source trees to be combined together. The merge base is not
+	///            included in this set.
+	/// </param>
+	/// <returns>
+	/// true if the merge was completed without conflicts; false if the
+	///         merge strategy cannot handle this merge or there were conflicts
+	///         preventing it from automatically resolving all paths.
+	/// </returns>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// one of the input objects is not a commit, but the strategy
+	///             requires it to be a commit.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">
+	/// one or more sources could not be read, or outputs could not
+	///             be written to the Repository.
+	/// </exception>
+	/// <remarks>
+	/// Any tree-ish may be supplied as inputs. Commits and/or tags pointing at
+	/// trees or commits may be passed as input objects.
+	/// </remarks>
 	public virtual bool Merge(params AnyObjectId[] tips) {
 		return Merge(true, tips);
 	}
 
-	/*
-	 * Merge together two or more tree-ish objects.
-	 * <p>
-	 * Any tree-ish may be supplied as inputs. Commits and/or tags pointing at
-	 * trees or commits may be passed as input objects.
-	 *
-	 * @since 3.5
-	 * @param flush
-	 *            whether to flush and close the underlying object inserter when
-	 *            finished to store any content-merged blobs and virtual merged
-	 *            bases; if false, callers are responsible for flushing.
-	 * @param tips
-	 *            source trees to be combined together. The merge base is not
-	 *            included in this set.
-	 * @return true if the merge was completed without conflicts; false if the
-	 *         merge strategy cannot handle this merge or there were conflicts
-	 *         preventing it from automatically resolving all paths.
-	 * @throws IncorrectObjectTypeException
-	 *             one of the input objects is not a commit, but the strategy
-	 *             requires it to be a commit.
-	 * @throws java.io.IOException
-	 *             one or more sources could not be read, or outputs could not
-	 *             be written to the Repository.
-	 */
+	/// <summary>Merge together two or more tree-ish objects.</summary>
+	/// <param name="flush">
+	/// whether to flush and close the underlying object inserter when
+	///            finished to store any content-merged blobs and virtual merged
+	///            bases; if false, callers are responsible for flushing.
+	/// </param>
+	/// <param name="tips">
+	/// source trees to be combined together. The merge base is not
+	///            included in this set.
+	/// </param>
+	/// <returns>
+	/// true if the merge was completed without conflicts; false if the
+	///         merge strategy cannot handle this merge or there were conflicts
+	///         preventing it from automatically resolving all paths.
+	/// </returns>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// one of the input objects is not a commit, but the strategy
+	///             requires it to be a commit.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">
+	/// one or more sources could not be read, or outputs could not
+	///             be written to the Repository.
+	/// </exception>
+	/// <remarks>
+	/// Any tree-ish may be supplied as inputs. Commits and/or tags pointing at
+	/// trees or commits may be passed as input objects.
+	/// </remarks>
 	public virtual bool Merge(bool flush, params AnyObjectId[] tips) {
 		sourceObjects = new RevObject[tips.Length];
 		for (int i = 0; i < tips.Length; i++) {
@@ -233,29 +207,19 @@ public abstract class Merger {
 		}
 	}
 
-	/*
-	 * Get the ID of the commit that was used as merge base for merging
-	 *
-	 * @return the ID of the commit that was used as merge base for merging, or
-	 *         null if no merge base was used or it was set manually
-	 * @since 3.2
-	 */
+	/// <summary>Get the ID of the commit that was used as merge base for merging</summary>
+	/// <value>
+	/// the ID of the commit that was used as merge base for merging, or
+	///         null if no merge base was used or it was set manually
+	/// </value>
 	public abstract ObjectId BaseCommitId { get; }
 
-	/*
-	 * Return the merge base of two commits.
-	 *
-	 * @param a
-	 *            the first commit in {@link #sourceObjects}.
-	 * @param b
-	 *            the second commit in {@link #sourceObjects}.
-	 * @return the merge base of two commits
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             one of the input objects is not a commit.
-	 * @throws java.io.IOException
-	 *             objects are missing or multiple merge bases were found.
-	 * @since 3.0
-	 */
+	/// <summary>Return the merge base of two commits.</summary>
+	/// <param name="a">the first commit in <see cref="Merger.sourceObjects"/>.</param>
+	/// <param name="b">the second commit in <see cref="Merger.sourceObjects"/>.</param>
+	/// <returns>the merge base of two commits</returns>
+	/// <exception cref="IncorrectObjectTypeException">one of the input objects is not a commit.</exception>
+	/// <exception cref="System.IO.IOException">objects are missing or multiple merge bases were found.</exception>
 	protected internal virtual RevCommit GetBaseCommit(RevCommit a, RevCommit b) {
 		walk.Reset();
 		walk.RevFilter = RevFilter.MERGE_BASE;
@@ -272,55 +236,45 @@ public abstract class Merger {
 		return @base;
 	}
 
-	/*
-	 * Open an iterator over a tree.
-	 *
-	 * @param treeId
-	 *            the tree to scan; must be a tree (not a treeish).
-	 * @return an iterator for the tree.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             the input object is not a tree.
-	 * @throws java.io.IOException
-	 *             the tree object is not found or cannot be read.
-	 */
+	/// <summary>Open an iterator over a tree.</summary>
+	/// <param name="treeId">the tree to scan; must be a tree (not a treeish).</param>
+	/// <returns>an iterator for the tree.</returns>
+	/// <exception cref="IncorrectObjectTypeException">the input object is not a tree.</exception>
+	/// <exception cref="System.IO.IOException">the tree object is not found or cannot be read.</exception>
 	protected internal virtual AbstractTreeIterator OpenTree(AnyObjectId treeId) {
 		return new CanonicalTreeParser(null, reader, treeId);
 	}
 
-	/*
-	 * Execute the merge.
-	 * <p>
-	 * This method is called from {@link #merge(AnyObjectId[])} after the
-	 * {@link #sourceObjects}, {@link #sourceCommits} and {@link #sourceTrees}
-	 * have been populated.
-	 *
-	 * @return true if the merge was completed without conflicts; false if the
-	 *         merge strategy cannot handle this merge or there were conflicts
-	 *         preventing it from automatically resolving all paths.
-	 * @throws IncorrectObjectTypeException
-	 *             one of the input objects is not a commit, but the strategy
-	 *             requires it to be a commit.
-	 * @throws java.io.IOException
-	 *             one or more sources could not be read, or outputs could not
-	 *             be written to the Repository.
-	 */
+	/// <summary>Execute the merge.</summary>
+	/// <returns>
+	/// true if the merge was completed without conflicts; false if the
+	///         merge strategy cannot handle this merge or there were conflicts
+	///         preventing it from automatically resolving all paths.
+	/// </returns>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// one of the input objects is not a commit, but the strategy
+	///             requires it to be a commit.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">
+	/// one or more sources could not be read, or outputs could not
+	///             be written to the Repository.
+	/// </exception>
+	/// <remarks>
+	/// This method is called from <see cref="Merger.Merge"/> after the
+	/// <see cref="Merger.sourceObjects"/>, <see cref="Merger.sourceCommits"/> and <see cref="Merger.sourceTrees"/>
+	/// have been populated.
+	/// </remarks>
 	protected internal abstract bool MergeImpl();
 
-	/*
-	 * Get resulting tree.
-	 *
-	 * @return resulting tree, if {@link #merge(AnyObjectId[])} returned true.
-	 */
+	/// <summary>Get resulting tree.</summary>
+	/// <value>resulting tree, if <see cref="Merger.Merge"/> returned true.</value>
 	public abstract ObjectId ResultTreeId { get; }
 
-	/*
-	 * Set a progress monitor.
-	 *
-	 * @param monitor
-	 *            Monitor to use, can be null to indicate no progress reporting
-	 *            is desired.
-	 * @since 4.2
-	 */
+	/// <summary>Set a progress monitor.</summary>
+	/// <param name="monitor">
+	/// Monitor to use, can be null to indicate no progress reporting
+	///            is desired.
+	/// </param>
 	public virtual void SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
 			this.monitor = NullProgressMonitor.INSTANCE;

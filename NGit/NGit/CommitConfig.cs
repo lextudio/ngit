@@ -17,15 +17,9 @@ using JGitText = NGit.Internal.JGitText;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using StringUtils = NGit.Util.StringUtils;
 
-/*
- * The standard "commit" configuration parameters.
- *
- * @since 5.13
- */
+/// <summary>The standard "commit" configuration parameters.</summary>
 public class CommitConfig {
-	/*
-	 * Key for {@link Config#get(SectionParser)}.
-	 */
+	/// <summary>Key for <see cref="Config.Get"/>.</summary>
 	public static readonly Config.SectionParser<CommitConfig> KEY = new Config.SectionParserLambda<CommitConfig>((a0_) => new CommitConfig(a0_));
 
 	private const string CUT = " ------------------------ >8 ------------------------\n";
@@ -33,39 +27,31 @@ public class CommitConfig {
 	//$NON-NLS-1$
 	private static readonly char[] COMMENT_CHARS = new char[] { '#', ';', '@', '!', '$', '%', '^', '&', '|', ':' };
 
-	/*
-	 * How to clean up commit messages when committing.
-	 *
-	 * @since 6.1
-	 */
+	/// <summary>How to clean up commit messages when committing.</summary>
 	public class CleanupMode : Sharpen.Enum, Config.ConfigEnum {
-		/*
-		 * {@link #WHITESPACE}, additionally remove comment lines.
-		 */
+		/// <summary><see cref="CommitConfig.CleanupMode.WHITESPACE"/>, additionally remove comment lines.</summary>
 		public static readonly CleanupMode STRIP = (CleanupMode)new CleanupMode().Init("STRIP", 0);
 
-		/*
-		 * Remove trailing whitespace and leading and trailing empty lines;
-		 * collapse multiple empty lines to a single one.
-		 */
+		/// <summary>
+		/// Remove trailing whitespace and leading and trailing empty lines;
+		/// collapse multiple empty lines to a single one.
+		/// </summary>
 		public static readonly CleanupMode WHITESPACE = (CleanupMode)new CleanupMode().Init("WHITESPACE", 1);
 
-		/*
-		 * Make no changes.
-		 */
+		/// <summary>Make no changes.</summary>
 		public static readonly CleanupMode VERBATIM = (CleanupMode)new CleanupMode().Init("VERBATIM", 2);
 
-		/*
-		 * Omit everything from the first "scissor" line on, then apply
-		 * {@link #WHITESPACE}.
-		 */
+		/// <summary>
+		/// Omit everything from the first "scissor" line on, then apply
+		/// <see cref="CommitConfig.CleanupMode.WHITESPACE"/>.
+		/// </summary>
 		public static readonly CleanupMode SCISSORS = (CleanupMode)new CleanupMode().Init("SCISSORS", 3);
 
-		/*
-		 * Use {@link #STRIP} for user-edited messages, otherwise
-		 * {@link #WHITESPACE}, unless overridden by a git config setting other
-		 * than DEFAULT.
-		 */
+		/// <summary>
+		/// Use <see cref="CommitConfig.CleanupMode.STRIP"/> for user-edited messages, otherwise
+		/// <see cref="CommitConfig.CleanupMode.WHITESPACE"/>, unless overridden by a git config setting other
+		/// than DEFAULT.
+		/// </summary>
 		public static readonly CleanupMode DEFAULT = (CleanupMode)new CleanupMode().Init("DEFAULT", 4);
 
 		private static readonly CleanupMode[] values_ = { STRIP, WHITESPACE, VERBATIM, SCISSORS, DEFAULT };
@@ -118,43 +104,35 @@ public class CommitConfig {
 		}
 	}
 
-	/*
-	 * Get the path to the commit template as defined in the git
-	 * {@code commit.template} property.
-	 *
-	 * @return the path to commit template or {@code null} if not present.
-	 */
+	/// <summary>
+	/// Get the path to the commit template as defined in the git
+	/// <c>commit.template</c> property.
+	/// </summary>
+	/// <value>the path to commit template or <c>null</c> if not present.</value>
 	public virtual string CommitTemplatePath => commitTemplatePath;
 
-	/*
-	 * Get the encoding of the commit as defined in the git
-	 * {@code i18n.commitEncoding} property.
-	 *
-	 * @return the encoding or {@code null} if not present.
-	 */
+	/// <summary>
+	/// Get the encoding of the commit as defined in the git
+	/// <c>i18n.commitEncoding</c> property.
+	/// </summary>
+	/// <value>the encoding or <c>null</c> if not present.</value>
 	public virtual string CommitEncoding => i18nCommitEncoding;
 
-	/*
-	 * Retrieves the comment character set by git config
-	 * {@code core.commentChar}.
-	 *
-	 * @return the character to use for comments in commit messages
-	 * @since 6.2
-	 */
+	/// <summary>
+	/// Retrieves the comment character set by git config
+	/// <c>core.commentChar</c>.
+	/// </summary>
+	/// <value>the character to use for comments in commit messages</value>
 	public virtual char CommentChar => commentCharacter;
 
-	/*
-	 * Determines the comment character to use for a particular text. If
-	 * {@code core.commentChar} is "auto", tries to determine an unused
-	 * character; if none is found, falls back to '#'. Otherwise returns the
-	 * character given by {@code core.commentChar}.
-	 *
-	 * @param text
-	 *            existing text
-	 *
-	 * @return the character to use
-	 * @since 6.2
-	 */
+	/// <summary>
+	/// Determines the comment character to use for a particular text. If
+	/// <c>core.commentChar</c> is "auto", tries to determine an unused
+	/// character; if none is found, falls back to '#'. Otherwise returns the
+	/// character given by <c>core.commentChar</c>.
+	/// </summary>
+	/// <param name="text">existing text</param>
+	/// <returns>the character to use</returns>
 	public virtual char GetCommentChar(string text) {
 		if (IsAutoCommentChar) {
 			char toUse = DetermineCommentChar(text);
@@ -166,42 +144,40 @@ public class CommitConfig {
 		return CommentChar;
 	}
 
-	/*
-	 * Tells whether the comment character should be determined by choosing a
-	 * character not occurring in a commit message.
-	 *
-	 * @return {@code true} if git config {@code core.commentChar} is "auto"
-	 * @since 6.2
-	 */
+	/// <summary>
+	/// Tells whether the comment character should be determined by choosing a
+	/// character not occurring in a commit message.
+	/// </summary>
+	/// <value><c>true</c> if git config <c>core.commentChar</c> is "auto"</value>
 	public virtual bool IsAutoCommentChar => autoCommentChar;
 
-	/*
-	 * Retrieves the {@link CleanupMode} as given by git config
-	 * {@code commit.cleanup}.
-	 *
-	 * @return the {@link CleanupMode}; {@link CleanupMode#DEFAULT} if the git
-	 *         config is not set
-	 * @since 6.1
-	 */
+	/// <summary>
+	/// Retrieves the <see cref="CommitConfig.CleanupMode"/> as given by git config
+	/// <c>commit.cleanup</c>.
+	/// </summary>
+	/// <returns>
+	/// the <see cref="CommitConfig.CleanupMode"/>; <see cref="CommitConfig.CleanupMode.DEFAULT"/> if the git
+	///         config is not set
+	/// </returns>
 	public virtual CommitConfig.CleanupMode GetCleanupMode() {
 		return cleanupMode;
 	}
 
-	/*
-	 * Computes a non-default {@link CleanupMode} from the given mode and the
-	 * git config.
-	 *
-	 * @param mode
-	 *            {@link CleanupMode} to resolve
-	 * @param defaultStrip
-	 *            if {@code true} return {@link CleanupMode#STRIP} if the git
-	 *            config is also "default", otherwise return
-	 *            {@link CleanupMode#WHITESPACE}
-	 * @return the {@code mode}, if it is not {@link CleanupMode#DEFAULT},
-	 *         otherwise the resolved mode, which is never
-	 *         {@link CleanupMode#DEFAULT}
-	 * @since 6.1
-	 */
+	/// <summary>
+	/// Computes a non-default <see cref="CommitConfig.CleanupMode"/> from the given mode and the
+	/// git config.
+	/// </summary>
+	/// <param name="mode"><see cref="CommitConfig.CleanupMode"/> to resolve</param>
+	/// <param name="defaultStrip">
+	/// if <c>true</c> return <see cref="CommitConfig.CleanupMode.STRIP"/> if the git
+	///            config is also "default", otherwise return
+	///            <see cref="CommitConfig.CleanupMode.WHITESPACE"/>
+	/// </param>
+	/// <returns>
+	/// the <c>mode</c>, if it is not <see cref="CommitConfig.CleanupMode.DEFAULT"/>,
+	///         otherwise the resolved mode, which is never
+	///         <see cref="CommitConfig.CleanupMode.DEFAULT"/>
+	/// </returns>
 	public virtual CommitConfig.CleanupMode Resolve(CommitConfig.CleanupMode mode, bool defaultStrip) {
 		if (CommitConfig.CleanupMode.DEFAULT == mode) {
 			CommitConfig.CleanupMode defaultMode = GetCleanupMode();
@@ -213,23 +189,16 @@ public class CommitConfig {
 		return mode;
 	}
 
-	/*
-	 * Get the content to the commit template as defined in
-	 * {@code commit.template}. If no {@code i18n.commitEncoding} is specified,
-	 * UTF-8 fallback is used.
-	 *
-	 * @param repository
-	 *            to resolve relative path in local git repo config
-	 *
-	 * @return content of the commit template or {@code null} if not present.
-	 * @throws IOException
-	 *             if the template file can not be read
-	 * @throws FileNotFoundException
-	 *             if the template file does not exists
-	 * @throws ConfigInvalidException
-	 *             if a {@code commitEncoding} is specified and is invalid
-	 * @since 6.0
-	 */
+	/// <summary>
+	/// Get the content to the commit template as defined in
+	/// <c>commit.template</c>. If no <c>i18n.commitEncoding</c> is specified,
+	/// UTF-8 fallback is used.
+	/// </summary>
+	/// <param name="repository">to resolve relative path in local git repo config</param>
+	/// <returns>content of the commit template or <c>null</c> if not present.</returns>
+	/// <exception cref="System.IO.IOException">if the template file can not be read</exception>
+	/// <exception cref="System.IO.FileNotFoundException">if the template file does not exists</exception>
+	/// <exception cref="ConfigInvalidException">if a <c>commitEncoding</c> is specified and is invalid</exception>
 	public virtual string GetCommitTemplateContent(Repository repository) {
 		if (commitTemplatePath == null) {
 			return null;
@@ -269,22 +238,18 @@ public class CommitConfig {
 		}
 	}
 
-	/*
-	 * Processes a text according to the given {@link CleanupMode}.
-	 *
-	 * @param text
-	 *            text to process
-	 * @param mode
-	 *            {@link CleanupMode} to use
-	 * @param commentChar
-	 *            comment character (normally {@code #}) to use if {@code mode}
-	 *            is {@link CleanupMode#STRIP} or {@link CleanupMode#SCISSORS}
-	 * @return the processed text
-	 * @throws IllegalArgumentException
-	 *             if {@code mode} is {@link CleanupMode#DEFAULT} (use
-	 *             {@link #resolve(CleanupMode, boolean)} first)
-	 * @since 6.1
-	 */
+	/// <summary>Processes a text according to the given <see cref="CommitConfig.CleanupMode"/>.</summary>
+	/// <param name="text">text to process</param>
+	/// <param name="mode"><see cref="CommitConfig.CleanupMode"/> to use</param>
+	/// <param name="commentChar">
+	/// comment character (normally <c>#</c>) to use if <c>mode</c>
+	///            is <see cref="CommitConfig.CleanupMode.STRIP"/> or <see cref="CommitConfig.CleanupMode.SCISSORS"/>
+	/// </param>
+	/// <returns>the processed text</returns>
+	/// <exception cref="System.ArgumentException">
+	/// if <c>mode</c> is <see cref="CommitConfig.CleanupMode.DEFAULT"/> (use
+	///             <see cref="CommitConfig.Resolve"/> first)
+	/// </exception>
 	public static string CleanText(string text, CommitConfig.CleanupMode mode, char commentChar) {
 		string toProcess = text;
 		bool strip = false;
@@ -356,18 +321,17 @@ public class CommitConfig {
 		return false;
 	}
 
-	/*
-	 * Determines a comment character by choosing one from a limited set of
-	 * 7-bit ASCII characters that do not occur in the given text at the
-	 * beginning of any line. If none can be determined, {@code (char) 0} is
-	 * returned.
-	 *
-	 * @param text
-	 *            to get a comment character for
-	 * @return the comment character, or {@code (char) 0} if none could be
-	 *         determined
-	 * @since 6.2
-	 */
+	/// <summary>
+	/// Determines a comment character by choosing one from a limited set of
+	/// 7-bit ASCII characters that do not occur in the given text at the
+	/// beginning of any line. If none can be determined, <c>(char) 0</c> is
+	/// returned.
+	/// </summary>
+	/// <param name="text">to get a comment character for</param>
+	/// <returns>
+	/// the comment character, or <c>(char) 0</c> if none could be
+	///         determined
+	/// </returns>
 	public static char DetermineCommentChar(string text) {
 		if (StringUtils.IsEmptyOrNull(text)) {
 			return '#';

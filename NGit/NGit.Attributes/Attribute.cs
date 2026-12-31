@@ -11,45 +11,39 @@ namespace NGit.Attributes;
 
 using Sharpen;
 
-/*
- * Represents an attribute.
- * <p>
- * According to the man page, an attribute can have the following states:
- * <ul>
- * <li>Set - represented by
- * {@link org.eclipse.jgit.attributes.Attribute.State#SET}</li>
- * <li>Unset - represented by
- * {@link org.eclipse.jgit.attributes.Attribute.State#UNSET}</li>
- * <li>Set to a value - represented by
- * {@link org.eclipse.jgit.attributes.Attribute.State#CUSTOM}</li>
- * <li>Unspecified - used to revert an attribute . This is crucial in order to
- * mark an attribute as unspecified in the attributes map and thus preventing
- * following (with lower priority) nodes from setting the attribute to a value
- * at all</li>
- * </ul>
- *
- * @since 3.7
- */
+/// <summary>Represents an attribute.</summary>
+/// <remarks>
+/// <para>
+/// According to the man page, an attribute can have the following states:
+/// </para><list type="bullet">
+/// <item><description>Set - represented by
+/// <see cref="Attribute.State.SET"/></description></item>
+/// <item><description>Unset - represented by
+/// <see cref="Attribute.State.UNSET"/></description></item>
+/// <item><description>Set to a value - represented by
+/// <see cref="Attribute.State.CUSTOM"/></description></item>
+/// <item><description>Unspecified - used to revert an attribute . This is crucial in order to
+/// mark an attribute as unspecified in the attributes map and thus preventing
+/// following (with lower priority) nodes from setting the attribute to a value
+/// at all</description></item>
+/// </list>
+/// </remarks>
 public sealed class Attribute {
-	/*
-	 * The attribute value state
-	 * see also https://www.kernel.org/pub/software/scm/git/docs/gitattributes.html
-	 */
+	/// <summary>
+	/// The attribute value state
+	/// see also https://www.kernel.org/pub/software/scm/git/docs/gitattributes.html
+	/// </summary>
 	public class State : Sharpen.Enum {
-		/* the attribute is set */
+		/// <summary>the attribute is set</summary>
 		public static readonly State SET = (State)new State().Init("SET", 0);
 
-		/* the attribute is unset */
+		/// <summary>the attribute is unset</summary>
 		public static readonly State UNSET = (State)new State().Init("UNSET", 1);
 
-		/*
-		 * the attribute appears as if it would not be defined at all
-		 *
-		 * @since 4.2
-		 */
+		/// <summary>the attribute appears as if it would not be defined at all</summary>
 		public static readonly State UNSPECIFIED = (State)new State().Init("UNSPECIFIED", 2);
 
-		/* the attribute is set to a custom value */
+		/// <summary>the attribute is set to a custom value</summary>
 		public static readonly State CUSTOM = (State)new State().Init("CUSTOM", 3);
 
 		private static readonly State[] values_ = { SET, UNSET, UNSPECIFIED, CUSTOM };
@@ -69,18 +63,15 @@ public sealed class Attribute {
 
 	private readonly string value;
 
-	/*
-	 * Creates a new instance
-	 *
-	 * @param key
-	 *            the attribute key. Should not be <code>null</code>.
-	 * @param state
-	 *            the attribute state. It should be either
-	 *            {@link org.eclipse.jgit.attributes.Attribute.State#SET} or
-	 *            {@link org.eclipse.jgit.attributes.Attribute.State#UNSET}. In
-	 *            order to create a custom value attribute prefer the use of
-	 *            {@link #Attribute(String, String)} constructor.
-	 */
+	/// <summary>Creates a new instance</summary>
+	/// <param name="key">the attribute key. Should not be <c>null</c>.</param>
+	/// <param name="state">
+	/// the attribute state. It should be either
+	///            <see cref="Attribute.State.SET"/> or
+	///            <see cref="Attribute.State.UNSET"/>. In
+	///            order to create a custom value attribute prefer the use of
+	///            <see cref="Attribute"/> constructor.
+	/// </param>
 	public Attribute(string key, Attribute.State state) : this(key, state, null) {
 	}
 
@@ -98,14 +89,9 @@ public sealed class Attribute {
 		this.value = value;
 	}
 
-	/*
-	 * Creates a new instance.
-	 *
-	 * @param key
-	 *            the attribute key. Should not be <code>null</code>.
-	 * @param value
-	 *            the custom attribute value
-	 */
+	/// <summary>Creates a new instance.</summary>
+	/// <param name="key">the attribute key. Should not be <c>null</c>.</param>
+	/// <param name="value">the custom attribute value</param>
 	public Attribute(string key, string value) : this(key, Attribute.State.CUSTOM, value) {
 	}
 
@@ -134,27 +120,18 @@ public sealed class Attribute {
 		return true;
 	}
 
-	/*
-	 * Get key
-	 *
-	 * @return the attribute key (never returns <code>null</code>)
-	 */
+	/// <summary>Get key</summary>
+	/// <value>the attribute key (never returns <c>null</c>)</value>
 	public string Key => key;
 
-	/*
-	 * Return the state.
-	 *
-	 * @return the state (never returns <code>null</code>)
-	 */
+	/// <summary>Return the state.</summary>
+	/// <returns>the state (never returns <c>null</c>)</returns>
 	public Attribute.State GetState() {
 		return state;
 	}
 
-	/*
-	 * Get value
-	 *
-	 * @return the attribute value (may be <code>null</code>)
-	 */
+	/// <summary>Get value</summary>
+	/// <value>the attribute value (may be <c>null</c>)</value>
 	public string Value => value;
 
 	public override int GetHashCode() {

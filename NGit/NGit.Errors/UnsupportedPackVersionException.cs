@@ -12,18 +12,10 @@ namespace NGit.Errors;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Thrown when a Pack uses a pack version not supported by JGit.
- *
- * @since 4.5
- */
+/// <summary>Thrown when a Pack uses a pack version not supported by JGit.</summary>
 public class UnsupportedPackVersionException : System.IO.IOException {
-	/*
-	 * Construct an exception.
-	 *
-	 * @param version
-	 *            pack version
-	 */
+	/// <summary>Construct an exception.</summary>
+	/// <param name="version">pack version</param>
 	public UnsupportedPackVersionException(long version) : base(MessageFormat.Format(JGitText.Get().unsupportedPackVersion, Long.ValueOf(version))) {
 	}
 }

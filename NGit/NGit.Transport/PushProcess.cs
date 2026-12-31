@@ -14,6 +14,7 @@ using AbortedByHookException = NGit.Api.Errors.AbortedByHookException;
 using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
+using NotSupportedException = NGit.Errors.NotSupportedException;
 using ObjectId = NGit.ObjectId;
 using PrePushHook = NGit.Hooks.PrePushHook;
 using ProgressMonitor = NGit.ProgressMonitor;
@@ -23,68 +24,58 @@ using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
 using TransportException = NGit.Errors.TransportException;
 
-/*
- * Class performing push operation on remote repository.
- *
- * @see Transport#push(ProgressMonitor, Collection, OutputStream)
- */
+/// <summary>Class performing push operation on remote repository.</summary>
+/// <seealso cref="Transport.Push"/>
 internal class PushProcess {
-	/* Task name for {@link ProgressMonitor} used during opening connection. */
+	/// <summary>Task name for <see cref="ProgressMonitor"/> used during opening connection.</summary>
 	internal static readonly string PROGRESS_OPENING_CONNECTION = JGitText.Get().openingConnection;
 
-	/* Transport used to perform this operation. */
+	/// <summary>Transport used to perform this operation.</summary>
 	private readonly Transport transport;
 
-	/* Push operation connection created to perform this operation */
+	/// <summary>Push operation connection created to perform this operation</summary>
 	private PushConnection connection;
 
-	/* Refs to update on remote side. */
+	/// <summary>Refs to update on remote side.</summary>
 	private readonly Map<string, RemoteRefUpdate> toPush;
 
-	/* Revision walker for checking some updates properties. */
+	/// <summary>Revision walker for checking some updates properties.</summary>
 	private readonly RevWalk walker;
 
-	/* an outputstream to write messages to */
+	/// <summary>an outputstream to write messages to</summary>
 	private readonly OutputStream @out;
 
-	/* A list of option strings associated with this push */
+	/// <summary>A list of option strings associated with this push</summary>
 	private List<string> pushOptions;
 
 	private readonly PrePushHook prePush;
 
-	/*
-	 * Create process for specified transport and refs updates specification.
-	 *
-	 * @param transport
-	 *            transport between remote and local repository, used to create
-	 *            connection.
-	 * @param toPush
-	 *            specification of refs updates (and local tracking branches).
-	 * @param prePush
-	 *            {@link PrePushHook} to run after the remote advertisement has
-	 *            been gotten
-	 * @throws TransportException
-	 *             if a protocol error occurred during push/fetch
-	 */
+	/// <summary>Create process for specified transport and refs updates specification.</summary>
+	/// <param name="transport">
+	/// transport between remote and local repository, used to create
+	///            connection.
+	/// </param>
+	/// <param name="toPush">specification of refs updates (and local tracking branches).</param>
+	/// <param name="prePush">
+	/// <see cref="PrePushHook"/> to run after the remote advertisement has
+	///            been gotten
+	/// </param>
+	/// <exception cref="TransportException">if a protocol error occurred during push/fetch</exception>
 	internal PushProcess(Transport transport, Collection<RemoteRefUpdate> toPush, PrePushHook prePush) : this(transport, toPush, prePush, null) {
 	}
 
-	/*
-	 * Create process for specified transport and refs updates specification.
-	 *
-	 * @param transport
-	 *            transport between remote and local repository, used to create
-	 *            connection.
-	 * @param toPush
-	 *            specification of refs updates (and local tracking branches).
-	 * @param prePush
-	 *            {@link PrePushHook} to run after the remote advertisement has
-	 *            been gotten
-	 * @param out
-	 *            OutputStream to write messages to
-	 * @throws TransportException
-	 *             if a protocol error occurred during push/fetch
-	 */
+	/// <summary>Create process for specified transport and refs updates specification.</summary>
+	/// <param name="transport">
+	/// transport between remote and local repository, used to create
+	///            connection.
+	/// </param>
+	/// <param name="toPush">specification of refs updates (and local tracking branches).</param>
+	/// <param name="prePush">
+	/// <see cref="PrePushHook"/> to run after the remote advertisement has
+	///            been gotten
+	/// </param>
+	/// <param name="out">OutputStream to write messages to</param>
+	/// <exception cref="TransportException">if a protocol error occurred during push/fetch</exception>
 	internal PushProcess(Transport transport, Collection<RemoteRefUpdate> toPush, PrePushHook prePush, OutputStream @out) {
 		this.walker = new RevWalk(transport.local);
 		this.transport = transport;
@@ -99,22 +90,21 @@ internal class PushProcess {
 		}
 	}
 
-	/*
-	 * Perform push operation between local and remote repository - set remote
-	 * refs appropriately, send needed objects and update local tracking refs.
-	 * <p>
-	 * When {@link Transport#isDryRun()} is true, result of this operation is
-	 * just estimation of real operation result, no real action is performed.
-	 *
-	 * @param monitor
-	 *            progress monitor used for feedback about operation.
-	 * @return result of push operation with complete status description.
-	 * @throws NotSupportedException
-	 *             when push operation is not supported by provided transport.
-	 * @throws TransportException
-	 *             when some error occurred during operation, like I/O, protocol
-	 *             error, or local database consistency error.
-	 */
+	/// <summary>
+	/// Perform push operation between local and remote repository - set remote
+	/// refs appropriately, send needed objects and update local tracking refs.
+	/// </summary>
+	/// <param name="monitor">progress monitor used for feedback about operation.</param>
+	/// <returns>result of push operation with complete status description.</returns>
+	/// <exception cref="NotSupportedException">when push operation is not supported by provided transport.</exception>
+	/// <exception cref="TransportException">
+	/// when some error occurred during operation, like I/O, protocol
+	///             error, or local database consistency error.
+	/// </exception>
+	/// <remarks>
+	/// When <see cref="Transport.IsDryRun"/> is true, result of this operation is
+	/// just estimation of real operation result, no real action is performed.
+	/// </remarks>
 	internal virtual PushResult Execute(ProgressMonitor monitor) {
 		try {
 			monitor.BeginTask(PROGRESS_OPENING_CONNECTION, ProgressMonitor.UNKNOWN);
@@ -241,24 +231,22 @@ internal class PushProcess {
 		return result;
 	}
 
-	/*
-	 * Determines whether an update from {@code oldOid} to {@code newOid} is a
-	 * fast-forward update:
-	 * <ul>
-	 * <li>both old and new must be commits, AND</li>
-	 * <li>both of them must be known to us and exist in the repository,
-	 * AND</li>
-	 * <li>the old commit must be an ancestor of the new commit.</li>
-	 * </ul>
-	 *
-	 * @param oldOid
-	 *            {@link ObjectId} of the old commit
-	 * @param newOid
-	 *            {@link ObjectId} of the new commit
-	 * @return {@code true} if the update fast-forwards, {@code false} otherwise
-	 * @throws TransportException
-	 *             if a protocol error occurred during push/fetch
-	 */
+	/// <summary>
+	/// Determines whether an update from <c>oldOid</c> to <c>newOid</c> is a
+	/// fast-forward update:
+	/// </summary>
+	/// <param name="oldOid"><see cref="ObjectId"/> of the old commit</param>
+	/// <param name="newOid"><see cref="ObjectId"/> of the new commit</param>
+	/// <returns><c>true</c> if the update fast-forwards, <c>false</c> otherwise</returns>
+	/// <exception cref="TransportException">if a protocol error occurred during push/fetch</exception>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>both old and new must be commits, AND</description></item>
+	/// <item><description>both of them must be known to us and exist in the repository,
+	/// AND</description></item>
+	/// <item><description>the old commit must be an ancestor of the new commit.</description></item>
+	/// </list>
+	/// </remarks>
 	private bool IsFastForward(ObjectId oldOid, ObjectId newOid) {
 		try {
 			RevObject oldRev = walker.ParseAny(oldOid);
@@ -276,15 +264,13 @@ internal class PushProcess {
 		return true;
 	}
 
-	/*
-	 * Expands all placeholder {@link RemoteRefUpdate}s for "matching"
-	 * {@link RefSpec}s ":" in {@link #toPush} and returns the resulting map in
-	 * which the placeholders have been replaced by their expansion.
-	 *
-	 * @return a new map of {@link RemoteRefUpdate}s keyed by remote name
-	 * @throws TransportException
-	 *             if the expansion results in duplicate updates
-	 */
+	/// <summary>
+	/// Expands all placeholder <see cref="RemoteRefUpdate"/>s for "matching"
+	/// <see cref="RefSpec"/>s ":" in <c>toPush</c> and returns the resulting map in
+	/// which the placeholders have been replaced by their expansion.
+	/// </summary>
+	/// <returns>a new map of <see cref="RemoteRefUpdate"/>s keyed by remote name</returns>
+	/// <exception cref="TransportException">if the expansion results in duplicate updates</exception>
 	private Map<string, RemoteRefUpdate> ExpandMatching() {
 		Map<string, RemoteRefUpdate> result = new LinkedHashMap<string, RemoteRefUpdate>();
 		bool hadMatch = false;
@@ -304,20 +290,17 @@ internal class PushProcess {
 		return result;
 	}
 
-	/*
-	 * Expands the placeholder {@link RemoteRefUpdate} {@code match} for a
-	 * "matching" {@link RefSpec} ":" or "+:" and puts the expansion into the
-	 * given map {@code updates}.
-	 *
-	 * @param updates
-	 *            map to put the expansion in
-	 * @param match
-	 *            the placeholder {@link RemoteRefUpdate} to expand
-	 *
-	 * @throws TransportException
-	 *             if the expansion results in duplicate updates, or the local
-	 *             branches cannot be determined
-	 */
+	/// <summary>
+	/// Expands the placeholder <see cref="RemoteRefUpdate"/> <c>match</c> for a
+	/// "matching" <see cref="RefSpec"/> ":" or "+:" and puts the expansion into the
+	/// given map <c>updates</c>.
+	/// </summary>
+	/// <param name="updates">map to put the expansion in</param>
+	/// <param name="match">the placeholder <see cref="RemoteRefUpdate"/> to expand</param>
+	/// <exception cref="TransportException">
+	/// if the expansion results in duplicate updates, or the local
+	///             branches cannot be determined
+	/// </exception>
 	private void ExpandMatching(Map<string, RemoteRefUpdate> updates, RemoteRefUpdate match) {
 		try {
 			Map<string, Ref> advertisement = connection.RefsMap;
@@ -387,11 +370,7 @@ internal class PushProcess {
 		}
 	}
 
-	/*
-	 * Gets the list of option strings associated with this push.
-	 *
-	 * @return pushOptions
-	 * @since 4.5
-	 */
+	/// <summary>Gets the list of option strings associated with this push.</summary>
+	/// <value>pushOptions</value>
 	public virtual List<string> PushOptions => pushOptions;
 }

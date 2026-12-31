@@ -12,9 +12,7 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * Creates zlib based inflaters as necessary for object decompression.
- */
+/// <summary>Creates zlib based inflaters as necessary for object decompression.</summary>
 public class InflaterCache {
 	private const int SZ = 4;
 
@@ -22,14 +20,12 @@ public class InflaterCache {
 
 	private static int openInflaterCount;
 
-	/*
-	 * Obtain an Inflater for decompression.
-	 * <p>
-	 * Inflaters obtained through this cache should be returned (if possible) by
-	 * {@link #release(Inflater)} to avoid garbage collection and reallocation.
-	 *
-	 * @return an available inflater. Never null.
-	 */
+	/// <summary>Obtain an Inflater for decompression.</summary>
+	/// <returns>an available inflater. Never null.</returns>
+	/// <remarks>
+	/// Inflaters obtained through this cache should be returned (if possible) by
+	/// <see cref="InflaterCache.Release"/> to avoid garbage collection and reallocation.
+	/// </remarks>
 	public static Inflater Get() {
 		Inflater r = GetImpl();
 		return r != null ? r : new Inflater(false);
@@ -46,13 +42,11 @@ public class InflaterCache {
 		}
 	}
 
-	/*
-	 * Release an inflater previously obtained from this cache.
-	 *
-	 * @param i
-	 *            the inflater to return. May be null, in which case this method
-	 *            does nothing.
-	 */
+	/// <summary>Release an inflater previously obtained from this cache.</summary>
+	/// <param name="i">
+	/// the inflater to return. May be null, in which case this method
+	///            does nothing.
+	/// </param>
 	public static void Release(Inflater i) {
 		if (i != null) {
 			i.Reset();

@@ -11,25 +11,23 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * This exception will be thrown when a translation bundle loading
- * fails.
- */
+/// <summary>
+/// This exception will be thrown when a translation bundle loading
+/// fails.
+/// </summary>
 public class TranslationBundleLoadingException : TranslationBundleException {
-	/*
-	 * Construct a
-	 * {@link org.eclipse.jgit.errors.TranslationBundleLoadingException} for the
-	 * specified bundle class and locale.
-	 *
-	 * @param bundleClass
-	 *            the bundle class for which the loading failed
-	 * @param locale
-	 *            the locale for which the loading failed
-	 * @param cause
-	 *            the original exception thrown from the
-	 *            {@link java.util.ResourceBundle#getBundle(String, Locale)}
-	 *            method.
-	 */
+	/// <summary>
+	/// Construct a
+	/// <see cref="TranslationBundleLoadingException"/> for the
+	/// specified bundle class and locale.
+	/// </summary>
+	/// <param name="bundleClass">the bundle class for which the loading failed</param>
+	/// <param name="locale">the locale for which the loading failed</param>
+	/// <param name="cause">
+	/// the original exception thrown from the
+	///            <c>java.util.ResourceBundle.getBundle(String, Locale)</c>
+	///            method.
+	/// </param>
 	public TranslationBundleLoadingException(System.Type bundleClass, global::Sharpen.Locale locale, System.Exception cause) : base("Loading of translation bundle failed for [" + bundleClass.GetName() + ", " + locale.ToString() + "]", bundleClass, locale, cause) {
 		//$NON-NLS-1$
 		//$NON-NLS-1$ //$NON-NLS-2$

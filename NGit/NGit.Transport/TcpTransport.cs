@@ -14,32 +14,29 @@ namespace NGit.Transport;
 using Sharpen;
 using Repository = NGit.Repository;
 
-/*
- * The base class for transports based on TCP sockets. This class
- * holds settings common for all TCP based transports.
- */
+/// <summary>
+/// The base class for transports based on TCP sockets. This class
+/// holds settings common for all TCP based transports.
+/// </summary>
 public abstract class TcpTransport : Transport {
-	/*
-	 * Create a new transport instance.
-	 *
-	 * @param local
-	 *            the repository this instance will fetch into, or push out of.
-	 *            This must be the repository passed to
-	 *            {@link #open(Repository, URIish)}.
-	 * @param uri
-	 *            the URI used to access the remote repository. This must be the
-	 *            URI passed to {@link #open(Repository, URIish)}.
-	 */
+	/// <summary>Create a new transport instance.</summary>
+	/// <param name="local">
+	/// the repository this instance will fetch into, or push out of.
+	///            This must be the repository passed to
+	///            <see cref="Transport.Open"/>.
+	/// </param>
+	/// <param name="uri">
+	/// the URI used to access the remote repository. This must be the
+	///            URI passed to <see cref="Transport.Open"/>.
+	/// </param>
 	protected internal TcpTransport(Repository local, URIish uri) : base(local, uri) {
 	}
 
-	/*
-	 * Create a new transport instance without a local repository.
-	 *
-	 * @param uri the URI used to access the remote repository. This must be the
-	 *            URI passed to {@link #open(URIish)}.
-	 * @since 3.5
-	 */
+	/// <summary>Create a new transport instance without a local repository.</summary>
+	/// <param name="uri">
+	/// the URI used to access the remote repository. This must be the
+	///            URI passed to <see cref="Transport.Open"/>.
+	/// </param>
 	protected internal TcpTransport(URIish uri) : base(uri) {
 	}
 }

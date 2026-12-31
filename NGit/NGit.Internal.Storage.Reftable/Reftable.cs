@@ -16,17 +16,11 @@ using Ref = NGit.Ref;
 using RefDatabase = NGit.RefDatabase;
 using SymbolicRef = NGit.SymbolicRef;
 
-/*
- * Abstract table of references.
- */
+/// <summary>Abstract table of references.</summary>
 public abstract class Reftable {
-	/*
-	 * References to convert into a reftable
-	 *
-	 * @param refs
-	 *            references to convert into a reftable; may be empty.
-	 * @return a reader for the supplied references.
-	 */
+	/// <summary>References to convert into a reftable</summary>
+	/// <param name="refs">references to convert into a reftable; may be empty.</param>
+	/// <returns>a reader for the supplied references.</returns>
 	public static Reftable From(Collection<Ref> refs) {
 		try {
 			ReftableConfig cfg = new ReftableConfig();
@@ -41,147 +35,106 @@ public abstract class Reftable {
 		}
 	}
 
-	/* {@code true} if deletions should be included in results. */
+	/// <summary><c>true</c> if deletions should be included in results.</summary>
 	protected internal bool includeDeletes;
 
-	/*
-	 * Whether deleted references will be returned.
-	 *
-	 * @param deletes
-	 *            if {@code true} deleted references will be returned. If
-	 *            {@code false} (default behavior), deleted references will be
-	 *            skipped, and not returned.
-	 */
+	/// <summary>Whether deleted references will be returned.</summary>
+	/// <param name="deletes">
+	/// if <c>true</c> deleted references will be returned. If
+	///            <c>false</c> (default behavior), deleted references will be
+	///            skipped, and not returned.
+	/// </param>
 	public virtual void SetIncludeDeletes(bool deletes) {
 		includeDeletes = deletes;
 	}
 
-	/*
-	 * Get the maximum update index for ref entries that appear in this
-	 * reftable.
-	 *
-	 * @return the maximum update index for ref entries that appear in this
-	 *         reftable.
-	 * @throws java.io.IOException
-	 *             file cannot be read.
-	 */
+	/// <summary>
+	/// Get the maximum update index for ref entries that appear in this
+	/// reftable.
+	/// </summary>
+	/// <returns>
+	/// the maximum update index for ref entries that appear in this
+	///         reftable.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">file cannot be read.</exception>
 	public abstract long MaxUpdateIndex();
 
-	/*
-	 * Get the minimum update index for ref entries that appear in this
-	 * reftable.
-	 *
-	 * @return the minimum update index for ref entries that appear in this
-	 *         reftable.
-	 * @throws java.io.IOException
-	 *             file cannot be read.
-	 */
+	/// <summary>
+	/// Get the minimum update index for ref entries that appear in this
+	/// reftable.
+	/// </summary>
+	/// <returns>
+	/// the minimum update index for ref entries that appear in this
+	///         reftable.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">file cannot be read.</exception>
 	public abstract long MinUpdateIndex();
 
-	/*
-	 * Seek to the first reference, to iterate in order.
-	 *
-	 * @return cursor to iterate.
-	 * @throws java.io.IOException
-	 *             if references cannot be read.
-	 */
+	/// <summary>Seek to the first reference, to iterate in order.</summary>
+	/// <returns>cursor to iterate.</returns>
+	/// <exception cref="System.IO.IOException">if references cannot be read.</exception>
 	public abstract RefCursor AllRefs();
 
-	/*
-	 * Seek to a reference.
-	 * <p>
-	 * This method will seek to the reference {@code refName}. If present, the
-	 * returned cursor will iterate exactly one entry. If not found, an empty
-	 * cursor is returned.
-	 *
-	 * @param refName
-	 *            reference name.
-	 * @return cursor to iterate; empty cursor if no references match.
-	 * @throws java.io.IOException
-	 *             if references cannot be read.
-	 */
+	/// <summary>Seek to a reference.</summary>
+	/// <param name="refName">reference name.</param>
+	/// <returns>cursor to iterate; empty cursor if no references match.</returns>
+	/// <exception cref="System.IO.IOException">if references cannot be read.</exception>
+	/// <remarks>
+	/// This method will seek to the reference <c>refName</c>. If present, the
+	/// returned cursor will iterate exactly one entry. If not found, an empty
+	/// cursor is returned.
+	/// </remarks>
 	public abstract RefCursor SeekRef(string refName);
 
-	/*
-	 * Seek references with prefix.
-	 * <p>
-	 * The method will seek all the references starting with {@code prefix} as a
-	 * prefix. If no references start with this prefix, an empty cursor is
-	 * returned.
-	 *
-	 * @param prefix
-	 *            prefix to find.
-	 * @return cursor to iterate; empty cursor if no references match.
-	 * @throws java.io.IOException
-	 *             if references cannot be read.
-	 */
+	/// <summary>Seek references with prefix.</summary>
+	/// <param name="prefix">prefix to find.</param>
+	/// <returns>cursor to iterate; empty cursor if no references match.</returns>
+	/// <exception cref="System.IO.IOException">if references cannot be read.</exception>
+	/// <remarks>
+	/// The method will seek all the references starting with <c>prefix</c> as a
+	/// prefix. If no references start with this prefix, an empty cursor is
+	/// returned.
+	/// </remarks>
 	public abstract RefCursor SeekRefsWithPrefix(string prefix);
 
-	/*
-	 * Match references pointing to a specific object.
-	 *
-	 * @param id
-	 *            object to find.
-	 * @return cursor to iterate; empty cursor if no references match.
-	 * @throws java.io.IOException
-	 *             if references cannot be read.
-	 */
+	/// <summary>Match references pointing to a specific object.</summary>
+	/// <param name="id">object to find.</param>
+	/// <returns>cursor to iterate; empty cursor if no references match.</returns>
+	/// <exception cref="System.IO.IOException">if references cannot be read.</exception>
 	public abstract RefCursor ByObjectId(AnyObjectId id);
 
-	/*
-	 * Whether this reftable can do a fast SHA1 =&gt; ref lookup
-	 *
-	 * @return whether this reftable can do a fast SHA1 =&gt; ref lookup.
-	 * @throws IOException
-	 *             on I/O problems.
-	 */
+	/// <summary>Whether this reftable can do a fast SHA1 =&gt; ref lookup</summary>
+	/// <returns>whether this reftable can do a fast SHA1 =&gt; ref lookup.</returns>
+	/// <exception cref="System.IO.IOException">on I/O problems.</exception>
 	public abstract bool HasObjectMap();
 
-	/*
-	 * Seek reader to read log records.
-	 *
-	 * @return cursor to iterate; empty cursor if no logs are present.
-	 * @throws java.io.IOException
-	 *             if logs cannot be read.
-	 */
+	/// <summary>Seek reader to read log records.</summary>
+	/// <returns>cursor to iterate; empty cursor if no logs are present.</returns>
+	/// <exception cref="System.IO.IOException">if logs cannot be read.</exception>
 	public abstract LogCursor AllLogs();
 
-	/*
-	 * Read a single reference's log.
-	 *
-	 * @param refName
-	 *            exact name of the reference whose log to read.
-	 * @return cursor to iterate; empty cursor if no logs match.
-	 * @throws java.io.IOException
-	 *             if logs cannot be read.
-	 */
+	/// <summary>Read a single reference's log.</summary>
+	/// <param name="refName">exact name of the reference whose log to read.</param>
+	/// <returns>cursor to iterate; empty cursor if no logs match.</returns>
+	/// <exception cref="System.IO.IOException">if logs cannot be read.</exception>
 	public virtual LogCursor SeekLog(string refName) {
 		return SeekLog(refName, Long.MAX_VALUE);
 	}
 
-	/*
-	 * Seek to an update index in a reference's log.
-	 *
-	 * @param refName
-	 *            exact name of the reference whose log to read.
-	 * @param updateIndex
-	 *            most recent index to return first in the log cursor. Log
-	 *            records at or before {@code updateIndex} will be returned.
-	 * @return cursor to iterate; empty cursor if no logs match.
-	 * @throws java.io.IOException
-	 *             if logs cannot be read.
-	 */
+	/// <summary>Seek to an update index in a reference's log.</summary>
+	/// <param name="refName">exact name of the reference whose log to read.</param>
+	/// <param name="updateIndex">
+	/// most recent index to return first in the log cursor. Log
+	///            records at or before <c>updateIndex</c> will be returned.
+	/// </param>
+	/// <returns>cursor to iterate; empty cursor if no logs match.</returns>
+	/// <exception cref="System.IO.IOException">if logs cannot be read.</exception>
 	public abstract LogCursor SeekLog(string refName, long updateIndex);
 
-	/*
-	 * Lookup a reference, or null if not found.
-	 *
-	 * @param refName
-	 *            reference name to find.
-	 * @return the reference, or {@code null} if not found.
-	 * @throws java.io.IOException
-	 *             if references cannot be read.
-	 */
+	/// <summary>Lookup a reference, or null if not found.</summary>
+	/// <param name="refName">reference name to find.</param>
+	/// <returns>the reference, or <c>null</c> if not found.</returns>
+	/// <exception cref="System.IO.IOException">if references cannot be read.</exception>
 	public virtual Ref ExactRef(string refName) {
 		using (RefCursor rc = SeekRef(refName))
 		{
@@ -189,15 +142,10 @@ public abstract class Reftable {
 		}
 	}
 
-	/*
-	 * Test if a reference exists.
-	 *
-	 * @param refName
-	 *            reference name or subtree to find.
-	 * @return {@code true} if the reference exists.
-	 * @throws java.io.IOException
-	 *             if references cannot be read.
-	 */
+	/// <summary>Test if a reference exists.</summary>
+	/// <param name="refName">reference name or subtree to find.</param>
+	/// <returns><c>true</c> if the reference exists.</returns>
+	/// <exception cref="System.IO.IOException">if references cannot be read.</exception>
 	public virtual bool HasRef(string refName) {
 		using (RefCursor rc = SeekRef(refName))
 		{
@@ -205,15 +153,10 @@ public abstract class Reftable {
 		}
 	}
 
-	/*
-	 * Test if any reference starts with {@code prefix} as a prefix.
-	 *
-	 * @param prefix
-	 *            prefix to find.
-	 * @return {@code true} if at least one reference exists with prefix.
-	 * @throws java.io.IOException
-	 *             if references cannot be read.
-	 */
+	/// <summary>Test if any reference starts with <c>prefix</c> as a prefix.</summary>
+	/// <param name="prefix">prefix to find.</param>
+	/// <returns><c>true</c> if at least one reference exists with prefix.</returns>
+	/// <exception cref="System.IO.IOException">if references cannot be read.</exception>
 	public virtual bool HasRefsWithPrefix(string prefix) {
 		using (RefCursor rc = SeekRefsWithPrefix(prefix))
 		{
@@ -221,16 +164,13 @@ public abstract class Reftable {
 		}
 	}
 
-	/*
-	 * Test if any reference directly refers to the object.
-	 *
-	 * @param id
-	 *            ObjectId to find.
-	 * @return {@code true} if any reference exists directly referencing
-	 *         {@code id}, or a annotated tag that peels to {@code id}.
-	 * @throws java.io.IOException
-	 *             if references cannot be read.
-	 */
+	/// <summary>Test if any reference directly refers to the object.</summary>
+	/// <param name="id">ObjectId to find.</param>
+	/// <returns>
+	/// <c>true</c> if any reference exists directly referencing
+	///         <c>id</c>, or a annotated tag that peels to <c>id</c>.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if references cannot be read.</exception>
 	public virtual bool HasId(AnyObjectId id) {
 		using (RefCursor rc = ByObjectId(id))
 		{
@@ -238,15 +178,10 @@ public abstract class Reftable {
 		}
 	}
 
-	/*
-	 * Resolve a symbolic reference to populate its value.
-	 *
-	 * @param symref
-	 *            reference to resolve.
-	 * @return resolved {@code symref}, or {@code null}.
-	 * @throws java.io.IOException
-	 *             if references cannot be read.
-	 */
+	/// <summary>Resolve a symbolic reference to populate its value.</summary>
+	/// <param name="symref">reference to resolve.</param>
+	/// <returns>resolved <c>symref</c>, or <c>null</c>.</returns>
+	/// <exception cref="System.IO.IOException">if references cannot be read.</exception>
 	public virtual Ref Resolve(Ref symref) {
 		return Resolve(symref, 0);
 	}

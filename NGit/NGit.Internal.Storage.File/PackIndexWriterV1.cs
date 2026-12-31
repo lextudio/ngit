@@ -15,12 +15,9 @@ using JGitText = NGit.Internal.JGitText;
 using NB = NGit.Util.NB;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 
-/*
- * Creates the version 1 (old style) pack table of contents files.
- *
- * @see BasePackIndexWriter
- * @see PackIndexV1
- */
+/// <summary>Creates the version 1 (old style) pack table of contents files.</summary>
+/// <seealso cref="BasePackIndexWriter"/>
+/// <seealso cref="PackIndexV1"/>
 internal class PackIndexWriterV1 : BasePackIndexWriter {
 	internal static bool CanStore(PackedObjectInfo oe) {
 		// We are limited to 4 GB per pack as offset is 32 bit unsigned int.

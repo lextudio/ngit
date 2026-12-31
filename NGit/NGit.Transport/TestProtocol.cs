@@ -14,24 +14,21 @@ using JGitText = NGit.Internal.JGitText;
 using NotSupportedException = NGit.Errors.NotSupportedException;
 using Repository = NGit.Repository;
 
-/*
- * Protocol for transport between manually-specified repositories in tests.
- * <p>
- * Remote repositories are registered using
- * {@link #register(Object, Repository)}, after which they can be accessed using
- * the returned URI. As this class provides both the client side (the protocol)
- * and the server side, the caller is responsible for setting up and passing the
- * connection context, whatever form that may take.
- * <p>
- * Unlike the other built-in protocols, which are automatically-registered
- * singletons, callers are expected to register/unregister specific protocol
- * instances on demand with
- * {@link org.eclipse.jgit.transport.Transport#register(TransportProtocol)}.
- *
- * @param <C>
- *            the connection type
- * @since 4.0
- */
+/// <summary>Protocol for transport between manually-specified repositories in tests.</summary>
+/// <typeparam name="C">the connection type</typeparam>
+/// <remarks>
+/// <para>
+/// Remote repositories are registered using
+/// <see cref="TestProtocol{C}.Register"/>, after which they can be accessed using
+/// the returned URI. As this class provides both the client side (the protocol)
+/// and the server side, the caller is responsible for setting up and passing the
+/// connection context, whatever form that may take.
+/// </para><para>
+/// Unlike the other built-in protocols, which are automatically-registered
+/// singletons, callers are expected to register/unregister specific protocol
+/// instances on demand with
+/// <see cref="Transport.Register"/>.</para>
+/// </remarks>
 public class TestProtocol<C> : TransportProtocol {
 	internal class Handle {
 		internal readonly C req;
@@ -53,18 +50,17 @@ public class TestProtocol<C> : TransportProtocol {
 
 	internal readonly HashMap<URIish, TestProtocol<C>.Handle> handles;
 
-	/*
-	 * Constructor for TestProtocol.
-	 *
-	 * @param uploadPackFactory
-	 *            factory for creating
-	 *            {@link org.eclipse.jgit.transport.UploadPack} used by all
-	 *            connections from this protocol instance.
-	 * @param receivePackFactory
-	 *            factory for creating
-	 *            {@link org.eclipse.jgit.transport.ReceivePack} used by all
-	 *            connections from this protocol instance.
-	 */
+	/// <summary>Constructor for TestProtocol.</summary>
+	/// <param name="uploadPackFactory">
+	/// factory for creating
+	///            <see cref="UploadPack"/> used by all
+	///            connections from this protocol instance.
+	/// </param>
+	/// <param name="receivePackFactory">
+	/// factory for creating
+	///            <see cref="ReceivePack"/> used by all
+	///            connections from this protocol instance.
+	/// </param>
 	public TestProtocol(global::NGit.Transport.Resolver.UploadPackFactory<C> uploadPackFactory, global::NGit.Transport.Resolver.ReceivePackFactory<C> receivePackFactory) {
 		this.uploadPackFactory = uploadPackFactory;
 		this.receivePackFactory = receivePackFactory;
@@ -87,19 +83,18 @@ public class TestProtocol<C> : TransportProtocol {
 
 	public override Set<TransportProtocol.URIishField> OptionalFields => Collections.EmptySet<TransportProtocol.URIishField>();
 
-	/*
-	 * Register a repository connection over the internal test protocol.
-	 *
-	 * @param req
-	 *            connection context. This instance is reused for all connections
-	 *            made using this protocol; if it is stateful and usable only for
-	 *            one connection, the same repository should be registered
-	 *            multiple times.
-	 * @param remote
-	 *            remote repository to connect to.
-	 * @return a URI that can be used to connect to this repository for both fetch
-	 *         and push.
-	 */
+	/// <summary>Register a repository connection over the internal test protocol.</summary>
+	/// <param name="req">
+	/// connection context. This instance is reused for all connections
+	///            made using this protocol; if it is stateful and usable only for
+	///            one connection, the same repository should be registered
+	///            multiple times.
+	/// </param>
+	/// <param name="remote">remote repository to connect to.</param>
+	/// <returns>
+	/// a URI that can be used to connect to this repository for both fetch
+	///         and push.
+	/// </returns>
 	public virtual URIish Register(C req, Repository remote) {
 		lock (this) {
 			URIish uri;

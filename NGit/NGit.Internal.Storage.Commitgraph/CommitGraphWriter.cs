@@ -23,11 +23,7 @@ using RevWalk = NGit.Revwalk.RevWalk;
 using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Writes a commit-graph formatted file.
- *
- * @since 6.5
- */
+/// <summary>Writes a commit-graph formatted file.</summary>
 public class CommitGraphWriter {
 	private const int COMMIT_GRAPH_VERSION_GENERATED = 1;
 
@@ -47,42 +43,29 @@ public class CommitGraphWriter {
 
 	private readonly bool generateChangedPathFilters;
 
-	/*
-	 * Create commit-graph writer for these commits.
-	 *
-	 * @param graphCommits
-	 *            the commits which will be writen to the commit-graph.
-	 */
+	/// <summary>Create commit-graph writer for these commits.</summary>
+	/// <param name="graphCommits">the commits which will be writen to the commit-graph.</param>
 	public CommitGraphWriter(GraphCommits graphCommits) : this(graphCommits, false) {
 	}
 
-	/*
-	 * Create commit-graph writer for these commits.
-	 *
-	 * @param graphCommits
-	 *            the commits which will be writen to the commit-graph.
-	 * @param generateChangedPathFilters
-	 *            whether changed path filters are generated
-	 */
+	/// <summary>Create commit-graph writer for these commits.</summary>
+	/// <param name="graphCommits">the commits which will be writen to the commit-graph.</param>
+	/// <param name="generateChangedPathFilters">whether changed path filters are generated</param>
 	public CommitGraphWriter(GraphCommits graphCommits, bool generateChangedPathFilters) {
 		this.graphCommits = graphCommits;
 		this.hashsz = Constants.OBJECT_ID_LENGTH;
 		this.generateChangedPathFilters = generateChangedPathFilters;
 	}
 
-	/*
-	 * Write commit-graph to the supplied stream.
-	 *
-	 * @param monitor
-	 *            progress monitor to report the number of items written.
-	 * @param commitGraphStream
-	 *            output stream of commit-graph data. The stream should be
-	 *            buffered by the caller. The caller is responsible for closing
-	 *            the stream.
-	 * @return statistics gathered during the run
-	 * @throws IOException
-	 *             if an error occurred
-	 */
+	/// <summary>Write commit-graph to the supplied stream.</summary>
+	/// <param name="monitor">progress monitor to report the number of items written.</param>
+	/// <param name="commitGraphStream">
+	/// output stream of commit-graph data. The stream should be
+	///            buffered by the caller. The caller is responsible for closing
+	///            the stream.
+	/// </param>
+	/// <returns>statistics gathered during the run</returns>
+	/// <exception cref="System.IO.IOException">if an error occurred</exception>
 	public virtual CommitGraphWriter.Stats Write(ProgressMonitor monitor, OutputStream commitGraphStream) {
 		if (graphCommits.Size() == 0) {
 			return CommitGraphWriter.Stats.EMPTY;
@@ -442,9 +425,7 @@ public class CommitGraphWriter {
 		}
 	}
 
-	/*
-	 * Statistics collected during a single commit graph write.
-	 */
+	/// <summary>Statistics collected during a single commit graph write.</summary>
 	public class Stats {
 		internal static readonly CommitGraphWriter.Stats EMPTY = new CommitGraphWriter.Stats();
 
@@ -464,20 +445,18 @@ public class CommitGraphWriter {
 
 		internal long changedPathFiltersComputed = 0;
 
-		/*
-		 * Returns the number of existing changed path filters that were reused
-		 * when writing, for statistical purposes.
-		 *
-		 * @return count of changed path filters
-		 */
+		/// <summary>
+		/// Returns the number of existing changed path filters that were reused
+		/// when writing, for statistical purposes.
+		/// </summary>
+		/// <value>count of changed path filters</value>
 		public virtual long ChangedPathFiltersReused => changedPathFiltersReused;
 
-		/*
-		 * Returns the number of changed path filters that were computed from
-		 * scratch, for statistical purposes.
-		 *
-		 * @return count of changed path filters
-		 */
+		/// <summary>
+		/// Returns the number of changed path filters that were computed from
+		/// scratch, for statistical purposes.
+		/// </summary>
+		/// <value>count of changed path filters</value>
 		public virtual long ChangedPathFiltersComputed => changedPathFiltersComputed;
 	}
 }

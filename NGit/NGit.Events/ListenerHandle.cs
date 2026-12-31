@@ -11,9 +11,7 @@ namespace NGit.Events;
 
 using Sharpen;
 
-/*
- * Tracks a previously registered {@link org.eclipse.jgit.events.RepositoryListener}.
- */
+/// <summary>Tracks a previously registered <see cref="RepositoryListener"/>.</summary>
 public class ListenerHandle {
 	private readonly ListenerList parent;
 
@@ -27,9 +25,7 @@ public class ListenerHandle {
 		this.listener = listener;
 	}
 
-	/*
-	 * Remove the listener and stop receiving events.
-	 */
+	/// <summary>Remove the listener and stop receiving events.</summary>
 	public virtual void Remove() {
 		parent.Remove(this);
 	}

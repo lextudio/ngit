@@ -15,10 +15,10 @@ using JGitText = NGit.Internal.JGitText;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 
-/*
- * A parsed collection of {@link org.eclipse.jgit.patch.FileHeader}s from a
- * unified diff patch file
- */
+/// <summary>
+/// A parsed collection of <see cref="FileHeader"/>s from a
+/// unified diff patch file
+/// </summary>
 public class Patch {
 	internal static readonly byte[] DIFF_GIT = Constants.EncodeASCII("diff --git ");
 
@@ -41,70 +41,53 @@ public class Patch {
 	internal static readonly byte[] SIG_FOOTER = Constants.EncodeASCII("-- \n");
 
 	//$NON-NLS-1$
-	/* The files, in the order they were parsed out of the input. */
+	/// <summary>The files, in the order they were parsed out of the input.</summary>
 	private readonly List<FileHeader> files;
 
-	/* Formatting errors, if any were identified. */
+	/// <summary>Formatting errors, if any were identified.</summary>
 	private readonly List<FormatError> errors;
 
-	/*
-	 * Create an empty patch.
-	 */
+	/// <summary>Create an empty patch.</summary>
 	public Patch() {
 		files = new ArrayList<FileHeader>();
 		errors = new ArrayList<FormatError>(0);
 	}
 
-	/*
-	 * Add a single file to this patch.
-	 * <p>
-	 * Typically files should be added by parsing the text through one of this
-	 * class's parse methods.
-	 *
-	 * @param fh
-	 *            the header of the file.
-	 */
+	/// <summary>Add a single file to this patch.</summary>
+	/// <param name="fh">the header of the file.</param>
+	/// <remarks>
+	/// Typically files should be added by parsing the text through one of this
+	/// class's parse methods.
+	/// </remarks>
 	public virtual void AddFile(FileHeader fh) {
 		files.Add(fh);
 	}
 
-	/*
-	 * Get list of files described in the patch, in occurrence order.
-	 *
-	 * @return list of files described in the patch, in occurrence order.
-	 */
+	/// <summary>Get list of files described in the patch, in occurrence order.</summary>
+	/// <value>list of files described in the patch, in occurrence order.</value>
 	public virtual List<FileHeader> Files => files;
 
-	/*
-	 * Add a formatting error to this patch script.
-	 *
-	 * @param err
-	 *            the error description.
-	 */
+	/// <summary>Add a formatting error to this patch script.</summary>
+	/// <param name="err">the error description.</param>
 	public virtual void AddError(FormatError err) {
 		errors.Add(err);
 	}
 
-	/*
-	 * Get collection of formatting errors.
-	 *
-	 * @return collection of formatting errors, if any.
-	 */
+	/// <summary>Get collection of formatting errors.</summary>
+	/// <value>collection of formatting errors, if any.</value>
 	public virtual List<FormatError> Errors => errors;
 
-	/*
-	 * Parse a patch received from an InputStream.
-	 * <p>
-	 * Multiple parse calls on the same instance will concatenate the patch
-	 * data, but each parse input must start with a valid file header (don't
-	 * split a single file across parse calls).
-	 *
-	 * @param is
-	 *            the stream to read the patch data from. The stream is read
-	 *            until EOF is reached.
-	 * @throws java.io.IOException
-	 *             there was an error reading from the input stream.
-	 */
+	/// <summary>Parse a patch received from an InputStream.</summary>
+	/// <param name="is">
+	/// the stream to read the patch data from. The stream is read
+	///            until EOF is reached.
+	/// </param>
+	/// <exception cref="System.IO.IOException">there was an error reading from the input stream.</exception>
+	/// <remarks>
+	/// Multiple parse calls on the same instance will concatenate the patch
+	/// data, but each parse input must start with a valid file header (don't
+	/// split a single file across parse calls).
+	/// </remarks>
 	public virtual void Parse(InputStream @is) {
 		byte[] buf = ReadFully(@is);
 		Parse(buf, 0, buf.Length);
@@ -118,21 +101,18 @@ public class Patch {
 		}
 	}
 
-	/*
-	 * Parse a patch stored in a byte[].
-	 * <p>
-	 * Multiple parse calls on the same instance will concatenate the patch
-	 * data, but each parse input must start with a valid file header (don't
-	 * split a single file across parse calls).
-	 *
-	 * @param buf
-	 *            the buffer to parse.
-	 * @param ptr
-	 *            starting position to parse from.
-	 * @param end
-	 *            1 past the last position to end parsing. The total length to
-	 *            be parsed is <code>end - ptr</code>.
-	 */
+	/// <summary>Parse a patch stored in a byte[].</summary>
+	/// <param name="buf">the buffer to parse.</param>
+	/// <param name="ptr">starting position to parse from.</param>
+	/// <param name="end">
+	/// 1 past the last position to end parsing. The total length to
+	///            be parsed is <c>end - ptr</c>.
+	/// </param>
+	/// <remarks>
+	/// Multiple parse calls on the same instance will concatenate the patch
+	/// data, but each parse input must start with a valid file header (don't
+	/// split a single file across parse calls).
+	/// </remarks>
 	public virtual void Parse(byte[] buf, int ptr, int end) {
 		while (ptr < end) {
 			ptr = ParseFile(buf, ptr, end);

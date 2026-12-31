@@ -39,31 +39,22 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Superclass of all exceptions thrown by the API classes in
- * {@code org.eclipse.jgit.api}
- */
+/// <summary>
+/// Superclass of all exceptions thrown by the API classes in
+/// <c>org.eclipse.jgit.api</c>
+/// </summary>
 public abstract class GitAPIException : System.Exception {
-	/*
-	 * Constructs a new exception with the specified detail message and cause.
-	 *
-	 * @param message
-	 *            detail message
-	 * @param cause
-	 *            cause
-	 * @since 3.1
-	 */
+	/// <summary>Constructs a new exception with the specified detail message and cause.</summary>
+	/// <param name="message">detail message</param>
+	/// <param name="cause">cause</param>
 	protected internal GitAPIException(string message, System.Exception cause) : base(message, cause) {
 	}
 
-	/*
-	 * Constructs a new exception with the specified detail message and no
-	 * cause.
-	 *
-	 * @param message
-	 *            detail message
-	 * @since 3.1
-	 */
+	/// <summary>
+	/// Constructs a new exception with the specified detail message and no
+	/// cause.
+	/// </summary>
+	/// <param name="message">detail message</param>
 	protected internal GitAPIException(string message) : base(message) {
 	}
 }

@@ -13,6 +13,7 @@ using Sharpen;
 using ConfigInvalidException = NGit.Errors.ConfigInvalidException;
 using Constants = NGit.Constants;
 using FetchConnection = NGit.Transport.FetchConnection;
+using GitAPIException = NGit.Api.Errors.GitAPIException;
 using InvalidRemoteException = NGit.Api.Errors.InvalidRemoteException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
@@ -25,13 +26,8 @@ using TransportException = NGit.Api.Errors.TransportException;
 using URIish = NGit.Transport.URIish;
 using UrlConfig = NGit.Transport.UrlConfig;
 
-/*
- * The ls-remote command
- *
- * @see <a
- *      href="http://www.kernel.org/pub/software/scm/git/docs/git-ls-remote.html"
- *      >Git documentation about ls-remote</a>
- */
+/// <summary>The ls-remote command</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-ls-remote.html"/>
 public class LsRemoteCommand : TransportCommand<LsRemoteCommand, Collection<Ref>> {
 	private string remote = Constants.DEFAULT_REMOTE_NAME;
 
@@ -41,93 +37,70 @@ public class LsRemoteCommand : TransportCommand<LsRemoteCommand, Collection<Ref>
 
 	private string uploadPack;
 
-	/*
-	 * Constructor for LsRemoteCommand
-	 *
-	 * @param repo
-	 *            local repository or null for operation without local
-	 *            repository
-	 */
+	/// <summary>Constructor for LsRemoteCommand</summary>
+	/// <param name="repo">
+	/// local repository or null for operation without local
+	///            repository
+	/// </param>
 	public LsRemoteCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	/*
-	 * The remote (uri or name) used for the fetch operation. If no remote is
-	 * set, the default value of <code>Constants.DEFAULT_REMOTE_NAME</code> will
-	 * be used.
-	 *
-	 * @see Constants#DEFAULT_REMOTE_NAME
-	 * @param remote
-	 *            a {@link java.lang.String} object.
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// The remote (uri or name) used for the fetch operation. If no remote is
+	/// set, the default value of <c>Constants.DEFAULT_REMOTE_NAME</c> will
+	/// be used.
+	/// </summary>
+	/// <seealso cref="Constants.DEFAULT_REMOTE_NAME"/>
+	/// <param name="remote">a <c>java.lang.String</c> object.</param>
+	/// <returns><c>this</c></returns>
 	public virtual LsRemoteCommand SetRemote(string remote) {
 		CheckCallable();
 		this.remote = remote;
 		return this;
 	}
 
-	/*
-	 * Include refs/heads in references results
-	 *
-	 * @param heads
-	 *            whether to include refs/heads
-	 * @return {@code this}
-	 */
+	/// <summary>Include refs/heads in references results</summary>
+	/// <param name="heads">whether to include refs/heads</param>
+	/// <returns><c>this</c></returns>
 	public virtual LsRemoteCommand SetHeads(bool heads) {
 		this.heads = heads;
 		return this;
 	}
 
-	/*
-	 * Include refs/tags in references results
-	 *
-	 * @param tags
-	 *            whether to include tags
-	 * @return {@code this}
-	 */
+	/// <summary>Include refs/tags in references results</summary>
+	/// <param name="tags">whether to include tags</param>
+	/// <returns><c>this</c></returns>
 	public virtual LsRemoteCommand SetTags(bool tags) {
 		this.tags = tags;
 		return this;
 	}
 
-	/*
-	 * The full path of git-upload-pack on the remote host
-	 *
-	 * @param uploadPack
-	 *            the full path of executable providing the git-upload-pack
-	 *            service on remote host
-	 * @return {@code this}
-	 */
+	/// <summary>The full path of git-upload-pack on the remote host</summary>
+	/// <param name="uploadPack">
+	/// the full path of executable providing the git-upload-pack
+	///            service on remote host
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual LsRemoteCommand SetUploadPack(string uploadPack) {
 		this.uploadPack = uploadPack;
 		return this;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Execute the {@code LsRemote} command with all the options and parameters
-	 * collected by the setter methods (e.g. {@link #setHeads(boolean)}) of this
-	 * class. Each instance of this class should only be used for one invocation
-	 * of the command. Don't call this method twice on an instance.
-	 */
+	/// <summary>
+	/// Execute the <c>LsRemote</c> command with all the options and parameters
+	/// collected by the setter methods (e.g. <see cref="LsRemoteCommand.SetHeads"/>) of this
+	/// class. Each instance of this class should only be used for one invocation
+	/// of the command. Don't call this method twice on an instance.
+	/// </summary>
 	public override Collection<Ref> Call() {
 		return Execute().Values();
 	}
 
-	/*
-	 * Same as {@link #call()}, but return Map instead of Collection.
-	 *
-	 * @return a map from names to references in the remote repository
-	 * @throws org.eclipse.jgit.api.errors.GitAPIException
-	 *             or subclass thereof when an error occurs
-	 * @throws org.eclipse.jgit.api.errors.InvalidRemoteException
-	 *             when called with an invalid remote uri
-	 * @throws org.eclipse.jgit.api.errors.TransportException
-	 *             for errors that occurs during transport
-	 * @since 3.5
-	 */
+	/// <summary>Same as <c>call()</c>, but return Map instead of Collection.</summary>
+	/// <returns>a map from names to references in the remote repository</returns>
+	/// <exception cref="GitAPIException">or subclass thereof when an error occurs</exception>
+	/// <exception cref="InvalidRemoteException">when called with an invalid remote uri</exception>
+	/// <exception cref="TransportException">for errors that occurs during transport</exception>
 	public virtual Map<string, Ref> CallAsMap() {
 		return Collections.UnmodifiableMap<string, Ref>(Execute());
 	}

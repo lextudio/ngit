@@ -12,49 +12,28 @@ namespace NGit;
 using Sharpen;
 using PackBitmapIndex = NGit.Internal.Storage.File.PackBitmapIndex;
 
-/*
- * A compressed bitmap representation of the entire object graph.
- *
- * @since 3.0
- */
+/// <summary>A compressed bitmap representation of the entire object graph.</summary>
 public interface BitmapIndex {
-	/*
-	 * Get the bitmap for the id. The returned bitmap is immutable and the
-	 * bitwise operations return the result of the operation in a new Bitmap.
-	 *
-	 * @param objectId
-	 *            the object ID
-	 * @return the Bitmap for the objectId or null, if one does not exist.
-	 */
+	/// <summary>
+	/// Get the bitmap for the id. The returned bitmap is immutable and the
+	/// bitwise operations return the result of the operation in a new Bitmap.
+	/// </summary>
+	/// <param name="objectId">the object ID</param>
+	/// <returns>the Bitmap for the objectId or null, if one does not exist.</returns>
 	BitmapIndex.Bitmap GetBitmap(AnyObjectId objectId);
 
-	/*
-	 * Create a new {@code BitmapBuilder} based on the values in the index.
-	 *
-	 * @return a new {@code BitmapBuilder} based on the values in the index.
-	 */
+	/// <summary>Create a new <c>BitmapBuilder</c> based on the values in the index.</summary>
+	/// <returns>a new <c>BitmapBuilder</c> based on the values in the index.</returns>
 	BitmapIndex.BitmapBuilder NewBitmapBuilder();
 
-	/*
-	 * Report the results of {@link #getBitmap(AnyObjectId)}
-	 *
-	 * @since 6.8
-	 */
+	/// <summary>Report the results of <see cref="BitmapIndex.GetBitmap"/></summary>
 	public interface BitmapLookupListener {
-		/*
-		 * This object has a bitmap in the index
-		 *
-		 * @param oid
-		 *            object id
-		 */
+		/// <summary>This object has a bitmap in the index</summary>
+		/// <param name="oid">object id</param>
 		void OnBitmapFound(AnyObjectId oid);
 
-		/*
-		 * This object does not have a bitmap in the index
-		 *
-		 * @param oid
-		 *            object id
-		 */
+		/// <summary>This object does not have a bitmap in the index</summary>
+		/// <param name="oid">object id</param>
 		void OnBitmapNotFound(AnyObjectId oid);
 
 		internal sealed class BitmapLookupListener_1 : BitmapIndex.BitmapLookupListener {
@@ -70,164 +49,116 @@ public interface BitmapIndex {
 			}
 		}
 
-		/*
-		 * No-op instance
-		 */
+		/// <summary>No-op instance</summary>
 		public static readonly BitmapIndex.BitmapLookupListener NOOP = new BitmapLookupListener_1();
 	}
 
-	/*
-	 * Report to this listener whether {@link #getBitmap(AnyObjectId)} finds a
-	 * commit.
-	 *
-	 * @param listener
-	 *            instance listening to lookup events in the index. Never null.
-	 *            Set to {@link BitmapLookupListener#NOOP} to disable.
-	 * @since 6.8
-	 */
+	/// <summary>
+	/// Report to this listener whether <see cref="BitmapIndex.GetBitmap"/> finds a
+	/// commit.
+	/// </summary>
+	/// <param name="listener">
+	/// instance listening to lookup events in the index. Never null.
+	///            Set to <see cref="BitmapIndex.BitmapLookupListener.NOOP"/> to disable.
+	/// </param>
 	void AddBitmapLookupListener(BitmapIndex.BitmapLookupListener listener) {
 		// Empty implementation for API compatibility
 	}
 
-	/*
-	 * A bitmap representation of ObjectIds that can be iterated to return the
-	 * underlying {@code ObjectId}s or operated on with other {@code Bitmap}s.
-	 */
+	/// <summary>
+	/// A bitmap representation of ObjectIds that can be iterated to return the
+	/// underlying <c>ObjectId</c>s or operated on with other <c>Bitmap</c>s.
+	/// </summary>
 	public interface Bitmap : Iterable<BitmapObject> {
-		/*
-		 * Bitwise-OR the current bitmap with the value from the other
-		 * bitmap.
-		 *
-		 * @param other
-		 *            the other bitmap
-		 * @return a bitmap that is the bitwise-OR.
-		 */
+		/// <summary>
+		/// Bitwise-OR the current bitmap with the value from the other
+		/// bitmap.
+		/// </summary>
+		/// <param name="other">the other bitmap</param>
+		/// <returns>a bitmap that is the bitwise-OR.</returns>
 		BitmapIndex.Bitmap Or(BitmapIndex.Bitmap other);
 
-		/*
-		 * Bitwise-AND-NOT the current bitmap with the value from the other
-		 * bitmap.
-		 *
-		 * @param other
-		 *            the other bitmap
-		 * @return a bitmap that is the bitwise-AND-NOT.
-		 */
+		/// <summary>
+		/// Bitwise-AND-NOT the current bitmap with the value from the other
+		/// bitmap.
+		/// </summary>
+		/// <param name="other">the other bitmap</param>
+		/// <returns>a bitmap that is the bitwise-AND-NOT.</returns>
 		BitmapIndex.Bitmap AndNot(BitmapIndex.Bitmap other);
 
-		/*
-		 * Bitwise-XOR the current bitmap with the value from the other
-		 * bitmap.
-		 *
-		 * @param other
-		 *            the other bitmap
-		 * @return a bitmap that is the bitwise-XOR.
-		 */
+		/// <summary>
+		/// Bitwise-XOR the current bitmap with the value from the other
+		/// bitmap.
+		/// </summary>
+		/// <param name="other">the other bitmap</param>
+		/// <returns>a bitmap that is the bitwise-XOR.</returns>
 		BitmapIndex.Bitmap Xor(BitmapIndex.Bitmap other);
 
-		/*
-		 * Returns the corresponding raw compressed EWAH bitmap of the bitmap.
-		 *
-		 * @return the corresponding {@code EWAHCompressedBitmap}
-		 * @since 5.8
-		 */
+		/// <summary>Returns the corresponding raw compressed EWAH bitmap of the bitmap.</summary>
+		/// <returns>the corresponding <c>EWAHCompressedBitmap</c></returns>
 		EWAHCompressedBitmap RetrieveCompressed();
 	}
 
-	/*
-	 * A builder for a bitmap. The bitwise operations update the builder and
-	 * return a reference to the current builder.
-	 */
+	/// <summary>
+	/// A builder for a bitmap. The bitwise operations update the builder and
+	/// return a reference to the current builder.
+	/// </summary>
 	public interface BitmapBuilder : global::NGit.BitmapIndex.Bitmap {
-		/*
-		 * Whether the bitmap has the id set.
-		 *
-		 * @param objectId
-		 *            the object ID
-		 * @return whether the bitmap currently contains the object ID
-		 */
+		/// <summary>Whether the bitmap has the id set.</summary>
+		/// <param name="objectId">the object ID</param>
+		/// <returns>whether the bitmap currently contains the object ID</returns>
 		bool Contains(AnyObjectId objectId);
 
-		/*
-		 * Adds the id to the bitmap.
-		 *
-		 * @param objectId
-		 *            the object ID
-		 * @param type
-		 *            the Git object type. See {@link Constants}.
-		 * @return the current builder.
-		 * @since 4.2
-		 */
+		/// <summary>Adds the id to the bitmap.</summary>
+		/// <param name="objectId">the object ID</param>
+		/// <param name="type">the Git object type. See <see cref="Constants"/>.</param>
+		/// <returns>the current builder.</returns>
 		global::NGit.BitmapIndex.BitmapBuilder AddObject(AnyObjectId objectId, int type);
 
-		/*
-		 * Remove the id from the bitmap.
-		 *
-		 * @param objectId
-		 *            the object ID
-		 */
+		/// <summary>Remove the id from the bitmap.</summary>
+		/// <param name="objectId">the object ID</param>
 		void Remove(AnyObjectId objectId);
 
-		/*
-		 * Bitwise-OR the current bitmap with the value from the other bitmap.
-		 *
-		 * @param other
-		 *            the other bitmap
-		 * @return the current builder.
-		 */
+		/// <summary>Bitwise-OR the current bitmap with the value from the other bitmap.</summary>
+		/// <param name="other">the other bitmap</param>
+		/// <returns>the current builder.</returns>
 		global::NGit.BitmapIndex.BitmapBuilder Or(global::NGit.BitmapIndex.Bitmap other);
 
-		/*
-		 * Bitwise-AND-NOT the current bitmap with the value from the other
-		 * bitmap.
-		 *
-		 * @param other
-		 *            the other bitmap
-		 * @return the current builder.
-		 */
+		/// <summary>
+		/// Bitwise-AND-NOT the current bitmap with the value from the other
+		/// bitmap.
+		/// </summary>
+		/// <param name="other">the other bitmap</param>
+		/// <returns>the current builder.</returns>
 		global::NGit.BitmapIndex.BitmapBuilder AndNot(global::NGit.BitmapIndex.Bitmap other);
 
-		/*
-		 * Bitwise-XOR the current bitmap with the value from the other bitmap.
-		 *
-		 * @param other
-		 *            the other bitmap
-		 * @return the current builder.
-		 */
+		/// <summary>Bitwise-XOR the current bitmap with the value from the other bitmap.</summary>
+		/// <param name="other">the other bitmap</param>
+		/// <returns>the current builder.</returns>
 		global::NGit.BitmapIndex.BitmapBuilder Xor(global::NGit.BitmapIndex.Bitmap other);
 
-		/*
-		 * Build the bitmap
-		 *
-		 * @return the fully built immutable bitmap
-		 */
+		/// <summary>Build the bitmap</summary>
+		/// <returns>the fully built immutable bitmap</returns>
 		global::NGit.BitmapIndex.Bitmap Build();
 
-		/*
-		 * Determines if the entire bitmap index is contained in the bitmap. If
-		 * it is, the matching bits are removed from the bitmap and true is
-		 * returned. If the bitmap index is null, false is returned.
-		 *
-		 * @param bitmapIndex
-		 *            the bitmap index to check if it is completely contained
-		 *            inside of the current bitmap.
-		 * @return {@code true} if the bitmap index was a complete match.
-		 */
+		/// <summary>
+		/// Determines if the entire bitmap index is contained in the bitmap. If
+		/// it is, the matching bits are removed from the bitmap and true is
+		/// returned. If the bitmap index is null, false is returned.
+		/// </summary>
+		/// <param name="bitmapIndex">
+		/// the bitmap index to check if it is completely contained
+		///            inside of the current bitmap.
+		/// </param>
+		/// <returns><c>true</c> if the bitmap index was a complete match.</returns>
 		bool RemoveAllOrNone(PackBitmapIndex bitmapIndex);
 
-		/*
-		 * Get number of elements in the bitmap
-		 *
-		 * @return the number of elements in the bitmap.
-		 */
+		/// <summary>Get number of elements in the bitmap</summary>
+		/// <returns>the number of elements in the bitmap.</returns>
 		int Cardinality();
 
-		/*
-		 * Get the BitmapIndex for this BitmapBuilder.
-		 *
-		 * @return the BitmapIndex for this BitmapBuilder
-		 *
-		 * @since 4.2
-		 */
+		/// <summary>Get the BitmapIndex for this BitmapBuilder.</summary>
+		/// <value>the BitmapIndex for this BitmapBuilder</value>
 		global::NGit.BitmapIndex BitmapIndex { get; }
 
 		global::NGit.BitmapIndex.Bitmap global::NGit.BitmapIndex.Bitmap.AndNot(global::NGit.BitmapIndex.Bitmap a0) {

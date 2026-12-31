@@ -11,19 +11,19 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * Wrapper around the general {@link org.eclipse.jgit.lib.ProgressMonitor} to
- * make it thread safe.
- *
- * Updates to the underlying ProgressMonitor are made only from the thread that
- * allocated this wrapper. Callers are responsible for ensuring the allocating
- * thread uses {@link #pollForUpdates()} or {@link #waitForCompletion()} to
- * update the underlying ProgressMonitor.
- *
- * Only {@link #update(int)}, {@link #isCancelled()}, and {@link #endWorker()}
- * may be invoked from a worker thread. All other methods of the ProgressMonitor
- * interface can only be called from the thread that allocates this wrapper.
- */
+/// <summary>
+/// Wrapper around the general <see cref="ProgressMonitor"/> to
+/// make it thread safe.
+///
+/// Updates to the underlying ProgressMonitor are made only from the thread that
+/// allocated this wrapper. Callers are responsible for ensuring the allocating
+/// thread uses <see cref="ThreadSafeProgressMonitor.PollForUpdates"/> or <see cref="ThreadSafeProgressMonitor.WaitForCompletion"/> to
+/// update the underlying ProgressMonitor.
+///
+/// Only <see cref="ThreadSafeProgressMonitor.Update"/>, <see cref="ThreadSafeProgressMonitor.IsCancelled"/>, and <see cref="ThreadSafeProgressMonitor.EndWorker"/>
+/// may be invoked from a worker thread. All other methods of the ProgressMonitor
+/// interface can only be called from the thread that allocates this wrapper.
+/// </summary>
 public class ThreadSafeProgressMonitor : ProgressMonitor {
 	private readonly ProgressMonitor pm;
 
@@ -37,12 +37,8 @@ public class ThreadSafeProgressMonitor : ProgressMonitor {
 
 	private readonly Semaphore process;
 
-	/*
-	 * Wrap a ProgressMonitor to be thread safe.
-	 *
-	 * @param pm
-	 *            the underlying monitor to receive events.
-	 */
+	/// <summary>Wrap a ProgressMonitor to be thread safe.</summary>
+	/// <param name="pm">the underlying monitor to receive events.</param>
 	public ThreadSafeProgressMonitor(ProgressMonitor pm) {
 		this.pm = pm;
 		this.@lock = new ReentrantLock();
@@ -66,53 +62,45 @@ public class ThreadSafeProgressMonitor : ProgressMonitor {
 		pm.BeginTask(title, totalWork);
 	}
 
-	/*
-	 * Notify the monitor a worker is starting.
-	 */
+	/// <summary>Notify the monitor a worker is starting.</summary>
 	public virtual void StartWorker() {
 		StartWorkers(1);
 	}
 
-	/*
-	 * Notify the monitor of workers starting.
-	 *
-	 * @param count
-	 *            the number of worker threads that are starting.
-	 */
+	/// <summary>Notify the monitor of workers starting.</summary>
+	/// <param name="count">the number of worker threads that are starting.</param>
 	public virtual void StartWorkers(int count) {
 		workers.AddAndGet(count);
 	}
 
-	/*
-	 * Notify the monitor a worker is finished.
-	 */
+	/// <summary>Notify the monitor a worker is finished.</summary>
 	public virtual void EndWorker() {
 		if (workers.DecrementAndGet() == 0) {
 			process.Release();
 		}
 	}
 
-	/*
-	 * Non-blocking poll for pending updates.
-	 *
-	 * This method can only be invoked by the same thread that allocated this
-	 * ThreadSafeProgressMonior.
-	 */
+	/// <summary>
+	/// Non-blocking poll for pending updates.
+	///
+	/// This method can only be invoked by the same thread that allocated this
+	/// ThreadSafeProgressMonior.
+	/// </summary>
 	public virtual void PollForUpdates() {
 		System.Diagnostics.Debug.Assert(IsMainThread);
 		DoUpdates();
 	}
 
-	/*
-	 * Process pending updates and wait for workers to finish.
-	 *
-	 * This method can only be invoked by the same thread that allocated this
-	 * ThreadSafeProgressMonior.
-	 *
-	 * @throws java.lang.InterruptedException
-	 *             if the main thread is interrupted while waiting for
-	 *             completion of workers.
-	 */
+	/// <summary>
+	/// Process pending updates and wait for workers to finish.
+	///
+	/// This method can only be invoked by the same thread that allocated this
+	/// ThreadSafeProgressMonior.
+	/// </summary>
+	/// <exception cref="System.Threading.ThreadInterruptedException">
+	/// if the main thread is interrupted while waiting for
+	///             completion of workers.
+	/// </exception>
 	public virtual void WaitForCompletion() {
 		System.Diagnostics.Debug.Assert(IsMainThread);
 		while (0 < workers.Get()) {

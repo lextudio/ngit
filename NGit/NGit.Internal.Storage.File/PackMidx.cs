@@ -24,12 +24,11 @@ using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using PackInvalidException = NGit.Errors.PackInvalidException;
 using PackOutputStream = NGit.Internal.Storage.Pack.PackOutputStream;
 
-/*
- * A pack that uses internally a midx
- * <p>
- * This pack answers what it can directly from the midx (e.g. hasObject) and
- * sends to the right pack other calls (e.g. reading the actual object).
- */
+/// <summary>A pack that uses internally a midx</summary>
+/// <remarks>
+/// This pack answers what it can directly from the midx (e.g. hasObject) and
+/// sends to the right pack other calls (e.g. reading the actual object).
+/// </remarks>
 public class PackMidx : Pack {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(PackMidx));
 
@@ -42,18 +41,11 @@ public class PackMidx : Pack {
 	// TODO(ifrade): Encapsulate invalid/invalidatingCause in Pack to reuse here
 	private System.IO.IOException invalidatingCause;
 
-	/*
-	 * Construct a reader for existing, pre-indexed packfiles.
-	 *
-	 * @param cfg
-	 *            configuration this directory consults for write settings.
-	 * @param midxFile
-	 *            path of the <code>.midx</code> file holding the data.
-	 * @param knownPacks
-	 *            packs in the repo to find the packs covered by this midx
-	 * @throws IOException
-	 *             an error reading any of the files involved
-	 */
+	/// <summary>Construct a reader for existing, pre-indexed packfiles.</summary>
+	/// <param name="cfg">configuration this directory consults for write settings.</param>
+	/// <param name="midxFile">path of the <c>.midx</c> file holding the data.</param>
+	/// <param name="knownPacks">packs in the repo to find the packs covered by this midx</param>
+	/// <exception cref="System.IO.IOException">an error reading any of the files involved</exception>
 	public PackMidx(Config cfg, File midxFile, List<Pack> knownPacks) : base(cfg, midxFile, null) {
 		MidxMetadataReader.MidxMetadata midxMeta = MidxMetadataReader.Read(midxFile);
 		// Maybe we could load only the packnames chunk at this point
@@ -81,11 +73,8 @@ public class PackMidx : Pack {
 		}
 	}
 
-	/*
-	 * Return the packs covered by this midx (in midx order)
-	 *
-	 * @return packs covered by this midx
-	 */
+	/// <summary>Return the packs covered by this midx (in midx order)</summary>
+	/// <value>packs covered by this midx</value>
 	public override List<Pack> CoveredPacks => packsInIdOrder;
 
 	protected internal override List<Pack> FullyIncludedIn(global::NGit.BitmapIndex.BitmapBuilder needBitmaps) {

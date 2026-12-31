@@ -6,19 +6,11 @@ using ConfigConstants = NGit.ConfigConstants;
 using MergeCommand = NGit.Api.MergeCommand;
 using Repository = NGit.Repository;
 
-/*
- * Holds configuration for merging into a given branch
- *
- * @since 3.3
- */
+/// <summary>Holds configuration for merging into a given branch</summary>
 public class MergeConfig {
-	/*
-	 * Get merge configuration for the current branch of the repository
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @return merge configuration for the current branch of the repository
-	 */
+	/// <summary>Get merge configuration for the current branch of the repository</summary>
+	/// <param name="repo">a <see cref="Repository"/> object.</param>
+	/// <returns>merge configuration for the current branch of the repository</returns>
 	public static MergeConfig GetConfigForCurrentBranch(Repository repo) {
 		try {
 			string branch = repo.Branch;
@@ -33,16 +25,18 @@ public class MergeConfig {
 		return new MergeConfig();
 	}
 
-	/*
-	 * Get a parser for use with
-	 * {@link org.eclipse.jgit.lib.Config#get(SectionParser)}
-	 *
-	 * @param branch
-	 *            short branch name to get the configuration for, as returned
-	 *            e.g. by {@link org.eclipse.jgit.lib.Repository#getBranch()}
-	 * @return a parser for use with
-	 *         {@link org.eclipse.jgit.lib.Config#get(SectionParser)}
-	 */
+	/// <summary>
+	/// Get a parser for use with
+	/// <see cref="Config.Get"/>
+	/// </summary>
+	/// <param name="branch">
+	/// short branch name to get the configuration for, as returned
+	///            e.g. by <see cref="Repository.Branch"/>
+	/// </param>
+	/// <returns>
+	/// a parser for use with
+	///         <see cref="Config.Get"/>
+	/// </returns>
 	public static Config.SectionParser<MergeConfig> GetParser(string branch) {
 		return new MergeConfig.MergeConfigSectionParser(branch);
 	}
@@ -72,36 +66,29 @@ public class MergeConfig {
 		commit = true;
 	}
 
-	/*
-	 * Get the fast forward mode configured for this branch
-	 *
-	 * @return the fast forward mode configured for this branch
-	 */
+	/// <summary>Get the fast forward mode configured for this branch</summary>
+	/// <value>the fast forward mode configured for this branch</value>
 	public virtual MergeCommand.FastForwardMode FastForwardMode => fastForwardMode;
 
-	/*
-	 * Get the configured conflict style
-	 *
-	 * @return the configured conflict style
-	 * @since 7.6
-	 */
+	/// <summary>Get the configured conflict style</summary>
+	/// <value>the configured conflict style</value>
 	public virtual MergeCommand.ConflictStyle ConflictStyle => conflictStyle;
 
-	/*
-	 * Whether merges into this branch are configured to be squash merges, false
-	 * otherwise
-	 *
-	 * @return true if merges into this branch are configured to be squash
-	 *         merges, false otherwise
-	 */
+	/// <summary>
+	/// Whether merges into this branch are configured to be squash merges, false
+	/// otherwise
+	/// </summary>
+	/// <value>
+	/// true if merges into this branch are configured to be squash
+	///         merges, false otherwise
+	/// </value>
 	public virtual bool IsSquash => squash;
 
-	/*
-	 * Whether {@code --no-commit} option is not set.
-	 *
-	 * @return {@code false} if --no-commit is configured for this branch,
-	 *         {@code true} otherwise (even if --squash is configured)
-	 */
+	/// <summary>Whether <c>--no-commit</c> option is not set.</summary>
+	/// <value>
+	/// <c>false</c> if --no-commit is configured for this branch,
+	///         <c>true</c> otherwise (even if --squash is configured)
+	/// </value>
 	public virtual bool IsCommit => commit;
 
 	private static MergeCommand.FastForwardMode GetFastForwardMode(Config config, string[] mergeOptions) {

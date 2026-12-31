@@ -40,15 +40,10 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when an operation was canceled
- */
+/// <summary>Exception thrown when an operation was canceled</summary>
 public class CanceledException : GitAPIException {
-	/*
-	 * <p>Constructor for CanceledException.</p>
-	 *
-	 * @param message a {@link java.lang.String} object.
-	 */
+	/// <summary>Constructor for CanceledException.</summary>
+	/// <param name="message">a <c>java.lang.String</c> object.</param>
 	public CanceledException(string message) : base(message) {
 	}
 }

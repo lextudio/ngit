@@ -20,11 +20,13 @@ using AttributesNodeProvider = NGit.Attributes.AttributesNodeProvider;
 using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using DirCache = NGit.Dircache.DirCache;
 using FileUtils = NGit.Util.FileUtils;
+using GC = NGit.Internal.Storage.File.GC;
 using IO = NGit.Util.IO;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using IndexChangedListener = NGit.Events.IndexChangedListener;
 using IndexChangedListenerLambda = NGit.Events.IndexChangedListenerLambda;
 using JGitText = NGit.Internal.JGitText;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 using NoWorkTreeException = NGit.Errors.NoWorkTreeException;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using RefSpec = NGit.Transport.RefSpec;
@@ -39,74 +41,66 @@ using RevisionSyntaxException = NGit.Errors.RevisionSyntaxException;
 using SystemReader = NGit.Util.SystemReader;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Represents a Git repository.
- * <p>
- * A repository holds all objects and refs used for managing source code (could
- * be any type of file, but source code is what SCM's are typically used for).
- * <p>
- * The thread-safety of a {@link org.eclipse.jgit.lib.Repository} very much
- * depends on the concrete implementation. Applications working with a generic
- * {@code Repository} type must not assume the instance is thread-safe.
- * <ul>
- * <li>{@code FileRepository} is thread-safe.
- * <li>{@code DfsRepository} thread-safety is determined by its subclass.
- * </ul>
- */
+/// <summary>Represents a Git repository.</summary>
+/// <remarks>
+/// <para>
+/// A repository holds all objects and refs used for managing source code (could
+/// be any type of file, but source code is what SCM's are typically used for).
+/// </para><para>
+/// The thread-safety of a <see cref="Repository"/> very much
+/// depends on the concrete implementation. Applications working with a generic
+/// <c>Repository</c> type must not assume the instance is thread-safe.
+/// </para><list type="bullet">
+/// <item><description><c>FileRepository</c> is thread-safe.
+/// </description></item><item><description><c>DfsRepository</c> thread-safety is determined by its subclass.
+/// </description></item></list>
+/// </remarks>
 public abstract class Repository : AutoCloseable {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(Repository));
 
 	private static readonly global::NGit.Events.ListenerList globalListeners = new global::NGit.Events.ListenerList();
 
-	/*
-	 * Branch names containing slashes should not have a name component that is
-	 * one of the reserved device names on Windows.
-	 *
-	 * @see #normalizeBranchName(String)
-	 */
+	/// <summary>
+	/// Branch names containing slashes should not have a name component that is
+	/// one of the reserved device names on Windows.
+	/// </summary>
+	/// <seealso cref="Repository.NormalizeBranchName"/>
 	private static readonly Pattern FORBIDDEN_BRANCH_NAME_COMPONENTS = Pattern.Compile("(^|/)(aux|com[1-9]|con|lpt[1-9]|nul|prn)(\\.[^/]*)?", Pattern.CASE_INSENSITIVE);
 
-	/*
-	 * Get the global listener list observing all events in this JVM.
-	 *
-	 * @return the global listener list observing all events in this JVM.
-	 */
+	/// <summary>Get the global listener list observing all events in this JVM.</summary>
+	/// <returns>the global listener list observing all events in this JVM.</returns>
 	public static global::NGit.Events.ListenerList GetGlobalListenerList() {
 		return globalListeners;
 	}
 
-	/* Use counter */
+	/// <summary>Use counter</summary>
 	internal readonly AtomicInteger useCnt = new AtomicInteger(1);
 
 	internal readonly AtomicLong closedAt = new AtomicLong();
 
-	/* $GIT_DIR: metadata directory holding the repository's critical files. */
+	/// <summary>$GIT_DIR: metadata directory holding the repository's critical files.</summary>
 	private readonly File gitDir;
 
-	/* $GIT_COMMON_DIR: metadata directory holding the common repository's critical files.  */
+	/// <summary>$GIT_COMMON_DIR: metadata directory holding the common repository's critical files.</summary>
 	private readonly File gitCommonDir;
 
-	/* File abstraction used to resolve paths. */
+	/// <summary>File abstraction used to resolve paths.</summary>
 	private readonly global::NGit.Util.FS fs;
 
 	private readonly global::NGit.Events.ListenerList myListeners = new global::NGit.Events.ListenerList();
 
-	/* If not bare, the top level directory of the working files. */
+	/// <summary>If not bare, the top level directory of the working files.</summary>
 	private readonly File workTree;
 
-	/* If not bare, the index file caching the working file states. */
+	/// <summary>If not bare, the index file caching the working file states.</summary>
 	private readonly File indexFile;
 
 	private readonly string initialBranch;
 
 	private readonly AtomicReference<bool?> caseInsensitiveWorktree = new AtomicReference<bool?>();
 
-	/*
-	 * Initialize a new repository instance.
-	 *
-	 * @param options
-	 *            options to configure the repository.
-	 */
+	/// <summary>Initialize a new repository instance.</summary>
+	/// <param name="options">options to configure the repository.</param>
 	protected internal Repository(BaseRepositoryBuilder options) {
 		gitDir = options.GitDir;
 		gitCommonDir = options.GitCommonDir;
@@ -116,59 +110,46 @@ public abstract class Repository : AutoCloseable {
 		initialBranch = options.InitialBranch;
 	}
 
-	/*
-	 * Get listeners observing only events on this repository.
-	 *
-	 * @return listeners observing only events on this repository.
-	 */
+	/// <summary>Get listeners observing only events on this repository.</summary>
+	/// <value>listeners observing only events on this repository.</value>
 	public virtual global::NGit.Events.ListenerList ListenerList => myListeners;
 
-	/*
-	 * Fire an event to all registered listeners.
-	 * <p>
-	 * The source repository of the event is automatically set to this
-	 * repository, before the event is delivered to any listeners.
-	 *
-	 * @param event
-	 *            the event to deliver.
-	 */
+	/// <summary>Fire an event to all registered listeners.</summary>
+	/// <param name="event">the event to deliver.</param>
+	/// <remarks>
+	/// The source repository of the event is automatically set to this
+	/// repository, before the event is delivered to any listeners.
+	/// </remarks>
 	public virtual void FireEvent<T>(global::NGit.Events.RepositoryEvent<T> @event) where T : RepositoryListener {
 		@event.Repository = this;
 		myListeners.Dispatch<T>(@event);
 		globalListeners.Dispatch<T>(@event);
 	}
 
-	/*
-	 * Create a new Git repository.
-	 * <p>
-	 * Repository with working tree is created using this method. This method is
-	 * the same as {@code create(false)}.
-	 *
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @see #create(boolean)
-	 */
+	/// <summary>Create a new Git repository.</summary>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <seealso cref="Repository.Create"/>
+	/// <remarks>
+	/// Repository with working tree is created using this method. This method is
+	/// the same as <c>create(false)</c>.
+	/// </remarks>
 	public virtual void Create() {
 		Create(false);
 	}
 
-	/*
-	 * Create a new Git repository initializing the necessary files and
-	 * directories.
-	 *
-	 * @param bare
-	 *            if true, a bare repository (a repository without a working
-	 *            directory) is created.
-	 * @throws java.io.IOException
-	 *             in case of IO problem
-	 */
+	/// <summary>
+	/// Create a new Git repository initializing the necessary files and
+	/// directories.
+	/// </summary>
+	/// <param name="bare">
+	/// if true, a bare repository (a repository without a working
+	///            directory) is created.
+	/// </param>
+	/// <exception cref="System.IO.IOException">in case of IO problem</exception>
 	public abstract void Create(bool bare);
 
-	/*
-	 * Get local metadata directory
-	 *
-	 * @return local metadata directory; {@code null} if repository isn't local.
-	 */
+	/// <summary>Get local metadata directory</summary>
+	/// <value>local metadata directory; <c>null</c> if repository isn't local.</value>
 	/*
 	 * TODO This method should be annotated as Nullable, because in some
 	 * specific configurations metadata is not located in the local file system
@@ -178,79 +159,55 @@ public abstract class Repository : AutoCloseable {
 	 */
 	public virtual File Directory => gitDir;
 
-	/*
-	 * Get repository identifier.
-	 *
-	 * @return repository identifier. The returned identifier has to be unique
-	 *         within a given Git server.
-	 * @since 5.4
-	 */
+	/// <summary>Get repository identifier.</summary>
+	/// <value>
+	/// repository identifier. The returned identifier has to be unique
+	///         within a given Git server.
+	/// </value>
 	public abstract string Identifier { get; }
 
-	/*
-	 * Get common dir.
-	 *
-	 * @return $GIT_COMMON_DIR: local common metadata directory;
-	 * @since 7.0
-	 */
+	/// <summary>Get common dir.</summary>
+	/// <value>$GIT_COMMON_DIR: local common metadata directory;</value>
 	public virtual File CommonDirectory => gitCommonDir;
 
-	/*
-	 * Get the object database which stores this repository's data.
-	 *
-	 * @return the object database which stores this repository's data.
-	 */
+	/// <summary>Get the object database which stores this repository's data.</summary>
+	/// <value>the object database which stores this repository's data.</value>
 	public abstract global::NGit.ObjectDatabase ObjectDatabase { get; }
 
-	/*
-	 * Create a new inserter to create objects in {@link #getObjectDatabase()}.
-	 *
-	 * @return a new inserter to create objects in {@link #getObjectDatabase()}.
-	 */
+	/// <summary>Create a new inserter to create objects in <see cref="Repository.ObjectDatabase"/>.</summary>
+	/// <returns>a new inserter to create objects in <see cref="Repository.ObjectDatabase"/>.</returns>
 	public virtual ObjectInserter NewObjectInserter() {
 		return ObjectDatabase.NewInserter();
 	}
 
-	/*
-	 * Create a new reader to read objects from {@link #getObjectDatabase()}.
-	 *
-	 * @return a new reader to read objects from {@link #getObjectDatabase()}.
-	 */
+	/// <summary>Create a new reader to read objects from <see cref="Repository.ObjectDatabase"/>.</summary>
+	/// <returns>a new reader to read objects from <see cref="Repository.ObjectDatabase"/>.</returns>
 	public virtual ObjectReader NewObjectReader() {
 		return ObjectDatabase.NewReader();
 	}
 
-	/*
-	 * Get the reference database which stores the reference namespace.
-	 *
-	 * @return the reference database which stores the reference namespace.
-	 */
+	/// <summary>Get the reference database which stores the reference namespace.</summary>
+	/// <value>the reference database which stores the reference namespace.</value>
 	public abstract global::NGit.RefDatabase RefDatabase { get; }
 
-	/*
-	 * Get the configuration of this repository.
-	 *
-	 * @return the configuration of this repository.
-	 */
+	/// <summary>Get the configuration of this repository.</summary>
+	/// <returns>the configuration of this repository.</returns>
 	public abstract StoredConfig GetConfig();
 
-	/*
-	 * Create a new {@link org.eclipse.jgit.attributes.AttributesNodeProvider}.
-	 *
-	 * @return a new {@link org.eclipse.jgit.attributes.AttributesNodeProvider}.
-	 *         This {@link org.eclipse.jgit.attributes.AttributesNodeProvider}
-	 *         is lazy loaded only once. It means that it will not be updated
-	 *         after loading. Prefer creating new instance for each use.
-	 * @since 4.2
-	 */
+	/// <summary>Create a new <see cref="AttributesNodeProvider"/>.</summary>
+	/// <returns>
+	/// a new <see cref="AttributesNodeProvider"/>.
+	///         This <see cref="AttributesNodeProvider"/>
+	///         is lazy loaded only once. It means that it will not be updated
+	///         after loading. Prefer creating new instance for each use.
+	/// </returns>
 	public abstract AttributesNodeProvider CreateAttributesNodeProvider();
 
-	/*
-	 * Get the used file system abstraction.
-	 *
-	 * @return the used file system abstraction, or {@code null} if
-	 *         repository isn't local.
-	 */
+	/// <summary>Get the used file system abstraction.</summary>
+	/// <value>
+	/// the used file system abstraction, or <c>null</c> if
+	///         repository isn't local.
+	/// </value>
 	/*
 	 * TODO This method should be annotated as Nullable, because in some
 	 * specific configurations metadata is not located in the local file system
@@ -260,151 +217,142 @@ public abstract class Repository : AutoCloseable {
 	 */
 	public virtual global::NGit.Util.FS FS => fs;
 
-	/*
-	 * Open an object from this repository.
-	 * <p>
-	 * This is a one-shot call interface which may be faster than allocating a
-	 * {@link #newObjectReader()} to perform the lookup.
-	 *
-	 * @param objectId
-	 *            identity of the object to open.
-	 * @return a {@link org.eclipse.jgit.lib.ObjectLoader} for accessing the
-	 *         object.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the object does not exist.
-	 * @throws java.io.IOException
-	 *             the object store cannot be accessed.
-	 */
+	/// <summary>Open an object from this repository.</summary>
+	/// <param name="objectId">identity of the object to open.</param>
+	/// <returns>
+	/// a <see cref="ObjectLoader"/> for accessing the
+	///         object.
+	/// </returns>
+	/// <exception cref="MissingObjectException">the object does not exist.</exception>
+	/// <exception cref="System.IO.IOException">the object store cannot be accessed.</exception>
+	/// <remarks>
+	/// This is a one-shot call interface which may be faster than allocating a
+	/// <see cref="Repository.NewObjectReader"/> to perform the lookup.
+	/// </remarks>
 	public virtual ObjectLoader Open(AnyObjectId objectId) {
 		return ObjectDatabase.Open(objectId);
 	}
 
-	/*
-	 * Open an object from this repository.
-	 * <p>
-	 * This is a one-shot call interface which may be faster than allocating a
-	 * {@link #newObjectReader()} to perform the lookup.
-	 *
-	 * @param objectId
-	 *            identity of the object to open.
-	 * @param typeHint
-	 *            hint about the type of object being requested, e.g.
-	 *            {@link org.eclipse.jgit.lib.Constants#OBJ_BLOB};
-	 *            {@link org.eclipse.jgit.lib.ObjectReader#OBJ_ANY} if the
-	 *            object type is not known, or does not matter to the caller.
-	 * @return a {@link org.eclipse.jgit.lib.ObjectLoader} for accessing the
-	 *         object.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the object does not exist.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             typeHint was not OBJ_ANY, and the object's actual type does
-	 *             not match typeHint.
-	 * @throws java.io.IOException
-	 *             the object store cannot be accessed.
-	 */
+	/// <summary>Open an object from this repository.</summary>
+	/// <param name="objectId">identity of the object to open.</param>
+	/// <param name="typeHint">
+	/// hint about the type of object being requested, e.g.
+	///            <see cref="Constants.OBJ_BLOB"/>;
+	///            <see cref="ObjectReader.OBJ_ANY"/> if the
+	///            object type is not known, or does not matter to the caller.
+	/// </param>
+	/// <returns>
+	/// a <see cref="ObjectLoader"/> for accessing the
+	///         object.
+	/// </returns>
+	/// <exception cref="MissingObjectException">the object does not exist.</exception>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// typeHint was not OBJ_ANY, and the object's actual type does
+	///             not match typeHint.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">the object store cannot be accessed.</exception>
+	/// <remarks>
+	/// This is a one-shot call interface which may be faster than allocating a
+	/// <see cref="Repository.NewObjectReader"/> to perform the lookup.
+	/// </remarks>
 	public virtual ObjectLoader Open(AnyObjectId objectId, int typeHint) {
 		return ObjectDatabase.Open(objectId, typeHint);
 	}
 
-	/*
-	 * Create a command to update, create or delete a ref in this repository.
-	 *
-	 * @param ref
-	 *            name of the ref the caller wants to modify.
-	 * @return an update command. The caller must finish populating this command
-	 *         and then invoke one of the update methods to actually make a
-	 *         change.
-	 * @throws java.io.IOException
-	 *             a symbolic ref was passed in and could not be resolved back
-	 *             to the base ref, as the symbolic ref could not be read.
-	 */
+	/// <summary>Create a command to update, create or delete a ref in this repository.</summary>
+	/// <param name="ref">name of the ref the caller wants to modify.</param>
+	/// <returns>
+	/// an update command. The caller must finish populating this command
+	///         and then invoke one of the update methods to actually make a
+	///         change.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// a symbolic ref was passed in and could not be resolved back
+	///             to the base ref, as the symbolic ref could not be read.
+	/// </exception>
 	public virtual RefUpdate UpdateRef(string @ref) {
 		return UpdateRef(@ref, false);
 	}
 
-	/*
-	 * Create a command to update, create or delete a ref in this repository.
-	 *
-	 * @param ref
-	 *            name of the ref the caller wants to modify.
-	 * @param detach
-	 *            true to create a detached head
-	 * @return an update command. The caller must finish populating this command
-	 *         and then invoke one of the update methods to actually make a
-	 *         change.
-	 * @throws java.io.IOException
-	 *             a symbolic ref was passed in and could not be resolved back
-	 *             to the base ref, as the symbolic ref could not be read.
-	 */
+	/// <summary>Create a command to update, create or delete a ref in this repository.</summary>
+	/// <param name="ref">name of the ref the caller wants to modify.</param>
+	/// <param name="detach">true to create a detached head</param>
+	/// <returns>
+	/// an update command. The caller must finish populating this command
+	///         and then invoke one of the update methods to actually make a
+	///         change.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// a symbolic ref was passed in and could not be resolved back
+	///             to the base ref, as the symbolic ref could not be read.
+	/// </exception>
 	public virtual RefUpdate UpdateRef(string @ref, bool detach) {
 		return RefDatabase.NewUpdate(@ref, detach);
 	}
 
-	/*
-	 * Create a command to rename a ref in this repository
-	 *
-	 * @param fromRef
-	 *            name of ref to rename from
-	 * @param toRef
-	 *            name of ref to rename to
-	 * @return an update command that knows how to rename a branch to another.
-	 * @throws java.io.IOException
-	 *             the rename could not be performed.
-	 */
+	/// <summary>Create a command to rename a ref in this repository</summary>
+	/// <param name="fromRef">name of ref to rename from</param>
+	/// <param name="toRef">name of ref to rename to</param>
+	/// <returns>an update command that knows how to rename a branch to another.</returns>
+	/// <exception cref="System.IO.IOException">the rename could not be performed.</exception>
 	public virtual RefRename RenameRef(string fromRef, string toRef) {
 		return RefDatabase.NewRename(fromRef, toRef);
 	}
 
-	/*
-	 * Parse a git revision string and return an object id.
-	 *
-	 * Combinations of these operators are supported:
-	 * <ul>
-	 * <li><b>HEAD</b>, <b>MERGE_HEAD</b>, <b>FETCH_HEAD</b></li>
-	 * <li><b>SHA-1</b>: a complete or abbreviated SHA-1</li>
-	 * <li><b>refs/...</b>: a complete reference name</li>
-	 * <li><b>short-name</b>: a short reference name under {@code refs/heads},
-	 * {@code refs/tags}, or {@code refs/remotes} namespace</li>
-	 * <li><b>tag-NN-gABBREV</b>: output from describe, parsed by treating
-	 * {@code ABBREV} as an abbreviated SHA-1.</li>
-	 * <li><i>id</i><b>^</b>: first parent of commit <i>id</i>, this is the same
-	 * as {@code id^1}</li>
-	 * <li><i>id</i><b>^0</b>: ensure <i>id</i> is a commit</li>
-	 * <li><i>id</i><b>^n</b>: n-th parent of commit <i>id</i></li>
-	 * <li><i>id</i><b>~n</b>: n-th historical ancestor of <i>id</i>, by first
-	 * parent. {@code id~3} is equivalent to {@code id^1^1^1} or {@code id^^^}.</li>
-	 * <li><i>id</i><b>:path</b>: Lookup path under tree named by <i>id</i></li>
-	 * <li><i>id</i><b>^{commit}</b>: ensure <i>id</i> is a commit</li>
-	 * <li><i>id</i><b>^{tree}</b>: ensure <i>id</i> is a tree</li>
-	 * <li><i>id</i><b>^{tag}</b>: ensure <i>id</i> is a tag</li>
-	 * <li><i>id</i><b>^{blob}</b>: ensure <i>id</i> is a blob</li>
-	 * </ul>
-	 *
-	 * <p>
-	 * The following operators are specified by Git conventions, but are not
-	 * supported by this method:
-	 * <ul>
-	 * <li><b>ref@{n}</b>: n-th version of ref as given by its reflog</li>
-	 * <li><b>ref@{time}</b>: value of ref at the designated time</li>
-	 * </ul>
-	 *
-	 * @param revstr
-	 *            A git object references expression
-	 * @return an ObjectId or {@code null} if revstr can't be resolved to any
-	 *         ObjectId
-	 * @throws org.eclipse.jgit.errors.AmbiguousObjectException
-	 *             {@code revstr} contains an abbreviated ObjectId and this
-	 *             repository contains more than one object which match to the
-	 *             input abbreviation.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             the id parsed does not meet the type required to finish
-	 *             applying the operators in the expression.
-	 * @throws org.eclipse.jgit.errors.RevisionSyntaxException
-	 *             the expression is not supported by this implementation, or
-	 *             does not meet the standard syntax.
-	 * @throws java.io.IOException
-	 *             on serious errors
-	 */
+	/// <summary>
+	/// Parse a git revision string and return an object id.
+	///
+	/// Combinations of these operators are supported:
+	/// </summary>
+	/// <param name="revstr">A git object references expression</param>
+	/// <returns>
+	/// an ObjectId or <c>null</c> if revstr can't be resolved to any
+	///         ObjectId
+	/// </returns>
+	/// <exception cref="AmbiguousObjectException">
+	/// <c>revstr</c> contains an abbreviated ObjectId and this
+	///             repository contains more than one object which match to the
+	///             input abbreviation.
+	/// </exception>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// the id parsed does not meet the type required to finish
+	///             applying the operators in the expression.
+	/// </exception>
+	/// <exception cref="RevisionSyntaxException">
+	/// the expression is not supported by this implementation, or
+	///             does not meet the standard syntax.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">on serious errors</exception>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>HEAD, MERGE_HEAD, FETCH_HEAD</description></item>
+	/// <item><description>SHA-1: a complete or abbreviated SHA-1</description></item>
+	/// <item><description>refs/...: a complete reference name</description></item>
+	/// <item><description>short-name: a short reference name under <c>refs/heads</c>,
+	/// <c>refs/tags</c>, or <c>refs/remotes</c> namespace</description></item>
+	/// <item><description>tag-NN-gABBREV: output from describe, parsed by treating
+	/// <c>ABBREV</c> as an abbreviated SHA-1.</description></item>
+	/// <item><description>id^: first parent of commit id, this is the same
+	/// as <c>id^1</c></description></item>
+	/// <item><description>id^0: ensure id is a commit</description></item>
+	/// <item><description>id^n: n-th parent of commit id</description></item>
+	/// <item><description>id~n: n-th historical ancestor of id, by first
+	/// parent. <c>id~3</c> is equivalent to <c>id^1^1^1</c> or <c>id^^^</c>.</description></item>
+	/// <item><description>id:path: Lookup path under tree named by id</description></item>
+	/// <item><description>id^{commit}: ensure id is a commit</description></item>
+	/// <item><description>id^{tree}: ensure id is a tree</description></item>
+	/// <item><description>id^{tag}: ensure id is a tag</description></item>
+	/// <item><description>id^{blob}: ensure id is a blob</description></item>
+	/// </list>
+	///
+	/// <para>
+	/// The following operators are specified by Git conventions, but are not
+	/// supported by this method:
+	/// </para><list type="bullet">
+	/// <item><description>ref@{n}: n-th version of ref as given by its reflog</description></item>
+	/// <item><description>ref@{time}: value of ref at the designated time</description></item>
+	/// </list>
+	/// </remarks>
 	public virtual ObjectId Resolve(string revstr) {
 		using (RevWalk rw = new RevWalk(this))
 		{
@@ -418,21 +366,19 @@ public abstract class Repository : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Simplify an expression, but unlike {@link #resolve(String)} it will not
-	 * resolve a branch passed or resulting from the expression, such as @{-}.
-	 * Thus this method can be used to process an expression to a method that
-	 * expects a branch or revision id.
-	 *
-	 * @param revstr
-	 *            a {@link java.lang.String} object.
-	 * @return object id or ref name from resolved expression or {@code null} if
-	 *         given expression cannot be resolved
-	 * @throws org.eclipse.jgit.errors.AmbiguousObjectException
-	 *             if a shortened ObjectId was ambiguous
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Simplify an expression, but unlike <see cref="Repository.Resolve"/> it will not
+	/// resolve a branch passed or resulting from the expression, such as @{-}.
+	/// Thus this method can be used to process an expression to a method that
+	/// expects a branch or revision id.
+	/// </summary>
+	/// <param name="revstr">a <c>java.lang.String</c> object.</param>
+	/// <returns>
+	/// object id or ref name from resolved expression or <c>null</c> if
+	///         given expression cannot be resolved
+	/// </returns>
+	/// <exception cref="AmbiguousObjectException">if a shortened ObjectId was ambiguous</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual string Simplify(string revstr) {
 		using (RevWalk rw = new RevWalk(this))
 		{
@@ -893,18 +839,12 @@ public abstract class Repository : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Increment the use counter by one, requiring a matched {@link #close()}.
-	 */
+	/// <summary>Increment the use counter by one, requiring a matched <c>close()</c>.</summary>
 	public virtual void IncrementOpen() {
 		useCnt.IncrementAndGet();
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Decrement the use count, and maybe close resources.
-	 */
+	/// <summary>Decrement the use count, and maybe close resources.</summary>
 	public virtual void Close() {
 		int newCount = useCnt.DecrementAndGet();
 		if (newCount == 0) {
@@ -931,11 +871,8 @@ public abstract class Repository : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Invoked when the use count drops to zero during {@link #close()}.
-	 * <p>
-	 * The default implementation closes the object and ref databases.
-	 */
+	/// <summary>Invoked when the use count drops to zero during <c>close()</c>.</summary>
+	/// <remarks>The default implementation closes the object and ref databases.</remarks>
 	protected internal virtual void DoClose() {
 		ObjectDatabase.Close();
 		RefDatabase.Close();
@@ -954,25 +891,24 @@ public abstract class Repository : AutoCloseable {
 		//$NON-NLS-1$ //$NON-NLS-2$
 	}
 
-	/*
-	 * Get the name of the reference that {@code HEAD} points to.
-	 * <p>
-	 * This is essentially the same as doing:
-	 *
-	 * <pre>
-	 * return exactRef(Constants.HEAD).getTarget().getName()
-	 * </pre>
-	 *
-	 * Except when HEAD is detached, in which case this method returns the
-	 * current ObjectId in hexadecimal string format.
-	 *
-	 * @return name of current branch (for example {@code refs/heads/master}),
-	 *         an ObjectId in hex format if the current branch is detached, or
-	 *         {@code null} if the repository is corrupt and has no HEAD
-	 *         reference.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Get the name of the reference that <c>HEAD</c> points to.</summary>
+	/// <value>
+	/// name of current branch (for example <c>refs/heads/master</c>),
+	///         an ObjectId in hex format if the current branch is detached, or
+	///         <c>null</c> if the repository is corrupt and has no HEAD
+	///         reference.
+	/// </value>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// This is essentially the same as doing:
+	///
+	/// <code>
+	/// return exactRef(Constants.HEAD).getTarget().getName()
+	/// </code>
+	///
+	/// Except when HEAD is detached, in which case this method returns the
+	/// current ObjectId in hexadecimal string format.
+	/// </remarks>
 	public virtual string FullBranch {
 		get {
 			Ref head = ExactRef(Constants.HEAD);
@@ -990,19 +926,18 @@ public abstract class Repository : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Get the short name of the current branch that {@code HEAD} points to.
-	 * <p>
-	 * This is essentially the same as {@link #getFullBranch()}, except the
-	 * leading prefix {@code refs/heads/} is removed from the reference before
-	 * it is returned to the caller.
-	 *
-	 * @return name of current branch (for example {@code master}), an ObjectId
-	 *         in hex format if the current branch is detached, or {@code null}
-	 *         if the repository is corrupt and has no HEAD reference.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Get the short name of the current branch that <c>HEAD</c> points to.</summary>
+	/// <value>
+	/// name of current branch (for example <c>master</c>), an ObjectId
+	///         in hex format if the current branch is detached, or <c>null</c>
+	///         if the repository is corrupt and has no HEAD reference.
+	/// </value>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// This is essentially the same as <see cref="Repository.FullBranch"/>, except the
+	/// leading prefix <c>refs/heads/</c> is removed from the reference before
+	/// it is returned to the caller.
+	/// </remarks>
 	public virtual string Branch {
 		get {
 			string name = FullBranch;
@@ -1013,69 +948,53 @@ public abstract class Repository : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Get the initial branch name of a new repository
-	 *
-	 * @return the initial branch name of a new repository
-	 * @since 5.11
-	 */
+	/// <summary>Get the initial branch name of a new repository</summary>
+	/// <value>the initial branch name of a new repository</value>
 	protected internal virtual string InitialBranch => initialBranch;
 
-	/*
-	 * Objects known to exist but not expressed by {@link #getAllRefs()}.
-	 * <p>
-	 * When a repository borrows objects from another repository, it can
-	 * advertise that it safely has that other repository's references, without
-	 * exposing any other details about the other repository. This may help a
-	 * client trying to push changes avoid pushing more than it needs to.
-	 *
-	 * @return unmodifiable collection of other known objects.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Objects known to exist but not expressed by <see cref="Repository.AllRefs"/>.</summary>
+	/// <returns>unmodifiable collection of other known objects.</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// When a repository borrows objects from another repository, it can
+	/// advertise that it safely has that other repository's references, without
+	/// exposing any other details about the other repository. This may help a
+	/// client trying to push changes avoid pushing more than it needs to.
+	/// </remarks>
 	public virtual Set<ObjectId> GetAdditionalHaves() {
 		return Collections.EmptySet<ObjectId>();
 	}
 
-	/*
-	 * Get a ref by name.
-	 *
-	 * @param name
-	 *            the name of the ref to lookup. Must not be a short-hand form;
-	 *            e.g., "master" is not automatically expanded to
-	 *            "refs/heads/master".
-	 * @return the Ref with the given name, or {@code null} if it does not exist
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 4.2
-	 */
+	/// <summary>Get a ref by name.</summary>
+	/// <param name="name">
+	/// the name of the ref to lookup. Must not be a short-hand form;
+	///            e.g., "master" is not automatically expanded to
+	///            "refs/heads/master".
+	/// </param>
+	/// <returns>the Ref with the given name, or <c>null</c> if it does not exist</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public Ref ExactRef(string name) {
 		return RefDatabase.ExactRef(name);
 	}
 
-	/*
-	 * Search for a ref by (possibly abbreviated) name.
-	 *
-	 * @param name
-	 *            the name of the ref to lookup. May be a short-hand form, e.g.
-	 *            "master" which is automatically expanded to
-	 *            "refs/heads/master" if "refs/heads/master" already exists.
-	 * @return the Ref with the given name, or {@code null} if it does not exist
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 4.2
-	 */
+	/// <summary>Search for a ref by (possibly abbreviated) name.</summary>
+	/// <param name="name">
+	/// the name of the ref to lookup. May be a short-hand form, e.g.
+	///            "master" which is automatically expanded to
+	///            "refs/heads/master" if "refs/heads/master" already exists.
+	/// </param>
+	/// <returns>the Ref with the given name, or <c>null</c> if it does not exist</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public Ref FindRef(string name) {
 		return RefDatabase.FindRef(name);
 	}
 
-	/*
-	 * Get mutable map of all known refs, including symrefs like HEAD that may
-	 * not point to any object yet.
-	 *
-	 * @return mutable map of all known refs (heads, tags, remotes).
-	 * @deprecated use {@code getRefDatabase().getRefs()} instead.
-	 */
+	/// <summary>
+	/// Get mutable map of all known refs, including symrefs like HEAD that may
+	/// not point to any object yet.
+	/// </summary>
+	/// <value>mutable map of all known refs (heads, tags, remotes).</value>
+	/// <remarks>Deprecated. use <c>getRefDatabase().getRefs()</c> instead.</remarks>
 	public virtual Map<string, Ref> AllRefs {
 		get {
 			try {
@@ -1087,14 +1006,13 @@ public abstract class Repository : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Get mutable map of all tags
-	 *
-	 * @return mutable map of all tags; key is short tag name ("v1.0") and value
-	 *         of the entry contains the ref with the full tag name
-	 *         ("refs/tags/v1.0").
-	 * @deprecated use {@code getRefDatabase().getRefsByPrefix(R_TAGS)} instead
-	 */
+	/// <summary>Get mutable map of all tags</summary>
+	/// <value>
+	/// mutable map of all tags; key is short tag name ("v1.0") and value
+	///         of the entry contains the ref with the full tag name
+	///         ("refs/tags/v1.0").
+	/// </value>
+	/// <remarks>Deprecated. use <c>getRefDatabase().getRefsByPrefix(R_TAGS)</c> instead</remarks>
 	public virtual Map<string, Ref> Tags {
 		get {
 			try {
@@ -1106,20 +1024,19 @@ public abstract class Repository : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Peel a possibly unpeeled reference to an annotated tag.
-	 * <p>
-	 * If the ref cannot be peeled (as it does not refer to an annotated tag)
-	 * the peeled id stays null, but {@link org.eclipse.jgit.lib.Ref#isPeeled()}
-	 * will be true.
-	 *
-	 * @param ref
-	 *            The ref to peel
-	 * @return <code>ref</code> if <code>ref.isPeeled()</code> is true; else a
-	 *         new Ref object representing the same data as Ref, but isPeeled()
-	 *         will be true and getPeeledObjectId will contain the peeled object
-	 *         (or null).
-	 */
+	/// <summary>Peel a possibly unpeeled reference to an annotated tag.</summary>
+	/// <param name="ref">The ref to peel</param>
+	/// <returns>
+	/// <c>ref</c> if <c>ref.isPeeled()</c> is true; else a
+	///         new Ref object representing the same data as Ref, but isPeeled()
+	///         will be true and getPeeledObjectId will contain the peeled object
+	///         (or null).
+	/// </returns>
+	/// <remarks>
+	/// If the ref cannot be peeled (as it does not refer to an annotated tag)
+	/// the peeled id stays null, but <see cref="Ref.IsPeeled"/>
+	/// will be true.
+	/// </remarks>
 	private Ref Peel(Ref @ref) {
 		try {
 			return RefDatabase.Peel(@ref);
@@ -1132,13 +1049,9 @@ public abstract class Repository : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Get a map with all objects referenced by a peeled ref.
-	 *
-	 * @return a map with all objects referenced by a peeled ref.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Get a map with all objects referenced by a peeled ref.</summary>
+	/// <value>a map with all objects referenced by a peeled ref.</value>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual Map<AnyObjectId, Set<Ref>> AllRefsByPeeledObjectId {
 		get {
 			List<Ref> allRefs = RefDatabase.GetRefs();
@@ -1166,15 +1079,15 @@ public abstract class Repository : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Get the index file location or {@code null} if repository isn't local.
-	 *
-	 * @return the index file location or {@code null} if repository isn't
-	 *         local.
-	 * @throws org.eclipse.jgit.errors.NoWorkTreeException
-	 *             if this is bare, which implies it has no working directory.
-	 *             See {@link #isBare()}.
-	 */
+	/// <summary>Get the index file location or <c>null</c> if repository isn't local.</summary>
+	/// <value>
+	/// the index file location or <c>null</c> if repository isn't
+	///         local.
+	/// </value>
+	/// <exception cref="NoWorkTreeException">
+	/// if this is bare, which implies it has no working directory.
+	///             See <see cref="Repository.IsBare"/>.
+	/// </exception>
 	public virtual File IndexFile {
 		get {
 			if (IsBare) {
@@ -1184,23 +1097,16 @@ public abstract class Repository : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Locate a reference to a commit and immediately parse its content.
-	 * <p>
-	 * This method only returns successfully if the commit object exists,
-	 * is verified to be a commit, and was parsed without error.
-	 *
-	 * @param id
-	 *            name of the commit object.
-	 * @return reference to the commit object. Never null.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the supplied commit does not exist.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             the supplied id is not a commit or an annotated tag.
-	 * @throws java.io.IOException
-	 *             a pack file or loose object could not be read.
-	 * @since 4.8
-	 */
+	/// <summary>Locate a reference to a commit and immediately parse its content.</summary>
+	/// <param name="id">name of the commit object.</param>
+	/// <returns>reference to the commit object. Never null.</returns>
+	/// <exception cref="MissingObjectException">the supplied commit does not exist.</exception>
+	/// <exception cref="IncorrectObjectTypeException">the supplied id is not a commit or an annotated tag.</exception>
+	/// <exception cref="System.IO.IOException">a pack file or loose object could not be read.</exception>
+	/// <remarks>
+	/// This method only returns successfully if the commit object exists,
+	/// is verified to be a commit, and was parsed without error.
+	/// </remarks>
 	public virtual RevCommit ParseCommit(AnyObjectId id) {
 		if (id is RevCommit && ((RevCommit)id).RawBuffer != null) {
 			return (RevCommit)id;
@@ -1211,47 +1117,51 @@ public abstract class Repository : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Create a new in-core index representation and read an index from disk.
-	 * <p>
-	 * The new index will be read before it is returned to the caller. Read
-	 * failures are reported as exceptions and therefore prevent the method from
-	 * returning a partially populated index.
-	 *
-	 * @return a cache representing the contents of the specified index file (if
-	 *         it exists) or an empty cache if the file does not exist.
-	 * @throws org.eclipse.jgit.errors.NoWorkTreeException
-	 *             if this is bare, which implies it has no working directory.
-	 *             See {@link #isBare()}.
-	 * @throws java.io.IOException
-	 *             the index file is present but could not be read.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             the index file is using a format or extension that this
-	 *             library does not support.
-	 */
+	/// <summary>Create a new in-core index representation and read an index from disk.</summary>
+	/// <returns>
+	/// a cache representing the contents of the specified index file (if
+	///         it exists) or an empty cache if the file does not exist.
+	/// </returns>
+	/// <exception cref="NoWorkTreeException">
+	/// if this is bare, which implies it has no working directory.
+	///             See <see cref="Repository.IsBare"/>.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">the index file is present but could not be read.</exception>
+	/// <exception cref="CorruptObjectException">
+	/// the index file is using a format or extension that this
+	///             library does not support.
+	/// </exception>
+	/// <remarks>
+	/// The new index will be read before it is returned to the caller. Read
+	/// failures are reported as exceptions and therefore prevent the method from
+	/// returning a partially populated index.
+	/// </remarks>
 	public virtual DirCache ReadDirCache() {
 		return DirCache.Read(this);
 	}
 
-	/*
-	 * Create a new in-core index representation, lock it, and read from disk.
-	 * <p>
-	 * The new index will be locked and then read before it is returned to the
-	 * caller. Read failures are reported as exceptions and therefore prevent
-	 * the method from returning a partially populated index.
-	 *
-	 * @return a cache representing the contents of the specified index file (if
-	 *         it exists) or an empty cache if the file does not exist.
-	 * @throws org.eclipse.jgit.errors.NoWorkTreeException
-	 *             if this is bare, which implies it has no working directory.
-	 *             See {@link #isBare()}.
-	 * @throws java.io.IOException
-	 *             the index file is present but could not be read, or the lock
-	 *             could not be obtained.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             the index file is using a format or extension that this
-	 *             library does not support.
-	 */
+	/// <summary>Create a new in-core index representation, lock it, and read from disk.</summary>
+	/// <returns>
+	/// a cache representing the contents of the specified index file (if
+	///         it exists) or an empty cache if the file does not exist.
+	/// </returns>
+	/// <exception cref="NoWorkTreeException">
+	/// if this is bare, which implies it has no working directory.
+	///             See <see cref="Repository.IsBare"/>.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">
+	/// the index file is present but could not be read, or the lock
+	///             could not be obtained.
+	/// </exception>
+	/// <exception cref="CorruptObjectException">
+	/// the index file is using a format or extension that this
+	///             library does not support.
+	/// </exception>
+	/// <remarks>
+	/// The new index will be locked and then read before it is returned to the
+	/// caller. Read failures are reported as exceptions and therefore prevent
+	/// the method from returning a partially populated index.
+	/// </remarks>
 	public virtual DirCache LockDirCache() {
 		// we want DirCache to inform us so that we can inform registered
 		// listeners about index changes
@@ -1261,11 +1171,8 @@ public abstract class Repository : AutoCloseable {
 		return DirCache.Lock(this, l);
 	}
 
-	/*
-	 * Get the repository state
-	 *
-	 * @return the repository state
-	 */
+	/// <summary>Get the repository state</summary>
+	/// <value>the repository state</value>
 	public virtual global::NGit.RepositoryState RepositoryState {
 		get {
 			if (IsBare || Directory == null) {
@@ -1339,18 +1246,16 @@ public abstract class Repository : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Check validity of a ref name. It must not contain character that has
-	 * a special meaning in a Git object reference expression. Some other
-	 * dangerous characters are also excluded.
-	 *
-	 * For portability reasons '\' is excluded
-	 *
-	 * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-check-ref-format.html"
-	 *      >git-check-ref-format(1) manual page</a>
-	 * @param refName a {@link java.lang.String} object.
-	 * @return true if refName is a valid ref name
-	 */
+	/// <summary>
+	/// Check validity of a ref name. It must not contain character that has
+	/// a special meaning in a Git object reference expression. Some other
+	/// dangerous characters are also excluded.
+	///
+	/// For portability reasons '\' is excluded
+	/// </summary>
+	/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-check-ref-format.html"/>
+	/// <param name="refName">a <c>java.lang.String</c> object.</param>
+	/// <returns>true if refName is a valid ref name</returns>
 	public static bool IsValidRefName(string refName) {
 		int len = refName.Length;
 		if (len == 0) {
@@ -1415,27 +1320,28 @@ public abstract class Repository : AutoCloseable {
 		return components > 1;
 	}
 
-	/*
-	 * Normalizes the passed branch name into a possible valid branch name. The
-	 * validity of the returned name should be checked by a subsequent call to
-	 * {@link #isValidRefName(String)}.
-	 * <p>
-	 * Future implementations of this method could be more restrictive or more
-	 * lenient about the validity of specific characters in the returned name.
-	 * <p>
-	 * The current implementation returns the trimmed input string if this is
-	 * already a valid branch name. Otherwise it returns a trimmed string with
-	 * special characters not allowed by {@link #isValidRefName(String)}
-	 * replaced by hyphens ('-') and blanks replaced by underscores ('_').
-	 * Leading and trailing slashes, dots, hyphens, and underscores are removed.
-	 *
-	 * @param name
-	 *            to normalize
-	 * @return The normalized name or an empty String if it is {@code null} or
-	 *         empty.
-	 * @since 4.7
-	 * @see #isValidRefName(String)
-	 */
+	/// <summary>
+	/// Normalizes the passed branch name into a possible valid branch name. The
+	/// validity of the returned name should be checked by a subsequent call to
+	/// <see cref="Repository.IsValidRefName"/>.
+	/// </summary>
+	/// <param name="name">to normalize</param>
+	/// <returns>
+	/// The normalized name or an empty String if it is <c>null</c> or
+	///         empty.
+	/// </returns>
+	/// <seealso cref="Repository.IsValidRefName"/>
+	/// <remarks>
+	/// <para>
+	/// Future implementations of this method could be more restrictive or more
+	/// lenient about the validity of specific characters in the returned name.
+	/// </para><para>
+	/// The current implementation returns the trimmed input string if this is
+	/// already a valid branch name. Otherwise it returns a trimmed string with
+	/// special characters not allowed by <see cref="Repository.IsValidRefName"/>
+	/// replaced by hyphens ('-') and blanks replaced by underscores ('_').
+	/// Leading and trailing slashes, dots, hyphens, and underscores are removed.</para>
+	/// </remarks>
 	public static string NormalizeBranchName(string name) {
 		if (name == null || name.IsEmpty()) {
 			return "";
@@ -1505,16 +1411,13 @@ public abstract class Repository : AutoCloseable {
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Strip work dir and return normalized repository path.
-	 *
-	 * @param workDir
-	 *            Work dir
-	 * @param file
-	 *            File whose path shall be stripped of its workdir
-	 * @return normalized repository relative path or the empty string if the
-	 *         file is not relative to the work directory.
-	 */
+	/// <summary>Strip work dir and return normalized repository path.</summary>
+	/// <param name="workDir">Work dir</param>
+	/// <param name="file">File whose path shall be stripped of its workdir</param>
+	/// <returns>
+	/// normalized repository relative path or the empty string if the
+	///         file is not relative to the work directory.
+	/// </returns>
 	public static string StripWorkDir(File workDir, File file) {
 		string filePath = file.GetPath();
 		string workDirPath = workDir.GetPath();
@@ -1534,23 +1437,22 @@ public abstract class Repository : AutoCloseable {
 		return relName;
 	}
 
-	/*
-	 * Whether this repository is bare
-	 *
-	 * @return true if this is bare, which implies it has no working directory.
-	 */
+	/// <summary>Whether this repository is bare</summary>
+	/// <value>true if this is bare, which implies it has no working directory.</value>
 	public virtual bool IsBare => workTree == null;
 
-	/*
-	 * Get the root directory of the working tree, where files are checked out
-	 * for viewing and editing.
-	 *
-	 * @return the root directory of the working tree, where files are checked
-	 *         out for viewing and editing.
-	 * @throws org.eclipse.jgit.errors.NoWorkTreeException
-	 *             if this is bare, which implies it has no working directory.
-	 *             See {@link #isBare()}.
-	 */
+	/// <summary>
+	/// Get the root directory of the working tree, where files are checked out
+	/// for viewing and editing.
+	/// </summary>
+	/// <value>
+	/// the root directory of the working tree, where files are checked
+	///         out for viewing and editing.
+	/// </value>
+	/// <exception cref="NoWorkTreeException">
+	/// if this is bare, which implies it has no working directory.
+	///             See <see cref="Repository.IsBare"/>.
+	/// </exception>
 	public virtual File WorkTree {
 		get {
 			if (IsBare) {
@@ -1560,24 +1462,19 @@ public abstract class Repository : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Returns per-operation checkout write limits for this repository.
-	 *
-	 * @return configured {@link CheckoutLimits}; defaults to
-	 *         {@link CheckoutLimits#UNLIMITED}
-	 * @since 8.1
-	 */
+	/// <summary>Returns per-operation checkout write limits for this repository.</summary>
+	/// <value>
+	/// configured <see cref="global::NGit.Dircache.CheckoutLimits"/>; defaults to
+	///         <see cref="global::NGit.Dircache.CheckoutLimits.UNLIMITED"/>
+	/// </value>
 	public virtual global::NGit.Dircache.CheckoutLimits CheckoutLimits => global::NGit.Dircache.CheckoutLimits.UNLIMITED;
 
-	/*
-	 * Tells whether the work tree is on a case-insensitive file system.
-	 *
-	 * @return {@code true} if the work tree is case-insensitive; {@code false}
-	 *         otherwise
-	 * @throws NoWorkTreeException
-	 *             if the repository is bare
-	 * @since 7.2
-	 */
+	/// <summary>Tells whether the work tree is on a case-insensitive file system.</summary>
+	/// <value>
+	/// <c>true</c> if the work tree is case-insensitive; <c>false</c>
+	///         otherwise
+	/// </value>
+	/// <exception cref="NoWorkTreeException">if the repository is bare</exception>
 	public virtual bool IsWorkTreeCaseInsensitive {
 		get {
 			bool? flag = caseInsensitiveWorktree.Get();
@@ -1604,32 +1501,23 @@ public abstract class Repository : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Force a scan for changed refs. Fires an IndexChangedEvent(false) if
-	 * changes are detected.
-	 *
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Force a scan for changed refs. Fires an IndexChangedEvent(false) if
+	/// changes are detected.
+	/// </summary>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public abstract void ScanForRepoChanges();
 
-	/*
-	 * Notify that the index changed by firing an IndexChangedEvent.
-	 *
-	 * @param internal
-	 *                     {@code true} if the index was changed by the same
-	 *                     JGit process
-	 * @since 5.0
-	 */
+	/// <summary>Notify that the index changed by firing an IndexChangedEvent.</summary>
+	/// <param name="internal">
+	/// <c>true</c> if the index was changed by the same
+	///                     JGit process
+	/// </param>
 	public abstract void NotifyIndexChanged(bool @internal);
 
-	/*
-	 * Get a shortened more user friendly ref name
-	 *
-	 * @param refName
-	 *            a {@link java.lang.String} object.
-	 * @return a more user friendly ref name
-	 */
+	/// <summary>Get a shortened more user friendly ref name</summary>
+	/// <param name="refName">a <c>java.lang.String</c> object.</param>
+	/// <returns>a more user friendly ref name</returns>
 	public static string ShortenRefName(string refName) {
 		if (refName.StartsWithOrdinal(Constants.R_HEADS)) {
 			return refName.Substring(Constants.R_HEADS.Length);
@@ -1643,17 +1531,14 @@ public abstract class Repository : AutoCloseable {
 		return refName;
 	}
 
-	/*
-	 * Get a shortened more user friendly remote tracking branch name
-	 *
-	 * @param refName
-	 *            a {@link java.lang.String} object.
-	 * @return the remote branch name part of <code>refName</code>, i.e. without
-	 *         the <code>refs/remotes/&lt;remote&gt;</code> prefix, if
-	 *         <code>refName</code> represents a remote tracking branch;
-	 *         otherwise {@code null}.
-	 * @since 3.4
-	 */
+	/// <summary>Get a shortened more user friendly remote tracking branch name</summary>
+	/// <param name="refName">a <c>java.lang.String</c> object.</param>
+	/// <returns>
+	/// the remote branch name part of <c>refName</c>, i.e. without
+	///         the <c>refs/remotes/&lt;remote&gt;</c> prefix, if
+	///         <c>refName</c> represents a remote tracking branch;
+	///         otherwise <c>null</c>.
+	/// </returns>
 	public virtual string ShortenRemoteBranchName(string refName) {
 		foreach (string remote in GetRemoteNames()) {
 			string remotePrefix = Constants.R_REMOTES + remote + "/";
@@ -1665,17 +1550,14 @@ public abstract class Repository : AutoCloseable {
 		return null;
 	}
 
-	/*
-	 * Get remote name
-	 *
-	 * @param refName
-	 *            a {@link java.lang.String} object.
-	 * @return the remote name part of <code>refName</code>, i.e. without the
-	 *         <code>refs/remotes/&lt;remote&gt;</code> prefix, if
-	 *         <code>refName</code> represents a remote tracking branch;
-	 *         otherwise {@code null}.
-	 * @since 3.4
-	 */
+	/// <summary>Get remote name</summary>
+	/// <param name="refName">a <c>java.lang.String</c> object.</param>
+	/// <returns>
+	/// the remote name part of <c>refName</c>, i.e. without the
+	///         <c>refs/remotes/&lt;remote&gt;</c> prefix, if
+	///         <c>refName</c> represents a remote tracking branch;
+	///         otherwise <c>null</c>.
+	/// </returns>
 	public virtual string GetRemoteName(string refName) {
 		foreach (string remote in GetRemoteNames()) {
 			string remotePrefix = Constants.R_REMOTES + remote + "/";
@@ -1687,147 +1569,124 @@ public abstract class Repository : AutoCloseable {
 		return null;
 	}
 
-	/*
-	 * Read the {@code GIT_DIR/description} file for gitweb.
-	 *
-	 * @return description text; null if no description has been configured.
-	 * @throws java.io.IOException
-	 *             description cannot be accessed.
-	 * @since 4.6
-	 */
+	/// <summary>Read the <c>GIT_DIR/description</c> file for gitweb.</summary>
+	/// <value>description text; null if no description has been configured.</value>
+	/// <exception cref="System.IO.IOException">description cannot be accessed.</exception>
 	public virtual string GitwebDescription {
 		get {
 			return null;
 		}
-		/*
-		 * Set the {@code GIT_DIR/description} file for gitweb.
-		 *
-		 * @param description
-		 *            new description; null to clear the description.
-		 * @throws java.io.IOException
-		 *             description cannot be persisted.
-		 * @since 4.6
-		 */
 		set {
 			throw new System.IO.IOException(JGitText.Get().unsupportedRepositoryDescription);
 		}
 	}
 
-	/*
-	 * Get the reflog reader
-	 *
-	 * @param refName
-	 *            a {@link java.lang.String} object.
-	 * @return a {@link org.eclipse.jgit.lib.ReflogReader} for the supplied
-	 *         refname, or {@code null} if the named ref does not exist.
-	 * @throws java.io.IOException
-	 *             the ref could not be accessed.
-	 * @since 3.0
-	 * @deprecated use {@code #getRefDatabase().getReflogReader(String)} instead
-	 */
+	/// <summary>Get the reflog reader</summary>
+	/// <param name="refName">a <c>java.lang.String</c> object.</param>
+	/// <returns>
+	/// a <see cref="ReflogReader"/> for the supplied
+	///         refname, or <c>null</c> if the named ref does not exist.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the ref could not be accessed.</exception>
+	/// <remarks>Deprecated. use <c>#getRefDatabase().getReflogReader(String)</c> instead</remarks>
 	public virtual ReflogReader GetReflogReader(string refName) {
 		return RefDatabase.GetReflogReader(refName);
 	}
 
-	/*
-	 * Get the reflog reader. Subclasses should override this method and provide
-	 * a more efficient implementation.
-	 *
-	 * @param ref
-	 *            a Ref
-	 * @return a {@link org.eclipse.jgit.lib.ReflogReader} for the supplied ref.
-	 * @throws IOException
-	 *             if an IO error occurred
-	 * @since 5.13.2
-	 * @deprecated use {@code #getRefDatabase().getReflogReader(Ref)} instead
-	 */
+	/// <summary>
+	/// Get the reflog reader. Subclasses should override this method and provide
+	/// a more efficient implementation.
+	/// </summary>
+	/// <param name="ref">a Ref</param>
+	/// <returns>a <see cref="ReflogReader"/> for the supplied ref.</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>Deprecated. use <c>#getRefDatabase().getReflogReader(Ref)</c> instead</remarks>
 	public virtual ReflogReader GetReflogReader(Ref @ref) {
 		return RefDatabase.GetReflogReader(@ref);
 	}
 
-	/*
-	 * Return the information stored in the file $GIT_DIR/MERGE_MSG. In this
-	 * file operations triggering a merge will store a template for the commit
-	 * message of the merge commit.
-	 *
-	 * @return a String containing the content of the MERGE_MSG file or
-	 *         {@code null} if this file doesn't exist
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @throws org.eclipse.jgit.errors.NoWorkTreeException
-	 *             if this is bare, which implies it has no working directory.
-	 *             See {@link #isBare()}.
-	 */
+	/// <summary>
+	/// Return the information stored in the file $GIT_DIR/MERGE_MSG. In this
+	/// file operations triggering a merge will store a template for the commit
+	/// message of the merge commit.
+	/// </summary>
+	/// <returns>
+	/// a String containing the content of the MERGE_MSG file or
+	///         <c>null</c> if this file doesn't exist
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <exception cref="NoWorkTreeException">
+	/// if this is bare, which implies it has no working directory.
+	///             See <see cref="Repository.IsBare"/>.
+	/// </exception>
 	public virtual string ReadMergeCommitMsg() {
 		return ReadCommitMsgFile(Constants.MERGE_MSG);
 	}
 
-	/*
-	 * Write new content to the file $GIT_DIR/MERGE_MSG. In this file operations
-	 * triggering a merge will store a template for the commit message of the
-	 * merge commit. If <code>null</code> is specified as message the file will
-	 * be deleted.
-	 *
-	 * @param msg
-	 *            the message which should be written or <code>null</code> to
-	 *            delete the file
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Write new content to the file $GIT_DIR/MERGE_MSG. In this file operations
+	/// triggering a merge will store a template for the commit message of the
+	/// merge commit. If <c>null</c> is specified as message the file will
+	/// be deleted.
+	/// </summary>
+	/// <param name="msg">
+	/// the message which should be written or <c>null</c> to
+	///            delete the file
+	/// </param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void WriteMergeCommitMsg(string msg) {
 		File mergeMsgFile = new File(gitDir, Constants.MERGE_MSG);
 		WriteCommitMsg(mergeMsgFile, msg);
 	}
 
-	/*
-	 * Return the information stored in the file $GIT_DIR/COMMIT_EDITMSG. In
-	 * this file hooks triggered by an operation may read or modify the current
-	 * commit message.
-	 *
-	 * @return a String containing the content of the COMMIT_EDITMSG file or
-	 *         {@code null} if this file doesn't exist
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @throws org.eclipse.jgit.errors.NoWorkTreeException
-	 *             if this is bare, which implies it has no working directory.
-	 *             See {@link #isBare()}.
-	 * @since 4.0
-	 */
+	/// <summary>
+	/// Return the information stored in the file $GIT_DIR/COMMIT_EDITMSG. In
+	/// this file hooks triggered by an operation may read or modify the current
+	/// commit message.
+	/// </summary>
+	/// <returns>
+	/// a String containing the content of the COMMIT_EDITMSG file or
+	///         <c>null</c> if this file doesn't exist
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <exception cref="NoWorkTreeException">
+	/// if this is bare, which implies it has no working directory.
+	///             See <see cref="Repository.IsBare"/>.
+	/// </exception>
 	public virtual string ReadCommitEditMsg() {
 		return ReadCommitMsgFile(Constants.COMMIT_EDITMSG);
 	}
 
-	/*
-	 * Write new content to the file $GIT_DIR/COMMIT_EDITMSG. In this file hooks
-	 * triggered by an operation may read or modify the current commit message.
-	 * If {@code null} is specified as message the file will be deleted.
-	 *
-	 * @param msg
-	 *            the message which should be written or {@code null} to delete
-	 *            the file
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 4.0
-	 */
+	/// <summary>
+	/// Write new content to the file $GIT_DIR/COMMIT_EDITMSG. In this file hooks
+	/// triggered by an operation may read or modify the current commit message.
+	/// If <c>null</c> is specified as message the file will be deleted.
+	/// </summary>
+	/// <param name="msg">
+	/// the message which should be written or <c>null</c> to delete
+	///            the file
+	/// </param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void WriteCommitEditMsg(string msg) {
 		File commiEditMsgFile = new File(gitDir, Constants.COMMIT_EDITMSG);
 		WriteCommitMsg(commiEditMsgFile, msg);
 	}
 
-	/*
-	 * Return the information stored in the file $GIT_DIR/MERGE_HEAD. In this
-	 * file operations triggering a merge will store the IDs of all heads which
-	 * should be merged together with HEAD.
-	 *
-	 * @return a list of commits which IDs are listed in the MERGE_HEAD file or
-	 *         {@code null} if this file doesn't exist. Also if the file exists
-	 *         but is empty {@code null} will be returned
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @throws org.eclipse.jgit.errors.NoWorkTreeException
-	 *             if this is bare, which implies it has no working directory.
-	 *             See {@link #isBare()}.
-	 */
+	/// <summary>
+	/// Return the information stored in the file $GIT_DIR/MERGE_HEAD. In this
+	/// file operations triggering a merge will store the IDs of all heads which
+	/// should be merged together with HEAD.
+	/// </summary>
+	/// <returns>
+	/// a list of commits which IDs are listed in the MERGE_HEAD file or
+	///         <c>null</c> if this file doesn't exist. Also if the file exists
+	///         but is empty <c>null</c> will be returned
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <exception cref="NoWorkTreeException">
+	/// if this is bare, which implies it has no working directory.
+	///             See <see cref="Repository.IsBare"/>.
+	/// </exception>
 	public virtual List<ObjectId> ReadMergeHeads() {
 		if (IsBare || Directory == null) {
 			throw new NoWorkTreeException();
@@ -1844,34 +1703,32 @@ public abstract class Repository : AutoCloseable {
 		return heads;
 	}
 
-	/*
-	 * Write new merge-heads into $GIT_DIR/MERGE_HEAD. In this file operations
-	 * triggering a merge will store the IDs of all heads which should be merged
-	 * together with HEAD. If <code>null</code> is specified as list of commits
-	 * the file will be deleted
-	 *
-	 * @param heads
-	 *            a list of commits which IDs should be written to
-	 *            $GIT_DIR/MERGE_HEAD or <code>null</code> to delete the file
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Write new merge-heads into $GIT_DIR/MERGE_HEAD. In this file operations
+	/// triggering a merge will store the IDs of all heads which should be merged
+	/// together with HEAD. If <c>null</c> is specified as list of commits
+	/// the file will be deleted
+	/// </summary>
+	/// <param name="heads">
+	/// a list of commits which IDs should be written to
+	///            $GIT_DIR/MERGE_HEAD or <c>null</c> to delete the file
+	/// </param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void WriteMergeHeads<T0_>(List<T0_> heads) where T0_ : ObjectId {
 		WriteHeadsFile(heads, Constants.MERGE_HEAD);
 	}
 
-	/*
-	 * Return the information stored in the file $GIT_DIR/CHERRY_PICK_HEAD.
-	 *
-	 * @return object id from CHERRY_PICK_HEAD file or {@code null} if this file
-	 *         doesn't exist. Also if the file exists but is empty {@code null}
-	 *         will be returned
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @throws org.eclipse.jgit.errors.NoWorkTreeException
-	 *             if this is bare, which implies it has no working directory.
-	 *             See {@link #isBare()}.
-	 */
+	/// <summary>Return the information stored in the file $GIT_DIR/CHERRY_PICK_HEAD.</summary>
+	/// <returns>
+	/// object id from CHERRY_PICK_HEAD file or <c>null</c> if this file
+	///         doesn't exist. Also if the file exists but is empty <c>null</c>
+	///         will be returned
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <exception cref="NoWorkTreeException">
+	/// if this is bare, which implies it has no working directory.
+	///             See <see cref="Repository.IsBare"/>.
+	/// </exception>
 	public virtual ObjectId ReadCherryPickHead() {
 		if (IsBare || Directory == null) {
 			throw new NoWorkTreeException();
@@ -1883,18 +1740,17 @@ public abstract class Repository : AutoCloseable {
 		return ObjectId.FromString(raw, 0);
 	}
 
-	/*
-	 * Return the information stored in the file $GIT_DIR/REVERT_HEAD.
-	 *
-	 * @return object id from REVERT_HEAD file or {@code null} if this file
-	 *         doesn't exist. Also if the file exists but is empty {@code null}
-	 *         will be returned
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @throws org.eclipse.jgit.errors.NoWorkTreeException
-	 *             if this is bare, which implies it has no working directory.
-	 *             See {@link #isBare()}.
-	 */
+	/// <summary>Return the information stored in the file $GIT_DIR/REVERT_HEAD.</summary>
+	/// <returns>
+	/// object id from REVERT_HEAD file or <c>null</c> if this file
+	///         doesn't exist. Also if the file exists but is empty <c>null</c>
+	///         will be returned
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <exception cref="NoWorkTreeException">
+	/// if this is bare, which implies it has no working directory.
+	///             See <see cref="Repository.IsBare"/>.
+	/// </exception>
 	public virtual ObjectId ReadRevertHead() {
 		if (IsBare || Directory == null) {
 			throw new NoWorkTreeException();
@@ -1906,62 +1762,56 @@ public abstract class Repository : AutoCloseable {
 		return ObjectId.FromString(raw, 0);
 	}
 
-	/*
-	 * Write cherry pick commit into $GIT_DIR/CHERRY_PICK_HEAD. This is used in
-	 * case of conflicts to store the cherry which was tried to be picked.
-	 *
-	 * @param head
-	 *            an object id of the cherry commit or <code>null</code> to
-	 *            delete the file
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Write cherry pick commit into $GIT_DIR/CHERRY_PICK_HEAD. This is used in
+	/// case of conflicts to store the cherry which was tried to be picked.
+	/// </summary>
+	/// <param name="head">
+	/// an object id of the cherry commit or <c>null</c> to
+	///            delete the file
+	/// </param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void WriteCherryPickHead(ObjectId head) {
 		List<ObjectId> heads = (head != null) ? Collections.SingletonList<ObjectId>(head) : null;
 		WriteHeadsFile(heads, Constants.CHERRY_PICK_HEAD);
 	}
 
-	/*
-	 * Write revert commit into $GIT_DIR/REVERT_HEAD. This is used in case of
-	 * conflicts to store the revert which was tried to be picked.
-	 *
-	 * @param head
-	 *            an object id of the revert commit or <code>null</code> to
-	 *            delete the file
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Write revert commit into $GIT_DIR/REVERT_HEAD. This is used in case of
+	/// conflicts to store the revert which was tried to be picked.
+	/// </summary>
+	/// <param name="head">
+	/// an object id of the revert commit or <c>null</c> to
+	///            delete the file
+	/// </param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void WriteRevertHead(ObjectId head) {
 		List<ObjectId> heads = (head != null) ? Collections.SingletonList<ObjectId>(head) : null;
 		WriteHeadsFile(heads, Constants.REVERT_HEAD);
 	}
 
-	/*
-	 * Write original HEAD commit into $GIT_DIR/ORIG_HEAD.
-	 *
-	 * @param head
-	 *            an object id of the original HEAD commit or <code>null</code>
-	 *            to delete the file
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Write original HEAD commit into $GIT_DIR/ORIG_HEAD.</summary>
+	/// <param name="head">
+	/// an object id of the original HEAD commit or <c>null</c>
+	///            to delete the file
+	/// </param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void WriteOrigHead(ObjectId head) {
 		List<ObjectId> heads = head != null ? Collections.SingletonList<ObjectId>(head) : null;
 		WriteHeadsFile(heads, Constants.ORIG_HEAD);
 	}
 
-	/*
-	 * Return the information stored in the file $GIT_DIR/ORIG_HEAD.
-	 *
-	 * @return object id from ORIG_HEAD file or {@code null} if this file
-	 *         doesn't exist. Also if the file exists but is empty {@code null}
-	 *         will be returned
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @throws org.eclipse.jgit.errors.NoWorkTreeException
-	 *             if this is bare, which implies it has no working directory.
-	 *             See {@link #isBare()}.
-	 */
+	/// <summary>Return the information stored in the file $GIT_DIR/ORIG_HEAD.</summary>
+	/// <returns>
+	/// object id from ORIG_HEAD file or <c>null</c> if this file
+	///         doesn't exist. Also if the file exists but is empty <c>null</c>
+	///         will be returned
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <exception cref="NoWorkTreeException">
+	/// if this is bare, which implies it has no working directory.
+	///             See <see cref="Repository.IsBare"/>.
+	/// </exception>
 	public virtual ObjectId ReadOrigHead() {
 		if (IsBare || Directory == null) {
 			throw new NoWorkTreeException();
@@ -1970,35 +1820,35 @@ public abstract class Repository : AutoCloseable {
 		return raw != null ? ObjectId.FromString(raw, 0) : null;
 	}
 
-	/*
-	 * Return the information stored in the file $GIT_DIR/SQUASH_MSG. In this
-	 * file operations triggering a squashed merge will store a template for the
-	 * commit message of the squash commit.
-	 *
-	 * @return a String containing the content of the SQUASH_MSG file or
-	 *         {@code null} if this file doesn't exist
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @throws NoWorkTreeException
-	 *             if this is bare, which implies it has no working directory.
-	 *             See {@link #isBare()}.
-	 */
+	/// <summary>
+	/// Return the information stored in the file $GIT_DIR/SQUASH_MSG. In this
+	/// file operations triggering a squashed merge will store a template for the
+	/// commit message of the squash commit.
+	/// </summary>
+	/// <returns>
+	/// a String containing the content of the SQUASH_MSG file or
+	///         <c>null</c> if this file doesn't exist
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <exception cref="NoWorkTreeException">
+	/// if this is bare, which implies it has no working directory.
+	///             See <see cref="Repository.IsBare"/>.
+	/// </exception>
 	public virtual string ReadSquashCommitMsg() {
 		return ReadCommitMsgFile(Constants.SQUASH_MSG);
 	}
 
-	/*
-	 * Write new content to the file $GIT_DIR/SQUASH_MSG. In this file
-	 * operations triggering a squashed merge will store a template for the
-	 * commit message of the squash commit. If <code>null</code> is specified as
-	 * message the file will be deleted.
-	 *
-	 * @param msg
-	 *            the message which should be written or <code>null</code> to
-	 *            delete the file
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Write new content to the file $GIT_DIR/SQUASH_MSG. In this file
+	/// operations triggering a squashed merge will store a template for the
+	/// commit message of the squash commit. If <c>null</c> is specified as
+	/// message the file will be deleted.
+	/// </summary>
+	/// <param name="msg">
+	/// the message which should be written or <c>null</c> to
+	///            delete the file
+	/// </param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void WriteSquashCommitMsg(string msg) {
 		File squashMsgFile = new File(gitDir, Constants.SQUASH_MSG);
 		WriteCommitMsg(squashMsgFile, msg);
@@ -2033,16 +1883,13 @@ public abstract class Repository : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Read a file from the git directory.
-	 *
-	 * @param filename
-	 *            the file to read
-	 * @return the raw contents or {@code null} if the file doesn't exist or is
-	 *         empty
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Read a file from the git directory.</summary>
+	/// <param name="filename">the file to read</param>
+	/// <returns>
+	/// the raw contents or <c>null</c> if the file doesn't exist or is
+	///         empty
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private byte[] ReadGitDirectoryFile(string filename) {
 		File file = new File(Directory, filename);
 		try {
@@ -2057,19 +1904,14 @@ public abstract class Repository : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Write the given heads to a file in the git directory.
-	 *
-	 * @param heads
-	 *            a list of object ids to write or null if the file should be
-	 *            deleted.
-	 * @param filename
-	 *            name of the file to write heads to
-	 * @throws FileNotFoundException
-	 *             if the heads file couldn't be found
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Write the given heads to a file in the git directory.</summary>
+	/// <param name="heads">
+	/// a list of object ids to write or null if the file should be
+	///            deleted.
+	/// </param>
+	/// <param name="filename">name of the file to write heads to</param>
+	/// <exception cref="System.IO.FileNotFoundException">if the heads file couldn't be found</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private void WriteHeadsFile<T0_>(List<T0_> heads, string filename) where T0_ : ObjectId {
 		File headsFile = new File(Directory, filename);
 		if (heads != null) {
@@ -2086,68 +1928,53 @@ public abstract class Repository : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Read a file formatted like the git-rebase-todo file. The "done" file is
-	 * also formatted like the git-rebase-todo file. These files can be found in
-	 * .git/rebase-merge/ or .git/rebase-append/ folders.
-	 *
-	 * @param path
-	 *            path to the file relative to the repository's git-dir. E.g.
-	 *            "rebase-merge/git-rebase-todo" or "rebase-append/done"
-	 * @param includeComments
-	 *            <code>true</code> if also comments should be reported
-	 * @return the list of steps
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 3.2
-	 */
+	/// <summary>
+	/// Read a file formatted like the git-rebase-todo file. The "done" file is
+	/// also formatted like the git-rebase-todo file. These files can be found in
+	/// .git/rebase-merge/ or .git/rebase-append/ folders.
+	/// </summary>
+	/// <param name="path">
+	/// path to the file relative to the repository's git-dir. E.g.
+	///            "rebase-merge/git-rebase-todo" or "rebase-append/done"
+	/// </param>
+	/// <param name="includeComments"><c>true</c> if also comments should be reported</param>
+	/// <returns>the list of steps</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual List<RebaseTodoLine> ReadRebaseTodo(string path, bool includeComments) {
 		return (new RebaseTodoFile(this)).ReadRebaseTodo(path, includeComments);
 	}
 
-	/*
-	 * Write a file formatted like a git-rebase-todo file.
-	 *
-	 * @param path
-	 *            path to the file relative to the repository's git-dir. E.g.
-	 *            "rebase-merge/git-rebase-todo" or "rebase-append/done"
-	 * @param steps
-	 *            the steps to be written
-	 * @param append
-	 *            whether to append to an existing file or to write a new file
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 3.2
-	 */
+	/// <summary>Write a file formatted like a git-rebase-todo file.</summary>
+	/// <param name="path">
+	/// path to the file relative to the repository's git-dir. E.g.
+	///            "rebase-merge/git-rebase-todo" or "rebase-append/done"
+	/// </param>
+	/// <param name="steps">the steps to be written</param>
+	/// <param name="append">whether to append to an existing file or to write a new file</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void WriteRebaseTodoFile(string path, List<RebaseTodoLine> steps, bool append) {
 		(new RebaseTodoFile(this)).WriteRebaseTodoFile(path, steps, append);
 	}
 
-	/*
-	 * Get the names of all known remotes
-	 *
-	 * @return the names of all known remotes
-	 * @since 3.4
-	 */
+	/// <summary>Get the names of all known remotes</summary>
+	/// <returns>the names of all known remotes</returns>
 	public virtual Set<string> GetRemoteNames() {
 		return GetConfig().GetSubsections(ConfigConstants.CONFIG_REMOTE_SECTION);
 	}
 
-	/*
-	 * Check whether any housekeeping is required; if yes, run garbage
-	 * collection; if not, exit without performing any work. Some JGit commands
-	 * run autoGC after performing operations that could create many loose
-	 * objects.
-	 * <p>
-	 * Currently this option is supported for repositories of type
-	 * {@code FileRepository} only. See
-	 * {@link org.eclipse.jgit.internal.storage.file.GC#setAuto(boolean)} for
-	 * configuration details.
-	 *
-	 * @param monitor
-	 *            to report progress
-	 * @since 4.6
-	 */
+	/// <summary>
+	/// Check whether any housekeeping is required; if yes, run garbage
+	/// collection; if not, exit without performing any work. Some JGit commands
+	/// run autoGC after performing operations that could create many loose
+	/// objects.
+	/// </summary>
+	/// <param name="monitor">to report progress</param>
+	/// <remarks>
+	/// Currently this option is supported for repositories of type
+	/// <c>FileRepository</c> only. See
+	/// <see cref="GC.SetAuto"/> for
+	/// configuration details.
+	/// </remarks>
 	public virtual void AutoGC(ProgressMonitor monitor) {
 		// default does nothing
 	}

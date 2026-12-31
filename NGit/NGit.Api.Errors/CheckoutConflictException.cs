@@ -39,22 +39,19 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when a command can't succeed because of unresolved
- * conflicts.
- */
+/// <summary>
+/// Exception thrown when a command can't succeed because of unresolved
+/// conflicts.
+/// </summary>
 public class CheckoutConflictException : GitAPIException {
 	private List<string> conflictingPaths;
 
-	/*
-	 * Translate internal exception to API exception
-	 *
-	 * @param conflictingPaths
-	 *            list of conflicting paths
-	 * @param e
-	 *            a {@link org.eclipse.jgit.errors.CheckoutConflictException}
-	 *            exception
-	 */
+	/// <summary>Translate internal exception to API exception</summary>
+	/// <param name="conflictingPaths">list of conflicting paths</param>
+	/// <param name="e">
+	/// a <see cref="global::NGit.Errors.CheckoutConflictException"/>
+	///            exception
+	/// </param>
 	public CheckoutConflictException(List<string> conflictingPaths, global::NGit.Errors.CheckoutConflictException e) : base(e.Message, e) {
 		this.conflictingPaths = conflictingPaths;
 	}
@@ -73,20 +70,13 @@ public class CheckoutConflictException : GitAPIException {
 		this.conflictingPaths = conflictingPaths;
 	}
 
-	/*
-	 * Get conflicting paths
-	 *
-	 * @return all the paths where unresolved conflicts have been detected
-	 */
+	/// <summary>Get conflicting paths</summary>
+	/// <value>all the paths where unresolved conflicts have been detected</value>
 	public virtual List<string> ConflictingPaths => conflictingPaths;
 
-	/*
-	 * Adds a new conflicting path
-	 *
-	 * @param conflictingPath
-	 *            the new conflicting path
-	 * @return {@code this}
-	 */
+	/// <summary>Adds a new conflicting path</summary>
+	/// <param name="conflictingPath">the new conflicting path</param>
+	/// <returns><c>this</c></returns>
 	internal virtual CheckoutConflictException AddConflictingPath(string conflictingPath) {
 		if (conflictingPaths == null) {
 			conflictingPaths = new ArrayList<string>();

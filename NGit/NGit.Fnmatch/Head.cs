@@ -12,13 +12,9 @@ namespace NGit.Fnmatch;
 using Sharpen;
 
 internal interface Head {
-	/*
-	 * Get the character which decides which heads are returned
-	 *
-	 * @param c
-	 *            the character which decides which heads are returned.
-	 * @return a list of heads based on the input.
-	 */
+	/// <summary>Get the character which decides which heads are returned</summary>
+	/// <param name="c">the character which decides which heads are returned.</param>
+	/// <returns>a list of heads based on the input.</returns>
 	List<Head> GetNextHeads(char c);
 }
 

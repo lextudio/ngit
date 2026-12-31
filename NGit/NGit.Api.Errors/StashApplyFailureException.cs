@@ -2,28 +2,16 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Thrown from StashApplyCommand when stash apply fails
- */
+/// <summary>Thrown from StashApplyCommand when stash apply fails</summary>
 public class StashApplyFailureException : GitAPIException {
-	/*
-	 * Constructor for StashApplyFailureException
-	 *
-	 * @param message
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable}
-	 * @since 4.1
-	 */
+	/// <summary>Constructor for StashApplyFailureException</summary>
+	/// <param name="message">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c></param>
 	public StashApplyFailureException(string message, System.Exception cause) : base(message, cause) {
 	}
 
-	/*
-	 * Create a StashApplyFailedException
-	 *
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Create a StashApplyFailedException</summary>
+	/// <param name="message">error message</param>
 	public StashApplyFailureException(string message) : base(message) {
 	}
 }

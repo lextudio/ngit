@@ -11,44 +11,26 @@ namespace NGit.Errors;
 
 using Sharpen;
 
-/*
- * Thrown when an external command failed
- *
- * @since 4.5
- */
+/// <summary>Thrown when an external command failed</summary>
 public class CommandFailedException : System.Exception {
 	private int returnCode;
 
-	/*
-	 * Constructor for CommandFailedException
-	 *
-	 * @param returnCode
-	 *            return code returned by the command
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Constructor for CommandFailedException</summary>
+	/// <param name="returnCode">return code returned by the command</param>
+	/// <param name="message">error message</param>
 	public CommandFailedException(int returnCode, string message) : base(message) {
 		this.returnCode = returnCode;
 	}
 
-	/*
-	 * Constructor for CommandFailedException
-	 *
-	 * @param returnCode
-	 *            return code returned by the command
-	 * @param message
-	 *            error message
-	 * @param cause
-	 *            exception causing this exception
-	 */
+	/// <summary>Constructor for CommandFailedException</summary>
+	/// <param name="returnCode">return code returned by the command</param>
+	/// <param name="message">error message</param>
+	/// <param name="cause">exception causing this exception</param>
 	public CommandFailedException(int returnCode, string message, System.Exception cause) : base(message, cause) {
 		this.returnCode = returnCode;
 	}
 
-	/*
-	 * Get return code returned by the command
-	 *
-	 * @return return code returned by the command
-	 */
+	/// <summary>Get return code returned by the command</summary>
+	/// <value>return code returned by the command</value>
 	public virtual int ReturnCode => returnCode;
 }

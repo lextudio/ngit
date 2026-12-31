@@ -16,26 +16,25 @@ using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using Signature = SshdSharp.Common.Signature.Signature;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 
-/*
- * Utility methods for working with OpenSSH certificates.
- */
+/// <summary>Utility methods for working with OpenSSH certificates.</summary>
 internal sealed class SshCertificateUtils {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SshCertificateUtils));
 
-	/*
-	 * Verifies a certificate: checks that it is a user certificate and has a
-	 * valid signature, and if a time is given, that the certificate is valid at
-	 * that time.
-	 *
-	 * @param certificate
-	 *            {@link OpenSshCertificate} to verify
-	 * @param signatureTime
-	 *            {@link Instant} to check whether the certificate is valid at
-	 *            that time; maybe {@code null}, in which case the valid-time
-	 *            check is skipped.
-	 * @return {@code null} if the certificate is valid; otherwise a descriptive
-	 *         message
-	 */
+	/// <summary>
+	/// Verifies a certificate: checks that it is a user certificate and has a
+	/// valid signature, and if a time is given, that the certificate is valid at
+	/// that time.
+	/// </summary>
+	/// <param name="certificate"><see cref="OpenSshCertificate"/> to verify</param>
+	/// <param name="signatureTime">
+	/// <c>Instant</c> to check whether the certificate is valid at
+	///            that time; maybe <c>null</c>, in which case the valid-time
+	///            check is skipped.
+	/// </param>
+	/// <returns>
+	/// <c>null</c> if the certificate is valid; otherwise a descriptive
+	///         message
+	/// </returns>
 	internal static string Verify(OpenSshCertificate certificate, Instant signatureTime) {
 		if (!OpenSshCertificate.Type.USER.Equals(certificate.GetType())) {
 			return MessageFormat.Format(SshdText.Get().signNotUserCertificate, KeyUtils.GetFingerPrint(certificate.CaPubKey));
@@ -47,14 +46,12 @@ internal sealed class SshCertificateUtils {
 		return message;
 	}
 
-	/*
-	 * Verifies the signature on a certificate.
-	 *
-	 * @param certificate
-	 *            {@link OpenSshCertificate} to verify
-	 * @return {@code null} if the signature is valid; otherwise a descriptive
-	 *         message
-	 */
+	/// <summary>Verifies the signature on a certificate.</summary>
+	/// <param name="certificate"><see cref="OpenSshCertificate"/> to verify</param>
+	/// <returns>
+	/// <c>null</c> if the signature is valid; otherwise a descriptive
+	///         message
+	/// </returns>
 	internal static string VerifySignature(OpenSshCertificate certificate) {
 		// Verify the signature on the certificate.
 		//
@@ -97,16 +94,13 @@ internal sealed class SshCertificateUtils {
 		return MessageFormat.Format(SshdText.Get().signCertificateInvalid, KeyUtils.GetFingerPrint(certificate.CaPubKey));
 	}
 
-	/*
-	 * Checks whether a certificate is valid at a given time.
-	 *
-	 * @param certificate
-	 *            {@link OpenSshCertificate} to check
-	 * @param signatureTime
-	 *            {@link Instant} to check
-	 * @return {@code null} if the certificate is valid at the given instant;
-	 *         otherwise a descriptive message
-	 */
+	/// <summary>Checks whether a certificate is valid at a given time.</summary>
+	/// <param name="certificate"><see cref="OpenSshCertificate"/> to check</param>
+	/// <param name="signatureTime"><c>Instant</c> to check</param>
+	/// <returns>
+	/// <c>null</c> if the certificate is valid at the given instant;
+	///         otherwise a descriptive message
+	/// </returns>
 	internal static string CheckExpiration(OpenSshCertificate certificate, Instant signatureTime) {
 		long instant = signatureTime.GetEpochSecond();
 		if (Long.CompareUnsigned(instant, certificate.ValidAfter) < 0) {

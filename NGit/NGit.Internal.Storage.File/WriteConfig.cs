@@ -14,7 +14,7 @@ using Config = NGit.Config;
 using CoreConfig = NGit.CoreConfig;
 
 internal class WriteConfig {
-	/* Key for {@link Config#get(SectionParser)}. */
+	/// <summary>Key for <see cref="Config.Get"/>.</summary>
 	internal static readonly Config.SectionParser<WriteConfig> KEY = new Config.SectionParserLambda<WriteConfig>((a0_) => new WriteConfig(a0_));
 
 	private readonly int compression;

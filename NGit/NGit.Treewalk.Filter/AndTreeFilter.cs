@@ -16,25 +16,19 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Includes a tree entry only if all subfilters include the same tree entry.
- * <p>
- * Classic shortcut behavior is used, so evaluation of the
- * {@link org.eclipse.jgit.treewalk.filter.TreeFilter#include(TreeWalk)} method
- * stops as soon as a false result is obtained. Applications can improve
- * filtering performance by placing faster filters that are more likely to
- * reject a result earlier in the list.
- */
+/// <summary>Includes a tree entry only if all subfilters include the same tree entry.</summary>
+/// <remarks>
+/// Classic shortcut behavior is used, so evaluation of the
+/// <see cref="TreeFilter.Include"/> method
+/// stops as soon as a false result is obtained. Applications can improve
+/// filtering performance by placing faster filters that are more likely to
+/// reject a result earlier in the list.
+/// </remarks>
 public abstract class AndTreeFilter : TreeFilter {
-	/*
-	 * Create a filter with two filters, both of which must match.
-	 *
-	 * @param a
-	 *            first filter to test.
-	 * @param b
-	 *            second filter to test.
-	 * @return a filter that must match both input filters.
-	 */
+	/// <summary>Create a filter with two filters, both of which must match.</summary>
+	/// <param name="a">first filter to test.</param>
+	/// <param name="b">second filter to test.</param>
+	/// <returns>a filter that must match both input filters.</returns>
 	public static TreeFilter Create(TreeFilter a, TreeFilter b) {
 		if (a == TreeFilter.ALL) {
 			return b;
@@ -45,14 +39,12 @@ public abstract class AndTreeFilter : TreeFilter {
 		return new AndTreeFilter.Binary(a, b);
 	}
 
-	/*
-	 * Create a filter around many filters, all of which must match.
-	 *
-	 * @param list
-	 *            list of filters to match against. Must contain at least 2
-	 *            filters.
-	 * @return a filter that must match all input filters.
-	 */
+	/// <summary>Create a filter around many filters, all of which must match.</summary>
+	/// <param name="list">
+	/// list of filters to match against. Must contain at least 2
+	///            filters.
+	/// </param>
+	/// <returns>a filter that must match all input filters.</returns>
 	public static TreeFilter Create(TreeFilter[] list) {
 		if (list.Length == 2) {
 			return Create(list[0], list[1]);
@@ -65,14 +57,12 @@ public abstract class AndTreeFilter : TreeFilter {
 		return new AndTreeFilter.List(subfilters);
 	}
 
-	/*
-	 * Create a filter around many filters, all of which must match.
-	 *
-	 * @param list
-	 *            list of filters to match against. Must contain at least 2
-	 *            filters.
-	 * @return a filter that must match all input filters.
-	 */
+	/// <summary>Create a filter around many filters, all of which must match.</summary>
+	/// <param name="list">
+	/// list of filters to match against. Must contain at least 2
+	///            filters.
+	/// </param>
+	/// <returns>a filter that must match all input filters.</returns>
 	public static TreeFilter Create(Collection<TreeFilter> list) {
 		if (list.Size() < 2) {
 			throw new System.ArgumentException(JGitText.Get().atLeastTwoFiltersNeeded);

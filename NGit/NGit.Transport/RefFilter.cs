@@ -12,30 +12,23 @@ namespace NGit.Transport;
 using Sharpen;
 using Ref = NGit.Ref;
 
-/*
- * Filters the list of refs that are advertised to the client.
- * <p>
- * The filter is called by {@link org.eclipse.jgit.transport.ReceivePack} and
- * {@link org.eclipse.jgit.transport.UploadPack} to ensure that the refs are
- * filtered before they are advertised to the client.
- * <p>
- * This can be used by applications to control visibility of certain refs based
- * on a custom set of rules.
- */
+/// <summary>Filters the list of refs that are advertised to the client.</summary>
+/// <remarks>
+/// <para>
+/// The filter is called by <see cref="ReceivePack"/> and
+/// <see cref="UploadPack"/> to ensure that the refs are
+/// filtered before they are advertised to the client.
+/// </para><para>
+/// This can be used by applications to control visibility of certain refs based
+/// on a custom set of rules.</para>
+/// </remarks>
 public interface RefFilter {
-	/*
-	 * The default filter, allows all refs to be shown.
-	 */
+	/// <summary>The default filter, allows all refs to be shown.</summary>
 	public static readonly RefFilter DEFAULT = new RefFilterLambda((refs) => refs);
 
-	/*
-	 * Filters a {@code Map} of refs before it is advertised to the client.
-	 *
-	 * @param refs
-	 *            the refs which this method need to consider.
-	 * @return
-	 *            the filtered map of refs.
-	 */
+	/// <summary>Filters a <c>Map</c> of refs before it is advertised to the client.</summary>
+	/// <param name="refs">the refs which this method need to consider.</param>
+	/// <returns>the filtered map of refs.</returns>
 	Map<string, Ref> Filter(Map<string, Ref> refs);
 }
 

@@ -12,13 +12,11 @@ namespace NGit.Revwalk;
 
 using Sharpen;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Only produce commits which are below a specified depth.
- *
- * @see DepthWalk
- */
+/// <summary>Only produce commits which are below a specified depth.</summary>
+/// <seealso cref="DepthWalk"/>
 internal class DepthGenerator : Generator {
 	private readonly FIFORevQueue pending;
 
@@ -28,32 +26,23 @@ internal class DepthGenerator : Generator {
 
 	private readonly RevWalk walk;
 
-	/*
-	 * Commits which the normal framework has marked as UNINTERESTING,
-	 * but which we now care about again.  This happens if a client is
-	 * extending a shallow checkout to become deeper--the new commits at
-	 * the bottom of the graph need to be sent, even though they are
-	 * below other commits which the client already has.
-	 */
+	/// <summary>
+	/// Commits which the normal framework has marked as UNINTERESTING,
+	/// but which we now care about again.  This happens if a client is
+	/// extending a shallow checkout to become deeper--the new commits at
+	/// the bottom of the graph need to be sent, even though they are
+	/// below other commits which the client already has.
+	/// </summary>
 	private readonly RevFlag REINTERESTING;
 
-	/*
-	 * Commits reachable from commits that the client specified using --shallow-exclude.
-	 */
+	/// <summary>Commits reachable from commits that the client specified using --shallow-exclude.</summary>
 	private readonly RevFlag DEEPEN_NOT;
 
-	/*
-	 * @param w
-	 *            walk used for depth filtering
-	 * @param s
-	 *            Parent generator
-	 * @throws MissingObjectException
-	 *             if an object is missing
-	 * @throws IncorrectObjectTypeException
-	 *             if an object has an unexpected type
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <param name="w">walk used for depth filtering</param>
+	/// <param name="s">Parent generator</param>
+	/// <exception cref="MissingObjectException">if an object is missing</exception>
+	/// <exception cref="IncorrectObjectTypeException">if an object has an unexpected type</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	internal DepthGenerator(DepthWalk w, Generator s) : base(s.firstParent) {
 		pending = new FIFORevQueue(firstParent);
 		walk = (RevWalk)w;

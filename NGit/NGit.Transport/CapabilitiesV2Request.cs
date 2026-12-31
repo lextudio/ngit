@@ -11,37 +11,25 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * Capabilities protocol v2 request.
- *
- * <p>
- * This is used as an input to {@link ProtocolV2Hook}.
- *
- * @since 5.1
- */
+/// <summary>Capabilities protocol v2 request.</summary>
+/// <remarks>This is used as an input to <see cref="ProtocolV2Hook"/>.</remarks>
 public sealed class CapabilitiesV2Request {
 	private CapabilitiesV2Request() {
 	}
 
-	/*
-	 * Create builder
-	 *
-	 * @return A builder of {@link CapabilitiesV2Request}.
-	 */
+	/// <summary>Create builder</summary>
+	/// <returns>A builder of <see cref="CapabilitiesV2Request"/>.</returns>
 	public static CapabilitiesV2Request.Builder DoBuilder() {
 		return new CapabilitiesV2Request.Builder();
 	}
 
-	/* A builder for {@link CapabilitiesV2Request}. */
+	/// <summary>A builder for <see cref="CapabilitiesV2Request"/>.</summary>
 	public sealed class Builder {
 		internal Builder() {
 		}
 
-		/*
-		 * Build the request
-		 *
-		 * @return CapabilitiesV2Request
-		 */
+		/// <summary>Build the request</summary>
+		/// <returns>CapabilitiesV2Request</returns>
 		public CapabilitiesV2Request Build() {
 			return new CapabilitiesV2Request();
 		}

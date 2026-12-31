@@ -15,23 +15,18 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevSort = NGit.Revwalk.RevSort;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Checks the reachability walking the graph from the starters towards the
- * target.
- */
+/// <summary>
+/// Checks the reachability walking the graph from the starters towards the
+/// target.
+/// </summary>
 public class PedestrianReachabilityChecker : ReachabilityChecker {
 	private readonly bool topoSort;
 
 	private readonly RevWalk walk;
 
-	/*
-	 * New instance of the reachability checker using a existing walk.
-	 *
-	 * @param topoSort
-	 *            walk commits in topological order
-	 * @param walk
-	 *            RevWalk instance to reuse. Caller retains ownership.
-	 */
+	/// <summary>New instance of the reachability checker using a existing walk.</summary>
+	/// <param name="topoSort">walk commits in topological order</param>
+	/// <param name="walk">RevWalk instance to reuse. Caller retains ownership.</param>
 	public PedestrianReachabilityChecker(bool topoSort, RevWalk walk) {
 		this.topoSort = topoSort;
 		this.walk = walk;

@@ -12,27 +12,21 @@ namespace NGit.Revwalk;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * A queue of commits sorted by commit time order using a Java PriorityQueue.
- * For the commits with the same commit time insertion order will be preserved.
- */
+/// <summary>
+/// A queue of commits sorted by commit time order using a Java PriorityQueue.
+/// For the commits with the same commit time insertion order will be preserved.
+/// </summary>
 internal class DateRevPriorityQueue : DateRevQueue {
 	private PriorityQueue<DateRevPriorityQueue.RevCommitEntry> queue;
 
 	private readonly AtomicInteger sequence = new AtomicInteger(1);
 
-	/*
-	 * Create an empty queue of commits sorted by commit time order.
-	 */
+	/// <summary>Create an empty queue of commits sorted by commit time order.</summary>
 	public DateRevPriorityQueue() : this(false) {
 	}
 
-	/*
-	 * Create an empty queue of commits sorted by commit time order.
-	 *
-	 * @param firstParent
-	 *            treat first element as a parent
-	 */
+	/// <summary>Create an empty queue of commits sorted by commit time order.</summary>
+	/// <param name="firstParent">treat first element as a parent</param>
 	internal DateRevPriorityQueue(bool firstParent) : base(firstParent) {
 		InitPriorityQueue();
 	}
@@ -66,19 +60,14 @@ internal class DateRevPriorityQueue : DateRevQueue {
 		return entry == null ? null : entry.Entry;
 	}
 
-	/*
-	 * Peek at the next commit, without removing it.
-	 *
-	 * @return the next available commit; null if there are no commits left.
-	 */
+	/// <summary>Peek at the next commit, without removing it.</summary>
+	/// <returns>the next available commit; null if there are no commits left.</returns>
 	public override RevCommit Peek() {
 		DateRevPriorityQueue.RevCommitEntry entry = queue.Peek();
 		return entry == null ? null : entry.Entry;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 */
+	/// <inheritdoc/>
 	public override void Clear() {
 		sequence.Set(1);
 		queue.Clear();

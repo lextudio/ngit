@@ -17,24 +17,22 @@ using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using RevFlag = NGit.Revwalk.RevFlag;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * A RevFilter that adds the visited commits to {@code bitmap} as a side
- * effect.
- * <p>
- * When the walk hits a commit that is part of {@code bitmap}'s
- * BitmapIndex, that entire bitmap is ORed into {@code bitmap} and the
- * commit and its parents are marked as SEEN so that the walk does not
- * have to visit its ancestors.  This ensures the walk is very short if
- * there is good bitmap coverage.
- */
+/// <summary>
+/// A RevFilter that adds the visited commits to <c>bitmap</c> as a side
+/// effect.
+/// </summary>
+/// <remarks>
+/// When the walk hits a commit that is part of <c>bitmap</c>'s
+/// BitmapIndex, that entire bitmap is ORed into <c>bitmap</c> and the
+/// commit and its parents are marked as SEEN so that the walk does not
+/// have to visit its ancestors.  This ensures the walk is very short if
+/// there is good bitmap coverage.
+/// </remarks>
 public class AddToBitmapFilter : RevFilter {
 	private readonly BitmapIndex.BitmapBuilder bitmap;
 
-	/*
-	 * Create a filter that adds visited commits to the given bitmap.
-	 *
-	 * @param bitmap bitmap to write visited commits to
-	 */
+	/// <summary>Create a filter that adds visited commits to the given bitmap.</summary>
+	/// <param name="bitmap">bitmap to write visited commits to</param>
 	public AddToBitmapFilter(BitmapIndex.BitmapBuilder bitmap) {
 		this.bitmap = bitmap;
 	}

@@ -11,45 +11,36 @@ namespace NGit.Internal.Storage.Reftable;
 
 using Sharpen;
 
-/*
- * Iterator over references inside a
- * {@link org.eclipse.jgit.internal.storage.reftable.Reftable}.
- */
+/// <summary>
+/// Iterator over references inside a
+/// <see cref="Reftable"/>.
+/// </summary>
 public abstract class RefCursor : AutoCloseable {
-	/*
-	 * Check if another reference is available.
-	 *
-	 * @return {@code true} if there is another result.
-	 * @throws java.io.IOException
-	 *             references cannot be read.
-	 */
+	/// <summary>Check if another reference is available.</summary>
+	/// <returns><c>true</c> if there is another result.</returns>
+	/// <exception cref="System.IO.IOException">references cannot be read.</exception>
 	public abstract bool Next();
 
-	/*
-	 * Seeks forward to the first ref record lexicographically beyond
-	 * {@code prefixName} that doesn't start with {@code prefixName}. If there are
-	 * no more results, skipping some refs won't add new results. E.g if we create a
-	 * RefCursor that returns only results with a specific prefix, skipping that
-	 * prefix won't give results that are not part of the original prefix.
-	 *
-	 * @param prefixName prefix that should be skipped. All previous refs before it
-	 *                   will be skipped.
-	 * @throws java.io.IOException references cannot be read.
-	 */
+	/// <summary>
+	/// Seeks forward to the first ref record lexicographically beyond
+	/// <c>prefixName</c> that doesn't start with <c>prefixName</c>. If there are
+	/// no more results, skipping some refs won't add new results. E.g if we create a
+	/// RefCursor that returns only results with a specific prefix, skipping that
+	/// prefix won't give results that are not part of the original prefix.
+	/// </summary>
+	/// <param name="prefixName">
+	/// prefix that should be skipped. All previous refs before it
+	///                   will be skipped.
+	/// </param>
+	/// <exception cref="System.IO.IOException">references cannot be read.</exception>
 	public abstract void SeekPastPrefix(string prefixName);
 
-	/*
-	 * Get reference at the current position.
-	 *
-	 * @return reference at the current position.
-	 */
+	/// <summary>Get reference at the current position.</summary>
+	/// <value>reference at the current position.</value>
 	public abstract global::NGit.Ref Ref { get; }
 
-	/*
-	 * Whether the current reference was deleted.
-	 *
-	 * @return {@code true} if the current reference was deleted.
-	 */
+	/// <summary>Whether the current reference was deleted.</summary>
+	/// <returns><c>true</c> if the current reference was deleted.</returns>
 	public virtual bool WasDeleted() {
 		global::NGit.Ref r = Ref;
 		return r.GetStorage() == global::NGit.Ref.Storage.NEW && r.ObjectId == null;

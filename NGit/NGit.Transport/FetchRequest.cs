@@ -12,9 +12,7 @@ namespace NGit.Transport;
 using Sharpen;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Common fields between v0/v1/v2 fetch requests.
- */
+/// <summary>Common fields between v0/v1/v2 fetch requests.</summary>
 public abstract class FetchRequest {
 	internal readonly Set<ObjectId> wantIds;
 
@@ -34,30 +32,22 @@ public abstract class FetchRequest {
 
 	internal readonly string clientSID;
 
-	/*
-	 * Initialize the common fields of a fetch request.
-	 *
-	 * @param wantIds
-	 *            list of want ids
-	 * @param depth
-	 *            how deep to go in the tree
-	 * @param clientShallowCommits
-	 *            commits the client has without history
-	 * @param filterSpec
-	 *            the filter spec
-	 * @param clientCapabilities
-	 *            capabilities sent in the request
-	 * @param deepenNots
-	 *            Requests that the shallow clone/fetch should be cut at these
-	 *            specific revisions instead of a depth.
-	 * @param deepenSince
-	 *            Requests that the shallow clone/fetch should be cut at a
-	 *            specific time, instead of depth
-	 * @param agent
-	 *            agent as reported by the client in the request body
-	 * @param clientSID
-	 *            agent as reported by the client in the request body
-	 */
+	/// <summary>Initialize the common fields of a fetch request.</summary>
+	/// <param name="wantIds">list of want ids</param>
+	/// <param name="depth">how deep to go in the tree</param>
+	/// <param name="clientShallowCommits">commits the client has without history</param>
+	/// <param name="filterSpec">the filter spec</param>
+	/// <param name="clientCapabilities">capabilities sent in the request</param>
+	/// <param name="deepenNots">
+	/// Requests that the shallow clone/fetch should be cut at these
+	///            specific revisions instead of a depth.
+	/// </param>
+	/// <param name="deepenSince">
+	/// Requests that the shallow clone/fetch should be cut at a
+	///            specific time, instead of depth
+	/// </param>
+	/// <param name="agent">agent as reported by the client in the request body</param>
+	/// <param name="clientSID">agent as reported by the client in the request body</param>
 	internal FetchRequest(Set<ObjectId> wantIds, int depth, Set<ObjectId> clientShallowCommits, global::NGit.Transport.FilterSpec filterSpec, Set<string> clientCapabilities, int deepenSince, List<string> deepenNots, string agent, string clientSID) {
 		this.wantIds = Objects.RequireNonNull<Set<ObjectId>>(wantIds);
 		this.depth = depth;
@@ -70,83 +60,70 @@ public abstract class FetchRequest {
 		this.clientSID = clientSID;
 	}
 
-	/*
-	 * Get object ids in the "want" lines
-	 *
-	 * @return object ids in the "want" (and "want-ref") lines of the request
-	 */
+	/// <summary>Get object ids in the "want" lines</summary>
+	/// <value>object ids in the "want" (and "want-ref") lines of the request</value>
 	internal virtual Set<ObjectId> WantIds => wantIds;
 
-	/*
-	 * Get the depth set in a "deepen" line
-	 *
-	 * @return the depth set in a "deepen" line. 0 by default.
-	 */
+	/// <summary>Get the depth set in a "deepen" line</summary>
+	/// <value>the depth set in a "deepen" line. 0 by default.</value>
 	internal virtual int Depth => depth;
 
-	/*
-	 * Shallow commits the client already has.
-	 *
-	 * These are sent by the client in "shallow" request lines.
-	 *
-	 * @return set of commits the client has declared as shallow.
-	 */
+	/// <summary>
+	/// Shallow commits the client already has.
+	///
+	/// These are sent by the client in "shallow" request lines.
+	/// </summary>
+	/// <value>set of commits the client has declared as shallow.</value>
 	internal virtual Set<ObjectId> ClientShallowCommits => clientShallowCommits;
 
-	/*
-	 * Get the filter spec given in a "filter" line
-	 *
-	 * @return the filter spec given in a "filter" line
-	 */
+	/// <summary>Get the filter spec given in a "filter" line</summary>
+	/// <value>the filter spec given in a "filter" line</value>
 	internal virtual global::NGit.Transport.FilterSpec FilterSpec => filterSpec;
 
-	/*
-	 * Capabilities that the client wants enabled from the server.
-	 *
-	 * Capabilities are options that tune the expected response from the server,
-	 * like "thin-pack", "no-progress" or "ofs-delta". This list should be a
-	 * subset of the capabilities announced by the server in its first response.
-	 *
-	 * These options are listed and well-defined in the git protocol
-	 * specification.
-	 *
-	 * The agent capability is not included in this set. It can be retrieved via
-	 * {@link #getAgent()}.
-	 *
-	 * @return capabilities sent by the client (excluding the "agent"
-	 *         capability)
-	 */
+	/// <summary>
+	/// Capabilities that the client wants enabled from the server.
+	///
+	/// Capabilities are options that tune the expected response from the server,
+	/// like "thin-pack", "no-progress" or "ofs-delta". This list should be a
+	/// subset of the capabilities announced by the server in its first response.
+	///
+	/// These options are listed and well-defined in the git protocol
+	/// specification.
+	///
+	/// The agent capability is not included in this set. It can be retrieved via
+	/// <c>getAgent()</c>.
+	/// </summary>
+	/// <value>
+	/// capabilities sent by the client (excluding the "agent"
+	///         capability)
+	/// </value>
 	internal virtual Set<string> ClientCapabilities => clientCapabilities;
 
-	/*
-	 * The value in a "deepen-since" line in the request, indicating the
-	 * timestamp where to stop fetching/cloning.
-	 *
-	 * @return timestamp in seconds since the epoch, where to stop the shallow
-	 *         fetch/clone. Defaults to 0 if not set in the request.
-	 */
+	/// <summary>
+	/// The value in a "deepen-since" line in the request, indicating the
+	/// timestamp where to stop fetching/cloning.
+	/// </summary>
+	/// <value>
+	/// timestamp in seconds since the epoch, where to stop the shallow
+	///         fetch/clone. Defaults to 0 if not set in the request.
+	/// </value>
 	internal virtual int DeepenSince => deepenSince;
 
-	/*
-	 * Get refs received in "deepen-not" lines
-	 *
-	 * @return refs received in "deepen-not" lines.
-	 */
+	/// <summary>Get refs received in "deepen-not" lines</summary>
+	/// <value>refs received in "deepen-not" lines.</value>
 	internal virtual List<string> DeepenNots => deepenNots;
 
-	/*
-	 * Get string identifying the agent
-	 *
-	 * @return string identifying the agent (as sent in the request body by the
-	 *         client)
-	 */
+	/// <summary>Get string identifying the agent</summary>
+	/// <value>
+	/// string identifying the agent (as sent in the request body by the
+	///         client)
+	/// </value>
 	internal virtual string Agent => agent;
 
-	/*
-	 * Get string identifying the client session ID
-	 *
-	 * @return string identifying the client session ID (as sent in the request
-	 *         body by the client)
-	 */
+	/// <summary>Get string identifying the client session ID</summary>
+	/// <value>
+	/// string identifying the client session ID (as sent in the request
+	///         body by the client)
+	/// </value>
 	internal virtual string ClientSID => clientSID;
 }

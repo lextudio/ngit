@@ -14,12 +14,12 @@ using AnyObjectId = NGit.AnyObjectId;
 using BitmapIndex = NGit.BitmapIndex;
 using ObjectId = NGit.ObjectId;
 
-/*
- * A PackBitmapIndex that remaps the bitmaps in the previous index to the
- * positions in the new pack index. Note, unlike typical PackBitmapIndex
- * implementations this implementation is not thread safe, as it is intended to
- * be used with a PackBitmapIndexBuilder, which is also not thread safe.
- */
+/// <summary>
+/// A PackBitmapIndex that remaps the bitmaps in the previous index to the
+/// positions in the new pack index. Note, unlike typical PackBitmapIndex
+/// implementations this implementation is not thread safe, as it is intended to
+/// be used with a PackBitmapIndexBuilder, which is also not thread safe.
+/// </summary>
 public class PackBitmapIndexRemapper : PackBitmapIndex, Iterable<PackBitmapIndexRemapper.Entry> {
 	private readonly BasePackBitmapIndex oldPackIndex;
 
@@ -31,16 +31,13 @@ public class PackBitmapIndexRemapper : PackBitmapIndex, Iterable<PackBitmapIndex
 
 	private readonly bool reuseOldBitmapAsIs;
 
-	/*
-	 * A PackBitmapIndex that maps the positions in the prevBitmapIndex to the
-	 * ones in the newIndex.
-	 *
-	 * @param prevBitmapIndex
-	 *            the bitmap index with the old mapping.
-	 * @param newIndex
-	 *            the bitmap index with the new mapping.
-	 * @return a bitmap index that attempts to do the mapping between the two.
-	 */
+	/// <summary>
+	/// A PackBitmapIndex that maps the positions in the prevBitmapIndex to the
+	/// ones in the newIndex.
+	/// </summary>
+	/// <param name="prevBitmapIndex">the bitmap index with the old mapping.</param>
+	/// <param name="newIndex">the bitmap index with the new mapping.</param>
+	/// <returns>a bitmap index that attempts to do the mapping between the two.</returns>
 	public static PackBitmapIndexRemapper NewPackBitmapIndex(BitmapIndex prevBitmapIndex, PackBitmapIndex newIndex) {
 		if (!(prevBitmapIndex is BitmapIndexImpl)) {
 			return new PackBitmapIndexRemapper(newIndex);
@@ -173,7 +170,7 @@ public class PackBitmapIndexRemapper : PackBitmapIndex, Iterable<PackBitmapIndex
 		return bitmap;
 	}
 
-	/* An entry in the old PackBitmapIndex. */
+	/// <summary>An entry in the old PackBitmapIndex.</summary>
 	public sealed class Entry : ObjectId {
 		internal readonly int flags;
 
@@ -181,11 +178,8 @@ public class PackBitmapIndexRemapper : PackBitmapIndex, Iterable<PackBitmapIndex
 			this.flags = flags;
 		}
 
-		/*
-		 * Get flags
-		 *
-		 * @return the flags associated with the bitmap.
-		 */
+		/// <summary>Get flags</summary>
+		/// <value>the flags associated with the bitmap.</value>
 		public int Flags => flags;
 	}
 

@@ -23,85 +23,74 @@ using TreeWalk = NGit.Treewalk.TreeWalk;
 using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
 using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 
-/*
- * Remove files from the index and working directory (or optionally only from
- * the index).
- * <p>
- * It has setters for all supported options and arguments of this command and a
- * {@link #call()} method to finally execute the command. Each instance of this
- * class should only be used for one invocation of the command (means: one call
- * to {@link #call()}).
- * <p>
- * Examples (<code>git</code> is a {@link org.eclipse.jgit.api.Git} instance):
- * <p>
- * Remove file "test.txt" from both index and working directory:
- *
- * <pre>
- * git.rm().addFilepattern(&quot;test.txt&quot;).call();
- * </pre>
- * <p>
- * Remove file "new.txt" from the index (but not from the working directory):
- *
- * <pre>
- * git.rm().setCached(true).addFilepattern(&quot;new.txt&quot;).call();
- * </pre>
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-rm.html"
- *      >Git documentation about Rm</a>
- */
+/// <summary>
+/// Remove files from the index and working directory (or optionally only from
+/// the index).
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-rm.html"/>
+/// <remarks>
+/// <para>
+/// It has setters for all supported options and arguments of this command and a
+/// <c>call()</c> method to finally execute the command. Each instance of this
+/// class should only be used for one invocation of the command (means: one call
+/// to <c>call()</c>).
+/// </para><para>
+/// Examples (<c>git</c> is a <see cref="Git"/> instance):
+/// </para><para>
+/// Remove file "test.txt" from both index and working directory:
+///
+/// <code>
+/// git.rm().addFilepattern(&quot;test.txt&quot;).call();
+/// </code>
+/// </para><para>
+/// Remove file "new.txt" from the index (but not from the working directory):
+///
+/// <code>
+/// git.rm().setCached(true).addFilepattern(&quot;new.txt&quot;).call();
+/// </code></para>
+/// </remarks>
 public class RmCommand : GitCommand<DirCache> {
 	private Collection<string> filepatterns;
 
-	/* Only remove files from index, not from working directory */
+	/// <summary>Only remove files from index, not from working directory</summary>
 	private bool cached = false;
 
-	/*
-	 * Constructor for RmCommand.
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for RmCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	public RmCommand(global::NGit.Repository repo) : base(repo) {
 		filepatterns = new ArrayList<string>();
 	}
 
-	/*
-	 * Add file name pattern of files to be removed
-	 *
-	 * @param filepattern
-	 *            repository-relative path of file to remove (with
-	 *            <code>/</code> as separator)
-	 * @return {@code this}
-	 */
+	/// <summary>Add file name pattern of files to be removed</summary>
+	/// <param name="filepattern">
+	/// repository-relative path of file to remove (with
+	///            <c>/</c> as separator)
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual RmCommand AddFilepattern(string filepattern) {
 		CheckCallable();
 		filepatterns.Add(filepattern);
 		return this;
 	}
 
-	/*
-	 * Only remove the specified files from the index.
-	 *
-	 * @param cached
-	 *            {@code true} if files should only be removed from index,
-	 *            {@code false} if files should also be deleted from the working
-	 *            directory
-	 * @return {@code this}
-	 * @since 2.2
-	 */
+	/// <summary>Only remove the specified files from the index.</summary>
+	/// <param name="cached">
+	/// <c>true</c> if files should only be removed from index,
+	///            <c>false</c> if files should also be deleted from the working
+	///            directory
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual RmCommand SetCached(bool cached) {
 		CheckCallable();
 		this.cached = cached;
 		return this;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code Rm} command. Each instance of this class should only
-	 * be used for one invocation of the command. Don't call this method twice
-	 * on an instance.
-	 */
+	/// <summary>
+	/// Executes the <c>Rm</c> command. Each instance of this class should only
+	/// be used for one invocation of the command. Don't call this method twice
+	/// on an instance.
+	/// </summary>
 	public override DirCache Call() {
 		if (filepatterns.IsEmpty()) {
 			throw new NoFilepatternException(JGitText.Get().atLeastOnePatternIsRequired);

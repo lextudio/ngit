@@ -12,33 +12,30 @@ namespace NGit.Transport;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * The required information to verify the push.
- * <p>
- * A valid certificate will not return null from any getter methods; callers may
- * assume that any null value indicates a missing or invalid certificate.
- *
- * @since 4.0
- */
+/// <summary>The required information to verify the push.</summary>
+/// <remarks>
+/// A valid certificate will not return null from any getter methods; callers may
+/// assume that any null value indicates a missing or invalid certificate.
+/// </remarks>
 public class PushCertificate {
-	/* Verification result of the nonce returned during push. */
+	/// <summary>Verification result of the nonce returned during push.</summary>
 	public class NonceStatus : Sharpen.Enum {
-		/* Nonce was not expected, yet client sent one anyway. */
+		/// <summary>Nonce was not expected, yet client sent one anyway.</summary>
 		public static readonly NonceStatus UNSOLICITED = (NonceStatus)new NonceStatus().Init("UNSOLICITED", 0);
 
-		/* Nonce is invalid and did not match server's expectations. */
+		/// <summary>Nonce is invalid and did not match server's expectations.</summary>
 		public static readonly NonceStatus BAD = (NonceStatus)new NonceStatus().Init("BAD", 1);
 
-		/* Nonce is required, but was not sent by client. */
+		/// <summary>Nonce is required, but was not sent by client.</summary>
 		public static readonly NonceStatus MISSING = (NonceStatus)new NonceStatus().Init("MISSING", 2);
 
-		/*
-		 * Received nonce matches sent nonce, or is valid within the accepted slop
-		 * window.
-		 */
+		/// <summary>
+		/// Received nonce matches sent nonce, or is valid within the accepted slop
+		/// window.
+		/// </summary>
 		public static readonly NonceStatus OK = (NonceStatus)new NonceStatus().Init("OK", 3);
 
-		/* Received nonce is valid, but outside the accepted slop window. */
+		/// <summary>Received nonce is valid, but outside the accepted slop window.</summary>
 		public static readonly NonceStatus SLOP = (NonceStatus)new NonceStatus().Init("SLOP", 4);
 
 		private static readonly NonceStatus[] values_ = { UNSOLICITED, BAD, MISSING, OK, SLOP };
@@ -102,102 +99,66 @@ public class PushCertificate {
 		this.signature = signature;
 	}
 
-	/*
-	 * Get the certificate version string.
-	 *
-	 * @return the certificate version string.
-	 * @since 4.1
-	 */
+	/// <summary>Get the certificate version string.</summary>
+	/// <value>the certificate version string.</value>
 	public virtual string Version => version;
 
-	/*
-	 * Get the raw line that signed the cert, as a string.
-	 *
-	 * @return the raw line that signed the cert, as a string.
-	 * @since 4.0
-	 */
+	/// <summary>Get the raw line that signed the cert, as a string.</summary>
+	/// <value>the raw line that signed the cert, as a string.</value>
 	public virtual string Pusher => pusher.Raw;
 
-	/*
-	 * Get identity of the pusher who signed the cert.
-	 *
-	 * @return identity of the pusher who signed the cert.
-	 * @since 4.1
-	 */
+	/// <summary>Get identity of the pusher who signed the cert.</summary>
+	/// <value>identity of the pusher who signed the cert.</value>
 	public virtual PushCertificateIdent PusherIdent => pusher;
 
-	/*
-	 * Get URL of the repository the push was originally sent to.
-	 *
-	 * @return URL of the repository the push was originally sent to.
-	 * @since 4.0
-	 */
+	/// <summary>Get URL of the repository the push was originally sent to.</summary>
+	/// <value>URL of the repository the push was originally sent to.</value>
 	public virtual string Pushee => pushee;
 
-	/*
-	 * Get the raw nonce value that was presented by the pusher.
-	 *
-	 * @return the raw nonce value that was presented by the pusher.
-	 * @since 4.1
-	 */
+	/// <summary>Get the raw nonce value that was presented by the pusher.</summary>
+	/// <value>the raw nonce value that was presented by the pusher.</value>
 	public virtual string Nonce => nonce;
 
-	/*
-	 * Get verification status of the nonce embedded in the certificate.
-	 *
-	 * @return verification status of the nonce embedded in the certificate.
-	 * @since 4.0
-	 */
+	/// <summary>Get verification status of the nonce embedded in the certificate.</summary>
+	/// <returns>verification status of the nonce embedded in the certificate.</returns>
 	public virtual PushCertificate.NonceStatus GetNonceStatus() {
 		return nonceStatus;
 	}
 
-	/*
-	 * Get the list of commands as one string to be feed into the signature
-	 * verifier.
-	 *
-	 * @return the list of commands as one string to be feed into the signature
-	 *         verifier.
-	 * @since 4.1
-	 */
+	/// <summary>
+	/// Get the list of commands as one string to be feed into the signature
+	/// verifier.
+	/// </summary>
+	/// <value>
+	/// the list of commands as one string to be feed into the signature
+	///         verifier.
+	/// </value>
 	public virtual List<ReceiveCommand> Commands => commands;
 
-	/*
-	 * Get the list of push options that were included in the push certificate.
-	 *
-	 * @return the push options, or an empty list if none.
-	 * @since 7.5
-	 */
+	/// <summary>Get the list of push options that were included in the push certificate.</summary>
+	/// <value>the push options, or an empty list if none.</value>
 	public virtual List<string> PushOptions => pushOptions;
 
-	/*
-	 * Get the raw signature
-	 *
-	 * @return the raw signature, consisting of the lines received between the
-	 *         lines {@code "----BEGIN GPG SIGNATURE-----\n"} and
-	 *         {@code "----END GPG SIGNATURE-----\n}", inclusive.
-	 * @since 4.0
-	 */
+	/// <summary>Get the raw signature</summary>
+	/// <value>
+	/// the raw signature, consisting of the lines received between the
+	///         lines <c>"----BEGIN GPG SIGNATURE-----\n"</c> and
+	///         <c>"----END GPG SIGNATURE-----\n</c>", inclusive.
+	/// </value>
 	public virtual string Signature => signature;
 
-	/*
-	 * Get text payload of the certificate for the signature verifier.
-	 *
-	 * @return text payload of the certificate for the signature verifier.
-	 * @since 4.1
-	 */
+	/// <summary>Get text payload of the certificate for the signature verifier.</summary>
+	/// <returns>text payload of the certificate for the signature verifier.</returns>
 	public virtual string ToText() {
 		return ToStringBuilder().ToString();
 	}
 
-	/*
-	 * Get original text payload plus signature
-	 *
-	 * @return original text payload plus signature; the final output will be
-	 *         valid as input to
-	 *         {@link org.eclipse.jgit.transport.PushCertificateParser#fromString(String)}.
-	 * @since 4.1
-	 */
+	/// <summary>Get original text payload plus signature</summary>
+	/// <returns>
+	/// original text payload plus signature; the final output will be
+	///         valid as input to
+	///         <see cref="PushCertificateParser.FromString"/>.
+	/// </returns>
 	public virtual string ToTextWithSignature() {
 		return ToStringBuilder().Append(signature).ToString();
 	}

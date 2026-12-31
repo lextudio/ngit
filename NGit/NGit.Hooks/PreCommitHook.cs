@@ -11,45 +11,35 @@ namespace NGit.Hooks;
 
 using Sharpen;
 
-/*
- * The <code>pre-commit</code> hook implementation. This hook is run before the
- * commit and can reject the commit.
- *
- * @since 4.0
- */
+/// <summary>
+/// The <c>pre-commit</c> hook implementation. This hook is run before the
+/// commit and can reject the commit.
+/// </summary>
 public class PreCommitHook : GitHook<object> {
-	/* The pre-commit hook name. */
+	/// <summary>The pre-commit hook name.</summary>
 	public const string NAME = "pre-commit";
 
 	//$NON-NLS-1$
-	/*
-	 * Constructor for PreCommitHook
-	 * <p>
-	 * This constructor will use the default error stream.
-	 * </p>
-	 *
-	 * @param repo
-	 *            The repository
-	 * @param outputStream
-	 *            The output stream the hook must use. {@code null} is allowed,
-	 *            in which case the hook will use {@code System.out}.
-	 */
+	/// <summary>Constructor for PreCommitHook</summary>
+	/// <param name="repo">The repository</param>
+	/// <param name="outputStream">
+	/// The output stream the hook must use. <c>null</c> is allowed,
+	///            in which case the hook will use <c>System.out</c>.
+	/// </param>
+	/// <remarks>This constructor will use the default error stream.</remarks>
 	protected internal PreCommitHook(global::NGit.Repository repo, PrintStream outputStream) : base(repo, outputStream) {
 	}
 
-	/*
-	 * Constructor for PreCommitHook
-	 *
-	 * @param repo
-	 *            The repository
-	 * @param outputStream
-	 *            The output stream the hook must use. {@code null} is allowed,
-	 *            in which case the hook will use {@code System.out}.
-	 * @param errorStream
-	 *            The error stream the hook must use. {@code null} is allowed,
-	 *            in which case the hook will use {@code System.err}.
-	 * @since 5.6
-	 */
+	/// <summary>Constructor for PreCommitHook</summary>
+	/// <param name="repo">The repository</param>
+	/// <param name="outputStream">
+	/// The output stream the hook must use. <c>null</c> is allowed,
+	///            in which case the hook will use <c>System.out</c>.
+	/// </param>
+	/// <param name="errorStream">
+	/// The error stream the hook must use. <c>null</c> is allowed,
+	///            in which case the hook will use <c>System.err</c>.
+	/// </param>
 	protected internal PreCommitHook(global::NGit.Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
 	}
 

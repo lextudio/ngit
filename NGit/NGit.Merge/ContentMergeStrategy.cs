@@ -11,26 +11,18 @@ namespace NGit.Merge;
 
 using Sharpen;
 
-/*
- * How to handle content conflicts.
- *
- * @since 5.12
- */
+/// <summary>How to handle content conflicts.</summary>
 public class ContentMergeStrategy : Sharpen.Enum {
-	/* Produce a conflict. */
+	/// <summary>Produce a conflict.</summary>
 	public static readonly ContentMergeStrategy CONFLICT = (ContentMergeStrategy)new ContentMergeStrategy().Init("CONFLICT", 0);
 
-	/* Resolve the conflict hunk using the ours version. */
+	/// <summary>Resolve the conflict hunk using the ours version.</summary>
 	public static readonly ContentMergeStrategy OURS = (ContentMergeStrategy)new ContentMergeStrategy().Init("OURS", 1);
 
-	/* Resolve the conflict hunk using the theirs version. */
+	/// <summary>Resolve the conflict hunk using the theirs version.</summary>
 	public static readonly ContentMergeStrategy THEIRS = (ContentMergeStrategy)new ContentMergeStrategy().Init("THEIRS", 2);
 
-	/*
-	 * Resolve the conflict hunk using a union of both ours and theirs versions.
-	 *
-	 * @since 6.10.1
-	 */
+	/// <summary>Resolve the conflict hunk using a union of both ours and theirs versions.</summary>
 	public static readonly ContentMergeStrategy UNION = (ContentMergeStrategy)new ContentMergeStrategy().Init("UNION", 3);
 
 	private static readonly ContentMergeStrategy[] values_ = { CONFLICT, OURS, THEIRS, UNION };

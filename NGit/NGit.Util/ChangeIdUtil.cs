@@ -15,15 +15,16 @@ using ObjectId = NGit.ObjectId;
 using ObjectInserter = NGit.ObjectInserter;
 using PersonIdent = NGit.PersonIdent;
 
-/*
- * Utilities for creating and working with Change-Id's, like the one used by
- * Gerrit Code Review.
- * <p>
- * A Change-Id is a SHA-1 computed from the content of a commit, in a similar
- * fashion to how the commit id is computed. Unlike the commit id a Change-Id is
- * retained in the commit and subsequent revised commits in the footer of the
- * commit text.
- */
+/// <summary>
+/// Utilities for creating and working with Change-Id's, like the one used by
+/// Gerrit Code Review.
+/// </summary>
+/// <remarks>
+/// A Change-Id is a SHA-1 computed from the content of a commit, in a similar
+/// fashion to how the commit id is computed. Unlike the commit id a Change-Id is
+/// retained in the commit and subsequent revised commits in the footer of the
+/// commit text.
+/// </remarks>
 public class ChangeIdUtil {
 	internal const string CHANGE_ID = "Change-Id:";
 
@@ -33,24 +34,22 @@ public class ChangeIdUtil {
 		return msg.ReplaceAll("(?i)(?m)^Signed-off-by:.*$\n?", "").ReplaceAll("(?m)^#.*$\n?", "").ReplaceAll("(?m)\n\n\n+", "\\\n").ReplaceAll("\\n*$", "").ReplaceAll("(?s)\ndiff --git.*", "").TrimAscii();
 	}
 
-	/*
-	 * Compute a Change-Id.
-	 *
-	 * @param treeId
-	 *            The id of the tree that would be committed
-	 * @param firstParentId
-	 *            parent id of previous commit or null
-	 * @param author
-	 *            the {@link org.eclipse.jgit.lib.PersonIdent} for the presumed
-	 *            author and time
-	 * @param committer
-	 *            the {@link org.eclipse.jgit.lib.PersonIdent} for the presumed
-	 *            committer and time
-	 * @param message
-	 *            The commit message
-	 * @return the change id SHA1 string (without the 'I') or null if the
-	 *         message is not complete enough
-	 */
+	/// <summary>Compute a Change-Id.</summary>
+	/// <param name="treeId">The id of the tree that would be committed</param>
+	/// <param name="firstParentId">parent id of previous commit or null</param>
+	/// <param name="author">
+	/// the <see cref="PersonIdent"/> for the presumed
+	///            author and time
+	/// </param>
+	/// <param name="committer">
+	/// the <see cref="PersonIdent"/> for the presumed
+	///            committer and time
+	/// </param>
+	/// <param name="message">The commit message</param>
+	/// <returns>
+	/// the change id SHA1 string (without the 'I') or null if the
+	///         message is not complete enough
+	/// </returns>
 	public static ObjectId ComputeChangeId(ObjectId treeId, ObjectId firstParentId, PersonIdent author, PersonIdent committer, string message) {
 		string cleanMessage = Clean(message);
 		if (cleanMessage.Length == 0) {
@@ -101,42 +100,33 @@ public class ChangeIdUtil {
 	private static readonly Pattern trailingWhitespace = Pattern.Compile("\\s+$");
 
 	//$NON-NLS-1$
-	/*
-	 * Find the right place to insert a Change-Id and return it.
-	 * <p>
-	 * The Change-Id is inserted before the first footer line but after a Bug
-	 * line.
-	 *
-	 * @param message
-	 *            a message.
-	 * @param changeId
-	 *            a Change-Id.
-	 * @return a commit message with an inserted Change-Id line
-	 */
+	/// <summary>Find the right place to insert a Change-Id and return it.</summary>
+	/// <param name="message">a message.</param>
+	/// <param name="changeId">a Change-Id.</param>
+	/// <returns>a commit message with an inserted Change-Id line</returns>
+	/// <remarks>
+	/// The Change-Id is inserted before the first footer line but after a Bug
+	/// line.
+	/// </remarks>
 	public static string InsertId(string message, ObjectId changeId) {
 		return InsertId(message, changeId, false);
 	}
 
-	/*
-	 * Find the right place to insert a Change-Id and return it.
-	 * <p>
-	 * If no Change-Id is found the Change-Id is inserted before the first
-	 * footer line but after a Bug line.
-	 *
-	 * If Change-Id is found and replaceExisting is set to false, the message is
-	 * unchanged.
-	 *
-	 * If Change-Id is found and replaceExisting is set to true, the Change-Id
-	 * is replaced with {@code changeId}.
-	 *
-	 * @param message
-	 *            a message.
-	 * @param changeId
-	 *            a Change-Id.
-	 * @param replaceExisting
-	 *            a boolean.
-	 * @return a commit message with an inserted Change-Id line
-	 */
+	/// <summary>Find the right place to insert a Change-Id and return it.</summary>
+	/// <param name="message">a message.</param>
+	/// <param name="changeId">a Change-Id.</param>
+	/// <param name="replaceExisting">a boolean.</param>
+	/// <returns>a commit message with an inserted Change-Id line</returns>
+	/// <remarks>
+	/// If no Change-Id is found the Change-Id is inserted before the first
+	/// footer line but after a Bug line.
+	///
+	/// If Change-Id is found and replaceExisting is set to false, the message is
+	/// unchanged.
+	///
+	/// If Change-Id is found and replaceExisting is set to true, the Change-Id
+	/// is replaced with <c>changeId</c>.
+	/// </remarks>
 	public static string InsertId(string message, ObjectId changeId, bool replaceExisting) {
 		int indexOfChangeId = IndexOfChangeId(message, "\n");
 		//$NON-NLS-1$
@@ -191,21 +181,22 @@ public class ChangeIdUtil {
 		return ret_1.ToString();
 	}
 
-	/*
-	 * Return the index in the String {@code message} where the Change-Id entry
-	 * in the footer begins. If there are more than one entries matching the
-	 * pattern, return the index of the last one in the last section. Because of
-	 * Bug: 400818 we release the constraint here that a footer must contain
-	 * only lines matching {@code footerPattern}.
-	 *
-	 * @param message
-	 *            a message.
-	 * @param delimiter
-	 *            the line delimiter, like "\n" or "\r\n", needed to find the
-	 *            footer
-	 * @return the index of the ChangeId footer in the message, or -1 if no
-	 *         ChangeId footer available
-	 */
+	/// <summary>
+	/// Return the index in the String <c>message</c> where the Change-Id entry
+	/// in the footer begins. If there are more than one entries matching the
+	/// pattern, return the index of the last one in the last section. Because of
+	/// Bug: 400818 we release the constraint here that a footer must contain
+	/// only lines matching <c>footerPattern</c>.
+	/// </summary>
+	/// <param name="message">a message.</param>
+	/// <param name="delimiter">
+	/// the line delimiter, like "\n" or "\r\n", needed to find the
+	///            footer
+	/// </param>
+	/// <returns>
+	/// the index of the ChangeId footer in the message, or -1 if no
+	///         ChangeId footer available
+	/// </returns>
 	public static int IndexOfChangeId(string message, string delimiter) {
 		string[] lines = message.SplitRegex(delimiter);
 		if (lines.Length == 0) {
@@ -242,16 +233,18 @@ public class ChangeIdUtil {
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Find the index of the first line of the footer paragraph in an array of
-	 * the lines, or lines.length if no footer is available
-	 *
-	 * @param lines
-	 *            the commit message split into lines and the line delimiters
-	 *            stripped off
-	 * @return the index of the first line of the footer paragraph, or
-	 *         lines.length if no footer is available
-	 */
+	/// <summary>
+	/// Find the index of the first line of the footer paragraph in an array of
+	/// the lines, or lines.length if no footer is available
+	/// </summary>
+	/// <param name="lines">
+	/// the commit message split into lines and the line delimiters
+	///            stripped off
+	/// </param>
+	/// <returns>
+	/// the index of the first line of the footer paragraph, or
+	///         lines.length if no footer is available
+	/// </returns>
 	public static int IndexOfFirstFooterLine(string[] lines) {
 		int footerFirstLine = lines.Length;
 		for (int i = lines.Length - 1; i > 1; --i) {

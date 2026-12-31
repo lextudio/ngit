@@ -13,40 +13,36 @@ using Sharpen;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using PackInvalidException = NGit.Errors.PackInvalidException;
 
-/* Block based file stored in {@link DfsBlockCache}. */
+/// <summary>Block based file stored in <see cref="DfsBlockCache"/>.</summary>
 public abstract class BlockBasedFile {
-	/* Cache that owns this file and its data. */
+	/// <summary>Cache that owns this file and its data.</summary>
 	internal readonly DfsBlockCache cache;
 
-	/* Unique identity of this file while in-memory. */
+	/// <summary>Unique identity of this file while in-memory.</summary>
 	internal readonly DfsStreamKey key;
 
-	/* Description of the associated pack file's storage. */
+	/// <summary>Description of the associated pack file's storage.</summary>
 	internal readonly DfsPackDescription desc;
 
 	internal readonly PackExt ext;
 
-	/*
-	 * Preferred alignment for loading blocks from the backing file.
-	 * <p>
-	 * It is initialized to 0 and filled in on the first read made from the
-	 * file. Block sizes may be odd, e.g. 4091, caused by the underling DFS
-	 * storing 4091 user bytes and 5 bytes block metadata into a lower level
-	 * 4096 byte block on disk.
-	 */
+	/// <summary>Preferred alignment for loading blocks from the backing file.</summary>
+	/// <remarks>
+	/// It is initialized to 0 and filled in on the first read made from the
+	/// file. Block sizes may be odd, e.g. 4091, caused by the underling DFS
+	/// storing 4091 user bytes and 5 bytes block metadata into a lower level
+	/// 4096 byte block on disk.
+	/// </remarks>
 	internal volatile int blockSize;
 
-	/*
-	 * Total number of bytes in this pack file.
-	 * <p>
-	 * This field initializes to -1 and gets populated when a block is loaded.
-	 */
+	/// <summary>Total number of bytes in this pack file.</summary>
+	/// <remarks>This field initializes to -1 and gets populated when a block is loaded.</remarks>
 	internal long length;
 
-	/* True once corruption has been detected that cannot be worked around. */
+	/// <summary>True once corruption has been detected that cannot be worked around.</summary>
 	internal volatile bool invalid;
 
-	/* Exception that caused the packfile to be flagged as invalid */
+	/// <summary>Exception that caused the packfile to be flagged as invalid</summary>
 	protected internal volatile System.Exception invalidatingCause;
 
 	internal BlockBasedFile(DfsBlockCache cache, DfsPackDescription desc, PackExt ext) {
@@ -168,9 +164,7 @@ public abstract class BlockBasedFile {
 		return (JavaSystem.NanoTime() - start) / 1000L;
 	}
 
-	/*
-	 * A supplier of readable channel that opens the channel lazily.
-	 */
+	/// <summary>A supplier of readable channel that opens the channel lazily.</summary>
 	internal class LazyChannel : AutoCloseable, DfsBlockCache.ReadableChannelSupplier {
 		internal readonly DfsReader ctx;
 

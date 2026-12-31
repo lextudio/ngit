@@ -12,36 +12,24 @@ namespace NGit.Storage.File;
 using Sharpen;
 using WindowCache = NGit.Internal.Storage.File.WindowCache;
 
-/*
- * Cache statistics for {@link WindowCache}.
- *
- * @since 4.11
- */
+/// <summary>Cache statistics for <see cref="WindowCache"/>.</summary>
 public interface WindowCacheStats {
-	/*
-	 * Get cache statistics
-	 *
-	 * @return cache statistics for the WindowCache
-	 * @since 5.1.13
-	 */
+	/// <summary>Get cache statistics</summary>
+	/// <returns>cache statistics for the WindowCache</returns>
 	public static WindowCacheStats GetStats() {
 		return WindowCache.GetInstance().Stats;
 	}
 
-	/*
-	 * Number of cache hits
-	 *
-	 * @return number of cache hits
-	 */
+	/// <summary>Number of cache hits</summary>
+	/// <value>number of cache hits</value>
 	long HitCount { get; }
 
-	/*
-	 * Ratio of cache requests which were hits defined as
-	 * {@code hitCount / requestCount}, or {@code 1.0} when
-	 * {@code requestCount == 0}. Note that {@code hitRate + missRate =~ 1.0}.
-	 *
-	 * @return the ratio of cache requests which were hits
-	 */
+	/// <summary>
+	/// Ratio of cache requests which were hits defined as
+	/// <c>hitCount / requestCount</c>, or <c>1.0</c> when
+	/// <c>requestCount == 0</c>. Note that <c>hitRate + missRate =~ 1.0</c>.
+	/// </summary>
+	/// <value>the ratio of cache requests which were hits</value>
 	double HitRatio {
 		get {
 			long requestCount = RequestCount;
@@ -49,22 +37,18 @@ public interface WindowCacheStats {
 		}
 	}
 
-	/*
-	 * Number of cache misses.
-	 *
-	 * @return number of cash misses
-	 */
+	/// <summary>Number of cache misses.</summary>
+	/// <value>number of cash misses</value>
 	long MissCount { get; }
 
-	/*
-	 * Ratio of cache requests which were misses defined as
-	 * {@code missCount / requestCount}, or {@code 0.0} when
-	 * {@code requestCount == 0}. Note that {@code hitRate + missRate =~ 1.0}.
-	 * Cache misses include all requests which weren't cache hits, including
-	 * requests which resulted in either successful or failed loading attempts.
-	 *
-	 * @return the ratio of cache requests which were misses
-	 */
+	/// <summary>
+	/// Ratio of cache requests which were misses defined as
+	/// <c>missCount / requestCount</c>, or <c>0.0</c> when
+	/// <c>requestCount == 0</c>. Note that <c>hitRate + missRate =~ 1.0</c>.
+	/// Cache misses include all requests which weren't cache hits, including
+	/// requests which resulted in either successful or failed loading attempts.
+	/// </summary>
+	/// <value>the ratio of cache requests which were misses</value>
 	double MissRatio {
 		get {
 			long requestCount = RequestCount;
@@ -72,27 +56,20 @@ public interface WindowCacheStats {
 		}
 	}
 
-	/*
-	 * Number of successful loads
-	 *
-	 * @return number of successful loads
-	 */
+	/// <summary>Number of successful loads</summary>
+	/// <value>number of successful loads</value>
 	long LoadSuccessCount { get; }
 
-	/*
-	 * Number of failed loads
-	 *
-	 * @return number of failed loads
-	 */
+	/// <summary>Number of failed loads</summary>
+	/// <value>number of failed loads</value>
 	long LoadFailureCount { get; }
 
-	/*
-	 * Ratio of cache load attempts which threw exceptions. This is defined as
-	 * {@code loadFailureCount / (loadSuccessCount + loadFailureCount)}, or
-	 * {@code 0.0} when {@code loadSuccessCount + loadFailureCount == 0}.
-	 *
-	 * @return the ratio of cache loading attempts which threw exceptions
-	 */
+	/// <summary>
+	/// Ratio of cache load attempts which threw exceptions. This is defined as
+	/// <c>loadFailureCount / (loadSuccessCount + loadFailureCount)</c>, or
+	/// <c>0.0</c> when <c>loadSuccessCount + loadFailureCount == 0</c>.
+	/// </summary>
+	/// <value>the ratio of cache loading attempts which threw exceptions</value>
 	double LoadFailureRatio {
 		get {
 			long loadFailureCount = LoadFailureCount;
@@ -101,29 +78,24 @@ public interface WindowCacheStats {
 		}
 	}
 
-	/*
-	 * Total number of times that the cache attempted to load new values. This
-	 * includes both successful load operations, as well as failed loads. This
-	 * is defined as {@code loadSuccessCount + loadFailureCount}.
-	 *
-	 * @return the {@code loadSuccessCount + loadFailureCount}
-	 */
+	/// <summary>
+	/// Total number of times that the cache attempted to load new values. This
+	/// includes both successful load operations, as well as failed loads. This
+	/// is defined as <c>loadSuccessCount + loadFailureCount</c>.
+	/// </summary>
+	/// <value>the <c>loadSuccessCount + loadFailureCount</c></value>
 	long LoadCount => LoadSuccessCount + LoadFailureCount;
 
-	/*
-	 * Number of cache evictions
-	 *
-	 * @return number of evictions
-	 */
+	/// <summary>Number of cache evictions</summary>
+	/// <value>number of evictions</value>
 	long EvictionCount { get; }
 
-	/*
-	 * Ratio of cache evictions. This is defined as
-	 * {@code evictionCount / requestCount}, or {@code 0.0} when
-	 * {@code requestCount == 0}.
-	 *
-	 * @return the ratio of cache loading attempts which threw exceptions
-	 */
+	/// <summary>
+	/// Ratio of cache evictions. This is defined as
+	/// <c>evictionCount / requestCount</c>, or <c>0.0</c> when
+	/// <c>requestCount == 0</c>.
+	/// </summary>
+	/// <value>the ratio of cache loading attempts which threw exceptions</value>
 	double EvictionRatio {
 		get {
 			long evictionCount = EvictionCount;
@@ -132,20 +104,18 @@ public interface WindowCacheStats {
 		}
 	}
 
-	/*
-	 * Number of times the cache returned either a cached or uncached value.
-	 * This is defined as {@code hitCount + missCount}.
-	 *
-	 * @return the {@code hitCount + missCount}
-	 */
+	/// <summary>
+	/// Number of times the cache returned either a cached or uncached value.
+	/// This is defined as <c>hitCount + missCount</c>.
+	/// </summary>
+	/// <value>the <c>hitCount + missCount</c></value>
 	long RequestCount => HitCount + MissCount;
 
-	/*
-	 * Average time in nanoseconds for loading new values. This is
-	 * {@code totalLoadTime / (loadSuccessCount + loadFailureCount)}.
-	 *
-	 * @return the average time spent loading new values
-	 */
+	/// <summary>
+	/// Average time in nanoseconds for loading new values. This is
+	/// <c>totalLoadTime / (loadSuccessCount + loadFailureCount)</c>.
+	/// </summary>
+	/// <value>the average time spent loading new values</value>
 	double AverageLoadTime {
 		get {
 			long totalLoadCount = LoadSuccessCount + LoadFailureCount;
@@ -153,37 +123,25 @@ public interface WindowCacheStats {
 		}
 	}
 
-	/*
-	 * Total time in nanoseconds the cache spent loading new values.
-	 *
-	 * @return the total number of nanoseconds the cache has spent loading new
-	 *         values
-	 */
+	/// <summary>Total time in nanoseconds the cache spent loading new values.</summary>
+	/// <value>
+	/// the total number of nanoseconds the cache has spent loading new
+	///         values
+	/// </value>
 	long TotalLoadTime { get; }
 
-	/*
-	 * Number of pack files kept open by the cache
-	 *
-	 * @return number of files kept open by cache
-	 */
+	/// <summary>Number of pack files kept open by the cache</summary>
+	/// <value>number of files kept open by cache</value>
 	long OpenFileCount { get; }
 
-	/*
-	 * Number of bytes cached
-	 *
-	 * @return number of bytes cached
-	 */
+	/// <summary>Number of bytes cached</summary>
+	/// <value>number of bytes cached</value>
 	long OpenByteCount { get; }
 
-	/*
-	 * Number of bytes cached per repository
-	 *
-	 * @return number of bytes cached per repository
-	 */
+	/// <summary>Number of bytes cached per repository</summary>
+	/// <returns>number of bytes cached per repository</returns>
 	Map<string, long?> GetOpenByteCountPerRepository();
 
-	/*
-	 * Reset counters. Does not reset open bytes and open files counters.
-	 */
+	/// <summary>Reset counters. Does not reset open bytes and open files counters.</summary>
 	void ResetCounters();
 }

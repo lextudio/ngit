@@ -13,19 +13,15 @@ using Sharpen;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
-/*
- * Skip {@link org.eclipse.jgit.treewalk.WorkingTreeIterator} entries that
- * appear in gitignore files.
- */
+/// <summary>
+/// Skip <see cref="WorkingTreeIterator"/> entries that
+/// appear in gitignore files.
+/// </summary>
 public class NotIgnoredFilter : TreeFilter {
 	private readonly int index;
 
-	/*
-	 * Construct a filter to ignore paths known to a particular iterator.
-	 *
-	 * @param workdirTreeIndex
-	 *            index of the workdir tree in the tree walk
-	 */
+	/// <summary>Construct a filter to ignore paths known to a particular iterator.</summary>
+	/// <param name="workdirTreeIndex">index of the workdir tree in the tree walk</param>
 	public NotIgnoredFilter(int workdirTreeIndex) {
 		this.index = workdirTreeIndex;
 	}

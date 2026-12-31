@@ -34,9 +34,7 @@ using ReftableWriter = NGit.Internal.Storage.Reftable.ReftableWriter;
 using RevWalk = NGit.Revwalk.RevWalk;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * Repack and garbage collect a repository.
- */
+/// <summary>Repack and garbage collect a repository.</summary>
 public class DfsGarbageCollector {
 	private readonly DfsRepository repo;
 
@@ -94,12 +92,8 @@ public class DfsGarbageCollector {
 
 	private Instant refLogExpire;
 
-	/*
-	 * Initialize a garbage collector.
-	 *
-	 * @param repository
-	 *            repository objects to be packed will be read from.
-	 */
+	/// <summary>Initialize a garbage collector.</summary>
+	/// <param name="repository">repository objects to be packed will be read from.</param>
 	public DfsGarbageCollector(DfsRepository repository) {
 		repo = repository;
 		refdb = repo.RefDatabase;
@@ -111,224 +105,190 @@ public class DfsGarbageCollector {
 		packConfig.IndexVersion = 2;
 	}
 
-	/*
-	 * Get configuration used to generate the new pack file.
-	 *
-	 * @return configuration used to generate the new pack file.
-	 */
+	/// <summary>Get configuration used to generate the new pack file.</summary>
+	/// <value>configuration used to generate the new pack file.</value>
 	public virtual global::NGit.Storage.Pack.PackConfig PackConfig => packConfig;
 
-	/*
-	 * Set the new configuration to use when creating the pack file.
-	 *
-	 * @param newConfig
-	 *            the new configuration to use when creating the pack file.
-	 * @return {@code this}
-	 */
+	/// <summary>Set the new configuration to use when creating the pack file.</summary>
+	/// <param name="newConfig">the new configuration to use when creating the pack file.</param>
+	/// <returns><c>this</c></returns>
 	public virtual DfsGarbageCollector SetPackConfig(global::NGit.Storage.Pack.PackConfig newConfig) {
 		packConfig = newConfig;
 		return this;
 	}
 
-	/*
-	 * Set configuration to write a reftable.
-	 *
-	 * @param cfg
-	 *            configuration to write a reftable. Reftable writing is
-	 *            disabled (default) when {@code cfg} is {@code null}.
-	 * @return {@code this}
-	 */
+	/// <summary>Set configuration to write a reftable.</summary>
+	/// <param name="cfg">
+	/// configuration to write a reftable. Reftable writing is
+	///            disabled (default) when <c>cfg</c> is <c>null</c>.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual DfsGarbageCollector SetReftableConfig(ReftableConfig cfg) {
 		reftableConfig = cfg;
 		return this;
 	}
 
-	/*
-	 * Whether the garbage collector should convert references to reftable.
-	 *
-	 * @param convert
-	 *            if {@code true}, {@link #setReftableConfig(ReftableConfig)}
-	 *            has been set non-null, and a GC reftable doesn't yet exist,
-	 *            the garbage collector will make one by scanning the existing
-	 *            references, and writing a new reftable. Default is
-	 *            {@code true}.
-	 * @return {@code this}
-	 */
+	/// <summary>Whether the garbage collector should convert references to reftable.</summary>
+	/// <param name="convert">
+	/// if <c>true</c>, <see cref="DfsGarbageCollector.SetReftableConfig"/>
+	///            has been set non-null, and a GC reftable doesn't yet exist,
+	///            the garbage collector will make one by scanning the existing
+	///            references, and writing a new reftable. Default is
+	///            <c>true</c>.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual DfsGarbageCollector SetConvertToReftable(bool convert) {
 		convertToReftable = convert;
 		return this;
 	}
 
-	/*
-	 * Whether the garbage collector will include tombstones for deleted
-	 * references in the reftable.
-	 *
-	 * @param include
-	 *            if {@code true}, the garbage collector will include tombstones
-	 *            for deleted references in the reftable. Default is
-	 *            {@code false}.
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Whether the garbage collector will include tombstones for deleted
+	/// references in the reftable.
+	/// </summary>
+	/// <param name="include">
+	/// if <c>true</c>, the garbage collector will include tombstones
+	///            for deleted references in the reftable. Default is
+	///            <c>false</c>.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual DfsGarbageCollector SetIncludeDeletes(bool include) {
 		includeDeletes = include;
 		return this;
 	}
 
-	/*
-	 * Set minUpdateIndex for the initial reftable created during conversion.
-	 *
-	 * @param u
-	 *            minUpdateIndex for the initial reftable created by scanning
-	 *            {@link org.eclipse.jgit.internal.storage.dfs.DfsRefDatabase#getRefs(String)}.
-	 *            Ignored unless caller has also set
-	 *            {@link #setReftableConfig(ReftableConfig)}. Defaults to
-	 *            {@code 1}. Must be {@code u >= 0}.
-	 * @return {@code this}
-	 */
+	/// <summary>Set minUpdateIndex for the initial reftable created during conversion.</summary>
+	/// <param name="u">
+	/// minUpdateIndex for the initial reftable created by scanning
+	///            <see cref="DfsRefDatabase.GetRefs"/>.
+	///            Ignored unless caller has also set
+	///            <see cref="DfsGarbageCollector.SetReftableConfig"/>. Defaults to
+	///            <c>1</c>. Must be <c>u &gt;= 0</c>.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual DfsGarbageCollector SetReftableInitialMinUpdateIndex(long u) {
 		reftableInitialMinUpdateIndex = JavaMath.Max(u, 0);
 		return this;
 	}
 
-	/*
-	 *  Set time limit to the reflog history.
-	 *  <p>
-	 *  Garbage Collector prunes entries from reflog history older than {@code refLogExpire}
-	 *  <p>
-	 *
-	 * @param refLogExpire
-	 *            instant in time which defines refLog expiration
-	 * @return {@code this}
-	 */
+	/// <summary>Set time limit to the reflog history.</summary>
+	/// <param name="refLogExpire">instant in time which defines refLog expiration</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// <para>
+	///  Garbage Collector prunes entries from reflog history older than <c>refLogExpire</c>
+	///  </para><para></para>
+	/// </remarks>
 	public virtual DfsGarbageCollector SetRefLogExpire(Instant refLogExpire) {
 		this.refLogExpire = refLogExpire;
 		return this;
 	}
 
-	/*
-	 * Set maxUpdateIndex for the initial reftable created during conversion.
-	 *
-	 * @param u
-	 *            maxUpdateIndex for the initial reftable created by scanning
-	 *            {@link org.eclipse.jgit.internal.storage.dfs.DfsRefDatabase#getRefs(String)}.
-	 *            Ignored unless caller has also set
-	 *            {@link #setReftableConfig(ReftableConfig)}. Defaults to
-	 *            {@code 1}. Must be {@code u >= 0}.
-	 * @return {@code this}
-	 */
+	/// <summary>Set maxUpdateIndex for the initial reftable created during conversion.</summary>
+	/// <param name="u">
+	/// maxUpdateIndex for the initial reftable created by scanning
+	///            <see cref="DfsRefDatabase.GetRefs"/>.
+	///            Ignored unless caller has also set
+	///            <see cref="DfsGarbageCollector.SetReftableConfig"/>. Defaults to
+	///            <c>1</c>. Must be <c>u &gt;= 0</c>.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual DfsGarbageCollector SetReftableInitialMaxUpdateIndex(long u) {
 		reftableInitialMaxUpdateIndex = JavaMath.Max(0, u);
 		return this;
 	}
 
-	/*
-	 * Get coalesce garbage limit
-	 *
-	 * @return coalesce garbage limit, packs smaller than this size will be
-	 *         repacked.
-	 */
+	/// <summary>Get coalesce garbage limit</summary>
+	/// <value>
+	/// coalesce garbage limit, packs smaller than this size will be
+	///         repacked.
+	/// </value>
 	public virtual long CoalesceGarbageLimit => coalesceGarbageLimit;
 
-	/*
-	 * Set the byte size limit for garbage packs to be repacked.
-	 * <p>
-	 * Any UNREACHABLE_GARBAGE pack smaller than this limit will be repacked at
-	 * the end of the run. This allows the garbage collector to coalesce
-	 * unreachable objects into a single file.
-	 * <p>
-	 * If an UNREACHABLE_GARBAGE pack is already larger than this limit it will
-	 * be left alone by the garbage collector. This avoids unnecessary disk IO
-	 * reading and copying the objects.
-	 * <p>
-	 * If limit is set to 0 the UNREACHABLE_GARBAGE coalesce is disabled.<br>
-	 * If limit is set to {@link java.lang.Long#MAX_VALUE}, everything is
-	 * coalesced.
-	 * <p>
-	 * Keeping unreachable garbage prevents race conditions with repository
-	 * changes that may suddenly need an object whose only copy was stored in
-	 * the UNREACHABLE_GARBAGE pack.
-	 *
-	 * @param limit
-	 *            size in bytes.
-	 * @return {@code this}
-	 */
+	/// <summary>Set the byte size limit for garbage packs to be repacked.</summary>
+	/// <param name="limit">size in bytes.</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// <para>
+	/// Any UNREACHABLE_GARBAGE pack smaller than this limit will be repacked at
+	/// the end of the run. This allows the garbage collector to coalesce
+	/// unreachable objects into a single file.
+	/// </para><para>
+	/// If an UNREACHABLE_GARBAGE pack is already larger than this limit it will
+	/// be left alone by the garbage collector. This avoids unnecessary disk IO
+	/// reading and copying the objects.
+	/// </para><para>
+	/// If limit is set to 0 the UNREACHABLE_GARBAGE coalesce is disabled.
+	/// If limit is set to <c>java.lang.Long.MAX_VALUE</c>, everything is
+	/// coalesced.
+	/// </para><para>
+	/// Keeping unreachable garbage prevents race conditions with repository
+	/// changes that may suddenly need an object whose only copy was stored in
+	/// the UNREACHABLE_GARBAGE pack.</para>
+	/// </remarks>
 	public virtual DfsGarbageCollector SetCoalesceGarbageLimit(long limit) {
 		coalesceGarbageLimit = limit;
 		return this;
 	}
 
-	/*
-	 * Get time to live for garbage packs.
-	 *
-	 * @return garbage packs older than this limit (in milliseconds) will be
-	 *         pruned as part of the garbage collection process if the value is
-	 *         &gt; 0, otherwise garbage packs are retained.
-	 */
+	/// <summary>Get time to live for garbage packs.</summary>
+	/// <value>
+	/// garbage packs older than this limit (in milliseconds) will be
+	///         pruned as part of the garbage collection process if the value is
+	///         &gt; 0, otherwise garbage packs are retained.
+	/// </value>
 	public virtual long GarbageTtlMillis => garbageTtlMillis;
 
-	/*
-	 * Set the time to live for garbage objects.
-	 * <p>
-	 * Any UNREACHABLE_GARBAGE older than this limit will be pruned at the end
-	 * of the run.
-	 * <p>
-	 * If timeToLiveMillis is set to 0, UNREACHABLE_GARBAGE purging is disabled.
-	 *
-	 * @param ttl
-	 *            Time to live whatever unit is specified.
-	 * @param unit
-	 *            The specified time unit.
-	 * @return {@code this}
-	 */
+	/// <summary>Set the time to live for garbage objects.</summary>
+	/// <param name="ttl">Time to live whatever unit is specified.</param>
+	/// <param name="unit">The specified time unit.</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// <para>
+	/// Any UNREACHABLE_GARBAGE older than this limit will be pruned at the end
+	/// of the run.
+	/// </para><para>
+	/// If timeToLiveMillis is set to 0, UNREACHABLE_GARBAGE purging is disabled.</para>
+	/// </remarks>
 	public virtual DfsGarbageCollector SetGarbageTtl(long ttl, TimeUnit unit) {
 		garbageTtlMillis = unit.ToMillis(ttl);
 		return this;
 	}
 
-	/*
-	 * Toggle commit graph generation.
-	 * <p>
-	 * False by default.
-	 *
-	 * @param enable
-	 *            Allow/Disallow commit graph generation.
-	 * @return {@code this}
-	 */
+	/// <summary>Toggle commit graph generation.</summary>
+	/// <param name="enable">Allow/Disallow commit graph generation.</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>False by default.</remarks>
 	public virtual DfsGarbageCollector SetWriteCommitGraph(bool enable) {
 		writeCommitGraph = enable;
 		return this;
 	}
 
-	/*
-	 * Toggle bloom filter generation.
-	 * <p>
-	 * False by default.
-	 *
-	 * @param enable
-	 *            Whether bloom filter generation is enabled
-	 * @return {@code this}
-	 */
+	/// <summary>Toggle bloom filter generation.</summary>
+	/// <param name="enable">Whether bloom filter generation is enabled</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>False by default.</remarks>
 	public virtual DfsGarbageCollector SetWriteBloomFilter(bool enable) {
 		writeBloomFilter = enable;
 		return this;
 	}
 
-	/*
-	 * Create a single new pack file containing all of the live objects.
-	 * <p>
-	 * This method safely decides which packs can be expired after the new pack
-	 * is created by validating the references have not been modified in an
-	 * incompatible way.
-	 *
-	 * @param pm
-	 *            progress monitor to receive updates on as packing may take a
-	 *            while, depending on the size of the repository.
-	 * @return true if the repack was successful without race conditions. False
-	 *         if a race condition was detected and the repack should be run
-	 *         again later.
-	 * @throws java.io.IOException
-	 *             a new pack cannot be created.
-	 */
+	/// <summary>Create a single new pack file containing all of the live objects.</summary>
+	/// <param name="pm">
+	/// progress monitor to receive updates on as packing may take a
+	///            while, depending on the size of the repository.
+	/// </param>
+	/// <returns>
+	/// true if the repack was successful without race conditions. False
+	///         if a race condition was detected and the repack should be run
+	///         again later.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">a new pack cannot be created.</exception>
+	/// <remarks>
+	/// This method safely decides which packs can be expired after the new pack
+	/// is created by validating the references have not been modified in an
+	/// incompatible way.
+	/// </remarks>
 	public virtual bool Pack(ProgressMonitor pm) {
 		if (pm == null) {
 			pm = NullProgressMonitor.INSTANCE;
@@ -522,27 +482,17 @@ public class DfsGarbageCollector {
 		return cal.GetTimeInMillis();
 	}
 
-	/*
-	 * Get all of the source packs that fed into this compaction.
-	 *
-	 * @return all of the source packs that fed into this compaction.
-	 */
+	/// <summary>Get all of the source packs that fed into this compaction.</summary>
+	/// <value>all of the source packs that fed into this compaction.</value>
 	public virtual Set<DfsPackDescription> SourcePacks => ToPrune();
 
-	/*
-	 * Get new packs created by this compaction.
-	 *
-	 * @return new packs created by this compaction.
-	 */
+	/// <summary>Get new packs created by this compaction.</summary>
+	/// <value>new packs created by this compaction.</value>
 	public virtual List<DfsPackDescription> NewPacks => newPackDesc;
 
-	/*
-	 * Get statistics corresponding to the {@link #getNewPacks()}.
-	 * <p>
-	 * The elements can be null if the stat is not available for the pack file.
-	 *
-	 * @return statistics corresponding to the {@link #getNewPacks()}.
-	 */
+	/// <summary>Get statistics corresponding to the <see cref="DfsGarbageCollector.NewPacks"/>.</summary>
+	/// <value>statistics corresponding to the <see cref="DfsGarbageCollector.NewPacks"/>.</value>
+	/// <remarks>The elements can be null if the stat is not available for the pack file.</remarks>
 	public virtual List<PackStatistics> NewPackStatistics => newPackStats;
 
 	private Set<DfsPackDescription> ToPrune() {

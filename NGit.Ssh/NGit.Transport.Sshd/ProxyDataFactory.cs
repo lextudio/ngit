@@ -11,23 +11,19 @@ namespace NGit.Transport.Sshd;
 
 using Sharpen;
 
-/*
- * Interface for obtaining {@link ProxyData} to connect through some proxy.
- *
- * @since 5.2
- */
+/// <summary>Interface for obtaining <see cref="ProxyData"/> to connect through some proxy.</summary>
 public interface ProxyDataFactory {
-	/*
-	 * Get the {@link ProxyData} to connect to a proxy. It should return a
-	 * <em>new</em> {@link ProxyData} instance every time; if the returned
-	 * {@link ProxyData} contains a password, the {@link SshdSession} will clear
-	 * it once it is no longer needed.
-	 *
-	 * @param remoteAddress
-	 *            to connect to
-	 * @return the {@link ProxyData} or {@code null} if a direct connection is
-	 *         to be made
-	 */
+	/// <summary>
+	/// Get the <see cref="ProxyData"/> to connect to a proxy. It should return a
+	/// new <see cref="ProxyData"/> instance every time; if the returned
+	/// <see cref="ProxyData"/> contains a password, the <see cref="SshdSession"/> will clear
+	/// it once it is no longer needed.
+	/// </summary>
+	/// <param name="remoteAddress">to connect to</param>
+	/// <returns>
+	/// the <see cref="ProxyData"/> or <c>null</c> if a direct connection is
+	///         to be made
+	/// </returns>
 	ProxyData Get(InetSocketAddress remoteAddress);
 }
 

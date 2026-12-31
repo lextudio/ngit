@@ -15,50 +15,33 @@ using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using RemoteConfig = NGit.Transport.RemoteConfig;
 using StoredConfig = NGit.StoredConfig;
 
-/*
- * Used to remove an existing remote.
- *
- * This class has setters for all supported options and arguments of this
- * command and a {@link #call()} method to finally execute the command.
- *
- * @see <a href=
- *      "http://www.kernel.org/pub/software/scm/git/docs/git-remote.html" > Git
- *      documentation about Remote</a>
- * @since 4.2
- */
+/// <summary>
+/// Used to remove an existing remote.
+///
+/// This class has setters for all supported options and arguments of this
+/// command and a <c>call()</c> method to finally execute the command.
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-remote.html"/>
 public class RemoteRemoveCommand : GitCommand<RemoteConfig> {
 	private string remoteName;
 
-	/*
-	 * <p>
-	 * Constructor for RemoteRemoveCommand.
-	 * </p>
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for RemoteRemoveCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal RemoteRemoveCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	/*
-	 * The name of the remote to remove.
-	 *
-	 * @param remoteName
-	 *            a remote name
-	 * @return {@code this}
-	 * @since 5.3
-	 */
+	/// <summary>The name of the remote to remove.</summary>
+	/// <param name="remoteName">a remote name</param>
+	/// <returns><c>this</c></returns>
 	public virtual RemoteRemoveCommand SetRemoteName(string remoteName) {
 		this.remoteName = remoteName;
 		return this;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code remote} command with all the options and parameters
-	 * collected by the setter methods of this class.
-	 */
+	/// <summary>
+	/// Executes the <c>remote</c> command with all the options and parameters
+	/// collected by the setter methods of this class.
+	/// </summary>
 	public override RemoteConfig Call() {
 		CheckCallable();
 		try {

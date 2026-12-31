@@ -12,23 +12,19 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using ReftableReader = NGit.Internal.Storage.Reftable.ReftableReader;
 
-/*
- * Tracks multiple open
- * {@link org.eclipse.jgit.internal.storage.reftable.ReftableReader} instances.
- */
+/// <summary>
+/// Tracks multiple open
+/// <see cref="ReftableReader"/> instances.
+/// </summary>
 public class DfsReftableStack : AutoCloseable {
-	/*
-	 * Opens a stack of tables for reading.
-	 *
-	 * @param ctx
-	 *            context to read the tables with. This {@code ctx} will be
-	 *            retained by the stack and each of the table readers.
-	 * @param files
-	 *            the tables to open.
-	 * @return stack reference to close the tables.
-	 * @throws java.io.IOException
-	 *             a table could not be opened
-	 */
+	/// <summary>Opens a stack of tables for reading.</summary>
+	/// <param name="ctx">
+	/// context to read the tables with. This <c>ctx</c> will be
+	///            retained by the stack and each of the table readers.
+	/// </param>
+	/// <param name="files">the tables to open.</param>
+	/// <returns>stack reference to close the tables.</returns>
+	/// <exception cref="System.IO.IOException">a table could not be opened</exception>
 	public static DfsReftableStack Open(DfsReader ctx, List<DfsReftable> files) {
 		DfsReftableStack stack = new DfsReftableStack(files.Size());
 		bool close = true;
@@ -56,22 +52,20 @@ public class DfsReftableStack : AutoCloseable {
 		this.tables = new ArrayList<ReftableReader>(tableCnt);
 	}
 
-	/*
-	 * Get unmodifiable list of DfsRefatble files
-	 *
-	 * @return unmodifiable list of DfsRefatble files, in the same order the
-	 *         files were passed to {@link #open(DfsReader, List)}.
-	 */
+	/// <summary>Get unmodifiable list of DfsRefatble files</summary>
+	/// <returns>
+	/// unmodifiable list of DfsRefatble files, in the same order the
+	///         files were passed to <see cref="DfsReftableStack.Open"/>.
+	/// </returns>
 	public virtual List<DfsReftable> Files() {
 		return Collections.UnmodifiableList<DfsReftable>(files);
 	}
 
-	/*
-	 * Get unmodifiable list of tables
-	 *
-	 * @return unmodifiable list of tables, in the same order the files were
-	 *         passed to {@link #open(DfsReader, List)}.
-	 */
+	/// <summary>Get unmodifiable list of tables</summary>
+	/// <returns>
+	/// unmodifiable list of tables, in the same order the files were
+	///         passed to <see cref="DfsReftableStack.Open"/>.
+	/// </returns>
 	public virtual List<ReftableReader> Readers() {
 		return Collections.UnmodifiableList<ReftableReader>(tables);
 	}

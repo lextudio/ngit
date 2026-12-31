@@ -11,12 +11,8 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * Hook to allow callers to be notified on Git protocol v2 requests.
- *
- * @see UploadPack#setProtocolV2Hook(ProtocolV2Hook)
- * @since 5.1
- */
+/// <summary>Hook to allow callers to be notified on Git protocol v2 requests.</summary>
+/// <seealso cref="UploadPack.ProtocolV2Hook"/>
 public interface ProtocolV2Hook {
 	internal sealed class ProtocolV2Hook_1 : ProtocolV2Hook {
 		internal ProtocolV2Hook_1() {
@@ -24,58 +20,33 @@ public interface ProtocolV2Hook {
 
 	}
 
-	/*
-	 * The default hook implementation that does nothing.
-	 */
+	/// <summary>The default hook implementation that does nothing.</summary>
 	public static readonly ProtocolV2Hook DEFAULT = new ProtocolV2Hook_1();
 
-	/*
-	 * Handle capabilities request
-	 *
-	 * @param req
-	 *            the capabilities request
-	 * @throws ServiceMayNotContinueException
-	 *             abort; the message will be sent to the user
-	 * @since 5.1
-	 */
+	/// <summary>Handle capabilities request</summary>
+	/// <param name="req">the capabilities request</param>
+	/// <exception cref="ServiceMayNotContinueException">abort; the message will be sent to the user</exception>
 	void OnCapabilities(CapabilitiesV2Request req) {
 		// Do nothing by default.
 	}
 
-	/*
-	 * Handle ls-refs request
-	 *
-	 * @param req
-	 *            the ls-refs request
-	 * @throws ServiceMayNotContinueException
-	 *             abort; the message will be sent to the user
-	 * @since 5.1
-	 */
+	/// <summary>Handle ls-refs request</summary>
+	/// <param name="req">the ls-refs request</param>
+	/// <exception cref="ServiceMayNotContinueException">abort; the message will be sent to the user</exception>
 	void OnLsRefs(LsRefsV2Request req) {
 		// Do nothing by default.
 	}
 
-	/*
-	 * Handle fetch request
-	 *
-	 * @param req
-	 *            the fetch request
-	 * @throws ServiceMayNotContinueException
-	 *             abort; the message will be sent to the user
-	 */
+	/// <summary>Handle fetch request</summary>
+	/// <param name="req">the fetch request</param>
+	/// <exception cref="ServiceMayNotContinueException">abort; the message will be sent to the user</exception>
 	void OnFetch(FetchV2Request req) {
 		// Do nothing by default
 	}
 
-	/*
-	 * Handle object-info request
-	 *
-	 * @param req
-	 *            the object-info request
-	 * @throws ServiceMayNotContinueException
-	 *             abort; the message will be sent to the user
-	 * @since 5.13
-	 */
+	/// <summary>Handle object-info request</summary>
+	/// <param name="req">the object-info request</param>
+	/// <exception cref="ServiceMayNotContinueException">abort; the message will be sent to the user</exception>
 	void OnObjectInfo(ObjectInfoRequest req) {
 		// Do nothing by default
 	}

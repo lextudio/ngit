@@ -39,28 +39,16 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Thrown when a Ref can not be resolved
- */
+/// <summary>Thrown when a Ref can not be resolved</summary>
 public class RefNotFoundException : GitAPIException {
-	/*
-	 * Constructor for RefNotFoundException
-	 *
-	 * @param message
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable}
-	 * @since 4.1
-	 */
+	/// <summary>Constructor for RefNotFoundException</summary>
+	/// <param name="message">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c></param>
 	public RefNotFoundException(string message, System.Exception cause) : base(message, cause) {
 	}
 
-	/*
-	 * Constructor for RefNotFoundException
-	 *
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Constructor for RefNotFoundException</summary>
+	/// <param name="message">error message</param>
 	public RefNotFoundException(string message) : base(message) {
 	}
 }

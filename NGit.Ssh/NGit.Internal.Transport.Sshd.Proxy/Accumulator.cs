@@ -14,9 +14,7 @@ using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using Readable = SshdSharp.Common.Util.Readable;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 
-/*
- * Accumulates bytes until the first occurrence of a given byte sequence.
- */
+/// <summary>Accumulates bytes until the first occurrence of a given byte sequence.</summary>
 internal class Accumulator {
 	private readonly int limit;
 
@@ -42,16 +40,13 @@ internal class Accumulator {
 		this.errorMessage = errorMessage;
 	}
 
-	/*
-	 * Accumulates the given input and returns whether the end marker was found.
-	 *
-	 * @param input
-	 *            to accumulate
-	 * @return {@code true} if the data accumulated so far contains the end
-	 *         marker, {@code false} otherwise
-	 * @throws IOException
-	 *             if the limit is exceeded
-	 */
+	/// <summary>Accumulates the given input and returns whether the end marker was found.</summary>
+	/// <param name="input">to accumulate</param>
+	/// <returns>
+	/// <c>true</c> if the data accumulated so far contains the end
+	///         marker, <c>false</c> otherwise
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if the limit is exceeded</exception>
 	internal virtual bool Accumulate(Readable input) {
 		int lastCheck = buf.Available();
 		buf.PutBuffer(input);

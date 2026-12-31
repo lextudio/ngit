@@ -13,9 +13,7 @@ using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Base implementation of the PackBitmapIndex.
- */
+/// <summary>Base implementation of the PackBitmapIndex.</summary>
 public abstract class BasePackBitmapIndex : PackBitmapIndex {
 	private readonly global::NGit.ObjectIdOwnerMap<BasePackBitmapIndex.StoredBitmap> bitmaps;
 
@@ -78,10 +76,10 @@ public abstract class BasePackBitmapIndex : PackBitmapIndex {
 		}
 	}
 
-	/*
-	 * Data representation of the bitmap entry restored from a pack index. The
-	 * commit of the bitmap is the map key.
-	 */
+	/// <summary>
+	/// Data representation of the bitmap entry restored from a pack index. The
+	/// commit of the bitmap is the map key.
+	/// </summary>
 	internal sealed class StoredBitmap : global::NGit.ObjectIdOwnerMap.Entry {
 		internal volatile object bitmapContainer;
 
@@ -92,11 +90,8 @@ public abstract class BasePackBitmapIndex : PackBitmapIndex {
 			this.flags = flags;
 		}
 
-		/*
-		 * Computes and returns the full bitmap.
-		 *
-		 * @return the full bitmap
-		 */
+		/// <summary>Computes and returns the full bitmap.</summary>
+		/// <value>the full bitmap</value>
 		internal EWAHCompressedBitmap Bitmap {
 			get {
 				EWAHCompressedBitmap bitmap = BitmapWithoutCaching;
@@ -106,13 +101,12 @@ public abstract class BasePackBitmapIndex : PackBitmapIndex {
 			}
 		}
 
-		/*
-		 * Compute and return the full bitmap, do NOT cache the expanded bitmap,
-		 * which saves memory and should only be used during bitmap creation in
-		 * garbage collection.
-		 *
-		 * @return the full bitmap
-		 */
+		/// <summary>
+		/// Compute and return the full bitmap, do NOT cache the expanded bitmap,
+		/// which saves memory and should only be used during bitmap creation in
+		/// garbage collection.
+		/// </summary>
+		/// <value>the full bitmap</value>
 		internal EWAHCompressedBitmap BitmapWithoutCaching {
 			get {
 				// Fast path to immediately return the expanded result.
@@ -136,29 +130,22 @@ public abstract class BasePackBitmapIndex : PackBitmapIndex {
 			}
 		}
 
-		/*
-		 * Get flags
-		 *
-		 * @return the flags associated with the bitmap
-		 */
+		/// <summary>Get flags</summary>
+		/// <value>the flags associated with the bitmap</value>
 		internal int Flags => flags;
 
-		/*
-		 * This bitmap is (currently) a base or a XOR mask
-		 *
-		 * @return true if this bitmap is a base (a ready map).
-		 */
+		/// <summary>This bitmap is (currently) a base or a XOR mask</summary>
+		/// <value>true if this bitmap is a base (a ready map).</value>
 		internal bool IsBase => bitmapContainer is EWAHCompressedBitmap;
 
-		/*
-		 * Size in bytes of this bitmap in its current representation
-		 *
-		 * If this is a XOR'ed bitmap, size is different before/after
-		 * {@link #getBitmap()}. Before is the byte size of the xor mask,
-		 * afterwards is the size of the "ready" bitmap
-		 *
-		 * @return size in bytes of the bitmap in its current representation
-		 */
+		/// <summary>
+		/// Size in bytes of this bitmap in its current representation
+		///
+		/// If this is a XOR'ed bitmap, size is different before/after
+		/// <c>getBitmap()</c>. Before is the byte size of the xor mask,
+		/// afterwards is the size of the "ready" bitmap
+		/// </summary>
+		/// <value>size in bytes of the bitmap in its current representation</value>
 		internal long CurrentSizeInBytes {
 			get {
 				object r = bitmapContainer;

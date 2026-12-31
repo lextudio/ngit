@@ -34,47 +34,37 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * A class used to execute a {@code Reset} command. It has setters for all
- * supported options and arguments of this command and a {@link #call()} method
- * to finally execute the command. Each instance of this class should only be
- * used for one invocation of the command (means: one call to {@link #call()})
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-reset.html"
- *      >Git documentation about Reset</a>
- */
+/// <summary>
+/// A class used to execute a <c>Reset</c> command. It has setters for all
+/// supported options and arguments of this command and a <c>call()</c> method
+/// to finally execute the command. Each instance of this class should only be
+/// used for one invocation of the command (means: one call to <c>call()</c>)
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-reset.html"/>
 public class ResetCommand : GitCommand<Ref> {
-	/*
-	 * Kind of reset
-	 */
+	/// <summary>Kind of reset</summary>
 	public class ResetType : Sharpen.Enum {
-		/*
-		 * Just change the ref, the index and workdir are not changed.
-		 */
+		/// <summary>Just change the ref, the index and workdir are not changed.</summary>
 		public static readonly ResetType SOFT = (ResetType)new ResetType().Init("SOFT", 0);
 
-		/*
-		 * Change the ref and the index, the workdir is not changed.
-		 */
+		/// <summary>Change the ref and the index, the workdir is not changed.</summary>
 		public static readonly ResetType MIXED = (ResetType)new ResetType().Init("MIXED", 1);
 
-		/*
-		 * Change the ref, the index and the workdir
-		 */
+		/// <summary>Change the ref, the index and the workdir</summary>
 		public static readonly ResetType HARD = (ResetType)new ResetType().Init("HARD", 2);
 
-		/*
-		 * Resets the index and updates the files in the working tree that are
-		 * different between respective commit and HEAD, but keeps those which
-		 * are different between the index and working tree
-		 */
+		/// <summary>
+		/// Resets the index and updates the files in the working tree that are
+		/// different between respective commit and HEAD, but keeps those which
+		/// are different between the index and working tree
+		/// </summary>
 		public static readonly ResetType MERGE = (ResetType)new ResetType().Init("MERGE", 3);
 
 		// TODO not implemented yet
-		/*
-		 * Change the ref, the index and the workdir that are different between
-		 * respective commit and HEAD
-		 */
+		/// <summary>
+		/// Change the ref, the index and the workdir that are different between
+		/// respective commit and HEAD
+		/// </summary>
 		public static readonly ResetType KEEP = (ResetType)new ResetType().Init("KEEP", 4);
 
 		private static readonly ResetType[] values_ = { SOFT, MIXED, HARD, MERGE, KEEP };
@@ -100,24 +90,16 @@ public class ResetCommand : GitCommand<Ref> {
 
 	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
 
-	/*
-	 * <p>
-	 * Constructor for ResetCommand.
-	 * </p>
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for ResetCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	public ResetCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code Reset} command. Each instance of this class should
-	 * only be used for one invocation of the command. Don't call this method
-	 * twice on an instance.
-	 */
+	/// <summary>
+	/// Executes the <c>Reset</c> command. Each instance of this class should
+	/// only be used for one invocation of the command. Don't call this method
+	/// twice on an instance.
+	/// </summary>
 	public override Ref Call() {
 		CheckCallable();
 		try {
@@ -231,25 +213,17 @@ public class ResetCommand : GitCommand<Ref> {
 		}
 	}
 
-	/*
-	 * Set the name of the <code>Ref</code> to reset to
-	 *
-	 * @param ref
-	 *            the ref to reset to, defaults to HEAD if not specified
-	 * @return this instance
-	 */
+	/// <summary>Set the name of the <c>Ref</c> to reset to</summary>
+	/// <param name="ref">the ref to reset to, defaults to HEAD if not specified</param>
+	/// <returns>this instance</returns>
 	public virtual ResetCommand SetRef(string @ref) {
 		this.@ref = @ref;
 		return this;
 	}
 
-	/*
-	 * Set the reset mode
-	 *
-	 * @param mode
-	 *            the mode of the reset command
-	 * @return this instance
-	 */
+	/// <summary>Set the reset mode</summary>
+	/// <param name="mode">the mode of the reset command</param>
+	/// <returns>this instance</returns>
 	public virtual ResetCommand SetMode(ResetCommand.ResetType mode) {
 		if (!filepaths.IsEmpty()) {
 			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().illegalCombinationOfArguments, "[--mixed | --soft | --hard]", "<paths>..."));
@@ -259,14 +233,12 @@ public class ResetCommand : GitCommand<Ref> {
 		return this;
 	}
 
-	/*
-	 * Repository relative path of file or directory to reset
-	 *
-	 * @param path
-	 *            repository-relative path of file/directory to reset (with
-	 *            <code>/</code> as separator)
-	 * @return this instance
-	 */
+	/// <summary>Repository relative path of file or directory to reset</summary>
+	/// <param name="path">
+	/// repository-relative path of file/directory to reset (with
+	///            <c>/</c> as separator)
+	/// </param>
+	/// <returns>this instance</returns>
 	public virtual ResetCommand AddPath(string path) {
 		if (mode != null) {
 			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().illegalCombinationOfArguments, "<paths>...", "[--mixed | --soft | --hard]"));
@@ -276,26 +248,19 @@ public class ResetCommand : GitCommand<Ref> {
 		return this;
 	}
 
-	/*
-	 * Whether to disable reflog
-	 *
-	 * @param disable
-	 *            if {@code true} disables writing a reflog entry for this reset
-	 *            command
-	 * @return this instance
-	 * @since 4.5
-	 */
+	/// <summary>Whether to disable reflog</summary>
+	/// <param name="disable">
+	/// if <c>true</c> disables writing a reflog entry for this reset
+	///            command
+	/// </param>
+	/// <returns>this instance</returns>
 	public virtual ResetCommand DisableRefLog(bool disable) {
 		this.isReflogDisabled = disable;
 		return this;
 	}
 
-	/*
-	 * Whether reflog is disabled
-	 *
-	 * @return {@code true} if writing reflog is disabled for this reset command
-	 * @since 4.5
-	 */
+	/// <summary>Whether reflog is disabled</summary>
+	/// <value><c>true</c> if writing reflog is disabled for this reset command</value>
 	public virtual bool IsReflogDisabled => this.isReflogDisabled;
 
 	private string RefOrHEAD {
@@ -307,16 +272,13 @@ public class ResetCommand : GitCommand<Ref> {
 		}
 	}
 
-	/*
-	 * The progress monitor associated with the reset operation. By default,
-	 * this is set to <code>NullProgressMonitor</code>
-	 *
-	 * @see NullProgressMonitor
-	 * @param monitor
-	 *            a {@link org.eclipse.jgit.lib.ProgressMonitor}
-	 * @return {@code this}
-	 * @since 4.11
-	 */
+	/// <summary>
+	/// The progress monitor associated with the reset operation. By default,
+	/// this is set to <c>NullProgressMonitor</c>
+	/// </summary>
+	/// <seealso cref="NullProgressMonitor"/>
+	/// <param name="monitor">a <see cref="ProgressMonitor"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual ResetCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.INSTANCE;

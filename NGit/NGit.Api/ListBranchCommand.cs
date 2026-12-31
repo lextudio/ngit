@@ -22,34 +22,26 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using RevWalkUtils = NGit.Revwalk.RevWalkUtils;
 
-/*
- * Used to obtain a list of branches.
- * <p>
- * In case HEAD is detached (it points directly to a commit), it is also
- * returned in the results.
- *
- * @see <a
- *      href="http://www.kernel.org/pub/software/scm/git/docs/git-branch.html"
- *      >Git documentation about Branch</a>
- */
+/// <summary>Used to obtain a list of branches.</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-branch.html"/>
+/// <remarks>
+/// In case HEAD is detached (it points directly to a commit), it is also
+/// returned in the results.
+/// </remarks>
 public class ListBranchCommand : GitCommand<List<Ref>> {
 	private ListBranchCommand.ListMode listMode;
 
 	private string containsCommitish;
 
-	/*
-	 * The modes available for listing branches (corresponding to the -r and -a
-	 * options)
-	 */
+	/// <summary>
+	/// The modes available for listing branches (corresponding to the -r and -a
+	/// options)
+	/// </summary>
 	public class ListMode : Sharpen.Enum {
-		/*
-		 * Corresponds to the -a option (all branches)
-		 */
+		/// <summary>Corresponds to the -a option (all branches)</summary>
 		public static readonly ListMode ALL = (ListMode)new ListMode().Init("ALL", 0);
 
-		/*
-		 * Corresponds to the -r option (remote branches only)
-		 */
+		/// <summary>Corresponds to the -r option (remote branches only)</summary>
 		public static readonly ListMode REMOTE = (ListMode)new ListMode().Init("REMOTE", 1);
 
 		private static readonly ListMode[] values_ = { ALL, REMOTE };
@@ -63,12 +55,8 @@ public class ListBranchCommand : GitCommand<List<Ref>> {
 		}
 	}
 
-	/*
-	 * Constructor for ListBranchCommand.
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Constructor for ListBranchCommand.</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	protected internal ListBranchCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
@@ -116,29 +104,24 @@ public class ListBranchCommand : GitCommand<List<Ref>> {
 		}
 	}
 
-	/*
-	 * Set the list mode
-	 *
-	 * @param listMode
-	 *            optional: corresponds to the -r/-a options; by default, only
-	 *            local branches will be listed
-	 * @return this instance
-	 */
+	/// <summary>Set the list mode</summary>
+	/// <param name="listMode">
+	/// optional: corresponds to the -r/-a options; by default, only
+	///            local branches will be listed
+	/// </param>
+	/// <returns>this instance</returns>
 	public virtual ListBranchCommand SetListMode(ListBranchCommand.ListMode listMode) {
 		CheckCallable();
 		this.listMode = listMode;
 		return this;
 	}
 
-	/*
-	 * If this is set, only the branches that contain the specified commit-ish
-	 * as an ancestor are returned.
-	 *
-	 * @param containsCommitish
-	 *            a commit ID or ref name
-	 * @return this instance
-	 * @since 3.4
-	 */
+	/// <summary>
+	/// If this is set, only the branches that contain the specified commit-ish
+	/// as an ancestor are returned.
+	/// </summary>
+	/// <param name="containsCommitish">a commit ID or ref name</param>
+	/// <returns>this instance</returns>
 	public virtual ListBranchCommand SetContains(string containsCommitish) {
 		CheckCallable();
 		this.containsCommitish = containsCommitish;

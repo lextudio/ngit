@@ -13,10 +13,10 @@ using Sharpen;
 using ClientSession = SshdSharp.Client.Session.ClientSession;
 using SshdSessionContext = NGit.Transport.Sshd.SshdSessionContext;
 
-/*
- * Converts an Apache MINA sshd {@link ClientSession} into an immutable
- * {@link SshdSessionContext} snapshot without exposing Apache MINA sshd types.
- */
+/// <summary>
+/// Converts an Apache MINA sshd <see cref="ClientSession"/> into an immutable
+/// <see cref="SshdSessionContext"/> snapshot without exposing Apache MINA sshd types.
+/// </summary>
 internal sealed class SshdSessionContextConverter {
 	private SshdSessionContextConverter() {
 		// No instantiation

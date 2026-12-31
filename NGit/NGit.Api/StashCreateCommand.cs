@@ -42,14 +42,11 @@ using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
 using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 
-/*
- * Command class to stash changes in the working directory and index in a
- * commit.
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-stash.html"
- *      >Git documentation about Stash</a>
- * @since 2.0
- */
+/// <summary>
+/// Command class to stash changes in the working directory and index in a
+/// commit.
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-stash.html"/>
 public class StashCreateCommand : GitCommand<RevCommit> {
 	private const string MSG_INDEX = "index on {0}: {1} {2}";
 
@@ -70,82 +67,62 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 
 	private bool includeUntracked;
 
-	/*
-	 * Create a command to stash changes in the working directory and index
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Create a command to stash changes in the working directory and index</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	public StashCreateCommand(global::NGit.Repository repo) : base(repo) {
 		person = new PersonIdent(repo);
 	}
 
-	/*
-	 * Set the message used when committing index changes
-	 * <p>
-	 * The message will be formatted with the current branch, abbreviated commit
-	 * id, and short commit message when used.
-	 *
-	 * @param message
-	 *            the stash message
-	 * @return {@code this}
-	 */
+	/// <summary>Set the message used when committing index changes</summary>
+	/// <param name="message">the stash message</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// The message will be formatted with the current branch, abbreviated commit
+	/// id, and short commit message when used.
+	/// </remarks>
 	public virtual StashCreateCommand SetIndexMessage(string message) {
 		indexMessage = message;
 		return this;
 	}
 
-	/*
-	 * Set the message used when committing working directory changes
-	 * <p>
-	 * The message will be formatted with the current branch, abbreviated commit
-	 * id, and short commit message when used.
-	 *
-	 * @param message
-	 *            the working directory message
-	 * @return {@code this}
-	 */
+	/// <summary>Set the message used when committing working directory changes</summary>
+	/// <param name="message">the working directory message</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// The message will be formatted with the current branch, abbreviated commit
+	/// id, and short commit message when used.
+	/// </remarks>
 	public virtual StashCreateCommand SetWorkingDirectoryMessage(string message) {
 		workingDirectoryMessage = message;
 		return this;
 	}
 
-	/*
-	 * Set the person to use as the author and committer in the commits made
-	 *
-	 * @param person
-	 *            the {@link org.eclipse.jgit.lib.PersonIdent} of the person who
-	 *            creates the stash.
-	 * @return {@code this}
-	 */
+	/// <summary>Set the person to use as the author and committer in the commits made</summary>
+	/// <param name="person">
+	/// the <see cref="PersonIdent"/> of the person who
+	///            creates the stash.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual StashCreateCommand SetPerson(PersonIdent person) {
 		this.person = person;
 		return this;
 	}
 
-	/*
-	 * Set the reference to update with the stashed commit id If null, no
-	 * reference is updated
-	 * <p>
-	 * This value defaults to {@link org.eclipse.jgit.lib.Constants#R_STASH}
-	 *
-	 * @param ref
-	 *            the name of the {@code Ref} to update
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Set the reference to update with the stashed commit id If null, no
+	/// reference is updated
+	/// </summary>
+	/// <param name="ref">the name of the <c>Ref</c> to update</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>This value defaults to <see cref="Constants.R_STASH"/></remarks>
 	public virtual StashCreateCommand SetRef(string @ref) {
 		this.@ref = @ref;
 		return this;
 	}
 
-	/*
-	 * Whether to include untracked files in the stash.
-	 *
-	 * @param includeUntracked
-	 *            whether to include untracked files in the stash
-	 * @return {@code this}
-	 * @since 3.4
-	 */
+	/// <summary>Whether to include untracked files in the stash.</summary>
+	/// <param name="includeUntracked">whether to include untracked files in the stash</param>
+	/// <returns><c>this</c></returns>
 	public virtual StashCreateCommand SetIncludeUntracked(bool includeUntracked) {
 		this.includeUntracked = includeUntracked;
 		return this;
@@ -218,12 +195,10 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 		internal readonly StashCreateCommand outer_;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Stash the contents on the working directory and index in separate commits
-	 * and reset to the current HEAD commit.
-	 */
+	/// <summary>
+	/// Stash the contents on the working directory and index in separate commits
+	/// and reset to the current HEAD commit.
+	/// </summary>
 	public override RevCommit Call() {
 		CheckCallable();
 		List<string> deletedFiles = new ArrayList<string>();

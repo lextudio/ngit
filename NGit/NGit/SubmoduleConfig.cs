@@ -12,29 +12,23 @@ namespace NGit;
 using Sharpen;
 using StringUtils = NGit.Util.StringUtils;
 
-/*
- * Submodule section of a Git configuration file.
- *
- * @since 4.7
- */
+/// <summary>Submodule section of a Git configuration file.</summary>
 public class SubmoduleConfig {
-	/*
-	 * Config values for submodule.[name].fetchRecurseSubmodules.
-	 */
+	/// <summary>Config values for submodule.[name].fetchRecurseSubmodules.</summary>
 	public class FetchRecurseSubmodulesMode : Sharpen.Enum, Config.ConfigEnum {
-		/* Unconditionally recurse into all populated submodules. */
+		/// <summary>Unconditionally recurse into all populated submodules.</summary>
 		public static readonly FetchRecurseSubmodulesMode YES = (FetchRecurseSubmodulesMode)new FetchRecurseSubmodulesMode("true").Init("YES", 0);
 
 		//$NON-NLS-1$
-		/*
-		 * Only recurse into a populated submodule when the superproject
-		 * retrieves a commit that updates the submodule's reference to a commit
-		 * that isn't already in the local submodule clone.
-		 */
+		/// <summary>
+		/// Only recurse into a populated submodule when the superproject
+		/// retrieves a commit that updates the submodule's reference to a commit
+		/// that isn't already in the local submodule clone.
+		/// </summary>
 		public static readonly FetchRecurseSubmodulesMode ON_DEMAND = (FetchRecurseSubmodulesMode)new FetchRecurseSubmodulesMode("on-demand").Init("ON_DEMAND", 1);
 
 		//$NON-NLS-1$
-		/* Completely disable recursion. */
+		/// <summary>Completely disable recursion.</summary>
 		public static readonly FetchRecurseSubmodulesMode NO = (FetchRecurseSubmodulesMode)new FetchRecurseSubmodulesMode("false").Init("NO", 2);
 
 		private static readonly FetchRecurseSubmodulesMode[] values_ = { YES, ON_DEMAND, NO };

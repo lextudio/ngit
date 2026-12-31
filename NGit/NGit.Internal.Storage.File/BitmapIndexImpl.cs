@@ -16,9 +16,7 @@ using BitmapObject = NGit.BitmapObject;
 using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * A compressed bitmap representation of the entire object graph.
- */
+/// <summary>A compressed bitmap representation of the entire object graph.</summary>
 public class BitmapIndexImpl : BitmapIndex {
 	private const int EXTRA_BITS = 10 * 1024;
 
@@ -30,12 +28,8 @@ public class BitmapIndexImpl : BitmapIndex {
 
 	private BitmapIndex.BitmapLookupListener listener = BitmapIndex.BitmapLookupListener.NOOP;
 
-	/*
-	 * Creates a BitmapIndex that is back by Compressed bitmaps.
-	 *
-	 * @param packIndex
-	 *            the bitmap index for the pack.
-	 */
+	/// <summary>Creates a BitmapIndex that is back by Compressed bitmaps.</summary>
+	/// <param name="packIndex">the bitmap index for the pack.</param>
 	public BitmapIndexImpl(global::NGit.Internal.Storage.File.PackBitmapIndex packIndex) {
 		this.packIndex = packIndex;
 		mutableIndex = new BitmapIndexImpl.MutableBitmapIndex();
@@ -85,11 +79,11 @@ public class BitmapIndexImpl : BitmapIndex {
 		return position;
 	}
 
-	/*
-	 * A bitset for representing small changes (set/remove individual bits)
-	 * relative to an existing EWAH bitmap. Executing bit-vector operations will
-	 * materialize the changes into a fresh EWAH bitmap
-	 */
+	/// <summary>
+	/// A bitset for representing small changes (set/remove individual bits)
+	/// relative to an existing EWAH bitmap. Executing bit-vector operations will
+	/// materialize the changes into a fresh EWAH bitmap
+	/// </summary>
 	internal sealed class ComboBitset {
 		internal InflatingBitSet inflatingBitmap;
 
@@ -223,7 +217,7 @@ public class BitmapIndexImpl : BitmapIndex {
 			return this;
 		}
 
-		/* @return the fully built immutable bitmap */
+		/// <returns>the fully built immutable bitmap</returns>
 		public BitmapIndexImpl.CompressedBitmap Build() {
 			return new BitmapIndexImpl.CompressedBitmap(bitset.Combine(), bitmapIndex);
 		}
@@ -304,26 +298,22 @@ public class BitmapIndexImpl : BitmapIndex {
 		}
 	}
 
-	/*
-	 * Wrapper for a {@link EWAHCompressedBitmap} and {@link PackBitmapIndex}.
-	 * <p>
-	 * For a EWAHCompressedBitmap {@code bitmap} representing a vector of
-	 * bits, {@code new CompressedBitmap(bitmap, bitmapIndex)} represents the
-	 * objects at those positions in {@code bitmapIndex.packIndex}.
-	 */
+	/// <summary>
+	/// Wrapper for a <c>EWAHCompressedBitmap</c> and <see cref="global::NGit.Internal.Storage.File.PackBitmapIndex"/>.
+	/// </summary>
+	/// <remarks>
+	/// For a EWAHCompressedBitmap <c>bitmap</c> representing a vector of
+	/// bits, <c>new CompressedBitmap(bitmap, bitmapIndex)</c> represents the
+	/// objects at those positions in <c>bitmapIndex.packIndex</c>.
+	/// </remarks>
 	public sealed class CompressedBitmap : BitmapIndex.Bitmap {
 		internal readonly EWAHCompressedBitmap bitmap;
 
 		internal readonly BitmapIndexImpl bitmapIndex;
 
-		/*
-		 * Construct compressed bitmap for given bitmap and bitmap index
-		 *
-		 * @param bitmap
-		 *            the bitmap
-		 * @param bitmapIndex
-		 *            the bitmap index
-		 */
+		/// <summary>Construct compressed bitmap for given bitmap and bitmap index</summary>
+		/// <param name="bitmap">the bitmap</param>
+		/// <param name="bitmapIndex">the bitmap index</param>
 		public CompressedBitmap(EWAHCompressedBitmap bitmap, BitmapIndexImpl bitmapIndex) {
 			this.bitmap = bitmap;
 			this.bitmapIndex = bitmapIndex;

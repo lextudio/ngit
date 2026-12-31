@@ -15,32 +15,22 @@ using InvalidObjectIdException = NGit.Errors.InvalidObjectIdException;
 using NB = NGit.Util.NB;
 using RawParseUtils = NGit.Util.RawParseUtils;
 
-/*
- * A SHA-1 abstraction.
- */
+/// <summary>A SHA-1 abstraction.</summary>
 public class ObjectId : AnyObjectId {
 	private static readonly ObjectId ZEROID;
 
 	private static readonly string ZEROID_STR;
 
-	/*
-	 * Get the special all-null ObjectId.
-	 *
-	 * @return the all-null ObjectId, often used to stand-in for no object.
-	 */
+	/// <summary>Get the special all-null ObjectId.</summary>
+	/// <returns>the all-null ObjectId, often used to stand-in for no object.</returns>
 	public static ObjectId ZeroId() {
 		return ZEROID;
 	}
 
-	/*
-	 * Test a string of characters to verify it is a hex format.
-	 * <p>
-	 * If true the string can be parsed with {@link #fromString(String)}.
-	 *
-	 * @param id
-	 *            the string to test.
-	 * @return true if the string can converted into an ObjectId.
-	 */
+	/// <summary>Test a string of characters to verify it is a hex format.</summary>
+	/// <param name="id">the string to test.</param>
+	/// <returns>true if the string can converted into an ObjectId.</returns>
+	/// <remarks>If true the string can be parsed with <see cref="ObjectId.FromString"/>.</remarks>
 	public static bool IsId(string id) {
 		if (id == null) {
 			return false;
@@ -63,58 +53,46 @@ public class ObjectId : AnyObjectId {
 		}
 	}
 
-	/*
-	 * Convert an ObjectId into a hex string representation.
-	 *
-	 * @param i
-	 *            the id to convert. May be null.
-	 * @return the hex string conversion of this id's content.
-	 */
+	/// <summary>Convert an ObjectId into a hex string representation.</summary>
+	/// <param name="i">the id to convert. May be null.</param>
+	/// <returns>the hex string conversion of this id's content.</returns>
 	public static string ToString(ObjectId i) {
 		return i != null ? i.Name() : ZEROID_STR;
 	}
 
-	/*
-	 * Compare two object identifier byte sequences for equality.
-	 *
-	 * @param firstBuffer
-	 *            the first buffer to compare against. Must have at least 20
-	 *            bytes from position fi through the end of the buffer.
-	 * @param fi
-	 *            first offset within firstBuffer to begin testing.
-	 * @param secondBuffer
-	 *            the second buffer to compare against. Must have at least 20
-	 *            bytes from position si through the end of the buffer.
-	 * @param si
-	 *            first offset within secondBuffer to begin testing.
-	 * @return true if the two identifiers are the same.
-	 */
+	/// <summary>Compare two object identifier byte sequences for equality.</summary>
+	/// <param name="firstBuffer">
+	/// the first buffer to compare against. Must have at least 20
+	///            bytes from position fi through the end of the buffer.
+	/// </param>
+	/// <param name="fi">first offset within firstBuffer to begin testing.</param>
+	/// <param name="secondBuffer">
+	/// the second buffer to compare against. Must have at least 20
+	///            bytes from position si through the end of the buffer.
+	/// </param>
+	/// <param name="si">first offset within secondBuffer to begin testing.</param>
+	/// <returns>true if the two identifiers are the same.</returns>
 	public static bool Equals(byte[] firstBuffer, int fi, byte[] secondBuffer, int si) {
 		return firstBuffer[fi] == secondBuffer[si] && firstBuffer[fi + 1] == secondBuffer[si + 1] && firstBuffer[fi + 2] == secondBuffer[si + 2] && firstBuffer[fi + 3] == secondBuffer[si + 3] && firstBuffer[fi + 4] == secondBuffer[si + 4] && firstBuffer[fi + 5] == secondBuffer[si + 5] && firstBuffer[fi + 6] == secondBuffer[si + 6] && firstBuffer[fi + 7] == secondBuffer[si + 7] && firstBuffer[fi + 8] == secondBuffer[si + 8] && firstBuffer[fi + 9] == secondBuffer[si + 9] && firstBuffer[fi + 10] == secondBuffer[si + 10] && firstBuffer[fi + 11] == secondBuffer[si + 11] && firstBuffer[fi + 12] == secondBuffer[si + 12] && firstBuffer[fi + 13] == secondBuffer[si + 13] && firstBuffer[fi + 14] == secondBuffer[si + 14] && firstBuffer[fi + 15] == secondBuffer[si + 15] && firstBuffer[fi + 16] == secondBuffer[si + 16] && firstBuffer[fi + 17] == secondBuffer[si + 17] && firstBuffer[fi + 18] == secondBuffer[si + 18] && firstBuffer[fi + 19] == secondBuffer[si + 19];
 	}
 
-	/*
-	 * Convert an ObjectId from raw binary representation.
-	 *
-	 * @param bs
-	 *            the raw byte buffer to read from. At least 20 bytes must be
-	 *            available within this byte array.
-	 * @return the converted object id.
-	 */
+	/// <summary>Convert an ObjectId from raw binary representation.</summary>
+	/// <param name="bs">
+	/// the raw byte buffer to read from. At least 20 bytes must be
+	///            available within this byte array.
+	/// </param>
+	/// <returns>the converted object id.</returns>
 	public static ObjectId FromRaw(byte[] bs) {
 		return FromRaw(bs, 0);
 	}
 
-	/*
-	 * Convert an ObjectId from raw binary representation.
-	 *
-	 * @param bs
-	 *            the raw byte buffer to read from. At least 20 bytes after p
-	 *            must be available within this byte array.
-	 * @param p
-	 *            position to read the first byte of data from.
-	 * @return the converted object id.
-	 */
+	/// <summary>Convert an ObjectId from raw binary representation.</summary>
+	/// <param name="bs">
+	/// the raw byte buffer to read from. At least 20 bytes after p
+	///            must be available within this byte array.
+	/// </param>
+	/// <param name="p">position to read the first byte of data from.</param>
+	/// <returns>the converted object id.</returns>
 	public static ObjectId FromRaw(byte[] bs, int p) {
 		int a = NB.DecodeInt32(bs, p);
 		int b = NB.DecodeInt32(bs, p + 4);
@@ -124,68 +102,51 @@ public class ObjectId : AnyObjectId {
 		return new ObjectId(a, b, c, d, e);
 	}
 
-	/*
-	 * Convert an ObjectId from raw binary representation
-	 *
-	 * @param bb
-	 *            a bytebuffer with the objectid encoded as 5 consecutive ints.
-	 *            This is the reverse of {@link ObjectId#copyRawTo(ByteBuffer)}
-	 *
-	 * @return the converted object id.
-	 *
-	 * @since 7.0
-	 */
+	/// <summary>Convert an ObjectId from raw binary representation</summary>
+	/// <param name="bb">
+	/// a bytebuffer with the objectid encoded as 5 consecutive ints.
+	///            This is the reverse of <see cref="AnyObjectId.CopyRawTo"/>
+	/// </param>
+	/// <returns>the converted object id.</returns>
 	public static ObjectId FromRaw(ByteBuffer bb) {
 		return new ObjectId(bb.GetInt(), bb.GetInt(), bb.GetInt(), bb.GetInt(), bb.GetInt());
 	}
 
-	/*
-	 * Convert an ObjectId from raw binary representation.
-	 *
-	 * @param is
-	 *            the raw integers buffer to read from. At least 5 integers must
-	 *            be available within this int array.
-	 * @return the converted object id.
-	 */
+	/// <summary>Convert an ObjectId from raw binary representation.</summary>
+	/// <param name="is">
+	/// the raw integers buffer to read from. At least 5 integers must
+	///            be available within this int array.
+	/// </param>
+	/// <returns>the converted object id.</returns>
 	public static ObjectId FromRaw(int[] @is) {
 		return FromRaw(@is, 0);
 	}
 
-	/*
-	 * Convert an ObjectId from raw binary representation.
-	 *
-	 * @param is
-	 *            the raw integers buffer to read from. At least 5 integers
-	 *            after p must be available within this int array.
-	 * @param p
-	 *            position to read the first integer of data from.
-	 * @return the converted object id.
-	 */
+	/// <summary>Convert an ObjectId from raw binary representation.</summary>
+	/// <param name="is">
+	/// the raw integers buffer to read from. At least 5 integers
+	///            after p must be available within this int array.
+	/// </param>
+	/// <param name="p">position to read the first integer of data from.</param>
+	/// <returns>the converted object id.</returns>
 	public static ObjectId FromRaw(int[] @is, int p) {
 		return new ObjectId(@is[p], @is[p + 1], @is[p + 2], @is[p + 3], @is[p + 4]);
 	}
 
-	/*
-	 * Convert an ObjectId from hex characters (US-ASCII).
-	 *
-	 * @param buf
-	 *            the US-ASCII buffer to read from. At least 40 bytes after
-	 *            offset must be available within this byte array.
-	 * @param offset
-	 *            position to read the first character from.
-	 * @return the converted object id.
-	 */
+	/// <summary>Convert an ObjectId from hex characters (US-ASCII).</summary>
+	/// <param name="buf">
+	/// the US-ASCII buffer to read from. At least 40 bytes after
+	///            offset must be available within this byte array.
+	/// </param>
+	/// <param name="offset">position to read the first character from.</param>
+	/// <returns>the converted object id.</returns>
 	public static ObjectId FromString(byte[] buf, int offset) {
 		return FromHexString(buf, offset);
 	}
 
-	/*
-	 * Convert an ObjectId from hex characters.
-	 *
-	 * @param str
-	 *            the string to read from. Must be 40 characters long.
-	 * @return the converted object id.
-	 */
+	/// <summary>Convert an ObjectId from hex characters.</summary>
+	/// <param name="str">the string to read from. Must be 40 characters long.</param>
+	/// <returns>the converted object id.</returns>
 	public static ObjectId FromString(string str) {
 		if (str.Length != Constants.OBJECT_ID_STRING_LENGTH) {
 			throw new InvalidObjectIdException(str);
@@ -209,21 +170,12 @@ public class ObjectId : AnyObjectId {
 		}
 	}
 
-	/*
-	 * Construct an ObjectId from 160 bits provided in 5 words.
-	 *
-	 * @param new_1
-	 *            an int
-	 * @param new_2
-	 *            an int
-	 * @param new_3
-	 *            an int
-	 * @param new_4
-	 *            an int
-	 * @param new_5
-	 *            an int
-	 * @since 4.7
-	 */
+	/// <summary>Construct an ObjectId from 160 bits provided in 5 words.</summary>
+	/// <param name="new_1">an int</param>
+	/// <param name="new_2">an int</param>
+	/// <param name="new_3">an int</param>
+	/// <param name="new_4">an int</param>
+	/// <param name="new_5">an int</param>
 	public ObjectId(int new_1, int new_2, int new_3, int new_4, int new_5) {
 		w1 = new_1;
 		w2 = new_2;
@@ -232,16 +184,13 @@ public class ObjectId : AnyObjectId {
 		w5 = new_5;
 	}
 
-	/*
-	 * Initialize this instance by copying another existing ObjectId.
-	 * <p>
-	 * This constructor is mostly useful for subclasses who want to extend an
-	 * ObjectId with more properties, but initialize from an existing ObjectId
-	 * instance acquired by other means.
-	 *
-	 * @param src
-	 *            another already parsed ObjectId to copy the value out of.
-	 */
+	/// <summary>Initialize this instance by copying another existing ObjectId.</summary>
+	/// <param name="src">another already parsed ObjectId to copy the value out of.</param>
+	/// <remarks>
+	/// This constructor is mostly useful for subclasses who want to extend an
+	/// ObjectId with more properties, but initialize from an existing ObjectId
+	/// instance acquired by other means.
+	/// </remarks>
 	protected internal ObjectId(AnyObjectId src) {
 		w1 = src.w1;
 		w2 = src.w2;

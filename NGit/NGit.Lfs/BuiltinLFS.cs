@@ -17,20 +17,14 @@ using ObjectLoader = NGit.ObjectLoader;
 using PrePushHook = NGit.Hooks.PrePushHook;
 using Repository = NGit.Repository;
 
-/*
- * Implementation of {@link LfsFactory}, using built-in (optional) LFS support.
- *
- * @since 4.11
- */
+/// <summary>Implementation of <see cref="LfsFactory"/>, using built-in (optional) LFS support.</summary>
 public class BuiltinLFS : LfsFactory {
 	private BuiltinLFS() {
 		SmudgeFilter.Register();
 		CleanFilter.Register();
 	}
 
-	/*
-	 * Activates the built-in LFS support.
-	 */
+	/// <summary>Activates the built-in LFS support.</summary>
 	public static void Register() {
 		LfsFactory.SetInstance(new BuiltinLFS());
 	}
@@ -65,11 +59,8 @@ public class BuiltinLFS : LfsFactory {
 		return null;
 	}
 
-	/*
-	 * @param db
-	 *            the repository
-	 * @return whether LFS is requested for the given repo.
-	 */
+	/// <param name="db">the repository</param>
+	/// <returns>whether LFS is requested for the given repo.</returns>
 	public override bool IsEnabled(Repository db) {
 		if (db == null) {
 			return false;
@@ -77,14 +68,12 @@ public class BuiltinLFS : LfsFactory {
 		return db.GetConfig().GetBoolean(ConfigConstants.CONFIG_FILTER_SECTION, ConfigConstants.CONFIG_SECTION_LFS, ConfigConstants.CONFIG_KEY_USEJGITBUILTIN, false);
 	}
 
-	/*
-	 * @param db
-	 *            the repository
-	 * @param attribute
-	 *            the attribute to check
-	 * @return whether LFS filter is enabled for the given .gitattribute
-	 *         attribute.
-	 */
+	/// <param name="db">the repository</param>
+	/// <param name="attribute">the attribute to check</param>
+	/// <returns>
+	/// whether LFS filter is enabled for the given .gitattribute
+	///         attribute.
+	/// </returns>
 	private bool IsEnabled(Repository db, Attribute attribute) {
 		if (attribute == null) {
 			return false;

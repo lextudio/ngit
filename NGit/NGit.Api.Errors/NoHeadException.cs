@@ -39,28 +39,19 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when a command expected the {@code HEAD} reference to exist
- * but couldn't find such a reference
- */
+/// <summary>
+/// Exception thrown when a command expected the <c>HEAD</c> reference to exist
+/// but couldn't find such a reference
+/// </summary>
 public class NoHeadException : GitAPIException {
-	/*
-	 * Constructor for NoHeadException
-	 *
-	 * @param message
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable}
-	 */
+	/// <summary>Constructor for NoHeadException</summary>
+	/// <param name="message">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c></param>
 	public NoHeadException(string message, System.Exception cause) : base(message, cause) {
 	}
 
-	/*
-	 * Constructor for NoHeadException
-	 *
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Constructor for NoHeadException</summary>
+	/// <param name="message">error message</param>
 	public NoHeadException(string message) : base(message) {
 	}
 }

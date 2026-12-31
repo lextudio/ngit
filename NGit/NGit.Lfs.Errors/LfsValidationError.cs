@@ -11,19 +11,13 @@ namespace NGit.Lfs.Errors;
 
 using Sharpen;
 
-/*
- * Thrown when there is a validation error with one or more of the objects in
- * the request.
- *
- * @since 4.5
- */
+/// <summary>
+/// Thrown when there is a validation error with one or more of the objects in
+/// the request.
+/// </summary>
 public class LfsValidationError : LfsException {
-	/*
-	 * Constructor for LfsValidationError.
-	 *
-	 * @param message
-	 *            error message, which may be shown to an end-user.
-	 */
+	/// <summary>Constructor for LfsValidationError.</summary>
+	/// <param name="message">error message, which may be shown to an end-user.</param>
 	public LfsValidationError(string message) : base(message) {
 	}
 }

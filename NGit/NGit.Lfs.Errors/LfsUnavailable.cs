@@ -12,18 +12,10 @@ namespace NGit.Lfs.Errors;
 using Sharpen;
 using LfsText = NGit.Lfs.Internal.LfsText;
 
-/*
- * Thrown when LFS is not available.
- *
- * @since 4.5
- */
+/// <summary>Thrown when LFS is not available.</summary>
 public class LfsUnavailable : LfsException {
-	/*
-	 * Constructor for LfsUnavailable.
-	 *
-	 * @param name
-	 *            the repository name.
-	 */
+	/// <summary>Constructor for LfsUnavailable.</summary>
+	/// <param name="name">the repository name.</param>
 	public LfsUnavailable(string name) : base(MessageFormat.Format(LfsText.Get().lfsUnavailable, name)) {
 	}
 }

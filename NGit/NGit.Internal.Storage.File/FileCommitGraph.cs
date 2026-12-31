@@ -16,35 +16,31 @@ using CommitGraphLoader = NGit.Internal.Storage.Commitgraph.CommitGraphLoader;
 using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Traditional file system for commit-graph.
- * <p>
- * This is the commit-graph file representation for a Git object database. Each
- * call to {@link FileCommitGraph#get()} will recheck for newer versions.
- */
+/// <summary>Traditional file system for commit-graph.</summary>
+/// <remarks>
+/// This is the commit-graph file representation for a Git object database. Each
+/// call to <c>FileCommitGraph.get()</c> will recheck for newer versions.
+/// </remarks>
 public class FileCommitGraph {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(FileCommitGraph));
 
 	private readonly AtomicReference<FileCommitGraph.GraphSnapshot> baseGraph;
 
-	/*
-	 * Initialize a reference to an on-disk commit-graph.
-	 *
-	 * @param objectsDir
-	 *            the location of the <code>objects</code> directory.
-	 */
+	/// <summary>Initialize a reference to an on-disk commit-graph.</summary>
+	/// <param name="objectsDir">the location of the <c>objects</c> directory.</param>
 	internal FileCommitGraph(File objectsDir) {
 		this.baseGraph = new AtomicReference<FileCommitGraph.GraphSnapshot>(new FileCommitGraph.GraphSnapshot(new File(objectsDir, Constants.INFO_COMMIT_GRAPH)));
 	}
 
-	/*
-	 * The method will first scan whether the ".git/objects/info/commit-graph"
-	 * has been modified, if so, it will re-parse the file, otherwise it will
-	 * return the same result as the last time.
-	 *
-	 * @return commit-graph or null if commit-graph file does not exist or
-	 *         corrupt.
-	 */
+	/// <summary>
+	/// The method will first scan whether the ".git/objects/info/commit-graph"
+	/// has been modified, if so, it will re-parse the file, otherwise it will
+	/// return the same result as the last time.
+	/// </summary>
+	/// <returns>
+	/// commit-graph or null if commit-graph file does not exist or
+	///         corrupt.
+	/// </returns>
 	internal virtual CommitGraph Get() {
 		FileCommitGraph.GraphSnapshot original = baseGraph.Get();
 		lock (baseGraph) {

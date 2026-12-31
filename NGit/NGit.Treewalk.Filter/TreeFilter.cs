@@ -10,46 +10,50 @@
 namespace NGit.Treewalk.Filter;
 
 using Sharpen;
+using DirCacheIterator = NGit.Dircache.DirCacheIterator;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using TreeWalk = NGit.Treewalk.TreeWalk;
+using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
-/*
- * Selects interesting tree entries during walking.
- * <p>
- * This is an abstract interface. Applications may implement a subclass, or use
- * one of the predefined implementations already available within this package.
- * <p>
- * Unless specifically noted otherwise a TreeFilter implementation is not thread
- * safe and may not be shared by different TreeWalk instances at the same time.
- * This restriction allows TreeFilter implementations to cache state within
- * their instances during {@link #include(TreeWalk)} if it is beneficial to
- * their implementation. Deep clones created by {@link #clone()} may be used to
- * construct a thread-safe copy of an existing filter.
- *
- * <p>
- * <b>Path filters:</b>
- * <ul>
- * <li>Matching pathname:
- * {@link org.eclipse.jgit.treewalk.filter.PathFilter}</li>
- * </ul>
- *
- * <p>
- * <b>Difference filters:</b>
- * <ul>
- * <li>Only select differences: {@link #ANY_DIFF}.</li>
- * </ul>
- *
- * <p>
- * <b>Boolean modifiers:</b>
- * <ul>
- * <li>AND: {@link org.eclipse.jgit.treewalk.filter.AndTreeFilter}</li>
- * <li>OR: {@link org.eclipse.jgit.treewalk.filter.OrTreeFilter}</li>
- * <li>NOT: {@link org.eclipse.jgit.treewalk.filter.NotTreeFilter}</li>
- * </ul>
- */
+/// <summary>Selects interesting tree entries during walking.</summary>
+/// <remarks>
+/// <para>
+/// This is an abstract interface. Applications may implement a subclass, or use
+/// one of the predefined implementations already available within this package.
+/// </para><para>
+/// Unless specifically noted otherwise a TreeFilter implementation is not thread
+/// safe and may not be shared by different TreeWalk instances at the same time.
+/// This restriction allows TreeFilter implementations to cache state within
+/// their instances during <see cref="TreeFilter.Include"/> if it is beneficial to
+/// their implementation. Deep clones created by <see cref="TreeFilter.Clone"/> may be used to
+/// construct a thread-safe copy of an existing filter.
+///
+/// </para><para>
+/// Path filters:
+/// </para><list type="bullet">
+/// <item><description>Matching pathname:
+/// <see cref="PathFilter"/></description></item>
+/// </list>
+///
+/// <para>
+/// Difference filters:
+/// </para><list type="bullet">
+/// <item><description>Only select differences: <see cref="TreeFilter.ANY_DIFF"/>.</description></item>
+/// </list>
+///
+/// <para>
+/// Boolean modifiers:
+/// </para><list type="bullet">
+/// <item><description>AND: <see cref="AndTreeFilter"/></description></item>
+/// <item><description>OR: <see cref="OrTreeFilter"/></description></item>
+/// <item><description>NOT: <see cref="NotTreeFilter"/></description></item>
+/// </list>
+/// </remarks>
 public abstract class TreeFilter {
-	/* Selects all tree entries. */
+	/// <summary>Selects all tree entries.</summary>
 	public static readonly TreeFilter ALL = new TreeFilter.AllFilter();
 
 	internal sealed class AllFilter : TreeFilter {
@@ -71,22 +75,22 @@ public abstract class TreeFilter {
 		}
 	}
 
-	/*
-	 * Selects only tree entries which differ between at least 2 trees.
-	 * <p>
-	 * This filter also prevents a TreeWalk from recursing into a subtree if all
-	 * parent trees have the identical subtree at the same path. This
-	 * dramatically improves walk performance as only the changed subtrees are
-	 * entered into.
-	 * <p>
-	 * If this filter is applied to a walker with only one tree it behaves like
-	 * {@link #ALL}, or as though the walker was matching a virtual empty tree
-	 * against the single tree it was actually given. Applications may wish to
-	 * treat such a difference as "all names added".
-	 * <p>
-	 * When comparing {@link WorkingTreeIterator} and {@link DirCacheIterator}
-	 * applications should use {@link IndexDiffFilter}.
-	 */
+	/// <summary>Selects only tree entries which differ between at least 2 trees.</summary>
+	/// <remarks>
+	/// <para>
+	/// This filter also prevents a TreeWalk from recursing into a subtree if all
+	/// parent trees have the identical subtree at the same path. This
+	/// dramatically improves walk performance as only the changed subtrees are
+	/// entered into.
+	/// </para><para>
+	/// If this filter is applied to a walker with only one tree it behaves like
+	/// <see cref="TreeFilter.ALL"/>, or as though the walker was matching a virtual empty tree
+	/// against the single tree it was actually given. Applications may wish to
+	/// treat such a difference as "all names added".
+	/// </para><para>
+	/// When comparing <see cref="WorkingTreeIterator"/> and <see cref="DirCacheIterator"/>
+	/// applications should use <see cref="IndexDiffFilter"/>.</para>
+	/// </remarks>
 	public static readonly TreeFilter ANY_DIFF = new TreeFilter.AnyDiffFilter();
 
 	internal sealed class AnyDiffFilter : TreeFilter {
@@ -120,123 +124,113 @@ public abstract class TreeFilter {
 		}
 	}
 
-	/*
-	 * Create a new filter that does the opposite of this filter.
-	 *
-	 * @return a new filter that includes tree entries this filter rejects.
-	 */
+	/// <summary>Create a new filter that does the opposite of this filter.</summary>
+	/// <returns>a new filter that includes tree entries this filter rejects.</returns>
 	public virtual TreeFilter Negate() {
 		return NotTreeFilter.Create(this);
 	}
 
-	/*
-	 * Determine if the current entry is interesting to report.
-	 * <p>
-	 * This method is consulted for subtree entries even if
-	 * {@link org.eclipse.jgit.treewalk.TreeWalk#isRecursive()} is enabled. The
-	 * consultation allows the filter to bypass subtree recursion on a
-	 * case-by-case basis, even when recursion is enabled at the application
-	 * level.
-	 *
-	 * @param walker
-	 *            the walker the filter needs to examine.
-	 * @return true if the current entry should be seen by the application;
-	 *         false to hide the entry.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             an object the filter needs to consult to determine its answer
-	 *             does not exist in the Git repository the walker is operating
-	 *             on. Filtering this current walker entry is impossible without
-	 *             the object.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             an object the filter needed to consult was not of the
-	 *             expected object type. This usually indicates a corrupt
-	 *             repository, as an object link is referencing the wrong type.
-	 * @throws java.io.IOException
-	 *             a loose object or pack file could not be read to obtain data
-	 *             necessary for the filter to make its decision.
-	 */
+	/// <summary>Determine if the current entry is interesting to report.</summary>
+	/// <param name="walker">the walker the filter needs to examine.</param>
+	/// <returns>
+	/// true if the current entry should be seen by the application;
+	///         false to hide the entry.
+	/// </returns>
+	/// <exception cref="MissingObjectException">
+	/// an object the filter needs to consult to determine its answer
+	///             does not exist in the Git repository the walker is operating
+	///             on. Filtering this current walker entry is impossible without
+	///             the object.
+	/// </exception>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// an object the filter needed to consult was not of the
+	///             expected object type. This usually indicates a corrupt
+	///             repository, as an object link is referencing the wrong type.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">
+	/// a loose object or pack file could not be read to obtain data
+	///             necessary for the filter to make its decision.
+	/// </exception>
+	/// <remarks>
+	/// This method is consulted for subtree entries even if
+	/// <see cref="TreeWalk.IsRecursive"/> is enabled. The
+	/// consultation allows the filter to bypass subtree recursion on a
+	/// case-by-case basis, even when recursion is enabled at the application
+	/// level.
+	/// </remarks>
 	public abstract bool Include(TreeWalk walker);
 
-	/*
-	 * Determine if the current entry is a parent, a match, or no match.
-	 * <p>
-	 * This method extends the result returned by {@link #include(TreeWalk)}
-	 * with a third option (-1), splitting the value true. This gives the
-	 * application a possibility to distinguish between an exact match and the
-	 * case when a subtree to the current entry might be a match.
-	 *
-	 * @param walker
-	 *            the walker the filter needs to examine.
-	 * @return -1 if the current entry is a parent of the filter but no exact
-	 *         match has been made; 0 if the current entry should be seen by the
-	 *         application; 1 if it should be hidden.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             as thrown by {@link #include(TreeWalk)}
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             as thrown by {@link #include(TreeWalk)}
-	 * @throws java.io.IOException
-	 *             as thrown by {@link #include(TreeWalk)}
-	 * @since 4.7
-	 */
+	/// <summary>Determine if the current entry is a parent, a match, or no match.</summary>
+	/// <param name="walker">the walker the filter needs to examine.</param>
+	/// <returns>
+	/// -1 if the current entry is a parent of the filter but no exact
+	///         match has been made; 0 if the current entry should be seen by the
+	///         application; 1 if it should be hidden.
+	/// </returns>
+	/// <exception cref="MissingObjectException">as thrown by <see cref="TreeFilter.Include"/></exception>
+	/// <exception cref="IncorrectObjectTypeException">as thrown by <see cref="TreeFilter.Include"/></exception>
+	/// <exception cref="System.IO.IOException">as thrown by <see cref="TreeFilter.Include"/></exception>
+	/// <remarks>
+	/// This method extends the result returned by <see cref="TreeFilter.Include"/>
+	/// with a third option (-1), splitting the value true. This gives the
+	/// application a possibility to distinguish between an exact match and the
+	/// case when a subtree to the current entry might be a match.
+	/// </remarks>
 	public virtual int MatchFilter(TreeWalk walker) {
 		return Include(walker) ? 0 : 1;
 	}
 
-	/*
-	 * Does this tree filter require a recursive walk to match everything?
-	 * <p>
-	 * If this tree filter is matching on full entry path names and its pattern
-	 * is looking for a '/' then the filter would require a recursive TreeWalk
-	 * to accurately make its decisions. The walker is not required to enable
-	 * recursive behavior for any particular filter, this is only a hint.
-	 *
-	 * @return true if the filter would like to have the walker recurse into
-	 *         subtrees to make sure it matches everything correctly; false if
-	 *         the filter does not require entering subtrees.
-	 */
+	/// <summary>Does this tree filter require a recursive walk to match everything?</summary>
+	/// <returns>
+	/// true if the filter would like to have the walker recurse into
+	///         subtrees to make sure it matches everything correctly; false if
+	///         the filter does not require entering subtrees.
+	/// </returns>
+	/// <remarks>
+	/// If this tree filter is matching on full entry path names and its pattern
+	/// is looking for a '/' then the filter would require a recursive TreeWalk
+	/// to accurately make its decisions. The walker is not required to enable
+	/// recursive behavior for any particular filter, this is only a hint.
+	/// </remarks>
 	public abstract bool ShouldBeRecursive();
 
-	/*
-	 * Return true if the tree entries within this commit require
-	 * {@link #include(TreeWalk)} to correctly determine whether they are
-	 * interesting to report.
-	 * <p>
-	 * Otherwise, all tree entries within this commit are UNINTERESTING for this
-	 * tree filter.
-	 *
-	 * @param c
-	 *            the commit being considered by the TreeFilter.
-	 * @param rw
-	 *            the RevWalk used in retrieving relevant commit data.
-	 * @param cpfUsed
-	 *            if not null, it reports if the changedPathFilter was used in
-	 *            this method
-	 * @return True if the tree entries within c require
-	 *         {@link #include(TreeWalk)}.
-	 * @since 7.3
-	 */
+	/// <summary>
+	/// Return true if the tree entries within this commit require
+	/// <see cref="TreeFilter.Include"/> to correctly determine whether they are
+	/// interesting to report.
+	/// </summary>
+	/// <param name="c">the commit being considered by the TreeFilter.</param>
+	/// <param name="rw">the RevWalk used in retrieving relevant commit data.</param>
+	/// <param name="cpfUsed">
+	/// if not null, it reports if the changedPathFilter was used in
+	///            this method
+	/// </param>
+	/// <returns>
+	/// True if the tree entries within c require
+	///         <see cref="TreeFilter.Include"/>.
+	/// </returns>
+	/// <remarks>
+	/// Otherwise, all tree entries within this commit are UNINTERESTING for this
+	/// tree filter.
+	/// </remarks>
 	public virtual bool ShouldTreeWalk(RevCommit c, RevWalk rw, TreeFilter.MutableBoolean cpfUsed) {
 		return true;
 	}
 
-	/*
-	 * If this filter checks that a specific set of paths have all been
-	 * modified, returns that set of paths to be checked against a changed path
-	 * filter. Otherwise, returns empty.
-	 *
-	 * @return a set of paths, or empty
-	 * @deprecated use {@code shouldTreeWalk} instead.
-	 */
+	/// <summary>
+	/// If this filter checks that a specific set of paths have all been
+	/// modified, returns that set of paths to be checked against a changed path
+	/// filter. Otherwise, returns empty.
+	/// </summary>
+	/// <value>a set of paths, or empty</value>
+	/// <remarks>Deprecated. use <c>shouldTreeWalk</c> instead.</remarks>
 	public virtual Optional<Set<byte[]>> PathsBestEffort => Optional.Empty<Set<byte[]>>();
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * Clone this tree filter, including its parameters.
-	 * <p>
-	 * This is a deep clone. If this filter embeds objects or other filters it
-	 * must also clone those, to ensure the instances do not share mutable data.
-	 */
+	/// <summary>Clone this tree filter, including its parameters.</summary>
+	/// <remarks>
+	/// This is a deep clone. If this filter embeds objects or other filters it
+	/// must also clone those, to ensure the instances do not share mutable data.
+	/// </remarks>
 	public abstract TreeFilter Clone();
 
 	public override string ToString() {
@@ -248,19 +242,12 @@ public abstract class TreeFilter {
 		return n.Replace('$', '.');
 	}
 
-	/*
-	 * Mutable wrapper to return a boolean in a function parameter.
-	 *
-	 * @since 7.3
-	 */
+	/// <summary>Mutable wrapper to return a boolean in a function parameter.</summary>
 	public class MutableBoolean {
 		internal bool value;
 
-		/*
-		 * Return the boolean value.
-		 *
-		 * @return The state of the internal boolean value.
-		 */
+		/// <summary>Return the boolean value.</summary>
+		/// <returns>The state of the internal boolean value.</returns>
 		public virtual bool Get() {
 			return value;
 		}
@@ -269,9 +256,7 @@ public abstract class TreeFilter {
 			value = value || v;
 		}
 
-		/*
-		 * Reset the boolean value.
-		 */
+		/// <summary>Reset the boolean value.</summary>
 		public virtual void Reset() {
 			value = false;
 		}

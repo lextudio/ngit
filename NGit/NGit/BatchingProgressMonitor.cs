@@ -13,9 +13,7 @@ using Sharpen;
 using SystemReader = NGit.Util.SystemReader;
 using WorkQueue = NGit.Internal.WorkQueue;
 
-/*
- * ProgressMonitor that batches update events.
- */
+/// <summary>ProgressMonitor that batches update events.</summary>
 public abstract class BatchingProgressMonitor : ProgressMonitor {
 	private static bool performanceTrace = SystemReader.GetInstance().IsPerformanceTraceEnabled;
 
@@ -27,15 +25,12 @@ public abstract class BatchingProgressMonitor : ProgressMonitor {
 
 	private bool? showDuration;
 
-	/*
-	 * Set an optional delay before the first output.
-	 *
-	 * @param time
-	 *            how long to wait before output. If 0 output begins on the
-	 *            first {@link #update(int)} call.
-	 * @param unit
-	 *            time unit of {@code time}.
-	 */
+	/// <summary>Set an optional delay before the first output.</summary>
+	/// <param name="time">
+	/// how long to wait before output. If 0 output begins on the
+	///            first <see cref="BatchingProgressMonitor.Update"/> call.
+	/// </param>
+	/// <param name="unit">time unit of <c>time</c>.</param>
 	public virtual void SetDelayStart(long time, TimeUnit unit) {
 		delayStartTime = time;
 		delayStartUnit = unit;
@@ -72,81 +67,45 @@ public abstract class BatchingProgressMonitor : ProgressMonitor {
 		showDuration = Boolean.ValueOf(enabled);
 	}
 
-	/*
-	 * Update the progress monitor if the total work isn't known,
-	 *
-	 * @param taskName
-	 *            name of the task.
-	 * @param workCurr
-	 *            number of units already completed.
-	 * @param duration
-	 *            how long this task runs
-	 * @since 6.5
-	 */
+	/// <summary>Update the progress monitor if the total work isn't known,</summary>
+	/// <param name="taskName">name of the task.</param>
+	/// <param name="workCurr">number of units already completed.</param>
+	/// <param name="duration">how long this task runs</param>
 	protected internal abstract void OnUpdate(string taskName, int workCurr, Duration duration);
 
-	/*
-	 * Finish the progress monitor when the total wasn't known in advance.
-	 *
-	 * @param taskName
-	 *            name of the task.
-	 * @param workCurr
-	 *            total number of units processed.
-	 * @param duration
-	 *            how long this task runs
-	 * @since 6.5
-	 */
+	/// <summary>Finish the progress monitor when the total wasn't known in advance.</summary>
+	/// <param name="taskName">name of the task.</param>
+	/// <param name="workCurr">total number of units processed.</param>
+	/// <param name="duration">how long this task runs</param>
 	protected internal abstract void OnEndTask(string taskName, int workCurr, Duration duration);
 
-	/*
-	 * Update the progress monitor when the total is known in advance.
-	 *
-	 * @param taskName
-	 *            name of the task.
-	 * @param workCurr
-	 *            number of units already completed.
-	 * @param workTotal
-	 *            estimated number of units to process.
-	 * @param percentDone
-	 *            {@code workCurr * 100 / workTotal}.
-	 * @param duration
-	 *            how long this task runs
-	 * @since 6.5
-	 */
+	/// <summary>Update the progress monitor when the total is known in advance.</summary>
+	/// <param name="taskName">name of the task.</param>
+	/// <param name="workCurr">number of units already completed.</param>
+	/// <param name="workTotal">estimated number of units to process.</param>
+	/// <param name="percentDone"><c>workCurr * 100 / workTotal</c>.</param>
+	/// <param name="duration">how long this task runs</param>
 	protected internal abstract void OnUpdate(string taskName, int workCurr, int workTotal, int percentDone, Duration duration);
 
-	/*
-	 * Finish the progress monitor when the total is known in advance.
-	 *
-	 * @param taskName
-	 *            name of the task.
-	 * @param workCurr
-	 *            total number of units processed.
-	 * @param workTotal
-	 *            estimated number of units to process.
-	 * @param percentDone
-	 *            {@code workCurr * 100 / workTotal}.
-	 * @param duration
-	 *            duration of the task
-	 * @since 6.5
-	 */
+	/// <summary>Finish the progress monitor when the total is known in advance.</summary>
+	/// <param name="taskName">name of the task.</param>
+	/// <param name="workCurr">total number of units processed.</param>
+	/// <param name="workTotal">estimated number of units to process.</param>
+	/// <param name="percentDone"><c>workCurr * 100 / workTotal</c>.</param>
+	/// <param name="duration">duration of the task</param>
 	protected internal abstract void OnEndTask(string taskName, int workCurr, int workTotal, int percentDone, Duration duration);
 
 	private bool ShowDuration() {
 		return showDuration != null ? showDuration.BooleanValue() : performanceTrace;
 	}
 
-	/*
-	 * Append formatted duration if system property or environment variable
-	 * GIT_TRACE_PERFORMANCE is set to "true". If both are defined the system
-	 * property takes precedence.
-	 *
-	 * @param s
-	 *            StringBuilder to append the formatted duration to
-	 * @param duration
-	 *            duration to format
-	 * @since 6.5
-	 */
+	/// <summary>
+	/// Append formatted duration if system property or environment variable
+	/// GIT_TRACE_PERFORMANCE is set to "true". If both are defined the system
+	/// property takes precedence.
+	/// </summary>
+	/// <param name="s">StringBuilder to append the formatted duration to</param>
+	/// <param name="duration">duration to format</param>
 	protected internal virtual void AppendDuration(StringBuilder s, Duration duration) {
 		if (!ShowDuration()) {
 			return;
@@ -181,25 +140,25 @@ public abstract class BatchingProgressMonitor : ProgressMonitor {
 	}
 
 	internal class Task : Runnable {
-		/* Title of the current task. */
+		/// <summary>Title of the current task.</summary>
 		internal readonly string taskName;
 
-		/* Number of work units, or {@link ProgressMonitor#UNKNOWN}. */
+		/// <summary>Number of work units, or <see cref="ProgressMonitor.UNKNOWN"/>.</summary>
 		internal readonly int totalWork;
 
-		/* True when timer expires and output should occur on next update. */
+		/// <summary>True when timer expires and output should occur on next update.</summary>
 		internal volatile bool display;
 
-		/* Scheduled timer, supporting cancellation if task ends early. */
+		/// <summary>Scheduled timer, supporting cancellation if task ends early.</summary>
 		internal Future<object> timerFuture;
 
-		/* True if the task has displayed anything. */
+		/// <summary>True if the task has displayed anything.</summary>
 		internal bool output;
 
-		/* Number of work units already completed. */
+		/// <summary>Number of work units already completed.</summary>
 		internal int lastWork;
 
-		/* Percentage of {@link #totalWork} that is done. */
+		/// <summary>Percentage of <c>totalWork</c> that is done.</summary>
 		internal int lastPercent;
 
 		internal readonly Instant startTime;

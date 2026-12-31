@@ -41,34 +41,23 @@ namespace NGit.Api.Errors;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Exception thrown when a command expected a non-detached {@code HEAD}
- * reference
- */
+/// <summary>
+/// Exception thrown when a command expected a non-detached <c>HEAD</c>
+/// reference
+/// </summary>
 public class DetachedHeadException : GitAPIException {
-	/*
-	 * The default constructor with a default message
-	 */
+	/// <summary>The default constructor with a default message</summary>
 	public DetachedHeadException() : this(JGitText.Get().detachedHeadDetected) {
 	}
 
-	/*
-	 * Constructor for DetachedHeadException.
-	 *
-	 * @param message
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable} object.
-	 */
+	/// <summary>Constructor for DetachedHeadException.</summary>
+	/// <param name="message">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c> object.</param>
 	public DetachedHeadException(string message, System.Exception cause) : base(message, cause) {
 	}
 
-	/*
-	 * Constructor for DetachedHeadException.
-	 *
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Constructor for DetachedHeadException.</summary>
+	/// <param name="message">error message</param>
 	public DetachedHeadException(string message) : base(message) {
 	}
 }

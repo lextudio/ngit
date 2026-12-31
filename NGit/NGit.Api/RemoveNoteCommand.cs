@@ -20,25 +20,15 @@ using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Remove object notes.
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-notes.html"
- *      >Git documentation about Notes</a>
- */
+/// <summary>Remove object notes.</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-notes.html"/>
 public class RemoveNoteCommand : GitCommand<Note> {
 	private RevObject id;
 
 	private string notesRef = Constants.R_NOTES_COMMITS;
 
-	/*
-	 * <p>
-	 * Constructor for RemoveNoteCommand.
-	 * </p>
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for RemoveNoteCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal RemoveNoteCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
@@ -67,30 +57,26 @@ public class RemoveNoteCommand : GitCommand<Note> {
 		}
 	}
 
-	/*
-	 * Sets the object id of object you want to remove a note
-	 *
-	 * @param id
-	 *            the {@link org.eclipse.jgit.revwalk.RevObject} to remove a
-	 *            note from.
-	 * @return {@code this}
-	 */
+	/// <summary>Sets the object id of object you want to remove a note</summary>
+	/// <param name="id">
+	/// the <see cref="RevObject"/> to remove a
+	///            note from.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual RemoveNoteCommand SetObjectId(RevObject id) {
 		CheckCallable();
 		this.id = id;
 		return this;
 	}
 
-	/*
-	 * Set the name of the <code>Ref</code> to remove a note from.
-	 *
-	 * @param notesRef
-	 *            the {@code Ref} to read notes from. Note, the default value of
-	 *            {@link org.eclipse.jgit.lib.Constants#R_NOTES_COMMITS} will be
-	 *            used if nothing is set
-	 * @return {@code this}
-	 * @see Constants#R_NOTES_COMMITS
-	 */
+	/// <summary>Set the name of the <c>Ref</c> to remove a note from.</summary>
+	/// <param name="notesRef">
+	/// the <c>Ref</c> to read notes from. Note, the default value of
+	///            <see cref="Constants.R_NOTES_COMMITS"/> will be
+	///            used if nothing is set
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <seealso cref="Constants.R_NOTES_COMMITS"/>
 	public virtual RemoveNoteCommand SetNotesRef(string notesRef) {
 		CheckCallable();
 		this.notesRef = notesRef;

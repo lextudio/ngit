@@ -11,44 +11,31 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * Describes the expected value for a ref being pushed.
- *
- * @since 4.7
- */
+/// <summary>Describes the expected value for a ref being pushed.</summary>
 public class RefLeaseSpec {
-	/* Name of the ref whose value we want to check. */
+	/// <summary>Name of the ref whose value we want to check.</summary>
 	private readonly string @ref;
 
-	/* Local commitish to get expected value from. */
+	/// <summary>Local commitish to get expected value from.</summary>
 	private readonly string expected;
 
-	/*
-	 * <p>Constructor for RefLeaseSpec.</p>
-	 *
-	 * @param ref
-	 *            ref being pushed
-	 * @param expected
-	 *            the expected value of the ref
-	 */
+	/// <summary>Constructor for RefLeaseSpec.</summary>
+	/// <param name="ref">ref being pushed</param>
+	/// <param name="expected">the expected value of the ref</param>
 	public RefLeaseSpec(string @ref, string expected) {
 		this.@ref = @ref;
 		this.expected = expected;
 	}
 
-	/*
-	 * Get the ref to protect.
-	 *
-	 * @return name of ref to check.
-	 */
+	/// <summary>Get the ref to protect.</summary>
+	/// <value>name of ref to check.</value>
 	public virtual string Ref => @ref;
 
-	/*
-	 * Get the expected value of the ref, in the form
-	 * of a local committish
-	 *
-	 * @return expected ref value.
-	 */
+	/// <summary>
+	/// Get the expected value of the ref, in the form
+	/// of a local committish
+	/// </summary>
+	/// <value>expected ref value.</value>
 	public virtual string Expected => expected;
 
 	public override string ToString() {

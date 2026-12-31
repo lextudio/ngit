@@ -26,26 +26,15 @@ using RefRename = NGit.RefRename;
 using RefUpdate = NGit.RefUpdate;
 using StoredConfig = NGit.StoredConfig;
 
-/*
- * Used to rename branches.
- *
- * @see <a
- *      href="http://www.kernel.org/pub/software/scm/git/docs/git-branch.html"
- *      >Git documentation about Branch</a>
- */
+/// <summary>Used to rename branches.</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-branch.html"/>
 public class RenameBranchCommand : GitCommand<Ref> {
 	private string oldName;
 
 	private string newName;
 
-	/*
-	 * <p>
-	 * Constructor for RenameBranchCommand.
-	 * </p>
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for RenameBranchCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal RenameBranchCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
@@ -148,37 +137,31 @@ public class RenameBranchCommand : GitCommand<Ref> {
 		}
 	}
 
-	/*
-	 * Sets the new short name of the branch.
-	 * <p>
-	 * The full name is constructed using the prefix of the branch to be renamed
-	 * defined by either {@link #setOldName(String)} or HEAD. If that old branch
-	 * is a local branch, the renamed branch also will be, and if the old branch
-	 * is a remote branch, so will be the renamed branch.
-	 * </p>
-	 *
-	 * @param newName
-	 *            the new name
-	 * @return this instance
-	 */
+	/// <summary>Sets the new short name of the branch.</summary>
+	/// <param name="newName">the new name</param>
+	/// <returns>this instance</returns>
+	/// <remarks>
+	/// The full name is constructed using the prefix of the branch to be renamed
+	/// defined by either <see cref="RenameBranchCommand.SetOldName"/> or HEAD. If that old branch
+	/// is a local branch, the renamed branch also will be, and if the old branch
+	/// is a remote branch, so will be the renamed branch.
+	/// </remarks>
 	public virtual RenameBranchCommand SetNewName(string newName) {
 		CheckCallable();
 		this.newName = newName;
 		return this;
 	}
 
-	/*
-	 * Sets the old name of the branch.
-	 * <p>
-	 * {@code oldName} may be a short or a full name. Using a full name is
-	 * recommended to unambiguously identify the branch to be renamed.
-	 * </p>
-	 *
-	 * @param oldName
-	 *            the name of the branch to rename; if not set, the currently
-	 *            checked out branch (if any) will be renamed
-	 * @return this instance
-	 */
+	/// <summary>Sets the old name of the branch.</summary>
+	/// <param name="oldName">
+	/// the name of the branch to rename; if not set, the currently
+	///            checked out branch (if any) will be renamed
+	/// </param>
+	/// <returns>this instance</returns>
+	/// <remarks>
+	/// <c>oldName</c> may be a short or a full name. Using a full name is
+	/// recommended to unambiguously identify the branch to be renamed.
+	/// </remarks>
 	public virtual RenameBranchCommand SetOldName(string oldName) {
 		CheckCallable();
 		this.oldName = oldName;

@@ -12,9 +12,7 @@ namespace NGit.Submodule;
 using Sharpen;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Status class containing the type, path, and commit id of the submodule.
- */
+/// <summary>Status class containing the type, path, and commit id of the submodule.</summary>
 public class SubmoduleStatus {
 	private readonly SubmoduleStatusType type;
 
@@ -24,33 +22,24 @@ public class SubmoduleStatus {
 
 	private readonly ObjectId headId;
 
-	/*
-	 * Create submodule status
-	 *
-	 * @param type
-	 *            a {@link org.eclipse.jgit.submodule.SubmoduleStatusType}
-	 *            object.
-	 * @param path
-	 *            submodule path
-	 * @param indexId
-	 *            an {@link org.eclipse.jgit.lib.ObjectId} object.
-	 */
+	/// <summary>Create submodule status</summary>
+	/// <param name="type">
+	/// a <see cref="SubmoduleStatusType"/>
+	///            object.
+	/// </param>
+	/// <param name="path">submodule path</param>
+	/// <param name="indexId">an <see cref="ObjectId"/> object.</param>
 	public SubmoduleStatus(SubmoduleStatusType type, string path, ObjectId indexId) : this(type, path, indexId, null) {
 	}
 
-	/*
-	 * Create submodule status
-	 *
-	 * @param type
-	 *            a {@link org.eclipse.jgit.submodule.SubmoduleStatusType}
-	 *            object.
-	 * @param path
-	 *            submodule path
-	 * @param indexId
-	 *            index id
-	 * @param headId
-	 *            head id
-	 */
+	/// <summary>Create submodule status</summary>
+	/// <param name="type">
+	/// a <see cref="SubmoduleStatusType"/>
+	///            object.
+	/// </param>
+	/// <param name="path">submodule path</param>
+	/// <param name="indexId">index id</param>
+	/// <param name="headId">head id</param>
 	public SubmoduleStatus(SubmoduleStatusType type, string path, ObjectId indexId, ObjectId headId) {
 		this.type = type;
 		this.path = path;
@@ -58,31 +47,19 @@ public class SubmoduleStatus {
 		this.headId = headId;
 	}
 
-	/*
-	 * Get type
-	 *
-	 * @return type
-	 */
+	/// <summary>Get type</summary>
+	/// <value>type</value>
 	public virtual SubmoduleStatusType Type => type;
 
-	/*
-	 * Get submodule path
-	 *
-	 * @return path submodule path
-	 */
+	/// <summary>Get submodule path</summary>
+	/// <value>path submodule path</value>
 	public virtual string Path => path;
 
-	/*
-	 * Get index object id
-	 *
-	 * @return index object id
-	 */
+	/// <summary>Get index object id</summary>
+	/// <value>index object id</value>
 	public virtual ObjectId IndexId => indexId;
 
-	/*
-	 * Get HEAD object id
-	 *
-	 * @return HEAD object id
-	 */
+	/// <summary>Get HEAD object id</summary>
+	/// <value>HEAD object id</value>
 	public virtual ObjectId HeadId => headId;
 }

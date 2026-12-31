@@ -14,9 +14,7 @@ using Sharpen;
 internal sealed class LastHead : Head {
 	internal static readonly Head INSTANCE = new LastHead();
 
-	/*
-	 * Don't call this constructor, use {@link #INSTANCE}
-	 */
+	/// <summary>Don't call this constructor, use <c>INSTANCE</c></summary>
 	private LastHead() {
 		// defined because of javadoc and visibility modifier.
 	}

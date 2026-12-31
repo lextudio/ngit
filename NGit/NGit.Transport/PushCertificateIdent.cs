@@ -11,46 +11,43 @@ namespace NGit.Transport;
 
 using Sharpen;
 using MutableInteger = NGit.Util.MutableInteger;
+using PersonIdent = NGit.PersonIdent;
 using RawParseUtils = NGit.Util.RawParseUtils;
 
-/*
- * Identity in a push certificate.
- * <p>
- * This is similar to a {@link org.eclipse.jgit.lib.PersonIdent} in that it
- * contains a name, timestamp, and timezone offset, but differs in the following
- * ways:
- * <ul>
- * <li>It is always parsed from a UTF-8 string, rather than a raw commit
- * buffer.</li>
- * <li>It is not guaranteed to contain a name and email portion, since any UTF-8
- * string is a valid OpenPGP User ID (RFC4880 5.1.1). The raw User ID is always
- * available as {@link #getUserId()}, but {@link #getEmailAddress()} may return
- * null.</li>
- * <li>The raw text from which the identity was parsed is available with
- * {@link #getRaw()}. This is necessary for losslessly reconstructing the signed
- * push certificate payload.</li>
- * <li>
- * </ul>
- *
- * @since 4.1
- */
+/// <summary>Identity in a push certificate.</summary>
+/// <remarks>
+/// <para>
+/// This is similar to a <see cref="PersonIdent"/> in that it
+/// contains a name, timestamp, and timezone offset, but differs in the following
+/// ways:
+/// </para><list type="bullet">
+/// <item><description>It is always parsed from a UTF-8 string, rather than a raw commit
+/// buffer.</description></item>
+/// <item><description>It is not guaranteed to contain a name and email portion, since any UTF-8
+/// string is a valid OpenPGP User ID (RFC4880 5.1.1). The raw User ID is always
+/// available as <see cref="PushCertificateIdent.UserId"/>, but <see cref="PushCertificateIdent.EmailAddress"/> may return
+/// null.</description></item>
+/// <item><description>The raw text from which the identity was parsed is available with
+/// <see cref="PushCertificateIdent.Raw"/>. This is necessary for losslessly reconstructing the signed
+/// push certificate payload.</description></item>
+/// <item><description>
+/// </description></item></list>
+/// </remarks>
 public class PushCertificateIdent {
-	/*
-	 * Parse an identity from a string.
-	 * <p>
-	 * Spaces are trimmed when parsing the timestamp and timezone offset, with
-	 * one exception. The timestamp must be preceded by a single space, and the
-	 * rest of the string prior to that space (including any additional
-	 * whitespace) is treated as the OpenPGP User ID.
-	 * <p>
-	 * If either the timestamp or timezone offsets are missing, mimics
-	 * {@link RawParseUtils#parsePersonIdent(String)} behavior and sets them
-	 * both to zero.
-	 *
-	 * @param str
-	 *            string to parse.
-	 * @return a {@link org.eclipse.jgit.transport.PushCertificateIdent} object.
-	 */
+	/// <summary>Parse an identity from a string.</summary>
+	/// <param name="str">string to parse.</param>
+	/// <returns>a <see cref="PushCertificateIdent"/> object.</returns>
+	/// <remarks>
+	/// <para>
+	/// Spaces are trimmed when parsing the timestamp and timezone offset, with
+	/// one exception. The timestamp must be preceded by a single space, and the
+	/// rest of the string prior to that space (including any additional
+	/// whitespace) is treated as the OpenPGP User ID.
+	/// </para><para>
+	/// If either the timestamp or timezone offsets are missing, mimics
+	/// <see cref="RawParseUtils.ParsePersonIdent"/> behavior and sets them
+	/// both to zero.</para>
+	/// </remarks>
 	public static PushCertificateIdent Parse(string str) {
 		MutableInteger p = new MutableInteger();
 		byte[] raw = str.GetBytes(StandardCharsets.UTF_8);
@@ -105,31 +102,21 @@ public class PushCertificateIdent {
 
 	private readonly global::Sharpen.ZoneId tzOffset;
 
-	/*
-	 * Construct a new identity from an OpenPGP User ID.
-	 *
-	 * @param userId
-	 *            OpenPGP User ID; any UTF-8 string.
-	 * @param when
-	 *            local time.
-	 * @param tzOffset
-	 *            timezone offset; see {@link #getTimeZoneOffset()}.
-	 * @deprecated Use {@link #PushCertificateIdent(String,Instant,ZoneId)}
-	 *             instead.
-	 */
+	/// <summary>Construct a new identity from an OpenPGP User ID.</summary>
+	/// <param name="userId">OpenPGP User ID; any UTF-8 string.</param>
+	/// <param name="when">local time.</param>
+	/// <param name="tzOffset">timezone offset; see <see cref="PushCertificateIdent.TimeZoneOffset"/>.</param>
+	/// <remarks>
+	/// Deprecated. Use <see cref="PushCertificateIdent"/>
+	///             instead.
+	/// </remarks>
 	public PushCertificateIdent(string userId, long when, int tzOffset) : this(userId, Instant.OfEpochMilli(when), ZoneOffset.OfHoursMinutes(tzOffset / 60, tzOffset % 60)) {
 	}
 
-	/*
-	 * Construct a new identity from an OpenPGP User ID.
-	 *
-	 * @param userId
-	 *            OpenPGP User ID; any UTF-8 string.
-	 * @param when
-	 *            local time.
-	 * @param tzOffset
-	 *            timezone offset.
-	 */
+	/// <summary>Construct a new identity from an OpenPGP User ID.</summary>
+	/// <param name="userId">OpenPGP User ID; any UTF-8 string.</param>
+	/// <param name="when">local time.</param>
+	/// <param name="tzOffset">timezone offset.</param>
 	public PushCertificateIdent(string userId, Instant when, global::Sharpen.ZoneId tzOffset) {
 		this.userId = userId;
 		this.when = when;
@@ -145,33 +132,28 @@ public class PushCertificateIdent {
 		this.tzOffset = tzOffset;
 	}
 
-	/*
-	 * Get the raw string from which this identity was parsed.
-	 * <p>
-	 * If the string was constructed manually, a suitable canonical string is
-	 * returned.
-	 * <p>
-	 * For the purposes of bytewise comparisons with other OpenPGP IDs, the string
-	 * must be encoded as UTF-8.
-	 *
-	 * @return the raw string.
-	 */
+	/// <summary>Get the raw string from which this identity was parsed.</summary>
+	/// <value>the raw string.</value>
+	/// <remarks>
+	/// <para>
+	/// If the string was constructed manually, a suitable canonical string is
+	/// returned.
+	/// </para><para>
+	/// For the purposes of bytewise comparisons with other OpenPGP IDs, the string
+	/// must be encoded as UTF-8.</para>
+	/// </remarks>
 	public virtual string Raw => raw;
 
-	/*
-	 * Get the OpenPGP User ID, which may be any string.
-	 *
-	 * @return the OpenPGP User ID, which may be any string.
-	 */
+	/// <summary>Get the OpenPGP User ID, which may be any string.</summary>
+	/// <value>the OpenPGP User ID, which may be any string.</value>
 	public virtual string UserId => userId;
 
-	/*
-	 * Get the name portion of the User ID.
-	 *
-	 * @return the name portion of the User ID. If no email address would be
-	 *         parsed by {@link #getEmailAddress()}, returns the full User ID
-	 *         with spaces trimmed.
-	 */
+	/// <summary>Get the name portion of the User ID.</summary>
+	/// <value>
+	/// the name portion of the User ID. If no email address would be
+	///         parsed by <see cref="PushCertificateIdent.EmailAddress"/>, returns the full User ID
+	///         with spaces trimmed.
+	/// </value>
 	public virtual string Name {
 		get {
 			int nameEnd = userId.IndexOfOrdinal('<');
@@ -190,12 +172,11 @@ public class PushCertificateIdent {
 		}
 	}
 
-	/*
-	 * Get the email portion of the User ID
-	 *
-	 * @return the email portion of the User ID, if one was successfully parsed
-	 *         from {@link #getUserId()}, or null.
-	 */
+	/// <summary>Get the email portion of the User ID</summary>
+	/// <value>
+	/// the email portion of the User ID, if one was successfully parsed
+	///         from <see cref="PushCertificateIdent.UserId"/>, or null.
+	/// </value>
 	public virtual string EmailAddress {
 		get {
 			int emailBegin = userId.IndexOfOrdinal('<');
@@ -210,48 +191,36 @@ public class PushCertificateIdent {
 		}
 	}
 
-	/*
-	 * Get the timestamp of the identity.
-	 *
-	 * @return the timestamp of the identity.
-	 *
-	 * @deprecated Use getWhenAsInstant() instead.
-	 */
+	/// <summary>Get the timestamp of the identity.</summary>
+	/// <value>the timestamp of the identity.</value>
+	/// <remarks>Deprecated. Use getWhenAsInstant() instead.</remarks>
 	public virtual Date When => Date.From(when);
 
-	/*
-	 * Get the timestamp of the identity.
-	 *
-	 * @return the timestamp of the identity
-	 */
+	/// <summary>Get the timestamp of the identity.</summary>
+	/// <value>the timestamp of the identity</value>
 	public virtual Instant WhenAsInstant => when;
 
-	/*
-	 * Get this person's declared time zone
-	 *
-	 * @return this person's declared time zone; null if the timezone is
-	 *         unknown.
-	 *
-	 * @deprecated Use {@link #getZoneId()} instead.
-	 */
+	/// <summary>Get this person's declared time zone</summary>
+	/// <value>
+	/// this person's declared time zone; null if the timezone is
+	///         unknown.
+	/// </value>
+	/// <remarks>Deprecated. Use <see cref="PushCertificateIdent.ZoneId"/> instead.</remarks>
 	public virtual global::Sharpen.TimeZone TimeZone => global::Sharpen.TimeZone.GetTimeZone(tzOffset);
 
-	/*
-	 * Get this person's declared time zone
-	 *
-	 * @return this person's declared time zone; null if the timezone is
-	 *         unknown.
-	 */
+	/// <summary>Get this person's declared time zone</summary>
+	/// <value>
+	/// this person's declared time zone; null if the timezone is
+	///         unknown.
+	/// </value>
 	public virtual global::Sharpen.ZoneId ZoneId => tzOffset;
 
-	/*
-	 * Get this person's declared time zone as minutes east of UTC.
-	 *
-	 * @return this person's declared time zone as minutes east of UTC. If the
-	 *         timezone is to the west of UTC it is negative.
-	 *
-	 * @deprecated Not used. This offset can be read from the ZoneId.
-	 */
+	/// <summary>Get this person's declared time zone as minutes east of UTC.</summary>
+	/// <value>
+	/// this person's declared time zone as minutes east of UTC. If the
+	///         timezone is to the west of UTC it is negative.
+	/// </value>
+	/// <remarks>Deprecated. Not used. This offset can be read from the ZoneId.</remarks>
 	public virtual int TimeZoneOffset => tzOffset.GetRules().GetOffset(when).GetTotalSeconds() / 60;
 
 	public override bool Equals(object o) {

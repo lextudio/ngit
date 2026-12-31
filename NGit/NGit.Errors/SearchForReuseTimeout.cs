@@ -12,18 +12,10 @@ namespace NGit.Errors;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Thrown when the search for reuse phase times out.
- *
- * @since 5.13
- */
+/// <summary>Thrown when the search for reuse phase times out.</summary>
 public class SearchForReuseTimeout : System.IO.IOException {
-	/*
-	 * Construct a search for reuse timeout error.
-	 *
-	 * @param timeout
-	 *            time exceeded during the search for reuse phase.
-	 */
+	/// <summary>Construct a search for reuse timeout error.</summary>
+	/// <param name="timeout">time exceeded during the search for reuse phase.</param>
 	public SearchForReuseTimeout(Duration timeout) : base(MessageFormat.Format(JGitText.Get().searchForReuseTimeout, Long.ValueOf(timeout.GetSeconds()))) {
 	}
 }

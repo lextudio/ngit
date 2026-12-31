@@ -12,21 +12,20 @@ namespace NGit.Util;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Parses strings with time and date specifications into {@link java.util.Date}.
- *
- * When git needs to parse strings specified by the user this parser can be
- * used. One example is the parsing of the config parameter gc.pruneexpire. The
- * parser can handle only subset of what native gits approxidate parser
- * understands.
- *
- * @deprecated Use {@link GitTimeParser} instead.
- */
+/// <summary>
+/// Parses strings with time and date specifications into <c>java.util.Date</c>.
+///
+/// When git needs to parse strings specified by the user this parser can be
+/// used. One example is the parsing of the config parameter gc.pruneexpire. The
+/// parser can handle only subset of what native gits approxidate parser
+/// understands.
+/// </summary>
+/// <remarks>Deprecated. Use <see cref="GitTimeParser"/> instead.</remarks>
 public class GitDateParser {
-	/*
-	 * The Date representing never. Though this is a concrete value, most
-	 * callers are adviced to avoid depending on the actual value.
-	 */
+	/// <summary>
+	/// The Date representing never. Though this is a concrete value, most
+	/// callers are adviced to avoid depending on the actual value.
+	/// </summary>
 	public static readonly Date NEVER = new Date(Long.MAX_VALUE);
 
 	internal sealed class ThreadLocal_1 : ThreadLocal<Map<Locale, Map<GitDateParser.ParseableSimpleDateFormat, SimpleDateFormat>>> {
@@ -115,87 +114,83 @@ public class GitDateParser {
 		}
 	}
 
-	/*
-	 * Parses a string into a {@link java.util.Date} using the default locale.
-	 * Since this parser also supports relative formats (e.g. "yesterday") the
-	 * caller can specify the reference date. These types of strings can be
-	 * parsed:
-	 * <ul>
-	 * <li>"never"</li>
-	 * <li>"now"</li>
-	 * <li>"yesterday"</li>
-	 * <li>"(x) years|months|weeks|days|hours|minutes|seconds ago"<br>
-	 * Multiple specs can be combined like in "2 weeks 3 days ago". Instead of '
-	 * ' one can use '.' to separate the words</li>
-	 * <li>"yyyy-MM-dd HH:mm:ss Z" (ISO)</li>
-	 * <li>"EEE, dd MMM yyyy HH:mm:ss Z" (RFC)</li>
-	 * <li>"yyyy-MM-dd"</li>
-	 * <li>"yyyy.MM.dd"</li>
-	 * <li>"MM/dd/yyyy",</li>
-	 * <li>"dd.MM.yyyy"</li>
-	 * <li>"EEE MMM dd HH:mm:ss yyyy Z" (DEFAULT)</li>
-	 * <li>"EEE MMM dd HH:mm:ss yyyy" (LOCAL)</li>
-	 * </ul>
-	 *
-	 * @param dateStr
-	 *            the string to be parsed
-	 * @param now
-	 *            the base date which is used for the calculation of relative
-	 *            formats. E.g. if baseDate is "25.8.2012" then parsing of the
-	 *            string "1 week ago" would result in a date corresponding to
-	 *            "18.8.2012". This is used when a JGit command calls this
-	 *            parser often but wants a consistent starting point for
-	 *            calls.<br>
-	 *            If set to <code>null</code> then the current time will be used
-	 *            instead.
-	 * @return the parsed {@link java.util.Date}
-	 * @throws java.text.ParseException
-	 *             if the given dateStr was not recognized
-	 */
+	/// <summary>
+	/// Parses a string into a <c>java.util.Date</c> using the default locale.
+	/// Since this parser also supports relative formats (e.g. "yesterday") the
+	/// caller can specify the reference date. These types of strings can be
+	/// parsed:
+	/// </summary>
+	/// <param name="dateStr">the string to be parsed</param>
+	/// <param name="now">
+	/// the base date which is used for the calculation of relative
+	///            formats. E.g. if baseDate is "25.8.2012" then parsing of the
+	///            string "1 week ago" would result in a date corresponding to
+	///            "18.8.2012". This is used when a JGit command calls this
+	///            parser often but wants a consistent starting point for
+	///            calls.
+	///            If set to <c>null</c> then the current time will be used
+	///            instead.
+	/// </param>
+	/// <returns>the parsed <c>java.util.Date</c></returns>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>"never"</description></item>
+	/// <item><description>"now"</description></item>
+	/// <item><description>"yesterday"</description></item>
+	/// <item><description>"(x) years|months|weeks|days|hours|minutes|seconds ago"
+	/// Multiple specs can be combined like in "2 weeks 3 days ago". Instead of '
+	/// ' one can use '.' to separate the words</description></item>
+	/// <item><description>"yyyy-MM-dd HH:mm:ss Z" (ISO)</description></item>
+	/// <item><description>"EEE, dd MMM yyyy HH:mm:ss Z" (RFC)</description></item>
+	/// <item><description>"yyyy-MM-dd"</description></item>
+	/// <item><description>"yyyy.MM.dd"</description></item>
+	/// <item><description>"MM/dd/yyyy",</description></item>
+	/// <item><description>"dd.MM.yyyy"</description></item>
+	/// <item><description>"EEE MMM dd HH:mm:ss yyyy Z" (DEFAULT)</description></item>
+	/// <item><description>"EEE MMM dd HH:mm:ss yyyy" (LOCAL)</description></item>
+	/// </list><para>Throws <c>java.text.ParseException</c> if the given dateStr was not recognized</para>
+	/// </remarks>
 	public static Date Parse(string dateStr, Calendar now) {
 		return Parse(dateStr, now, Locale.GetDefault());
 	}
 
-	/*
-	 * Parses a string into a {@link java.util.Date} using the given locale.
-	 * Since this parser also supports relative formats (e.g. "yesterday") the
-	 * caller can specify the reference date. These types of strings can be
-	 * parsed:
-	 * <ul>
-	 * <li>"never"</li>
-	 * <li>"now"</li>
-	 * <li>"yesterday"</li>
-	 * <li>"(x) years|months|weeks|days|hours|minutes|seconds ago"<br>
-	 * Multiple specs can be combined like in "2 weeks 3 days ago". Instead of '
-	 * ' one can use '.' to separate the words</li>
-	 * <li>"yyyy-MM-dd HH:mm:ss Z" (ISO)</li>
-	 * <li>"EEE, dd MMM yyyy HH:mm:ss Z" (RFC)</li>
-	 * <li>"yyyy-MM-dd"</li>
-	 * <li>"yyyy.MM.dd"</li>
-	 * <li>"MM/dd/yyyy",</li>
-	 * <li>"dd.MM.yyyy"</li>
-	 * <li>"EEE MMM dd HH:mm:ss yyyy Z" (DEFAULT)</li>
-	 * <li>"EEE MMM dd HH:mm:ss yyyy" (LOCAL)</li>
-	 * </ul>
-	 *
-	 * @param dateStr
-	 *            the string to be parsed
-	 * @param now
-	 *            the base date which is used for the calculation of relative
-	 *            formats. E.g. if baseDate is "25.8.2012" then parsing of the
-	 *            string "1 week ago" would result in a date corresponding to
-	 *            "18.8.2012". This is used when a JGit command calls this
-	 *            parser often but wants a consistent starting point for
-	 *            calls.<br>
-	 *            If set to <code>null</code> then the current time will be used
-	 *            instead.
-	 * @param locale
-	 *            locale to be used to parse the date string
-	 * @return the parsed {@link java.util.Date}
-	 * @throws java.text.ParseException
-	 *             if the given dateStr was not recognized
-	 * @since 3.2
-	 */
+	/// <summary>
+	/// Parses a string into a <c>java.util.Date</c> using the given locale.
+	/// Since this parser also supports relative formats (e.g. "yesterday") the
+	/// caller can specify the reference date. These types of strings can be
+	/// parsed:
+	/// </summary>
+	/// <param name="dateStr">the string to be parsed</param>
+	/// <param name="now">
+	/// the base date which is used for the calculation of relative
+	///            formats. E.g. if baseDate is "25.8.2012" then parsing of the
+	///            string "1 week ago" would result in a date corresponding to
+	///            "18.8.2012". This is used when a JGit command calls this
+	///            parser often but wants a consistent starting point for
+	///            calls.
+	///            If set to <c>null</c> then the current time will be used
+	///            instead.
+	/// </param>
+	/// <param name="locale">locale to be used to parse the date string</param>
+	/// <returns>the parsed <c>java.util.Date</c></returns>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>"never"</description></item>
+	/// <item><description>"now"</description></item>
+	/// <item><description>"yesterday"</description></item>
+	/// <item><description>"(x) years|months|weeks|days|hours|minutes|seconds ago"
+	/// Multiple specs can be combined like in "2 weeks 3 days ago". Instead of '
+	/// ' one can use '.' to separate the words</description></item>
+	/// <item><description>"yyyy-MM-dd HH:mm:ss Z" (ISO)</description></item>
+	/// <item><description>"EEE, dd MMM yyyy HH:mm:ss Z" (RFC)</description></item>
+	/// <item><description>"yyyy-MM-dd"</description></item>
+	/// <item><description>"yyyy.MM.dd"</description></item>
+	/// <item><description>"MM/dd/yyyy",</description></item>
+	/// <item><description>"dd.MM.yyyy"</description></item>
+	/// <item><description>"EEE MMM dd HH:mm:ss yyyy Z" (DEFAULT)</description></item>
+	/// <item><description>"EEE MMM dd HH:mm:ss yyyy" (LOCAL)</description></item>
+	/// </list><para>Throws <c>java.text.ParseException</c> if the given dateStr was not recognized</para>
+	/// </remarks>
 	public static Date Parse(string dateStr, Calendar now, Locale locale) {
 		dateStr = dateStr.TrimAscii();
 		Date ret;

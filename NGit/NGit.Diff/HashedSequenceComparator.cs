@@ -11,21 +11,21 @@ namespace NGit.Diff;
 
 using Sharpen;
 
-/*
- * Wrap another comparator for use with
- * {@link org.eclipse.jgit.diff.HashedSequence}.
- * <p>
- * This comparator acts as a proxy for the real comparator, evaluating the
- * cached hash code before testing the underlying comparator's equality.
- * Comparators of this type must be used with a
- * {@link org.eclipse.jgit.diff.HashedSequence}.
- * <p>
- * To construct an instance of this type use
- * {@link org.eclipse.jgit.diff.HashedSequencePair}.
- *
- * @param <S>
- *            the base sequence type.
- */
+/// <summary>
+/// Wrap another comparator for use with
+/// <see cref="HashedSequence{S}"/>.
+/// </summary>
+/// <typeparam name="S">the base sequence type.</typeparam>
+/// <remarks>
+/// <para>
+/// This comparator acts as a proxy for the real comparator, evaluating the
+/// cached hash code before testing the underlying comparator's equality.
+/// Comparators of this type must be used with a
+/// <see cref="HashedSequence{S}"/>.
+/// </para><para>
+/// To construct an instance of this type use
+/// <see cref="HashedSequencePair{S}"/>.</para>
+/// </remarks>
 public sealed class HashedSequenceComparator<S> : SequenceComparator<HashedSequence<S>> where S : Sequence {
 	internal readonly SequenceComparator<S> cmp;
 

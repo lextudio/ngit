@@ -11,7 +11,7 @@ namespace NGit.Internal.Storage.Reftable;
 
 using Sharpen;
 
-/* Empty {@link LogCursor} with no results. */
+/// <summary>Empty <see cref="LogCursor"/> with no results.</summary>
 internal class EmptyLogCursor : LogCursor {
 	public override bool Next() {
 		return false;

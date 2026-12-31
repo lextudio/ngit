@@ -20,29 +20,22 @@ using PackIndex = NGit.Internal.Storage.File.PackIndex;
 using PackOutputStream = NGit.Internal.Storage.Pack.PackOutputStream;
 using PackReverseIndex = NGit.Internal.Storage.File.PackReverseIndex;
 
-/*
- * DfsPackFile with the extra methods to support midx.
- * <p>
- * This is an abstract class to keep the inheritance from DfsPackFile and allow
- * a dummy implementation for single packs.
- * <p>
- * We implement at this level methods that just translate midx to pack offsets
- * and forward to the pack.
- */
+/// <summary>DfsPackFile with the extra methods to support midx.</summary>
+/// <remarks>
+/// <para>
+/// This is an abstract class to keep the inheritance from DfsPackFile and allow
+/// a dummy implementation for single packs.
+/// </para><para>
+/// We implement at this level methods that just translate midx to pack offsets
+/// and forward to the pack.</para>
+/// </remarks>
 public abstract class DfsPackFileMidx : DfsPackFile {
-	/*
-	 * Create a midx pack
-	 *
-	 * @param cache
-	 *            dfs block cache
-	 * @param desc
-	 *            description of the pack, covering at least one other pack
-	 * @param requiredPacks
-	 *            DfsPackFile instances of the covered packs
-	 * @param base
-	 *            midx acting a base of this
-	 * @return a midx pack
-	 */
+	/// <summary>Create a midx pack</summary>
+	/// <param name="cache">dfs block cache</param>
+	/// <param name="desc">description of the pack, covering at least one other pack</param>
+	/// <param name="requiredPacks">DfsPackFile instances of the covered packs</param>
+	/// <param name="base">midx acting a base of this</param>
+	/// <returns>a midx pack</returns>
 	public static DfsPackFileMidx Create(DfsBlockCache cache, DfsPackDescription desc, List<DfsPackFile> requiredPacks, DfsPackFileMidx @base) {
 		if (desc.CoveredPacks.Size() == 1) {
 			string coveredPackName = desc.CoveredPacks.Get(0).PackName;
@@ -52,42 +45,30 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 		return new DfsPackFileMidxNPacks(cache, desc, requiredPacks, @base);
 	}
 
-	/*
-	 * Default constructor
-	 *
-	 * @param cache
-	 *            dfs block cache
-	 * @param desc
-	 *            midx pack description
-	 */
+	/// <summary>Default constructor</summary>
+	/// <param name="cache">dfs block cache</param>
+	/// <param name="desc">midx pack description</param>
 	protected internal DfsPackFileMidx(DfsBlockCache cache, DfsPackDescription desc) : base(cache, desc) {
 	}
 
-	/*
-	 * Base of this multipack index
-	 * <p>
-	 * If this midx is part of a chain, this is its parent
-	 *
-	 * @return the base of this multipack index
-	 */
+	/// <summary>Base of this multipack index</summary>
+	/// <value>the base of this multipack index</value>
+	/// <remarks>If this midx is part of a chain, this is its parent</remarks>
 	public abstract DfsPackFileMidx MultipackIndexBase { get; }
 
-	/*
-	 * Packs indexed by this multipack index (base NOT included) in midx order.
-	 *
-	 * @return packs indexed by this multipack index in the order used inside
-	 *         the midx.
-	 */
+	/// <summary>Packs indexed by this multipack index (base NOT included) in midx order.</summary>
+	/// <value>
+	/// packs indexed by this multipack index in the order used inside
+	///         the midx.
+	/// </value>
 	public abstract List<DfsPackFile> CoveredPacks { get; }
 
-	/*
-	 * All packs indexed by this multipack index and its chain
-	 * <p>
-	 * This does not include the inner multipack indexes themselves, only their
-	 * covered packs.
-	 *
-	 * @return packs indexed by this multipack index and its parents.
-	 */
+	/// <summary>All packs indexed by this multipack index and its chain</summary>
+	/// <value>packs indexed by this multipack index and its parents.</value>
+	/// <remarks>
+	/// This does not include the inner multipack indexes themselves, only their
+	/// covered packs.
+	/// </remarks>
 	public virtual List<DfsPackFile> AllCoveredPacks {
 		get {
 			List<DfsPackFile> coveredPacks = new ArrayList<DfsPackFile>(CoveredPacks);
@@ -100,77 +81,61 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 		}
 	}
 
-	/*
-	 * Get the objectId at the corresponding position in the midx chain up to
-	 * this point
-	 * <p>
-	 * In a chain with midx-tip (100 objects) and midx-base (50 objects),
-	 * positions 0-49 belong to the base midx and 50-149 to the tip midx.
-	 *
-	 * @param ctx
-	 *            a reader for the midx data
-	 * @param nthPosition
-	 *            position in midx chain
-	 * @return the objectId
-	 * @throws IOException
-	 *             a problem reading midx bytes
-	 */
+	/// <summary>
+	/// Get the objectId at the corresponding position in the midx chain up to
+	/// this point
+	/// </summary>
+	/// <param name="ctx">a reader for the midx data</param>
+	/// <param name="nthPosition">position in midx chain</param>
+	/// <returns>the objectId</returns>
+	/// <exception cref="System.IO.IOException">a problem reading midx bytes</exception>
+	/// <remarks>
+	/// In a chain with midx-tip (100 objects) and midx-base (50 objects),
+	/// positions 0-49 belong to the base midx and 50-149 to the tip midx.
+	/// </remarks>
 	internal abstract ObjectId GetObjectAt(DfsReader ctx, long nthPosition);
 
-	/*
-	 * Count of objects in this <b>pack</b> (i.e. including, recursively, its
-	 * base)
-	 *
-	 * @param ctx
-	 *            a reader
-	 * @return count of objects in this pack, including its bases
-	 * @throws IOException
-	 *             an error reading a midx in the chain
-	 */
+	/// <summary>
+	/// Count of objects in this pack (i.e. including, recursively, its
+	/// base)
+	/// </summary>
+	/// <param name="ctx">a reader</param>
+	/// <returns>count of objects in this pack, including its bases</returns>
+	/// <exception cref="System.IO.IOException">an error reading a midx in the chain</exception>
 	protected internal virtual int GetObjectCount(DfsReader ctx) {
 		return (int)PackDescription.ObjectCount;
 	}
 
-	/*
-	 * Return checksum of the midx
-	 *
-	 * @param ctx
-	 *            a reader
-	 * @return checksum of the midx
-	 * @throws IOException
-	 *             an error reading the file
-	 */
+	/// <summary>Return checksum of the midx</summary>
+	/// <param name="ctx">a reader</param>
+	/// <returns>checksum of the midx</returns>
+	/// <exception cref="System.IO.IOException">an error reading the file</exception>
 	protected internal abstract byte[] GetChecksum(DfsReader ctx);
 
-	/*
-	 * Get a midx iterator over the contents of *this* midx, without the base.
-	 *
-	 * @param ctx
-	 *            a ready
-	 * @return an iterator over the objects in this midx in sha1 order
-	 * @throws IOException
-	 *             an error loading the underlying data
-	 */
+	/// <summary>Get a midx iterator over the contents of *this* midx, without the base.</summary>
+	/// <param name="ctx">a ready</param>
+	/// <returns>an iterator over the objects in this midx in sha1 order</returns>
+	/// <exception cref="System.IO.IOException">an error loading the underlying data</exception>
 	protected internal abstract MultiPackIndex.MidxIterator LocalIterator(DfsReader ctx);
 
 	public sealed override PackIndex GetPackIndex(DfsReader ctx) {
 		return new DfsPackFileMidx.MidxPackIndex(this, ctx);
 	}
 
-	/*
-	 * Return all objects in this midx (not recursively) as ObjectToPack
-	 * instances (oid, offset, type). Ordered by sha1.
-	 * <p>
-	 * ObjectToPack is the preferred format for the bitmap builder. This can
-	 * probably be optimized.
-	 *
-	 * @param ctx
-	 *            a reader
-	 * @return list of objects in this midx (NOT in its chain) with offset and
-	 *         type
-	 * @throws IOException
-	 *             an error reading the midx
-	 */
+	/// <summary>
+	/// Return all objects in this midx (not recursively) as ObjectToPack
+	/// instances (oid, offset, type). Ordered by sha1.
+	/// </summary>
+	/// <param name="ctx">a reader</param>
+	/// <returns>
+	/// list of objects in this midx (NOT in its chain) with offset and
+	///         type
+	/// </returns>
+	/// <exception cref="System.IO.IOException">an error reading the midx</exception>
+	/// <remarks>
+	/// ObjectToPack is the preferred format for the bitmap builder. This can
+	/// probably be optimized.
+	/// </remarks>
 	public abstract List<ObjectToPack> GetLocalObjects(DfsReader ctx);
 
 	public abstract override PackReverseIndex GetReverseIdx(DfsReader ctx);
@@ -255,46 +220,34 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 		return new DfsBlockMidx(location.Pack.GetOrLoadBlock(location.PackOffset, ctx), location.PackStart);
 	}
 
-	/*
-	 * Get the object calculator of this midx
-	 *
-	 * @return an offset calculator for this midx (including its chain)
-	 */
+	/// <summary>Get the object calculator of this midx</summary>
+	/// <value>an offset calculator for this midx (including its chain)</value>
 	protected internal abstract DfsPackFileMidx.VOffsetCalculator OffsetCalculator { get; }
 
-	/*
-	 * Translates from midx-offset (considering all packs concatenated in midx
-	 * order) to (pack, offset) pair. This covers the whole midx chain.
-	 *
-	 * @implNote implementations take care of the encoding and chaining offset
-	 *           calculators.
-	 */
+	/// <summary>
+	/// Translates from midx-offset (considering all packs concatenated in midx
+	/// order) to (pack, offset) pair. This covers the whole midx chain.
+	/// </summary>
 	protected internal interface VOffsetCalculator {
-		/*
-		 * Return the pair of pack and offset from a midx offset
-		 *
-		 * @param voffset
-		 *            an offset in the midx chain
-		 * @return the corresponding pack and offset pair
-		 */
+		/// <summary>Return the pair of pack and offset from a midx offset</summary>
+		/// <param name="voffset">an offset in the midx chain</param>
+		/// <returns>the corresponding pack and offset pair</returns>
 		DfsPackFileMidx.DfsPackOffset Decode(long voffset);
 
-		/*
-		 * Max offset for this DfsPackFileMidx
-		 *
-		 * @return max offset for this pack (including its parents)
-		 */
+		/// <summary>Max offset for this DfsPackFileMidx</summary>
+		/// <value>max offset for this pack (including its parents)</value>
 		long MaxOffset { get; }
 	}
 
-	/*
-	 * Data object that keeps a location readable as midx-offset or as
-	 * (pack/offset).
-	 * <p>
-	 * midx-offset is the offset considering the concatenation of all covered
-	 * packs in midx order. Only in the first pack of the base of the midx
-	 * chain, the pack offsets match the midx offsets.
-	 */
+	/// <summary>
+	/// Data object that keeps a location readable as midx-offset or as
+	/// (pack/offset).
+	/// </summary>
+	/// <remarks>
+	/// midx-offset is the offset considering the concatenation of all covered
+	/// packs in midx order. Only in the first pack of the base of the midx
+	/// chain, the pack offsets match the midx offsets.
+	/// </remarks>
 	protected internal sealed class DfsPackOffset {
 		internal DfsPackFile pack;
 
@@ -302,17 +255,11 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 
 		internal long midxOffset;
 
-		/*
-		 * Set a location in this instance
-		 *
-		 * @param pack
-		 *            the pack that contains the object
-		 * @param packStart
-		 *            midx-offset where the pack starts
-		 * @param midxOffset
-		 *            midx-offset
-		 * @return an instance with this data
-		 */
+		/// <summary>Set a location in this instance</summary>
+		/// <param name="pack">the pack that contains the object</param>
+		/// <param name="packStart">midx-offset where the pack starts</param>
+		/// <param name="midxOffset">midx-offset</param>
+		/// <returns>an instance with this data</returns>
 		internal DfsPackFileMidx.DfsPackOffset SetValues(DfsPackFile pack, long packStart, long midxOffset) {
 			this.pack = pack;
 			this.packStart = packStart;
@@ -320,41 +267,31 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 			return this;
 		}
 
-		/*
-		 * Set only the midx-offset
-		 *
-		 * @param midxOffset
-		 *            offset in the midx
-		 * @return and updated DfsPackOffset instance
-		 */
+		/// <summary>Set only the midx-offset</summary>
+		/// <param name="midxOffset">offset in the midx</param>
+		/// <returns>and updated DfsPackOffset instance</returns>
 		internal DfsPackFileMidx.DfsPackOffset SetMidxOffset(long midxOffset) {
 			this.midxOffset = midxOffset;
 			return this;
 		}
 
-		/*
-		 * The pack containing the object
-		 *
-		 * @return the pack
-		 */
+		/// <summary>The pack containing the object</summary>
+		/// <value>the pack</value>
 		internal DfsPackFile Pack => pack;
 
-		/*
-		 * Where the pack starts in the total midx concat of packs
-		 * <p>
-		 * After loading a block, callers will use "midx-offsets" to refer to
-		 * positions. We need this to bring the value to the block.
-		 *
-		 * @return offset where the pack starts, when all packs are concatenated
-		 *         in midx order.
-		 */
+		/// <summary>Where the pack starts in the total midx concat of packs</summary>
+		/// <value>
+		/// offset where the pack starts, when all packs are concatenated
+		///         in midx order.
+		/// </value>
+		/// <remarks>
+		/// After loading a block, callers will use "midx-offsets" to refer to
+		/// positions. We need this to bring the value to the block.
+		/// </remarks>
 		internal long PackStart => packStart;
 
-		/*
-		 * Offset inside the pack (regular offset)
-		 *
-		 * @return offset inside the pack
-		 */
+		/// <summary>Offset inside the pack (regular offset)</summary>
+		/// <value>offset inside the pack</value>
 		internal long PackOffset => midxOffset - packStart;
 	}
 

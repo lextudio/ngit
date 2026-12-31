@@ -12,22 +12,14 @@ namespace NGit.Util.Io;
 using Sharpen;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * An alternative PrintWriter that doesn't catch exceptions.
- *
- * @since 2.2
- */
+/// <summary>An alternative PrintWriter that doesn't catch exceptions.</summary>
 public class ThrowingPrintWriter : Writer {
 	private readonly Writer @out;
 
 	private readonly string LF;
 
-	/*
-	 * Construct a JGitPrintWriter
-	 *
-	 * @param out
-	 *            the underlying {@link java.io.Writer}
-	 */
+	/// <summary>Construct a JGitPrintWriter</summary>
+	/// <param name="out">the underlying <c>java.io.Writer</c></param>
 	public ThrowingPrintWriter(Writer @out) {
 		this.@out = @out;
 		LF = SystemReader.GetInstance().GetProperty("line.separator");
@@ -46,99 +38,61 @@ public class ThrowingPrintWriter : Writer {
 		@out.Close();
 	}
 
-	/*
-	 * Print a string and terminate with a line feed.
-	 *
-	 * @param s
-	 *            a {@link java.lang.String} object.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Print a string and terminate with a line feed.</summary>
+	/// <param name="s">a <c>java.lang.String</c> object.</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void Println(string s) {
 		Print(s + LF);
 	}
 
-	/*
-	 * Print a platform dependent new line
-	 *
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Print a platform dependent new line</summary>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void Println() {
 		Print(LF);
 	}
 
-	/*
-	 * Print a char
-	 *
-	 * @param value
-	 *            a char.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Print a char</summary>
+	/// <param name="value">a char.</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void Print(char value) {
 		Print(Strings.ValueOf(value));
 	}
 
-	/*
-	 * Print an int as string
-	 *
-	 * @param value
-	 *            an int.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Print an int as string</summary>
+	/// <param name="value">an int.</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void Print(int value) {
 		Print(Strings.ValueOf(value));
 	}
 
-	/*
-	 * Print a long as string
-	 *
-	 * @param value
-	 *            a long.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Print a long as string</summary>
+	/// <param name="value">a long.</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void Print(long value) {
 		Print(Strings.ValueOf(value));
 	}
 
-	/*
-	 * Print a short as string
-	 *
-	 * @param value
-	 *            a short.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Print a short as string</summary>
+	/// <param name="value">a short.</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void Print(short value) {
 		Print(Strings.ValueOf(value));
 	}
 
-	/*
-	 * Print a formatted message according to
-	 * {@link java.lang.String#format(String, Object...)}.
-	 *
-	 * @param fmt
-	 *            a {@link java.lang.String} object.
-	 * @param args
-	 *            objects.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Print a formatted message according to
+	/// <c>java.lang.String.format(String, Object...)</c>.
+	/// </summary>
+	/// <param name="fmt">a <c>java.lang.String</c> object.</param>
+	/// <param name="args">objects.</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void Format(string fmt, params object[] args) {
 		Print(Strings.Format(fmt, args));
 	}
 
-	/*
-	 * Print an object's toString representations
-	 *
-	 * @param any
-	 *            an object.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Print an object's toString representations</summary>
+	/// <param name="any">an object.</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void Print(object any) {
 		@out.Write(Strings.ValueOf(any));
 	}

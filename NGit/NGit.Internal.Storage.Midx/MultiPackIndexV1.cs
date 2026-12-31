@@ -17,11 +17,8 @@ using MutableObjectId = NGit.MutableObjectId;
 using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Support for the MultiPackIndex v1 format.
- *
- * @see MultiPackIndex
- */
+/// <summary>Support for the MultiPackIndex v1 format.</summary>
+/// <seealso cref="MultiPackIndex"/>
 internal class MultiPackIndexV1 : MultiPackIndex {
 	private readonly MultiPackIndexV1.OidLookup idx;
 
@@ -98,9 +95,7 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 		return array == null ? 0 : array.Length;
 	}
 
-	/*
-	 * Wraps the small and large offset chunks (if exists), to lookup offsets.
-	 */
+	/// <summary>Wraps the small and large offset chunks (if exists), to lookup offsets.</summary>
 	internal class OffsetLookup {
 		internal const int OBJECT_OFFSETS_DATA_WIDTH = 8;
 
@@ -112,14 +107,9 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 
 		internal readonly byte[] largeOffsets;
 
-		/*
-		 * Initialize the ObjectOffsets.
-		 *
-		 * @param offsets
-		 *            content of ObjectOffset Chunk.
-		 * @param largeOffsets
-		 *            content of largo offsets chunks (can be null).
-		 */
+		/// <summary>Initialize the ObjectOffsets.</summary>
+		/// <param name="offsets">content of ObjectOffset Chunk.</param>
+		/// <param name="largeOffsets">content of largo offsets chunks (can be null).</param>
 		internal OffsetLookup(byte[] offsets, byte[] largeOffsets) {
 			this.offsets = offsets;
 			this.largeOffsets = largeOffsets;
@@ -143,14 +133,9 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 			return offset;
 		}
 
-		/*
-		 * Get the metadata of a commit。
-		 *
-		 * @param position
-		 *            the position in the multi-pack-index of the object.
-		 * @param result
-		 *            an instance of PackOffset to populate with the result.
-		 */
+		/// <summary>Get the metadata of a commit。</summary>
+		/// <param name="position">the position in the multi-pack-index of the object.</param>
+		/// <param name="result">an instance of PackOffset to populate with the result.</param>
 		internal virtual void GetObjectOffset(int position, MultiPackIndex.PackOffset result) {
 			result.SetValues(GetPackId(position), GetOffset(position));
 		}
@@ -181,12 +166,12 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 		return table;
 	}
 
-	/*
-	 * Combines the fanout and oid list chunks, to lookup Oids with an efficient
-	 * binary search. OIDs are partitioned into 256 buckets by their first byte
-	 * to support more than {@code Integer.MAX_VALUE / hashLength} objects
-	 * without overflowing a single {@code byte[]} array.
-	 */
+	/// <summary>
+	/// Combines the fanout and oid list chunks, to lookup Oids with an efficient
+	/// binary search. OIDs are partitioned into 256 buckets by their first byte
+	/// to support more than <c>Integer.MAX_VALUE / hashLength</c> objects
+	/// without overflowing a single <c>byte[]</c> array.
+	/// </summary>
 	internal class OidLookup {
 		internal const int FANOUT = 256;
 
@@ -202,15 +187,15 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 			this.oidBuckets = oidBuckets;
 		}
 
-		/*
-		 * Find the position in the MultiPackIndex file of the specified id.
-		 *
-		 * @param id
-		 *            the id for which the multi-pack-index position will be
-		 *            found.
-		 * @return the MultiPackIndex position or -1 if the object was not
-		 *         found.
-		 */
+		/// <summary>Find the position in the MultiPackIndex file of the specified id.</summary>
+		/// <param name="id">
+		/// the id for which the multi-pack-index position will be
+		///            found.
+		/// </param>
+		/// <returns>
+		/// the MultiPackIndex position or -1 if the object was not
+		///         found.
+		/// </returns>
 		internal virtual int FindMultiPackIndexPosition(AnyObjectId id) {
 			int levelOne = id.FirstByte;
 			int bucketStart = levelOne == 0 ? 0 : fanoutTable[levelOne - 1];
@@ -324,9 +309,7 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 		}
 	}
 
-	/*
-	 * Iterates over a single midx
-	 */
+	/// <summary>Iterates over a single midx</summary>
 	internal class LocalMidxIterator : MultiPackIndex.MidxIterator {
 		internal readonly MultiPackIndexV1 midx;
 
@@ -334,12 +317,8 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 
 		internal readonly MultiPackIndex.MutableEntry entry;
 
-		/*
-		 * Iterator over a single idx (ignoring the bse)
-		 *
-		 * @param midx
-		 *            the midx to iterate
-		 */
+		/// <summary>Iterator over a single idx (ignoring the bse)</summary>
+		/// <param name="midx">the midx to iterate</param>
 		internal LocalMidxIterator(MultiPackIndexV1 midx) {
 			this.midx = midx;
 			this.entry = new MultiPackIndex.MutableEntry();

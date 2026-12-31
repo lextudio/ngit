@@ -11,9 +11,7 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * Active network client of {@link org.eclipse.jgit.transport.Daemon}.
- */
+/// <summary>Active network client of <see cref="Daemon"/>.</summary>
 public class DaemonClient {
 	private readonly global::NGit.Transport.Daemon daemon;
 
@@ -31,32 +29,20 @@ public class DaemonClient {
 		peer = ia;
 	}
 
-	/*
-	 * Get the daemon which spawned this client.
-	 *
-	 * @return the daemon which spawned this client.
-	 */
+	/// <summary>Get the daemon which spawned this client.</summary>
+	/// <value>the daemon which spawned this client.</value>
 	public virtual global::NGit.Transport.Daemon Daemon => daemon;
 
-	/*
-	 * Get Internet address of the remote client.
-	 *
-	 * @return Internet address of the remote client.
-	 */
+	/// <summary>Get Internet address of the remote client.</summary>
+	/// <value>Internet address of the remote client.</value>
 	public virtual InetAddress RemoteAddress => peer;
 
-	/*
-	 * Get input stream to read from the connected client.
-	 *
-	 * @return input stream to read from the connected client.
-	 */
+	/// <summary>Get input stream to read from the connected client.</summary>
+	/// <value>input stream to read from the connected client.</value>
 	public virtual global::Sharpen.InputStream InputStream => rawIn;
 
-	/*
-	 * Get output stream to send data to the connected client.
-	 *
-	 * @return output stream to send data to the connected client.
-	 */
+	/// <summary>Get output stream to send data to the connected client.</summary>
+	/// <value>output stream to send data to the connected client.</value>
 	public virtual global::Sharpen.OutputStream OutputStream => rawOut;
 
 	internal virtual void Execute(Socket sock) {

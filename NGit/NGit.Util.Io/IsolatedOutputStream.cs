@@ -12,20 +12,18 @@ namespace NGit.Util.Io;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * OutputStream isolated from interrupts.
- * <p>
- * Wraps an OutputStream to prevent interrupts during writes from being made
- * visible to that stream instance. This works around buggy or difficult
- * OutputStream implementations that cannot gracefully handle an interrupt
- * during write.
- * <p>
- * Every write (or flush) requires a context switch to another thread. Callers
- * should wrap this stream with {@code BufferedOutputStream} using a suitable
- * buffer size to amortize the cost of context switches.
- *
- * @since 4.6
- */
+/// <summary>OutputStream isolated from interrupts.</summary>
+/// <remarks>
+/// <para>
+/// Wraps an OutputStream to prevent interrupts during writes from being made
+/// visible to that stream instance. This works around buggy or difficult
+/// OutputStream implementations that cannot gracefully handle an interrupt
+/// during write.
+/// </para><para>
+/// Every write (or flush) requires a context switch to another thread. Callers
+/// should wrap this stream with <c>BufferedOutputStream</c> using a suitable
+/// buffer size to amortize the cost of context switches.</para>
+/// </remarks>
 public class IsolatedOutputStream : OutputStream {
 	private readonly OutputStream dst;
 
@@ -33,12 +31,8 @@ public class IsolatedOutputStream : OutputStream {
 
 	private Future<object> pending;
 
-	/*
-	 * Wraps an OutputStream.
-	 *
-	 * @param out
-	 *            stream to send all writes to.
-	 */
+	/// <summary>Wraps an OutputStream.</summary>
+	/// <param name="out">stream to send all writes to.</param>
 	public IsolatedOutputStream(OutputStream @out) {
 		dst = @out;
 		copier = new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<Runnable>(1), new IsolatedOutputStream.NamedThreadFactory());

@@ -12,18 +12,10 @@ namespace NGit.Errors;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Thrown when a PackIndex uses an index version not supported by JGit.
- *
- * @since 4.5
- */
+/// <summary>Thrown when a PackIndex uses an index version not supported by JGit.</summary>
 public class UnsupportedPackIndexVersionException : System.IO.IOException {
-	/*
-	 * Construct an exception.
-	 *
-	 * @param version
-	 *            pack index version
-	 */
+	/// <summary>Construct an exception.</summary>
+	/// <param name="version">pack index version</param>
 	public UnsupportedPackIndexVersionException(int version) : base(MessageFormat.Format(JGitText.Get().unsupportedPackIndexVersion, Integer.ValueOf(version))) {
 	}
 }

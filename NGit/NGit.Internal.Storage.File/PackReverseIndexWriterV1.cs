@@ -13,12 +13,11 @@ using Sharpen;
 using IntList = NGit.Util.IntList;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 
-/*
- * Writes reverse index files following the version 1 format.
- * <p>
- * The file format is specified at
- * https://git-scm.com/docs/pack-format#_pack_rev_files_have_the_format.
- */
+/// <summary>Writes reverse index files following the version 1 format.</summary>
+/// <remarks>
+/// The file format is specified at
+/// https://git-scm.com/docs/pack-format#_pack_rev_files_have_the_format.
+/// </remarks>
 internal sealed class PackReverseIndexWriterV1 : PackReverseIndexWriter {
 	private const int DEFAULT_OID_VERSION = PackReverseIndexV1.OID_VERSION_SHA1;
 

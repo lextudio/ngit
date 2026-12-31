@@ -15,56 +15,50 @@ using JGitText = NGit.Internal.JGitText;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ProgressMonitor = NGit.ProgressMonitor;
 
-/*
- * A fully buffered output stream.
- * <p>
- * Subclasses determine the behavior when the in-memory buffer capacity has been
- * exceeded and additional bytes are still being received for output.
- */
+/// <summary>A fully buffered output stream.</summary>
+/// <remarks>
+/// Subclasses determine the behavior when the in-memory buffer capacity has been
+/// exceeded and additional bytes are still being received for output.
+/// </remarks>
 public abstract class TemporaryBuffer : OutputStream {
-	/* Default limit for in-core storage. */
+	/// <summary>Default limit for in-core storage.</summary>
 	protected internal const int DEFAULT_IN_CORE_LIMIT = 1024 * 1024;
 
-	/* Chain of data, if we are still completely in-core; otherwise null. */
+	/// <summary>Chain of data, if we are still completely in-core; otherwise null.</summary>
 	internal ArrayList<TemporaryBuffer.Block> blocks;
 
-	/*
-	 * Maximum number of bytes we will permit storing in memory.
-	 * <p>
-	 * When this limit is reached the data will be shifted to a file on disk,
-	 * preventing the JVM heap from growing out of control.
-	 */
+	/// <summary>Maximum number of bytes we will permit storing in memory.</summary>
+	/// <remarks>
+	/// When this limit is reached the data will be shifted to a file on disk,
+	/// preventing the JVM heap from growing out of control.
+	/// </remarks>
 	private int inCoreLimit;
 
-	/* Initial size of block list. */
+	/// <summary>Initial size of block list.</summary>
 	private int initialBlocks;
 
-	/* If {@link #inCoreLimit} has been reached, remainder goes here. */
+	/// <summary>If <c>inCoreLimit</c> has been reached, remainder goes here.</summary>
 	private OutputStream overflow;
 
 	private bool destroyed;
 
-	/*
-	 * Create a new empty temporary buffer.
-	 *
-	 * @param limit
-	 *            maximum number of bytes to store in memory before entering the
-	 *            overflow output path; also used as the estimated size.
-	 */
+	/// <summary>Create a new empty temporary buffer.</summary>
+	/// <param name="limit">
+	/// maximum number of bytes to store in memory before entering the
+	///            overflow output path; also used as the estimated size.
+	/// </param>
 	protected internal TemporaryBuffer(int limit) : this(limit, limit) {
 	}
 
-	/*
-	 * Create a new empty temporary buffer.
-	 *
-	 * @param estimatedSize
-	 *            estimated size of storage used, to size the initial list of
-	 *            block pointers.
-	 * @param limit
-	 *            maximum number of bytes to store in memory before entering the
-	 *            overflow output path.
-	 * @since 4.0
-	 */
+	/// <summary>Create a new empty temporary buffer.</summary>
+	/// <param name="estimatedSize">
+	/// estimated size of storage used, to size the initial list of
+	///            block pointers.
+	/// </param>
+	/// <param name="limit">
+	/// maximum number of bytes to store in memory before entering the
+	///            overflow output path.
+	/// </param>
 	protected internal TemporaryBuffer(int estimatedSize, int limit) {
 		if (estimatedSize > limit) {
 			throw new System.ArgumentException();
@@ -74,7 +68,7 @@ public abstract class TemporaryBuffer : OutputStream {
 		Reset();
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override void Write(int b) {
 		CheckDestroyed();
 		if (overflow != null) {
@@ -93,7 +87,7 @@ public abstract class TemporaryBuffer : OutputStream {
 		s.buffer[s.count++] = (byte)b;
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override void Write(byte[] b, int off, int len) {
 		CheckDestroyed();
 		if (overflow == null) {
@@ -118,13 +112,11 @@ public abstract class TemporaryBuffer : OutputStream {
 		}
 	}
 
-	/*
-	 * Dumps the entire buffer into the overflow stream, and flushes it.
-	 *
-	 * @throws java.io.IOException
-	 *             the overflow stream cannot be started, or the buffer contents
-	 *             cannot be written to it, or it failed to flush.
-	 */
+	/// <summary>Dumps the entire buffer into the overflow stream, and flushes it.</summary>
+	/// <exception cref="System.IO.IOException">
+	/// the overflow stream cannot be started, or the buffer contents
+	///             cannot be written to it, or it failed to flush.
+	/// </exception>
 	protected internal virtual void DoFlush() {
 		if (overflow == null) {
 			SwitchToOverflow();
@@ -132,15 +124,12 @@ public abstract class TemporaryBuffer : OutputStream {
 		overflow.Flush();
 	}
 
-	/*
-	 * Copy all bytes remaining on the input stream into this buffer.
-	 *
-	 * @param in
-	 *            the stream to read from, until EOF is reached.
-	 * @throws java.io.IOException
-	 *             an error occurred reading from the input stream, or while
-	 *             writing to a local temporary file.
-	 */
+	/// <summary>Copy all bytes remaining on the input stream into this buffer.</summary>
+	/// <param name="in">the stream to read from, until EOF is reached.</param>
+	/// <exception cref="System.IO.IOException">
+	/// an error occurred reading from the input stream, or while
+	///             writing to a local temporary file.
+	/// </exception>
 	public virtual void Copy(InputStream @in) {
 		CheckDestroyed();
 		if (blocks != null) {
@@ -167,13 +156,9 @@ public abstract class TemporaryBuffer : OutputStream {
 		}
 	}
 
-	/*
-	 * Obtain the length (in bytes) of the buffer.
-	 * <p>
-	 * The length is only accurate after {@link #close()} has been invoked.
-	 *
-	 * @return total length of the buffer, in bytes.
-	 */
+	/// <summary>Obtain the length (in bytes) of the buffer.</summary>
+	/// <returns>total length of the buffer, in bytes.</returns>
+	/// <remarks>The length is only accurate after <c>close()</c> has been invoked.</remarks>
 	public virtual long Length() {
 		CheckDestroyedUnchecked();
 		return InCoreLength();
@@ -184,15 +169,10 @@ public abstract class TemporaryBuffer : OutputStream {
 		return ((long)blocks.Size() - 1) * TemporaryBuffer.Block.SZ + last.count;
 	}
 
-	/*
-	 * Convert this buffer's contents into a contiguous byte array.
-	 * <p>
-	 * The buffer is only complete after {@link #close()} has been invoked.
-	 *
-	 * @return the complete byte array; length matches {@link #length()}.
-	 * @throws java.io.IOException
-	 *             an error occurred reading from a local temporary file
-	 */
+	/// <summary>Convert this buffer's contents into a contiguous byte array.</summary>
+	/// <returns>the complete byte array; length matches <see cref="TemporaryBuffer.Length"/>.</returns>
+	/// <exception cref="System.IO.IOException">an error occurred reading from a local temporary file</exception>
+	/// <remarks>The buffer is only complete after <c>close()</c> has been invoked.</remarks>
 	public virtual byte[] ToByteArray() {
 		CheckDestroyed();
 		long len = Length();
@@ -208,16 +188,15 @@ public abstract class TemporaryBuffer : OutputStream {
 		return @out;
 	}
 
-	/*
-	 * Convert first {@code limit} number of bytes of the buffer content to
-	 * String.
-	 *
-	 * @param limit
-	 *            the maximum number of bytes to be converted to String
-	 * @return first {@code limit} number of bytes of the buffer content
-	 *         converted to String.
-	 * @since 5.12
-	 */
+	/// <summary>
+	/// Convert first <c>limit</c> number of bytes of the buffer content to
+	/// String.
+	/// </summary>
+	/// <param name="limit">the maximum number of bytes to be converted to String</param>
+	/// <returns>
+	/// first <c>limit</c> number of bytes of the buffer content
+	///         converted to String.
+	/// </returns>
 	public virtual string ToString(int limit) {
 		try {
 			return RawParseUtils.Decode(ToByteArray(limit));
@@ -227,19 +206,14 @@ public abstract class TemporaryBuffer : OutputStream {
 		}
 	}
 
-	/*
-	 * Convert this buffer's contents into a contiguous byte array. If this size
-	 * of the buffer exceeds the limit only return the first {@code limit} bytes
-	 * <p>
-	 * The buffer is only complete after {@link #close()} has been invoked.
-	 *
-	 * @param limit
-	 *            the maximum number of bytes to be returned
-	 * @return the byte array limited to {@code limit} bytes.
-	 * @throws java.io.IOException
-	 *             an error occurred reading from a local temporary file
-	 * @since 4.2
-	 */
+	/// <summary>
+	/// Convert this buffer's contents into a contiguous byte array. If this size
+	/// of the buffer exceeds the limit only return the first <c>limit</c> bytes
+	/// </summary>
+	/// <param name="limit">the maximum number of bytes to be returned</param>
+	/// <returns>the byte array limited to <c>limit</c> bytes.</returns>
+	/// <exception cref="System.IO.IOException">an error occurred reading from a local temporary file</exception>
+	/// <remarks>The buffer is only complete after <c>close()</c> has been invoked.</remarks>
 	public virtual byte[] ToByteArray(int limit) {
 		CheckDestroyed();
 		long len = JavaMath.Min(Length(), limit);
@@ -260,22 +234,21 @@ public abstract class TemporaryBuffer : OutputStream {
 		return @out;
 	}
 
-	/*
-	 * Send this buffer to an output stream.
-	 * <p>
-	 * This method may only be invoked after {@link #close()} has completed
-	 * normally, to ensure all data is completely transferred.
-	 *
-	 * @param os
-	 *            stream to send this buffer's complete content to.
-	 * @param pm
-	 *            if not null progress updates are sent here. Caller should
-	 *            initialize the task and the number of work units to <code>
-	 *            {@link #length()}/1024</code>.
-	 * @throws java.io.IOException
-	 *             an error occurred reading from a temporary file on the local
-	 *             system, or writing to the output stream.
-	 */
+	/// <summary>Send this buffer to an output stream.</summary>
+	/// <param name="os">stream to send this buffer's complete content to.</param>
+	/// <param name="pm">
+	/// if not null progress updates are sent here. Caller should
+	///            initialize the task and the number of work units to <c>
+	///            length()/1024</c>.
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// an error occurred reading from a temporary file on the local
+	///             system, or writing to the output stream.
+	/// </exception>
+	/// <remarks>
+	/// This method may only be invoked after <c>close()</c> has completed
+	/// normally, to ensure all data is completely transferred.
+	/// </remarks>
 	public virtual void WriteTo(OutputStream os, ProgressMonitor pm) {
 		CheckDestroyed();
 		if (pm == null) {
@@ -287,17 +260,16 @@ public abstract class TemporaryBuffer : OutputStream {
 		}
 	}
 
-	/*
-	 * Open an input stream to read from the buffered data.
-	 * <p>
-	 * This method may only be invoked after {@link #close()} has completed
-	 * normally, to ensure all data is completely transferred.
-	 *
-	 * @return a stream to read from the buffer. The caller must close the
-	 *         stream when it is no longer useful.
-	 * @throws java.io.IOException
-	 *             an error occurred opening the temporary file.
-	 */
+	/// <summary>Open an input stream to read from the buffered data.</summary>
+	/// <returns>
+	/// a stream to read from the buffer. The caller must close the
+	///         stream when it is no longer useful.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">an error occurred opening the temporary file.</exception>
+	/// <remarks>
+	/// This method may only be invoked after <c>close()</c> has completed
+	/// normally, to ensure all data is completely transferred.
+	/// </remarks>
 	public virtual InputStream OpenInputStream() {
 		CheckDestroyed();
 		return new TemporaryBuffer.BlockInputStream(this);
@@ -316,24 +288,21 @@ public abstract class TemporaryBuffer : OutputStream {
 		internal readonly TemporaryBuffer outer_;
 	}
 
-	/*
-	 * Same as {@link #openInputStream()} but handling destruction of any
-	 * associated resources automatically when closing the returned stream.
-	 *
-	 * @return an InputStream which will automatically destroy any associated
-	 *         temporary file on {@link #close()}
-	 * @throws IOException
-	 *             in case of an error.
-	 * @since 4.11
-	 */
+	/// <summary>
+	/// Same as <see cref="TemporaryBuffer.OpenInputStream"/> but handling destruction of any
+	/// associated resources automatically when closing the returned stream.
+	/// </summary>
+	/// <returns>
+	/// an InputStream which will automatically destroy any associated
+	///         temporary file on <c>close()</c>
+	/// </returns>
+	/// <exception cref="System.IO.IOException">in case of an error.</exception>
 	public virtual InputStream OpenInputStreamWithAutoDestroy() {
 		CheckDestroyed();
 		return new BlockInputStream_1(this, this);
 	}
 
-	/*
-	 * Reset this buffer for reuse, purging all buffered content.
-	 */
+	/// <summary>Reset this buffer for reuse, purging all buffered content.</summary>
 	public virtual void Reset() {
 		if (destroyed) {
 			return;
@@ -348,14 +317,12 @@ public abstract class TemporaryBuffer : OutputStream {
 		blocks.Add(new TemporaryBuffer.Block(JavaMath.Min(inCoreLimit, TemporaryBuffer.Block.SZ)));
 	}
 
-	/*
-	 * Open the overflow output stream, so the remaining output can be stored.
-	 *
-	 * @return the output stream to receive the buffered content, followed by
-	 *         the remaining output.
-	 * @throws java.io.IOException
-	 *             the buffer cannot create the overflow stream.
-	 */
+	/// <summary>Open the overflow output stream, so the remaining output can be stored.</summary>
+	/// <returns>
+	/// the output stream to receive the buffered content, followed by
+	///         the remaining output.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the buffer cannot create the overflow stream.</exception>
 	protected internal abstract OutputStream Overflow();
 
 	private TemporaryBuffer.Block Last() {
@@ -388,9 +355,7 @@ public abstract class TemporaryBuffer : OutputStream {
 		CloseOverflow();
 	}
 
-	/*
-	 * Clear this buffer so it has no data, and cannot be used again.
-	 */
+	/// <summary>Clear this buffer so it has no data, and cannot be used again.</summary>
 	public virtual void Destroy() {
 		destroyed = true;
 		blocks = null;
@@ -423,53 +388,49 @@ public abstract class TemporaryBuffer : OutputStream {
 		}
 	}
 
-	/*
-	 * A fully buffered output stream using local disk storage for large data.
-	 * <p>
-	 * Initially this output stream buffers to memory and is therefore similar
-	 * to ByteArrayOutputStream, but it shifts to using an on disk temporary
-	 * file if the output gets too large.
-	 * <p>
-	 * The content of this buffered stream may be sent to another OutputStream
-	 * only after this stream has been properly closed by {@link #close()}.
-	 */
+	/// <summary>A fully buffered output stream using local disk storage for large data.</summary>
+	/// <remarks>
+	/// <para>
+	/// Initially this output stream buffers to memory and is therefore similar
+	/// to ByteArrayOutputStream, but it shifts to using an on disk temporary
+	/// file if the output gets too large.
+	/// </para><para>
+	/// The content of this buffered stream may be sent to another OutputStream
+	/// only after this stream has been properly closed by <c>close()</c>.</para>
+	/// </remarks>
 	public class LocalFile : TemporaryBuffer {
-		/* Directory to store the temporary file under. */
+		/// <summary>Directory to store the temporary file under.</summary>
 		internal readonly File directory;
 
-		/*
-		 * Location of our temporary file if we are on disk; otherwise null.
-		 * <p>
-		 * If we exceeded the {@link #inCoreLimit} we nulled out {@link #blocks}
-		 * and created this file instead. All output goes here through
-		 * {@link #overflow}.
-		 */
+		/// <summary>Location of our temporary file if we are on disk; otherwise null.</summary>
+		/// <remarks>
+		/// If we exceeded the <c>inCoreLimit</c> we nulled out <c>blocks</c>
+		/// and created this file instead. All output goes here through
+		/// <c>overflow</c>.
+		/// </remarks>
 		internal File onDiskFile;
 
-		/*
-		 * Create a new temporary buffer, limiting memory usage.
-		 *
-		 * @param directory
-		 *            if the buffer has to spill over into a temporary file, the
-		 *            directory where the file should be saved. If null the
-		 *            system default temporary directory (for example /tmp) will
-		 *            be used instead.
-		 */
+		/// <summary>Create a new temporary buffer, limiting memory usage.</summary>
+		/// <param name="directory">
+		/// if the buffer has to spill over into a temporary file, the
+		///            directory where the file should be saved. If null the
+		///            system default temporary directory (for example /tmp) will
+		///            be used instead.
+		/// </param>
 		public LocalFile(File directory) : this(directory, DEFAULT_IN_CORE_LIMIT) {
 		}
 
-		/*
-		 * Create a new temporary buffer, limiting memory usage.
-		 *
-		 * @param directory
-		 *            if the buffer has to spill over into a temporary file, the
-		 *            directory where the file should be saved. If null the
-		 *            system default temporary directory (for example /tmp) will
-		 *            be used instead.
-		 * @param inCoreLimit
-		 *            maximum number of bytes to store in memory. Storage beyond
-		 *            this limit will use the local file.
-		 */
+		/// <summary>Create a new temporary buffer, limiting memory usage.</summary>
+		/// <param name="directory">
+		/// if the buffer has to spill over into a temporary file, the
+		///            directory where the file should be saved. If null the
+		///            system default temporary directory (for example /tmp) will
+		///            be used instead.
+		/// </param>
+		/// <param name="inCoreLimit">
+		/// maximum number of bytes to store in memory. Storage beyond
+		///            this limit will use the local file.
+		/// </param>
 		public LocalFile(File directory, int inCoreLimit) : base(inCoreLimit) {
 			this.directory = directory;
 		}
@@ -588,36 +549,31 @@ public abstract class TemporaryBuffer : OutputStream {
 		}
 	}
 
-	/*
-	 * A temporary buffer that will never exceed its in-memory limit.
-	 * <p>
-	 * If the in-memory limit is reached an IOException is thrown, rather than
-	 * attempting to spool to local disk.
-	 */
+	/// <summary>A temporary buffer that will never exceed its in-memory limit.</summary>
+	/// <remarks>
+	/// If the in-memory limit is reached an IOException is thrown, rather than
+	/// attempting to spool to local disk.
+	/// </remarks>
 	public class Heap : TemporaryBuffer {
-		/*
-		 * Create a new heap buffer with a maximum storage limit.
-		 *
-		 * @param limit
-		 *            maximum number of bytes that can be stored in this buffer;
-		 *            also used as the estimated size. Storing beyond this many
-		 *            will cause an IOException to be thrown during write.
-		 */
+		/// <summary>Create a new heap buffer with a maximum storage limit.</summary>
+		/// <param name="limit">
+		/// maximum number of bytes that can be stored in this buffer;
+		///            also used as the estimated size. Storing beyond this many
+		///            will cause an IOException to be thrown during write.
+		/// </param>
 		public Heap(int limit) : base(limit) {
 		}
 
-		/*
-		 * Create a new heap buffer with a maximum storage limit.
-		 *
-		 * @param estimatedSize
-		 *            estimated size of storage used, to size the initial list of
-		 *            block pointers.
-		 * @param limit
-		 *            maximum number of bytes that can be stored in this buffer.
-		 *            Storing beyond this many will cause an IOException to be
-		 *            thrown during write.
-		 * @since 4.0
-		 */
+		/// <summary>Create a new heap buffer with a maximum storage limit.</summary>
+		/// <param name="estimatedSize">
+		/// estimated size of storage used, to size the initial list of
+		///            block pointers.
+		/// </param>
+		/// <param name="limit">
+		/// maximum number of bytes that can be stored in this buffer.
+		///            Storing beyond this many will cause an IOException to be
+		///            thrown during write.
+		/// </param>
 		public Heap(int estimatedSize, int limit) : base(estimatedSize, limit) {
 		}
 

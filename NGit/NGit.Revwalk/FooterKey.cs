@@ -12,19 +12,17 @@ namespace NGit.Revwalk;
 using Sharpen;
 using Constants = NGit.Constants;
 
-/*
- * Case insensitive key for a {@link org.eclipse.jgit.revwalk.FooterLine}.
- */
+/// <summary>Case insensitive key for a <see cref="FooterLine"/>.</summary>
 public sealed class FooterKey {
-	/* Standard {@code Signed-off-by} */
+	/// <summary>Standard <c>Signed-off-by</c></summary>
 	public static readonly FooterKey SIGNED_OFF_BY = new FooterKey("Signed-off-by");
 
 	//$NON-NLS-1$
-	/* Standard {@code Acked-by} */
+	/// <summary>Standard <c>Acked-by</c></summary>
 	public static readonly FooterKey ACKED_BY = new FooterKey("Acked-by");
 
 	//$NON-NLS-1$
-	/* Standard {@code CC} */
+	/// <summary>Standard <c>CC</c></summary>
 	public static readonly FooterKey CC = new FooterKey("CC");
 
 	//$NON-NLS-1$
@@ -32,22 +30,15 @@ public sealed class FooterKey {
 
 	internal readonly byte[] raw;
 
-	/*
-	 * Create a key for a specific footer line.
-	 *
-	 * @param keyName
-	 *            name of the footer line.
-	 */
+	/// <summary>Create a key for a specific footer line.</summary>
+	/// <param name="keyName">name of the footer line.</param>
 	public FooterKey(string keyName) {
 		name = keyName;
 		raw = Constants.Encode(keyName.ToLowerCase(Locale.ROOT));
 	}
 
-	/*
-	 * Get name of this footer line.
-	 *
-	 * @return name of this footer line.
-	 */
+	/// <summary>Get name of this footer line.</summary>
+	/// <value>name of this footer line.</value>
 	public string Name => name;
 
 	public override string ToString() {

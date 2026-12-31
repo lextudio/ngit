@@ -19,12 +19,11 @@ using ObjectId = NGit.ObjectId;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using PackMismatchException = NGit.Errors.PackMismatchException;
 
-/*
- * Reverse index for forward pack index which is parsed from a version 1 file.
- * <p>
- * The file format is specified at
- * https://git-scm.com/docs/pack-format#_pack_rev_files_have_the_format.
- */
+/// <summary>Reverse index for forward pack index which is parsed from a version 1 file.</summary>
+/// <remarks>
+/// The file format is specified at
+/// https://git-scm.com/docs/pack-format#_pack_rev_files_have_the_format.
+/// </remarks>
 internal sealed class PackReverseIndexV1 : PackReverseIndex {
 	internal const int OID_VERSION_SHA1 = 1;
 
@@ -36,12 +35,12 @@ internal sealed class PackReverseIndexV1 : PackReverseIndex {
 
 	private readonly DataInput dataIn;
 
-	/*
-	 * A lazy supplier for the corresponding PackIndex. The PackIndex is not
-	 * needed during instantiation and parsing, only later when querying the
-	 * reverse index. Allow lazy loading so that the parsing of the forward and
-	 * reverse indices could happen in parallel.
-	 */
+	/// <summary>
+	/// A lazy supplier for the corresponding PackIndex. The PackIndex is not
+	/// needed during instantiation and parsing, only later when querying the
+	/// reverse index. Allow lazy loading so that the parsing of the forward and
+	/// reverse indices could happen in parallel.
+	/// </summary>
 	private readonly PackBitmapIndex.SupplierWithIOException<global::NGit.Internal.Storage.File.PackIndex> packIndexSupplier;
 
 	private int objectCount;

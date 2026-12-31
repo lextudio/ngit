@@ -12,16 +12,12 @@ namespace NGit.Transport.Sshd;
 using Sharpen;
 using CredentialsProvider = NGit.Transport.CredentialsProvider;
 
-/*
- * Maintains a static singleton instance of a factory to create a
- * {@link KeyPasswordProvider} from a {@link CredentialsProvider}.
- *
- * @since 7.1
- */
+/// <summary>
+/// Maintains a static singleton instance of a factory to create a
+/// <see cref="KeyPasswordProvider"/> from a <see cref="CredentialsProvider"/>.
+/// </summary>
 public sealed class KeyPasswordProviderFactory {
-	/*
-	 * Creates a {@link KeyPasswordProvider} from a {@link CredentialsProvider}.
-	 */
+	/// <summary>Creates a <see cref="KeyPasswordProvider"/> from a <see cref="CredentialsProvider"/>.</summary>
 	public interface KeyPasswordProviderCreator : Function<CredentialsProvider, KeyPasswordProvider> {
 	}
 
@@ -39,22 +35,17 @@ public sealed class KeyPasswordProviderFactory {
 		// No instantiation
 	}
 
-	/*
-	 * Retrieves the currently set {@link KeyPasswordProviderCreator}.
-	 *
-	 * @return the {@link KeyPasswordProviderCreator}
-	 */
+	/// <summary>
+	/// Retrieves the currently set <see cref="KeyPasswordProviderFactory.KeyPasswordProviderCreator"/>.
+	/// </summary>
+	/// <returns>the <see cref="KeyPasswordProviderFactory.KeyPasswordProviderCreator"/></returns>
 	public static KeyPasswordProviderFactory.KeyPasswordProviderCreator GetInstance() {
 		return INSTANCE.Get();
 	}
 
-	/*
-	 * Sets a new {@link KeyPasswordProviderCreator}.
-	 *
-	 * @param provider
-	 *            to set; if {@code null}, sets a default provider.
-	 * @return the previously set {@link KeyPasswordProviderCreator}
-	 */
+	/// <summary>Sets a new <see cref="KeyPasswordProviderFactory.KeyPasswordProviderCreator"/>.</summary>
+	/// <param name="provider">to set; if <c>null</c>, sets a default provider.</param>
+	/// <returns>the previously set <see cref="KeyPasswordProviderFactory.KeyPasswordProviderCreator"/></returns>
 	public static KeyPasswordProviderFactory.KeyPasswordProviderCreator SetInstance(KeyPasswordProviderFactory.KeyPasswordProviderCreator provider) {
 		if (provider == null) {
 			return INSTANCE.GetAndSet(DEFAULT);

@@ -14,7 +14,7 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using PackOutputStream = NGit.Internal.Storage.Pack.PackOutputStream;
 
-/* A cached slice of a {@link BlockBasedFile}. */
+/// <summary>A cached slice of a <see cref="BlockBasedFile"/>.</summary>
 public class DfsBlock {
 	internal readonly DfsStreamKey stream;
 

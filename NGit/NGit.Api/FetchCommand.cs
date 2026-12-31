@@ -31,14 +31,12 @@ using TagOpt = NGit.Transport.TagOpt;
 using Transport = NGit.Transport.Transport;
 using TransportException = NGit.Errors.TransportException;
 
-/*
- * A class used to execute a {@code Fetch} command. It has setters for all
- * supported options and arguments of this command and a {@link #call()} method
- * to finally execute the command.
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-fetch.html"
- *      >Git documentation about Fetch</a>
- */
+/// <summary>
+/// A class used to execute a <c>Fetch</c> command. It has setters for all
+/// supported options and arguments of this command and a <c>call()</c> method
+/// to finally execute the command.
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-fetch.html"/>
 public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 	private string remote = Constants.DEFAULT_REMOTE_NAME;
 
@@ -72,19 +70,10 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 
 	private bool unshallow;
 
-	/*
-	 * Callback for status of fetch operation.
-	 *
-	 * @since 4.8
-	 *
-	 */
+	/// <summary>Callback for status of fetch operation.</summary>
 	public interface Callback {
-		/*
-		 * Notify fetching a submodule.
-		 *
-		 * @param name
-		 *            the submodule name.
-		 */
+		/// <summary>Notify fetching a submodule.</summary>
+		/// <param name="name">the submodule name.</param>
 		void FetchingSubmodule(string name);
 	}
 
@@ -94,12 +83,8 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 		}
 	}
 
-	/*
-	 * Constructor for FetchCommand.
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Constructor for FetchCommand.</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	protected internal FetchCommand(global::NGit.Repository repo) : base(repo) {
 		refSpecs = new ArrayList<RefSpec>(3);
 	}
@@ -171,14 +156,12 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 		}
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Execute the {@code fetch} command with all the options and parameters
-	 * collected by the setter methods of this class. Each instance of this
-	 * class should only be used for one invocation of the command (means: one
-	 * call to {@link #call()})
-	 */
+	/// <summary>
+	/// Execute the <c>fetch</c> command with all the options and parameters
+	/// collected by the setter methods of this class. Each instance of this
+	/// class should only be used for one invocation of the command (means: one
+	/// call to <c>call()</c>)
+	/// </summary>
 	public override FetchResult Call() {
 		CheckCallable();
 		try {
@@ -237,82 +220,61 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 		return updated;
 	}
 
-	/*
-	 * Set the mode to be used for recursing into submodules.
-	 *
-	 * @param recurse
-	 *            corresponds to the
-	 *            --recurse-submodules/--no-recurse-submodules options. If
-	 *            {@code null} use the value of the
-	 *            {@code submodule.name.fetchRecurseSubmodules} option
-	 *            configured per submodule. If not specified there, use the
-	 *            value of the {@code fetch.recurseSubmodules} option configured
-	 *            in git config. If not configured in either, "on-demand" is the
-	 *            built-in default.
-	 * @return {@code this}
-	 * @since 4.7
-	 */
+	/// <summary>Set the mode to be used for recursing into submodules.</summary>
+	/// <param name="recurse">
+	/// corresponds to the
+	///            --recurse-submodules/--no-recurse-submodules options. If
+	///            <c>null</c> use the value of the
+	///            <c>submodule.name.fetchRecurseSubmodules</c> option
+	///            configured per submodule. If not specified there, use the
+	///            value of the <c>fetch.recurseSubmodules</c> option configured
+	///            in git config. If not configured in either, "on-demand" is the
+	///            built-in default.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetRecurseSubmodules(SubmoduleConfig.FetchRecurseSubmodulesMode recurse) {
 		CheckCallable();
 		submoduleRecurseMode = recurse;
 		return this;
 	}
 
-	/*
-	 * The remote (uri or name) used for the fetch operation. If no remote is
-	 * set, the default value of <code>Constants.DEFAULT_REMOTE_NAME</code> will
-	 * be used.
-	 *
-	 * @see Constants#DEFAULT_REMOTE_NAME
-	 * @param remote
-	 *            name of a remote
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// The remote (uri or name) used for the fetch operation. If no remote is
+	/// set, the default value of <c>Constants.DEFAULT_REMOTE_NAME</c> will
+	/// be used.
+	/// </summary>
+	/// <seealso cref="Constants.DEFAULT_REMOTE_NAME"/>
+	/// <param name="remote">name of a remote</param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetRemote(string remote) {
 		CheckCallable();
 		this.remote = remote;
 		return this;
 	}
 
-	/*
-	 * Get the remote
-	 *
-	 * @return the remote used for the remote operation
-	 */
+	/// <summary>Get the remote</summary>
+	/// <value>the remote used for the remote operation</value>
 	public virtual string Remote => remote;
 
-	/*
-	 * Get timeout
-	 *
-	 * @return the timeout used for the fetch operation
-	 */
+	/// <summary>Get timeout</summary>
+	/// <value>the timeout used for the fetch operation</value>
 	public virtual int Timeout => timeout;
 
-	/*
-	 * Whether to check received objects for validity
-	 *
-	 * @return whether to check received objects for validity
-	 */
+	/// <summary>Whether to check received objects for validity</summary>
+	/// <value>whether to check received objects for validity</value>
 	public virtual bool IsCheckFetchedObjects => checkFetchedObjects;
 
-	/*
-	 * If set to {@code true}, objects received will be checked for validity
-	 *
-	 * @param checkFetchedObjects
-	 *            whether to check objects for validity
-	 * @return {@code this}
-	 */
+	/// <summary>If set to <c>true</c>, objects received will be checked for validity</summary>
+	/// <param name="checkFetchedObjects">whether to check objects for validity</param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetCheckFetchedObjects(bool checkFetchedObjects) {
 		CheckCallable();
 		this.checkFetchedObjects = checkFetchedObjects;
 		return this;
 	}
 
-	/*
-	 * Whether to remove refs which no longer exist in the source
-	 *
-	 * @return whether to remove refs which no longer exist in the source
-	 */
+	/// <summary>Whether to remove refs which no longer exist in the source</summary>
+	/// <returns>whether to remove refs which no longer exist in the source</returns>
 	public virtual bool IsRemoveDeletedRefs() {
 		if (removeDeletedRefs != null) {
 			return removeDeletedRefs.BooleanValue();
@@ -325,36 +287,29 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 		return result;
 	}
 
-	/*
-	 * If set to {@code true}, refs are removed which no longer exist in the
-	 * source
-	 *
-	 * @param removeDeletedRefs
-	 *            whether to remove deleted {@code Ref}s
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// If set to <c>true</c>, refs are removed which no longer exist in the
+	/// source
+	/// </summary>
+	/// <param name="removeDeletedRefs">whether to remove deleted <c>Ref</c>s</param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetRemoveDeletedRefs(bool removeDeletedRefs) {
 		CheckCallable();
 		this.removeDeletedRefs = Boolean.ValueOf(removeDeletedRefs);
 		return this;
 	}
 
-	/*
-	 * Get progress monitor
-	 *
-	 * @return the progress monitor for the fetch operation
-	 */
+	/// <summary>Get progress monitor</summary>
+	/// <value>the progress monitor for the fetch operation</value>
 	public virtual global::NGit.ProgressMonitor ProgressMonitor => monitor;
 
-	/*
-	 * The progress monitor associated with the fetch operation. By default,
-	 * this is set to <code>NullProgressMonitor</code>
-	 *
-	 * @see NullProgressMonitor
-	 * @param monitor
-	 *            a {@link org.eclipse.jgit.lib.ProgressMonitor}
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// The progress monitor associated with the fetch operation. By default,
+	/// this is set to <c>NullProgressMonitor</c>
+	/// </summary>
+	/// <seealso cref="NullProgressMonitor"/>
+	/// <param name="monitor">a <see cref="global::NGit.ProgressMonitor"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetProgressMonitor(global::NGit.ProgressMonitor monitor) {
 		CheckCallable();
 		if (monitor == null) {
@@ -364,43 +319,27 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 		return this;
 	}
 
-	/*
-	 * Get list of {@code RefSpec}s
-	 *
-	 * @return the ref specs
-	 */
+	/// <summary>Get list of <c>RefSpec</c>s</summary>
+	/// <value>the ref specs</value>
 	public virtual List<RefSpec> RefSpecs => refSpecs;
 
-	/*
-	 * The ref specs to be used in the fetch operation
-	 *
-	 * @param specs
-	 *            String representation of {@code RefSpec}s
-	 * @return {@code this}
-	 * @since 4.9
-	 */
+	/// <summary>The ref specs to be used in the fetch operation</summary>
+	/// <param name="specs">String representation of <c>RefSpec</c>s</param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetRefSpecs(params string[] specs) {
 		return SetRefSpecs(Arrays.Stream<string>(specs).Map<RefSpec>(new FunctionLambda<string, RefSpec>((a0_) => new RefSpec(a0_))).Collect<List<RefSpec>, object>(Collectors.ToList<RefSpec>()));
 	}
 
-	/*
-	 * The ref specs to be used in the fetch operation
-	 *
-	 * @param specs
-	 *            one or multiple {@link org.eclipse.jgit.transport.RefSpec}s
-	 * @return {@code this}
-	 */
+	/// <summary>The ref specs to be used in the fetch operation</summary>
+	/// <param name="specs">one or multiple <see cref="RefSpec"/>s</param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetRefSpecs(params RefSpec[] specs) {
 		return SetRefSpecs(Arrays.AsList<RefSpec>(specs));
 	}
 
-	/*
-	 * The ref specs to be used in the fetch operation
-	 *
-	 * @param specs
-	 *            list of {@link org.eclipse.jgit.transport.RefSpec}s
-	 * @return {@code this}
-	 */
+	/// <summary>The ref specs to be used in the fetch operation</summary>
+	/// <param name="specs">list of <see cref="RefSpec"/>s</param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetRefSpecs(List<RefSpec> specs) {
 		CheckCallable();
 		this.refSpecs.Clear();
@@ -408,123 +347,86 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 		return this;
 	}
 
-	/*
-	 * Whether to do a dry run
-	 *
-	 * @return the dry run preference for the fetch operation
-	 */
+	/// <summary>Whether to do a dry run</summary>
+	/// <value>the dry run preference for the fetch operation</value>
 	public virtual bool IsDryRun => dryRun;
 
-	/*
-	 * Sets whether the fetch operation should be a dry run
-	 *
-	 * @param dryRun
-	 *            whether to do a dry run
-	 * @return {@code this}
-	 */
+	/// <summary>Sets whether the fetch operation should be a dry run</summary>
+	/// <param name="dryRun">whether to do a dry run</param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetDryRun(bool dryRun) {
 		CheckCallable();
 		this.dryRun = dryRun;
 		return this;
 	}
 
-	/*
-	 * Get thin-pack preference
-	 *
-	 * @return the thin-pack preference for fetch operation
-	 */
+	/// <summary>Get thin-pack preference</summary>
+	/// <value>the thin-pack preference for fetch operation</value>
 	public virtual bool IsThin => thin;
 
-	/*
-	 * Sets the thin-pack preference for fetch operation.
-	 *
-	 * Default setting is Transport.DEFAULT_FETCH_THIN
-	 *
-	 * @param thinPack
-	 *            the thin-pack preference
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Sets the thin-pack preference for fetch operation.
+	///
+	/// Default setting is Transport.DEFAULT_FETCH_THIN
+	/// </summary>
+	/// <param name="thinPack">the thin-pack preference</param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetThin(bool thinPack) {
 		CheckCallable();
 		this.thin = thinPack;
 		return this;
 	}
 
-	/*
-	 * Sets the specification of annotated tag behavior during fetch
-	 *
-	 * @param tagOpt
-	 *            the {@link org.eclipse.jgit.transport.TagOpt}
-	 * @return {@code this}
-	 */
+	/// <summary>Sets the specification of annotated tag behavior during fetch</summary>
+	/// <param name="tagOpt">the <see cref="TagOpt"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetTagOpt(TagOpt tagOpt) {
 		CheckCallable();
 		this.tagOption = tagOpt;
 		return this;
 	}
 
-	/*
-	 * Set the initial branch
-	 *
-	 * @param branch
-	 *            the initial branch to check out when cloning the repository.
-	 *            Can be specified as ref name (<code>refs/heads/master</code>),
-	 *            branch name (<code>master</code>) or tag name
-	 *            (<code>v1.2.3</code>). The default is to use the branch
-	 *            pointed to by the cloned repository's HEAD and can be
-	 *            requested by passing {@code null} or <code>HEAD</code>.
-	 * @return {@code this}
-	 * @since 5.11
-	 */
+	/// <summary>Set the initial branch</summary>
+	/// <param name="branch">
+	/// the initial branch to check out when cloning the repository.
+	///            Can be specified as ref name (<c>refs/heads/master</c>),
+	///            branch name (<c>master</c>) or tag name
+	///            (<c>v1.2.3</c>). The default is to use the branch
+	///            pointed to by the cloned repository's HEAD and can be
+	///            requested by passing <c>null</c> or <c>HEAD</c>.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetInitialBranch(string branch) {
 		this.initialBranch = branch;
 		return this;
 	}
 
-	/*
-	 * Register a progress callback.
-	 *
-	 * @param callback
-	 *            the callback
-	 * @return {@code this}
-	 * @since 4.8
-	 */
+	/// <summary>Register a progress callback.</summary>
+	/// <param name="callback">the callback</param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetCallback(FetchCommand.Callback callback) {
 		this.callback = callback;
 		return this;
 	}
 
-	/*
-	 * Whether fetch --force option is enabled
-	 *
-	 * @return whether refs affected by the fetch are updated forcefully
-	 * @since 5.0
-	 */
+	/// <summary>Whether fetch --force option is enabled</summary>
+	/// <value>whether refs affected by the fetch are updated forcefully</value>
 	public virtual bool IsForceUpdate => this.isForceUpdate;
 
-	/*
-	 * Set fetch --force option
-	 *
-	 * @param force
-	 *            whether to update refs affected by the fetch forcefully
-	 * @return this command
-	 * @since 5.0
-	 */
+	/// <summary>Set fetch --force option</summary>
+	/// <param name="force">whether to update refs affected by the fetch forcefully</param>
+	/// <returns>this command</returns>
 	public virtual FetchCommand SetForceUpdate(bool force) {
 		this.isForceUpdate = force;
 		return this;
 	}
 
-	/*
-	 * Limits fetching to the specified number of commits from the tip of each
-	 * remote branch history.
-	 *
-	 * @param depth
-	 *            the depth
-	 * @return {@code this}
-	 *
-	 * @since 6.3
-	 */
+	/// <summary>
+	/// Limits fetching to the specified number of commits from the tip of each
+	/// remote branch history.
+	/// </summary>
+	/// <param name="depth">the depth</param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetDepth(int depth) {
 		if (depth < 1) {
 			throw new System.ArgumentException(JGitText.Get().depthMustBeAt1);
@@ -533,80 +435,60 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 		return this;
 	}
 
-	/*
-	 * Deepens or shortens the history of a shallow repository to include all
-	 * reachable commits after a specified time.
-	 *
-	 * @param shallowSince
-	 *            the timestammp; must not be {@code null}
-	 * @return {@code this}
-	 *
-	 * @since 6.3
-	 */
+	/// <summary>
+	/// Deepens or shortens the history of a shallow repository to include all
+	/// reachable commits after a specified time.
+	/// </summary>
+	/// <param name="shallowSince">the timestammp; must not be <c>null</c></param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetShallowSince(OffsetDateTime shallowSince) {
 		this.deepenSince = shallowSince.ToInstant();
 		return this;
 	}
 
-	/*
-	 * Deepens or shortens the history of a shallow repository to include all
-	 * reachable commits after a specified time.
-	 *
-	 * @param shallowSince
-	 *            the timestammp; must not be {@code null}
-	 * @return {@code this}
-	 *
-	 * @since 6.3
-	 */
+	/// <summary>
+	/// Deepens or shortens the history of a shallow repository to include all
+	/// reachable commits after a specified time.
+	/// </summary>
+	/// <param name="shallowSince">the timestammp; must not be <c>null</c></param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetShallowSince(Instant shallowSince) {
 		this.deepenSince = shallowSince;
 		return this;
 	}
 
-	/*
-	 * Deepens or shortens the history of a shallow repository to exclude
-	 * commits reachable from a specified remote branch or tag.
-	 *
-	 * @param shallowExclude
-	 *            the ref or commit; must not be {@code null}
-	 * @return {@code this}
-	 *
-	 * @since 6.3
-	 */
+	/// <summary>
+	/// Deepens or shortens the history of a shallow repository to exclude
+	/// commits reachable from a specified remote branch or tag.
+	/// </summary>
+	/// <param name="shallowExclude">the ref or commit; must not be <c>null</c></param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand AddShallowExclude(string shallowExclude) {
 		shallowExcludes.Add(shallowExclude);
 		return this;
 	}
 
-	/*
-	 * Creates a shallow clone with a history, excluding commits reachable from
-	 * a specified remote branch or tag.
-	 *
-	 * @param shallowExclude
-	 *            the commit; must not be {@code null}
-	 * @return {@code this}
-	 *
-	 * @since 6.3
-	 */
+	/// <summary>
+	/// Creates a shallow clone with a history, excluding commits reachable from
+	/// a specified remote branch or tag.
+	/// </summary>
+	/// <param name="shallowExclude">the commit; must not be <c>null</c></param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand AddShallowExclude(ObjectId shallowExclude) {
 		shallowExcludes.Add(shallowExclude.Name());
 		return this;
 	}
 
-	/*
-	 * If the source repository is complete, converts a shallow repository to a
-	 * complete one, removing all the limitations imposed by shallow
-	 * repositories.
-	 *
-	 * If the source repository is shallow, fetches as much as possible so that
-	 * the current repository has the same history as the source repository.
-	 *
-	 * @param unshallow
-	 *            whether to unshallow or not
-	 * @return {@code this}
-	 *
-	 * @since 6.3
-	 */
+	/// <summary>
+	/// If the source repository is complete, converts a shallow repository to a
+	/// complete one, removing all the limitations imposed by shallow
+	/// repositories.
+	///
+	/// If the source repository is shallow, fetches as much as possible so that
+	/// the current repository has the same history as the source repository.
+	/// </summary>
+	/// <param name="unshallow">whether to unshallow or not</param>
+	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetUnshallow(bool unshallow) {
 		this.unshallow = unshallow;
 		return this;

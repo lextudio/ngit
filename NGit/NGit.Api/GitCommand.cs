@@ -39,88 +39,80 @@ namespace NGit.Api;
 
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
+using Repository = NGit.Repository;
 
-/*
- * Common superclass of all commands in the package {@code org.eclipse.jgit.api}
- * <p>
- * This class ensures that all commands fulfill the
- * {@link java.util.concurrent.Callable} interface. It also has a property
- * {@link #repo} holding a reference to the git
- * {@link org.eclipse.jgit.lib.Repository} this command should work with.
- * <p>
- * Finally this class stores a state telling whether it is allowed to call
- * {@link #call()} on this instance. Instances of
- * {@link org.eclipse.jgit.api.GitCommand} can only be used for one single
- * successful call to {@link #call()}. Afterwards this instance may not be used
- * anymore to set/modify any properties or to call {@link #call()} again. This
- * is achieved by setting the {@link #callable} property to false after the
- * successful execution of {@link #call()} and to check the state (by calling
- * {@link #checkCallable()}) before setting of properties and inside
- * {@link #call()}.
- *
- * @param <T>
- *            the return type which is expected from {@link #call()}
- */
+/// <summary>Common superclass of all commands in the package <c>org.eclipse.jgit.api</c></summary>
+/// <typeparam name="T">the return type which is expected from <c>call()</c></typeparam>
+/// <remarks>
+/// <para>
+/// This class ensures that all commands fulfill the
+/// <c>java.util.concurrent.Callable</c> interface. It also has a property
+/// <see cref="GitCommand{T}.repo"/> holding a reference to the git
+/// <see cref="Repository"/> this command should work with.
+/// </para><para>
+/// Finally this class stores a state telling whether it is allowed to call
+/// <c>call()</c> on this instance. Instances of
+/// <see cref="GitCommand{T}"/> can only be used for one single
+/// successful call to <c>call()</c>. Afterwards this instance may not be used
+/// anymore to set/modify any properties or to call <c>call()</c> again. This
+/// is achieved by setting the <c>callable</c> property to false after the
+/// successful execution of <c>call()</c> and to check the state (by calling
+/// <see cref="GitCommand{T}.CheckCallable"/>) before setting of properties and inside
+/// <c>call()</c>.</para>
+/// </remarks>
 public abstract class GitCommand<T> : Callable<T> {
-	/* The repository this command is working with */
+	/// <summary>The repository this command is working with</summary>
 	protected internal readonly global::NGit.Repository repo;
 
-	/*
-	 * a state which tells whether it is allowed to call {@link #call()} on this
-	 * instance.
-	 */
+	/// <summary>
+	/// a state which tells whether it is allowed to call <c>call()</c> on this
+	/// instance.
+	/// </summary>
 	internal AtomicBoolean callable = new AtomicBoolean(true);
 
-	/*
-	 * Creates a new command which interacts with a single repository
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository} this command
-	 *            should interact with
-	 */
+	/// <summary>Creates a new command which interacts with a single repository</summary>
+	/// <param name="repo">
+	/// the <see cref="global::NGit.Repository"/> this command
+	///            should interact with
+	/// </param>
 	protected internal GitCommand(global::NGit.Repository repo) {
 		this.repo = repo;
 	}
 
-	/*
-	 * Get repository this command is working on
-	 *
-	 * @return the {@link org.eclipse.jgit.lib.Repository} this command is
-	 *         interacting with
-	 */
+	/// <summary>Get repository this command is working on</summary>
+	/// <value>
+	/// the <see cref="global::NGit.Repository"/> this command is
+	///         interacting with
+	/// </value>
 	public virtual global::NGit.Repository Repository => repo;
 
-	/*
-	 * Set's the state which tells whether it is allowed to call {@link #call()}
-	 * on this instance. {@link #checkCallable()} will throw an exception when
-	 * called and this property is set to {@code false}
-	 *
-	 * @param callable
-	 *            if <code>true</code> it is allowed to call {@link #call()} on
-	 *            this instance.
-	 */
+	/// <summary>
+	/// Set's the state which tells whether it is allowed to call <c>call()</c>
+	/// on this instance. <see cref="GitCommand{T}.CheckCallable"/> will throw an exception when
+	/// called and this property is set to <c>false</c>
+	/// </summary>
+	/// <param name="callable">
+	/// if <c>true</c> it is allowed to call <c>call()</c> on
+	///            this instance.
+	/// </param>
 	protected internal virtual void SetCallable(bool callable) {
 		this.callable.Set(callable);
 	}
 
-	/*
-	 * Checks that the property {@link #callable} is {@code true}. If not then
-	 * an {@link java.lang.IllegalStateException} is thrown
-	 *
-	 * @throws java.lang.IllegalStateException
-	 *             when this method is called and the property {@link #callable}
-	 *             is {@code false}
-	 */
+	/// <summary>
+	/// Checks that the property <c>callable</c> is <c>true</c>. If not then
+	/// an <see cref="System.InvalidOperationException"/> is thrown
+	/// </summary>
+	/// <exception cref="System.InvalidOperationException">
+	/// when this method is called and the property <c>callable</c>
+	///             is <c>false</c>
+	/// </exception>
 	protected internal virtual void CheckCallable() {
 		if (!callable.Get()) {
 			throw new System.InvalidOperationException(MessageFormat.Format(JGitText.Get().commandWasCalledInTheWrongState, this.GetType().GetName()));
 		}
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Execute the command
-	 */
+	/// <summary>Execute the command</summary>
 	public abstract T Call();
 }

@@ -13,37 +13,32 @@ using Sharpen;
 using ReceivePack = NGit.Transport.ReceivePack;
 using Repository = NGit.Repository;
 
-/*
- * Create and configure {@link org.eclipse.jgit.transport.ReceivePack} service
- * instance.
- *
- * @param <C>
- *            type of connection
- */
+/// <summary>
+/// Create and configure <see cref="ReceivePack"/> service
+/// instance.
+/// </summary>
+/// <typeparam name="C">type of connection</typeparam>
 public interface ReceivePackFactory<C> {
-	/*
-	 * Create and configure a new ReceivePack instance for a repository.
-	 *
-	 * @param req
-	 *            current request, in case information from the request may help
-	 *            configure the ReceivePack instance.
-	 * @param db
-	 *            the repository the receive would write into.
-	 * @return the newly configured ReceivePack instance, must not be null.
-	 * @throws ServiceNotEnabledException
-	 *             this factory refuses to create the instance because it is not
-	 *             allowed on the target repository, by any user.
-	 * @throws ServiceNotAuthorizedException
-	 *             this factory refuses to create the instance for this HTTP
-	 *             request and repository, such as due to a permission error.
-	 */
+	/// <summary>Create and configure a new ReceivePack instance for a repository.</summary>
+	/// <param name="req">
+	/// current request, in case information from the request may help
+	///            configure the ReceivePack instance.
+	/// </param>
+	/// <param name="db">the repository the receive would write into.</param>
+	/// <returns>the newly configured ReceivePack instance, must not be null.</returns>
+	/// <exception cref="ServiceNotEnabledException">
+	/// this factory refuses to create the instance because it is not
+	///             allowed on the target repository, by any user.
+	/// </exception>
+	/// <exception cref="ServiceNotAuthorizedException">
+	/// this factory refuses to create the instance for this HTTP
+	///             request and repository, such as due to a permission error.
+	/// </exception>
 	ReceivePack Create(C req, Repository db);
 }
 
 public static class ReceivePackFactory {
-	/*
-	 * A factory disabling the ReceivePack service for all repositories
-	 */
+	/// <summary>A factory disabling the ReceivePack service for all repositories</summary>
 	public static readonly ReceivePackFactory<object> DISABLED = new ReceivePackFactoryLambda<object>((req, db) => {
 		throw new ServiceNotEnabledException();
 	});

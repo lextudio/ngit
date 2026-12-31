@@ -20,20 +20,19 @@ using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
 
-/*
- * Traditional file system based loose objects handler.
- * <p>
- * This is the loose object representation for a Git object database, where
- * objects are stored loose by hashing them into directories by their
- * {@link org.eclipse.jgit.lib.ObjectId}.
- */
+/// <summary>Traditional file system based loose objects handler.</summary>
+/// <remarks>
+/// This is the loose object representation for a Git object database, where
+/// objects are stored loose by hashing them into directories by their
+/// <see cref="ObjectId"/>.
+/// </remarks>
 internal class LooseObjects {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(LooseObjects));
 
-	/*
-	 * Maximum number of attempts to read a loose object for which a stale file
-	 * handle exception is thrown
-	 */
+	/// <summary>
+	/// Maximum number of attempts to read a loose object for which a stale file
+	/// handle exception is thrown
+	/// </summary>
 	private const int MAX_STALE_READ_RETRIES = 5;
 
 	private readonly File directory;
@@ -42,25 +41,17 @@ internal class LooseObjects {
 
 	private readonly CoreConfig.TrustStat trustLooseObjectStat;
 
-	/*
-	 * Initialize a reference to an on-disk object directory.
-	 *
-	 * @param config
-	 *            configuration for the loose objects handler.
-	 * @param dir
-	 *            the location of the <code>objects</code> directory.
-	 */
+	/// <summary>Initialize a reference to an on-disk object directory.</summary>
+	/// <param name="config">configuration for the loose objects handler.</param>
+	/// <param name="dir">the location of the <c>objects</c> directory.</param>
 	internal LooseObjects(Config config, File dir) {
 		directory = dir;
 		unpackedObjectCache = new global::NGit.Internal.Storage.File.UnpackedObjectCache();
 		trustLooseObjectStat = config.Get<CoreConfig>(CoreConfig.KEY).TrustLooseObjectStat;
 	}
 
-	/*
-	 * Getter for the field <code>directory</code>.
-	 *
-	 * @return the location of the <code>objects</code> directory.
-	 */
+	/// <summary>Getter for the field <c>directory</c>.</summary>
+	/// <value>the location of the <c>objects</c> directory.</value>
 	internal virtual File Directory => directory;
 
 	internal virtual void Create() {
@@ -80,13 +71,9 @@ internal class LooseObjects {
 		return UnpackedObjectCache().IsUnpacked(id);
 	}
 
-	/*
-	 * Does the requested object exist as a loose object?
-	 *
-	 * @param objectId
-	 *            identity of the object to test for existence of.
-	 * @return {@code true} if the specified object is stored as a loose object.
-	 */
+	/// <summary>Does the requested object exist as a loose object?</summary>
+	/// <param name="objectId">identity of the object to test for existence of.</param>
+	/// <returns><c>true</c> if the specified object is stored as a loose object.</returns>
 	internal virtual bool Has(AnyObjectId objectId) {
 		bool exists = HasWithoutRefresh(objectId);
 		if (trustLooseObjectStat == CoreConfig.TrustStat.ALWAYS || exists) {
@@ -108,20 +95,20 @@ internal class LooseObjects {
 		return FileFor(objectId).Exists();
 	}
 
-	/*
-	 * Find objects matching the prefix abbreviation.
-	 *
-	 * @param matches
-	 *            set to add any located ObjectIds to. This is an output
-	 *            parameter.
-	 * @param id
-	 *            prefix to search for.
-	 * @param matchLimit
-	 *            maximum number of results to return. At most this many
-	 *            ObjectIds should be added to matches before returning.
-	 * @return {@code true} if the matches were exhausted before reaching
-	 *         {@code maxLimit}.
-	 */
+	/// <summary>Find objects matching the prefix abbreviation.</summary>
+	/// <param name="matches">
+	/// set to add any located ObjectIds to. This is an output
+	///            parameter.
+	/// </param>
+	/// <param name="id">prefix to search for.</param>
+	/// <param name="matchLimit">
+	/// maximum number of results to return. At most this many
+	///            ObjectIds should be added to matches before returning.
+	/// </param>
+	/// <returns>
+	/// <c>true</c> if the matches were exhausted before reaching
+	///         <c>maxLimit</c>.
+	/// </returns>
 	internal virtual bool Resolve(Set<ObjectId> matches, AbbreviatedObjectId id, int matchLimit) {
 		string fanOut = id.Name().SubstringTo(0, 2);
 		string[] entries = (new File(directory, fanOut)).List();
@@ -201,19 +188,12 @@ internal class LooseObjects {
 		return null;
 	}
 
-	/*
-	 * Provides a loader for an objectId
-	 *
-	 * @param curs
-	 *            cursor on the database
-	 * @param path
-	 *            the path of the loose object
-	 * @param id
-	 *            the object id
-	 * @return a loader for the loose file object
-	 * @throws IOException
-	 *             when file does not exist or it could not be opened
-	 */
+	/// <summary>Provides a loader for an objectId</summary>
+	/// <param name="curs">cursor on the database</param>
+	/// <param name="path">the path of the loose object</param>
+	/// <param name="id">the object id</param>
+	/// <returns>a loader for the loose file object</returns>
+	/// <exception cref="System.IO.IOException">when file does not exist or it could not be opened</exception>
 	internal virtual ObjectLoader GetObjectLoader(WindowCursor curs, File path, AnyObjectId id) {
 		try {
 			return GetObjectLoaderWithoutRefresh(curs, path, id);
@@ -244,15 +224,14 @@ internal class LooseObjects {
 		}
 	}
 
-	/*
-	 * <p>
-	 * Getter for the field <code>unpackedObjectCache</code>.
-	 * </p>
-	 * This accessor is particularly useful to allow mocking of this class for
-	 * testing purposes.
-	 *
-	 * @return the cache of the objects currently unpacked.
-	 */
+	/// <summary>
+	/// <para>
+	/// Getter for the field <c>unpackedObjectCache</c>.
+	/// </para>
+	/// This accessor is particularly useful to allow mocking of this class for
+	/// testing purposes.
+	/// </summary>
+	/// <returns>the cache of the objects currently unpacked.</returns>
 	internal virtual global::NGit.Internal.Storage.File.UnpackedObjectCache UnpackedObjectCache() {
 		return unpackedObjectCache;
 	}
@@ -347,13 +326,9 @@ internal class LooseObjects {
 		return FileObjectDatabase.InsertLooseObjectResult.INSERTED;
 	}
 
-	/*
-	 * Compute the location of a loose object file.
-	 *
-	 * @param objectId
-	 *            identity of the object to get the File location for.
-	 * @return {@link java.io.File} location of the specified loose object.
-	 */
+	/// <summary>Compute the location of a loose object file.</summary>
+	/// <param name="objectId">identity of the object to get the File location for.</param>
+	/// <returns><c>java.io.File</c> location of the specified loose object.</returns>
 	internal virtual File FileFor(AnyObjectId objectId) {
 		string n = objectId.Name();
 		string d = n.SubstringTo(0, 2);

@@ -22,26 +22,27 @@ using MutableInteger = NGit.Util.MutableInteger;
 using NB = NGit.Util.NB;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * A single file (or stage of a file) in a
- * {@link org.eclipse.jgit.dircache.DirCache}.
- * <p>
- * An entry represents exactly one stage of a file. If a file path is unmerged
- * then multiple DirCacheEntry instances may appear for the same path name.
- */
+/// <summary>
+/// A single file (or stage of a file) in a
+/// <see cref="DirCache"/>.
+/// </summary>
+/// <remarks>
+/// An entry represents exactly one stage of a file. If a file path is unmerged
+/// then multiple DirCacheEntry instances may appear for the same path name.
+/// </remarks>
 public class DirCacheEntry {
 	private static readonly byte[] nullpad = new byte[8];
 
-	/* The standard (fully merged) stage for an entry. */
+	/// <summary>The standard (fully merged) stage for an entry.</summary>
 	public const int STAGE_0 = 0;
 
-	/* The base tree revision for an entry. */
+	/// <summary>The base tree revision for an entry.</summary>
 	public const int STAGE_1 = 1;
 
-	/* The first tree revision (usually called "ours"). */
+	/// <summary>The first tree revision (usually called "ours").</summary>
 	public const int STAGE_2 = 2;
 
-	/* The second tree revision (usually called "theirs"). */
+	/// <summary>The second tree revision (usually called "theirs").</summary>
 	public const int STAGE_3 = 3;
 
 	private const int P_CTIME = 0;
@@ -64,7 +65,7 @@ public class DirCacheEntry {
 
 	private const int P_FLAGS2 = 62;
 
-	/* Mask applied to data in {@link #P_FLAGS} to get the name length. */
+	/// <summary>Mask applied to data in <c>P_FLAGS</c> to get the name length.</summary>
 	private const int NAME_MASK = 0xfff;
 
 	private const int INTENT_TO_ADD = 0x20000000;
@@ -81,19 +82,19 @@ public class DirCacheEntry {
 
 	private const int ASSUME_VALID = 0x80;
 
-	/* In-core flag signaling that the entry should be considered as modified. */
+	/// <summary>In-core flag signaling that the entry should be considered as modified.</summary>
 	private const int UPDATE_NEEDED = 0x1;
 
-	/* (Possibly shared) header information storage. */
+	/// <summary>(Possibly shared) header information storage.</summary>
 	private readonly byte[] info;
 
-	/* First location within {@link #info} where our header starts. */
+	/// <summary>First location within <c>info</c> where our header starts.</summary>
 	private readonly int infoOffset;
 
-	/* Our encoded path name, from the root of the repository. */
+	/// <summary>Our encoded path name, from the root of the repository.</summary>
 	internal readonly byte[] path;
 
-	/* Flags which are never stored to disk. */
+	/// <summary>Flags which are never stored to disk.</summary>
 	private byte inCoreFlags;
 
 	internal DirCacheEntry(byte[] sharedInfo, MutableInteger infoAt, InputStream @in, MessageDigest md, Instant smudge, DirCache.DirCacheVersion version, DirCacheEntry previous) {
@@ -206,61 +207,47 @@ public class DirCacheEntry {
 		}
 	}
 
-	/*
-	 * Create an empty entry at stage 0.
-	 *
-	 * @param newPath
-	 *            name of the cache entry.
-	 * @throws java.lang.IllegalArgumentException
-	 *             If the path starts or ends with "/", or contains "//" either
-	 *             "\0". These sequences are not permitted in a git tree object
-	 *             or DirCache file.
-	 */
+	/// <summary>Create an empty entry at stage 0.</summary>
+	/// <param name="newPath">name of the cache entry.</param>
+	/// <exception cref="System.ArgumentException">
+	/// If the path starts or ends with "/", or contains "//" either
+	///             "\0". These sequences are not permitted in a git tree object
+	///             or DirCache file.
+	/// </exception>
 	public DirCacheEntry(string newPath) : this(Constants.Encode(newPath), STAGE_0) {
 	}
 
-	/*
-	 * Create an empty entry at the specified stage.
-	 *
-	 * @param newPath
-	 *            name of the cache entry.
-	 * @param stage
-	 *            the stage index of the new entry.
-	 * @throws java.lang.IllegalArgumentException
-	 *             If the path starts or ends with "/", or contains "//" either
-	 *             "\0". These sequences are not permitted in a git tree object
-	 *             or DirCache file.  Or if {@code stage} is outside of the
-	 *             range 0..3, inclusive.
-	 */
+	/// <summary>Create an empty entry at the specified stage.</summary>
+	/// <param name="newPath">name of the cache entry.</param>
+	/// <param name="stage">the stage index of the new entry.</param>
+	/// <exception cref="System.ArgumentException">
+	/// If the path starts or ends with "/", or contains "//" either
+	///             "\0". These sequences are not permitted in a git tree object
+	///             or DirCache file.  Or if <c>stage</c> is outside of the
+	///             range 0..3, inclusive.
+	/// </exception>
 	public DirCacheEntry(string newPath, int stage) : this(Constants.Encode(newPath), stage) {
 	}
 
-	/*
-	 * Create an empty entry at stage 0.
-	 *
-	 * @param newPath
-	 *            name of the cache entry, in the standard encoding.
-	 * @throws java.lang.IllegalArgumentException
-	 *             If the path starts or ends with "/", or contains "//" either
-	 *             "\0". These sequences are not permitted in a git tree object
-	 *             or DirCache file.
-	 */
+	/// <summary>Create an empty entry at stage 0.</summary>
+	/// <param name="newPath">name of the cache entry, in the standard encoding.</param>
+	/// <exception cref="System.ArgumentException">
+	/// If the path starts or ends with "/", or contains "//" either
+	///             "\0". These sequences are not permitted in a git tree object
+	///             or DirCache file.
+	/// </exception>
 	public DirCacheEntry(byte[] newPath) : this(newPath, STAGE_0) {
 	}
 
-	/*
-	 * Create an empty entry at the specified stage.
-	 *
-	 * @param path
-	 *            name of the cache entry, in the standard encoding.
-	 * @param stage
-	 *            the stage index of the new entry.
-	 * @throws java.lang.IllegalArgumentException
-	 *             If the path starts or ends with "/", or contains "//" either
-	 *             "\0". These sequences are not permitted in a git tree object
-	 *             or DirCache file.  Or if {@code stage} is outside of the
-	 *             range 0..3, inclusive.
-	 */
+	/// <summary>Create an empty entry at the specified stage.</summary>
+	/// <param name="path">name of the cache entry, in the standard encoding.</param>
+	/// <param name="stage">the stage index of the new entry.</param>
+	/// <exception cref="System.ArgumentException">
+	/// If the path starts or ends with "/", or contains "//" either
+	///             "\0". These sequences are not permitted in a git tree object
+	///             or DirCache file.  Or if <c>stage</c> is outside of the
+	///             range 0..3, inclusive.
+	/// </exception>
 	public DirCacheEntry(byte[] path, int stage) {
 		CheckPath(path);
 		if (stage < 0 || 3 < stage) {
@@ -279,16 +266,12 @@ public class DirCacheEntry {
 		NB.EncodeInt16(info, infoOffset + P_FLAGS, flags);
 	}
 
-	/*
-	 * Duplicate DirCacheEntry with same path and copied info.
-	 * <p>
-	 * The same path buffer is reused (avoiding copying), however a new info
-	 * buffer is created and its contents are copied.
-	 *
-	 * @param src
-	 *            entry to clone.
-	 * @since 4.2
-	 */
+	/// <summary>Duplicate DirCacheEntry with same path and copied info.</summary>
+	/// <param name="src">entry to clone.</param>
+	/// <remarks>
+	/// The same path buffer is reused (avoiding copying), however a new info
+	/// buffer is created and its contents are copied.
+	/// </remarks>
 	public DirCacheEntry(DirCacheEntry src) {
 		path = src.path;
 		info = new byte[INFO_LEN];
@@ -359,13 +342,9 @@ public class DirCacheEntry {
 		}
 	}
 
-	/*
-	 * Create an entry that says only that a file will be added.
-	 *
-	 * @param path
-	 *            path of the file
-	 * @return the entry, with the id of an empty blob
-	 */
+	/// <summary>Create an entry that says only that a file will be added.</summary>
+	/// <param name="path">path of the file</param>
+	/// <returns>the entry, with the id of an empty blob</returns>
 	public static DirCacheEntry CreateIntentToAdd(string path) {
 		DirCacheEntry entry = new DirCacheEntry(path);
 		byte[] info = new byte[INFO_LEN_EXTENDED];
@@ -378,21 +357,17 @@ public class DirCacheEntry {
 		return result;
 	}
 
-	/*
-	 * Is it possible for this entry to be accidentally assumed clean?
-	 * <p>
-	 * The "racy git" problem happens when a work file can be updated faster
-	 * than the filesystem records file modification timestamps. It is possible
-	 * for an application to edit a work file, update the index, then edit it
-	 * again before the filesystem will give the work file a new modification
-	 * timestamp. This method tests to see if file was written out at the same
-	 * time as the index.
-	 *
-	 * @param smudge
-	 *            index's last modified time.
-	 * @return true if extra careful checks should be used.
-	 * @since 5.1.9
-	 */
+	/// <summary>Is it possible for this entry to be accidentally assumed clean?</summary>
+	/// <param name="smudge">index's last modified time.</param>
+	/// <returns>true if extra careful checks should be used.</returns>
+	/// <remarks>
+	/// The "racy git" problem happens when a work file can be updated faster
+	/// than the filesystem records file modification timestamps. It is possible
+	/// for an application to edit a work file, update the index, then edit it
+	/// again before the filesystem will give the work file a new modification
+	/// timestamp. This method tests to see if file was written out at the same
+	/// time as the index.
+	/// </remarks>
 	public bool MightBeRacilyClean(Instant smudge) {
 		// If the index has a modification time then it came from disk
 		// and was not generated from scratch in memory. In such cases
@@ -415,13 +390,12 @@ public class DirCacheEntry {
 		return false;
 	}
 
-	/*
-	 * Force this entry to no longer match its working tree file.
-	 * <p>
-	 * This avoids the "racy git" problem by making this index entry no longer
-	 * match the file in the working directory. Later git will be forced to
-	 * compare the file content to ensure the file matches the working tree.
-	 */
+	/// <summary>Force this entry to no longer match its working tree file.</summary>
+	/// <remarks>
+	/// This avoids the "racy git" problem by making this index entry no longer
+	/// match the file in the working directory. Later git will be forced to
+	/// compare the file content to ensure the file matches the working tree.
+	/// </remarks>
 	public void SmudgeRacilyClean() {
 		// To mark an entry racily clean we set its length to 0 (like native git
 		// does). Entries which are not racily clean and have zero length can be
@@ -433,17 +407,17 @@ public class DirCacheEntry {
 		Arrays.Fill(info, @base, @base + 4, unchecked((byte)(0)));
 	}
 
-	/*
-	 * Check whether this entry has been smudged or not
-	 * <p>
-	 * If a blob has length 0 we know its id, see
-	 * {@link org.eclipse.jgit.lib.Constants#EMPTY_BLOB_ID}. If an entry has
-	 * length 0 and an ID different from the one for empty blob we know this
-	 * entry was smudged.
-	 *
-	 * @return <code>true</code> if the entry is smudged, <code>false</code>
-	 *         otherwise
-	 */
+	/// <summary>Check whether this entry has been smudged or not</summary>
+	/// <returns>
+	/// <c>true</c> if the entry is smudged, <c>false</c>
+	///         otherwise
+	/// </returns>
+	/// <remarks>
+	/// If a blob has length 0 we know its id, see
+	/// <see cref="Constants.EMPTY_BLOB_ID"/>. If an entry has
+	/// length 0 and an ID different from the one for empty blob we know this
+	/// entry was smudged.
+	/// </remarks>
 	public bool IsSmudged() {
 		int @base = infoOffset + P_OBJECTID;
 		return (Length == 0) && !global::NGit.FileMode.GITLINK.Equals(FileMode) && (Constants.EMPTY_BLOB_ID.CompareTo(info, @base) != 0);
@@ -457,26 +431,17 @@ public class DirCacheEntry {
 		return infoOffset + P_OBJECTID;
 	}
 
-	/*
-	 * Is this entry always thought to be unmodified?
-	 * <p>
-	 * Most entries in the index do not have this flag set. Users may however
-	 * set them on if the file system stat() costs are too high on this working
-	 * directory, such as on NFS or SMB volumes.
-	 *
-	 * @return true if we must assume the entry is unmodified.
-	 */
+	/// <summary>Is this entry always thought to be unmodified?</summary>
+	/// <value>true if we must assume the entry is unmodified.</value>
+	/// <remarks>
+	/// Most entries in the index do not have this flag set. Users may however
+	/// set them on if the file system stat() costs are too high on this working
+	/// directory, such as on NFS or SMB volumes.
+	/// </remarks>
 	public virtual bool IsAssumeValid {
 		get {
 			return (info[infoOffset + P_FLAGS] & ASSUME_VALID) != 0;
 		}
-		/*
-		 * Set the assume valid flag for this entry,
-		 *
-		 * @param assume
-		 *            true to ignore apparent modifications; false to look at last
-		 *            modified to detect file modifications.
-		 */
 		set {
 			if (value) {
 				info[infoOffset + P_FLAGS] |= unchecked((byte)ASSUME_VALID);
@@ -487,21 +452,12 @@ public class DirCacheEntry {
 		}
 	}
 
-	/*
-	 * Whether this entry should be checked for changes
-	 *
-	 * @return {@code true} if this entry should be checked for changes
-	 */
+	/// <summary>Whether this entry should be checked for changes</summary>
+	/// <value><c>true</c> if this entry should be checked for changes</value>
 	public virtual bool UpdateNeeded {
 		get {
 			return (inCoreFlags & UPDATE_NEEDED) != 0;
 		}
-		/*
-		 * Set whether this entry must be checked for changes
-		 *
-		 * @param updateNeeded
-		 *            whether this entry must be checked for changes
-		 */
 		set {
 			if (value) {
 				inCoreFlags |= unchecked((byte)UPDATE_NEEDED);
@@ -512,26 +468,13 @@ public class DirCacheEntry {
 		}
 	}
 
-	/*
-	 * Get the stage of this entry.
-	 * <p>
-	 * Entries have one of 4 possible stages: 0-3.
-	 *
-	 * @return the stage of this entry.
-	 */
+	/// <summary>Get the stage of this entry.</summary>
+	/// <value>the stage of this entry.</value>
+	/// <remarks>Entries have one of 4 possible stages: 0-3.</remarks>
 	public virtual int Stage {
 		get {
 			return ((sbyte)info[infoOffset + P_FLAGS] >>> 4) & 0x3;
 		}
-		/*
-		 * Sets the stage of an entry.
-		 *
-		 * @param stage
-		 *            to set, in the range [0..3]
-		 * @throws IllegalArgumentException
-		 *             if the stage is outside the range [0..3]
-		 * @since 5.10
-		 */
 		set {
 			if ((value & ~0x3) != 0) {
 				throw new System.ArgumentException("Invalid stage, must be in range [0..3]");
@@ -542,56 +485,29 @@ public class DirCacheEntry {
 		}
 	}
 
-	/*
-	 * Returns whether this entry should be skipped from the working tree.
-	 *
-	 * @return true if this entry should be skipepd.
-	 */
+	/// <summary>Returns whether this entry should be skipped from the working tree.</summary>
+	/// <value>true if this entry should be skipepd.</value>
 	public virtual bool IsSkipWorkTree => (ExtendedFlags & SKIP_WORKTREE) != 0;
 
-	/*
-	 * Returns whether this entry is intent to be added to the Index.
-	 *
-	 * @return true if this entry is intent to add.
-	 */
+	/// <summary>Returns whether this entry is intent to be added to the Index.</summary>
+	/// <value>true if this entry is intent to add.</value>
 	public virtual bool IsIntentToAdd => (ExtendedFlags & INTENT_TO_ADD) != 0;
 
-	/*
-	 * Returns whether this entry is in the fully-merged stage (0).
-	 *
-	 * @return true if this entry is merged
-	 * @since 2.2
-	 */
+	/// <summary>Returns whether this entry is in the fully-merged stage (0).</summary>
+	/// <value>true if this entry is merged</value>
 	public virtual bool IsMerged => Stage == STAGE_0;
 
-	/*
-	 * Obtain the raw {@link org.eclipse.jgit.lib.FileMode} bits for this entry.
-	 *
-	 * @return mode bits for the entry.
-	 * @see FileMode#fromBits(int)
-	 */
+	/// <summary>Obtain the raw <see cref="global::NGit.FileMode"/> bits for this entry.</summary>
+	/// <value>mode bits for the entry.</value>
+	/// <seealso cref="global::NGit.FileMode.FromBits"/>
 	public virtual int RawMode => NB.DecodeInt32(info, infoOffset + P_MODE);
 
-	/*
-	 * Obtain the {@link org.eclipse.jgit.lib.FileMode} for this entry.
-	 *
-	 * @return the file mode singleton for this entry.
-	 */
+	/// <summary>Obtain the <see cref="global::NGit.FileMode"/> for this entry.</summary>
+	/// <value>the file mode singleton for this entry.</value>
 	public virtual global::NGit.FileMode FileMode {
 		get {
 			return global::NGit.FileMode.FromBits(RawMode);
 		}
-		/*
-		 * Set the file mode for this entry.
-		 *
-		 * @param mode
-		 *            the new mode constant.
-		 * @throws java.lang.IllegalArgumentException
-		 *             If {@code mode} is
-		 *             {@link org.eclipse.jgit.lib.FileMode#MISSING},
-		 *             {@link org.eclipse.jgit.lib.FileMode#TREE}, or any other type
-		 *             code not permitted in a tree object.
-		 */
 		set {
 			switch (value.Bits & global::NGit.FileMode.TYPE_MASK) {
 			case global::NGit.FileMode.TYPE_MISSING:
@@ -606,184 +522,135 @@ public class DirCacheEntry {
 		NB.EncodeInt32(info, infoOffset + P_MODE, mode);
 	}
 
-	/*
-	 * Get the cached creation time of this file, in milliseconds.
-	 *
-	 * @return cached creation time of this file, in milliseconds since the
-	 *         Java epoch (midnight Jan 1, 1970 UTC).
-	 */
+	/// <summary>Get the cached creation time of this file, in milliseconds.</summary>
+	/// <value>
+	/// cached creation time of this file, in milliseconds since the
+	///         Java epoch (midnight Jan 1, 1970 UTC).
+	/// </value>
 	public virtual long CreationTime {
 		get {
 			return DecodeTS(P_CTIME);
 		}
-		/*
-		 * Set the cached creation time of this file, using milliseconds.
-		 *
-		 * @param when
-		 *            new cached creation time of the file, in milliseconds.
-		 */
 		set {
 			EncodeTS(P_CTIME, value);
 		}
 	}
 
-	/*
-	 * Get the cached last modification date of this file.
-	 * <p>
-	 * One of the indicators that the file has been modified by an application
-	 * changing the working tree is if the last modification time for the file
-	 * differs from the time stored in this entry.
-	 *
-	 * @return last modification time of this file.
-	 * @since 5.1.9
-	 */
+	/// <summary>Get the cached last modification date of this file.</summary>
+	/// <value>last modification time of this file.</value>
+	/// <remarks>
+	/// One of the indicators that the file has been modified by an application
+	/// changing the working tree is if the last modification time for the file
+	/// differs from the time stored in this entry.
+	/// </remarks>
 	public virtual Instant LastModifiedInstant => DecodeTSInstant(P_MTIME);
 
-	/*
-	 * Set the cached last modification date of this file.
-	 *
-	 * @param when
-	 *            new cached modification date of the file.
-	 * @since 5.1.9
-	 */
+	/// <summary>Set the cached last modification date of this file.</summary>
+	/// <param name="when">new cached modification date of the file.</param>
 	public virtual void SetLastModified(Instant when) {
 		EncodeTS(P_MTIME, when);
 	}
 
-	/*
-	 * Get the cached size (mod 4 GB) (in bytes) of this file.
-	 * <p>
-	 * One of the indicators that the file has been modified by an application
-	 * changing the working tree is if the size of the file (in bytes) differs
-	 * from the size stored in this entry.
-	 * <p>
-	 * Note that this is the length of the file in the working directory, which
-	 * may differ from the size of the decompressed blob if work tree filters
-	 * are being used, such as LF&lt;-&gt;CRLF conversion.
-	 * <p>
-	 * Note also that for very large files, this is the size of the on-disk file
-	 * truncated to 32 bits, i.e. modulo 4294967296. If that value is larger
-	 * than 2GB, it will appear negative.
-	 *
-	 * @return cached size of the working directory file, in bytes.
-	 */
+	/// <summary>Get the cached size (mod 4 GB) (in bytes) of this file.</summary>
+	/// <value>cached size of the working directory file, in bytes.</value>
+	/// <remarks>
+	/// <para>
+	/// One of the indicators that the file has been modified by an application
+	/// changing the working tree is if the size of the file (in bytes) differs
+	/// from the size stored in this entry.
+	/// </para><para>
+	/// Note that this is the length of the file in the working directory, which
+	/// may differ from the size of the decompressed blob if work tree filters
+	/// are being used, such as LF&lt;-&gt;CRLF conversion.
+	/// </para><para>
+	/// Note also that for very large files, this is the size of the on-disk file
+	/// truncated to 32 bits, i.e. modulo 4294967296. If that value is larger
+	/// than 2GB, it will appear negative.</para>
+	/// </remarks>
 	public virtual int Length {
 		get {
 			return NB.DecodeInt32(info, infoOffset + P_SIZE);
 		}
-		/*
-		 * Set the cached size (in bytes) of this file.
-		 *
-		 * @param sz
-		 *            new cached size of the file, as bytes. If the file is larger
-		 *            than 2G, cast it to (int) before calling this method.
-		 */
 		set {
 			NB.EncodeInt32(info, infoOffset + P_SIZE, value);
 		}
 	}
 
-	/*
-	 * Set the cached size (in bytes) of this file.
-	 *
-	 * @param sz
-	 *            new cached size of the file, as bytes.
-	 */
+	/// <summary>Set the cached size (in bytes) of this file.</summary>
+	/// <param name="sz">new cached size of the file, as bytes.</param>
 	public virtual void SetLength(long sz) {
 		Length = (int)sz;
 	}
 
-	/*
-	 * Obtain the ObjectId for the entry.
-	 * <p>
-	 * Using this method to compare ObjectId values between entries is
-	 * inefficient as it causes memory allocation.
-	 *
-	 * @return object identifier for the entry.
-	 */
+	/// <summary>Obtain the ObjectId for the entry.</summary>
+	/// <value>object identifier for the entry.</value>
+	/// <remarks>
+	/// Using this method to compare ObjectId values between entries is
+	/// inefficient as it causes memory allocation.
+	/// </remarks>
 	public virtual global::NGit.ObjectId ObjectId => global::NGit.ObjectId.FromRaw(IdBuffer(), IdOffset());
 
-	/*
-	 * Set the ObjectId for the entry.
-	 *
-	 * @param id
-	 *            new object identifier for the entry. May be
-	 *            {@link org.eclipse.jgit.lib.ObjectId#zeroId()} to remove the
-	 *            current identifier.
-	 */
+	/// <summary>Set the ObjectId for the entry.</summary>
+	/// <param name="id">
+	/// new object identifier for the entry. May be
+	///            <see cref="global::NGit.ObjectId.ZeroId"/> to remove the
+	///            current identifier.
+	/// </param>
 	public virtual void SetObjectId(AnyObjectId id) {
 		id.CopyRawTo(IdBuffer(), IdOffset());
 	}
 
-	/*
-	 * Set the ObjectId for the entry from the raw binary representation.
-	 *
-	 * @param bs
-	 *            the raw byte buffer to read from. At least 20 bytes after p
-	 *            must be available within this byte array.
-	 * @param p
-	 *            position to read the first byte of data from.
-	 */
+	/// <summary>Set the ObjectId for the entry from the raw binary representation.</summary>
+	/// <param name="bs">
+	/// the raw byte buffer to read from. At least 20 bytes after p
+	///            must be available within this byte array.
+	/// </param>
+	/// <param name="p">position to read the first byte of data from.</param>
 	public virtual void SetObjectIdFromRaw(byte[] bs, int p) {
 		int n = Constants.OBJECT_ID_LENGTH;
 		JavaSystem.Arraycopy(bs, p, IdBuffer(), IdOffset(), n);
 	}
 
-	/*
-	 * Get the entry's complete path.
-	 * <p>
-	 * This method is not very efficient and is primarily meant for debugging
-	 * and final output generation. Applications should try to avoid calling it,
-	 * and if invoked do so only once per interesting entry, where the name is
-	 * absolutely required for correct function.
-	 *
-	 * @return complete path of the entry, from the root of the repository. If
-	 *         the entry is in a subtree there will be at least one '/' in the
-	 *         returned string.
-	 */
+	/// <summary>Get the entry's complete path.</summary>
+	/// <value>
+	/// complete path of the entry, from the root of the repository. If
+	///         the entry is in a subtree there will be at least one '/' in the
+	///         returned string.
+	/// </value>
+	/// <remarks>
+	/// This method is not very efficient and is primarily meant for debugging
+	/// and final output generation. Applications should try to avoid calling it,
+	/// and if invoked do so only once per interesting entry, where the name is
+	/// absolutely required for correct function.
+	/// </remarks>
 	public virtual string PathString => ToString(path);
 
-	/*
-	 * Get a copy of the entry's raw path bytes.
-	 *
-	 * @return raw path bytes.
-	 * @since 3.4
-	 */
+	/// <summary>Get a copy of the entry's raw path bytes.</summary>
+	/// <value>raw path bytes.</value>
 	public virtual byte[] RawPath => ((byte[])path.Clone());
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Use for debugging only !
-	 */
+	/// <summary>Use for debugging only !</summary>
 	public override string ToString() {
 		return FileMode + " " + Length + " " + LastModifiedInstant + " " + ObjectId + " " + Stage + " " + PathString + "\n";
 	}
 
-	/*
-	 * Copy the ObjectId and other meta fields from an existing entry.
-	 * <p>
-	 * This method copies everything except the path from one entry to another,
-	 * supporting renaming.
-	 *
-	 * @param src
-	 *            the entry to copy ObjectId and meta fields from.
-	 */
+	/// <summary>Copy the ObjectId and other meta fields from an existing entry.</summary>
+	/// <param name="src">the entry to copy ObjectId and meta fields from.</param>
+	/// <remarks>
+	/// This method copies everything except the path from one entry to another,
+	/// supporting renaming.
+	/// </remarks>
 	public virtual void CopyMetaData(DirCacheEntry src) {
 		CopyMetaData(src, false);
 	}
 
-	/*
-	 * Copy the ObjectId and other meta fields from an existing entry.
-	 * <p>
-	 * This method copies everything except the path and possibly stage from one
-	 * entry to another, supporting renaming.
-	 *
-	 * @param src
-	 *            the entry to copy ObjectId and meta fields from.
-	 * @param keepStage
-	 *            if true, the stage attribute will not be copied
-	 */
+	/// <summary>Copy the ObjectId and other meta fields from an existing entry.</summary>
+	/// <param name="src">the entry to copy ObjectId and meta fields from.</param>
+	/// <param name="keepStage">if true, the stage attribute will not be copied</param>
+	/// <remarks>
+	/// This method copies everything except the path and possibly stage from one
+	/// entry to another, supporting renaming.
+	/// </remarks>
 	internal virtual void CopyMetaData(DirCacheEntry src, bool keepStage) {
 		int origflags = NB.DecodeUInt16(info, infoOffset + P_FLAGS);
 		int newflags = NB.DecodeUInt16(src.info, src.infoOffset + P_FLAGS);
@@ -800,11 +667,8 @@ public class DirCacheEntry {
 		NB.EncodeInt16(info, infoOffset + P_FLAGS, pStageShifted | pLen | (newflags & ~NAME_MASK & ~SHIFTED_STAGE_MASK));
 	}
 
-	/*
-	 * Whether the entry contains extended flags
-	 *
-	 * @return true if the entry contains extended flags.
-	 */
+	/// <summary>Whether the entry contains extended flags</summary>
+	/// <value>true if the entry contains extended flags.</value>
 	internal virtual bool IsExtended => (info[infoOffset + P_FLAGS] & EXTENDED) != 0;
 
 	private long DecodeTS(int pIdx) {

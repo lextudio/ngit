@@ -11,18 +11,10 @@ namespace NGit.Util.Io;
 
 using Sharpen;
 
-/*
- * An implementation of FileInputStream that ignores any exceptions on close().
- *
- * @since 5.0
- */
+/// <summary>An implementation of FileInputStream that ignores any exceptions on close().</summary>
 public class SilentFileInputStream : FileInputStream {
-	/*
-	 * @param file
-	 *            the file
-	 * @throws FileNotFoundException
-	 *             the file was not found
-	 */
+	/// <param name="file">the file</param>
+	/// <exception cref="System.IO.FileNotFoundException">the file was not found</exception>
 	public SilentFileInputStream(File file) : base(file) {
 	}
 

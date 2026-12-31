@@ -19,48 +19,46 @@ using PackParser = NGit.Transport.PackParser;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 using ProgressMonitor = NGit.ProgressMonitor;
 
-/*
- * Parses a pack stream into the DFS, by creating a new pack and index.
- */
+/// <summary>Parses a pack stream into the DFS, by creating a new pack and index.</summary>
 public class DfsPackParser : PackParser {
 	private readonly DfsObjDatabase objdb;
 
 	private readonly DfsInserter objins;
 
-	/* CRC-32 computation for objects that are appended onto the pack. */
+	/// <summary>CRC-32 computation for objects that are appended onto the pack.</summary>
 	private readonly CRC32 crc;
 
-	/* Running SHA-1 of the entire pack stream. */
+	/// <summary>Running SHA-1 of the entire pack stream.</summary>
 	private readonly MessageDigest packDigest;
 
-	/* Block size to use when caching data for read back. */
+	/// <summary>Block size to use when caching data for read back.</summary>
 	private int blockSize;
 
-	/* Current end of the pack file. */
+	/// <summary>Current end of the pack file.</summary>
 	private long packEnd;
 
-	/* Checksum of the entire pack file. */
+	/// <summary>Checksum of the entire pack file.</summary>
 	private byte[] packHash;
 
-	/* Compresses delta bases when completing a thin pack. */
+	/// <summary>Compresses delta bases when completing a thin pack.</summary>
 	private Deflater def;
 
-	/* True if the pack is an empty pack. */
+	/// <summary>True if the pack is an empty pack.</summary>
 	private bool isEmptyPack;
 
-	/* Name of the pack file, computed in {@link #onPackHeader(long)}. */
+	/// <summary>Name of the pack file, computed in <see cref="DfsPackParser.OnPackHeader"/>.</summary>
 	private DfsPackDescription packDsc;
 
-	/* Key used during delta resolution reading delta chains. */
+	/// <summary>Key used during delta resolution reading delta chains.</summary>
 	private DfsStreamKey packKey;
 
-	/* If the index was small enough, the entire index after writing. */
+	/// <summary>If the index was small enough, the entire index after writing.</summary>
 	private PackIndex packIndex;
 
-	/* Stream to the DFS storage, opened during {@link #onPackHeader(long)}. */
+	/// <summary>Stream to the DFS storage, opened during <see cref="DfsPackParser.OnPackHeader"/>.</summary>
 	private DfsOutputStream @out;
 
-	/* Data being written that has not yet been cached. */
+	/// <summary>Data being written that has not yet been cached.</summary>
 	private byte[] currBuf;
 
 	private long currPos;
@@ -69,24 +67,18 @@ public class DfsPackParser : PackParser {
 	private int currEnd;
 
 	// Position inside of currBuf to append to next.
-	/* Cache the chunks were stored into or get read back from. */
+	/// <summary>Cache the chunks were stored into or get read back from.</summary>
 	private DfsBlockCache blockCache;
 
-	/* Cached block that is being read. */
+	/// <summary>Cached block that is being read.</summary>
 	private long readPos;
 
 	private DfsBlock readBlock;
 
-	/*
-	 * Initialize a new pack parser.
-	 *
-	 * @param db
-	 *            database the objects will be imported into.
-	 * @param ins
-	 *            inserter the parser will use to help it inject the objects.
-	 * @param in
-	 *            the stream to parse.
-	 */
+	/// <summary>Initialize a new pack parser.</summary>
+	/// <param name="db">database the objects will be imported into.</param>
+	/// <param name="ins">inserter the parser will use to help it inject the objects.</param>
+	/// <param name="in">the stream to parse.</param>
 	protected internal DfsPackParser(DfsObjDatabase db, DfsInserter ins, InputStream @in) : base(db, @in) {
 		this.objdb = db;
 		this.objins = ins;
@@ -153,11 +145,8 @@ public class DfsPackParser : PackParser {
 		}
 	}
 
-	/*
-	 * Get description of the imported pack, if one was made.
-	 *
-	 * @return description of the imported pack, if one was made.
-	 */
+	/// <summary>Get description of the imported pack, if one was made.</summary>
+	/// <value>description of the imported pack, if one was made.</value>
 	public virtual DfsPackDescription PackDescription => packDsc;
 
 	protected internal override void OnPackHeader(long objectCount) {

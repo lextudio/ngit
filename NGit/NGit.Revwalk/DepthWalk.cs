@@ -12,35 +12,26 @@ namespace NGit.Revwalk;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
 using Repository = NGit.Repository;
 
-/*
- * Interface for revision walkers that perform depth filtering.
- */
+/// <summary>Interface for revision walkers that perform depth filtering.</summary>
 public interface DepthWalk {
-	/*
-	 * Get depth to filter to.
-	 *
-	 * @return Depth to filter to.
-	 */
+	/// <summary>Get depth to filter to.</summary>
+	/// <value>Depth to filter to.</value>
 	int Depth { get; }
 
-	/*
-	 * Get deepen-since value
-	 *
-	 * @return the deepen-since value; if not 0, this walk only returns commits
-	 *         whose commit time is at or after this limit
-	 * @since 5.2
-	 */
+	/// <summary>Get deepen-since value</summary>
+	/// <value>
+	/// the deepen-since value; if not 0, this walk only returns commits
+	///         whose commit time is at or after this limit
+	/// </value>
 	int DeepenSince => 0;
 
-	/*
-	 * Get deepen-not values
-	 *
-	 * @return the objects specified by the client using --shallow-exclude
-	 * @since 5.2
-	 */
+	/// <summary>Get deepen-not values</summary>
+	/// <value>the objects specified by the client using --shallow-exclude</value>
 	List<ObjectId> DeepenNots => Collections.EmptyList<ObjectId>();
 
 	/*
@@ -48,83 +39,60 @@ public interface DepthWalk {
 	 *
 	 * @return flag marking commits that should become unshallow.
 	 */
-	/*
-	 * Get flag marking commits that should become unshallow.
-	 *
-	 * @return flag marking commits that should become unshallow.
-	 * @deprecated use {@link RevFlag#UNSHALLOW} instead
-	 */
+	/// <summary>Get flag marking commits that should become unshallow.</summary>
+	/// <value>flag marking commits that should become unshallow.</value>
+	/// <remarks>Deprecated. use <see cref="RevFlag.UNSHALLOW"/> instead</remarks>
 	RevFlag UnshallowFlag { get; }
 
-	/*
-	 * Get flag marking commits that are interesting again.
-	 *
-	 * @return flag marking commits that are interesting again.
-	 */
+	/// <summary>Get flag marking commits that are interesting again.</summary>
+	/// <value>flag marking commits that are interesting again.</value>
 	RevFlag ReinterestingFlag { get; }
 
-	/*
-	 * Get deepen-not flag
-	 *
-	 * @return flag marking commits that are to be excluded because of
-	 *         --shallow-exclude
-	 * @since 5.2
-	 */
+	/// <summary>Get deepen-not flag</summary>
+	/// <value>
+	/// flag marking commits that are to be excluded because of
+	///         --shallow-exclude
+	/// </value>
 	RevFlag DeepenNotFlag { get; }
 
-	/* RevCommit with a depth (in commits) from a root. */
+	/// <summary>RevCommit with a depth (in commits) from a root.</summary>
 	public class Commit : RevCommit {
-		/* Depth of this commit in the graph, via shortest path. */
+		/// <summary>Depth of this commit in the graph, via shortest path.</summary>
 		internal int depth;
 
 		internal bool isBoundary;
 
-		/*
-		 * True if this commit was excluded due to a shallow fetch
-		 * setting. All its children are thus boundary commits.
-		 */
+		/// <summary>
+		/// True if this commit was excluded due to a shallow fetch
+		/// setting. All its children are thus boundary commits.
+		/// </summary>
 		internal bool makesChildBoundary;
 
-		/*
-		 * Get depth
-		 *
-		 * @return depth of this commit, as found by the shortest path.
-		 */
+		/// <summary>Get depth</summary>
+		/// <value>depth of this commit, as found by the shortest path.</value>
 		public virtual int Depth => depth;
 
-		/*
-		 * Whether at least one commit was excluded due to shallow fetch
-		 *
-		 * @return true if at least one of this commit's parents was excluded
-		 *         due to a shallow fetch setting, false otherwise
-		 * @since 5.2
-		 */
+		/// <summary>Whether at least one commit was excluded due to shallow fetch</summary>
+		/// <value>
+		/// true if at least one of this commit's parents was excluded
+		///         due to a shallow fetch setting, false otherwise
+		/// </value>
 		public virtual bool IsBoundary => isBoundary;
 
-		/*
-		 * Initialize a new commit.
-		 *
-		 * @param id
-		 *            object name for the commit.
-		 */
+		/// <summary>Initialize a new commit.</summary>
+		/// <param name="id">object name for the commit.</param>
 		protected internal Commit(AnyObjectId id) : this(id, -1) {
 		}
 
-		/*
-		 * Initialize a new commit.
-		 *
-		 * @param id
-		 *            object name for the commit.
-		 * @param graphPosition
-		 *            the position of this commit in the commit graph
-		 * @since 7.8
-		 */
+		/// <summary>Initialize a new commit.</summary>
+		/// <param name="id">object name for the commit.</param>
+		/// <param name="graphPosition">the position of this commit in the commit graph</param>
 		protected internal Commit(AnyObjectId id, int graphPosition) : base(id, graphPosition) {
 			depth = -1;
 		}
 	}
 
-	/* Subclass of RevWalk that performs depth filtering. */
+	/// <summary>Subclass of RevWalk that performs depth filtering.</summary>
 	public class RevWalk : global::NGit.Revwalk.RevWalk, DepthWalk {
 		internal readonly int depth;
 
@@ -136,14 +104,9 @@ public interface DepthWalk {
 
 		internal readonly RevFlag DEEPEN_NOT;
 
-		/*
-		 * Create RevWalk
-		 *
-		 * @param repo
-		 *            Repository to walk
-		 * @param depth
-		 *            Maximum depth to return
-		 */
+		/// <summary>Create RevWalk</summary>
+		/// <param name="repo">Repository to walk</param>
+		/// <param name="depth">Maximum depth to return</param>
 		public RevWalk(Repository repo, int depth) : base(repo) {
 			this.depth = depth;
 			this.deepenNots = Collections.EmptyList<ObjectId>();
@@ -153,14 +116,9 @@ public interface DepthWalk {
 			//$NON-NLS-1$
 		}
 
-		/*
-		 * Create RevWalk
-		 *
-		 * @param or
-		 *            ObjectReader to use
-		 * @param depth
-		 *            Maximum depth to return
-		 */
+		/// <summary>Create RevWalk</summary>
+		/// <param name="or">ObjectReader to use</param>
+		/// <param name="depth">Maximum depth to return</param>
 		public RevWalk(global::NGit.ObjectReader or, int depth) : base(or) {
 			this.depth = depth;
 			this.deepenNots = Collections.EmptyList<ObjectId>();
@@ -170,18 +128,11 @@ public interface DepthWalk {
 			//$NON-NLS-1$
 		}
 
-		/*
-		 * Mark a root commit (i.e., one whose depth should be considered 0.)
-		 *
-		 * @param c
-		 *            Commit to mark
-		 * @throws IOException
-		 *             if an IO error occurred
-		 * @throws IncorrectObjectTypeException
-		 *             if object has an unexpected type
-		 * @throws MissingObjectException
-		 *             if object is missing
-		 */
+		/// <summary>Mark a root commit (i.e., one whose depth should be considered 0.)</summary>
+		/// <param name="c">Commit to mark</param>
+		/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+		/// <exception cref="IncorrectObjectTypeException">if object has an unexpected type</exception>
+		/// <exception cref="MissingObjectException">if object is missing</exception>
 		public virtual void MarkRoot(RevCommit c) {
 			if (c is DepthWalk.Commit) {
 				((DepthWalk.Commit)c).depth = 0;
@@ -197,45 +148,32 @@ public interface DepthWalk {
 
 		public virtual int DeepenSince => deepenSince;
 
-		/*
-		 * Sets the deepen-since value.
-		 *
-		 * @param limit
-		 *            new deepen-since value
-		 * @since 5.2
-		 */
+		/// <summary>Sets the deepen-since value.</summary>
+		/// <param name="limit">new deepen-since value</param>
 		public virtual void SetDeepenSince(int limit) {
 			deepenSince = limit;
 		}
 
 		public virtual List<ObjectId> DeepenNots => deepenNots;
 
-		/*
-		 * Mark objects that the client specified using
-		 * --shallow-exclude. Objects that are not commits have no
-		 * effect.
-		 *
-		 * @param deepenNots specified objects
-		 * @since 5.2
-		 */
+		/// <summary>
+		/// Mark objects that the client specified using
+		/// --shallow-exclude. Objects that are not commits have no
+		/// effect.
+		/// </summary>
+		/// <param name="deepenNots">specified objects</param>
 		public virtual void SetDeepenNots(List<ObjectId> deepenNots) {
 			this.deepenNots = Objects.RequireNonNull<List<ObjectId>>(deepenNots);
 		}
 
-		/*
-		 * @deprecated use {@link RevFlag#UNSHALLOW} instead
-		 */
+		/// <remarks>Deprecated. use <see cref="RevFlag.UNSHALLOW"/> instead</remarks>
 		public virtual RevFlag UnshallowFlag => RevFlag.UNSHALLOW;
 
 		public virtual RevFlag ReinterestingFlag => REINTERESTING;
 
 		public virtual RevFlag DeepenNotFlag => DEEPEN_NOT;
 
-		/*
-		 * Convert to ObjectWalk with same objects
-		 *
-		 * @since 4.5
-		 */
+		/// <summary>Convert to ObjectWalk with same objects</summary>
 		public override DepthWalk.ObjectWalk ToObjectWalkWithSameObjects() {
 			DepthWalk.ObjectWalk ow = new DepthWalk.ObjectWalk(reader, depth);
 			ow.deepenSince = deepenSince;
@@ -246,7 +184,7 @@ public interface DepthWalk {
 		}
 	}
 
-	/* Subclass of ObjectWalk that performs depth filtering. */
+	/// <summary>Subclass of ObjectWalk that performs depth filtering.</summary>
 	public class ObjectWalk : global::NGit.Revwalk.ObjectWalk, DepthWalk {
 		internal readonly int depth;
 
@@ -258,14 +196,9 @@ public interface DepthWalk {
 
 		internal readonly RevFlag DEEPEN_NOT;
 
-		/*
-		 * Create ObjectWalk
-		 *
-		 * @param repo
-		 *            Repository to walk
-		 * @param depth
-		 *            Maximum depth to return
-		 */
+		/// <summary>Create ObjectWalk</summary>
+		/// <param name="repo">Repository to walk</param>
+		/// <param name="depth">Maximum depth to return</param>
 		public ObjectWalk(Repository repo, int depth) : base(repo) {
 			this.depth = depth;
 			this.deepenNots = Collections.EmptyList<ObjectId>();
@@ -275,14 +208,9 @@ public interface DepthWalk {
 			//$NON-NLS-1$
 		}
 
-		/*
-		 * Create ObjectWalk
-		 *
-		 * @param or
-		 *            Object Reader
-		 * @param depth
-		 *            Maximum depth to return
-		 */
+		/// <summary>Create ObjectWalk</summary>
+		/// <param name="or">Object Reader</param>
+		/// <param name="depth">Maximum depth to return</param>
 		public ObjectWalk(global::NGit.ObjectReader or, int depth) : base(or) {
 			this.depth = depth;
 			this.deepenNots = Collections.EmptyList<ObjectId>();
@@ -292,18 +220,11 @@ public interface DepthWalk {
 			//$NON-NLS-1$
 		}
 
-		/*
-		 * Mark a root commit (i.e., one whose depth should be considered 0.)
-		 *
-		 * @param o
-		 *            Commit to mark
-		 * @throws IOException
-		 *             if an IO error occurred
-		 * @throws IncorrectObjectTypeException
-		 *             if object has an unexpected type
-		 * @throws MissingObjectException
-		 *             if object is missing
-		 */
+		/// <summary>Mark a root commit (i.e., one whose depth should be considered 0.)</summary>
+		/// <param name="o">Commit to mark</param>
+		/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+		/// <exception cref="IncorrectObjectTypeException">if object has an unexpected type</exception>
+		/// <exception cref="MissingObjectException">if object is missing</exception>
 		public virtual void MarkRoot(RevObject o) {
 			RevObject c = o;
 			while (c is RevTag) {
@@ -316,21 +237,16 @@ public interface DepthWalk {
 			base.MarkStart(o);
 		}
 
-		/*
-		 * Mark an element which used to be shallow in the client, but which
-		 * should now be considered a full commit. Any ancestors of this commit
-		 * should be included in the walk, even if they are the ancestor of an
-		 * uninteresting commit.
-		 *
-		 * @param c
-		 *            Commit to mark
-		 * @throws MissingObjectException
-		 *             if object is missing
-		 * @throws IncorrectObjectTypeException
-		 *             if object has an unexpected type
-		 * @throws IOException
-		 *             if an IO error occurred
-		 */
+		/// <summary>
+		/// Mark an element which used to be shallow in the client, but which
+		/// should now be considered a full commit. Any ancestors of this commit
+		/// should be included in the walk, even if they are the ancestor of an
+		/// uninteresting commit.
+		/// </summary>
+		/// <param name="c">Commit to mark</param>
+		/// <exception cref="MissingObjectException">if object is missing</exception>
+		/// <exception cref="IncorrectObjectTypeException">if object has an unexpected type</exception>
+		/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 		public virtual void MarkUnshallow(RevObject c) {
 			if (c is RevCommit) {
 				c.Add(RevFlag.UNSHALLOW);
@@ -348,9 +264,7 @@ public interface DepthWalk {
 
 		public virtual List<ObjectId> DeepenNots => deepenNots;
 
-		/*
-		 * @deprecated use {@link RevFlag#UNSHALLOW} instead
-		 */
+		/// <remarks>Deprecated. use <see cref="RevFlag.UNSHALLOW"/> instead</remarks>
 		public virtual RevFlag UnshallowFlag => RevFlag.UNSHALLOW;
 
 		public virtual RevFlag ReinterestingFlag => REINTERESTING;

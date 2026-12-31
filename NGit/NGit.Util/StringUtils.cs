@@ -13,9 +13,7 @@ using Sharpen;
 using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Miscellaneous string comparison utility methods.
- */
+/// <summary>Miscellaneous string comparison utility methods.</summary>
 public sealed class StringUtils {
 	private const string EMPTY = "";
 
@@ -32,35 +30,31 @@ public sealed class StringUtils {
 		// Do not create instances
 	}
 
-	/*
-	 * Convert the input to lowercase.
-	 * <p>
-	 * This method does not honor the JVM locale, but instead always behaves as
-	 * though it is in the US-ASCII locale. Only characters in the range 'A'
-	 * through 'Z' are converted. All other characters are left as-is, even if
-	 * they otherwise would have a lowercase character equivalent.
-	 *
-	 * @param c
-	 *            the input character.
-	 * @return lowercase version of the input.
-	 */
+	/// <summary>Convert the input to lowercase.</summary>
+	/// <param name="c">the input character.</param>
+	/// <returns>lowercase version of the input.</returns>
+	/// <remarks>
+	/// This method does not honor the JVM locale, but instead always behaves as
+	/// though it is in the US-ASCII locale. Only characters in the range 'A'
+	/// through 'Z' are converted. All other characters are left as-is, even if
+	/// they otherwise would have a lowercase character equivalent.
+	/// </remarks>
 	public static char ToLowerCase(char c) {
 		return c <= 'Z' ? LC[c] : c;
 	}
 
-	/*
-	 * Convert the input string to lower case, according to the "C" locale.
-	 * <p>
-	 * This method does not honor the JVM locale, but instead always behaves as
-	 * though it is in the US-ASCII locale. Only characters in the range 'A'
-	 * through 'Z' are converted, all other characters are left as-is, even if
-	 * they otherwise would have a lowercase character equivalent.
-	 *
-	 * @param in
-	 *            the input string. Must not be null.
-	 * @return a copy of the input string, after converting characters in the
-	 *         range 'A'..'Z' to 'a'..'z'.
-	 */
+	/// <summary>Convert the input string to lower case, according to the "C" locale.</summary>
+	/// <param name="in">the input string. Must not be null.</param>
+	/// <returns>
+	/// a copy of the input string, after converting characters in the
+	///         range 'A'..'Z' to 'a'..'z'.
+	/// </returns>
+	/// <remarks>
+	/// This method does not honor the JVM locale, but instead always behaves as
+	/// though it is in the US-ASCII locale. Only characters in the range 'A'
+	/// through 'Z' are converted, all other characters are left as-is, even if
+	/// they otherwise would have a lowercase character equivalent.
+	/// </remarks>
 	public static string ToLowerCase(string @in) {
 		StringBuilder r = new StringBuilder(@in.Length);
 		for (int i = 0; i < @in.Length; i++) {
@@ -69,23 +63,19 @@ public sealed class StringUtils {
 		return r.ToString();
 	}
 
-	/*
-	 * Borrowed from commons-lang <code>StringUtils.capitalize()</code> method.
-	 *
-	 * <p>
-	 * Capitalizes a String changing the first letter to title case as per
-	 * {@link java.lang.Character#toTitleCase(char)}. No other letters are
-	 * changed.
-	 * </p>
-	 * <p>
-	 * A <code>null</code> input String returns <code>null</code>.
-	 * </p>
-	 *
-	 * @param str
-	 *            the String to capitalize, may be null
-	 * @return the capitalized String, <code>null</code> if null String input
-	 * @since 4.0
-	 */
+	/// <summary>Borrowed from commons-lang <c>StringUtils.capitalize()</c> method.</summary>
+	/// <param name="str">the String to capitalize, may be null</param>
+	/// <returns>the capitalized String, <c>null</c> if null String input</returns>
+	/// <remarks>
+	/// <para>
+	/// Capitalizes a String changing the first letter to title case as per
+	/// <c>java.lang.Character.toTitleCase(char)</c>. No other letters are
+	/// changed.
+	/// </para>
+	/// <para>
+	/// A <c>null</c> input String returns <c>null</c>.
+	/// </para>
+	/// </remarks>
 	public static string Capitalize(string str) {
 		int strLen;
 		if (str == null || (strLen = str.Length) == 0) {
@@ -94,18 +84,14 @@ public sealed class StringUtils {
 		return (new StringBuilder(strLen)).Append(Character.ToTitleCase(str[0])).Append(str.Substring(1)).ToString();
 	}
 
-	/*
-	 * Test if two strings are equal, ignoring case.
-	 * <p>
-	 * This method does not honor the JVM locale, but instead always behaves as
-	 * though it is in the US-ASCII locale.
-	 *
-	 * @param a
-	 *            first string to compare.
-	 * @param b
-	 *            second string to compare.
-	 * @return true if a equals b
-	 */
+	/// <summary>Test if two strings are equal, ignoring case.</summary>
+	/// <param name="a">first string to compare.</param>
+	/// <param name="b">second string to compare.</param>
+	/// <returns>true if a equals b</returns>
+	/// <remarks>
+	/// This method does not honor the JVM locale, but instead always behaves as
+	/// though it is in the US-ASCII locale.
+	/// </remarks>
 	public static bool EqualsIgnoreCase(string a, string b) {
 		if (References.IsSameObject<string>(a, b)) {
 			return true;
@@ -121,19 +107,14 @@ public sealed class StringUtils {
 		return true;
 	}
 
-	/*
-	 * Compare two strings, ignoring case.
-	 * <p>
-	 * This method does not honor the JVM locale, but instead always behaves as
-	 * though it is in the US-ASCII locale.
-	 *
-	 * @param a
-	 *            first string to compare.
-	 * @param b
-	 *            second string to compare.
-	 * @since 2.0
-	 * @return an int.
-	 */
+	/// <summary>Compare two strings, ignoring case.</summary>
+	/// <param name="a">first string to compare.</param>
+	/// <param name="b">second string to compare.</param>
+	/// <returns>an int.</returns>
+	/// <remarks>
+	/// This method does not honor the JVM locale, but instead always behaves as
+	/// though it is in the US-ASCII locale.
+	/// </remarks>
 	public static int CompareIgnoreCase(string a, string b) {
 		for (int i = 0; i < a.Length && i < b.Length; i++) {
 			int d = ToLowerCase(a[i]) - ToLowerCase(b[i]);
@@ -144,19 +125,14 @@ public sealed class StringUtils {
 		return a.Length - b.Length;
 	}
 
-	/*
-	 * Compare two strings, honoring case.
-	 * <p>
-	 * This method does not honor the JVM locale, but instead always behaves as
-	 * though it is in the US-ASCII locale.
-	 *
-	 * @param a
-	 *            first string to compare.
-	 * @param b
-	 *            second string to compare.
-	 * @since 2.0
-	 * @return an int.
-	 */
+	/// <summary>Compare two strings, honoring case.</summary>
+	/// <param name="a">first string to compare.</param>
+	/// <param name="b">second string to compare.</param>
+	/// <returns>an int.</returns>
+	/// <remarks>
+	/// This method does not honor the JVM locale, but instead always behaves as
+	/// though it is in the US-ASCII locale.
+	/// </remarks>
 	public static int CompareWithCase(string a, string b) {
 		for (int i = 0; i < a.Length && i < b.Length; i++) {
 			int d = a[i] - b[i];
@@ -167,17 +143,16 @@ public sealed class StringUtils {
 		return a.Length - b.Length;
 	}
 
-	/*
-	 * Parse a string as a standard Git boolean value. See
-	 * {@link #toBooleanOrNull(String)}.
-	 *
-	 * @param stringValue
-	 *            the string to parse.
-	 * @return the boolean interpretation of {@code stringValue}.
-	 * @throws java.lang.IllegalArgumentException
-	 *             if {@code stringValue} is not recognized as one of the standard
-	 *             boolean names.
-	 */
+	/// <summary>
+	/// Parse a string as a standard Git boolean value. See
+	/// <see cref="StringUtils.ToBooleanOrNull"/>.
+	/// </summary>
+	/// <param name="stringValue">the string to parse.</param>
+	/// <returns>the boolean interpretation of <c>stringValue</c>.</returns>
+	/// <exception cref="System.ArgumentException">
+	/// if <c>stringValue</c> is not recognized as one of the standard
+	///             boolean names.
+	/// </exception>
 	public static bool ToBoolean(string stringValue) {
 		if (stringValue == null) {
 			throw new System.NullReferenceException(JGitText.Get().expectedBooleanStringValue);
@@ -189,22 +164,22 @@ public sealed class StringUtils {
 		return @bool.BooleanValue();
 	}
 
-	/*
-	 * Parse a string as a standard Git boolean value.
-	 * <p>
-	 * The terms {@code yes}, {@code true}, {@code 1}, {@code on} can all be
-	 * used to mean {@code true}.
-	 * <p>
-	 * The terms {@code no}, {@code false}, {@code 0}, {@code off} can all be
-	 * used to mean {@code false}.
-	 * <p>
-	 * Comparisons ignore case, via {@link #equalsIgnoreCase(String, String)}.
-	 *
-	 * @param stringValue
-	 *            the string to parse.
-	 * @return the boolean interpretation of {@code value} or null in case the
-	 *         string does not represent a boolean value
-	 */
+	/// <summary>Parse a string as a standard Git boolean value.</summary>
+	/// <param name="stringValue">the string to parse.</param>
+	/// <returns>
+	/// the boolean interpretation of <c>value</c> or null in case the
+	///         string does not represent a boolean value
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// The terms <c>yes</c>, <c>true</c>, <c>1</c>, <c>on</c> can all be
+	/// used to mean <c>true</c>.
+	/// </para><para>
+	/// The terms <c>no</c>, <c>false</c>, <c>0</c>, <c>off</c> can all be
+	/// used to mean <c>false</c>.
+	/// </para><para>
+	/// Comparisons ignore case, via <see cref="StringUtils.EqualsIgnoreCase"/>.</para>
+	/// </remarks>
 	public static bool? ToBooleanOrNull(string stringValue) {
 		if (stringValue == null) {
 			return null;
@@ -220,32 +195,23 @@ public sealed class StringUtils {
 		}
 	}
 
-	/*
-	 * Join a collection of Strings together using the specified separator.
-	 *
-	 * @param parts
-	 *            Strings to join
-	 * @param separator
-	 *            used to join
-	 * @return a String with all the joined parts
-	 */
+	/// <summary>Join a collection of Strings together using the specified separator.</summary>
+	/// <param name="parts">Strings to join</param>
+	/// <param name="separator">used to join</param>
+	/// <returns>a String with all the joined parts</returns>
 	public static string Join(Collection<string> parts, string separator) {
 		return Join(parts, separator, separator);
 	}
 
-	/*
-	 * Join a collection of Strings together using the specified separator and a
-	 * lastSeparator which is used for joining the second last and the last
-	 * part.
-	 *
-	 * @param parts
-	 *            Strings to join
-	 * @param separator
-	 *            separator used to join all but the two last elements
-	 * @param lastSeparator
-	 *            separator to use for joining the last two elements
-	 * @return a String with all the joined parts
-	 */
+	/// <summary>
+	/// Join a collection of Strings together using the specified separator and a
+	/// lastSeparator which is used for joining the second last and the last
+	/// part.
+	/// </summary>
+	/// <param name="parts">Strings to join</param>
+	/// <param name="separator">separator used to join all but the two last elements</param>
+	/// <param name="lastSeparator">separator to use for joining the last two elements</param>
+	/// <returns>a String with all the joined parts</returns>
 	public static string Join(Collection<string> parts, string separator, string lastSeparator) {
 		StringBuilder sb = new StringBuilder();
 		int i = 0;
@@ -263,16 +229,11 @@ public sealed class StringUtils {
 		return sb.ToString();
 	}
 
-	/*
-	 * Remove the specified character from beginning and end of a string
-	 * <p>
-	 * If the character repeats, all copies
-	 *
-	 * @param str input string
-	 * @param c character to remove
-	 * @return the input string with c
-	 * @since 7.2
-	 */
+	/// <summary>Remove the specified character from beginning and end of a string</summary>
+	/// <param name="str">input string</param>
+	/// <param name="c">character to remove</param>
+	/// <returns>the input string with c</returns>
+	/// <remarks>If the character repeats, all copies</remarks>
 	public static string Trim(string str, char c) {
 		if (str == null || str.Length == 0) {
 			return str;
@@ -296,15 +257,12 @@ public sealed class StringUtils {
 		return str.SubstringTo(startPos, endPos + 1);
 	}
 
-	/*
-	 * Appends {@link Constants#DOT_GIT_EXT} unless the given name already ends
-	 * with that suffix.
-	 *
-	 * @param name
-	 *            to complete
-	 * @return the name ending with {@link Constants#DOT_GIT_EXT}
-	 * @since 6.1
-	 */
+	/// <summary>
+	/// Appends <see cref="Constants.DOT_GIT_EXT"/> unless the given name already ends
+	/// with that suffix.
+	/// </summary>
+	/// <param name="name">to complete</param>
+	/// <returns>the name ending with <see cref="Constants.DOT_GIT_EXT"/></returns>
 	public static string NameWithDotGit(string name) {
 		if (name.EndsWithOrdinal(Constants.DOT_GIT_EXT)) {
 			return name;
@@ -312,25 +270,16 @@ public sealed class StringUtils {
 		return name + Constants.DOT_GIT_EXT;
 	}
 
-	/*
-	 * Test if a string is empty or null.
-	 *
-	 * @param stringValue
-	 *            the string to check
-	 * @return <code>true</code> if the string is <code>null</code> or empty
-	 */
+	/// <summary>Test if a string is empty or null.</summary>
+	/// <param name="stringValue">the string to check</param>
+	/// <returns><c>true</c> if the string is <c>null</c> or empty</returns>
 	public static bool IsEmptyOrNull(string stringValue) {
 		return stringValue == null || stringValue.Length == 0;
 	}
 
-	/*
-	 * Replace CRLF, CR or LF with a single space.
-	 *
-	 * @param in
-	 *            A string with line breaks
-	 * @return in without line breaks
-	 * @since 3.1
-	 */
+	/// <summary>Replace CRLF, CR or LF with a single space.</summary>
+	/// <param name="in">A string with line breaks</param>
+	/// <returns>in without line breaks</returns>
 	public static string ReplaceLineBreaksWithSpace(string @in) {
 		char[] buf = new char[@in.Length];
 		int o = 0;
@@ -357,26 +306,25 @@ public sealed class StringUtils {
 		return Strings.New(buf, 0, o);
 	}
 
-	/*
-	 * Parses a number with optional case-insensitive suffix 'k', 'm', or 'g'
-	 * indicating KiB, MiB, and GiB, respectively. The suffix may follow the
-	 * number with optional separation by one or more blanks.
-	 *
-	 * @param value
-	 *            {@link String} to parse; with leading and trailing whitespace
-	 *            ignored
-	 * @param positiveOnly
-	 *            {@code true} to only accept positive numbers, {@code false} to
-	 *            allow negative numbers, too
-	 * @return the value parsed
-	 * @throws NumberFormatException
-	 *             if the {@code value} is not parseable, or beyond the range of
-	 *             {@link Long}
-	 * @throws StringIndexOutOfBoundsException
-	 *             if the string is empty or contains only whitespace, or
-	 *             contains only the letter 'k', 'm', or 'g'
-	 * @since 6.0
-	 */
+	/// <summary>
+	/// Parses a number with optional case-insensitive suffix 'k', 'm', or 'g'
+	/// indicating KiB, MiB, and GiB, respectively. The suffix may follow the
+	/// number with optional separation by one or more blanks.
+	/// </summary>
+	/// <param name="value">
+	/// <c>String</c> to parse; with leading and trailing whitespace
+	///            ignored
+	/// </param>
+	/// <param name="positiveOnly">
+	/// <c>true</c> to only accept positive numbers, <c>false</c> to
+	///            allow negative numbers, too
+	/// </param>
+	/// <returns>the value parsed</returns>
+	/// <remarks>
+	/// <para>Throws <c>NumberFormatException</c> if the <c>value</c> is not parseable, or beyond the range of
+	///             <c>Long</c></para><para>Throws <c>StringIndexOutOfBoundsException</c> if the string is empty or contains only whitespace, or
+	///             contains only the letter 'k', 'm', or 'g'</para>
+	/// </remarks>
 	public static long ParseLongWithSuffix(string value, bool positiveOnly) {
 		string n = value.Strip();
 		if (n.IsEmpty()) {
@@ -428,26 +376,25 @@ public sealed class StringUtils {
 		}
 	}
 
-	/*
-	 * Parses a number with optional case-insensitive suffix 'k', 'm', or 'g'
-	 * indicating KiB, MiB, and GiB, respectively. The suffix may follow the
-	 * number with optional separation by blanks.
-	 *
-	 * @param value
-	 *            {@link String} to parse; with leading and trailing whitespace
-	 *            ignored
-	 * @param positiveOnly
-	 *            {@code true} to only accept positive numbers, {@code false} to
-	 *            allow negative numbers, too
-	 * @return the value parsed
-	 * @throws NumberFormatException
-	 *             if the {@code value} is not parseable or beyond the range of
-	 *             {@link Integer}
-	 * @throws StringIndexOutOfBoundsException
-	 *             if the string is empty or contains only whitespace, or
-	 *             contains only the letter 'k', 'm', or 'g'
-	 * @since 6.0
-	 */
+	/// <summary>
+	/// Parses a number with optional case-insensitive suffix 'k', 'm', or 'g'
+	/// indicating KiB, MiB, and GiB, respectively. The suffix may follow the
+	/// number with optional separation by blanks.
+	/// </summary>
+	/// <param name="value">
+	/// <c>String</c> to parse; with leading and trailing whitespace
+	///            ignored
+	/// </param>
+	/// <param name="positiveOnly">
+	/// <c>true</c> to only accept positive numbers, <c>false</c> to
+	///            allow negative numbers, too
+	/// </param>
+	/// <returns>the value parsed</returns>
+	/// <remarks>
+	/// <para>Throws <c>NumberFormatException</c> if the <c>value</c> is not parseable or beyond the range of
+	///             <c>Integer</c></para><para>Throws <c>StringIndexOutOfBoundsException</c> if the string is empty or contains only whitespace, or
+	///             contains only the letter 'k', 'm', or 'g'</para>
+	/// </remarks>
 	public static int ParseIntWithSuffix(string value, bool positiveOnly) {
 		try {
 			return JavaMath.ToIntExact(ParseLongWithSuffix(value, positiveOnly));
@@ -459,16 +406,13 @@ public sealed class StringUtils {
 		}
 	}
 
-	/*
-	 * Formats an integral value as a decimal number with 'k', 'm', or 'g'
-	 * suffix if it is an exact multiple of 1024, otherwise returns the value
-	 * representation as a decimal number without suffix.
-	 *
-	 * @param value
-	 *            Value to format
-	 * @return the value's String representation
-	 * @since 6.0
-	 */
+	/// <summary>
+	/// Formats an integral value as a decimal number with 'k', 'm', or 'g'
+	/// suffix if it is an exact multiple of 1024, otherwise returns the value
+	/// representation as a decimal number without suffix.
+	/// </summary>
+	/// <param name="value">Value to format</param>
+	/// <returns>the value's String representation</returns>
 	public static string FormatWithSuffix(long value) {
 		if (value >= GiB && (value % GiB) == 0) {
 			return Strings.ValueOf(value / GiB) + 'g';
@@ -482,15 +426,12 @@ public sealed class StringUtils {
 		return Strings.ValueOf(value);
 	}
 
-	/*
-	 * Compares Strings and returns the initial sequence of characters that is
-	 * common to all of them.
-	 *
-	 * @param strings
-	 *            Strings to consider
-	 * @return common prefix of all Strings
-	 * @since 6.8
-	 */
+	/// <summary>
+	/// Compares Strings and returns the initial sequence of characters that is
+	/// common to all of them.
+	/// </summary>
+	/// <param name="strings">Strings to consider</param>
+	/// <returns>common prefix of all Strings</returns>
 	public static string CommonPrefix(params string[] strings) {
 		if (strings == null || strings.Length == 0) {
 			return EMPTY;
@@ -517,16 +458,15 @@ public sealed class StringUtils {
 		return first;
 	}
 
-	/*
-	 * Escapes all ISO control characters in {@code text} by their Unicode
-	 * string representation. TAB, CR, and LF are preserved.
-	 *
-	 * @param text
-	 *            to escape
-	 * @return the text with all ISO control characters except TAB, CR, and LF
-	 *         replaced by their Unicode representation
-	 * @since 7.5
-	 */
+	/// <summary>
+	/// Escapes all ISO control characters in <c>text</c> by their Unicode
+	/// string representation. TAB, CR, and LF are preserved.
+	/// </summary>
+	/// <param name="text">to escape</param>
+	/// <returns>
+	/// the text with all ISO control characters except TAB, CR, and LF
+	///         replaced by their Unicode representation
+	/// </returns>
 	public static string EscapeControls(string text) {
 		if (text == null) {
 			return "";

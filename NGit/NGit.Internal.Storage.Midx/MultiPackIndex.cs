@@ -15,182 +15,124 @@ using AnyObjectId = NGit.AnyObjectId;
 using MutableObjectId = NGit.MutableObjectId;
 using ObjectId = NGit.ObjectId;
 
-/*
- * An index over multiple packs
- */
+/// <summary>An index over multiple packs</summary>
 public interface MultiPackIndex : Iterable<MultiPackIndex.MutableEntry> {
-	/*
-	 * Obtain the array of packfiles in the MultiPackIndex.
-	 * <p>
-	 * The pack ids correspond to positions in this list.
-	 *
-	 * @return array of packnames refered in this multipack index
-	 */
+	/// <summary>Obtain the array of packfiles in the MultiPackIndex.</summary>
+	/// <value>array of packnames refered in this multipack index</value>
+	/// <remarks>The pack ids correspond to positions in this list.</remarks>
 	string[] PackNames { get; }
 
-	/*
-	 * Does this index contains the object
-	 *
-	 * @param oid
-	 *            object id
-	 * @return true of the index knows this the object
-	 */
+	/// <summary>Does this index contains the object</summary>
+	/// <param name="oid">object id</param>
+	/// <returns>true of the index knows this the object</returns>
 	bool HasObject(AnyObjectId oid);
 
-	/*
-	 * Position of the object in this midx, when all covered objects are ordered
-	 * by SHA1.
-	 * <p>
-	 * As the midx removes duplicates, this position is NOT equivalent to
-	 * "position in pack + total count of objects in previous packs in the
-	 * stack".
-	 *
-	 * @param objectId
-	 *            an object id
-	 * @return position of the object in this multipack index
-	 */
+	/// <summary>
+	/// Position of the object in this midx, when all covered objects are ordered
+	/// by SHA1.
+	/// </summary>
+	/// <param name="objectId">an object id</param>
+	/// <returns>position of the object in this multipack index</returns>
+	/// <remarks>
+	/// As the midx removes duplicates, this position is NOT equivalent to
+	/// "position in pack + total count of objects in previous packs in the
+	/// stack".
+	/// </remarks>
 	int FindPosition(AnyObjectId objectId);
 
-	/*
-	 * Return the position in offset order (i.e. ridx or bitmap position) for
-	 * the (packId, offset) pair.
-	 *
-	 * @param po
-	 *            a location in the midx (packId, offset)
-	 * @return the position in the midx, in offset order
-	 */
+	/// <summary>
+	/// Return the position in offset order (i.e. ridx or bitmap position) for
+	/// the (packId, offset) pair.
+	/// </summary>
+	/// <param name="po">a location in the midx (packId, offset)</param>
+	/// <returns>the position in the midx, in offset order</returns>
 	int FindBitmapPosition(MultiPackIndex.PackOffset po);
 
-	/*
-	 * Object id at the specified position in offset order (i.e. position in the
-	 * ridx or bitmap)
-	 *
-	 * @param bitmapPosition
-	 *            position in the bitmap
-	 * @return object id at that position.
-	 */
+	/// <summary>
+	/// Object id at the specified position in offset order (i.e. position in the
+	/// ridx or bitmap)
+	/// </summary>
+	/// <param name="bitmapPosition">position in the bitmap</param>
+	/// <returns>object id at that position.</returns>
 	ObjectId GetObjectAtBitmapPosition(int bitmapPosition);
 
-	/*
-	 * ObjectId at this position in the midx
-	 *
-	 * @param position
-	 *            position inside this midx in sha1 order
-	 * @return the object id at that position
-	 */
+	/// <summary>ObjectId at this position in the midx</summary>
+	/// <param name="position">position inside this midx in sha1 order</param>
+	/// <returns>the object id at that position</returns>
 	ObjectId GetObjectAt(int position);
 
-	/*
-	 * Pack id of the object at the specified position in this midx.
-	 *
-	 * @param position
-	 *            position inside this midx in sha1 order
-	 * @return the pack id of the object at that position
-	 */
+	/// <summary>Pack id of the object at the specified position in this midx.</summary>
+	/// <param name="position">position inside this midx in sha1 order</param>
+	/// <returns>the pack id of the object at that position</returns>
 	int GetPackId(int position);
 
-	/*
-	 * Offset of the object in its pack at the specified position in this midx.
-	 *
-	 * @param position
-	 *            position inside this midx in sha1 order
-	 * @return the offset of the object in its pack
-	 */
+	/// <summary>Offset of the object in its pack at the specified position in this midx.</summary>
+	/// <param name="position">position inside this midx in sha1 order</param>
+	/// <returns>the offset of the object in its pack</returns>
 	long GetOffset(int position);
 
-	/*
-	 * Number of objects in this midx
-	 * <p>
-	 * This number doesn't match with the sum of objects in each covered pack
-	 * because midx removes duplicates.
-	 *
-	 * @return number of objects in this midx
-	 */
+	/// <summary>Number of objects in this midx</summary>
+	/// <value>number of objects in this midx</value>
+	/// <remarks>
+	/// This number doesn't match with the sum of objects in each covered pack
+	/// because midx removes duplicates.
+	/// </remarks>
 	int ObjectCount { get; }
 
-	/*
-	 * Find objects matching the prefix abbreviation.
-	 *
-	 * @param matches
-	 *            set to add any located ObjectIds to. This is an output
-	 *            parameter.
-	 * @param id
-	 *            prefix to search for.
-	 * @param matchLimit
-	 *            maximum number of results to return. At most this many
-	 *            ObjectIds should be added to matches before returning.
-	 */
+	/// <summary>Find objects matching the prefix abbreviation.</summary>
+	/// <param name="matches">
+	/// set to add any located ObjectIds to. This is an output
+	///            parameter.
+	/// </param>
+	/// <param name="id">prefix to search for.</param>
+	/// <param name="matchLimit">
+	/// maximum number of results to return. At most this many
+	///            ObjectIds should be added to matches before returning.
+	/// </param>
 	void Resolve(Set<ObjectId> matches, AbbreviatedObjectId id, int matchLimit);
 
-	/*
-	 * Index checksum of the contents of this midx file
-	 *
-	 * @return checksum of the contents of this midx file
-	 */
+	/// <summary>Index checksum of the contents of this midx file</summary>
+	/// <value>checksum of the contents of this midx file</value>
 	byte[] Checksum { get; }
 
-	/*
-	 * Memory size of this multipack index
-	 *
-	 * @return size of this multipack index in memory, in bytes
-	 */
+	/// <summary>Memory size of this multipack index</summary>
+	/// <value>size of this multipack index in memory, in bytes</value>
 	long MemorySize { get; }
 
-	/*
-	 * Return an iterator over the <em>local</em> objects in this midx.
-	 * <p>
-	 * In chained midxs, this iterator does not include the base midx.
-	 *
-	 * @return iterator in sha1 order of the objects in this midx
-	 */
+	/// <summary>Return an iterator over the local objects in this midx.</summary>
+	/// <returns>iterator in sha1 order of the objects in this midx</returns>
+	/// <remarks>In chained midxs, this iterator does not include the base midx.</remarks>
 	MultiPackIndex.MidxIterator Iterator();
 
-	/*
-	 * An peekable iterator for the midx
-	 */
+	/// <summary>An peekable iterator for the midx</summary>
 	public interface MidxIterator : global::Sharpen.Iterator<MultiPackIndex.MutableEntry> {
-		/*
-		 * Like next() but without advancing the iterator.
-		 *
-		 * @return next() element in the iterator without advancing
-		 */
+		/// <summary>Like next() but without advancing the iterator.</summary>
+		/// <returns>next() element in the iterator without advancing</returns>
 		MultiPackIndex.MutableEntry Peek();
 
-		/*
-		 * Pack names in the order of new packIds emitted by the iterator
-		 *
-		 * @return pack names
-		 */
+		/// <summary>Pack names in the order of new packIds emitted by the iterator</summary>
+		/// <value>pack names</value>
 		List<string> PackNames { get; }
 
-		/*
-		 * Restart the iteration from the beginning
-		 */
+		/// <summary>Restart the iteration from the beginning</summary>
 		void Reset();
 	}
 
-	/*
-	 * (packId, offset) coordinates of an object
-	 * <p>
-	 * Mutable object to avoid creating many instances while looking for objects
-	 * in the pack. Use #copy() to get a new instance with the data.
-	 */
+	/// <summary>(packId, offset) coordinates of an object</summary>
+	/// <remarks>
+	/// Mutable object to avoid creating many instances while looking for objects
+	/// in the pack. Use #copy() to get a new instance with the data.
+	/// </remarks>
 	public class PackOffset : Comparable<MultiPackIndex.PackOffset> {
 		internal int packId;
 
 		internal long offset;
 
-		/*
-		 * Return a new PackOffset with the defined data.
-		 * <p>
-		 * This is for tests, as regular code reuses the instance
-		 *
-		 * @param packId
-		 *            a pack id
-		 * @param offset
-		 *            an offset
-		 * @return a new PackOffset instance with this data
-		 */
+		/// <summary>Return a new PackOffset with the defined data.</summary>
+		/// <param name="packId">a pack id</param>
+		/// <param name="offset">an offset</param>
+		/// <returns>a new PackOffset instance with this data</returns>
+		/// <remarks>This is for tests, as regular code reuses the instance</remarks>
 		public static MultiPackIndex.PackOffset Create(int packId, long offset) {
 			return (new MultiPackIndex.PackOffset()).SetValues(packId, offset);
 		}
@@ -226,26 +168,20 @@ public interface MultiPackIndex : Iterable<MultiPackIndex.MutableEntry> {
 		}
 	}
 
-	/*
-	 * Entry from the midx with object id, pack id, offset (in pack)
-	 * <p>
-	 * Mutable so the iterator can reuse the instance for performance.
-	 */
+	/// <summary>Entry from the midx with object id, pack id, offset (in pack)</summary>
+	/// <remarks>Mutable so the iterator can reuse the instance for performance.</remarks>
 	public class MutableEntry {
 		protected internal readonly MutableObjectId oid = new MutableObjectId();
 
 		protected internal readonly MultiPackIndex.PackOffset packOffset = new MultiPackIndex.PackOffset();
 
-		/*
-		 * Copy data from other into this instance, adding the shift to the
-		 * packId
-		 *
-		 * @param other
-		 *            another entry
-		 * @param shift
-		 *            amount to add to the packid
-		 * @return this instance
-		 */
+		/// <summary>
+		/// Copy data from other into this instance, adding the shift to the
+		/// packId
+		/// </summary>
+		/// <param name="other">another entry</param>
+		/// <param name="shift">amount to add to the packid</param>
+		/// <returns>this instance</returns>
 		public virtual MultiPackIndex.MutableEntry Fill(MultiPackIndex.MutableEntry other, int shift) {
 			oid.FromObjectId(other.oid);
 			packOffset.SetValues(other.PackId + shift, other.Offset);

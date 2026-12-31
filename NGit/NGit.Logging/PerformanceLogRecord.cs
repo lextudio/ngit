@@ -11,42 +11,27 @@ namespace NGit.Logging;
 
 using Sharpen;
 
-/*
- * Class to register a performance log record.
- *
- * @since 5.10
- */
+/// <summary>Class to register a performance log record.</summary>
 public class PerformanceLogRecord {
-	/* Name of the recorded event. */
+	/// <summary>Name of the recorded event.</summary>
 	private string name;
 
-	/* Duration of the recorded event in milliseconds. */
+	/// <summary>Duration of the recorded event in milliseconds.</summary>
 	private long durationMs;
 
-	/*
-	 * Create a new performance log record for an event.
-	 *
-	 * @param name
-	 *            name of the event.
-	 * @param durationMs
-	 *            duration in milliseconds of the event.
-	 */
+	/// <summary>Create a new performance log record for an event.</summary>
+	/// <param name="name">name of the event.</param>
+	/// <param name="durationMs">duration in milliseconds of the event.</param>
 	public PerformanceLogRecord(string name, long durationMs) {
 		this.name = name;
 		this.durationMs = durationMs;
 	}
 
-	/*
-	 * Get the name of the recorded event.
-	 *
-	 * @return name of the recorded event.
-	 */
+	/// <summary>Get the name of the recorded event.</summary>
+	/// <value>name of the recorded event.</value>
 	public virtual string Name => name;
 
-	/*
-	 * Get the duration in milliseconds of the recorded event.
-	 *
-	 * @return duration in milliseconds of the recorded event.
-	 */
+	/// <summary>Get the duration in milliseconds of the recorded event.</summary>
+	/// <value>duration in milliseconds of the recorded event.</value>
 	public virtual long DurationMs => durationMs;
 }

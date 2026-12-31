@@ -12,18 +12,16 @@ namespace NGit.Transport;
 using Sharpen;
 using StringUtils = NGit.Util.StringUtils;
 
-/*
- * User agent to be reported by this JGit client and server on the network.
- * <p>
- * On HTTP transports this user agent string is always supplied by the JGit
- * client in the {@code User-Agent} HTTP header.
- * <p>
- * On native transports this user agent string is always sent when JGit is a
- * server. When JGit is a client the user agent string will be supplied to the
- * remote server only if the remote server advertises its own agent identity.
- *
- * @since 4.0
- */
+/// <summary>User agent to be reported by this JGit client and server on the network.</summary>
+/// <remarks>
+/// <para>
+/// On HTTP transports this user agent string is always supplied by the JGit
+/// client in the <c>User-Agent</c> HTTP header.
+/// </para><para>
+/// On native transports this user agent string is always sent when JGit is a
+/// server. When JGit is a client the user agent string will be supplied to the
+/// remote server only if the remote server advertises its own agent identity.</para>
+/// </remarks>
 public class UserAgent {
 	private static volatile string userAgent = ComputeUserAgent();
 
@@ -60,32 +58,31 @@ public class UserAgent {
 		return b.Length() > 0 ? b.ToString() : null;
 	}
 
-	/*
-	 * Get the user agent string advertised by JGit.
-	 *
-	 * @return a string similar to {@code "JGit/4.0"}; null if the agent has
-	 *         been cleared and should not be shared with a peer.
-	 */
+	/// <summary>Get the user agent string advertised by JGit.</summary>
+	/// <returns>
+	/// a string similar to <c>"JGit/4.0"</c>; null if the agent has
+	///         been cleared and should not be shared with a peer.
+	/// </returns>
 	public static string Get() {
 		return userAgent;
 	}
 
-	/*
-	 * Change the user agent string advertised by JGit.
-	 * <p>
-	 * The new string should start with {@code "JGit/"} (for example
-	 * {@code "JGit/4.0"}) to advertise the implementation as JGit based.
-	 * <p>
-	 * Spaces and other whitespace should be avoided as these will be
-	 * automatically converted to {@code "."}.
-	 * <p>
-	 * User agent strings are restricted to printable ASCII.
-	 *
-	 * @param agent
-	 *            new user agent string for this running JGit library. Setting
-	 *            to null or empty string will avoid sending any identification
-	 *            to the peer.
-	 */
+	/// <summary>Change the user agent string advertised by JGit.</summary>
+	/// <param name="agent">
+	/// new user agent string for this running JGit library. Setting
+	///            to null or empty string will avoid sending any identification
+	///            to the peer.
+	/// </param>
+	/// <remarks>
+	/// <para>
+	/// The new string should start with <c>"JGit/"</c> (for example
+	/// <c>"JGit/4.0"</c>) to advertise the implementation as JGit based.
+	/// </para><para>
+	/// Spaces and other whitespace should be avoided as these will be
+	/// automatically converted to <c>"."</c>.
+	/// </para><para>
+	/// User agent strings are restricted to printable ASCII.</para>
+	/// </remarks>
 	public static void Set(string agent) {
 		userAgent = StringUtils.IsEmptyOrNull(agent) ? null : Clean(agent);
 	}

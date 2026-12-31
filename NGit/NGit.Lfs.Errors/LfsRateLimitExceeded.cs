@@ -11,18 +11,10 @@ namespace NGit.Lfs.Errors;
 
 using Sharpen;
 
-/*
- * Thrown when the user has hit a rate limit with the server.
- *
- * @since 4.5
- */
+/// <summary>Thrown when the user has hit a rate limit with the server.</summary>
 public class LfsRateLimitExceeded : LfsException {
-	/*
-	 * <p>Constructor for LfsRateLimitExceeded.</p>
-	 *
-	 * @param message
-	 *            error message, which may be shown to an end-user.
-	 */
+	/// <summary>Constructor for LfsRateLimitExceeded.</summary>
+	/// <param name="message">error message, which may be shown to an end-user.</param>
 	public LfsRateLimitExceeded(string message) : base(message) {
 	}
 }

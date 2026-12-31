@@ -12,6 +12,7 @@ namespace NGit.Internal.Transport.Sshd;
 using Sharpen;
 using AuthorizedKeyEntry = SshdSharp.Common.Config.Keys.AuthorizedKeyEntry;
 using BuiltinDigests = SshdSharp.Common.Digest.BuiltinDigests;
+using ClientSession = SshdSharp.Client.Session.ClientSession;
 using CredentialItem = NGit.Transport.CredentialItem;
 using CredentialsProvider = NGit.Transport.CredentialsProvider;
 using HostPatternsHolder = SshdSharp.Client.Config.Hosts.HostPatternsHolder;
@@ -32,68 +33,68 @@ using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 using URIish = NGit.Transport.URIish;
 using UnsupportedSshPublicKey = SshdSharp.Common.Config.Keys.UnsupportedSshPublicKey;
 
-/*
- * A sever host key verifier that honors the {@code StrictHostKeyChecking} and
- * {@code UserKnownHostsFile} values from the ssh configuration.
- * <p>
- * The verifier can be given default known_hosts files in the constructor, which
- * will be used if the ssh config does not specify a {@code UserKnownHostsFile}.
- * If the ssh config <em>does</em> set {@code UserKnownHostsFile}, the verifier
- * uses the given files in the order given. Non-existing or unreadable files are
- * ignored.
- * <p>
- * {@code StrictHostKeyChecking} accepts the following values:
- * <dl>
- * <dt>ask</dt>
- * <dd>Ask the user whether new or changed keys shall be accepted and be added
- * to the known_hosts file.</dd>
- * <dt>yes/true</dt>
- * <dd>Accept only keys listed in the known_hosts file.</dd>
- * <dt>no/false</dt>
- * <dd>Silently accept all new or changed keys, add new keys to the known_hosts
- * file.</dd>
- * <dt>accept-new</dt>
- * <dd>Silently accept keys for new hosts and add them to the known_hosts
- * file.</dd>
- * </dl>
- * <p>
- * If {@code StrictHostKeyChecking} is not set, or set to any other value, the
- * default value <b>ask</b> is active.
- * <p>
- * This implementation relies on the {@link ClientSession} being a
- * {@link JGitClientSession}. By default Apache MINA sshd does not forward the
- * config file host entry to the session, so it would be unknown here which
- * entry it was and what setting of {@code StrictHostKeyChecking} should be
- * used. If used with some other session type, the implementation assumes
- * "<b>ask</b>".
- * <p>
- * Asking the user is done via a {@link CredentialsProvider} obtained from the
- * session. If none is set, the implementation falls back to strict host key
- * checking ("<b>yes</b>").
- * <p>
- * Note that adding a key to the known hosts file may create the file. You can
- * specify in the constructor whether the user shall be asked about that, too.
- * If the user declines updating the file, but the key was otherwise
- * accepted (user confirmed for "<b>ask</b>", or "no" or "accept-new" are
- * active), the key is accepted for this session only.
- * <p>
- * If several known hosts files are specified, a new key is always added to the
- * first file (even if it doesn't exist yet; see the note about file creation
- * above).
- *
- * @see <a href="http://man.openbsd.org/OpenBSD-current/man5/ssh_config.5">man
- *      ssh-config</a>
- */
+/// <summary>
+/// A sever host key verifier that honors the <c>StrictHostKeyChecking</c> and
+/// <c>UserKnownHostsFile</c> values from the ssh configuration.
+/// </summary>
+/// <seealso href="http://man.openbsd.org/OpenBSD-current/man5/ssh_config.5"/>
+/// <remarks>
+/// <para>
+/// The verifier can be given default known_hosts files in the constructor, which
+/// will be used if the ssh config does not specify a <c>UserKnownHostsFile</c>.
+/// If the ssh config does set <c>UserKnownHostsFile</c>, the verifier
+/// uses the given files in the order given. Non-existing or unreadable files are
+/// ignored.
+/// </para><para>
+/// <c>StrictHostKeyChecking</c> accepts the following values:
+///
+/// ask
+/// Ask the user whether new or changed keys shall be accepted and be added
+/// to the known_hosts file.
+/// yes/true
+/// Accept only keys listed in the known_hosts file.
+/// no/false
+/// Silently accept all new or changed keys, add new keys to the known_hosts
+/// file.
+/// accept-new
+/// Silently accept keys for new hosts and add them to the known_hosts
+/// file.
+///
+/// </para><para>
+/// If <c>StrictHostKeyChecking</c> is not set, or set to any other value, the
+/// default value ask is active.
+/// </para><para>
+/// This implementation relies on the <see cref="ClientSession"/> being a
+/// <see cref="JGitClientSession"/>. By default Apache MINA sshd does not forward the
+/// config file host entry to the session, so it would be unknown here which
+/// entry it was and what setting of <c>StrictHostKeyChecking</c> should be
+/// used. If used with some other session type, the implementation assumes
+/// "ask".
+/// </para><para>
+/// Asking the user is done via a <see cref="CredentialsProvider"/> obtained from the
+/// session. If none is set, the implementation falls back to strict host key
+/// checking ("yes").
+/// </para><para>
+/// Note that adding a key to the known hosts file may create the file. You can
+/// specify in the constructor whether the user shall be asked about that, too.
+/// If the user declines updating the file, but the key was otherwise
+/// accepted (user confirmed for "ask", or "no" or "accept-new" are
+/// active), the key is accepted for this session only.
+/// </para><para>
+/// If several known hosts files are specified, a new key is always added to the
+/// first file (even if it doesn't exist yet; see the note about file creation
+/// above).</para>
+/// </remarks>
 public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 	// TODO: GlobalKnownHostsFile? May need some kind of LRU caching; these
 	// files may be large!
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(OpenSshServerKeyDatabase));
 
-	/* Can be used to mark revoked known host lines. */
+	/// <summary>Can be used to mark revoked known host lines.</summary>
 	private const string MARKER_REVOKED = "revoked";
 
 	//$NON-NLS-1$
-	/* Marks CA keys used for SSH certificates. */
+	/// <summary>Marks CA keys used for SSH certificates.</summary>
 	private const string MARKER_CA = "cert-authority";
 
 	//$NON-NLS-1$
@@ -105,17 +106,16 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 
 	private Random prng;
 
-	/*
-	 * Creates a new {@link OpenSshServerKeyDatabase}.
-	 *
-	 * @param askAboutNewFile
-	 *            whether to ask the user, if possible, about creating a new
-	 *            non-existing known_hosts file
-	 * @param defaultFiles
-	 *            typically ~/.ssh/known_hosts and ~/.ssh/known_hosts2. May be
-	 *            empty or {@code null}, in which case no default files are
-	 *            installed. The files need not exist.
-	 */
+	/// <summary>Creates a new <see cref="OpenSshServerKeyDatabase"/>.</summary>
+	/// <param name="askAboutNewFile">
+	/// whether to ask the user, if possible, about creating a new
+	///            non-existing known_hosts file
+	/// </param>
+	/// <param name="defaultFiles">
+	/// typically ~/.ssh/known_hosts and ~/.ssh/known_hosts2. May be
+	///            empty or <c>null</c>, in which case no default files are
+	///            installed. The files need not exist.
+	/// </param>
 	public OpenSshServerKeyDatabase(bool askAboutNewFile, List<Path> defaultFiles) {
 		if (defaultFiles != null) {
 			foreach (Path file in defaultFiles) {

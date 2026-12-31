@@ -10,49 +10,40 @@
 namespace NGit.Transport.Http;
 
 using Sharpen;
+using TransportHttp = NGit.Transport.TransportHttp;
 
-/*
- * A {@link HttpConnectionFactory} that supports client-side sessions that can
- * maintain state and configure connections.
- *
- * @since 5.11
- */
+/// <summary>
+/// A <see cref="HttpConnectionFactory"/> that supports client-side sessions that can
+/// maintain state and configure connections.
+/// </summary>
 public interface HttpConnectionFactory2 : HttpConnectionFactory {
-	/*
-	 * Creates a new {@link GitSession} instance that can be used with
-	 * connections created by this {@link HttpConnectionFactory} instance.
-	 *
-	 * @return a new {@link GitSession}
-	 */
+	/// <summary>
+	/// Creates a new <see cref="HttpConnectionFactory2.GitSession"/> instance that can be used with
+	/// connections created by this <see cref="HttpConnectionFactory"/> instance.
+	/// </summary>
+	/// <returns>a new <see cref="HttpConnectionFactory2.GitSession"/></returns>
 	HttpConnectionFactory2.GitSession NewSession();
 
-	/*
-	 * A {@code GitSession} groups the multiple HTTP connections
-	 * {@link org.eclipse.jgit.transport.TransportHttp TransportHttp} uses for
-	 * the requests it makes during a git fetch or push. A {@code GitSession}
-	 * can maintain client-side HTTPS state and can configure individual
-	 * connections.
-	 */
+	/// <summary>
+	/// A <c>GitSession</c> groups the multiple HTTP connections
+	/// <see cref="TransportHttp">TransportHttp</see> uses for
+	/// the requests it makes during a git fetch or push. A <c>GitSession</c>
+	/// can maintain client-side HTTPS state and can configure individual
+	/// connections.
+	/// </summary>
 	public interface GitSession {
-		/*
-		 * Configure a just created {@link HttpConnection}.
-		 *
-		 * @param connection
-		 *            to configure; created by the same
-		 *            {@link HttpConnectionFactory} instance
-		 * @param sslVerify
-		 *            whether SSL is to be verified
-		 * @return the configured {@code connection}
-		 * @throws IOException
-		 *             if the connection cannot be configured
-		 * @throws GeneralSecurityException
-		 *             if the connection cannot be configured
-		 */
+		/// <summary>Configure a just created <see cref="HttpConnection"/>.</summary>
+		/// <param name="connection">
+		/// to configure; created by the same
+		///            <see cref="HttpConnectionFactory"/> instance
+		/// </param>
+		/// <param name="sslVerify">whether SSL is to be verified</param>
+		/// <returns>the configured <c>connection</c></returns>
+		/// <exception cref="System.IO.IOException">if the connection cannot be configured</exception>
+		/// <remarks>Throws <c>GeneralSecurityException</c> if the connection cannot be configured</remarks>
 		HttpConnection Configure(HttpConnection connection, bool sslVerify);
 
-		/*
-		 * Closes the {@link GitSession}, releasing any internal state.
-		 */
+		/// <summary>Closes the <see cref="HttpConnectionFactory2.GitSession"/>, releasing any internal state.</summary>
 		void Close();
 	}
 }

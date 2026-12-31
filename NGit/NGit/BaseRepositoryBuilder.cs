@@ -13,6 +13,7 @@ using Sharpen;
 using ConfigInvalidException = NGit.Errors.ConfigInvalidException;
 using FileBasedConfig = NGit.Storage.File.FileBasedConfig;
 using FileRepository = NGit.Internal.Storage.File.FileRepository;
+using FileRepositoryBuilder = NGit.Storage.File.FileRepositoryBuilder;
 using IO = NGit.Util.IO;
 using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
 using JGitText = NGit.Internal.JGitText;
@@ -21,19 +22,13 @@ using RepositoryNotFoundException = NGit.Errors.RepositoryNotFoundException;
 using StringUtils = NGit.Util.StringUtils;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * Base builder to customize repository construction.
- * <p>
- * Repository implementations may subclass this builder in order to add custom
- * repository detection methods.
- *
- * @param <B>
- *            type of the repository builder.
- * @param <R>
- *            type of the repository that is constructed.
- * @see RepositoryBuilder
- * @see FileRepositoryBuilder
- */
+/// <summary>Base builder to customize repository construction.</summary>
+/// <seealso cref="RepositoryBuilder"/>
+/// <seealso cref="FileRepositoryBuilder"/>
+/// <remarks>
+/// Repository implementations may subclass this builder in order to add custom
+/// repository detection methods.
+/// </remarks>
 public class BaseRepositoryBuilder {
 	private static bool IsSymRef(byte[] @ref) {
 		if (@ref.Length < 9) {
@@ -42,20 +37,12 @@ public class BaseRepositoryBuilder {
 		return @ref[0] == 'g' && @ref[1] == 'i' && @ref[2] == 't' && @ref[3] == 'd' && @ref[4] == 'i' && @ref[5] == 'r' && @ref[6] == ':' && @ref[7] == ' ';
 	}
 
-	/*
-	 * Read symbolic reference file
-	 *
-	 * @param workTree
-	 *            the work tree path
-	 * @param dotGit
-	 *            the .git file
-	 * @param fs
-	 *            th FS util
-	 * @return the file read from symbolic reference file
-	 * @throws java.io.IOException
-	 *             the dotGit file is invalid reference
-	 * @since 7.0
-	 */
+	/// <summary>Read symbolic reference file</summary>
+	/// <param name="workTree">the work tree path</param>
+	/// <param name="dotGit">the .git file</param>
+	/// <param name="fs">th FS util</param>
+	/// <returns>the file read from symbolic reference file</returns>
+	/// <exception cref="System.IO.IOException">the dotGit file is invalid reference</exception>
 	internal static File GetSymRef(File workTree, File dotGit, global::NGit.Util.FS fs) {
 		byte[] content = IO.ReadFully(dotGit);
 		if (!IsSymRef(content)) {
@@ -93,116 +80,86 @@ public class BaseRepositoryBuilder {
 
 	private string initialBranch = Constants.MASTER;
 
-	/* Directories limiting the search for a Git repository. */
+	/// <summary>Directories limiting the search for a Git repository.</summary>
 	private List<File> ceilingDirectories;
 
-	/* True only if the caller wants to force bare behavior. */
+	/// <summary>True only if the caller wants to force bare behavior.</summary>
 	private bool bare;
 
-	/* Ref storage format for a repository being created, e.g. reftable. */
+	/// <summary>Ref storage format for a repository being created, e.g. reftable.</summary>
 	private string refStorageFormat;
 
-	/* True if the caller requires the repository to exist. */
+	/// <summary>True if the caller requires the repository to exist.</summary>
 	private bool mustExist;
 
-	/* Configuration file of target repository, lazily loaded if required. */
+	/// <summary>Configuration file of target repository, lazily loaded if required.</summary>
 	private global::NGit.Config config;
 
-	/*
-	 * Set the file system abstraction needed by this repository.
-	 *
-	 * @param fs
-	 *            the abstraction.
-	 * @return {@code this} (for chaining calls).
-	 */
+	/// <summary>Set the file system abstraction needed by this repository.</summary>
+	/// <param name="fs">the abstraction.</param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
 	public virtual BaseRepositoryBuilder SetFS(global::NGit.Util.FS fs) {
 		this.fs = fs;
 		return Self();
 	}
 
-	/*
-	 * Get the file system abstraction, or null if not set.
-	 *
-	 * @return the file system abstraction, or null if not set.
-	 */
+	/// <summary>Get the file system abstraction, or null if not set.</summary>
+	/// <value>the file system abstraction, or null if not set.</value>
 	public virtual global::NGit.Util.FS FS => fs;
 
-	/*
-	 * Set the Git directory storing the repository metadata.
-	 * <p>
-	 * The meta directory stores the objects, references, and meta files like
-	 * {@code MERGE_HEAD}, or the index file. If {@code null} the path is
-	 * assumed to be {@code workTree/.git}.
-	 *
-	 * @param gitDir
-	 *            {@code GIT_DIR}, the repository meta directory.
-	 * @return {@code this} (for chaining calls).
-	 */
+	/// <summary>Set the Git directory storing the repository metadata.</summary>
+	/// <param name="gitDir"><c>GIT_DIR</c>, the repository meta directory.</param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
+	/// <remarks>
+	/// The meta directory stores the objects, references, and meta files like
+	/// <c>MERGE_HEAD</c>, or the index file. If <c>null</c> the path is
+	/// assumed to be <c>workTree/.git</c>.
+	/// </remarks>
 	public virtual BaseRepositoryBuilder SetGitDir(File gitDir) {
 		this.gitDir = gitDir;
 		this.config = null;
 		return Self();
 	}
 
-	/*
-	 * Get the meta data directory; null if not set.
-	 *
-	 * @return the meta data directory; null if not set.
-	 */
+	/// <summary>Get the meta data directory; null if not set.</summary>
+	/// <value>the meta data directory; null if not set.</value>
 	public virtual File GitDir => gitDir;
 
-	/*
-	 * Set common dir.
-	 *
-	 * @param gitCommonDir
-	 *            {@code GIT_COMMON_DIR}, the common repository meta directory.
-	 * @return {@code this} (for chaining calls).
-	 * @since 7.0
-	 */
+	/// <summary>Set common dir.</summary>
+	/// <param name="gitCommonDir"><c>GIT_COMMON_DIR</c>, the common repository meta directory.</param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
 	public virtual BaseRepositoryBuilder SetGitCommonDir(File gitCommonDir) {
 		this.gitCommonDir = gitCommonDir;
 		this.config = null;
 		return Self();
 	}
 
-	/*
-	 * Get common dir.
-	 *
-	 * @return common dir; null if not set.
-	 * @since 7.0
-	 */
+	/// <summary>Get common dir.</summary>
+	/// <value>common dir; null if not set.</value>
 	public virtual File GitCommonDir => gitCommonDir;
 
-	/*
-	 * Set the directory storing the repository's objects.
-	 *
-	 * @param objectDirectory
-	 *            {@code GIT_OBJECT_DIRECTORY}, the directory where the
-	 *            repository's object files are stored.
-	 * @return {@code this} (for chaining calls).
-	 */
+	/// <summary>Set the directory storing the repository's objects.</summary>
+	/// <param name="objectDirectory">
+	/// <c>GIT_OBJECT_DIRECTORY</c>, the directory where the
+	///            repository's object files are stored.
+	/// </param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
 	public virtual BaseRepositoryBuilder SetObjectDirectory(File objectDirectory) {
 		this.objectDirectory = objectDirectory;
 		return Self();
 	}
 
-	/*
-	 * Get the object directory; null if not set.
-	 *
-	 * @return the object directory; null if not set.
-	 */
+	/// <summary>Get the object directory; null if not set.</summary>
+	/// <value>the object directory; null if not set.</value>
 	public virtual File ObjectDirectory => objectDirectory;
 
-	/*
-	 * Add an alternate object directory to the search list.
-	 * <p>
-	 * This setting handles one alternate directory at a time, and is provided
-	 * to support {@code GIT_ALTERNATE_OBJECT_DIRECTORIES}.
-	 *
-	 * @param other
-	 *            another objects directory to search after the standard one.
-	 * @return {@code this} (for chaining calls).
-	 */
+	/// <summary>Add an alternate object directory to the search list.</summary>
+	/// <param name="other">another objects directory to search after the standard one.</param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
+	/// <remarks>
+	/// This setting handles one alternate directory at a time, and is provided
+	/// to support <c>GIT_ALTERNATE_OBJECT_DIRECTORIES</c>.
+	/// </remarks>
 	public virtual BaseRepositoryBuilder AddAlternateObjectDirectory(File other) {
 		if (other != null) {
 			if (alternateObjectDirectories == null) {
@@ -213,17 +170,16 @@ public class BaseRepositoryBuilder {
 		return Self();
 	}
 
-	/*
-	 * Add alternate object directories to the search list.
-	 * <p>
-	 * This setting handles several alternate directories at once, and is
-	 * provided to support {@code GIT_ALTERNATE_OBJECT_DIRECTORIES}.
-	 *
-	 * @param inList
-	 *            other object directories to search after the standard one. The
-	 *            collection's contents is copied to an internal list.
-	 * @return {@code this} (for chaining calls).
-	 */
+	/// <summary>Add alternate object directories to the search list.</summary>
+	/// <param name="inList">
+	/// other object directories to search after the standard one. The
+	///            collection's contents is copied to an internal list.
+	/// </param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
+	/// <remarks>
+	/// This setting handles several alternate directories at once, and is
+	/// provided to support <c>GIT_ALTERNATE_OBJECT_DIRECTORIES</c>.
+	/// </remarks>
 	public virtual BaseRepositoryBuilder AddAlternateObjectDirectories(Collection<File> inList) {
 		if (inList != null) {
 			foreach (File path in inList) {
@@ -233,17 +189,16 @@ public class BaseRepositoryBuilder {
 		return Self();
 	}
 
-	/*
-	 * Add alternate object directories to the search list.
-	 * <p>
-	 * This setting handles several alternate directories at once, and is
-	 * provided to support {@code GIT_ALTERNATE_OBJECT_DIRECTORIES}.
-	 *
-	 * @param inList
-	 *            other object directories to search after the standard one. The
-	 *            array's contents is copied to an internal list.
-	 * @return {@code this} (for chaining calls).
-	 */
+	/// <summary>Add alternate object directories to the search list.</summary>
+	/// <param name="inList">
+	/// other object directories to search after the standard one. The
+	///            array's contents is copied to an internal list.
+	/// </param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
+	/// <remarks>
+	/// This setting handles several alternate directories at once, and is
+	/// provided to support <c>GIT_ALTERNATE_OBJECT_DIRECTORIES</c>.
+	/// </remarks>
 	public virtual BaseRepositoryBuilder AddAlternateObjectDirectories(File[] inList) {
 		if (inList != null) {
 			foreach (File path in inList) {
@@ -253,11 +208,8 @@ public class BaseRepositoryBuilder {
 		return Self();
 	}
 
-	/*
-	 * Get ordered array of alternate directories; null if non were set.
-	 *
-	 * @return ordered array of alternate directories; null if non were set.
-	 */
+	/// <summary>Get ordered array of alternate directories; null if non were set.</summary>
+	/// <value>ordered array of alternate directories; null if non were set.</value>
 	public virtual File[] AlternateObjectDirectories {
 		get {
 			List<File> alts = alternateObjectDirectories;
@@ -268,14 +220,12 @@ public class BaseRepositoryBuilder {
 		}
 	}
 
-	/*
-	 * Force the repository to be treated as bare (have no working directory).
-	 * <p>
-	 * If bare the working directory aspects of the repository won't be
-	 * configured, and will not be accessible.
-	 *
-	 * @return {@code this} (for chaining calls).
-	 */
+	/// <summary>Force the repository to be treated as bare (have no working directory).</summary>
+	/// <returns><c>this</c> (for chaining calls).</returns>
+	/// <remarks>
+	/// If bare the working directory aspects of the repository won't be
+	/// configured, and will not be accessible.
+	/// </remarks>
 	public virtual BaseRepositoryBuilder SetBare() {
 		SetIndexFile(null);
 		SetWorkTree(null);
@@ -283,89 +233,65 @@ public class BaseRepositoryBuilder {
 		return Self();
 	}
 
-	/*
-	 * Whether this repository was forced bare by {@link #setBare()}.
-	 *
-	 * @return true if this repository was forced bare by {@link #setBare()}.
-	 */
+	/// <summary>Whether this repository was forced bare by <see cref="BaseRepositoryBuilder.SetBare"/>.</summary>
+	/// <value>true if this repository was forced bare by <see cref="BaseRepositoryBuilder.SetBare"/>.</value>
 	public virtual bool IsBare => bare;
 
-	/*
-	 * Require the repository to exist before it can be opened.
-	 *
-	 * @param mustExist
-	 *            true if it must exist; false if it can be missing and created
-	 *            after being built.
-	 * @return {@code this} (for chaining calls).
-	 */
+	/// <summary>Require the repository to exist before it can be opened.</summary>
+	/// <param name="mustExist">
+	/// true if it must exist; false if it can be missing and created
+	///            after being built.
+	/// </param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
 	public virtual BaseRepositoryBuilder SetMustExist(bool mustExist) {
 		this.mustExist = mustExist;
 		return Self();
 	}
 
-	/*
-	 * Whether the repository must exist before being opened.
-	 *
-	 * @return true if the repository must exist before being opened.
-	 */
+	/// <summary>Whether the repository must exist before being opened.</summary>
+	/// <value>true if the repository must exist before being opened.</value>
 	public virtual bool IsMustExist => mustExist;
 
-	/*
-	 * Set the top level directory of the working files.
-	 *
-	 * @param workTree
-	 *            {@code GIT_WORK_TREE}, the working directory of the checkout.
-	 * @return {@code this} (for chaining calls).
-	 */
+	/// <summary>Set the top level directory of the working files.</summary>
+	/// <param name="workTree"><c>GIT_WORK_TREE</c>, the working directory of the checkout.</param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
 	public virtual BaseRepositoryBuilder SetWorkTree(File workTree) {
 		this.workTree = workTree;
 		return Self();
 	}
 
-	/*
-	 * Get the work tree directory, or null if not set.
-	 *
-	 * @return the work tree directory, or null if not set.
-	 */
+	/// <summary>Get the work tree directory, or null if not set.</summary>
+	/// <value>the work tree directory, or null if not set.</value>
 	public virtual File WorkTree => workTree;
 
-	/*
-	 * Set the local index file that is caching checked out file status.
-	 * <p>
-	 * The location of the index file tracking the status information for each
-	 * checked out file in {@code workTree}. This may be null to assume the
-	 * default {@code gitDiir/index}.
-	 *
-	 * @param indexFile
-	 *            {@code GIT_INDEX_FILE}, the index file location.
-	 * @return {@code this} (for chaining calls).
-	 */
+	/// <summary>Set the local index file that is caching checked out file status.</summary>
+	/// <param name="indexFile"><c>GIT_INDEX_FILE</c>, the index file location.</param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
+	/// <remarks>
+	/// The location of the index file tracking the status information for each
+	/// checked out file in <c>workTree</c>. This may be null to assume the
+	/// default <c>gitDiir/index</c>.
+	/// </remarks>
 	public virtual BaseRepositoryBuilder SetIndexFile(File indexFile) {
 		this.indexFile = indexFile;
 		return Self();
 	}
 
-	/*
-	 * Get the index file location, or null if not set.
-	 *
-	 * @return the index file location, or null if not set.
-	 */
+	/// <summary>Get the index file location, or null if not set.</summary>
+	/// <value>the index file location, or null if not set.</value>
 	public virtual File IndexFile => indexFile;
 
-	/*
-	 * Set the initial branch of the new repository. If not specified
-	 * ({@code null} or empty), fall back to the default name (currently
-	 * master).
-	 *
-	 * @param branch
-	 *            initial branch name of the new repository. If {@code null} or
-	 *            empty the configured default branch will be used.
-	 * @return {@code this}
-	 * @throws InvalidRefNameException
-	 *             if the branch name is not valid
-	 *
-	 * @since 5.11
-	 */
+	/// <summary>
+	/// Set the initial branch of the new repository. If not specified
+	/// (<c>null</c> or empty), fall back to the default name (currently
+	/// master).
+	/// </summary>
+	/// <param name="branch">
+	/// initial branch name of the new repository. If <c>null</c> or
+	///            empty the configured default branch will be used.
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="InvalidRefNameException">if the branch name is not valid</exception>
 	public virtual BaseRepositoryBuilder SetInitialBranch(string branch) {
 		if (StringUtils.IsEmptyOrNull(branch)) {
 			this.initialBranch = Constants.MASTER;
@@ -379,81 +305,62 @@ public class BaseRepositoryBuilder {
 		return Self();
 	}
 
-	/*
-	 * Get the initial branch of the new repository.
-	 *
-	 * @return the initial branch of the new repository.
-	 * @since 5.11
-	 */
+	/// <summary>Get the initial branch of the new repository.</summary>
+	/// <value>the initial branch of the new repository.</value>
 	public virtual string InitialBranch => initialBranch;
 
-	/*
-	 * Set the ref storage format for a repository being created.
-	 * <p>
-	 * An explicit format takes precedence over any configured default when
-	 * creating a repository. When opening an existing repository, an explicit
-	 * format must match its stored format. This setting never converts it.
-	 *
-	 * @param format
-	 *            {@code files}, {@code reftable}, or {@code null} to use the
-	 *            default or inherited format.
-	 * @return {@code this} (for chaining calls).
-	 * @since 8.0
-	 */
+	/// <summary>Set the ref storage format for a repository being created.</summary>
+	/// <param name="format">
+	/// <c>files</c>, <c>reftable</c>, or <c>null</c> to use the
+	///            default or inherited format.
+	/// </param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
+	/// <remarks>
+	/// An explicit format takes precedence over any configured default when
+	/// creating a repository. When opening an existing repository, an explicit
+	/// format must match its stored format. This setting never converts it.
+	/// </remarks>
 	public virtual BaseRepositoryBuilder SetRefStorageFormat(string format) {
 		this.refStorageFormat = format;
 		return Self();
 	}
 
-	/*
-	 * Set the ref storage format for a repository being created.
-	 * <p>
-	 * Type-safe variant of {@link #setRefStorageFormat(String)}.
-	 *
-	 * @param format
-	 *            the ref storage format, or {@code null} to use the default or
-	 *            inherited format.
-	 * @return {@code this} (for chaining calls).
-	 * @since 8.0
-	 */
+	/// <summary>Set the ref storage format for a repository being created.</summary>
+	/// <param name="format">
+	/// the ref storage format, or <c>null</c> to use the default or
+	///            inherited format.
+	/// </param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
+	/// <remarks>Type-safe variant of <see cref="BaseRepositoryBuilder.SetRefStorageFormat"/>.</remarks>
 	public virtual BaseRepositoryBuilder SetRefStorageFormat(global::NGit.RefStorageFormat format) {
 		return SetRefStorageFormat(format != null ? format.ToConfigValue() : null);
 	}
 
-	/*
-	 * Get the ref storage format requested for a repository being created.
-	 *
-	 * @return the requested ref storage format, or {@code null} if none.
-	 * @since 8.0
-	 */
+	/// <summary>Get the ref storage format requested for a repository being created.</summary>
+	/// <value>the requested ref storage format, or <c>null</c> if none.</value>
 	public virtual string RefStorageFormat => refStorageFormat;
 
-	/*
-	 * Read standard Git environment variables and configure from those.
-	 * <p>
-	 * This method tries to read the standard Git environment variables, such as
-	 * {@code GIT_DIR}, {@code GIT_COMMON_DIR}, {@code GIT_WORK_TREE} etc. to
-	 * configure this builder instance. If an environment variable is set, it
-	 * overrides the value already set in this builder.
-	 *
-	 * @return {@code this} (for chaining calls).
-	 */
+	/// <summary>Read standard Git environment variables and configure from those.</summary>
+	/// <returns><c>this</c> (for chaining calls).</returns>
+	/// <remarks>
+	/// This method tries to read the standard Git environment variables, such as
+	/// <c>GIT_DIR</c>, <c>GIT_COMMON_DIR</c>, <c>GIT_WORK_TREE</c> etc. to
+	/// configure this builder instance. If an environment variable is set, it
+	/// overrides the value already set in this builder.
+	/// </remarks>
 	public virtual BaseRepositoryBuilder ReadEnvironment() {
 		return ReadEnvironment(SystemReader.GetInstance());
 	}
 
-	/*
-	 * Read standard Git environment variables and configure from those.
-	 * <p>
-	 * This method tries to read the standard Git environment variables, such as
-	 * {@code GIT_DIR}, {@code GIT_COMMON_DIR}, {@code GIT_WORK_TREE} etc. to
-	 * configure this builder instance. If a property is already set in the
-	 * builder, the environment variable is not used.
-	 *
-	 * @param sr
-	 *            the SystemReader abstraction to access the environment.
-	 * @return {@code this} (for chaining calls).
-	 */
+	/// <summary>Read standard Git environment variables and configure from those.</summary>
+	/// <param name="sr">the SystemReader abstraction to access the environment.</param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
+	/// <remarks>
+	/// This method tries to read the standard Git environment variables, such as
+	/// <c>GIT_DIR</c>, <c>GIT_COMMON_DIR</c>, <c>GIT_WORK_TREE</c> etc. to
+	/// configure this builder instance. If a property is already set in the
+	/// builder, the environment variable is not used.
+	/// </remarks>
 	public virtual BaseRepositoryBuilder ReadEnvironment(SystemReader sr) {
 		if (GitDir == null) {
 			string val = sr.Getenv(Constants.GIT_DIR_KEY);
@@ -504,16 +411,13 @@ public class BaseRepositoryBuilder {
 		return Self();
 	}
 
-	/*
-	 * Add a ceiling directory to the search limit list.
-	 * <p>
-	 * This setting handles one ceiling directory at a time, and is provided to
-	 * support {@code GIT_CEILING_DIRECTORIES}.
-	 *
-	 * @param root
-	 *            a path to stop searching at; its parent will not be searched.
-	 * @return {@code this} (for chaining calls).
-	 */
+	/// <summary>Add a ceiling directory to the search limit list.</summary>
+	/// <param name="root">a path to stop searching at; its parent will not be searched.</param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
+	/// <remarks>
+	/// This setting handles one ceiling directory at a time, and is provided to
+	/// support <c>GIT_CEILING_DIRECTORIES</c>.
+	/// </remarks>
 	public virtual BaseRepositoryBuilder AddCeilingDirectory(File root) {
 		if (root != null) {
 			if (ceilingDirectories == null) {
@@ -524,17 +428,16 @@ public class BaseRepositoryBuilder {
 		return Self();
 	}
 
-	/*
-	 * Add ceiling directories to the search list.
-	 * <p>
-	 * This setting handles several ceiling directories at once, and is provided
-	 * to support {@code GIT_CEILING_DIRECTORIES}.
-	 *
-	 * @param inList
-	 *            directory paths to stop searching at. The collection's
-	 *            contents is copied to an internal list.
-	 * @return {@code this} (for chaining calls).
-	 */
+	/// <summary>Add ceiling directories to the search list.</summary>
+	/// <param name="inList">
+	/// directory paths to stop searching at. The collection's
+	///            contents is copied to an internal list.
+	/// </param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
+	/// <remarks>
+	/// This setting handles several ceiling directories at once, and is provided
+	/// to support <c>GIT_CEILING_DIRECTORIES</c>.
+	/// </remarks>
 	public virtual BaseRepositoryBuilder AddCeilingDirectories(Collection<File> inList) {
 		if (inList != null) {
 			foreach (File path in inList) {
@@ -544,17 +447,16 @@ public class BaseRepositoryBuilder {
 		return Self();
 	}
 
-	/*
-	 * Add ceiling directories to the search list.
-	 * <p>
-	 * This setting handles several ceiling directories at once, and is provided
-	 * to support {@code GIT_CEILING_DIRECTORIES}.
-	 *
-	 * @param inList
-	 *            directory paths to stop searching at. The array's contents is
-	 *            copied to an internal list.
-	 * @return {@code this} (for chaining calls).
-	 */
+	/// <summary>Add ceiling directories to the search list.</summary>
+	/// <param name="inList">
+	/// directory paths to stop searching at. The array's contents is
+	///            copied to an internal list.
+	/// </param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
+	/// <remarks>
+	/// This setting handles several ceiling directories at once, and is provided
+	/// to support <c>GIT_CEILING_DIRECTORIES</c>.
+	/// </remarks>
 	public virtual BaseRepositoryBuilder AddCeilingDirectories(File[] inList) {
 		if (inList != null) {
 			foreach (File path in inList) {
@@ -564,19 +466,18 @@ public class BaseRepositoryBuilder {
 		return Self();
 	}
 
-	/*
-	 * Configure {@code GIT_DIR} by searching up the file system.
-	 * <p>
-	 * Starts from the current working directory of the JVM and scans up through
-	 * the directory tree until a Git repository is found. Success can be
-	 * determined by checking for {@code getGitDir() != null}.
-	 * <p>
-	 * The search can be limited to specific spaces of the local filesystem by
-	 * {@link #addCeilingDirectory(File)}, or inheriting the list through a
-	 * prior call to {@link #readEnvironment()}.
-	 *
-	 * @return {@code this} (for chaining calls).
-	 */
+	/// <summary>Configure <c>GIT_DIR</c> by searching up the file system.</summary>
+	/// <returns><c>this</c> (for chaining calls).</returns>
+	/// <remarks>
+	/// <para>
+	/// Starts from the current working directory of the JVM and scans up through
+	/// the directory tree until a Git repository is found. Success can be
+	/// determined by checking for <c>getGitDir() != null</c>.
+	/// </para><para>
+	/// The search can be limited to specific spaces of the local filesystem by
+	/// <see cref="BaseRepositoryBuilder.AddCeilingDirectory"/>, or inheriting the list through a
+	/// prior call to <see cref="BaseRepositoryBuilder.ReadEnvironment"/>.</para>
+	/// </remarks>
 	public virtual BaseRepositoryBuilder FindGitDir() {
 		if (GitDir == null) {
 			FindGitDir((new File("")).GetAbsoluteFile());
@@ -585,21 +486,19 @@ public class BaseRepositoryBuilder {
 		return Self();
 	}
 
-	/*
-	 * Configure {@code GIT_DIR} by searching up the file system.
-	 * <p>
-	 * Starts from the supplied directory path and scans up through the parent
-	 * directory tree until a Git repository is found. Success can be determined
-	 * by checking for {@code getGitDir() != null}.
-	 * <p>
-	 * The search can be limited to specific spaces of the local filesystem by
-	 * {@link #addCeilingDirectory(File)}, or inheriting the list through a
-	 * prior call to {@link #readEnvironment()}.
-	 *
-	 * @param current
-	 *            directory to begin searching in.
-	 * @return {@code this} (for chaining calls).
-	 */
+	/// <summary>Configure <c>GIT_DIR</c> by searching up the file system.</summary>
+	/// <param name="current">directory to begin searching in.</param>
+	/// <returns><c>this</c> (for chaining calls).</returns>
+	/// <remarks>
+	/// <para>
+	/// Starts from the supplied directory path and scans up through the parent
+	/// directory tree until a Git repository is found. Success can be determined
+	/// by checking for <c>getGitDir() != null</c>.
+	/// </para><para>
+	/// The search can be limited to specific spaces of the local filesystem by
+	/// <see cref="BaseRepositoryBuilder.AddCeilingDirectory"/>, or inheriting the list through a
+	/// prior call to <see cref="BaseRepositoryBuilder.ReadEnvironment"/>.</para>
+	/// </remarks>
 	public virtual BaseRepositoryBuilder FindGitDir(File current) {
 		if (GitDir == null) {
 			global::NGit.Util.FS tryFS = SafeFS();
@@ -631,21 +530,21 @@ public class BaseRepositoryBuilder {
 		return Self();
 	}
 
-	/*
-	 * Guess and populate all parameters not already defined.
-	 * <p>
-	 * If an option was not set, the setup method will try to default the option
-	 * based on other options. If insufficient information is available, an
-	 * exception is thrown to the caller.
-	 *
-	 * @return {@code this}
-	 * @throws java.lang.IllegalArgumentException
-	 *             insufficient parameters were set, or some parameters are
-	 *             incompatible with one another.
-	 * @throws java.io.IOException
-	 *             the repository could not be accessed to configure the rest of
-	 *             the builder's parameters.
-	 */
+	/// <summary>Guess and populate all parameters not already defined.</summary>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="System.ArgumentException">
+	/// insufficient parameters were set, or some parameters are
+	///             incompatible with one another.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">
+	/// the repository could not be accessed to configure the rest of
+	///             the builder's parameters.
+	/// </exception>
+	/// <remarks>
+	/// If an option was not set, the setup method will try to default the option
+	/// based on other options. If insufficient information is available, an
+	/// exception is thrown to the caller.
+	/// </remarks>
 	public virtual BaseRepositoryBuilder Setup() {
 		RequireGitDirOrWorkTree();
 		SetupGitDir();
@@ -655,22 +554,22 @@ public class BaseRepositoryBuilder {
 		return Self();
 	}
 
-	/*
-	 * Create a repository matching the configuration in this builder.
-	 * <p>
-	 * If an option was not set, the build method will try to default the option
-	 * based on other options. If insufficient information is available, an
-	 * exception is thrown to the caller.
-	 *
-	 * @return a repository matching this configuration. The caller is
-	 *         responsible to close the repository instance when it is no longer
-	 *         needed.
-	 * @throws java.lang.IllegalArgumentException
-	 *             insufficient parameters were set.
-	 * @throws java.io.IOException
-	 *             the repository could not be accessed to configure the rest of
-	 *             the builder's parameters.
-	 */
+	/// <summary>Create a repository matching the configuration in this builder.</summary>
+	/// <returns>
+	/// a repository matching this configuration. The caller is
+	///         responsible to close the repository instance when it is no longer
+	///         needed.
+	/// </returns>
+	/// <exception cref="System.ArgumentException">insufficient parameters were set.</exception>
+	/// <exception cref="System.IO.IOException">
+	/// the repository could not be accessed to configure the rest of
+	///             the builder's parameters.
+	/// </exception>
+	/// <remarks>
+	/// If an option was not set, the build method will try to default the option
+	/// based on other options. If insufficient information is available, an
+	/// exception is thrown to the caller.
+	/// </remarks>
 	public virtual Repository Build() {
 		Repository repo = new FileRepository(Setup());
 		if (IsMustExist && !repo.ObjectDatabase.Exists()) {
@@ -679,21 +578,15 @@ public class BaseRepositoryBuilder {
 		return repo;
 	}
 
-	/*
-	 * Require either {@code gitDir} or {@code workTree} to be set.
-	 */
+	/// <summary>Require either <c>gitDir</c> or <c>workTree</c> to be set.</summary>
 	protected internal virtual void RequireGitDirOrWorkTree() {
 		if (GitDir == null && WorkTree == null) {
 			throw new System.ArgumentException(JGitText.Get().eitherGitDirOrWorkTreeRequired);
 		}
 	}
 
-	/*
-	 * Perform standard gitDir initialization.
-	 *
-	 * @throws java.io.IOException
-	 *             the repository could not be accessed
-	 */
+	/// <summary>Perform standard gitDir initialization.</summary>
+	/// <exception cref="System.IO.IOException">the repository could not be accessed</exception>
 	protected internal virtual void SetupGitDir() {
 		// No gitDir? Try to assume its under the workTree or a ref to another
 		// location
@@ -708,13 +601,8 @@ public class BaseRepositoryBuilder {
 		}
 	}
 
-	/*
-	 * Perform standard common dir initialization.
-	 *
-	 * @throws java.io.IOException
-	 *             the repository could not be accessed
-	 * @since 7.0
-	 */
+	/// <summary>Perform standard common dir initialization.</summary>
+	/// <exception cref="System.IO.IOException">the repository could not be accessed</exception>
 	protected internal virtual void SetupCommonDir() {
 		// no gitCommonDir? Try to get it from gitDir
 		if (GitCommonDir == null) {
@@ -722,16 +610,13 @@ public class BaseRepositoryBuilder {
 		}
 	}
 
-	/*
-	 * Perform standard work-tree initialization.
-	 * <p>
-	 * This is a method typically invoked inside of {@link #setup()}, near the
-	 * end after the repository has been identified and its configuration is
-	 * available for inspection.
-	 *
-	 * @throws java.io.IOException
-	 *             the repository configuration could not be read.
-	 */
+	/// <summary>Perform standard work-tree initialization.</summary>
+	/// <exception cref="System.IO.IOException">the repository configuration could not be read.</exception>
+	/// <remarks>
+	/// This is a method typically invoked inside of <see cref="BaseRepositoryBuilder.Setup"/>, near the
+	/// end after the repository has been identified and its configuration is
+	/// available for inspection.
+	/// </remarks>
 	protected internal virtual void SetupWorkTree() {
 		if (FS == null) {
 			SetFS(global::NGit.Util.FS.DETECTED);
@@ -756,12 +641,8 @@ public class BaseRepositoryBuilder {
 		}
 	}
 
-	/*
-	 * Configure the internal implementation details of the repository.
-	 *
-	 * @throws java.io.IOException
-	 *             the repository could not be accessed
-	 */
+	/// <summary>Configure the internal implementation details of the repository.</summary>
+	/// <exception cref="System.IO.IOException">the repository could not be accessed</exception>
 	protected internal virtual void SetupInternals() {
 		if (ObjectDirectory == null) {
 			File commonDir = GitCommonDir;
@@ -771,13 +652,9 @@ public class BaseRepositoryBuilder {
 		}
 	}
 
-	/*
-	 * Get the cached repository configuration, loading if not yet available.
-	 *
-	 * @return the configuration of the repository.
-	 * @throws java.io.IOException
-	 *             the configuration is not available, or is badly formed.
-	 */
+	/// <summary>Get the cached repository configuration, loading if not yet available.</summary>
+	/// <value>the configuration of the repository.</value>
+	/// <exception cref="System.IO.IOException">the configuration is not available, or is badly formed.</exception>
 	protected internal virtual global::NGit.Config Config {
 		get {
 			if (config == null) {
@@ -787,16 +664,13 @@ public class BaseRepositoryBuilder {
 		}
 	}
 
-	/*
-	 * Parse and load the repository specific configuration.
-	 * <p>
-	 * The default implementation reads {@code gitDir/config}, or returns an
-	 * empty configuration if gitDir was not set.
-	 *
-	 * @return the repository's configuration.
-	 * @throws java.io.IOException
-	 *             the configuration is not available.
-	 */
+	/// <summary>Parse and load the repository specific configuration.</summary>
+	/// <returns>the repository's configuration.</returns>
+	/// <exception cref="System.IO.IOException">the configuration is not available.</exception>
+	/// <remarks>
+	/// The default implementation reads <c>gitDir/config</c>, or returns an
+	/// empty configuration if gitDir was not set.
+	/// </remarks>
 	protected internal virtual global::NGit.Config LoadConfig() {
 		File commonDir = GitCommonDir;
 		if (commonDir != null) {
@@ -865,20 +739,14 @@ public class BaseRepositoryBuilder {
 		return null;
 	}
 
-	/*
-	 * Get the configured FS, or {@link FS#DETECTED}.
-	 *
-	 * @return the configured FS, or {@link FS#DETECTED}.
-	 */
+	/// <summary>Get the configured FS, or <see cref="global::NGit.Util.FS.DETECTED"/>.</summary>
+	/// <returns>the configured FS, or <see cref="global::NGit.Util.FS.DETECTED"/>.</returns>
 	protected internal virtual global::NGit.Util.FS SafeFS() {
 		return FS != null ? FS : global::NGit.Util.FS.DETECTED;
 	}
 
-	/*
-	 * Get this object
-	 *
-	 * @return {@code this}
-	 */
+	/// <summary>Get this object</summary>
+	/// <returns><c>this</c></returns>
 	protected internal BaseRepositoryBuilder Self() {
 		return this;
 	}

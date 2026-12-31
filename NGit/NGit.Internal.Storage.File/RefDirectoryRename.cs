@@ -18,42 +18,38 @@ using RefRename = NGit.RefRename;
 using RefUpdate = NGit.RefUpdate;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Rename any reference stored by {@link RefDirectory}.
- * <p>
- * This class works by first renaming the source reference to a temporary name,
- * then renaming the temporary name to the final destination reference.
- * <p>
- * This strategy permits switching a reference like {@code refs/heads/foo},
- * which is a file, to {@code refs/heads/foo/bar}, which is stored inside a
- * directory that happens to match the source name.
- */
+/// <summary>Rename any reference stored by <see cref="RefDirectory"/>.</summary>
+/// <remarks>
+/// <para>
+/// This class works by first renaming the source reference to a temporary name,
+/// then renaming the temporary name to the final destination reference.
+/// </para><para>
+/// This strategy permits switching a reference like <c>refs/heads/foo</c>,
+/// which is a file, to <c>refs/heads/foo/bar</c>, which is stored inside a
+/// directory that happens to match the source name.</para>
+/// </remarks>
 public class RefDirectoryRename : RefRename {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(RefDirectoryRename));
 
 	private readonly global::NGit.Internal.Storage.File.RefDirectory refdb;
 
-	/*
-	 * The value of the source reference at the start of the rename.
-	 * <p>
-	 * At the end of the rename the destination reference must have this same
-	 * value, otherwise we have a concurrent update and the rename must fail
-	 * without making any changes.
-	 */
+	/// <summary>The value of the source reference at the start of the rename.</summary>
+	/// <remarks>
+	/// At the end of the rename the destination reference must have this same
+	/// value, otherwise we have a concurrent update and the rename must fail
+	/// without making any changes.
+	/// </remarks>
 	private ObjectId objId;
 
-	/* A reference we backup {@link #objId} into during the rename. */
+	/// <summary>A reference we backup <c>objId</c> into during the rename.</summary>
 	private RefDirectoryUpdate tmp;
 
 	internal RefDirectoryRename(RefDirectoryUpdate src, RefDirectoryUpdate dst) : base(src, dst) {
 		refdb = src.RefDatabase;
 	}
 
-	/*
-	 * Get the ref directory associated with this rename.
-	 *
-	 * @return the ref directory.
-	 */
+	/// <summary>Get the ref directory associated with this rename.</summary>
+	/// <value>the ref directory.</value>
 	public virtual global::NGit.Internal.Storage.File.RefDirectory RefDirectory => refdb;
 
 	protected internal override RefUpdate.Result DoRename() {

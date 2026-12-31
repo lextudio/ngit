@@ -13,17 +13,11 @@ namespace NGit.Treewalk.Filter;
 using Sharpen;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Includes an entry only if the subfilter does not include the entry.
- */
+/// <summary>Includes an entry only if the subfilter does not include the entry.</summary>
 public class NotTreeFilter : TreeFilter {
-	/*
-	 * Create a filter that negates the result of another filter.
-	 *
-	 * @param a
-	 *            filter to negate.
-	 * @return a filter that does the reverse of <code>a</code>.
-	 */
+	/// <summary>Create a filter that negates the result of another filter.</summary>
+	/// <param name="a">filter to negate.</param>
+	/// <returns>a filter that does the reverse of <c>a</c>.</returns>
 	public static TreeFilter Create(TreeFilter a) {
 		return new NotTreeFilter(a);
 	}

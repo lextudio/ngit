@@ -14,11 +14,8 @@ using AnyObjectId = NGit.AnyObjectId;
 using Ref = NGit.Ref;
 using RevCommit = NGit.Revwalk.RevCommit;
 
-/*
- * A commit reference to a commit in the DAG.
- *
- * @see PlotCommitList
- */
+/// <summary>A commit reference to a commit in the DAG.</summary>
+/// <seealso cref="PlotCommitList{L}"/>
 public class PlotCommit : RevCommit {
 	internal static readonly PlotCommit[] NO_CHILDREN = new PlotCommit[] {  };
 
@@ -38,24 +35,14 @@ public class PlotCommit : RevCommit {
 
 	internal Ref[] refs;
 
-	/*
-	 * Create a new commit.
-	 *
-	 * @param id
-	 *            the identity of this commit.
-	 */
+	/// <summary>Create a new commit.</summary>
+	/// <param name="id">the identity of this commit.</param>
 	protected internal PlotCommit(AnyObjectId id) : this(id, -1) {
 	}
 
-	/*
-	 * Create a new commit.
-	 *
-	 * @param id
-	 *            the identity of this commit.
-	 * @param graphPosition
-	 *            the position of this commit in the commit graph
-	 * @since 7.8
-	 */
+	/// <summary>Create a new commit.</summary>
+	/// <param name="id">the identity of this commit.</param>
+	/// <param name="graphPosition">the position of this commit in the commit graph</param>
 	protected internal PlotCommit(AnyObjectId id, int graphPosition) : base(id, graphPosition) {
 		forkingOffLanes = NO_LANES;
 		passingLanes = NO_LANES;
@@ -120,34 +107,24 @@ public class PlotCommit : RevCommit {
 		}
 	}
 
-	/*
-	 * Get the number of child commits listed in this commit.
-	 *
-	 * @return number of children; always a positive value but can be 0.
-	 */
+	/// <summary>Get the number of child commits listed in this commit.</summary>
+	/// <value>number of children; always a positive value but can be 0.</value>
 	public int ChildCount => children.Length;
 
-	/*
-	 * Get the nth child from this commit's child list.
-	 *
-	 * @param nth
-	 *            child index to obtain. Must be in the range 0 through
-	 *            {@link #getChildCount()}-1.
-	 * @return the specified child.
-	 * @throws java.lang.ArrayIndexOutOfBoundsException
-	 *             an invalid child index was specified.
-	 */
+	/// <summary>Get the nth child from this commit's child list.</summary>
+	/// <param name="nth">
+	/// child index to obtain. Must be in the range 0 through
+	///            <see cref="PlotCommit.ChildCount"/>-1.
+	/// </param>
+	/// <returns>the specified child.</returns>
+	/// <remarks>Throws <c>java.lang.ArrayIndexOutOfBoundsException</c> an invalid child index was specified.</remarks>
 	public PlotCommit GetChild(int nth) {
 		return children[nth];
 	}
 
-	/*
-	 * Determine if the given commit is a child (descendant) of this commit.
-	 *
-	 * @param c
-	 *            the commit to test.
-	 * @return true if the given commit built on top of this commit.
-	 */
+	/// <summary>Determine if the given commit is a child (descendant) of this commit.</summary>
+	/// <param name="c">the commit to test.</param>
+	/// <returns>true if the given commit built on top of this commit.</returns>
 	public bool IsChild(PlotCommit c) {
 		foreach (PlotCommit a in children) {
 			if (a == c) {
@@ -157,32 +134,23 @@ public class PlotCommit : RevCommit {
 		return false;
 	}
 
-	/*
-	 * Get the number of refs for this commit.
-	 *
-	 * @return number of refs; always a positive value but can be 0.
-	 */
+	/// <summary>Get the number of refs for this commit.</summary>
+	/// <value>number of refs; always a positive value but can be 0.</value>
 	public int RefCount => refs.Length;
 
-	/*
-	 * Get the nth Ref from this commit's ref list.
-	 *
-	 * @param nth
-	 *            ref index to obtain. Must be in the range 0 through
-	 *            {@link #getRefCount()}-1.
-	 * @return the specified ref.
-	 * @throws java.lang.ArrayIndexOutOfBoundsException
-	 *             an invalid ref index was specified.
-	 */
+	/// <summary>Get the nth Ref from this commit's ref list.</summary>
+	/// <param name="nth">
+	/// ref index to obtain. Must be in the range 0 through
+	///            <see cref="PlotCommit.RefCount"/>-1.
+	/// </param>
+	/// <returns>the specified ref.</returns>
+	/// <remarks>Throws <c>java.lang.ArrayIndexOutOfBoundsException</c> an invalid ref index was specified.</remarks>
 	public Ref GetRef(int nth) {
 		return refs[nth];
 	}
 
-	/*
-	 * Obtain the lane this commit has been plotted into.
-	 *
-	 * @return the assigned lane for this commit.
-	 */
+	/// <summary>Obtain the lane this commit has been plotted into.</summary>
+	/// <value>the assigned lane for this commit.</value>
 	public PlotLane Lane => lane;
 
 	public override void Reset() {

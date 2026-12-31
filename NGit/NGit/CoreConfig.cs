@@ -15,26 +15,27 @@
 namespace NGit;
 
 using Sharpen;
+using FileReftableDatabase = NGit.Internal.Storage.File.FileReftableDatabase;
 using JGitText = NGit.Internal.JGitText;
+using RefDirectory = NGit.Internal.Storage.File.RefDirectory;
+using Reftable = NGit.Internal.Storage.Reftable.Reftable;
 
-/*
- * This class keeps git repository core parameters.
- */
+/// <summary>This class keeps git repository core parameters.</summary>
 public class CoreConfig {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(CoreConfig));
 
-	/* Key for {@link Config#get(SectionParser)}. */
+	/// <summary>Key for <see cref="Config.Get"/>.</summary>
 	public static readonly Config.SectionParser<CoreConfig> KEY = new Config.SectionParserLambda<CoreConfig>((a0_) => new CoreConfig(a0_));
 
-	/* Permissible values for {@code core.autocrlf}. */
+	/// <summary>Permissible values for <c>core.autocrlf</c>.</summary>
 	public class AutoCRLF : Sharpen.Enum {
-		/* Automatic CRLF-&gt;LF conversion is disabled. */
+		/// <summary>Automatic CRLF-&gt;LF conversion is disabled.</summary>
 		public static readonly AutoCRLF FALSE = (AutoCRLF)new AutoCRLF().Init("FALSE", 0);
 
-		/* Automatic CRLF-&gt;LF conversion is enabled. */
+		/// <summary>Automatic CRLF-&gt;LF conversion is enabled.</summary>
 		public static readonly AutoCRLF TRUE = (AutoCRLF)new AutoCRLF().Init("TRUE", 1);
 
-		/* CRLF-&gt;LF performed, but no LF-&gt;CRLF. */
+		/// <summary>CRLF-&gt;LF performed, but no LF-&gt;CRLF.</summary>
 		public static readonly AutoCRLF INPUT = (AutoCRLF)new AutoCRLF().Init("INPUT", 2);
 
 		private static readonly AutoCRLF[] values_ = { FALSE, TRUE, INPUT };
@@ -48,21 +49,16 @@ public class CoreConfig {
 		}
 	}
 
-	/*
-	 * Permissible values for {@code core.eol}.
-	 * <p>
-	 * https://git-scm.com/docs/gitattributes
-	 *
-	 * @since 4.3
-	 */
+	/// <summary>Permissible values for <c>core.eol</c>.</summary>
+	/// <remarks>https://git-scm.com/docs/gitattributes</remarks>
 	public class EOL : Sharpen.Enum {
-		/* Check in with LF, check out with CRLF. */
+		/// <summary>Check in with LF, check out with CRLF.</summary>
 		public static readonly EOL CRLF = (EOL)new EOL().Init("CRLF", 0);
 
-		/* Check in with LF, check out without conversion. */
+		/// <summary>Check in with LF, check out without conversion.</summary>
 		public static readonly EOL LF = (EOL)new EOL().Init("LF", 1);
 
-		/* Use the platform's native line ending. */
+		/// <summary>Use the platform's native line ending.</summary>
 		public static readonly EOL NATIVE = (EOL)new EOL().Init("NATIVE", 2);
 
 		private static readonly EOL[] values_ = { CRLF, LF, NATIVE };
@@ -76,25 +72,21 @@ public class CoreConfig {
 		}
 	}
 
-	/*
-	 * EOL stream conversion protocol.
-	 *
-	 * @since 4.3
-	 */
+	/// <summary>EOL stream conversion protocol.</summary>
 	public class EolStreamType : Sharpen.Enum {
-		/* Convert to CRLF without binary detection. */
+		/// <summary>Convert to CRLF without binary detection.</summary>
 		public static readonly EolStreamType TEXT_CRLF = (EolStreamType)new EolStreamType().Init("TEXT_CRLF", 0);
 
-		/* Convert to LF without binary detection. */
+		/// <summary>Convert to LF without binary detection.</summary>
 		public static readonly EolStreamType TEXT_LF = (EolStreamType)new EolStreamType().Init("TEXT_LF", 1);
 
-		/* Convert to CRLF with binary detection. */
+		/// <summary>Convert to CRLF with binary detection.</summary>
 		public static readonly EolStreamType AUTO_CRLF = (EolStreamType)new EolStreamType().Init("AUTO_CRLF", 2);
 
-		/* Convert to LF with binary detection. */
+		/// <summary>Convert to LF with binary detection.</summary>
 		public static readonly EolStreamType AUTO_LF = (EolStreamType)new EolStreamType().Init("AUTO_LF", 3);
 
-		/* Do not convert. */
+		/// <summary>Do not convert.</summary>
 		public static readonly EolStreamType DIRECT = (EolStreamType)new EolStreamType().Init("DIRECT", 4);
 
 		private static readonly EolStreamType[] values_ = { TEXT_CRLF, TEXT_LF, AUTO_CRLF, AUTO_LF, DIRECT };
@@ -108,22 +100,18 @@ public class CoreConfig {
 		}
 	}
 
-	/*
-	 * Permissible values for {@code core.checkstat}.
-	 *
-	 * @since 3.0
-	 */
+	/// <summary>Permissible values for <c>core.checkstat</c>.</summary>
 	public class CheckStat : Sharpen.Enum {
-		/*
-		 * Only check the size and whole second part of time stamp when
-		 * comparing the stat info in the dircache with actual file stat info.
-		 */
+		/// <summary>
+		/// Only check the size and whole second part of time stamp when
+		/// comparing the stat info in the dircache with actual file stat info.
+		/// </summary>
 		public static readonly CheckStat MINIMAL = (CheckStat)new CheckStat().Init("MINIMAL", 0);
 
-		/*
-		 * Check as much of the dircache stat info as possible. Implementation
-		 * limits may apply.
-		 */
+		/// <summary>
+		/// Check as much of the dircache stat info as possible. Implementation
+		/// limits may apply.
+		/// </summary>
 		public static readonly CheckStat DEFAULT = (CheckStat)new CheckStat().Init("DEFAULT", 1);
 
 		private static readonly CheckStat[] values_ = { MINIMAL, DEFAULT };
@@ -137,22 +125,18 @@ public class CoreConfig {
 		}
 	}
 
-	/*
-	 * Permissible values for {@code core.logAllRefUpdates}.
-	 *
-	 * @since 5.6
-	 */
+	/// <summary>Permissible values for <c>core.logAllRefUpdates</c>.</summary>
 	public class LogRefUpdates : Sharpen.Enum {
-		/* Don't create ref logs; default for bare repositories. */
+		/// <summary>Don't create ref logs; default for bare repositories.</summary>
 		public static readonly LogRefUpdates FALSE = (LogRefUpdates)new LogRefUpdates().Init("FALSE", 0);
 
-		/*
-		 * Create ref logs for refs/heads/**, refs/remotes/**, refs/notes/**,
-		 * and for HEAD. Default for non-bare repositories.
-		 */
+		/// <summary>
+		/// Create ref logs for refs/heads/**, refs/remotes/**, refs/notes/**,
+		/// and for HEAD. Default for non-bare repositories.
+		/// </summary>
 		public static readonly LogRefUpdates TRUE = (LogRefUpdates)new LogRefUpdates().Init("TRUE", 1);
 
-		/* Create ref logs for all refs/** and for HEAD. */
+		/// <summary>Create ref logs for all refs/** and for HEAD.</summary>
 		public static readonly LogRefUpdates ALWAYS = (LogRefUpdates)new LogRefUpdates().Init("ALWAYS", 2);
 
 		private static readonly LogRefUpdates[] values_ = { FALSE, TRUE, ALWAYS };
@@ -166,42 +150,28 @@ public class CoreConfig {
 		}
 	}
 
-	/*
-	 * Default value of commit graph enable option: {@value}
-	 *
-	 * @since 6.5
-	 */
+	/// <summary>Default value of commit graph enable option:</summary>
 	public const bool DEFAULT_COMMIT_GRAPH_ENABLE = false;
 
-	/*
-	 * Default value of multipack index enable option: {@value}
-	 *
-	 * @since 7.5
-	 */
+	/// <summary>Default value of multipack index enable option:</summary>
 	public const bool DEFAULT_MULTIPACK_INDEX_ENABLE = false;
 
-	/*
-	 * Permissible values for {@code core.trustPackedRefsStat}.
-	 *
-	 * @since 6.1.1
-	 * @deprecated use {@link TrustStat} instead
-	 */
+	/// <summary>Permissible values for <c>core.trustPackedRefsStat</c>.</summary>
+	/// <remarks>Deprecated. use <see cref="CoreConfig.TrustStat"/> instead</remarks>
 	public class TrustPackedRefsStat : Sharpen.Enum {
-		/* Do not trust file attributes of the packed-refs file. */
+		/// <summary>Do not trust file attributes of the packed-refs file.</summary>
 		public static readonly TrustPackedRefsStat NEVER = (TrustPackedRefsStat)new TrustPackedRefsStat().Init("NEVER", 0);
 
-		/* Trust file attributes of the packed-refs file. */
+		/// <summary>Trust file attributes of the packed-refs file.</summary>
 		public static readonly TrustPackedRefsStat ALWAYS = (TrustPackedRefsStat)new TrustPackedRefsStat().Init("ALWAYS", 1);
 
-		/*
-		 * Open and close the packed-refs file to refresh its file attributes
-		 * and then trust it.
-		 */
+		/// <summary>
+		/// Open and close the packed-refs file to refresh its file attributes
+		/// and then trust it.
+		/// </summary>
 		public static readonly TrustPackedRefsStat AFTER_OPEN = (TrustPackedRefsStat)new TrustPackedRefsStat().Init("AFTER_OPEN", 2);
 
-		/*
-		 * {@code core.trustPackedRefsStat} defaults to this when it is not set
-		 */
+		/// <summary><c>core.trustPackedRefsStat</c> defaults to this when it is not set</summary>
 		public static readonly TrustPackedRefsStat UNSET = (TrustPackedRefsStat)new TrustPackedRefsStat().Init("UNSET", 3);
 
 		private static readonly TrustPackedRefsStat[] values_ = { NEVER, ALWAYS, AFTER_OPEN, UNSET };
@@ -215,20 +185,16 @@ public class CoreConfig {
 		}
 	}
 
-	/*
-	 * Permissible values for {@code core.trustLooseRefStat}.
-	 *
-	 * @since 6.9
-	 * @deprecated use {@link TrustStat} instead
-	 */
+	/// <summary>Permissible values for <c>core.trustLooseRefStat</c>.</summary>
+	/// <remarks>Deprecated. use <see cref="CoreConfig.TrustStat"/> instead</remarks>
 	public class TrustLooseRefStat : Sharpen.Enum {
-		/* Trust file attributes of the loose ref. */
+		/// <summary>Trust file attributes of the loose ref.</summary>
 		public static readonly TrustLooseRefStat ALWAYS = (TrustLooseRefStat)new TrustLooseRefStat().Init("ALWAYS", 0);
 
-		/*
-		 * Open and close parent directories of the loose ref file until the
-		 * repository root to refresh its file attributes and then trust it.
-		 */
+		/// <summary>
+		/// Open and close parent directories of the loose ref file until the
+		/// repository root to refresh its file attributes and then trust it.
+		/// </summary>
 		public static readonly TrustLooseRefStat AFTER_OPEN = (TrustLooseRefStat)new TrustLooseRefStat().Init("AFTER_OPEN", 1);
 
 		private static readonly TrustLooseRefStat[] values_ = { ALWAYS, AFTER_OPEN };
@@ -242,26 +208,24 @@ public class CoreConfig {
 		}
 	}
 
-	/*
-	 * Values for {@code core.trustXXX} options.
-	 *
-	 * @since 7.2
-	 */
+	/// <summary>Values for <c>core.trustXXX</c> options.</summary>
 	public class TrustStat : Sharpen.Enum {
-		/* Do not trust file attributes of a File. */
+		/// <summary>Do not trust file attributes of a File.</summary>
 		public static readonly TrustStat NEVER = (TrustStat)new TrustStat().Init("NEVER", 0);
 
-		/* Always trust file attributes of a File. */
+		/// <summary>Always trust file attributes of a File.</summary>
 		public static readonly TrustStat ALWAYS = (TrustStat)new TrustStat().Init("ALWAYS", 1);
 
-		/* Open and close the File to refresh its file attributes
-		 * and then trust it. */
+		/// <summary>
+		/// Open and close the File to refresh its file attributes
+		/// and then trust it.
+		/// </summary>
 		public static readonly TrustStat AFTER_OPEN = (TrustStat)new TrustStat().Init("AFTER_OPEN", 2);
 
-		/*
-		 * Used for specific options to inherit value from value set for
-		 * core.trustStat.
-		 */
+		/// <summary>
+		/// Used for specific options to inherit value from value set for
+		/// core.trustStat.
+		/// </summary>
 		public static readonly TrustStat INHERIT = (TrustStat)new TrustStat().Init("INHERIT", 3);
 
 		private static readonly TrustStat[] values_ = { NEVER, ALWAYS, AFTER_OPEN, INHERIT };
@@ -299,16 +263,12 @@ public class CoreConfig {
 
 	private readonly CoreConfig.TrustStat trustTablesListStat;
 
-	/*
-	 * Options for symlink handling
-	 *
-	 * @since 3.3
-	 */
+	/// <summary>Options for symlink handling</summary>
 	public class SymLinks : Sharpen.Enum {
-		/* Check out symbolic links as plain files . */
+		/// <summary>Check out symbolic links as plain files .</summary>
 		public static readonly SymLinks FALSE = (SymLinks)new SymLinks().Init("FALSE", 0);
 
-		/* Check out symbolic links as links. */
+		/// <summary>Check out symbolic links as links.</summary>
 		public static readonly SymLinks TRUE = (SymLinks)new SymLinks().Init("TRUE", 1);
 
 		private static readonly SymLinks[] values_ = { FALSE, TRUE };
@@ -322,19 +282,15 @@ public class CoreConfig {
 		}
 	}
 
-	/*
-	 * Options for hiding files whose names start with a period.
-	 *
-	 * @since 3.5
-	 */
+	/// <summary>Options for hiding files whose names start with a period.</summary>
 	public class HideDotFiles : Sharpen.Enum {
-		/* Do not hide .files. */
+		/// <summary>Do not hide .files.</summary>
 		public static readonly HideDotFiles FALSE = (HideDotFiles)new HideDotFiles().Init("FALSE", 0);
 
-		/* Hide add .files. */
+		/// <summary>Hide add .files.</summary>
 		public static readonly HideDotFiles TRUE = (HideDotFiles)new HideDotFiles().Init("TRUE", 1);
 
-		/* Hide only .git. */
+		/// <summary>Hide only .git.</summary>
 		public static readonly HideDotFiles DOTGITONLY = (HideDotFiles)new HideDotFiles().Init("DOTGITONLY", 2);
 
 		private static readonly HideDotFiles[] values_ = { FALSE, TRUE, DOTGITONLY };
@@ -348,12 +304,8 @@ public class CoreConfig {
 		}
 	}
 
-	/*
-	 * Create a new core configuration from the passed configuration.
-	 *
-	 * @param rc
-	 *            git configuration
-	 */
+	/// <summary>Create a new core configuration from the passed configuration.</summary>
+	/// <param name="rc">git configuration</param>
 	internal CoreConfig(Config rc) {
 		compression = rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_COMPRESSION, Deflater.DEFAULT_COMPRESSION);
 		packIndexVersion = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_INDEXVERSION, 2);
@@ -415,117 +367,86 @@ public class CoreConfig {
 		return t == CoreConfig.TrustStat.INHERIT ? trustStat : t;
 	}
 
-	/*
-	 * Get the compression level to use when storing loose objects
-	 *
-	 * @return The compression level to use when storing loose objects
-	 */
+	/// <summary>Get the compression level to use when storing loose objects</summary>
+	/// <value>The compression level to use when storing loose objects</value>
 	public virtual int Compression => compression;
 
-	/*
-	 * Get the preferred pack index file format; 0 for oldest possible.
-	 *
-	 * @return the preferred pack index file format; 0 for oldest possible.
-	 */
+	/// <summary>Get the preferred pack index file format; 0 for oldest possible.</summary>
+	/// <value>the preferred pack index file format; 0 for oldest possible.</value>
 	public virtual int PackIndexVersion => packIndexVersion;
 
-	/*
-	 * Get path of excludesfile
-	 *
-	 * @return path of excludesfile
-	 */
+	/// <summary>Get path of excludesfile</summary>
+	/// <value>path of excludesfile</value>
 	public virtual string ExcludesFile => excludesfile;
 
-	/*
-	 * Get path of attributesfile
-	 *
-	 * @return path of attributesfile
-	 * @since 3.7
-	 */
+	/// <summary>Get path of attributesfile</summary>
+	/// <value>path of attributesfile</value>
 	public virtual string AttributesFile => attributesfile;
 
-	/*
-	 * Whether to read the commit-graph file (if it exists) to parse the graph
-	 * structure of commits. Default to
-	 * {@value org.eclipse.jgit.lib.CoreConfig#DEFAULT_COMMIT_GRAPH_ENABLE}.
-	 *
-	 * @return whether to read the commit-graph file
-	 * @since 6.5
-	 */
+	/// <summary>
+	/// Whether to read the commit-graph file (if it exists) to parse the graph
+	/// structure of commits. Default to
+	/// <c>org.eclipse.jgit.lib.CoreConfig#DEFAULT_COMMIT_GRAPH_ENABLE</c>.
+	/// </summary>
+	/// <returns>whether to read the commit-graph file</returns>
 	public virtual bool EnableCommitGraph() {
 		return commitGraph;
 	}
 
-	/*
-	 * Whether to read the multipack index file (if it exists). Default to
-	 * {@value org.eclipse.jgit.lib.CoreConfig#DEFAULT_MULTIPACK_INDEX_ENABLE}.
-	 *
-	 * @return whether to use the multipack index in the repo. If false, just
-	 *         ignore the multipack index.
-	 *
-	 * @since 7.5
-	 */
+	/// <summary>
+	/// Whether to read the multipack index file (if it exists). Default to
+	/// <c>org.eclipse.jgit.lib.CoreConfig#DEFAULT_MULTIPACK_INDEX_ENABLE</c>.
+	/// </summary>
+	/// <returns>
+	/// whether to use the multipack index in the repo. If false, just
+	///         ignore the multipack index.
+	/// </returns>
 	public virtual bool UseMultiPackIndex() {
 		return multiPackIndex;
 	}
 
-	/*
-	 * Get how far we can trust file attributes of packed-refs file which is
-	 * used to store {@link org.eclipse.jgit.lib.Ref}s in
-	 * {@link org.eclipse.jgit.internal.storage.file.RefDirectory}.
-	 *
-	 * @return how far we can trust file attributes of packed-refs file.
-	 *
-	 * @since 7.2
-	 */
+	/// <summary>
+	/// Get how far we can trust file attributes of packed-refs file which is
+	/// used to store <see cref="Ref"/>s in
+	/// <see cref="RefDirectory"/>.
+	/// </summary>
+	/// <returns>how far we can trust file attributes of packed-refs file.</returns>
 	public virtual CoreConfig.TrustStat GetTrustPackedRefsStat() {
 		return trustPackedRefsStat;
 	}
 
-	/*
-	 * Get how far we can trust file attributes of loose ref files which are
-	 * used to store {@link org.eclipse.jgit.lib.Ref}s in
-	 * {@link org.eclipse.jgit.internal.storage.file.RefDirectory}.
-	 *
-	 * @return how far we can trust file attributes of loose ref files.
-	 *
-	 * @since 7.2
-	 */
+	/// <summary>
+	/// Get how far we can trust file attributes of loose ref files which are
+	/// used to store <see cref="Ref"/>s in
+	/// <see cref="RefDirectory"/>.
+	/// </summary>
+	/// <returns>how far we can trust file attributes of loose ref files.</returns>
 	public virtual CoreConfig.TrustStat GetTrustLooseRefStat() {
 		return trustLooseRefStat;
 	}
 
-	/*
-	 * Get how far we can trust file attributes of packed-refs file which is
-	 * used to store {@link org.eclipse.jgit.lib.Ref}s in
-	 * {@link org.eclipse.jgit.internal.storage.file.RefDirectory}.
-	 *
-	 * @return how far we can trust file attributes of packed-refs file.
-	 *
-	 * @since 7.2
-	 */
+	/// <summary>
+	/// Get how far we can trust file attributes of packed-refs file which is
+	/// used to store <see cref="Ref"/>s in
+	/// <see cref="RefDirectory"/>.
+	/// </summary>
+	/// <value>how far we can trust file attributes of packed-refs file.</value>
 	public virtual CoreConfig.TrustStat TrustPackStat => trustPackStat;
 
-	/*
-	 * Get how far we can trust file attributes of loose ref files which are
-	 * used to store {@link org.eclipse.jgit.lib.Ref}s in
-	 * {@link org.eclipse.jgit.internal.storage.file.RefDirectory}.
-	 *
-	 * @return how far we can trust file attributes of loose ref files.
-	 *
-	 * @since 7.2
-	 */
+	/// <summary>
+	/// Get how far we can trust file attributes of loose ref files which are
+	/// used to store <see cref="Ref"/>s in
+	/// <see cref="RefDirectory"/>.
+	/// </summary>
+	/// <value>how far we can trust file attributes of loose ref files.</value>
 	public virtual CoreConfig.TrustStat TrustLooseObjectStat => trustLooseObjectStat;
 
-	/*
-	 * Get how far we can trust file attributes of the "tables.list" file which
-	 * is used to store the list of filenames of the files storing
-	 * {@link org.eclipse.jgit.internal.storage.reftable.Reftable}s in
-	 * {@link org.eclipse.jgit.internal.storage.file.FileReftableDatabase}.
-	 *
-	 * @return how far we can trust file attributes of the "tables.list" file.
-	 *
-	 * @since 7.2
-	 */
+	/// <summary>
+	/// Get how far we can trust file attributes of the "tables.list" file which
+	/// is used to store the list of filenames of the files storing
+	/// <see cref="Reftable"/>s in
+	/// <see cref="FileReftableDatabase"/>.
+	/// </summary>
+	/// <value>how far we can trust file attributes of the "tables.list" file.</value>
 	public virtual CoreConfig.TrustStat TrustTablesListStat => trustTablesListStat;
 }

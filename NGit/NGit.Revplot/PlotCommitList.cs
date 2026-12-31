@@ -16,18 +16,16 @@ using JGitText = NGit.Internal.JGitText;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * An ordered list of {@link org.eclipse.jgit.revplot.PlotCommit} subclasses.
- * <p>
- * Commits are allocated into lanes as they enter the list, based upon their
- * connections between descendant (child) commits and ancestor (parent) commits.
- * <p>
- * The source of the list must be a {@link org.eclipse.jgit.revplot.PlotWalk}
- * and {@link #fillTo(int)} must be used to populate the list.
- *
- * @param <L>
- *            type of lane used by the application.
- */
+/// <summary>An ordered list of <see cref="PlotCommit"/> subclasses.</summary>
+/// <typeparam name="L">type of lane used by the application.</typeparam>
+/// <remarks>
+/// <para>
+/// Commits are allocated into lanes as they enter the list, based upon their
+/// connections between descendant (child) commits and ancestor (parent) commits.
+/// </para><para>
+/// The source of the list must be a <see cref="PlotWalk"/>
+/// and <see cref="global::NGit.Revwalk.RevCommitList{E}.FillTo"/> must be used to populate the list.</para>
+/// </remarks>
 public class PlotCommitList<L> : global::NGit.Revwalk.RevCommitList<PlotCommit> where L : PlotLane {
 	internal int positionsAllocated;
 
@@ -35,7 +33,7 @@ public class PlotCommitList<L> : global::NGit.Revwalk.RevCommitList<PlotCommit> 
 
 	internal readonly HashSet<PlotLane> activeLanes = new HashSet<PlotLane>(32);
 
-	/* number of (child) commits on a lane */
+	/// <summary>number of (child) commits on a lane</summary>
 	internal readonly HashMap<PlotLane, int?> laneLength = new HashMap<PlotLane, int?>(32);
 
 	public override void Clear() {
@@ -53,23 +51,20 @@ public class PlotCommitList<L> : global::NGit.Revwalk.RevCommitList<PlotCommit> 
 		base.Source(w);
 	}
 
-	/*
-	 * Find the set of lanes passing through a commit's row.
-	 * <p>
-	 * Lanes passing through a commit are lanes that the commit is not directly
-	 * on, but that need to travel through this commit to connect a descendant
-	 * (child) commit to an ancestor (parent) commit. Typically these lanes will
-	 * be drawn as lines in the passed commit's box, and the passed commit won't
-	 * appear to be connected to those lines.
-	 * <p>
-	 * This method modifies the passed collection by adding the lanes in any
-	 * order.
-	 *
-	 * @param currCommit
-	 *            the commit the caller needs to get the lanes from.
-	 * @param result
-	 *            collection to add the passing lanes into.
-	 */
+	/// <summary>Find the set of lanes passing through a commit's row.</summary>
+	/// <param name="currCommit">the commit the caller needs to get the lanes from.</param>
+	/// <param name="result">collection to add the passing lanes into.</param>
+	/// <remarks>
+	/// <para>
+	/// Lanes passing through a commit are lanes that the commit is not directly
+	/// on, but that need to travel through this commit to connect a descendant
+	/// (child) commit to an ancestor (parent) commit. Typically these lanes will
+	/// be drawn as lines in the passed commit's box, and the passed commit won't
+	/// appear to be connected to those lines.
+	/// </para><para>
+	/// This method modifies the passed collection by adding the lanes in any
+	/// order.</para>
+	/// </remarks>
 	public virtual void FindPassingThrough(PlotCommit currCommit, Collection<L> result) {
 		foreach (PlotLane p in currCommit.passingLanes) {
 			result.Add((L)(object)p);
@@ -152,19 +147,17 @@ public class PlotCommitList<L> : global::NGit.Revwalk.RevCommitList<PlotCommit> 
 		}
 	}
 
-	/*
-	 * Sets up fork and merge information in the involved PlotCommits.
-	 * Recognizes and handles blockades that involve forking or merging arcs.
-	 *
-	 * @param index
-	 *            the index of <code>currCommit</code> in the list
-	 * @param currCommit
-	 *            the current commit
-	 * @param childOnLane
-	 *            the direct child on the same lane as <code>currCommit</code>,
-	 *            may be null if <code>currCommit</code> is the first commit on
-	 *            the lane
-	 */
+	/// <summary>
+	/// Sets up fork and merge information in the involved PlotCommits.
+	/// Recognizes and handles blockades that involve forking or merging arcs.
+	/// </summary>
+	/// <param name="index">the index of <c>currCommit</c> in the list</param>
+	/// <param name="currCommit">the current commit</param>
+	/// <param name="childOnLane">
+	/// the direct child on the same lane as <c>currCommit</c>,
+	///            may be null if <c>currCommit</c> is the first commit on
+	///            the lane
+	/// </param>
 	internal void HandleBlockedLanes(int index, PlotCommit currCommit, PlotCommit childOnLane) {
 		foreach (PlotCommit child in currCommit.children) {
 			if (child == childOnLane) {
@@ -249,17 +242,13 @@ public class PlotCommitList<L> : global::NGit.Revwalk.RevCommitList<PlotCommit> 
 		return laneToUse;
 	}
 
-	/*
-	 * Connects the commit at commitIndex to the child, using the given lane.
-	 * All blockades on the lane must be resolved before calling this method.
-	 *
-	 * @param commitIndex
-	 *            commit index
-	 * @param child
-	 *            child to connect
-	 * @param laneToContinue
-	 *            lane to continue
-	 */
+	/// <summary>
+	/// Connects the commit at commitIndex to the child, using the given lane.
+	/// All blockades on the lane must be resolved before calling this method.
+	/// </summary>
+	/// <param name="commitIndex">commit index</param>
+	/// <param name="child">child to connect</param>
+	/// <param name="laneToContinue">lane to continue</param>
 	internal void DrawLaneToChild(int commitIndex, PlotCommit child, PlotLane laneToContinue) {
 		for (int r = commitIndex - 1; r >= 0; r--) {
 			PlotCommit rObj = Get(r);
@@ -299,11 +288,8 @@ public class PlotCommitList<L> : global::NGit.Revwalk.RevCommitList<PlotCommit> 
 		return p;
 	}
 
-	/*
-	 * @param blockedPositions
-	 *            may be null
-	 * @return a free lane position
-	 */
+	/// <param name="blockedPositions">may be null</param>
+	/// <returns>a free lane position</returns>
 	internal int GetFreePosition(BitSet blockedPositions) {
 		if (freePositions.IsEmpty()) {
 			return positionsAllocated++;
@@ -322,24 +308,23 @@ public class PlotCommitList<L> : global::NGit.Revwalk.RevCommitList<PlotCommit> 
 		return min.IntValue();
 	}
 
-	/*
-	 * Create a new {@link PlotLane} appropriate for this particular
-	 * {@link PlotCommitList}.
-	 *
-	 * @return a new {@link PlotLane} appropriate for this particular
-	 *         {@link PlotCommitList}.
-	 */
+	/// <summary>
+	/// Create a new <see cref="PlotLane"/> appropriate for this particular
+	/// <see cref="PlotCommitList{L}"/>.
+	/// </summary>
+	/// <returns>
+	/// a new <see cref="PlotLane"/> appropriate for this particular
+	///         <see cref="PlotCommitList{L}"/>.
+	/// </returns>
 	protected internal virtual L CreateLane() {
 		return (L)(object)(new PlotLane());
 	}
 
-	/*
-	 * Return colors and other reusable information to the plotter when a lane
-	 * is no longer needed.
-	 *
-	 * @param lane
-	 *            a lane
-	 */
+	/// <summary>
+	/// Return colors and other reusable information to the plotter when a lane
+	/// is no longer needed.
+	/// </summary>
+	/// <param name="lane">a lane</param>
 	protected internal virtual void RecycleLane(L lane) {
 		// Nothing.
 	}

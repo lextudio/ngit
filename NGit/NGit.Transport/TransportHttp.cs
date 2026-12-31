@@ -43,22 +43,21 @@ using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 using TransportException = NGit.Errors.TransportException;
 using UnionInputStream = NGit.Util.Io.UnionInputStream;
 
-/*
- * Transport over HTTP and FTP protocols.
- * <p>
- * If the transport is using HTTP and the remote HTTP service is Git-aware
- * (speaks the "smart-http protocol") this client will automatically take
- * advantage of the additional Git-specific HTTP extensions. If the remote
- * service does not support these extensions, the client will degrade to direct
- * file fetching.
- * <p>
- * If the remote (server side) repository does not have the specialized Git
- * support, object files are retrieved directly through standard HTTP GET (or
- * binary FTP GET) requests. This make it easy to serve a Git repository through
- * a standard web host provider that does not offer specific support for Git.
- *
- * @see WalkFetchConnection
- */
+/// <summary>Transport over HTTP and FTP protocols.</summary>
+/// <seealso cref="WalkFetchConnection"/>
+/// <remarks>
+/// <para>
+/// If the transport is using HTTP and the remote HTTP service is Git-aware
+/// (speaks the "smart-http protocol") this client will automatically take
+/// advantage of the additional Git-specific HTTP extensions. If the remote
+/// service does not support these extensions, the client will degrade to direct
+/// file fetching.
+/// </para><para>
+/// If the remote (server side) repository does not have the specialized Git
+/// support, object files are retrieved directly through standard HTTP GET (or
+/// binary FTP GET) requests. This make it easy to serve a Git repository through
+/// a standard web host provider that does not offer specific support for Git.</para>
+/// </remarks>
 public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(TransportHttp));
 
@@ -70,22 +69,18 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 	//$NON-NLS-1$
 	private static readonly byte[] VERSION = "version".GetBytes(StandardCharsets.US_ASCII);
 
-	/*
-	 * Accept-Encoding header in the HTTP request
-	 * (https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html).
-	 *
-	 * @since 4.6
-	 */
+	/// <summary>
+	/// Accept-Encoding header in the HTTP request
+	/// (https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html).
+	/// </summary>
 	public class AcceptEncoding : Sharpen.Enum {
-		/*
-		 * Do not specify an Accept-Encoding header. In most servers this
-		 * results in the content being transmitted as-is.
-		 */
+		/// <summary>
+		/// Do not specify an Accept-Encoding header. In most servers this
+		/// results in the content being transmitted as-is.
+		/// </summary>
 		public static readonly AcceptEncoding UNSPECIFIED = (AcceptEncoding)new AcceptEncoding().Init("UNSPECIFIED", 0);
 
-		/*
-		 * Accept gzip content encoding.
-		 */
+		/// <summary>Accept gzip content encoding.</summary>
 		public static readonly AcceptEncoding GZIP = (AcceptEncoding)new AcceptEncoding().Init("GZIP", 1);
 
 		private static readonly AcceptEncoding[] values_ = { UNSPECIFIED, GZIP };
@@ -160,11 +155,11 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 
 	internal static readonly TransportProtocol PROTO_FTP = new TransportProtocol_2();
 
-	/*
-	 * The current URI we're talking to. The inherited (final) field
-	 * {@link #uri} stores the original URI; {@code currentUri} may be different
-	 * after redirects.
-	 */
+	/// <summary>
+	/// The current URI we're talking to. The inherited (final) field
+	/// <see cref="Transport.uri"/> stores the original URI; <c>currentUri</c> may be different
+	/// after redirects.
+	/// </summary>
 	private URIish currentUri;
 
 	private URL baseUrl;
@@ -191,17 +186,15 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 
 	private bool factoryUsed;
 
-	/*
-	 * All stored cookies bound to this repo (independent of the baseUrl)
-	 */
+	/// <summary>All stored cookies bound to this repo (independent of the baseUrl)</summary>
 	private readonly NetscapeCookieFile cookieFile;
 
-	/*
-	 * The cookies to be sent with each request to the given {@link #baseUrl}.
-	 * Filtered view on top of {@link #cookieFile} where only cookies which
-	 * apply to the current url are left. This set needs to be filtered for
-	 * expired entries each time prior to sending them.
-	 */
+	/// <summary>
+	/// The cookies to be sent with each request to the given <c>baseUrl</c>.
+	/// Filtered view on top of <c>cookieFile</c> where only cookies which
+	/// apply to the current url are left. This set needs to be filtered for
+	/// expired entries each time prior to sending them.
+	/// </summary>
 	private readonly Set<HttpCookie> relevantCookies;
 
 	internal TransportHttp(Repository local, URIish uri) : base(local, uri) {
@@ -214,14 +207,9 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		factory = HttpTransport.GetConnectionFactory();
 	}
 
-	/*
-	 * Create a minimal HTTP transport with default configuration values.
-	 *
-	 * @param uri
-	 *            URI to create a HTTP transport for
-	 * @throws NotSupportedException
-	 *             if URI is not supported by JGit
-	 */
+	/// <summary>Create a minimal HTTP transport with default configuration values.</summary>
+	/// <param name="uri">URI to create a HTTP transport for</param>
+	/// <exception cref="NotSupportedException">if URI is not supported by JGit</exception>
 	internal TransportHttp(URIish uri) : base(uri) {
 		SetURI(uri);
 		http = new HttpConfig(uri);
@@ -241,15 +229,9 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		return new URL(uriString);
 	}
 
-	/*
-	 * Set uri a {@link org.eclipse.jgit.transport.URIish} object.
-	 *
-	 * @param uri
-	 *            a {@link org.eclipse.jgit.transport.URIish} object.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             if URI is not supported by JGit
-	 * @since 4.9
-	 */
+	/// <summary>Set uri a <see cref="URIish"/> object.</summary>
+	/// <param name="uri">a <see cref="URIish"/> object.</param>
+	/// <exception cref="NotSupportedException">if URI is not supported by JGit</exception>
 	protected internal virtual void SetURI(URIish uri) {
 		try {
 			currentUri = uri;
@@ -262,16 +244,13 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		}
 	}
 
-	/*
-	 * Toggle whether or not smart HTTP transport should be used.
-	 * <p>
-	 * This flag exists primarily to support backwards compatibility testing
-	 * within a testing framework, there is no need to modify it in most
-	 * applications.
-	 *
-	 * @param on
-	 *            if {@code true} (default), smart HTTP is enabled.
-	 */
+	/// <summary>Toggle whether or not smart HTTP transport should be used.</summary>
+	/// <param name="on">if <c>true</c> (default), smart HTTP is enabled.</param>
+	/// <remarks>
+	/// This flag exists primarily to support backwards compatibility testing
+	/// within a testing framework, there is no need to modify it in most
+	/// applications.
+	/// </remarks>
 	public virtual void SetUseSmartHttp(bool on) {
 		useSmartHttp = on;
 	}
@@ -293,33 +272,15 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		return (FetchConnection)f;
 	}
 
-	/*
-	 * Retrieves the {@link HttpConnectionFactory} used by this
-	 * {@link TransportHttp} instance.
-	 *
-	 * @return the {@link HttpConnectionFactory}
-	 * @since 5.11
-	 */
+	/// <summary>
+	/// Retrieves the <see cref="global::NGit.Transport.Http.HttpConnectionFactory"/> used by this
+	/// <see cref="TransportHttp"/> instance.
+	/// </summary>
+	/// <value>the <see cref="global::NGit.Transport.Http.HttpConnectionFactory"/></value>
 	public virtual global::NGit.Transport.Http.HttpConnectionFactory HttpConnectionFactory {
 		get {
 			return factory;
 		}
-		/*
-		 * Sets the {@link HttpConnectionFactory} to be used by this
-		 * {@link TransportHttp} instance.
-		 * <p>
-		 * If no factory is set explicitly, the {@link TransportHttp} instance uses
-		 * the {@link HttpTransport#getConnectionFactory() globally defined
-		 * factory}.
-		 * </p>
-		 *
-		 * @param customFactory
-		 *            the {@link HttpConnectionFactory} to use
-		 * @throws IllegalStateException
-		 *             if an HTTP/HTTPS connection has already been opened on this
-		 *             {@link TransportHttp} instance
-		 * @since 5.11
-		 */
 		set {
 			if (factoryUsed) {
 				throw new System.InvalidOperationException(JGitText.Get().httpFactoryInUse);
@@ -328,26 +289,23 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		}
 	}
 
-	/*
-	 * Sets preemptive Basic HTTP authentication. If the given {@code username}
-	 * or {@code password} is empty or {@code null}, no preemptive
-	 * authentication will be done. If {@code username} and {@code password} are
-	 * set, they will override authority information from the URI
-	 * ("user:password@").
-	 * <p>
-	 * If the connection encounters redirects, the pre-authentication will be
-	 * cleared if the redirect goes to a different host.
-	 * </p>
-	 *
-	 * @param username
-	 *            to use
-	 * @param password
-	 *            to use
-	 * @throws IllegalStateException
-	 *             if an HTTP/HTTPS connection has already been opened on this
-	 *             {@link TransportHttp} instance
-	 * @since 5.11
-	 */
+	/// <summary>
+	/// Sets preemptive Basic HTTP authentication. If the given <c>username</c>
+	/// or <c>password</c> is empty or <c>null</c>, no preemptive
+	/// authentication will be done. If <c>username</c> and <c>password</c> are
+	/// set, they will override authority information from the URI
+	/// ("user:password@").
+	/// </summary>
+	/// <param name="username">to use</param>
+	/// <param name="password">to use</param>
+	/// <exception cref="System.InvalidOperationException">
+	/// if an HTTP/HTTPS connection has already been opened on this
+	///             <see cref="TransportHttp"/> instance
+	/// </exception>
+	/// <remarks>
+	/// If the connection encounters redirects, the pre-authentication will be
+	/// cleared if the redirect goes to a different host.
+	/// </remarks>
 	public virtual void SetPreemptiveBasicAuthentication(string username, string password) {
 		if (factoryUsed) {
 			throw new System.InvalidOperationException(JGitText.Get().httpPreAuthTooLate);
@@ -486,25 +444,15 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		}
 	}
 
-	/*
-	 * Get additional headers on the HTTP connection
-	 *
-	 * @return unmodifiable map of additional name:values that are set as
-	 *         headers on the HTTP connection
-	 * @since 6.6
-	 */
+	/// <summary>Get additional headers on the HTTP connection</summary>
+	/// <value>
+	/// unmodifiable map of additional name:values that are set as
+	///         headers on the HTTP connection
+	/// </value>
 	public virtual Map<string, string> AdditionalHeaders {
 		get {
 			return Collections.UnmodifiableMap<string, string>(headers);
 		}
-		/*
-		 * Set additional headers on the HTTP connection
-		 *
-		 * @param headers
-		 *            a map of name:values that are to be set as headers on the HTTP
-		 *            connection
-		 * @since 3.4
-		 */
 		set {
 			this.headers = value;
 		}
@@ -712,17 +660,17 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 	internal class CredentialItems {
 		internal CredentialItem.InformationalMessage message;
 
-		/* Trust the server for this git operation */
+		/// <summary>Trust the server for this git operation</summary>
 		internal CredentialItem.YesNoType now;
 
-		/*
-		 * Trust the server for all git operations from this repository; may be
-		 * {@code null} if the transport was created via
-		 * {@link TransportHttp#TransportHttp(URIish)}.
-		 */
+		/// <summary>
+		/// Trust the server for all git operations from this repository; may be
+		/// <c>null</c> if the transport was created via
+		/// <c>TransportHttp.TransportHttp(URIish)</c>.
+		/// </summary>
 		internal CredentialItem.YesNoType forRepo;
 
-		/* Always trust the server from now on. */
+		/// <summary>Always trust the server from now on.</summary>
 		internal CredentialItem.YesNoType always;
 
 		public virtual CredentialItem[] Items() {
@@ -908,20 +856,12 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		}
 	}
 
-	/*
-	 * Open an HTTP connection.
-	 *
-	 * @param method
-	 *            HTTP request method
-	 * @param u
-	 *            url of the HTTP connection
-	 * @param acceptEncoding
-	 *            accept-encoding header option
-	 * @return the HTTP connection
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 4.6
-	 */
+	/// <summary>Open an HTTP connection.</summary>
+	/// <param name="method">HTTP request method</param>
+	/// <param name="u">url of the HTTP connection</param>
+	/// <param name="acceptEncoding">accept-encoding header option</param>
+	/// <returns>the HTTP connection</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal virtual HttpConnection HttpOpen(string method, URL u, TransportHttp.AcceptEncoding acceptEncoding) {
 		if (method == null || u == null || acceptEncoding == null) {
 			throw new System.NullReferenceException();
@@ -981,17 +921,14 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		return conn;
 	}
 
-	/*
-	 * Adds a list of header strings to the connection. Headers are expected to
-	 * separate keys from values, i.e. "Key: Value". Headers without colon or
-	 * key are ignored (and logged), as are headers with keys that are not RFC
-	 * 7230 tokens or with non-ASCII values.
-	 *
-	 * @param conn
-	 *            The target HttpConnection
-	 * @param headersToAdd
-	 *            A list of header strings
-	 */
+	/// <summary>
+	/// Adds a list of header strings to the connection. Headers are expected to
+	/// separate keys from values, i.e. "Key: Value". Headers without colon or
+	/// key are ignored (and logged), as are headers with keys that are not RFC
+	/// 7230 tokens or with non-ASCII values.
+	/// </summary>
+	/// <param name="conn">The target HttpConnection</param>
+	/// <param name="headersToAdd">A list of header strings</param>
 	internal static void AddHeaders(HttpConnection conn, List<string> headersToAdd) {
 		foreach (string header in headersToAdd) {
 			// Empty values are allowed according to
@@ -1080,16 +1017,13 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		return Collections.EmptySet<HttpCookie>();
 	}
 
-	/*
-	 *
-	 * @param allCookies
-	 *            a list of cookies.
-	 * @param url
-	 *            the url for which to filter the list of cookies.
-	 * @return only the cookies from {@code allCookies} which are relevant (i.e.
-	 *         are not expired, have a matching domain, have a matching path and
-	 *         have a matching secure attribute)
-	 */
+	/// <param name="allCookies">a list of cookies.</param>
+	/// <param name="url">the url for which to filter the list of cookies.</param>
+	/// <returns>
+	/// only the cookies from <c>allCookies</c> which are relevant (i.e.
+	///         are not expired, have a matching domain, have a matching path and
+	///         have a matching secure attribute)
+	/// </returns>
 	private static Set<HttpCookie> FilterCookies(Set<HttpCookie> allCookies, URL url) {
 		Set<HttpCookie> filteredCookies = new HashSet<HttpCookie>();
 		foreach (HttpCookie cookie in allCookies) {
@@ -1111,48 +1045,42 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		return filteredCookies;
 	}
 
-	/*
-	 *
-	 * The utility method to check whether a host name is in a cookie's domain
-	 * or not. Similar to {@link HttpCookie#domainMatches(String, String)} but
-	 * implements domain matching rules according to
-	 * <a href="https://tools.ietf.org/html/rfc6265#section-5.1.3">RFC 6265,
-	 * section 5.1.3</a> instead of the rules from
-	 * <a href="https://tools.ietf.org/html/rfc2965#section-3.3">RFC 2965,
-	 * section 3.3.1</a>.
-	 * <p>
-	 * The former rules are also used by libcurl internally.
-	 * <p>
-	 * The rules are as follows
-	 *
-	 * A string matches another domain string if at least one of the following
-	 * conditions holds:
-	 * <ul>
-	 * <li>The domain string and the string are identical. (Note that both the
-	 * domain string and the string will have been canonicalized to lower case
-	 * at this point.)</li>
-	 * <li>All of the following conditions hold
-	 * <ul>
-	 * <li>The domain string is a suffix of the string.</li>
-	 * <li>The last character of the string that is not included in the domain
-	 * string is a %x2E (".") character.</li>
-	 * <li>The string is a host name (i.e., not an IP address).</li>
-	 * </ul>
-	 * </li>
-	 * </ul>
-	 *
-	 * @param host
-	 *            the host to compare against the cookieDomain
-	 * @param cookieDomain
-	 *            the domain to compare against
-	 * @return {@code true} if they domain-match; {@code false} if not
-	 *
-	 * @see <a href= "https://tools.ietf.org/html/rfc6265#section-5.1.3">RFC
-	 *      6265, section 5.1.3 (Domain Matching)</a>
-	 * @see <a href=
-	 *      "https://bugs.java.com/bugdatabase/view_bug.do?bug_id=8206092">JDK-8206092
-	 *      : HttpCookie.domainMatches() does not match to sub-sub-domain</a>
-	 */
+	/// <summary>
+	/// The utility method to check whether a host name is in a cookie's domain
+	/// or not. Similar to <c>HttpCookie.domainMatches(String, String)</c> but
+	/// implements domain matching rules according to
+	/// <see href="https://tools.ietf.org/html/rfc6265#section-5.1.3">RFC 6265,
+	/// section 5.1.3</see> instead of the rules from
+	/// <see href="https://tools.ietf.org/html/rfc2965#section-3.3">RFC 2965,
+	/// section 3.3.1</see>.
+	/// </summary>
+	/// <param name="host">the host to compare against the cookieDomain</param>
+	/// <param name="cookieDomain">the domain to compare against</param>
+	/// <returns><c>true</c> if they domain-match; <c>false</c> if not</returns>
+	/// <seealso href="https://tools.ietf.org/html/rfc6265#section-5.1.3"/>
+	/// <seealso href="https://bugs.java.com/bugdatabase/view_bug.do?bug_id=8206092"/>
+	/// <remarks>
+	/// <para>
+	/// The former rules are also used by libcurl internally.
+	/// </para><para>
+	/// The rules are as follows
+	///
+	/// A string matches another domain string if at least one of the following
+	/// conditions holds:
+	/// </para><list type="bullet">
+	/// <item><description>The domain string and the string are identical. (Note that both the
+	/// domain string and the string will have been canonicalized to lower case
+	/// at this point.)</description></item>
+	/// <item><description>All of the following conditions hold
+	/// <list type="bullet">
+	/// <item><description>The domain string is a suffix of the string.</description></item>
+	/// <item><description>The last character of the string that is not included in the domain
+	/// string is a %x2E (".") character.</description></item>
+	/// <item><description>The string is a host name (i.e., not an IP address).</description></item>
+	/// </list>
+	/// </description></item>
+	/// </list>
+	/// </remarks>
 	internal static bool MatchesCookieDomain(string host, string cookieDomain) {
 		cookieDomain = cookieDomain.ToLowerCase(Locale.ROOT);
 		host = host.ToLowerCase(Locale.ROOT);
@@ -1165,29 +1093,28 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		return host[host.Length - cookieDomain.Length - 1] == '.';
 	}
 
-	/*
-	 * The utility method to check whether a path is matching a cookie path
-	 * domain or not. The rules are defined by
-	 * <a href="https://tools.ietf.org/html/rfc6265#section-5.1.4">RFC 6265,
-	 * section 5.1.4</a>:
-	 *
-	 * A request-path path-matches a given cookie-path if at least one of the
-	 * following conditions holds:
-	 * <ul>
-	 * <li>The cookie-path and the request-path are identical.</li>
-	 * <li>The cookie-path is a prefix of the request-path, and the last
-	 * character of the cookie-path is %x2F ("/").</li>
-	 * <li>The cookie-path is a prefix of the request-path, and the first
-	 * character of the request-path that is not included in the cookie- path is
-	 * a %x2F ("/") character.</li>
-	 * </ul>
-	 * @param path
-	 *            the path to check
-	 * @param cookiePath
-	 *            the cookie's path
-	 *
-	 * @return {@code true} if they path-match; {@code false} if not
-	 */
+	/// <summary>
+	/// The utility method to check whether a path is matching a cookie path
+	/// domain or not. The rules are defined by
+	/// <see href="https://tools.ietf.org/html/rfc6265#section-5.1.4">RFC 6265,
+	/// section 5.1.4</see>:
+	///
+	/// A request-path path-matches a given cookie-path if at least one of the
+	/// following conditions holds:
+	/// </summary>
+	/// <param name="path">the path to check</param>
+	/// <param name="cookiePath">the cookie's path</param>
+	/// <returns><c>true</c> if they path-match; <c>false</c> if not</returns>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>The cookie-path and the request-path are identical.</description></item>
+	/// <item><description>The cookie-path is a prefix of the request-path, and the last
+	/// character of the cookie-path is %x2F ("/").</description></item>
+	/// <item><description>The cookie-path is a prefix of the request-path, and the first
+	/// character of the request-path that is not included in the cookie- path is
+	/// a %x2F ("/") character.</description></item>
+	/// </list>
+	/// </remarks>
 	internal static bool MatchesCookiePath(string path, string cookiePath) {
 		if (cookiePath.Equals(path)) {
 			return true;
@@ -1471,7 +1398,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		internal readonly TransportHttp outer_;
 	}
 
-	/* Basic service for sending and receiving HTTP requests. */
+	/// <summary>Basic service for sending and receiving HTTP requests.</summary>
 	internal abstract class Service {
 		protected internal readonly string serviceName;
 
@@ -1731,26 +1658,26 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		internal readonly TransportHttp outer_;
 	}
 
-	/*
-	 * State required to speak multiple HTTP requests with the remote.
-	 * <p>
-	 * A service wrapper provides a normal looking InputStream and OutputStream
-	 * pair which are connected via HTTP to the named remote service. Writing to
-	 * the OutputStream is buffered until either the buffer overflows, or
-	 * reading from the InputStream occurs. If overflow occurs HTTP/1.1 and its
-	 * chunked transfer encoding is used to stream the request data to the
-	 * remote service. If the entire request fits in the memory buffer, the
-	 * older HTTP/1.0 standard and a fixed content length is used instead.
-	 * <p>
-	 * It is an error to attempt to read without there being outstanding data
-	 * ready for transmission on the OutputStream.
-	 * <p>
-	 * No state is preserved between write-read request pairs. The caller is
-	 * responsible for replaying state vector information as part of the request
-	 * data written to the OutputStream. Any session HTTP cookies may or may not
-	 * be preserved between requests, it is left up to the JVM's implementation
-	 * of the HTTP client.
-	 */
+	/// <summary>State required to speak multiple HTTP requests with the remote.</summary>
+	/// <remarks>
+	/// <para>
+	/// A service wrapper provides a normal looking InputStream and OutputStream
+	/// pair which are connected via HTTP to the named remote service. Writing to
+	/// the OutputStream is buffered until either the buffer overflows, or
+	/// reading from the InputStream occurs. If overflow occurs HTTP/1.1 and its
+	/// chunked transfer encoding is used to stream the request data to the
+	/// remote service. If the entire request fits in the memory buffer, the
+	/// older HTTP/1.0 standard and a fixed content length is used instead.
+	/// </para><para>
+	/// It is an error to attempt to read without there being outstanding data
+	/// ready for transmission on the OutputStream.
+	/// </para><para>
+	/// No state is preserved between write-read request pairs. The caller is
+	/// responsible for replaying state vector information as part of the request
+	/// data written to the OutputStream. Any session HTTP cookies may or may not
+	/// be preserved between requests, it is left up to the JVM's implementation
+	/// of the HTTP client.</para>
+	/// </remarks>
 	internal class MultiRequestService : TransportHttp.Service {
 		internal bool finalRequest;
 
@@ -1758,7 +1685,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 			this.outer_ = outer_;
 		}
 
-		/* Keep opening send-receive pairs to the given URI. */
+		/// <summary>Keep opening send-receive pairs to the given URI.</summary>
 		internal override void Execute() {
 			@out.Close();
 			if (conn == null) {
@@ -1787,13 +1714,13 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		internal readonly TransportHttp outer_;
 	}
 
-	/* Service for maintaining a single long-poll connection. */
+	/// <summary>Service for maintaining a single long-poll connection.</summary>
 	internal class LongPollService : TransportHttp.Service {
 		internal LongPollService(TransportHttp outer_, string serviceName, TransferConfig.ProtocolVersion protocolVersion) : base(outer_, serviceName, protocolVersion) {
 			this.outer_ = outer_;
 		}
 
-		/* Only open one send-receive request. */
+		/// <summary>Only open one send-receive request.</summary>
 		internal override void Execute() {
 			@out.Close();
 			if (conn == null) {

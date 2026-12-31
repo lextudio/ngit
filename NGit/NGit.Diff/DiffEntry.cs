@@ -22,32 +22,30 @@ using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 using TreeFilterMarker = NGit.Treewalk.Filter.TreeFilterMarker;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * A value class representing a change to a file
- */
+/// <summary>A value class representing a change to a file</summary>
 public class DiffEntry {
-	/* Magical SHA1 used for file adds or deletes */
+	/// <summary>Magical SHA1 used for file adds or deletes</summary>
 	internal static readonly AbbreviatedObjectId A_ZERO = AbbreviatedObjectId.FromObjectId(ObjectId.ZeroId());
 
-	/* Magical file name used for file adds or deletes. */
+	/// <summary>Magical file name used for file adds or deletes.</summary>
 	public const string DEV_NULL = "/dev/null";
 
 	//$NON-NLS-1$
-	/* General type of change a single file-level patch describes. */
+	/// <summary>General type of change a single file-level patch describes.</summary>
 	public class ChangeType : Sharpen.Enum {
-		/* Add a new file to the project */
+		/// <summary>Add a new file to the project</summary>
 		public static readonly ChangeType ADD = (ChangeType)new ChangeType().Init("ADD", 0);
 
-		/* Modify an existing file in the project (content and/or mode) */
+		/// <summary>Modify an existing file in the project (content and/or mode)</summary>
 		public static readonly ChangeType MODIFY = (ChangeType)new ChangeType().Init("MODIFY", 1);
 
-		/* Delete an existing file from the project */
+		/// <summary>Delete an existing file from the project</summary>
 		public static readonly ChangeType DELETE = (ChangeType)new ChangeType().Init("DELETE", 2);
 
-		/* Rename an existing file to a new location */
+		/// <summary>Rename an existing file to a new location</summary>
 		public static readonly ChangeType RENAME = (ChangeType)new ChangeType().Init("RENAME", 3);
 
-		/* Copy an existing file to a new location, keeping the original */
+		/// <summary>Copy an existing file to a new location, keeping the original</summary>
 		public static readonly ChangeType COPY = (ChangeType)new ChangeType().Init("COPY", 4);
 
 		private static readonly ChangeType[] values_ = { ADD, MODIFY, DELETE, RENAME, COPY };
@@ -61,12 +59,12 @@ public class DiffEntry {
 		}
 	}
 
-	/* Specify the old or new side for more generalized access. */
+	/// <summary>Specify the old or new side for more generalized access.</summary>
 	public class Side : Sharpen.Enum {
-		/* The old side of a DiffEntry. */
+		/// <summary>The old side of a DiffEntry.</summary>
 		public static readonly Side OLD = (Side)new Side().Init("OLD", 0);
 
-		/* The new side of a DiffEntry. */
+		/// <summary>The new side of a DiffEntry.</summary>
 		public static readonly Side NEW = (Side)new Side().Init("NEW", 1);
 
 		private static readonly Side[] values_ = { OLD, NEW };
@@ -80,74 +78,65 @@ public class DiffEntry {
 		}
 	}
 
-	/*
-	 * Create an empty DiffEntry
-	 */
+	/// <summary>Create an empty DiffEntry</summary>
 	protected internal DiffEntry() {
 		// reduce the visibility of the default constructor
 	}
 
-	/*
-	 * Convert the TreeWalk into DiffEntry headers.
-	 *
-	 * @param walk
-	 *            the TreeWalk to walk through. Must have exactly two trees.
-	 * @return headers describing the changed files.
-	 * @throws java.io.IOException
-	 *             the repository cannot be accessed.
-	 * @throws java.lang.IllegalArgumentException
-	 *             When given TreeWalk doesn't have exactly two trees.
-	 */
+	/// <summary>Convert the TreeWalk into DiffEntry headers.</summary>
+	/// <param name="walk">the TreeWalk to walk through. Must have exactly two trees.</param>
+	/// <returns>headers describing the changed files.</returns>
+	/// <exception cref="System.IO.IOException">the repository cannot be accessed.</exception>
+	/// <exception cref="System.ArgumentException">When given TreeWalk doesn't have exactly two trees.</exception>
 	public static List<DiffEntry> Scan(TreeWalk walk) {
 		return Scan(walk, false);
 	}
 
-	/*
-	 * Convert the TreeWalk into DiffEntry headers, depending on
-	 * {@code includeTrees} it will add tree objects into result or not.
-	 *
-	 * @param walk
-	 *            the TreeWalk to walk through. Must have exactly two trees and
-	 *            when {@code includeTrees} parameter is {@code true} it can't
-	 *            be recursive.
-	 * @param includeTrees
-	 *            include tree objects.
-	 * @return headers describing the changed files.
-	 * @throws java.io.IOException
-	 *             the repository cannot be accessed.
-	 * @throws java.lang.IllegalArgumentException
-	 *             when {@code includeTrees} is true and given TreeWalk is
-	 *             recursive. Or when given TreeWalk doesn't have exactly two
-	 *             trees
-	 */
+	/// <summary>
+	/// Convert the TreeWalk into DiffEntry headers, depending on
+	/// <c>includeTrees</c> it will add tree objects into result or not.
+	/// </summary>
+	/// <param name="walk">
+	/// the TreeWalk to walk through. Must have exactly two trees and
+	///            when <c>includeTrees</c> parameter is <c>true</c> it can't
+	///            be recursive.
+	/// </param>
+	/// <param name="includeTrees">include tree objects.</param>
+	/// <returns>headers describing the changed files.</returns>
+	/// <exception cref="System.IO.IOException">the repository cannot be accessed.</exception>
+	/// <exception cref="System.ArgumentException">
+	/// when <c>includeTrees</c> is true and given TreeWalk is
+	///             recursive. Or when given TreeWalk doesn't have exactly two
+	///             trees
+	/// </exception>
 	public static List<DiffEntry> Scan(TreeWalk walk, bool includeTrees) {
 		return Scan(walk, includeTrees, null);
 	}
 
-	/*
-	 * Convert the TreeWalk into DiffEntry headers, depending on
-	 * {@code includeTrees} it will add tree objects into result or not.
-	 *
-	 * @param walk
-	 *            the TreeWalk to walk through. Must have exactly two trees and
-	 *            when {@code includeTrees} parameter is {@code true} it can't
-	 *            be recursive.
-	 * @param includeTrees
-	 *            include tree objects.
-	 * @param markTreeFilters
-	 *            array of tree filters which will be tested for each entry. If
-	 *            an entry matches, the entry will later return true when
-	 *            queried through {{@link #isMarked(int)} (with the index from
-	 *            this passed array).
-	 * @return headers describing the changed files.
-	 * @throws java.io.IOException
-	 *             the repository cannot be accessed.
-	 * @throws java.lang.IllegalArgumentException
-	 *             when {@code includeTrees} is true and given TreeWalk is
-	 *             recursive. Or when given TreeWalk doesn't have exactly two
-	 *             trees
-	 * @since 2.3
-	 */
+	/// <summary>
+	/// Convert the TreeWalk into DiffEntry headers, depending on
+	/// <c>includeTrees</c> it will add tree objects into result or not.
+	/// </summary>
+	/// <param name="walk">
+	/// the TreeWalk to walk through. Must have exactly two trees and
+	///            when <c>includeTrees</c> parameter is <c>true</c> it can't
+	///            be recursive.
+	/// </param>
+	/// <param name="includeTrees">include tree objects.</param>
+	/// <param name="markTreeFilters">
+	/// array of tree filters which will be tested for each entry. If
+	///            an entry matches, the entry will later return true when
+	///            queried through {<see cref="DiffEntry.IsMarked"/> (with the index from
+	///            this passed array).
+	/// @return headers describing the changed files.
+	/// @throws java.io.IOException
+	///             the repository cannot be accessed.
+	/// @throws java.lang.IllegalArgumentException
+	///             when <c>includeTrees</c> is true and given TreeWalk is
+	///             recursive. Or when given TreeWalk doesn't have exactly two
+	///             trees
+	/// @since 2.3
+	/// </param>
 	public static List<DiffEntry> Scan(TreeWalk walk, bool includeTrees, TreeFilter[] markTreeFilters) {
 		if (walk.TreeCount != 2) {
 			throw new System.ArgumentException(JGitText.Get().treeWalkMustHaveExactlyTwoTrees);
@@ -243,15 +232,13 @@ public class DiffEntry {
 		return e;
 	}
 
-	/*
-	 * Breaks apart a DiffEntry into two entries, one DELETE and one ADD.
-	 *
-	 * @param entry
-	 *            the DiffEntry to break apart.
-	 * @return a list containing two entries. Calling {@link #getChangeType()}
-	 *         on the first entry will return ChangeType.DELETE. Calling it on
-	 *         the second entry will return ChangeType.ADD.
-	 */
+	/// <summary>Breaks apart a DiffEntry into two entries, one DELETE and one ADD.</summary>
+	/// <param name="entry">the DiffEntry to break apart.</param>
+	/// <returns>
+	/// a list containing two entries. Calling <see cref="DiffEntry.GetChangeType"/>
+	///         on the first entry will return ChangeType.DELETE. Calling it on
+	///         the second entry will return ChangeType.ADD.
+	/// </returns>
 	internal static List<DiffEntry> BreakModify(DiffEntry entry) {
 		DiffEntry del = new DiffEntry();
 		del.oldId = entry.OldId;
@@ -289,199 +276,159 @@ public class DiffEntry {
 		return r;
 	}
 
-	/* File name of the old (pre-image). */
+	/// <summary>File name of the old (pre-image).</summary>
 	protected internal string oldPath;
 
-	/* File name of the new (post-image). */
+	/// <summary>File name of the new (post-image).</summary>
 	protected internal string newPath;
 
-	/*
-	 * diff filter attribute
-	 *
-	 * @since 4.11
-	 */
+	/// <summary>diff filter attribute</summary>
 	protected internal Attribute diffAttribute;
 
-	/* Old mode of the file, if described by the patch, else null. */
+	/// <summary>Old mode of the file, if described by the patch, else null.</summary>
 	protected internal FileMode oldMode;
 
-	/* New mode of the file, if described by the patch, else null. */
+	/// <summary>New mode of the file, if described by the patch, else null.</summary>
 	protected internal FileMode newMode;
 
-	/* General type of change indicated by the patch. */
+	/// <summary>General type of change indicated by the patch.</summary>
 	protected internal DiffEntry.ChangeType changeType;
 
-	/* Similarity score if {@link #changeType} is a copy or rename. */
+	/// <summary>Similarity score if <see cref="DiffEntry.changeType"/> is a copy or rename.</summary>
 	protected internal int score;
 
-	/* ObjectId listed on the index line for the old (pre-image) */
+	/// <summary>ObjectId listed on the index line for the old (pre-image)</summary>
 	protected internal AbbreviatedObjectId oldId;
 
-	/* ObjectId listed on the index line for the new (post-image) */
+	/// <summary>ObjectId listed on the index line for the new (post-image)</summary>
 	protected internal AbbreviatedObjectId newId;
 
-	/*
-	 * Bitset for marked flags of tree filters passed to
-	 * {@link #scan(TreeWalk, boolean, TreeFilter...)}
-	 */
+	/// <summary>
+	/// Bitset for marked flags of tree filters passed to
+	/// <see cref="DiffEntry.Scan"/>
+	/// </summary>
 	private int treeFilterMarks = 0;
 
-	/*
-	 * Get the old name associated with this file.
-	 * <p>
-	 * The meaning of the old name can differ depending on the semantic meaning
-	 * of this patch:
-	 * <ul>
-	 * <li><i>file add</i>: always <code>/dev/null</code></li>
-	 * <li><i>file modify</i>: always {@link #getNewPath()}</li>
-	 * <li><i>file delete</i>: always the file being deleted</li>
-	 * <li><i>file copy</i>: source file the copy originates from</li>
-	 * <li><i>file rename</i>: source file the rename originates from</li>
-	 * </ul>
-	 *
-	 * @return old name for this file.
-	 */
+	/// <summary>Get the old name associated with this file.</summary>
+	/// <value>old name for this file.</value>
+	/// <remarks>
+	/// <para>
+	/// The meaning of the old name can differ depending on the semantic meaning
+	/// of this patch:
+	/// </para><list type="bullet">
+	/// <item><description>file add: always <c>/dev/null</c></description></item>
+	/// <item><description>file modify: always <see cref="DiffEntry.NewPath"/></description></item>
+	/// <item><description>file delete: always the file being deleted</description></item>
+	/// <item><description>file copy: source file the copy originates from</description></item>
+	/// <item><description>file rename: source file the rename originates from</description></item>
+	/// </list>
+	/// </remarks>
 	public virtual string OldPath => oldPath;
 
-	/*
-	 * Get the new name associated with this file.
-	 * <p>
-	 * The meaning of the new name can differ depending on the semantic meaning
-	 * of this patch:
-	 * <ul>
-	 * <li><i>file add</i>: always the file being created</li>
-	 * <li><i>file modify</i>: always {@link #getOldPath()}</li>
-	 * <li><i>file delete</i>: always <code>/dev/null</code></li>
-	 * <li><i>file copy</i>: destination file the copy ends up at</li>
-	 * <li><i>file rename</i>: destination file the rename ends up at</li>
-	 * </ul>
-	 *
-	 * @return new name for this file.
-	 */
+	/// <summary>Get the new name associated with this file.</summary>
+	/// <value>new name for this file.</value>
+	/// <remarks>
+	/// <para>
+	/// The meaning of the new name can differ depending on the semantic meaning
+	/// of this patch:
+	/// </para><list type="bullet">
+	/// <item><description>file add: always the file being created</description></item>
+	/// <item><description>file modify: always <see cref="DiffEntry.OldPath"/></description></item>
+	/// <item><description>file delete: always <c>/dev/null</c></description></item>
+	/// <item><description>file copy: destination file the copy ends up at</description></item>
+	/// <item><description>file rename: destination file the rename ends up at</description></item>
+	/// </list>
+	/// </remarks>
 	public virtual string NewPath => newPath;
 
-	/*
-	 * Get the path associated with this file.
-	 *
-	 * @param side
-	 *            which path to obtain.
-	 * @return name for this file.
-	 */
+	/// <summary>Get the path associated with this file.</summary>
+	/// <param name="side">which path to obtain.</param>
+	/// <returns>name for this file.</returns>
 	public virtual string GetPath(DiffEntry.Side side) {
 		return side == DiffEntry.Side.OLD ? OldPath : NewPath;
 	}
 
-	/*
-	 * Get diff attribute
-	 *
-	 * @return the {@link Attribute} determining filters to be applied.
-	 * @since 4.11
-	 */
+	/// <summary>Get diff attribute</summary>
+	/// <value>the <see cref="Attribute"/> determining filters to be applied.</value>
 	public virtual Attribute DiffAttribute => diffAttribute;
 
-	/*
-	 * Get the old file mode
-	 *
-	 * @return the old file mode, if described in the patch
-	 */
+	/// <summary>Get the old file mode</summary>
+	/// <value>the old file mode, if described in the patch</value>
 	public virtual FileMode OldMode => oldMode;
 
-	/*
-	 * Get the new file mode
-	 *
-	 * @return the new file mode, if described in the patch
-	 */
+	/// <summary>Get the new file mode</summary>
+	/// <value>the new file mode, if described in the patch</value>
 	public virtual FileMode NewMode => newMode;
 
-	/*
-	 * Get the mode associated with this file.
-	 *
-	 * @param side
-	 *            which mode to obtain.
-	 * @return the mode.
-	 */
+	/// <summary>Get the mode associated with this file.</summary>
+	/// <param name="side">which mode to obtain.</param>
+	/// <returns>the mode.</returns>
 	public virtual FileMode GetMode(DiffEntry.Side side) {
 		return side == DiffEntry.Side.OLD ? OldMode : NewMode;
 	}
 
-	/*
-	 * Get the change type
-	 *
-	 * @return the type of change this patch makes on {@link #getNewPath()}
-	 */
+	/// <summary>Get the change type</summary>
+	/// <returns>the type of change this patch makes on <see cref="DiffEntry.NewPath"/></returns>
 	public virtual DiffEntry.ChangeType GetChangeType() {
 		return changeType;
 	}
 
-	/*
-	 * Get similarity score
-	 *
-	 * @return similarity score between {@link #getOldPath()} and
-	 *         {@link #getNewPath()} if {@link #getChangeType()} is
-	 *         {@link org.eclipse.jgit.diff.DiffEntry.ChangeType#COPY} or
-	 *         {@link org.eclipse.jgit.diff.DiffEntry.ChangeType#RENAME}.
-	 */
+	/// <summary>Get similarity score</summary>
+	/// <value>
+	/// similarity score between <see cref="DiffEntry.OldPath"/> and
+	///         <see cref="DiffEntry.NewPath"/> if <see cref="DiffEntry.GetChangeType"/> is
+	///         <see cref="DiffEntry.ChangeType.COPY"/> or
+	///         <see cref="DiffEntry.ChangeType.RENAME"/>.
+	/// </value>
 	public virtual int Score => score;
 
-	/*
-	 * Get the old object id from the <code>index</code>.
-	 *
-	 * @return the object id; null if there is no index line
-	 */
+	/// <summary>Get the old object id from the <c>index</c>.</summary>
+	/// <value>the object id; null if there is no index line</value>
 	public virtual AbbreviatedObjectId OldId => oldId;
 
-	/*
-	 * Get the new object id from the <code>index</code>.
-	 *
-	 * @return the object id; null if there is no index line
-	 */
+	/// <summary>Get the new object id from the <c>index</c>.</summary>
+	/// <value>the object id; null if there is no index line</value>
 	public virtual AbbreviatedObjectId NewId => newId;
 
-	/*
-	 * Whether the mark tree filter with the specified index matched during scan
-	 * or not, see {@link #scan(TreeWalk, boolean, TreeFilter...)}. Example:
-	 *
-	 * <pre>
-	 * TreeFilter filterA = ...;
-	 * TreeFilter filterB = ...;
-	 * List&lt;DiffEntry&gt; entries = DiffEntry.scan(walk, false, filterA, filterB);
-	 * DiffEntry entry = entries.get(0);
-	 * boolean filterAMatched = entry.isMarked(0);
-	 * boolean filterBMatched = entry.isMarked(1);
-	 * </pre>
-	 * <p>
-	 * Note that 0 corresponds to filterA because it was the first filter that
-	 * was passed to scan.
-	 * <p>
-	 * To query more than one flag at once, see {@link #getTreeFilterMarks()}.
-	 *
-	 * @param index
-	 *            the index of the tree filter to check for (must be between 0
-	 *            and {@link java.lang.Integer#SIZE}).
-	 * @since 2.3
-	 * @return a boolean.
-	 */
+	/// <summary>
+	/// Whether the mark tree filter with the specified index matched during scan
+	/// or not, see <see cref="DiffEntry.Scan"/>. Example:
+	/// </summary>
+	/// <param name="index">
+	/// the index of the tree filter to check for (must be between 0
+	///            and <c>java.lang.Integer.SIZE</c>).
+	/// </param>
+	/// <returns>a boolean.</returns>
+	/// <remarks>
+	/// <code>
+	/// TreeFilter filterA = ...;
+	/// TreeFilter filterB = ...;
+	/// List&lt;DiffEntry&gt; entries = DiffEntry.scan(walk, false, filterA, filterB);
+	/// DiffEntry entry = entries.get(0);
+	/// boolean filterAMatched = entry.isMarked(0);
+	/// boolean filterBMatched = entry.isMarked(1);
+	/// </code>
+	/// <para>
+	/// Note that 0 corresponds to filterA because it was the first filter that
+	/// was passed to scan.
+	/// </para><para>
+	/// To query more than one flag at once, see <see cref="DiffEntry.TreeFilterMarks"/>.</para>
+	/// </remarks>
 	public virtual bool IsMarked(int index) {
 		return (treeFilterMarks & (1L << index)) != 0;
 	}
 
-	/*
-	 * Get the raw tree filter marks, as set during
-	 * {@link #scan(TreeWalk, boolean, TreeFilter...)}. See
-	 * {@link #isMarked(int)} to query each mark individually.
-	 *
-	 * @return the bitset of tree filter marks
-	 * @since 2.3
-	 */
+	/// <summary>
+	/// Get the raw tree filter marks, as set during
+	/// <see cref="DiffEntry.Scan"/>. See
+	/// <see cref="DiffEntry.IsMarked"/> to query each mark individually.
+	/// </summary>
+	/// <value>the bitset of tree filter marks</value>
 	public virtual int TreeFilterMarks => treeFilterMarks;
 
-	/*
-	 * Get the object id.
-	 *
-	 * @param side
-	 *            the side of the id to get.
-	 * @return the object id; null if there is no index line
-	 */
+	/// <summary>Get the object id.</summary>
+	/// <param name="side">the side of the id to get.</param>
+	/// <returns>the object id; null if there is no index line</returns>
 	public virtual AbbreviatedObjectId GetId(DiffEntry.Side side) {
 		return side == DiffEntry.Side.OLD ? OldId : NewId;
 	}

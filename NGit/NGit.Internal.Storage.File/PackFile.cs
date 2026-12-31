@@ -14,11 +14,11 @@ using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 
-/*
- * A pack file (or pack related) File.
- *
- * Example: "pack-0123456789012345678901234567890123456789.idx"
- */
+/// <summary>
+/// A pack file (or pack related) File.
+///
+/// Example: "pack-0123456789012345678901234567890123456789.idx"
+/// </summary>
 public class PackFile : File {
 	private const string PREFIX = "pack-";
 
@@ -41,49 +41,28 @@ public class PackFile : File {
 		return PREFIX + id + '.' + extension.Extension;
 	}
 
-	/*
-	 * Create a PackFile for a pack or related file.
-	 *
-	 * @param file
-	 *            File pointing to the location of the file.
-	 */
+	/// <summary>Create a PackFile for a pack or related file.</summary>
+	/// <param name="file">File pointing to the location of the file.</param>
 	public PackFile(File file) : this(file.GetParentFile(), file.GetName()) {
 	}
 
-	/*
-	 * Create a PackFile for a pack or related file.
-	 *
-	 * @param directory
-	 *            Directory to create the PackFile in.
-	 * @param id
-	 *            the {@link ObjectId} for this pack
-	 * @param ext
-	 *            the <code>packExt</code> of the name.
-	 */
+	/// <summary>Create a PackFile for a pack or related file.</summary>
+	/// <param name="directory">Directory to create the PackFile in.</param>
+	/// <param name="id">the <see cref="ObjectId"/> for this pack</param>
+	/// <param name="ext">the <c>packExt</c> of the name.</param>
 	public PackFile(File directory, ObjectId id, global::NGit.Internal.Storage.Pack.PackExt ext) : this(directory, id.Name(), ext) {
 	}
 
-	/*
-	 * Create a PackFile for a pack or related file.
-	 *
-	 * @param directory
-	 *            Directory to create the PackFile in.
-	 * @param id
-	 *            the <code>id</code> (40 Hex char) section of the pack name.
-	 * @param ext
-	 *            the <code>packExt</code> of the name.
-	 */
+	/// <summary>Create a PackFile for a pack or related file.</summary>
+	/// <param name="directory">Directory to create the PackFile in.</param>
+	/// <param name="id">the <c>id</c> (40 Hex char) section of the pack name.</param>
+	/// <param name="ext">the <c>packExt</c> of the name.</param>
 	public PackFile(File directory, string id, global::NGit.Internal.Storage.Pack.PackExt ext) : this(directory, CreateName(id, ext)) {
 	}
 
-	/*
-	 * Create a PackFile for a pack or related file.
-	 *
-	 * @param directory
-	 *            Directory to create the PackFile in.
-	 * @param name
-	 *            Filename (last path section) of the PackFile
-	 */
+	/// <summary>Create a PackFile for a pack or related file.</summary>
+	/// <param name="directory">Directory to create the PackFile in.</param>
+	/// <param name="name">Filename (last path section) of the PackFile</param>
 	public PackFile(File directory, string name) : base(directory, name) {
 		int dot = name.LastIndexOfOrdinal('.');
 		if (dot < 0) {
@@ -102,55 +81,38 @@ public class PackFile : File {
 		id = @base.StartsWithOrdinal(PREFIX) ? @base.Substring(PREFIX.Length) : @base;
 	}
 
-	/*
-	 * Getter for the field <code>id</code>.
-	 *
-	 * @return the <code>id</code> (40 Hex char) section of the name.
-	 */
+	/// <summary>Getter for the field <c>id</c>.</summary>
+	/// <value>the <c>id</c> (40 Hex char) section of the name.</value>
 	public virtual string Id => id;
 
-	/*
-	 * Getter for the field <code>packExt</code>.
-	 *
-	 * @return the <code>packExt</code> of the name.
-	 */
+	/// <summary>Getter for the field <c>packExt</c>.</summary>
+	/// <value>the <c>packExt</c> of the name.</value>
 	public virtual global::NGit.Internal.Storage.Pack.PackExt PackExt => packExt;
 
-	/*
-	 * @return whether the file is a temporary GC file
-	 */
+	/// <summary>Whether the file is a temporary GC file</summary>
+	/// <value>whether the file is a temporary GC file</value>
 	public virtual bool IsTmpGCFile => id.StartsWithOrdinal(TMP_GC_PREFIX);
 
-	/*
-	 * Create a new similar PackFile with the given extension instead.
-	 *
-	 * @param ext
-	 *            PackExt the extension to use.
-	 * @return a PackFile instance with specified extension
-	 */
+	/// <summary>Create a new similar PackFile with the given extension instead.</summary>
+	/// <param name="ext">PackExt the extension to use.</param>
+	/// <returns>a PackFile instance with specified extension</returns>
 	public virtual PackFile Create(global::NGit.Internal.Storage.Pack.PackExt ext) {
 		return new PackFile(GetParentFile(), GetName(ext));
 	}
 
-	/*
-	 * Create a new similar PackFile in the given directory.
-	 *
-	 * @param directory
-	 *            Directory to create the new PackFile in.
-	 * @return a PackFile in the given directory
-	 */
+	/// <summary>Create a new similar PackFile in the given directory.</summary>
+	/// <param name="directory">Directory to create the new PackFile in.</param>
+	/// <returns>a PackFile in the given directory</returns>
 	public virtual PackFile CreateForDirectory(File directory) {
 		return new PackFile(directory, GetName(false));
 	}
 
-	/*
-	 * Create a new similar preserved PackFile in the given directory.
-	 *
-	 * @param directory
-	 *            Directory to create the new PackFile in.
-	 * @return a PackFile in the given directory with "old-" prefixing the
-	 *         extension
-	 */
+	/// <summary>Create a new similar preserved PackFile in the given directory.</summary>
+	/// <param name="directory">Directory to create the new PackFile in.</param>
+	/// <returns>
+	/// a PackFile in the given directory with "old-" prefixing the
+	///         extension
+	/// </returns>
 	public virtual PackFile CreatePreservedForDirectory(File directory) {
 		return new PackFile(directory, GetName(true));
 	}

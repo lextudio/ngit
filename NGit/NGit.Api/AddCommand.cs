@@ -33,15 +33,13 @@ using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
-/*
- * A class used to execute a {@code Add} command. It has setters for all
- * supported options and arguments of this command and a {@link #call()} method
- * to finally execute the command. Each instance of this class should only be
- * used for one invocation of the command (means: one call to {@link #call()})
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-add.html"
- *      >Git documentation about Add</a>
- */
+/// <summary>
+/// A class used to execute a <c>Add</c> command. It has setters for all
+/// supported options and arguments of this command and a <c>call()</c> method
+/// to finally execute the command. Each instance of this class should only be
+/// used for one invocation of the command (means: one call to <c>call()</c>)
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-add.html"/>
 public class AddCommand : GitCommand<DirCache> {
 	private List<string> filepatterns;
 
@@ -60,68 +58,58 @@ public class AddCommand : GitCommand<DirCache> {
 	// traditionally. The C git default would be false.
 	private bool renormalize = true;
 
-	/*
-	 * Constructor for AddCommand
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for AddCommand</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	public AddCommand(global::NGit.Repository repo) : base(repo) {
 		filepatterns = new ArrayList<string>();
 	}
 
-	/*
-	 * Add a path to a file/directory whose content should be added.
-	 * <p>
-	 * A directory name (e.g. <code>dir</code> to add <code>dir/file1</code> and
-	 * <code>dir/file2</code>) can also be given to add all files in the
-	 * directory, recursively. Fileglobs (e.g. *.c) are not yet supported.
-	 * </p>
-	 * <p>
-	 * If a pattern {@code "."} is added, all changes in the git repository's
-	 * working tree will be added.
-	 * </p>
-	 * <p>
-	 * File patterns are required unless {@code isUpdate() == true} or
-	 * {@link #setAll(boolean)} is called. If so and no file patterns are given,
-	 * all changes will be added (i.e., a file pattern of {@code "."} is
-	 * implied).
-	 * </p>
-	 *
-	 * @param filepattern
-	 *            repository-relative path of file/directory to add (with
-	 *            <code>/</code> as separator)
-	 * @return {@code this}
-	 */
+	/// <summary>Add a path to a file/directory whose content should be added.</summary>
+	/// <param name="filepattern">
+	/// repository-relative path of file/directory to add (with
+	///            <c>/</c> as separator)
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// <para>
+	/// A directory name (e.g. <c>dir</c> to add <c>dir/file1</c> and
+	/// <c>dir/file2</c>) can also be given to add all files in the
+	/// directory, recursively. Fileglobs (e.g. *.c) are not yet supported.
+	/// </para>
+	/// <para>
+	/// If a pattern <c>"."</c> is added, all changes in the git repository's
+	/// working tree will be added.
+	/// </para>
+	/// <para>
+	/// File patterns are required unless <c>isUpdate() == true</c> or
+	/// <see cref="AddCommand.SetAll"/> is called. If so and no file patterns are given,
+	/// all changes will be added (i.e., a file pattern of <c>"."</c> is
+	/// implied).
+	/// </para>
+	/// </remarks>
 	public virtual AddCommand AddFilepattern(string filepattern) {
 		CheckCallable();
 		filepatterns.Add(filepattern);
 		return this;
 	}
 
-	/*
-	 * Add paths to a file/directory whose content should be added.
-	 *
-	 * @param patterns
-	 *            repository-relative paths of file/directory to add (with
-	 *            <code>/</code> as separator)
-	 * @return {@code this}
-	 * @since 7.6
-	 */
+	/// <summary>Add paths to a file/directory whose content should be added.</summary>
+	/// <param name="patterns">
+	/// repository-relative paths of file/directory to add (with
+	///            <c>/</c> as separator)
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual AddCommand AddFilepatterns(params string[] patterns) {
 		List.Of<string>(Objects.RequireNonNull<string[]>(patterns)).ForEach(new ConsumerLambda<string>((a0_) => this.AddFilepattern(a0_)));
 		return this;
 	}
 
-	/*
-	 * Add paths to a file/directory whose content should be added.
-	 *
-	 * @param patterns
-	 *            repository-relative paths of file/directory to add (with
-	 *            <code>/</code> as separator)
-	 * @return {@code this}
-	 * @since 7.6
-	 */
+	/// <summary>Add paths to a file/directory whose content should be added.</summary>
+	/// <param name="patterns">
+	/// repository-relative paths of file/directory to add (with
+	///            <c>/</c> as separator)
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual AddCommand AddFilepatterns(Collection<string> patterns) {
 		if (patterns != null) {
 			patterns.ForEach(new ConsumerLambda<string>((a0_) => this.AddFilepattern(a0_)));
@@ -129,34 +117,30 @@ public class AddCommand : GitCommand<DirCache> {
 		return this;
 	}
 
-	/*
-	 * Allow clients to provide their own implementation of a FileTreeIterator
-	 *
-	 * @param f
-	 *            a {@link org.eclipse.jgit.treewalk.WorkingTreeIterator}
-	 *            object.
-	 * @return {@code this}
-	 */
+	/// <summary>Allow clients to provide their own implementation of a FileTreeIterator</summary>
+	/// <param name="f">
+	/// a <see cref="WorkingTreeIterator"/>
+	///            object.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual AddCommand SetWorkingTreeIterator(WorkingTreeIterator f) {
 		workingTreeIterator = f;
 		return this;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code Add} command. Each instance of this class should only
-	 * be used for one invocation of the command. Don't call this method twice
-	 * on an instance.
-	 * </p>
-	 *
-	 * @throws JGitInternalException
-	 *             on errors, but also if {@code isUpdate() == true} _and_
-	 *             {@link #setAll(boolean)} had been called
-	 * @throws NoFilepatternException
-	 *             if no file patterns are given if {@code isUpdate() == false}
-	 *             and {@link #setAll(boolean)} was not called
-	 */
+	/// <summary>
+	/// Executes the <c>Add</c> command. Each instance of this class should only
+	/// be used for one invocation of the command. Don't call this method twice
+	/// on an instance.
+	/// </summary>
+	/// <exception cref="JGitInternalException">
+	/// on errors, but also if <c>isUpdate() == true</c> _and_
+	///             <see cref="AddCommand.SetAll"/> had been called
+	/// </exception>
+	/// <exception cref="NoFilepatternException">
+	/// if no file patterns are given if <c>isUpdate() == false</c>
+	///             and <see cref="AddCommand.SetAll"/> was not called
+	/// </exception>
 	public override DirCache Call() {
 		CheckCallable();
 		if (update && all != null) {
@@ -303,90 +287,73 @@ public class AddCommand : GitCommand<DirCache> {
 		return dc;
 	}
 
-	/*
-	 * Set whether to only match against already tracked files. If
-	 * {@code update == true}, re-sets a previous {@link #setAll(boolean)}.
-	 *
-	 * @param update
-	 *            If set to true, the command only matches {@code filepattern}
-	 *            against already tracked files in the index rather than the
-	 *            working tree. That means that it will never stage new files,
-	 *            but that it will stage modified new contents of tracked files
-	 *            and that it will remove files from the index if the
-	 *            corresponding files in the working tree have been removed. In
-	 *            contrast to the git command line a {@code filepattern} must
-	 *            exist also if update is set to true as there is no concept of
-	 *            a working directory here.
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Set whether to only match against already tracked files. If
+	/// <c>update == true</c>, re-sets a previous <see cref="AddCommand.SetAll"/>.
+	/// </summary>
+	/// <param name="update">
+	/// If set to true, the command only matches <c>filepattern</c>
+	///            against already tracked files in the index rather than the
+	///            working tree. That means that it will never stage new files,
+	///            but that it will stage modified new contents of tracked files
+	///            and that it will remove files from the index if the
+	///            corresponding files in the working tree have been removed. In
+	///            contrast to the git command line a <c>filepattern</c> must
+	///            exist also if update is set to true as there is no concept of
+	///            a working directory here.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual AddCommand SetUpdate(bool update) {
 		this.update = update;
 		return this;
 	}
 
-	/*
-	 * Whether to only match against already tracked files
-	 *
-	 * @return whether to only match against already tracked files
-	 */
+	/// <summary>Whether to only match against already tracked files</summary>
+	/// <value>whether to only match against already tracked files</value>
 	public virtual bool IsUpdate => update;
 
-	/*
-	 * Defines whether the command will renormalize by re-applying the "clean"
-	 * process to tracked files.
-	 * <p>
-	 * This does not automatically call {@link #setUpdate(boolean)}.
-	 * </p>
-	 *
-	 * @param renormalize
-	 *            whether to renormalize tracked files
-	 * @return {@code this}
-	 * @since 6.6
-	 */
+	/// <summary>
+	/// Defines whether the command will renormalize by re-applying the "clean"
+	/// process to tracked files.
+	/// </summary>
+	/// <param name="renormalize">whether to renormalize tracked files</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>This does not automatically call <see cref="AddCommand.SetUpdate"/>.</remarks>
 	public virtual AddCommand SetRenormalize(bool renormalize) {
 		this.renormalize = renormalize;
 		return this;
 	}
 
-	/*
-	 * Tells whether the command will renormalize by re-applying the "clean"
-	 * process to tracked files.
-	 * <p>
-	 * For legacy reasons, this is {@code true} by default.
-	 * </p>
-	 * <p>
-	 * This setting is independent of {@link #isUpdate()}. In C git,
-	 * command-line option --renormalize implies --update.
-	 * </p>
-	 *
-	 * @return whether files will be renormalized
-	 * @since 6.6
-	 */
+	/// <summary>
+	/// Tells whether the command will renormalize by re-applying the "clean"
+	/// process to tracked files.
+	/// </summary>
+	/// <value>whether files will be renormalized</value>
+	/// <remarks>
+	/// <para>
+	/// For legacy reasons, this is <c>true</c> by default.
+	/// </para>
+	/// <para>
+	/// This setting is independent of <see cref="AddCommand.IsUpdate"/>. In C git,
+	/// command-line option --renormalize implies --update.
+	/// </para>
+	/// </remarks>
 	public virtual bool IsRenormalize => renormalize;
 
-	/*
-	 * Defines whether the command will use '--all' mode: update existing index
-	 * entries, add new entries, and remove index entries for which there is no
-	 * file. (In other words: also stage deletions.)
-	 * <p>
-	 * The setting is independent of {@link #setUpdate(boolean)}.
-	 * </p>
-	 *
-	 * @param all
-	 *            whether to enable '--all' mode
-	 * @return {@code this}
-	 * @since 7.2
-	 */
+	/// <summary>
+	/// Defines whether the command will use '--all' mode: update existing index
+	/// entries, add new entries, and remove index entries for which there is no
+	/// file. (In other words: also stage deletions.)
+	/// </summary>
+	/// <param name="all">whether to enable '--all' mode</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>The setting is independent of <see cref="AddCommand.SetUpdate"/>.</remarks>
 	public virtual AddCommand SetAll(bool all) {
 		this.all = Boolean.ValueOf(all);
 		return this;
 	}
 
-	/*
-	 * Tells whether '--all' has been set for this command.
-	 *
-	 * @return {@code true} if it was set; {@code false} otherwise
-	 * @since 7.2
-	 */
+	/// <summary>Tells whether '--all' has been set for this command.</summary>
+	/// <value><c>true</c> if it was set; <c>false</c> otherwise</value>
 	public virtual bool IsAll => all != null && all.BooleanValue();
 }

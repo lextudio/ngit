@@ -18,23 +18,23 @@ using MissingObjectException = NGit.Errors.MissingObjectException;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using Repository = NGit.Repository;
 
-/*
- * Specialized subclass of RevWalk to include trees, blobs and tags.
- * <p>
- * Unlike RevWalk this subclass is able to remember starting roots that include
- * annotated tags, or arbitrary trees or blobs. Once commit generation is
- * complete and all commits have been popped by the application, individual
- * annotated tag, tree and blob objects can be popped through the additional
- * method {@link #nextObject()}.
- * <p>
- * Tree and blob objects reachable from interesting commits are automatically
- * scheduled for inclusion in the results of {@link #nextObject()}, returning
- * each object exactly once. Objects are sorted and returned according to the
- * commits that reference them and the order they appear within a tree.
- * Ordering can be affected by changing the
- * {@link org.eclipse.jgit.revwalk.RevSort} used to order the commits that are
- * returned first.
- */
+/// <summary>Specialized subclass of RevWalk to include trees, blobs and tags.</summary>
+/// <remarks>
+/// <para>
+/// Unlike RevWalk this subclass is able to remember starting roots that include
+/// annotated tags, or arbitrary trees or blobs. Once commit generation is
+/// complete and all commits have been popped by the application, individual
+/// annotated tag, tree and blob objects can be popped through the additional
+/// method <see cref="ObjectWalk.NextObject"/>.
+/// </para><para>
+/// Tree and blob objects reachable from interesting commits are automatically
+/// scheduled for inclusion in the results of <see cref="ObjectWalk.NextObject"/>, returning
+/// each object exactly once. Objects are sorted and returned according to the
+/// commits that reference them and the order they appear within a tree.
+/// Ordering can be affected by changing the
+/// <see cref="RevSort"/> used to order the commits that are
+/// returned first.</para>
+/// </remarks>
 public class ObjectWalk : RevWalk {
 	private const int ID_SZ = 20;
 
@@ -48,42 +48,33 @@ public class ObjectWalk : RevWalk {
 
 	private const int TYPE_GITLINK = 57344 >>> TYPE_SHIFT;
 
-	/*
-	 * Indicates a non-RevCommit is in {@link #pendingObjects}.
-	 * <p>
-	 * We can safely reuse {@link RevWalk#REWRITE} here for the same value as it
-	 * is only set on RevCommit and {@link #pendingObjects} never has RevCommit
-	 * instances inserted into it.
-	 */
+	/// <summary>Indicates a non-RevCommit is in <c>pendingObjects</c>.</summary>
+	/// <remarks>
+	/// We can safely reuse <c>RevWalk.REWRITE</c> here for the same value as it
+	/// is only set on RevCommit and <c>pendingObjects</c> never has RevCommit
+	/// instances inserted into it.
+	/// </remarks>
 	private const int IN_PENDING = RevWalk.REWRITE;
 
-	/*
-	 * When walking over a tree and blob graph, objects are usually marked as
-	 * seen as they are visited and this "seen" status is checked upon the next
-	 * visit. If they are already "seen" then they are not processed (returned
-	 * by {@link ObjectWalk#nextObject()}) again. However, this behavior can be
-	 * overridden by supplying a different implementation of this class.
-	 *
-	 * @since 5.4
-	 */
+	/// <summary>
+	/// When walking over a tree and blob graph, objects are usually marked as
+	/// seen as they are visited and this "seen" status is checked upon the next
+	/// visit. If they are already "seen" then they are not processed (returned
+	/// by <see cref="ObjectWalk.NextObject"/>) again. However, this behavior can be
+	/// overridden by supplying a different implementation of this class.
+	/// </summary>
 	public interface VisitationPolicy {
-		/*
-		 * Whenever the rev or object walk reaches a Git object, if that object
-		 * already exists as a RevObject, this method is called to determine if
-		 * that object should be visited.
-		 *
-		 * @param o
-		 *            the object to check if it should be visited
-		 * @return true if the object should be visited
-		 */
+		/// <summary>
+		/// Whenever the rev or object walk reaches a Git object, if that object
+		/// already exists as a RevObject, this method is called to determine if
+		/// that object should be visited.
+		/// </summary>
+		/// <param name="o">the object to check if it should be visited</param>
+		/// <returns>true if the object should be visited</returns>
 		bool ShouldVisit(RevObject o);
 
-		/*
-		 * Called when an object is visited.
-		 *
-		 * @param o
-		 *            the object that was visited
-		 */
+		/// <summary>Called when an object is visited.</summary>
+		/// <param name="o">the object that was visited</param>
 		void Visited(RevObject o);
 	}
 
@@ -100,12 +91,10 @@ public class ObjectWalk : RevWalk {
 		}
 	}
 
-	/*
-	 * The default visitation policy: causes all objects to be visited exactly
-	 * once.
-	 *
-	 * @since 5.4
-	 */
+	/// <summary>
+	/// The default visitation policy: causes all objects to be visited exactly
+	/// once.
+	/// </summary>
 	public static readonly ObjectWalk.VisitationPolicy SIMPLE_VISITATION_POLICY = new VisitationPolicy_1();
 
 	private List<RevObject> rootObjects;
@@ -126,23 +115,17 @@ public class ObjectWalk : RevWalk {
 
 	private ObjectWalk.VisitationPolicy visitationPolicy = SIMPLE_VISITATION_POLICY;
 
-	/*
-	 * Create a new revision and object walker for a given repository.
-	 *
-	 * @param repo
-	 *            the repository the walker will obtain data from.
-	 */
+	/// <summary>Create a new revision and object walker for a given repository.</summary>
+	/// <param name="repo">the repository the walker will obtain data from.</param>
 	public ObjectWalk(Repository repo) : this(repo.NewObjectReader(), true) {
 	}
 
-	/*
-	 * Create a new revision and object walker for a given repository.
-	 *
-	 * @param or
-	 *            the reader the walker will obtain data from. The reader should
-	 *            be released by the caller when the walker is no longer
-	 *            required.
-	 */
+	/// <summary>Create a new revision and object walker for a given repository.</summary>
+	/// <param name="or">
+	/// the reader the walker will obtain data from. The reader should
+	///            be released by the caller when the walker is no longer
+	///            required.
+	/// </param>
 	public ObjectWalk(global::NGit.ObjectReader or) : this(or, false) {
 	}
 
@@ -154,44 +137,45 @@ public class ObjectWalk : RevWalk {
 		pathBuf = new byte[256];
 	}
 
-	/*
-	 * Mark an object or commit to start graph traversal from.
-	 * <p>
-	 * Callers are encouraged to use
-	 * {@link org.eclipse.jgit.revwalk.RevWalk#parseAny(AnyObjectId)} instead of
-	 * {@link org.eclipse.jgit.revwalk.RevWalk#lookupAny(AnyObjectId, int)}, as
-	 * this method requires the object to be parsed before it can be added as a
-	 * root for the traversal.
-	 * <p>
-	 * The method will automatically parse an unparsed object, but error
-	 * handling may be more difficult for the application to explain why a
-	 * RevObject is not actually valid. The object pool of this walker would
-	 * also be 'poisoned' by the invalid RevObject.
-	 * <p>
-	 * This method will automatically call
-	 * {@link org.eclipse.jgit.revwalk.RevWalk#markStart(RevCommit)} if passed
-	 * RevCommit instance, or a RevTag that directly (or indirectly) references
-	 * a RevCommit.
-	 *
-	 * @param o
-	 *            the object to start traversing from. The object passed must be
-	 *            from this same revision walker.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the object supplied is not available from the object
-	 *             database. This usually indicates the supplied object is
-	 *             invalid, but the reference was constructed during an earlier
-	 *             invocation to
-	 *             {@link org.eclipse.jgit.revwalk.RevWalk#lookupAny(AnyObjectId, int)}.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             the object was not parsed yet and it was discovered during
-	 *             parsing that it is not actually the type of the instance
-	 *             passed in. This usually indicates the caller used the wrong
-	 *             type in a
-	 *             {@link org.eclipse.jgit.revwalk.RevWalk#lookupAny(AnyObjectId, int)}
-	 *             call.
-	 * @throws java.io.IOException
-	 *             a pack file or loose object could not be read.
-	 */
+	/// <summary>Mark an object or commit to start graph traversal from.</summary>
+	/// <param name="o">
+	/// the object to start traversing from. The object passed must be
+	///            from this same revision walker.
+	/// </param>
+	/// <exception cref="MissingObjectException">
+	/// the object supplied is not available from the object
+	///             database. This usually indicates the supplied object is
+	///             invalid, but the reference was constructed during an earlier
+	///             invocation to
+	///             <see cref="RevWalk.LookupAny"/>.
+	/// </exception>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// the object was not parsed yet and it was discovered during
+	///             parsing that it is not actually the type of the instance
+	///             passed in. This usually indicates the caller used the wrong
+	///             type in a
+	///             <see cref="RevWalk.LookupAny"/>
+	///             call.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">a pack file or loose object could not be read.</exception>
+	/// <remarks>
+	/// <para>
+	/// Callers are encouraged to use
+	/// <see cref="RevWalk.ParseAny"/> instead of
+	/// <see cref="RevWalk.LookupAny"/>, as
+	/// this method requires the object to be parsed before it can be added as a
+	/// root for the traversal.
+	/// </para><para>
+	/// The method will automatically parse an unparsed object, but error
+	/// handling may be more difficult for the application to explain why a
+	/// RevObject is not actually valid. The object pool of this walker would
+	/// also be 'poisoned' by the invalid RevObject.
+	/// </para><para>
+	/// This method will automatically call
+	/// <see cref="RevWalk.MarkStart"/> if passed
+	/// RevCommit instance, or a RevTag that directly (or indirectly) references
+	/// a RevCommit.</para>
+	/// </remarks>
 	public virtual void MarkStart(RevObject o) {
 		while (o is RevTag) {
 			AddObject(o);
@@ -206,47 +190,46 @@ public class ObjectWalk : RevWalk {
 		}
 	}
 
-	/*
-	 * Mark an object to not produce in the output.
-	 * <p>
-	 * Uninteresting objects denote not just themselves but also their entire
-	 * reachable chain, back until the merge base of an uninteresting commit and
-	 * an otherwise interesting commit.
-	 * <p>
-	 * Callers are encouraged to use
-	 * {@link org.eclipse.jgit.revwalk.RevWalk#parseAny(AnyObjectId)} instead of
-	 * {@link org.eclipse.jgit.revwalk.RevWalk#lookupAny(AnyObjectId, int)}, as
-	 * this method requires the object to be parsed before it can be added as a
-	 * root for the traversal.
-	 * <p>
-	 * The method will automatically parse an unparsed object, but error
-	 * handling may be more difficult for the application to explain why a
-	 * RevObject is not actually valid. The object pool of this walker would
-	 * also be 'poisoned' by the invalid RevObject.
-	 * <p>
-	 * This method will automatically call
-	 * {@link org.eclipse.jgit.revwalk.RevWalk#markStart(RevCommit)} if passed
-	 * RevCommit instance, or a RevTag that directly (or indirectly) references
-	 * a RevCommit.
-	 *
-	 * @param o
-	 *            the object to start traversing from. The object passed must be
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the object supplied is not available from the object
-	 *             database. This usually indicates the supplied object is
-	 *             invalid, but the reference was constructed during an earlier
-	 *             invocation to
-	 *             {@link org.eclipse.jgit.revwalk.RevWalk#lookupAny(AnyObjectId, int)}.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             the object was not parsed yet and it was discovered during
-	 *             parsing that it is not actually the type of the instance
-	 *             passed in. This usually indicates the caller used the wrong
-	 *             type in a
-	 *             {@link org.eclipse.jgit.revwalk.RevWalk#lookupAny(AnyObjectId, int)}
-	 *             call.
-	 * @throws java.io.IOException
-	 *             a pack file or loose object could not be read.
-	 */
+	/// <summary>Mark an object to not produce in the output.</summary>
+	/// <param name="o">the object to start traversing from. The object passed must be</param>
+	/// <exception cref="MissingObjectException">
+	/// the object supplied is not available from the object
+	///             database. This usually indicates the supplied object is
+	///             invalid, but the reference was constructed during an earlier
+	///             invocation to
+	///             <see cref="RevWalk.LookupAny"/>.
+	/// </exception>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// the object was not parsed yet and it was discovered during
+	///             parsing that it is not actually the type of the instance
+	///             passed in. This usually indicates the caller used the wrong
+	///             type in a
+	///             <see cref="RevWalk.LookupAny"/>
+	///             call.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">a pack file or loose object could not be read.</exception>
+	/// <remarks>
+	/// <para>
+	/// Uninteresting objects denote not just themselves but also their entire
+	/// reachable chain, back until the merge base of an uninteresting commit and
+	/// an otherwise interesting commit.
+	/// </para><para>
+	/// Callers are encouraged to use
+	/// <see cref="RevWalk.ParseAny"/> instead of
+	/// <see cref="RevWalk.LookupAny"/>, as
+	/// this method requires the object to be parsed before it can be added as a
+	/// root for the traversal.
+	/// </para><para>
+	/// The method will automatically parse an unparsed object, but error
+	/// handling may be more difficult for the application to explain why a
+	/// RevObject is not actually valid. The object pool of this walker would
+	/// also be 'poisoned' by the invalid RevObject.
+	/// </para><para>
+	/// This method will automatically call
+	/// <see cref="RevWalk.MarkStart"/> if passed
+	/// RevCommit instance, or a RevTag that directly (or indirectly) references
+	/// a RevCommit.</para>
+	/// </remarks>
 	public virtual void MarkUninteresting(RevObject o) {
 		while (o is RevTag) {
 			o.flags |= RevWalk.UNINTERESTING;
@@ -280,45 +263,20 @@ public class ObjectWalk : RevWalk {
 		boundary = HasRevSort(global::NGit.Revwalk.RevSort.BOUNDARY);
 	}
 
-	/*
-	 * Get the currently configured object filter.
-	 *
-	 * @return the current filter. Never null as a filter is always needed.
-	 * @since 4.0
-	 */
+	/// <summary>Get the currently configured object filter.</summary>
+	/// <value>the current filter. Never null as a filter is always needed.</value>
 	public virtual global::NGit.Revwalk.Filter.ObjectFilter ObjectFilter {
 		get {
 			return objectFilter;
 		}
-		/*
-		 * Set the object filter for this walker. This filter affects the objects
-		 * visited by {@link #nextObject()}. It does not affect the commits listed
-		 * by {@link #next()}.
-		 * <p>
-		 * If the filter returns false for an object, then that object is skipped
-		 * and objects reachable from it are not enqueued to be walked recursively.
-		 * This can be used to speed up the object walk by skipping subtrees that
-		 * are known to be uninteresting.
-		 *
-		 * @param newFilter
-		 *            the new filter. If null the special
-		 *            {@link org.eclipse.jgit.revwalk.filter.ObjectFilter#ALL}
-		 *            filter will be used instead, as it matches every object.
-		 * @since 4.0
-		 */
 		set {
 			AssertNotStarted();
 			objectFilter = value != null ? value : global::NGit.Revwalk.Filter.ObjectFilter.ALL;
 		}
 	}
 
-	/*
-	 * Sets the visitation policy to use during this walk.
-	 *
-	 * @param policy
-	 *            the {@code VisitationPolicy} to use
-	 * @since 5.4
-	 */
+	/// <summary>Sets the visitation policy to use during this walk.</summary>
+	/// <param name="policy">the <c>VisitationPolicy</c> to use</param>
 	public virtual void SetVisitationPolicy(ObjectWalk.VisitationPolicy policy) {
 		AssertNotStarted();
 		visitationPolicy = Objects.RequireNonNull<ObjectWalk.VisitationPolicy>(policy);
@@ -347,33 +305,29 @@ public class ObjectWalk : RevWalk {
 		}
 	}
 
-	/*
-	 * Skips the current tree such that {@link #nextObject()} does not return
-	 * any objects inside it. This should be called right after
-	 * {@link #nextObject()} returns the tree.
-	 *
-	 * @since 5.4
-	 */
+	/// <summary>
+	/// Skips the current tree such that <see cref="ObjectWalk.NextObject"/> does not return
+	/// any objects inside it. This should be called right after
+	/// <see cref="ObjectWalk.NextObject"/> returns the tree.
+	/// </summary>
 	public virtual void SkipTree() {
 		if (currVisit != null) {
 			currVisit.ptr = currVisit.buf.Length;
 		}
 	}
 
-	/*
-	 * Pop the next most recent object.
-	 *
-	 * @return next most recent object; null if traversal is over.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             one or more of the next objects are not available from the
-	 *             object database, but were thought to be candidates for
-	 *             traversal. This usually indicates a broken link.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             one or more of the objects in a tree do not match the type
-	 *             indicated.
-	 * @throws java.io.IOException
-	 *             a pack file or loose object could not be read.
-	 */
+	/// <summary>Pop the next most recent object.</summary>
+	/// <returns>next most recent object; null if traversal is over.</returns>
+	/// <exception cref="MissingObjectException">
+	/// one or more of the next objects are not available from the
+	///             object database, but were thought to be candidates for
+	///             traversal. This usually indicates a broken link.
+	/// </exception>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// one or more of the objects in a tree do not match the type
+	///             indicated.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">a pack file or loose object could not be read.</exception>
 	public virtual RevObject NextObject() {
 		pathLen = 0;
 		ObjectWalk.TreeVisit tv = currVisit;
@@ -568,28 +522,28 @@ public class ObjectWalk : RevWalk {
 		return mode;
 	}
 
-	/*
-	 * Verify all interesting objects are available, and reachable.
-	 * <p>
-	 * Callers should populate starting points and ending points with
-	 * {@link #markStart(RevObject)} and {@link #markUninteresting(RevObject)}
-	 * and then use this method to verify all objects between those two points
-	 * exist in the repository and are readable.
-	 * <p>
-	 * This method returns successfully if everything is connected; it throws an
-	 * exception if there is a connectivity problem. The exception message
-	 * provides some detail about the connectivity failure.
-	 *
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             one or more of the next objects are not available from the
-	 *             object database, but were thought to be candidates for
-	 *             traversal. This usually indicates a broken link.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             one or more of the objects in a tree do not match the type
-	 *             indicated.
-	 * @throws java.io.IOException
-	 *             a pack file or loose object could not be read.
-	 */
+	/// <summary>Verify all interesting objects are available, and reachable.</summary>
+	/// <exception cref="MissingObjectException">
+	/// one or more of the next objects are not available from the
+	///             object database, but were thought to be candidates for
+	///             traversal. This usually indicates a broken link.
+	/// </exception>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// one or more of the objects in a tree do not match the type
+	///             indicated.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">a pack file or loose object could not be read.</exception>
+	/// <remarks>
+	/// <para>
+	/// Callers should populate starting points and ending points with
+	/// <see cref="ObjectWalk.MarkStart"/> and <see cref="ObjectWalk.MarkUninteresting"/>
+	/// and then use this method to verify all objects between those two points
+	/// exist in the repository and are readable.
+	/// </para><para>
+	/// This method returns successfully if everything is connected; it throws an
+	/// exception if there is a connectivity problem. The exception message
+	/// provides some detail about the connectivity failure.</para>
+	/// </remarks>
 	public virtual void CheckConnectivity() {
 		for (; ; ) {
 			RevCommit c = Next();
@@ -608,19 +562,19 @@ public class ObjectWalk : RevWalk {
 		}
 	}
 
-	/*
-	 * Get the current object's complete path.
-	 * <p>
-	 * This method is not very efficient and is primarily meant for debugging
-	 * and final output generation. Applications should try to avoid calling it,
-	 * and if invoked do so only once per interesting entry, where the name is
-	 * absolutely required for correct function.
-	 *
-	 * @return complete path of the current entry, from the root of the
-	 *         repository. If the current entry is in a subtree there will be at
-	 *         least one '/' in the returned string. Null if the current entry
-	 *         has no path, such as for annotated tags or root level trees.
-	 */
+	/// <summary>Get the current object's complete path.</summary>
+	/// <value>
+	/// complete path of the current entry, from the root of the
+	///         repository. If the current entry is in a subtree there will be at
+	///         least one '/' in the returned string. Null if the current entry
+	///         has no path, such as for annotated tags or root level trees.
+	/// </value>
+	/// <remarks>
+	/// This method is not very efficient and is primarily meant for debugging
+	/// and final output generation. Applications should try to avoid calling it,
+	/// and if invoked do so only once per interesting entry, where the name is
+	/// absolutely required for correct function.
+	/// </remarks>
 	public virtual string PathString {
 		get {
 			if (pathLen == 0) {
@@ -633,12 +587,8 @@ public class ObjectWalk : RevWalk {
 		}
 	}
 
-	/*
-	 * Get the current traversal depth from the root tree object
-	 *
-	 * @return the current traversal depth from the root tree object
-	 * @since 5.4
-	 */
+	/// <summary>Get the current traversal depth from the root tree object</summary>
+	/// <value>the current traversal depth from the root tree object</value>
 	public virtual int TreeDepth {
 		get {
 			if (currVisit == null) {
@@ -648,14 +598,12 @@ public class ObjectWalk : RevWalk {
 		}
 	}
 
-	/*
-	 * Get the current object's path hash code.
-	 * <p>
-	 * This method computes a hash code on the fly for this path, the hash is
-	 * suitable to cluster objects that may have similar paths together.
-	 *
-	 * @return path hash code; any integer may be returned.
-	 */
+	/// <summary>Get the current object's path hash code.</summary>
+	/// <value>path hash code; any integer may be returned.</value>
+	/// <remarks>
+	/// This method computes a hash code on the fly for this path, the hash is
+	/// suitable to cluster objects that may have similar paths together.
+	/// </remarks>
 	public virtual int PathHashCode {
 		get {
 			ObjectWalk.TreeVisit tv = currVisit;
@@ -700,11 +648,8 @@ public class ObjectWalk : RevWalk {
 		}
 	}
 
-	/*
-	 * Get the internal buffer holding the current path.
-	 *
-	 * @return the internal buffer holding the current path.
-	 */
+	/// <summary>Get the internal buffer holding the current path.</summary>
+	/// <value>the internal buffer holding the current path.</value>
 	public virtual byte[] PathBuffer {
 		get {
 			if (pathLen == 0) {
@@ -714,11 +659,8 @@ public class ObjectWalk : RevWalk {
 		}
 	}
 
-	/*
-	 * Get length of the path in {@link #getPathBuffer()}.
-	 *
-	 * @return length of the path in {@link #getPathBuffer()}.
-	 */
+	/// <summary>Get length of the path in <see cref="ObjectWalk.PathBuffer"/>.</summary>
+	/// <value>length of the path in <see cref="ObjectWalk.PathBuffer"/>.</value>
 	public virtual int PathLength {
 		get {
 			if (pathLen == 0) {
@@ -866,28 +808,28 @@ public class ObjectWalk : RevWalk {
 	}
 
 	internal class TreeVisit {
-		/* Parent tree visit that entered this tree, null if root tree. */
+		/// <summary>Parent tree visit that entered this tree, null if root tree.</summary>
 		internal ObjectWalk.TreeVisit parent;
 
-		/* The RevTree currently being iterated through. */
+		/// <summary>The RevTree currently being iterated through.</summary>
 		internal RevObject obj;
 
-		/* Canonical encoding of the tree named by {@link #obj}. */
+		/// <summary>Canonical encoding of the tree named by <c>obj</c>.</summary>
 		internal byte[] buf;
 
-		/* Index of next entry to parse in {@link #buf}. */
+		/// <summary>Index of next entry to parse in <c>buf</c>.</summary>
 		internal int ptr;
 
-		/* Start of the current name entry in {@link #buf}. */
+		/// <summary>Start of the current name entry in <c>buf</c>.</summary>
 		internal int namePtr;
 
-		/* One past end of name, {@code nameEnd - namePtr} is the length. */
+		/// <summary>One past end of name, <c>nameEnd - namePtr</c> is the length.</summary>
 		internal int nameEnd;
 
-		/* Number of bytes in the path leading up to this tree. */
+		/// <summary>Number of bytes in the path leading up to this tree.</summary>
 		internal int pathLen;
 
-		/* Number of levels deep from the root tree. 0 for root tree. */
+		/// <summary>Number of levels deep from the root tree. 0 for root tree.</summary>
 		internal int depth;
 	}
 }

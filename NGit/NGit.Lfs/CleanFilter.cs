@@ -21,31 +21,28 @@ using FilterCommandFactoryLambda = NGit.Attributes.FilterCommandFactoryLambda;
 using FilterCommandRegistry = NGit.Attributes.FilterCommandRegistry;
 using Repository = NGit.Repository;
 
-/*
- * Built-in LFS clean filter
- *
- * When new content is about to be added to the git repository and this filter
- * is configured for that content, then this filter will replace the original
- * content with content of a so-called LFS pointer file. The pointer file
- * content will then be added to the git repository. Additionally this filter
- * writes the original content in a so-called 'media file' to '.git/lfs/objects/
- * &lt;first-two-characters-of-contentid&gt;/&lt;rest-of-contentid&gt;'
- *
- * @see <a href="https://github.com/github/git-lfs/blob/master/docs/spec.md">Git
- *      LFS Specification</a>
- * @since 4.6
- */
+/// <summary>
+/// Built-in LFS clean filter
+///
+/// When new content is about to be added to the git repository and this filter
+/// is configured for that content, then this filter will replace the original
+/// content with content of a so-called LFS pointer file. The pointer file
+/// content will then be added to the git repository. Additionally this filter
+/// writes the original content in a so-called 'media file' to '.git/lfs/objects/
+/// &lt;first-two-characters-of-contentid&gt;/&lt;rest-of-contentid&gt;'
+/// </summary>
+/// <seealso href="https://github.com/github/git-lfs/blob/master/docs/spec.md"/>
 public class CleanFilter : FilterCommand {
-	/*
-	 * The factory is responsible for creating instances of
-	 * {@link org.eclipse.jgit.lfs.CleanFilter}
-	 */
+	/// <summary>
+	/// The factory is responsible for creating instances of
+	/// <see cref="CleanFilter"/>
+	/// </summary>
 	public static readonly FilterCommandFactory FACTORY = new FilterCommandFactoryLambda((a0_, a1_, a2_) => new CleanFilter(a0_, a1_, a2_));
 
-	/*
-	 * Registers this filter by calling
-	 * {@link FilterCommandRegistry#register(String, FilterCommandFactory)}
-	 */
+	/// <summary>
+	/// Registers this filter by calling
+	/// <see cref="FilterCommandRegistry.Register"/>
+	/// </summary>
 	internal static void Register() {
 		FilterCommandRegistry.Register(Constants.BUILTIN_FILTER_PREFIX + global::NGit.Lfs.Lib.Constants.ATTR_FILTER_DRIVER_PREFIX + Constants.ATTR_FILTER_TYPE_CLEAN, FACTORY);
 	}
@@ -62,21 +59,18 @@ public class CleanFilter : FilterCommand {
 	// errors occur this file will be renamed to the mediafile
 	private Path tmpFile;
 
-	/*
-	 * Constructor for CleanFilter.
-	 *
-	 * @param db
-	 *            the repository
-	 * @param in
-	 *            an {@link java.io.InputStream} providing the original content
-	 * @param out
-	 *            the {@link java.io.OutputStream} into which the content of the
-	 *            pointer file should be written. That's the content which will
-	 *            be added to the git repository
-	 * @throws java.io.IOException
-	 *             when the creation of the temporary file fails or when no
-	 *             {@link java.io.OutputStream} for this file can be created
-	 */
+	/// <summary>Constructor for CleanFilter.</summary>
+	/// <param name="db">the repository</param>
+	/// <param name="in">an <c>java.io.InputStream</c> providing the original content</param>
+	/// <param name="out">
+	/// the <c>java.io.OutputStream</c> into which the content of the
+	///            pointer file should be written. That's the content which will
+	///            be added to the git repository
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// when the creation of the temporary file fails or when no
+	///             <c>java.io.OutputStream</c> for this file can be created
+	/// </exception>
 	public CleanFilter(Repository db, InputStream @in, OutputStream @out) : base(@in, @out) {
 		lfsUtil = new Lfs(db);
 		Files.CreateDirectories(lfsUtil.LfsTmpDir);

@@ -15,18 +15,16 @@ using IMatcher = NGit.Ignore.IMatcher;
 using InvalidPatternException = NGit.Errors.InvalidPatternException;
 using PathMatcher = NGit.Ignore.Internal.PathMatcher;
 
-/*
- * A single attributes rule corresponding to one line in a .gitattributes file.
- *
- * Inspiration from: {@link org.eclipse.jgit.ignore.FastIgnoreRule}
- *
- * @since 3.7
- */
+/// <summary>
+/// A single attributes rule corresponding to one line in a .gitattributes file.
+///
+/// Inspiration from: <see cref="FastIgnoreRule"/>
+/// </summary>
 public class AttributesRule {
-	/*
-	 * regular expression for splitting attributes - space, tab and \r (the C
-	 * implementation oddly enough allows \r between attributes)
-	 * */
+	/// <summary>
+	/// regular expression for splitting attributes - space, tab and \r (the C
+	/// implementation oddly enough allows \r between attributes)
+	/// </summary>
 	private const string ATTRIBUTES_SPLIT_REGEX = "[ \t\r]";
 
 	//$NON-NLS-1$
@@ -78,18 +76,19 @@ public class AttributesRule {
 
 	private readonly IMatcher matcher;
 
-	/*
-	 * Create a new attribute rule with the given pattern. Assumes that the
-	 * pattern is already trimmed.
-	 *
-	 * @param pattern
-	 *            Base pattern for the attributes rule. This pattern will be
-	 *            parsed to generate rule parameters. It can not be
-	 *            <code>null</code>.
-	 * @param attributes
-	 *            the rule attributes. This string will be parsed to read the
-	 *            attributes.
-	 */
+	/// <summary>
+	/// Create a new attribute rule with the given pattern. Assumes that the
+	/// pattern is already trimmed.
+	/// </summary>
+	/// <param name="pattern">
+	/// Base pattern for the attributes rule. This pattern will be
+	///            parsed to generate rule parameters. It can not be
+	///            <c>null</c>.
+	/// </param>
+	/// <param name="attributes">
+	/// the rule attributes. This string will be parsed to read the
+	///            attributes.
+	/// </param>
 	public AttributesRule(string pattern, string attributes) {
 		this.attributes = ParseAttributes(attributes);
 		if (pattern.EndsWithOrdinal("/")) {
@@ -125,48 +124,38 @@ public class AttributesRule {
 		this.pattern = pattern;
 	}
 
-	/*
-	 * Whether to match directories only
-	 *
-	 * @return {@code true} if the pattern should match directories only
-	 * @since 4.3
-	 */
+	/// <summary>Whether to match directories only</summary>
+	/// <value><c>true</c> if the pattern should match directories only</value>
 	public virtual bool IsDirOnly => dirOnly;
 
-	/*
-	 * Return the attributes.
-	 *
-	 * @return an unmodifiable list of attributes (never returns
-	 *         <code>null</code>)
-	 */
+	/// <summary>Return the attributes.</summary>
+	/// <value>
+	/// an unmodifiable list of attributes (never returns
+	///         <c>null</c>)
+	/// </value>
 	public virtual List<Attribute> Attributes => Collections.UnmodifiableList<Attribute>(attributes);
 
-	/*
-	 * Whether the pattern is only a file name and not a path
-	 *
-	 * @return <code>true</code> if the pattern is just a file name and not a
-	 *         path
-	 */
+	/// <summary>Whether the pattern is only a file name and not a path</summary>
+	/// <value>
+	/// <c>true</c> if the pattern is just a file name and not a
+	///         path
+	/// </value>
 	public virtual bool IsNameOnly => nameOnly;
 
-	/*
-	 * Get the pattern
-	 *
-	 * @return The blob pattern to be used as a matcher (never returns
-	 *         <code>null</code>)
-	 */
+	/// <summary>Get the pattern</summary>
+	/// <value>
+	/// The blob pattern to be used as a matcher (never returns
+	///         <c>null</c>)
+	/// </value>
 	public virtual string Pattern => pattern;
 
-	/*
-	 * Returns <code>true</code> if a match was made.
-	 *
-	 * @param relativeTarget
-	 *            Name pattern of the file, relative to the base directory of
-	 *            this rule
-	 * @param isDirectory
-	 *            Whether the target file is a directory or not
-	 * @return True if a match was made.
-	 */
+	/// <summary>Returns <c>true</c> if a match was made.</summary>
+	/// <param name="relativeTarget">
+	/// Name pattern of the file, relative to the base directory of
+	///            this rule
+	/// </param>
+	/// <param name="isDirectory">Whether the target file is a directory or not</param>
+	/// <returns>True if a match was made.</returns>
 	public virtual bool IsMatch(string relativeTarget, bool isDirectory) {
 		if (relativeTarget == null) {
 			return false;

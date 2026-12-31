@@ -12,16 +12,10 @@ namespace NGit.Errors;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Indicates a ReceivePack failure while scanning the pack stream.
- */
+/// <summary>Indicates a ReceivePack failure while scanning the pack stream.</summary>
 public class UnpackException : System.IO.IOException {
-	/*
-	 * Creates an exception with a root cause.
-	 *
-	 * @param why
-	 *            the root cause of the unpacking failure.
-	 */
+	/// <summary>Creates an exception with a root cause.</summary>
+	/// <param name="why">the root cause of the unpacking failure.</param>
 	public UnpackException(System.Exception why) : base(JGitText.Get().unpackException) {
 		this.InitCause(why);
 	}

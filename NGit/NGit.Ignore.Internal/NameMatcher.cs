@@ -11,10 +11,10 @@ namespace NGit.Ignore.Internal;
 
 using Sharpen;
 
-/*
- * Matcher built from patterns for file names (single path segments). This class
- * is immutable and thread safe.
- */
+/// <summary>
+/// Matcher built from patterns for file names (single path segments). This class
+/// is immutable and thread safe.
+/// </summary>
 public class NameMatcher : AbstractMatcher {
 	internal readonly bool beginning;
 

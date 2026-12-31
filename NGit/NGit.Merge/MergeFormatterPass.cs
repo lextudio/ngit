@@ -31,39 +31,34 @@ internal class MergeFormatterPass {
 
 	// is set to non-null whenever we are in
 	// a conflict
-	/*
-	 * @param out
-	 *            the {@link java.io.OutputStream} where to write the textual
-	 *            presentation
-	 * @param res
-	 *            the merge result which should be presented
-	 * @param seqName
-	 *            When a conflict is reported each conflicting range will get a
-	 *            name. This name is following the "&lt;&lt;&lt;&lt;&lt;&lt;&lt;
-	 *            " or "&gt;&gt;&gt;&gt;&gt;&gt;&gt; " conflict markers. The
-	 *            names for the sequences are given in this list
-	 * @param charset
-	 *            the character set used when writing conflict metadata
-	 */
+	/// <param name="out">
+	/// the <c>java.io.OutputStream</c> where to write the textual
+	///            presentation
+	/// </param>
+	/// <param name="res">the merge result which should be presented</param>
+	/// <param name="seqName">
+	/// When a conflict is reported each conflicting range will get a
+	///            name. This name is following the "&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+	///            " or "&gt;&gt;&gt;&gt;&gt;&gt;&gt; " conflict markers. The
+	///            names for the sequences are given in this list
+	/// </param>
+	/// <param name="charset">the character set used when writing conflict metadata</param>
 	internal MergeFormatterPass(OutputStream @out, MergeResult res, List<string> seqName, Charset charset) : this(@out, res, seqName, charset, false) {
 	}
 
-	/*
-	 * @param out
-	 *            the {@link java.io.OutputStream} where to write the textual
-	 *            presentation
-	 * @param res
-	 *            the merge result which should be presented
-	 * @param seqName
-	 *            When a conflict is reported each conflicting range will get a
-	 *            name. This name is following the "&lt;&lt;&lt;&lt;&lt;&lt;&lt;
-	 *            ", "|||||||" or "&gt;&gt;&gt;&gt;&gt;&gt;&gt; " conflict
-	 *            markers. The names for the sequences are given in this list
-	 * @param charset
-	 *            the character set used when writing conflict metadata
-	 * @param writeBase
-	 *            base's contribution should be written in conflicts
-	 */
+	/// <param name="out">
+	/// the <c>java.io.OutputStream</c> where to write the textual
+	///            presentation
+	/// </param>
+	/// <param name="res">the merge result which should be presented</param>
+	/// <param name="seqName">
+	/// When a conflict is reported each conflicting range will get a
+	///            name. This name is following the "&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+	///            ", "|||||||" or "&gt;&gt;&gt;&gt;&gt;&gt;&gt; " conflict
+	///            markers. The names for the sequences are given in this list
+	/// </param>
+	/// <param name="charset">the character set used when writing conflict metadata</param>
+	/// <param name="writeBase">base's contribution should be written in conflicts</param>
 	internal MergeFormatterPass(OutputStream @out, MergeResult res, List<string> seqName, Charset charset, bool writeBase) {
 		this.@out = new EolAwareOutputStream(@out);
 		this.res = res;

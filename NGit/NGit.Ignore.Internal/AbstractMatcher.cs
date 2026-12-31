@@ -12,22 +12,15 @@ namespace NGit.Ignore.Internal;
 using Sharpen;
 using IMatcher = NGit.Ignore.IMatcher;
 
-/*
- * Base class for default methods as {@link #toString()} and such.
- * <p>
- * This class is immutable and thread safe.
- */
+/// <summary>Base class for default methods as <c>toString()</c> and such.</summary>
+/// <remarks>This class is immutable and thread safe.</remarks>
 public abstract class AbstractMatcher : IMatcher {
 	internal readonly bool dirOnly;
 
 	internal readonly string pattern;
 
-	/*
-	 * @param pattern
-	 *            string to parse
-	 * @param dirOnly
-	 *            true if this matcher should match only directories
-	 */
+	/// <param name="pattern">string to parse</param>
+	/// <param name="dirOnly">true if this matcher should match only directories</param>
 	internal AbstractMatcher(string pattern, bool dirOnly) {
 		this.pattern = pattern;
 		this.dirOnly = dirOnly;

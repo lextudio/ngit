@@ -11,25 +11,20 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * {@link org.eclipse.jgit.transport.ProtocolV2Hook} that delegates to a list of
- * other hooks.
- * <p>
- * Hooks are run in the order passed to the constructor. If running a method on
- * one hook throws an exception, execution of remaining hook methods is aborted.
- *
- * @since 5.5
- */
+/// <summary>
+/// <see cref="ProtocolV2Hook"/> that delegates to a list of
+/// other hooks.
+/// </summary>
+/// <remarks>
+/// Hooks are run in the order passed to the constructor. If running a method on
+/// one hook throws an exception, execution of remaining hook methods is aborted.
+/// </remarks>
 public class ProtocolV2HookChain : ProtocolV2Hook {
 	private readonly List<ProtocolV2Hook> hooks;
 
-	/*
-	 * Create a new hook chaining the given hooks together.
-	 *
-	 * @param hooks
-	 *            hooks to execute, in order.
-	 * @return a new hook chain of the given hooks.
-	 */
+	/// <summary>Create a new hook chaining the given hooks together.</summary>
+	/// <param name="hooks">hooks to execute, in order.</param>
+	/// <returns>a new hook chain of the given hooks.</returns>
 	public static ProtocolV2Hook NewChain<T0_>(List<T0_> hooks) where T0_ : class, ProtocolV2Hook {
 		List<ProtocolV2Hook> newHooks = Collections.ListOf<ProtocolV2Hook>(hooks).Stream().Filter(new PredicateLambda<ProtocolV2Hook>((hook) => !hook.Equals(ProtocolV2Hook.DEFAULT))).Collect<List<ProtocolV2Hook>, object>(Collectors.ToList<ProtocolV2Hook>());
 		if (newHooks.IsEmpty()) {

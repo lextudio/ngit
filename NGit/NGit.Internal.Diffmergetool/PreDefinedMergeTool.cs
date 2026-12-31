@@ -12,64 +12,46 @@ namespace NGit.Internal.Diffmergetool;
 using Sharpen;
 using BooleanTriState = NGit.Internal.BooleanTriState;
 
-/*
- * The pre-defined merge tool.
- */
+/// <summary>The pre-defined merge tool.</summary>
 public class PreDefinedMergeTool : UserDefinedMergeTool {
-	/*
-	 * the tool parameters without base
-	 */
+	/// <summary>the tool parameters without base</summary>
 	private readonly string parametersWithoutBase;
 
-	/*
-	 * Creates the pre-defined merge tool
-	 *
-	 * @param name
-	 *            the name
-	 * @param path
-	 *            the path
-	 * @param parametersWithBase
-	 *            the tool parameters that are used together with path as
-	 *            command and "base is present" ($BASE)
-	 * @param parametersWithoutBase
-	 *            the tool parameters that are used together with path as
-	 *            command and "base is present" ($BASE)
-	 * @param trustExitCode
-	 *            the "trust exit code" option
-	 */
+	/// <summary>Creates the pre-defined merge tool</summary>
+	/// <param name="name">the name</param>
+	/// <param name="path">the path</param>
+	/// <param name="parametersWithBase">
+	/// the tool parameters that are used together with path as
+	///            command and "base is present" ($BASE)
+	/// </param>
+	/// <param name="parametersWithoutBase">
+	/// the tool parameters that are used together with path as
+	///            command and "base is present" ($BASE)
+	/// </param>
+	/// <param name="trustExitCode">the "trust exit code" option</param>
 	public PreDefinedMergeTool(string name, string path, string parametersWithBase, string parametersWithoutBase, BooleanTriState trustExitCode) : base(name, path, parametersWithBase, trustExitCode) {
 		this.parametersWithoutBase = parametersWithoutBase;
 	}
 
-	/*
-	 * Creates the pre-defined merge tool
-	 *
-	 * @param tool
-	 *            the command line merge tool
-	 *
-	 */
+	/// <summary>Creates the pre-defined merge tool</summary>
+	/// <param name="tool">the command line merge tool</param>
 	public PreDefinedMergeTool(CommandLineMergeTool tool) : this(tool.Name(), tool.Path, tool.GetParameters(true), tool.GetParameters(false), tool.IsExitCodeTrustable ? BooleanTriState.TRUE : BooleanTriState.FALSE) {
 	}
 
-	/*
-	 * @param trustExitCode
-	 *            the "trust exit code" option
-	 */
+	/// <param name="trustExitCode">the "trust exit code" option</param>
 	public override void SetTrustExitCode(BooleanTriState trustExitCode) {
 		base.SetTrustExitCode(trustExitCode);
 	}
 
-	/*
-	 * @return the tool command (with base present)
-	 */
+	/// <summary>The tool command (with base present)</summary>
+	/// <value>the tool command (with base present)</value>
 	public override string Command => GetCommand(true);
 
-	/*
-	 * @param withBase
-	 *            get command with base present (true) or without base present
-	 *            (false)
-	 * @return the tool command
-	 */
+	/// <param name="withBase">
+	/// get command with base present (true) or without base present
+	///            (false)
+	/// </param>
+	/// <returns>the tool command</returns>
 	public override string GetCommand(bool withBase) {
 		return ExternalToolUtils.QuotePath(Path) + " " + (withBase ? base.Command : parametersWithoutBase);
 	}

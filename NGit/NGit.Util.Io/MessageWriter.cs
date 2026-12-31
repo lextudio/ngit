@@ -12,32 +12,30 @@ namespace NGit.Util.Io;
 using Sharpen;
 using RawParseUtils = NGit.Util.RawParseUtils;
 
-/*
- * Combines messages from an OutputStream (hopefully in UTF-8) and a Writer.
- * <p>
- * This class is primarily meant for {@code BaseConnection} in contexts where a
- * standard error stream from a command execution, as well as messages from a
- * side-band channel, need to be combined together into a buffer to represent
- * the complete set of messages from a remote repository.
- * <p>
- * Writes made to the writer are re-encoded as UTF-8 and interleaved into the
- * buffer that {@link #getRawStream()} also writes to.
- * <p>
- * {@link #toString()} returns all written data, after converting it to a String
- * under the assumption of UTF-8 encoding.
- * <p>
- * Internally {@link org.eclipse.jgit.util.RawParseUtils#decode(byte[])} is used
- * by {@code toString()} tries to work out a reasonably correct character set
- * for the raw data.
- */
+/// <summary>Combines messages from an OutputStream (hopefully in UTF-8) and a Writer.</summary>
+/// <remarks>
+/// <para>
+/// This class is primarily meant for <c>BaseConnection</c> in contexts where a
+/// standard error stream from a command execution, as well as messages from a
+/// side-band channel, need to be combined together into a buffer to represent
+/// the complete set of messages from a remote repository.
+/// </para><para>
+/// Writes made to the writer are re-encoded as UTF-8 and interleaved into the
+/// buffer that <see cref="MessageWriter.RawStream"/> also writes to.
+/// </para><para>
+/// <c>toString()</c> returns all written data, after converting it to a String
+/// under the assumption of UTF-8 encoding.
+/// </para><para>
+/// Internally <see cref="RawParseUtils.Decode"/> is used
+/// by <c>toString()</c> tries to work out a reasonably correct character set
+/// for the raw data.</para>
+/// </remarks>
 public class MessageWriter : Writer {
 	private readonly ByteArrayOutputStream buf;
 
 	private readonly OutputStreamWriter enc;
 
-	/*
-	 * Create an empty writer.
-	 */
+	/// <summary>Create an empty writer.</summary>
 	public MessageWriter() {
 		buf = new ByteArrayOutputStream();
 		enc = new OutputStreamWriter(RawStream, StandardCharsets.UTF_8);
@@ -50,13 +48,14 @@ public class MessageWriter : Writer {
 		}
 	}
 
-	/*
-	 * Get the underlying byte stream that character writes to this writer drop
-	 * into.
-	 *
-	 * @return the underlying byte stream that character writes to this writer
-	 *         drop into. Writes to this stream should should be in UTF-8.
-	 */
+	/// <summary>
+	/// Get the underlying byte stream that character writes to this writer drop
+	/// into.
+	/// </summary>
+	/// <value>
+	/// the underlying byte stream that character writes to this writer
+	///         drop into. Writes to this stream should should be in UTF-8.
+	/// </value>
 	public virtual OutputStream RawStream => buf;
 
 	public override void Close() {
@@ -67,7 +66,7 @@ public class MessageWriter : Writer {
 		// Do nothing, we are buffered with no resources.
 	}
 
-	/* @return string version of all buffered data. */
+	/// <returns>string version of all buffered data.</returns>
 	public override string ToString() {
 		return RawParseUtils.Decode(buf.ToByteArray());
 	}

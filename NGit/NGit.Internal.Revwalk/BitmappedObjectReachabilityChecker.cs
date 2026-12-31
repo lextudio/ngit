@@ -18,30 +18,24 @@ using ObjectReachabilityChecker = NGit.Revwalk.ObjectReachabilityChecker;
 using ObjectWalk = NGit.Revwalk.ObjectWalk;
 using RevObject = NGit.Revwalk.RevObject;
 
-/*
- * Checks if all objects are reachable from certain starting points using
- * bitmaps.
- */
+/// <summary>
+/// Checks if all objects are reachable from certain starting points using
+/// bitmaps.
+/// </summary>
 public class BitmappedObjectReachabilityChecker : ObjectReachabilityChecker {
 	private readonly ObjectWalk walk;
 
-	/*
-	 * New instance of the reachability checker using a existing walk.
-	 *
-	 * @param walk
-	 *            ObjectWalk instance to reuse. Caller retains ownership.
-	 */
+	/// <summary>New instance of the reachability checker using a existing walk.</summary>
+	/// <param name="walk">ObjectWalk instance to reuse. Caller retains ownership.</param>
 	public BitmappedObjectReachabilityChecker(ObjectWalk walk) {
 		this.walk = walk;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * This implementation tries to shortcut the check adding starters
-	 * incrementally. Ordering the starters by relevance can improve performance
-	 * in the average case.
-	 */
+	/// <summary>
+	/// This implementation tries to shortcut the check adding starters
+	/// incrementally. Ordering the starters by relevance can improve performance
+	/// in the average case.
+	/// </summary>
 	public virtual Optional<RevObject> AreAllReachable(Collection<RevObject> targets, Stream<RevObject> starters) {
 		try {
 			List<RevObject> remainingTargets = new ArrayList<RevObject>(targets);

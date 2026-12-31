@@ -47,50 +47,36 @@ using Ref = NGit.Ref;
 using Repository = NGit.Repository;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Implementation of {@link org.eclipse.jgit.transport.AdvertiseRefsHook} that advertises the same refs for
- * upload-pack and receive-pack.
- *
- * @since 2.0
- */
+/// <summary>
+/// Implementation of <see cref="AdvertiseRefsHook"/> that advertises the same refs for
+/// upload-pack and receive-pack.
+/// </summary>
 public abstract class AbstractAdvertiseRefsHook : AdvertiseRefsHook {
 	public virtual void AdvertiseRefs(UploadPack uploadPack) {
 		uploadPack.SetAdvertisedRefs(GetAdvertisedRefs(uploadPack.Repository, uploadPack.RevWalk));
 	}
 
-	/*
-	 */
 	public virtual void AdvertiseRefs(ReceivePack receivePack) {
 		Map<string, Ref> refs = GetAdvertisedRefs(receivePack.Repository, receivePack.RevWalk);
 		Set<ObjectId> haves = GetAdvertisedHaves(receivePack.Repository, receivePack.RevWalk);
 		receivePack.SetAdvertisedRefs(refs, haves);
 	}
 
-	/*
-	 * Get the refs to advertise.
-	 *
-	 * @param repository
-	 *            repository instance.
-	 * @param revWalk
-	 *            open rev walk on the repository.
-	 * @return set of refs to advertise.
-	 * @throws org.eclipse.jgit.transport.ServiceMayNotContinueException
-	 *             abort; the message will be sent to the user.
-	 */
+	/// <summary>Get the refs to advertise.</summary>
+	/// <param name="repository">repository instance.</param>
+	/// <param name="revWalk">open rev walk on the repository.</param>
+	/// <returns>set of refs to advertise.</returns>
+	/// <exception cref="ServiceMayNotContinueException">abort; the message will be sent to the user.</exception>
 	protected internal abstract Map<string, Ref> GetAdvertisedRefs(Repository repository, RevWalk revWalk);
 
-	/*
-	 * Get the additional haves to advertise.
-	 *
-	 * @param repository
-	 *            repository instance.
-	 * @param revWalk
-	 *            open rev walk on the repository.
-	 * @return set of additional haves; see
-	 *         {@link org.eclipse.jgit.transport.ReceivePack#getAdvertisedObjects()}.
-	 * @throws org.eclipse.jgit.transport.ServiceMayNotContinueException
-	 *             abort; the message will be sent to the user.
-	 */
+	/// <summary>Get the additional haves to advertise.</summary>
+	/// <param name="repository">repository instance.</param>
+	/// <param name="revWalk">open rev walk on the repository.</param>
+	/// <returns>
+	/// set of additional haves; see
+	///         <see cref="ReceivePack.AdvertisedObjects"/>.
+	/// </returns>
+	/// <exception cref="ServiceMayNotContinueException">abort; the message will be sent to the user.</exception>
 	protected internal virtual Set<ObjectId> GetAdvertisedHaves(Repository repository, RevWalk revWalk) {
 		return null;
 	}

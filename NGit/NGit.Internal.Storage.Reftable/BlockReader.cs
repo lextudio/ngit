@@ -25,11 +25,11 @@ using Ref = NGit.Ref;
 using ReflogEntry = NGit.ReflogEntry;
 using SymbolicRef = NGit.SymbolicRef;
 
-/*
- * Reads a single block for {@link ReftableReader}. Instances are tied to a
- * specific block in the file so are not reused for other blocks. Instances hold
- * an offset into the block.
- */
+/// <summary>
+/// Reads a single block for <see cref="ReftableReader"/>. Instances are tied to a
+/// specific block in the file so are not reused for other blocks. Instances hold
+/// an offset into the block.
+/// </summary>
 internal class BlockReader {
 	private byte blockType;
 
@@ -343,27 +343,27 @@ internal class BlockReader {
 		}
 	}
 
-	/*
-	 * Finds a key in the block and positions the current pointer on its record.
-	 * <p>
-	 * As a side-effect this method arranges for the current pointer to be near
-	 * or exactly on {@code key}, allowing other methods to access data from
-	 * that current record:
-	 * <ul>
-	 * <li>{@link #name()}
-	 * <li>{@link #match(byte[], boolean)}
-	 * <li>{@link #readRef(long)}
-	 * <li>{@link #readLogUpdateIndex()}
-	 * <li>{@link #readLogEntry()}
-	 * <li>{@link #readBlockPositionList()}
-	 * </ul>
-	 *
-	 * @param key
-	 *            key to find.
-	 * @return {@code <0} if the key occurs before the start of this block;
-	 *         {@code 0} if the block is positioned on the key; {@code >0} if
-	 *         the key occurs after the last key of this block.
-	 */
+	/// <summary>Finds a key in the block and positions the current pointer on its record.</summary>
+	/// <param name="key">key to find.</param>
+	/// <returns>
+	/// <c>&lt;0</c> if the key occurs before the start of this block;
+	///         <c>0</c> if the block is positioned on the key; <c>&gt;0</c> if
+	///         the key occurs after the last key of this block.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// As a side-effect this method arranges for the current pointer to be near
+	/// or exactly on <c>key</c>, allowing other methods to access data from
+	/// that current record:
+	/// </para><list type="bullet">
+	/// <item><description><c>name()</c>
+	/// </description></item><item><description><c>match(byte[], boolean)</c>
+	/// </description></item><item><description><c>readRef(long)</c>
+	/// </description></item><item><description><c>readLogUpdateIndex()</c>
+	/// </description></item><item><description><c>readLogEntry()</c>
+	/// </description></item><item><description><c>readBlockPositionList()</c>
+	/// </description></item></list>
+	/// </remarks>
 	internal virtual int SeekKey(byte[] key) {
 		int low = 0;
 		int end = restartCnt;
@@ -390,25 +390,21 @@ internal class BlockReader {
 		}
 	}
 
-	/*
-	 * Performs the linear search step within a restart interval.
-	 * <p>
-	 * Starts at a restart position whose key sorts before (or equal to)
-	 * {@code key} and walks sequentially through the following prefix
-	 * compressed records to find {@code key}.
-	 *
-	 * @param key
-	 *            key the caller wants to find.
-	 * @param rPtr
-	 *            current record pointer from restart table binary search.
-	 * @param rIdx
-	 *            current restart table index.
-	 * @param rCmp
-	 *            result of compare from restart table binary search.
-	 * @return {@code <0} if the key occurs before the start of this block;
-	 *         {@code 0} if the block is positioned on the key; {@code >0} if
-	 *         the key occurs after the last key of this block.
-	 */
+	/// <summary>Performs the linear search step within a restart interval.</summary>
+	/// <param name="key">key the caller wants to find.</param>
+	/// <param name="rPtr">current record pointer from restart table binary search.</param>
+	/// <param name="rIdx">current restart table index.</param>
+	/// <param name="rCmp">result of compare from restart table binary search.</param>
+	/// <returns>
+	/// <c>&lt;0</c> if the key occurs before the start of this block;
+	///         <c>0</c> if the block is positioned on the key; <c>&gt;0</c> if
+	///         the key occurs after the last key of this block.
+	/// </returns>
+	/// <remarks>
+	/// Starts at a restart position whose key sorts before (or equal to)
+	/// <c>key</c> and walks sequentially through the following prefix
+	/// compressed records to find <c>key</c>.
+	/// </remarks>
 	private int ScanToKey(byte[] key, int rPtr, int rIdx, int rCmp) {
 		if (rCmp < 0) {
 			if (rIdx == 0) {

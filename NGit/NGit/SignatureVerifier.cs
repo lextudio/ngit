@@ -10,73 +10,38 @@
 namespace NGit;
 
 using Sharpen;
+using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 
-/*
- * A {@code SignatureVerifier} can verify signatures on git commits and tags.
- *
- * @since 7.0
- */
+/// <summary>A <c>SignatureVerifier</c> can verify signatures on git commits and tags.</summary>
 public interface SignatureVerifier {
-	/*
-	 * Verifies a given signature for given data.
-	 *
-	 * @param repository
-	 *            the {@link Repository} the data comes from.
-	 * @param config
-	 *            the {@link GpgConfig}
-	 * @param data
-	 *            the signature is for
-	 * @param signatureData
-	 *            the ASCII-armored signature
-	 * @return a {@link SignatureVerification} describing the outcome
-	 * @throws IOException
-	 *             if the signature cannot be parsed
-	 * @throws JGitInternalException
-	 *             if signature verification fails
-	 */
+	/// <summary>Verifies a given signature for given data.</summary>
+	/// <param name="repository">the <see cref="Repository"/> the data comes from.</param>
+	/// <param name="config">the <see cref="GpgConfig"/></param>
+	/// <param name="data">the signature is for</param>
+	/// <param name="signatureData">the ASCII-armored signature</param>
+	/// <returns>a <see cref="SignatureVerifier.SignatureVerification"/> describing the outcome</returns>
+	/// <exception cref="System.IO.IOException">if the signature cannot be parsed</exception>
+	/// <exception cref="JGitInternalException">if signature verification fails</exception>
 	SignatureVerifier.SignatureVerification Verify(Repository repository, GpgConfig config, byte[] data, byte[] signatureData);
 
-	/*
-	 * Retrieves the name of this verifier. This should be a short string
-	 * identifying the engine that verified the signature, like "gpg" if GPG is
-	 * used, or "bc" for a BouncyCastle implementation.
-	 *
-	 * @return the name
-	 */
+	/// <summary>
+	/// Retrieves the name of this verifier. This should be a short string
+	/// identifying the engine that verified the signature, like "gpg" if GPG is
+	/// used, or "bc" for a BouncyCastle implementation.
+	/// </summary>
+	/// <value>the name</value>
 	string Name { get; }
 
-	/*
-	 * A {@link SignatureVerifier} may cache public keys to speed up
-	 * verifying signatures on multiple objects. This clears this cache, if any.
-	 */
+	/// <summary>
+	/// A <see cref="SignatureVerifier"/> may cache public keys to speed up
+	/// verifying signatures on multiple objects. This clears this cache, if any.
+	/// </summary>
 	void Clear();
 
-	/*
-	 * A {@code SignatureVerification} returns data about a (positively or
-	 * negatively) verified signature.
-	 *
-	 * @param verifierName
-	 *            the name of the verifier that created this verification result
-	 * @param creationDate
-	 *            date and time the signature was created
-	 * @param signer
-	 *            the signer as stored in the signature, or {@code null} if
-	 *            unknown
-	 * @param keyFingerprint
-	 *            fingerprint of the public key, or {@code null} if unknown
-	 * @param keyUser
-	 *            user associated with the key, or {@code null} if unknown
-	 * @param verified
-	 *            whether the signature verification was successful
-	 * @param expired
-	 *            whether the public key used for this signature verification
-	 *            was expired when the signature was created
-	 * @param trustLevel
-	 *            the trust level of the public key used to verify the signature
-	 * @param message
-	 *            human-readable message giving additional information about the
-	 *            outcome of the verification, possibly {@code null}
-	 */
+	/// <summary>
+	/// A <c>SignatureVerification</c> returns data about a (positively or
+	/// negatively) verified signature.
+	/// </summary>
 	public sealed class SignatureVerification {
 		internal readonly string verifierName;
 
@@ -108,47 +73,47 @@ public interface SignatureVerifier {
 			this.message = message;
 		}
 
-		/* @return verifierName */
+		/// <returns>verifierName</returns>
 		public string VerifierName() {
 			return verifierName;
 		}
 
-		/* @return creationDate */
+		/// <returns>creationDate</returns>
 		public Date CreationDate() {
 			return creationDate;
 		}
 
-		/* @return signer */
+		/// <returns>signer</returns>
 		public string Signer() {
 			return signer;
 		}
 
-		/* @return keyFingerprint */
+		/// <returns>keyFingerprint</returns>
 		public string KeyFingerprint() {
 			return keyFingerprint;
 		}
 
-		/* @return keyUser */
+		/// <returns>keyUser</returns>
 		public string KeyUser() {
 			return keyUser;
 		}
 
-		/* @return verified */
+		/// <returns>verified</returns>
 		public bool Verified() {
 			return verified;
 		}
 
-		/* @return expired */
+		/// <returns>expired</returns>
 		public bool Expired() {
 			return expired;
 		}
 
-		/* @return trustLevel */
+		/// <returns>trustLevel</returns>
 		public SignatureVerifier.TrustLevel TrustLevel() {
 			return trustLevel;
 		}
 
-		/* @return message */
+		/// <returns>message</returns>
 		public string Message() {
 			return message;
 		}
@@ -170,9 +135,7 @@ public interface SignatureVerifier {
 		}
 	}
 
-	/*
-	 * The owner's trust in a public key.
-	 */
+	/// <summary>The owner's trust in a public key.</summary>
 	public class TrustLevel : Sharpen.Enum {
 		public static readonly TrustLevel UNKNOWN = (TrustLevel)new TrustLevel().Init("UNKNOWN", 0);
 

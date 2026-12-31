@@ -11,24 +11,22 @@ namespace NGit.Revwalk;
 
 using Sharpen;
 using AsyncOperation = NGit.AsyncOperation;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 
-/*
- * Queue to lookup and parse objects asynchronously.
- *
- * A queue may perform background lookup of objects and supply them (possibly
- * out-of-order) to the application.
- */
+/// <summary>
+/// Queue to lookup and parse objects asynchronously.
+///
+/// A queue may perform background lookup of objects and supply them (possibly
+/// out-of-order) to the application.
+/// </summary>
 public interface AsyncRevObjectQueue : AsyncOperation {
-	/*
-	 * Obtain the next object.
-	 *
-	 * @return the object; null if there are no more objects remaining.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the object does not exist. There may be more objects
-	 *             remaining in the iteration, the application should call
-	 *             {@link #next()} again.
-	 * @throws java.io.IOException
-	 *             the object store cannot be accessed.
-	 */
+	/// <summary>Obtain the next object.</summary>
+	/// <returns>the object; null if there are no more objects remaining.</returns>
+	/// <exception cref="MissingObjectException">
+	/// the object does not exist. There may be more objects
+	///             remaining in the iteration, the application should call
+	///             <see cref="AsyncRevObjectQueue.Next"/> again.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">the object store cannot be accessed.</exception>
 	RevObject Next();
 }

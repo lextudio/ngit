@@ -29,9 +29,7 @@ using Ref = NGit.Ref;
 using RevObject = NGit.Revwalk.RevObject;
 using SubmoduleValidator = NGit.Internal.Submodule.SubmoduleValidator;
 
-/*
- * Verify the validity and connectivity of a DFS repository.
- */
+/// <summary>Verify the validity and connectivity of a DFS repository.</summary>
 public class DfsFsck {
 	private readonly DfsRepository repo;
 
@@ -41,27 +39,20 @@ public class DfsFsck {
 
 	private bool connectivityOnly;
 
-	/*
-	 * Initialize DFS fsck.
-	 *
-	 * @param repository
-	 *            the dfs repository to check.
-	 */
+	/// <summary>Initialize DFS fsck.</summary>
+	/// <param name="repository">the dfs repository to check.</param>
 	public DfsFsck(DfsRepository repository) {
 		repo = repository;
 		objdb = repo.ObjectDatabase;
 	}
 
-	/*
-	 * Verify the integrity and connectivity of all objects in the object
-	 * database.
-	 *
-	 * @param pm
-	 *            callback to provide progress feedback during the check.
-	 * @return all errors about the repository.
-	 * @throws java.io.IOException
-	 *             if encounters IO errors during the process.
-	 */
+	/// <summary>
+	/// Verify the integrity and connectivity of all objects in the object
+	/// database.
+	/// </summary>
+	/// <param name="pm">callback to provide progress feedback during the check.</param>
+	/// <returns>all errors about the repository.</returns>
+	/// <exception cref="System.IO.IOException">if encounters IO errors during the process.</exception>
 	public virtual FsckError Check(ProgressMonitor pm) {
 		if (pm == null) {
 			pm = NullProgressMonitor.INSTANCE;
@@ -160,29 +151,29 @@ public class DfsFsck {
 		pm.EndTask();
 	}
 
-	/*
-	 * Use a customized object checker instead of the default one. Caller can
-	 * specify a skip list to ignore some errors.
-	 *
-	 * It will be reset at the start of each {{@link #check(ProgressMonitor)}
-	 * call.
-	 *
-	 * @param objChecker
-	 *            A customized object checker.
-	 */
+	/// <summary>
+	/// Use a customized object checker instead of the default one. Caller can
+	/// specify a skip list to ignore some errors.
+	///
+	/// It will be reset at the start of each {<see cref="DfsFsck.Check"/>
+	/// call.
+	///
+	/// @param objChecker
+	///            A customized object checker.
+	/// </summary>
 	public virtual void SetObjectChecker(ObjectChecker objChecker) {
 		this.objChecker = objChecker;
 	}
 
-	/*
-	 * Whether fsck should bypass object validity and integrity checks and only
-	 * check connectivity.
-	 *
-	 * @param connectivityOnly
-	 *            whether fsck should bypass object validity and integrity
-	 *            checks and only check connectivity. The default is
-	 *            {@code false}, meaning to run all checks.
-	 */
+	/// <summary>
+	/// Whether fsck should bypass object validity and integrity checks and only
+	/// check connectivity.
+	/// </summary>
+	/// <param name="connectivityOnly">
+	/// whether fsck should bypass object validity and integrity
+	///            checks and only check connectivity. The default is
+	///            <c>false</c>, meaning to run all checks.
+	/// </param>
 	public virtual void SetConnectivityOnly(bool connectivityOnly) {
 		this.connectivityOnly = connectivityOnly;
 	}

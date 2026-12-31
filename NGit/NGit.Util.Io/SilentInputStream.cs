@@ -11,20 +11,12 @@ namespace NGit.Util.Io;
 
 using Sharpen;
 
-/*
- * An {@link InputStream} that swallows exceptions on {@link #close()}.
- *
- * @since 7.4
- */
+/// <summary>An <c>InputStream</c> that swallows exceptions on <c>close()</c>.</summary>
 public class SilentInputStream : FilterInputStream {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SilentInputStream));
 
-	/*
-	 * Wraps an existing {@link InputStream}.
-	 *
-	 * @param in
-	 *            {@link InputStream} to wrap
-	 */
+	/// <summary>Wraps an existing <c>InputStream</c>.</summary>
+	/// <param name="in"><c>InputStream</c> to wrap</param>
 	public SilentInputStream(InputStream @in) : base(@in) {
 	}
 

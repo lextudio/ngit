@@ -12,67 +12,48 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * A progress reporting interface.
- */
+/// <summary>A progress reporting interface.</summary>
 public interface ProgressMonitor {
-	/* Constant indicating the total work units cannot be predicted. */
+	/// <summary>Constant indicating the total work units cannot be predicted.</summary>
 	public const int UNKNOWN = 0;
 
-	/*
-	 * Advise the monitor of the total number of subtasks.
-	 * <p>
-	 * This should be invoked at most once per progress monitor interface.
-	 *
-	 * @param totalTasks
-	 *            the total number of tasks the caller will need to complete
-	 *            their processing.
-	 */
+	/// <summary>Advise the monitor of the total number of subtasks.</summary>
+	/// <param name="totalTasks">
+	/// the total number of tasks the caller will need to complete
+	///            their processing.
+	/// </param>
+	/// <remarks>This should be invoked at most once per progress monitor interface.</remarks>
 	void Start(int totalTasks);
 
-	/*
-	 * Begin processing a single task.
-	 *
-	 * @param title
-	 *            title to describe the task. Callers should publish these as
-	 *            stable string constants that implementations could match
-	 *            against for translation support.
-	 * @param totalWork
-	 *            total number of work units the application will perform;
-	 *            {@link #UNKNOWN} if it cannot be predicted in advance.
-	 */
+	/// <summary>Begin processing a single task.</summary>
+	/// <param name="title">
+	/// title to describe the task. Callers should publish these as
+	///            stable string constants that implementations could match
+	///            against for translation support.
+	/// </param>
+	/// <param name="totalWork">
+	/// total number of work units the application will perform;
+	///            <see cref="ProgressMonitor.UNKNOWN"/> if it cannot be predicted in advance.
+	/// </param>
 	void BeginTask(string title, int totalWork);
 
-	/*
-	 * Denote that some work units have been completed.
-	 * <p>
-	 * This is an incremental update; if invoked once per work unit the correct
-	 * value for our argument is <code>1</code>, to indicate a single unit of
-	 * work has been finished by the caller.
-	 *
-	 * @param completed
-	 *            the number of work units completed since the last call.
-	 */
+	/// <summary>Denote that some work units have been completed.</summary>
+	/// <param name="completed">the number of work units completed since the last call.</param>
+	/// <remarks>
+	/// This is an incremental update; if invoked once per work unit the correct
+	/// value for our argument is <c>1</c>, to indicate a single unit of
+	/// work has been finished by the caller.
+	/// </remarks>
 	void Update(int completed);
 
-	/*
-	 * Finish the current task, so the next can begin.
-	 */
+	/// <summary>Finish the current task, so the next can begin.</summary>
 	void EndTask();
 
-	/*
-	 * Check for user task cancellation.
-	 *
-	 * @return true if the user asked the process to stop working.
-	 */
+	/// <summary>Check for user task cancellation.</summary>
+	/// <value>true if the user asked the process to stop working.</value>
 	bool IsCancelled { get; }
 
-	/*
-	 * Set whether the monitor should show elapsed time per task
-	 *
-	 * @param enabled
-	 *            whether to show elapsed time per task
-	 * @since 6.5
-	 */
+	/// <summary>Set whether the monitor should show elapsed time per task</summary>
+	/// <param name="enabled">whether to show elapsed time per task</param>
 	void ShowDuration(bool enabled);
 }

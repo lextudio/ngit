@@ -21,33 +21,30 @@ using RevObject = NGit.Revwalk.RevObject;
 using RevSort = NGit.Revwalk.RevSort;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * The commits which are used by the commit-graph writer to:
- * <ul>
- * <li>List commits in SHA1 order.</li>
- * <li>Get the position of a specific SHA1 in the list.</li>
- * </ul>
- *
- * @since 6.5
- */
+/// <summary>The commits which are used by the commit-graph writer to:</summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item><description>List commits in SHA1 order.</description></item>
+/// <item><description>Get the position of a specific SHA1 in the list.</description></item>
+/// </list>
+/// </remarks>
 public class GraphCommits : Iterable<RevCommit> {
-	/*
-	 * Prepare and create the commits for
-	 * {@link org.eclipse.jgit.internal.storage.commitgraph.CommitGraphWriter}
-	 * from the RevWalk.
-	 *
-	 * @param pm
-	 *            progress monitor.
-	 * @param wants
-	 *            the list of wanted objects, writer walks commits starting at
-	 *            these. Must not be {@code null}.
-	 * @param walk
-	 *            the RevWalk to use. Must not be {@code null}.
-	 * @return the commits' collection which are used by the commit-graph
-	 *         writer. Never null.
-	 * @throws IOException
-	 *             if an error occurred
-	 */
+	/// <summary>
+	/// Prepare and create the commits for
+	/// <see cref="CommitGraphWriter"/>
+	/// from the RevWalk.
+	/// </summary>
+	/// <param name="pm">progress monitor.</param>
+	/// <param name="wants">
+	/// the list of wanted objects, writer walks commits starting at
+	///            these. Must not be <c>null</c>.
+	/// </param>
+	/// <param name="walk">the RevWalk to use. Must not be <c>null</c>.</param>
+	/// <returns>
+	/// the commits' collection which are used by the commit-graph
+	///         writer. Never null.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an error occurred</exception>
 	public static GraphCommits FromWalk<T0_>(ProgressMonitor pm, Set<T0_> wants, RevWalk walk) where T0_ : ObjectId {
 		walk.Reset();
 		walk.Sort(RevSort.NONE);
@@ -77,14 +74,9 @@ public class GraphCommits : Iterable<RevCommit> {
 
 	private readonly global::NGit.ObjectReader objectReader;
 
-	/*
-	 * Initialize the GraphCommits.
-	 *
-	 * @param commits
-	 *            list of commits with their headers already parsed.
-	 * @param objectReader
-	 *            object reader
-	 */
+	/// <summary>Initialize the GraphCommits.</summary>
+	/// <param name="commits">list of commits with their headers already parsed.</param>
+	/// <param name="objectReader">object reader</param>
 	private GraphCommits(List<RevCommit> commits, global::NGit.ObjectReader objectReader) {
 		Collections.Sort<RevCommit>(commits);
 		// sorted by name

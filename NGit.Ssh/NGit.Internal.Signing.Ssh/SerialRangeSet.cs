@@ -12,14 +12,12 @@ namespace NGit.Internal.Signing.Ssh;
 using Sharpen;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 
-/*
- * Encapsulates the storage for revoked certificate serial numbers.
- */
+/// <summary>Encapsulates the storage for revoked certificate serial numbers.</summary>
 internal class SerialRangeSet {
-	/*
-	 * A range of certificate serial numbers [from..to], i.e., with both range
-	 * limits included.
-	 */
+	/// <summary>
+	/// A range of certificate serial numbers [from..to], i.e., with both range
+	/// limits included.
+	/// </summary>
 	internal interface SerialRange {
 		long From();
 
@@ -37,7 +35,7 @@ internal class SerialRangeSet {
 			return from;
 		}
 
-		/* @return from */
+		/// <returns>from</returns>
 		public long From() {
 			return from;
 		}
@@ -72,12 +70,12 @@ internal class SerialRangeSet {
 			this.to = to;
 		}
 
-		/* @return from */
+		/// <returns>from</returns>
 		public long From() {
 			return from;
 		}
 
-		/* @return to */
+		/// <returns>to</returns>
 		public long To() {
 			return to;
 		}

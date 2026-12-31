@@ -12,34 +12,17 @@ namespace NGit.Events;
 
 using Sharpen;
 
-/*
- * Describes a modification made to a repository.
- *
- * @param <T>
- *            type of listener this event dispatches to.
- */
+/// <summary>Describes a modification made to a repository.</summary>
+/// <typeparam name="T">type of listener this event dispatches to.</typeparam>
 public abstract class RepositoryEvent<T> where T : RepositoryListener {
 	internal global::NGit.Repository repository;
 
-	/*
-	 * Get the repository that was changed
-	 *
-	 * @return the repository that was changed
-	 */
+	/// <summary>Get the repository that was changed</summary>
+	/// <value>the repository that was changed</value>
 	public virtual global::NGit.Repository Repository {
 		get {
 			return repository;
 		}
-		/*
-		 * Set the repository this event occurred on.
-		 * <p>
-		 * This method should only be invoked once on each event object, and is
-		 * automatically set by
-		 * {@link org.eclipse.jgit.lib.Repository#fireEvent(RepositoryEvent)}.
-		 *
-		 * @param r
-		 *            the repository.
-		 */
 		set {
 			if (repository == null) {
 				repository = value;
@@ -47,19 +30,12 @@ public abstract class RepositoryEvent<T> where T : RepositoryListener {
 		}
 	}
 
-	/*
-	 * Get type of listener this event dispatches to
-	 *
-	 * @return type of listener this event dispatches to
-	 */
+	/// <summary>Get type of listener this event dispatches to</summary>
+	/// <value>type of listener this event dispatches to</value>
 	public abstract System.Type ListenerType { get; }
 
-	/*
-	 * Dispatch this event to the given listener.
-	 *
-	 * @param listener
-	 *            listener that wants this event.
-	 */
+	/// <summary>Dispatch this event to the given listener.</summary>
+	/// <param name="listener">listener that wants this event.</param>
 	public abstract void Dispatch(T listener);
 
 	public override string ToString() {

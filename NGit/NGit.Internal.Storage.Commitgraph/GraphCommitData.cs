@@ -14,9 +14,7 @@ using JGitText = NGit.Internal.JGitText;
 using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Represent the collection of {@link CommitData}.
- */
+/// <summary>Represent the collection of <see cref="CommitGraph.CommitData"/>.</summary>
 internal class GraphCommitData {
 	private static readonly int[] NO_PARENTS = new int[] {  };
 
@@ -28,16 +26,10 @@ internal class GraphCommitData {
 
 	private readonly int commitDataLength;
 
-	/*
-	 * Initialize the GraphCommitData.
-	 *
-	 * @param hashLength
-	 *            length of object hash.
-	 * @param commitData
-	 *            content of CommitData Chunk.
-	 * @param extraList
-	 *            content of Extra Edge List Chunk.
-	 */
+	/// <summary>Initialize the GraphCommitData.</summary>
+	/// <param name="hashLength">length of object hash.</param>
+	/// <param name="commitData">content of CommitData Chunk.</param>
+	/// <param name="extraList">content of Extra Edge List Chunk.</param>
 	internal GraphCommitData(int hashLength, byte[] commitData, byte[] extraList) {
 		this.data = commitData;
 		this.extraList = extraList;
@@ -45,13 +37,9 @@ internal class GraphCommitData {
 		this.commitDataLength = hashLength + CommitGraphConstants.COMMIT_DATA_WIDTH;
 	}
 
-	/*
-	 * Get the metadata of a commit。
-	 *
-	 * @param graphPos
-	 *            the position in the commit-graph of the object.
-	 * @return the metadata of a commit or null if not found.
-	 */
+	/// <summary>Get the metadata of a commit。</summary>
+	/// <param name="graphPos">the position in the commit-graph of the object.</param>
+	/// <returns>the metadata of a commit or null if not found.</returns>
 	internal virtual CommitGraph.CommitData GetCommitData(int graphPos) {
 		int dataIdx = commitDataLength * graphPos;
 		// parse tree

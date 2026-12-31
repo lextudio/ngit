@@ -11,36 +11,24 @@ namespace NGit.Internal.Diffmergetool;
 
 using Sharpen;
 
-/*
- * The external tool interface.
- */
+/// <summary>The external tool interface.</summary>
 public interface ExternalDiffTool {
-	/*
-	 * Get tool name
-	 *
-	 * @return the tool name
-	 */
+	/// <summary>Get tool name</summary>
+	/// <value>the tool name</value>
 	string Name { get; }
 
-	/*
-	 * Get tool path
-	 *
-	 * @return the tool path
-	 */
+	/// <summary>Get tool path</summary>
+	/// <value>the tool path</value>
 	string Path { get; }
 
-	/*
-	 * Get tool command
-	 *
-	 * @return the tool command
-	 */
+	/// <summary>Get tool command</summary>
+	/// <value>the tool command</value>
 	string Command { get; }
 
-	/*
-	 * Whether tool is available
-	 *
-	 * @return availability of the tool: true if tool can be executed and false
-	 *         if not
-	 */
+	/// <summary>Whether tool is available</summary>
+	/// <value>
+	/// availability of the tool: true if tool can be executed and false
+	///         if not
+	/// </value>
 	bool IsAvailable { get; }
 }

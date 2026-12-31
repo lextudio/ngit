@@ -12,9 +12,7 @@ namespace NGit.Errors;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * An exception detailing multiple reasons for failure.
- */
+/// <summary>An exception detailing multiple reasons for failure.</summary>
 public class CompoundException : System.Exception {
 	private static string Format(Collection<System.Exception> causes) {
 		StringBuilder msg = new StringBuilder();
@@ -31,20 +29,13 @@ public class CompoundException : System.Exception {
 
 	private readonly List<System.Exception> causeList;
 
-	/*
-	 * Constructs an exception detailing many potential reasons for failure.
-	 *
-	 * @param why
-	 *            Two or more exceptions that may have been the problem.
-	 */
+	/// <summary>Constructs an exception detailing many potential reasons for failure.</summary>
+	/// <param name="why">Two or more exceptions that may have been the problem.</param>
 	public CompoundException(Collection<System.Exception> why) : base(Format(why)) {
 		causeList = Collections.UnmodifiableList<System.Exception>(new ArrayList<System.Exception>(why));
 	}
 
-	/*
-	 * Get the complete list of reasons why this failure happened.
-	 *
-	 * @return unmodifiable collection of all possible reasons.
-	 */
+	/// <summary>Get the complete list of reasons why this failure happened.</summary>
+	/// <value>unmodifiable collection of all possible reasons.</value>
 	public virtual List<System.Exception> AllCauses => causeList;
 }

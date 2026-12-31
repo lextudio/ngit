@@ -20,29 +20,24 @@ using ObjectLoader = NGit.ObjectLoader;
 using ObjectToPack = NGit.Internal.Storage.Pack.ObjectToPack;
 using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
 
-/*
- * The cached instance of an {@link ObjectDirectory}.
- * <p>
- * This class caches the list of loose objects in memory, so the file system is
- * not queried with stat calls.
- */
+/// <summary>The cached instance of an <see cref="ObjectDirectory"/>.</summary>
+/// <remarks>
+/// This class caches the list of loose objects in memory, so the file system is
+/// not queried with stat calls.
+/// </remarks>
 internal class CachedObjectDirectory : FileObjectDatabase {
-	/*
-	 * The set that contains unpacked objects identifiers, it is created when
-	 * the cached instance is created.
-	 */
+	/// <summary>
+	/// The set that contains unpacked objects identifiers, it is created when
+	/// the cached instance is created.
+	/// </summary>
 	private global::NGit.ObjectIdOwnerMap<CachedObjectDirectory.UnpackedObjectId> unpackedObjects;
 
 	private readonly ObjectDirectory wrapped;
 
 	private CachedObjectDirectory[] alts;
 
-	/*
-	 * The constructor
-	 *
-	 * @param wrapped
-	 *            the wrapped database
-	 */
+	/// <summary>The constructor</summary>
+	/// <param name="wrapped">the wrapped database</param>
 	internal CachedObjectDirectory(ObjectDirectory wrapped) {
 		this.wrapped = wrapped;
 		this.unpackedObjects = ScanLoose();

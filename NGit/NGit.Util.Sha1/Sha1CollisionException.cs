@@ -13,19 +13,13 @@ using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Thrown by {@link org.eclipse.jgit.util.sha1.SHA1Java} if it detects a likely hash
- * collision.
- *
- * @since 4.7
- */
+/// <summary>
+/// Thrown by <see cref="SHA1Java"/> if it detects a likely hash
+/// collision.
+/// </summary>
 public class Sha1CollisionException : Sharpen.RuntimeException {
-	/*
-	 * Initialize with default message.
-	 *
-	 * @param id
-	 *            object whose contents are a hash collision.
-	 */
+	/// <summary>Initialize with default message.</summary>
+	/// <param name="id">object whose contents are a hash collision.</param>
 	public Sha1CollisionException(ObjectId id) : base(MessageFormat.Format(JGitText.Get().sha1CollisionDetected, id.Name())) {
 	}
 }

@@ -17,11 +17,9 @@ using RepositoryNotFoundException = NGit.Errors.RepositoryNotFoundException;
 using ServiceNotAuthorizedException = NGit.Transport.Resolver.ServiceNotAuthorizedException;
 using ServiceNotEnabledException = NGit.Transport.Resolver.ServiceNotEnabledException;
 
-/*
- * Basic daemon for the anonymous <code>git://</code> transport protocol.
- */
+/// <summary>Basic daemon for the anonymous <c>git://</c> transport protocol.</summary>
 public class Daemon {
-	/* 9418: IANA assigned port number for Git. */
+	/// <summary>9418: IANA assigned port number for Git.</summary>
 	public const int DEFAULT_PORT = 9418;
 
 	private const int BACKLOG = 5;
@@ -44,19 +42,15 @@ public class Daemon {
 
 	internal volatile global::NGit.Transport.Resolver.ReceivePackFactory<DaemonClient> receivePackFactory;
 
-	/*
-	 * Configure a daemon to listen on any available network port.
-	 */
+	/// <summary>Configure a daemon to listen on any available network port.</summary>
 	public Daemon() : this(null) {
 	}
 
-	/*
-	 * Configure a new daemon for the specified network address.
-	 *
-	 * @param addr
-	 *            address to listen for connections on. If null, any available
-	 *            port will be chosen on all network interfaces.
-	 */
+	/// <summary>Configure a new daemon for the specified network address.</summary>
+	/// <param name="addr">
+	/// address to listen for connections on. If null, any available
+	///            port will be chosen on all network interfaces.
+	/// </param>
 	public Daemon(InetSocketAddress addr) {
 		myAddress = addr;
 		processors = new ThreadGroup("Git-Daemon");
@@ -88,11 +82,8 @@ public class Daemon {
 		services = new DaemonService[] { new DaemonService_2(this, "upload-pack", "uploadpack"), new DaemonService_3(this, "receive-pack", "receivepack") };
 	}
 
-	/*
-	 * Get the address connections are received on.
-	 *
-	 * @return the address connections are received on.
-	 */
+	/// <summary>Get the address connections are received on.</summary>
+	/// <value>the address connections are received on.</value>
 	public virtual InetSocketAddress Address {
 		get {
 			lock (this) {
@@ -101,15 +92,15 @@ public class Daemon {
 		}
 	}
 
-	/*
-	 * Lookup a supported service so it can be reconfigured.
-	 *
-	 * @param name
-	 *            name of the service; e.g. "receive-pack"/"git-receive-pack" or
-	 *            "upload-pack"/"git-upload-pack".
-	 * @return the service; null if this daemon implementation doesn't support
-	 *         the requested service type.
-	 */
+	/// <summary>Lookup a supported service so it can be reconfigured.</summary>
+	/// <param name="name">
+	/// name of the service; e.g. "receive-pack"/"git-receive-pack" or
+	///            "upload-pack"/"git-upload-pack".
+	/// </param>
+	/// <returns>
+	/// the service; null if this daemon implementation doesn't support
+	///         the requested service type.
+	/// </returns>
 	public virtual DaemonService GetService(string name) {
 		lock (this) {
 			if (!name.StartsWithOrdinal("git-")) {
@@ -125,65 +116,36 @@ public class Daemon {
 		}
 	}
 
-	/*
-	 * Get timeout (in seconds) before aborting an IO operation.
-	 *
-	 * @return timeout (in seconds) before aborting an IO operation.
-	 */
+	/// <summary>Get timeout (in seconds) before aborting an IO operation.</summary>
+	/// <value>timeout (in seconds) before aborting an IO operation.</value>
 	public virtual int Timeout {
 		get {
 			return timeout;
 		}
-		/*
-		 * Set the timeout before willing to abort an IO call.
-		 *
-		 * @param seconds
-		 *            number of seconds to wait (with no data transfer occurring)
-		 *            before aborting an IO read or write operation with the
-		 *            connected client.
-		 */
 		set {
 			timeout = value;
 		}
 	}
 
-	/*
-	 * Get configuration controlling packing, may be null.
-	 *
-	 * @return configuration controlling packing, may be null.
-	 */
+	/// <summary>Get configuration controlling packing, may be null.</summary>
+	/// <value>configuration controlling packing, may be null.</value>
 	public virtual global::NGit.Storage.Pack.PackConfig PackConfig {
 		get {
 			return packConfig;
 		}
-		/*
-		 * Set the configuration used by the pack generator.
-		 *
-		 * @param pc
-		 *            configuration controlling packing parameters. If null the
-		 *            source repository's settings will be used.
-		 */
 		set {
 			this.packConfig = value;
 		}
 	}
 
-	/*
-	 * Set the resolver used to locate a repository by name.
-	 *
-	 * @param resolver
-	 *            the resolver instance.
-	 */
+	/// <summary>Set the resolver used to locate a repository by name.</summary>
+	/// <param name="resolver">the resolver instance.</param>
 	public virtual void SetRepositoryResolver(global::NGit.Transport.Resolver.RepositoryResolver<DaemonClient> resolver) {
 		repositoryResolver = resolver;
 	}
 
-	/*
-	 * Set the factory to construct and configure per-request UploadPack.
-	 *
-	 * @param factory
-	 *            the factory. If null upload-pack is disabled.
-	 */
+	/// <summary>Set the factory to construct and configure per-request UploadPack.</summary>
+	/// <param name="factory">the factory. If null upload-pack is disabled.</param>
 	public virtual void SetUploadPackFactory(global::NGit.Transport.Resolver.UploadPackFactory<DaemonClient> factory) {
 		if (factory != null) {
 			uploadPackFactory = factory;
@@ -195,22 +157,12 @@ public class Daemon {
 		}
 	}
 
-	/*
-	 * Get the factory used to construct per-request ReceivePack.
-	 *
-	 * @return the factory.
-	 * @since 4.3
-	 */
+	/// <summary>Get the factory used to construct per-request ReceivePack.</summary>
+	/// <value>the factory.</value>
 	public virtual global::NGit.Transport.Resolver.ReceivePackFactory<DaemonClient> ReceivePackFactory {
 		get {
 			return receivePackFactory;
 		}
-		/*
-		 * Set the factory to construct and configure per-request ReceivePack.
-		 *
-		 * @param factory
-		 *            the factory. If null receive-pack is disabled.
-		 */
 		set {
 			if (value != null) {
 				receivePackFactory = value;
@@ -273,14 +225,9 @@ public class Daemon {
 		internal readonly global::NGit.Transport.Daemon outer_;
 	}
 
-	/*
-	 * Start this daemon on a background thread.
-	 *
-	 * @throws java.io.IOException
-	 *             the server socket could not be opened.
-	 * @throws java.lang.IllegalStateException
-	 *             the daemon is already running.
-	 */
+	/// <summary>Start this daemon on a background thread.</summary>
+	/// <exception cref="System.IO.IOException">the server socket could not be opened.</exception>
+	/// <exception cref="System.InvalidOperationException">the daemon is already running.</exception>
 	public virtual void Start() {
 		lock (this) {
 			if (acceptThread != null) {
@@ -307,11 +254,8 @@ public class Daemon {
 		}
 	}
 
-	/*
-	 * Whether this daemon is receiving connections.
-	 *
-	 * @return {@code true} if this daemon is receiving connections.
-	 */
+	/// <summary>Whether this daemon is receiving connections.</summary>
+	/// <value><c>true</c> if this daemon is receiving connections.</value>
 	public virtual bool IsRunning {
 		get {
 			lock (this) {
@@ -320,9 +264,7 @@ public class Daemon {
 		}
 	}
 
-	/*
-	 * Stop this daemon.
-	 */
+	/// <summary>Stop this daemon.</summary>
 	public virtual void Stop() {
 		lock (this) {
 			if (acceptThread != null) {
@@ -331,13 +273,8 @@ public class Daemon {
 		}
 	}
 
-	/*
-	 * Stops this daemon and waits until it's acceptor thread has finished.
-	 *
-	 * @throws java.lang.InterruptedException
-	 *             if waiting for the acceptor thread is interrupted
-	 * @since 4.9
-	 */
+	/// <summary>Stops this daemon and waits until it's acceptor thread has finished.</summary>
+	/// <exception cref="System.Threading.ThreadInterruptedException">if waiting for the acceptor thread is interrupted</exception>
 	public virtual void StopAndWait() {
 		Thread acceptor = null;
 		lock (this) {

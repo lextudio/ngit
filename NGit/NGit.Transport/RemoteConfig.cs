@@ -14,14 +14,13 @@ namespace NGit.Transport;
 using Sharpen;
 using Config = NGit.Config;
 
-/*
- * A remembered remote repository, including URLs and RefSpecs.
- * <p>
- * A remote configuration remembers one or more URLs for a frequently accessed
- * remote repository as well as zero or more fetch and push specifications
- * describing how refs should be transferred between this repository and the
- * remote repository.
- */
+/// <summary>A remembered remote repository, including URLs and RefSpecs.</summary>
+/// <remarks>
+/// A remote configuration remembers one or more URLs for a frequently accessed
+/// remote repository as well as zero or more fetch and push specifications
+/// describing how refs should be transferred between this repository and the
+/// remote repository.
+/// </remarks>
 public class RemoteConfig {
 	private const string SECTION = "remote";
 
@@ -55,27 +54,30 @@ public class RemoteConfig {
 	//$NON-NLS-1$
 	private const bool DEFAULT_MIRROR = false;
 
-	/* Default value for {@link #getUploadPack()} if not specified. */
+	/// <summary>Default value for <see cref="RemoteConfig.UploadPack"/> if not specified.</summary>
 	public const string DEFAULT_UPLOAD_PACK = "git-upload-pack";
 
 	//$NON-NLS-1$
-	/* Default value for {@link #getReceivePack()} if not specified. */
+	/// <summary>Default value for <see cref="RemoteConfig.ReceivePack"/> if not specified.</summary>
 	public const string DEFAULT_RECEIVE_PACK = "git-receive-pack";
 
 	//$NON-NLS-1$
-	/*
-	 * Parse all remote blocks in an existing configuration file, looking for
-	 * remotes configuration.
-	 *
-	 * @param rc
-	 *            the existing configuration to get the remote settings from.
-	 *            The configuration must already be loaded into memory.
-	 * @return all remotes configurations existing in provided repository
-	 *         configuration. Returned configurations are ordered
-	 *         lexicographically by names.
-	 * @throws java.net.URISyntaxException
-	 *             one of the URIs within the remote's configuration is invalid.
-	 */
+	/// <summary>
+	/// Parse all remote blocks in an existing configuration file, looking for
+	/// remotes configuration.
+	/// </summary>
+	/// <param name="rc">
+	/// the existing configuration to get the remote settings from.
+	///            The configuration must already be loaded into memory.
+	/// </param>
+	/// <returns>
+	/// all remotes configurations existing in provided repository
+	///         configuration. Returned configurations are ordered
+	///         lexicographically by names.
+	/// </returns>
+	/// <remarks>
+	/// Throws <c>java.net.URISyntaxException</c> one of the URIs within the remote's configuration is invalid.
+	/// </remarks>
 	public static List<RemoteConfig> GetAllRemoteConfigs(Config rc) {
 		List<string> names = new ArrayList<string>(rc.GetSubsections(SECTION));
 		Collections.Sort<string>(names);
@@ -106,21 +108,18 @@ public class RemoteConfig {
 
 	private int timeout;
 
-	/*
-	 * Parse a remote block from an existing configuration file.
-	 * <p>
-	 * This constructor succeeds even if the requested remote is not defined
-	 * within the supplied configuration file. If that occurs then there will be
-	 * no URIs and no ref specifications known to the new instance.
-	 *
-	 * @param rc
-	 *            the existing configuration to get the remote settings from.
-	 *            The configuration must already be loaded into memory.
-	 * @param remoteName
-	 *            subsection key indicating the name of this remote.
-	 * @throws java.net.URISyntaxException
-	 *             one of the URIs within the remote's configuration is invalid.
-	 */
+	/// <summary>Parse a remote block from an existing configuration file.</summary>
+	/// <param name="rc">
+	/// the existing configuration to get the remote settings from.
+	///            The configuration must already be loaded into memory.
+	/// </param>
+	/// <param name="remoteName">subsection key indicating the name of this remote.</param>
+	/// <remarks>
+	/// <para>
+	/// This constructor succeeds even if the requested remote is not defined
+	/// within the supplied configuration file. If that occurs then there will be
+	/// no URIs and no ref specifications known to the new instance.</para><para>Throws <c>java.net.URISyntaxException</c> one of the URIs within the remote's configuration is invalid.</para>
+	/// </remarks>
 	public RemoteConfig(Config rc, string remoteName) {
 		name = remoteName;
 		string[] vlst;
@@ -172,12 +171,8 @@ public class RemoteConfig {
 		timeout = rc.GetInt(SECTION, name, KEY_TIMEOUT, 0);
 	}
 
-	/*
-	 * Update this remote's definition within the configuration.
-	 *
-	 * @param rc
-	 *            the configuration file to store ourselves into.
-	 */
+	/// <summary>Update this remote's definition within the configuration.</summary>
+	/// <param name="rc">the configuration file to store ourselves into.</param>
 	public virtual void Update(Config rc) {
 		List<string> vlst = new ArrayList<string>();
 		vlst.Clear();
@@ -238,27 +233,17 @@ public class RemoteConfig {
 		rc.Unset(SECTION, Name, key);
 	}
 
-	/*
-	 * Get the local name this remote configuration is recognized as.
-	 *
-	 * @return name assigned by the user to this configuration block.
-	 */
+	/// <summary>Get the local name this remote configuration is recognized as.</summary>
+	/// <value>name assigned by the user to this configuration block.</value>
 	public virtual string Name => name;
 
-	/*
-	 * Get all configured URIs under this remote.
-	 *
-	 * @return the set of URIs known to this remote.
-	 */
+	/// <summary>Get all configured URIs under this remote.</summary>
+	/// <value>the set of URIs known to this remote.</value>
 	public virtual List<URIish> URIs => Collections.UnmodifiableList<URIish>(uris);
 
-	/*
-	 * Add a new URI to the end of the list of URIs.
-	 *
-	 * @param toAdd
-	 *            the new URI to add to this remote.
-	 * @return true if the URI was added; false if it already exists.
-	 */
+	/// <summary>Add a new URI to the end of the list of URIs.</summary>
+	/// <param name="toAdd">the new URI to add to this remote.</param>
+	/// <returns>true if the URI was added; false if it already exists.</returns>
 	public virtual bool AddURI(URIish toAdd) {
 		if (uris.Contains(toAdd)) {
 			return false;
@@ -266,31 +251,20 @@ public class RemoteConfig {
 		return uris.Add(toAdd);
 	}
 
-	/*
-	 * Remove a URI from the list of URIs.
-	 *
-	 * @param toRemove
-	 *            the URI to remove from this remote.
-	 * @return true if the URI was added; false if it already exists.
-	 */
+	/// <summary>Remove a URI from the list of URIs.</summary>
+	/// <param name="toRemove">the URI to remove from this remote.</param>
+	/// <returns>true if the URI was added; false if it already exists.</returns>
 	public virtual bool RemoveURI(URIish toRemove) {
 		return uris.Remove(toRemove);
 	}
 
-	/*
-	 * Get all configured push-only URIs under this remote.
-	 *
-	 * @return the set of URIs known to this remote.
-	 */
+	/// <summary>Get all configured push-only URIs under this remote.</summary>
+	/// <value>the set of URIs known to this remote.</value>
 	public virtual List<URIish> PushURIs => Collections.UnmodifiableList<URIish>(pushURIs);
 
-	/*
-	 * Add a new push-only URI to the end of the list of URIs.
-	 *
-	 * @param toAdd
-	 *            the new URI to add to this remote.
-	 * @return true if the URI was added; false if it already exists.
-	 */
+	/// <summary>Add a new push-only URI to the end of the list of URIs.</summary>
+	/// <param name="toAdd">the new URI to add to this remote.</param>
+	/// <returns>true if the URI was added; false if it already exists.</returns>
 	public virtual bool AddPushURI(URIish toAdd) {
 		if (pushURIs.Contains(toAdd)) {
 			return false;
@@ -298,46 +272,28 @@ public class RemoteConfig {
 		return pushURIs.Add(toAdd);
 	}
 
-	/*
-	 * Remove a push-only URI from the list of URIs.
-	 *
-	 * @param toRemove
-	 *            the URI to remove from this remote.
-	 * @return true if the URI was added; false if it already exists.
-	 */
+	/// <summary>Remove a push-only URI from the list of URIs.</summary>
+	/// <param name="toRemove">the URI to remove from this remote.</param>
+	/// <returns>true if the URI was added; false if it already exists.</returns>
 	public virtual bool RemovePushURI(URIish toRemove) {
 		return pushURIs.Remove(toRemove);
 	}
 
-	/*
-	 * Remembered specifications for fetching from a repository.
-	 *
-	 * @return set of specs used by default when fetching.
-	 */
+	/// <summary>Remembered specifications for fetching from a repository.</summary>
+	/// <value>set of specs used by default when fetching.</value>
 	public virtual List<RefSpec> FetchRefSpecs {
 		get {
 			return Collections.UnmodifiableList<RefSpec>(fetch);
 		}
-		/*
-		 * Override existing fetch specifications with new ones.
-		 *
-		 * @param specs
-		 *            list of fetch specifications to set. List is copied, it can be
-		 *            modified after this call.
-		 */
 		set {
 			fetch.Clear();
 			fetch.AddAll(value);
 		}
 	}
 
-	/*
-	 * Add a new fetch RefSpec to this remote.
-	 *
-	 * @param s
-	 *            the new specification to add.
-	 * @return true if the specification was added; false if it already exists.
-	 */
+	/// <summary>Add a new fetch RefSpec to this remote.</summary>
+	/// <param name="s">the new specification to add.</param>
+	/// <returns>true if the specification was added; false if it already exists.</returns>
 	public virtual bool AddFetchRefSpec(RefSpec s) {
 		if (fetch.Contains(s)) {
 			return false;
@@ -345,46 +301,28 @@ public class RemoteConfig {
 		return fetch.Add(s);
 	}
 
-	/*
-	 * Remembered specifications for pushing to a repository.
-	 *
-	 * @return set of specs used by default when pushing.
-	 */
+	/// <summary>Remembered specifications for pushing to a repository.</summary>
+	/// <value>set of specs used by default when pushing.</value>
 	public virtual List<RefSpec> PushRefSpecs {
 		get {
 			return Collections.UnmodifiableList<RefSpec>(push);
 		}
-		/*
-		 * Override existing push specifications with new ones.
-		 *
-		 * @param specs
-		 *            list of push specifications to set. List is copied, it can be
-		 *            modified after this call.
-		 */
 		set {
 			push.Clear();
 			push.AddAll(value);
 		}
 	}
 
-	/*
-	 * Remove a fetch RefSpec from this remote.
-	 *
-	 * @param s
-	 *            the specification to remove.
-	 * @return true if the specification existed and was removed.
-	 */
+	/// <summary>Remove a fetch RefSpec from this remote.</summary>
+	/// <param name="s">the specification to remove.</param>
+	/// <returns>true if the specification existed and was removed.</returns>
 	public virtual bool RemoveFetchRefSpec(RefSpec s) {
 		return fetch.Remove(s);
 	}
 
-	/*
-	 * Add a new push RefSpec to this remote.
-	 *
-	 * @param s
-	 *            the new specification to add.
-	 * @return true if the specification was added; false if it already exists.
-	 */
+	/// <summary>Add a new push RefSpec to this remote.</summary>
+	/// <param name="s">the new specification to add.</param>
+	/// <returns>true if the specification was added; false if it already exists.</returns>
 	public virtual bool AddPushRefSpec(RefSpec s) {
 		if (push.Contains(s)) {
 			return false;
@@ -392,102 +330,73 @@ public class RemoteConfig {
 		return push.Add(s);
 	}
 
-	/*
-	 * Remove a push RefSpec from this remote.
-	 *
-	 * @param s
-	 *            the specification to remove.
-	 * @return true if the specification existed and was removed.
-	 */
+	/// <summary>Remove a push RefSpec from this remote.</summary>
+	/// <param name="s">the specification to remove.</param>
+	/// <returns>true if the specification existed and was removed.</returns>
 	public virtual bool RemovePushRefSpec(RefSpec s) {
 		return push.Remove(s);
 	}
 
-	/*
-	 * Override for the location of 'git-upload-pack' on the remote system.
-	 * <p>
-	 * This value is only useful for an SSH style connection, where Git is
-	 * asking the remote system to execute a program that provides the necessary
-	 * network protocol.
-	 *
-	 * @return location of 'git-upload-pack' on the remote system. If no
-	 *         location has been configured the default of 'git-upload-pack' is
-	 *         returned instead.
-	 */
+	/// <summary>Override for the location of 'git-upload-pack' on the remote system.</summary>
+	/// <value>
+	/// location of 'git-upload-pack' on the remote system. If no
+	///         location has been configured the default of 'git-upload-pack' is
+	///         returned instead.
+	/// </value>
+	/// <remarks>
+	/// This value is only useful for an SSH style connection, where Git is
+	/// asking the remote system to execute a program that provides the necessary
+	/// network protocol.
+	/// </remarks>
 	public virtual string UploadPack => uploadpack;
 
-	/*
-	 * Override for the location of 'git-receive-pack' on the remote system.
-	 * <p>
-	 * This value is only useful for an SSH style connection, where Git is
-	 * asking the remote system to execute a program that provides the necessary
-	 * network protocol.
-	 *
-	 * @return location of 'git-receive-pack' on the remote system. If no
-	 *         location has been configured the default of 'git-receive-pack' is
-	 *         returned instead.
-	 */
+	/// <summary>Override for the location of 'git-receive-pack' on the remote system.</summary>
+	/// <value>
+	/// location of 'git-receive-pack' on the remote system. If no
+	///         location has been configured the default of 'git-receive-pack' is
+	///         returned instead.
+	/// </value>
+	/// <remarks>
+	/// This value is only useful for an SSH style connection, where Git is
+	/// asking the remote system to execute a program that provides the necessary
+	/// network protocol.
+	/// </remarks>
 	public virtual string ReceivePack => receivepack;
 
-	/*
-	 * Get the description of how annotated tags should be treated during fetch.
-	 *
-	 * @return option indicating the behavior of annotated tags in fetch.
-	 */
+	/// <summary>Get the description of how annotated tags should be treated during fetch.</summary>
+	/// <value>option indicating the behavior of annotated tags in fetch.</value>
 	public virtual global::NGit.Transport.TagOpt TagOpt {
 		get {
 			return tagopt;
 		}
-		/*
-		 * Set the description of how annotated tags should be treated on fetch.
-		 *
-		 * @param option
-		 *            method to use when handling annotated tags.
-		 */
 		set {
 			tagopt = value != null ? value : global::NGit.Transport.TagOpt.AUTO_FOLLOW;
 		}
 	}
 
-	/*
-	 * Whether pushing to the remote automatically deletes remote refs which
-	 * don't exist on the source side.
-	 *
-	 * @return true if pushing to the remote automatically deletes remote refs
-	 *         which don't exist on the source side.
-	 */
+	/// <summary>
+	/// Whether pushing to the remote automatically deletes remote refs which
+	/// don't exist on the source side.
+	/// </summary>
+	/// <value>
+	/// true if pushing to the remote automatically deletes remote refs
+	///         which don't exist on the source side.
+	/// </value>
 	public virtual bool IsMirror {
 		get {
 			return mirror;
 		}
-		/*
-		 * Set the mirror flag to automatically delete remote refs.
-		 *
-		 * @param m
-		 *            true to automatically delete remote refs during push.
-		 */
 		set {
 			mirror = value;
 		}
 	}
 
-	/*
-	 * Get timeout (in seconds) before aborting an IO operation.
-	 *
-	 * @return timeout (in seconds) before aborting an IO operation.
-	 */
+	/// <summary>Get timeout (in seconds) before aborting an IO operation.</summary>
+	/// <value>timeout (in seconds) before aborting an IO operation.</value>
 	public virtual int Timeout {
 		get {
 			return timeout;
 		}
-		/*
-		 * Set the timeout before willing to abort an IO call.
-		 *
-		 * @param seconds
-		 *            number of seconds to wait (with no data transfer occurring)
-		 *            before aborting an IO read or write operation with this
-		 *            remote.  A timeout of 0 will block indefinitely.
-		 */
 		set {
 			timeout = value;
 		}

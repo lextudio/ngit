@@ -11,21 +11,15 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * A {@code PackLock} describes a {@code .keep} file that holds a pack in place.
- * If {@link PackParser#parse(org.eclipse.jgit.lib.ProgressMonitor)} creates
- * such a pack lock, it returns the lock so that it can be unlocked once the
- * pack doesn't need a {@code .keep} file anymore.
- *
- * @since 6.0
- */
+/// <summary>
+/// A <c>PackLock</c> describes a <c>.keep</c> file that holds a pack in place.
+/// If <see cref="PackParser.Parse"/> creates
+/// such a pack lock, it returns the lock so that it can be unlocked once the
+/// pack doesn't need a <c>.keep</c> file anymore.
+/// </summary>
 public interface PackLock {
-	/*
-	 * Remove the {@code .keep} file that holds a pack in place.
-	 *
-	 * @throws java.io.IOException
-	 *             if deletion of the {@code .keep} file failed
-	 */
+	/// <summary>Remove the <c>.keep</c> file that holds a pack in place.</summary>
+	/// <exception cref="System.IO.IOException">if deletion of the <c>.keep</c> file failed</exception>
 	void Unlock();
 }
 

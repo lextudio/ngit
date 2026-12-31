@@ -13,21 +13,14 @@ using Sharpen;
 using CommandFailedException = NGit.Errors.CommandFailedException;
 using Repository = NGit.Repository;
 
-/*
- * FS implementation for Cygwin on Windows
- *
- * @since 3.0
- */
+/// <summary>FS implementation for Cygwin on Windows</summary>
 public class FS_Win32_Cygwin : FS_Win32 {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(FS_Win32_Cygwin));
 
 	private static string cygpath;
 
-	/*
-	 * Whether cygwin is found
-	 *
-	 * @return true if cygwin is found
-	 */
+	/// <summary>Whether cygwin is found</summary>
+	/// <returns>true if cygwin is found</returns>
 	public static bool IsCygwin() {
 		string path = JavaSystem.GetProperty("java.library.path");
 		//$NON-NLS-1$
@@ -42,18 +35,12 @@ public class FS_Win32_Cygwin : FS_Win32 {
 		return cygpath != null;
 	}
 
-	/*
-	 * Constructor
-	 */
+	/// <summary>Constructor</summary>
 	public FS_Win32_Cygwin() {
 	}
 
-	/*
-	 * Constructor
-	 *
-	 * @param src
-	 *            instance whose attributes to copy
-	 */
+	/// <summary>Constructor</summary>
+	/// <param name="src">instance whose attributes to copy</param>
 	protected internal FS_Win32_Cygwin(FS src) : base(src) {
 	}
 

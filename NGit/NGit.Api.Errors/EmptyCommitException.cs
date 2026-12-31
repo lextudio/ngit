@@ -39,29 +39,16 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when a newly created commit does not contain any changes
- *
- * @since 5.0
- */
+/// <summary>Exception thrown when a newly created commit does not contain any changes</summary>
 public class EmptyCommitException : GitAPIException {
-	/*
-	 * Constructor for EmptyCommitException
-	 *
-	 * @param message
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable}
-	 */
+	/// <summary>Constructor for EmptyCommitException</summary>
+	/// <param name="message">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c></param>
 	public EmptyCommitException(string message, System.Exception cause) : base(message, cause) {
 	}
 
-	/*
-	 * Constructor for EmptyCommitException.
-	 *
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Constructor for EmptyCommitException.</summary>
+	/// <param name="message">error message</param>
 	public EmptyCommitException(string message) : base(message) {
 	}
 }

@@ -12,20 +12,12 @@ namespace NGit.Transport;
 using Sharpen;
 using Repository = NGit.Repository;
 
-/*
- * The nonce generator which was first introduced to git-core.
- *
- * @since 4.0
- */
+/// <summary>The nonce generator which was first introduced to git-core.</summary>
 public class HMACSHA1NonceGenerator : NonceGenerator {
 	private Mac mac;
 
-	/*
-	 * Constructor for HMACSHA1NonceGenerator.
-	 *
-	 * @param seed
-	 *            seed the generator
-	 */
+	/// <summary>Constructor for HMACSHA1NonceGenerator.</summary>
+	/// <param name="seed">seed the generator</param>
 	public HMACSHA1NonceGenerator(string seed) {
 		try {
 			byte[] keyBytes = seed.GetBytes(StandardCharsets.ISO_8859_1);

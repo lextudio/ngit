@@ -20,14 +20,13 @@ using ObjectId = NGit.ObjectId;
 using PersonIdent = NGit.PersonIdent;
 using Ref = NGit.Ref;
 
-/*
- * Writes a reftable formatted file.
- * <p>
- * A reftable can be written in a streaming fashion, provided the caller sorts
- * all references. A
- * {@link org.eclipse.jgit.internal.storage.reftable.ReftableWriter} is
- * single-use, and not thread-safe.
- */
+/// <summary>Writes a reftable formatted file.</summary>
+/// <remarks>
+/// A reftable can be written in a streaming fashion, provided the caller sorts
+/// all references. A
+/// <see cref="ReftableWriter"/> is
+/// single-use, and not thread-safe.
+/// </remarks>
 public class ReftableWriter {
 	private ReftableConfig config;
 
@@ -69,79 +68,65 @@ public class ReftableWriter {
 
 	private ReftableWriter.Stats stats;
 
-	/*
-	 * Initialize a writer with a default configuration.
-	 *
-	 * @param os
-	 *            output stream.
-	 */
+	/// <summary>Initialize a writer with a default configuration.</summary>
+	/// <param name="os">output stream.</param>
 	public ReftableWriter(OutputStream os) : this(new ReftableConfig(), os) {
 		lastRef = null;
 		lastLog = null;
 	}
 
-	/*
-	 * Initialize a writer with a configuration.
-	 *
-	 * @param cfg
-	 *            configuration for the writer
-	 * @param os
-	 *            output stream.
-	 */
+	/// <summary>Initialize a writer with a configuration.</summary>
+	/// <param name="cfg">configuration for the writer</param>
+	/// <param name="os">output stream.</param>
 	public ReftableWriter(ReftableConfig cfg, OutputStream os) {
 		config = cfg;
 		outputStream = os;
 	}
 
-	/*
-	 * Set configuration for the writer.
-	 *
-	 * @param cfg
-	 *            configuration for the writer.
-	 * @return {@code this}
-	 */
+	/// <summary>Set configuration for the writer.</summary>
+	/// <param name="cfg">configuration for the writer.</param>
+	/// <returns><c>this</c></returns>
 	public virtual ReftableWriter SetConfig(ReftableConfig cfg) {
 		this.config = cfg != null ? cfg : new ReftableConfig();
 		return this;
 	}
 
-	/*
-	 * Set the minimum update index for log entries that appear in this
-	 * reftable.
-	 *
-	 * @param min
-	 *            the minimum update index for log entries that appear in this
-	 *            reftable. This should be 1 higher than the prior reftable's
-	 *            {@code maxUpdateIndex} if this table will be used in a stack.
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Set the minimum update index for log entries that appear in this
+	/// reftable.
+	/// </summary>
+	/// <param name="min">
+	/// the minimum update index for log entries that appear in this
+	///            reftable. This should be 1 higher than the prior reftable's
+	///            <c>maxUpdateIndex</c> if this table will be used in a stack.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual ReftableWriter SetMinUpdateIndex(long min) {
 		minUpdateIndex = min;
 		return this;
 	}
 
-	/*
-	 * Set the maximum update index for log entries that appear in this
-	 * reftable.
-	 *
-	 * @param max
-	 *            the maximum update index for log entries that appear in this
-	 *            reftable. This should be at least 1 higher than the prior
-	 *            reftable's {@code maxUpdateIndex} if this table will be used
-	 *            in a stack.
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Set the maximum update index for log entries that appear in this
+	/// reftable.
+	/// </summary>
+	/// <param name="max">
+	/// the maximum update index for log entries that appear in this
+	///            reftable. This should be at least 1 higher than the prior
+	///            reftable's <c>maxUpdateIndex</c> if this table will be used
+	///            in a stack.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual ReftableWriter SetMaxUpdateIndex(long max) {
 		maxUpdateIndex = max;
 		return this;
 	}
 
-	/*
-	 * Begin writing the reftable. Should be called only once. Call this
-	 * if a stream was passed to the constructor.
-	 *
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Begin writing the reftable. Should be called only once. Call this
+	/// if a stream was passed to the constructor.
+	/// </summary>
+	/// <returns><c>this</c></returns>
 	public virtual ReftableWriter Begin() {
 		if (@out != null) {
 			throw new System.InvalidOperationException("begin() called twice.");
@@ -174,16 +159,13 @@ public class ReftableWriter {
 		return this;
 	}
 
-	/*
-	 * Sort a collection of references and write them to the reftable.
-	 * The input refs may not have duplicate names.
-	 *
-	 * @param refsToPack
-	 *            references to sort and write.
-	 * @return {@code this}
-	 * @throws java.io.IOException
-	 *             if reftable cannot be written.
-	 */
+	/// <summary>
+	/// Sort a collection of references and write them to the reftable.
+	/// The input refs may not have duplicate names.
+	/// </summary>
+	/// <param name="refsToPack">references to sort and write.</param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="System.IO.IOException">if reftable cannot be written.</exception>
 	public virtual ReftableWriter SortAndWriteRefs(Collection<Ref> refsToPack) {
 		Iterator<BlockWriter.RefEntry> itr = refsToPack.Stream().Map<BlockWriter.RefEntry>(new FunctionLambda<Ref, BlockWriter.RefEntry>((r) => new BlockWriter.RefEntry(r, maxUpdateIndex - minUpdateIndex))).Sorted(new ComparatorLambda<BlockWriter.RefEntry>((a0_, a1_) => BlockWriter.Entry.Compare(a0_, a1_))).Iterator();
 		BlockWriter.RefEntry last = null;
@@ -199,33 +181,22 @@ public class ReftableWriter {
 		return this;
 	}
 
-	/*
-	 * Write one reference to the reftable.
-	 * <p>
-	 * References must be passed in sorted order.
-	 *
-	 * @param ref
-	 *            the reference to store.
-	 * @throws java.io.IOException
-	 *             if reftable cannot be written.
-	 */
+	/// <summary>Write one reference to the reftable.</summary>
+	/// <param name="ref">the reference to store.</param>
+	/// <exception cref="System.IO.IOException">if reftable cannot be written.</exception>
+	/// <remarks>References must be passed in sorted order.</remarks>
 	public virtual void WriteRef(Ref @ref) {
 		WriteRef(@ref, maxUpdateIndex);
 	}
 
-	/*
-	 * Write one reference to the reftable.
-	 * <p>
-	 * References must be passed in sorted order.
-	 *
-	 * @param ref
-	 *            the reference to store.
-	 * @param updateIndex
-	 *            the updateIndex that modified this reference. Must be
-	 *            {@code >= minUpdateIndex} for this file.
-	 * @throws java.io.IOException
-	 *             if reftable cannot be written.
-	 */
+	/// <summary>Write one reference to the reftable.</summary>
+	/// <param name="ref">the reference to store.</param>
+	/// <param name="updateIndex">
+	/// the updateIndex that modified this reference. Must be
+	///            <c>&gt;= minUpdateIndex</c> for this file.
+	/// </param>
+	/// <exception cref="System.IO.IOException">if reftable cannot be written.</exception>
+	/// <remarks>References must be passed in sorted order.</remarks>
 	public virtual void WriteRef(Ref @ref, long updateIndex) {
 		if (updateIndex < minUpdateIndex) {
 			throw new System.ArgumentException();
@@ -262,32 +233,29 @@ public class ReftableWriter {
 		}
 	}
 
-	/*
-	 * Write one reflog entry to the reftable.
-	 * <p>
-	 * Reflog entries must be written in reference name and descending
-	 * {@code updateIndex} (highest first) order.
-	 *
-	 * @param ref
-	 *            name of the reference.
-	 * @param updateIndex
-	 *            identifier of the transaction that created the log record. The
-	 *            {@code updateIndex} must be unique within the scope of
-	 *            {@code ref}, and must be within the bounds defined by
-	 *            {@code minUpdateIndex <= updateIndex <= maxUpdateIndex}.
-	 * @param who
-	 *            committer of the reflog entry.
-	 * @param oldId
-	 *            prior id; pass {@link org.eclipse.jgit.lib.ObjectId#zeroId()}
-	 *            for creations.
-	 * @param newId
-	 *            new id; pass {@link org.eclipse.jgit.lib.ObjectId#zeroId()}
-	 *            for deletions.
-	 * @param message
-	 *            optional message (may be null).
-	 * @throws java.io.IOException
-	 *             if reftable cannot be written.
-	 */
+	/// <summary>Write one reflog entry to the reftable.</summary>
+	/// <param name="ref">name of the reference.</param>
+	/// <param name="updateIndex">
+	/// identifier of the transaction that created the log record. The
+	///            <c>updateIndex</c> must be unique within the scope of
+	///            <c>ref</c>, and must be within the bounds defined by
+	///            <c>minUpdateIndex &lt;= updateIndex &lt;= maxUpdateIndex</c>.
+	/// </param>
+	/// <param name="who">committer of the reflog entry.</param>
+	/// <param name="oldId">
+	/// prior id; pass <see cref="ObjectId.ZeroId"/>
+	///            for creations.
+	/// </param>
+	/// <param name="newId">
+	/// new id; pass <see cref="ObjectId.ZeroId"/>
+	///            for deletions.
+	/// </param>
+	/// <param name="message">optional message (may be null).</param>
+	/// <exception cref="System.IO.IOException">if reftable cannot be written.</exception>
+	/// <remarks>
+	/// Reflog entries must be written in reference name and descending
+	/// <c>updateIndex</c> (highest first) order.
+	/// </remarks>
 	public virtual void WriteLog(string @ref, long updateIndex, PersonIdent who, ObjectId oldId, ObjectId newId, string message) {
 		string msg = message != null ? message : "";
 		//$NON-NLS-1$
@@ -300,25 +268,20 @@ public class ReftableWriter {
 		logs.Write(entry);
 	}
 
-	/*
-	 * Record deletion of one reflog entry in this reftable.
-	 *
-	 * <p>
-	 * The deletion can shadow an entry stored in a lower table in the stack.
-	 * This is useful for {@code refs/stash} and dropping an entry from its
-	 * reflog.
-	 * <p>
-	 * Deletion must be properly interleaved in sorted updateIndex order with
-	 * any other logs written by
-	 * {@link #writeLog(String, long, PersonIdent, ObjectId, ObjectId, String)}.
-	 *
-	 * @param ref
-	 *            the ref to delete (hide) a reflog entry from.
-	 * @param updateIndex
-	 *            the update index that must be hidden.
-	 * @throws java.io.IOException
-	 *             if reftable cannot be written.
-	 */
+	/// <summary>Record deletion of one reflog entry in this reftable.</summary>
+	/// <param name="ref">the ref to delete (hide) a reflog entry from.</param>
+	/// <param name="updateIndex">the update index that must be hidden.</param>
+	/// <exception cref="System.IO.IOException">if reftable cannot be written.</exception>
+	/// <remarks>
+	/// <para>
+	/// The deletion can shadow an entry stored in a lower table in the stack.
+	/// This is useful for <c>refs/stash</c> and dropping an entry from its
+	/// reflog.
+	/// </para><para>
+	/// Deletion must be properly interleaved in sorted updateIndex order with
+	/// any other logs written by
+	/// <see cref="ReftableWriter.WriteLog"/>.</para>
+	/// </remarks>
 	public virtual void DeleteLog(string @ref, long updateIndex) {
 		BeginLog();
 		logs.Write(new BlockWriter.DeleteLogEntry(@ref, updateIndex));
@@ -334,16 +297,15 @@ public class ReftableWriter {
 		}
 	}
 
-	/*
-	 * Get an estimate of the current size in bytes of the reftable
-	 *
-	 * @return an estimate of the current size in bytes of the reftable, if it
-	 *         was finished right now. Estimate is only accurate if
-	 *         {@link org.eclipse.jgit.internal.storage.reftable.ReftableConfig#setIndexObjects(boolean)}
-	 *         is {@code false} and
-	 *         {@link org.eclipse.jgit.internal.storage.reftable.ReftableConfig#setMaxIndexLevels(int)}
-	 *         is {@code 1}.
-	 */
+	/// <summary>Get an estimate of the current size in bytes of the reftable</summary>
+	/// <returns>
+	/// an estimate of the current size in bytes of the reftable, if it
+	///         was finished right now. Estimate is only accurate if
+	///         <see cref="ReftableConfig.IsIndexObjects"/>
+	///         is <c>false</c> and
+	///         <see cref="ReftableConfig.MaxIndexLevels"/>
+	///         is <c>1</c>.
+	/// </returns>
 	public virtual long EstimateTotalBytes() {
 		long bytes = @out.Size();
 		if (bytes == 0) {
@@ -371,13 +333,9 @@ public class ReftableWriter {
 		return bytes;
 	}
 
-	/*
-	 * Finish writing the reftable by writing its trailer.
-	 *
-	 * @return {@code this}
-	 * @throws java.io.IOException
-	 *             if reftable cannot be written.
-	 */
+	/// <summary>Finish writing the reftable by writing its trailer.</summary>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="System.IO.IOException">if reftable cannot be written.</exception>
 	public virtual ReftableWriter Finish() {
 		FinishRefAndObjSections();
 		FinishLogSection();
@@ -470,16 +428,13 @@ public class ReftableWriter {
 		return s != null && s.idx != null ? s.idx.rootPosition : 0;
 	}
 
-	/*
-	 * Get statistics of the last written reftable.
-	 *
-	 * @return statistics of the last written reftable.
-	 */
+	/// <summary>Get statistics of the last written reftable.</summary>
+	/// <returns>statistics of the last written reftable.</returns>
 	public virtual ReftableWriter.Stats GetStats() {
 		return stats;
 	}
 
-	/* Statistics about a written reftable. */
+	/// <summary>Statistics about a written reftable.</summary>
 	public class Stats {
 		internal readonly int refBlockSize;
 
@@ -540,167 +495,117 @@ public class ReftableWriter {
 			objIndexLevels = objIdx != null ? objIdx.levels : 0;
 		}
 
-		/*
-		 * Get ref block size
-		 *
-		 * @return number of bytes in a ref block.
-		 */
+		/// <summary>Get ref block size</summary>
+		/// <returns>number of bytes in a ref block.</returns>
 		public virtual int RefBlockSize() {
 			return refBlockSize;
 		}
 
-		/*
-		 * Get log block size
-		 *
-		 * @return number of bytes to compress into a log block.
-		 */
+		/// <summary>Get log block size</summary>
+		/// <returns>number of bytes to compress into a log block.</returns>
 		public virtual int LogBlockSize() {
 			return logBlockSize;
 		}
 
-		/*
-		 * Get restart interval
-		 *
-		 * @return number of references between binary search markers.
-		 */
+		/// <summary>Get restart interval</summary>
+		/// <returns>number of references between binary search markers.</returns>
 		public virtual int RestartInterval() {
 			return restartInterval;
 		}
 
-		/*
-		 * Get smallest update index
-		 *
-		 * @return smallest update index contained in this reftable.
-		 */
+		/// <summary>Get smallest update index</summary>
+		/// <returns>smallest update index contained in this reftable.</returns>
 		public virtual long MinUpdateIndex() {
 			return minUpdateIndex;
 		}
 
-		/*
-		 * Get largest updated index
-		 *
-		 * @return largest update index contained in this reftable.
-		 */
+		/// <summary>Get largest updated index</summary>
+		/// <returns>largest update index contained in this reftable.</returns>
 		public virtual long MaxUpdateIndex() {
 			return maxUpdateIndex;
 		}
 
-		/*
-		 * Get number of refs
-		 *
-		 * @return total number of references in the reftable.
-		 */
+		/// <summary>Get number of refs</summary>
+		/// <returns>total number of references in the reftable.</returns>
 		public virtual long RefCount() {
 			return refCnt;
 		}
 
-		/*
-		 * Get number of unique objects
-		 *
-		 * @return number of unique objects in the reftable.
-		 */
+		/// <summary>Get number of unique objects</summary>
+		/// <returns>number of unique objects in the reftable.</returns>
 		public virtual long ObjCount() {
 			return objCnt;
 		}
 
-		/*
-		 * Get number of log records
-		 *
-		 * @return total number of log records in the reftable.
-		 */
+		/// <summary>Get number of log records</summary>
+		/// <returns>total number of log records in the reftable.</returns>
 		public virtual long LogCount() {
 			return logCnt;
 		}
 
-		/*
-		 * Get number of bytes for references
-		 *
-		 * @return number of bytes for references, including ref index.
-		 */
+		/// <summary>Get number of bytes for references</summary>
+		/// <returns>number of bytes for references, including ref index.</returns>
 		public virtual long RefBytes() {
 			return refBytes;
 		}
 
-		/*
-		 * Get number of bytes for objects
-		 *
-		 * @return number of bytes for objects, including object index.
-		 */
+		/// <summary>Get number of bytes for objects</summary>
+		/// <returns>number of bytes for objects, including object index.</returns>
 		public virtual long ObjBytes() {
 			return objBytes;
 		}
 
-		/*
-		 * Get number of bytes for log
-		 *
-		 * @return number of bytes for log, including log index.
-		 */
+		/// <summary>Get number of bytes for log</summary>
+		/// <returns>number of bytes for log, including log index.</returns>
 		public virtual long LogBytes() {
 			return logBytes;
 		}
 
-		/*
-		 * Get total number of bytes
-		 *
-		 * @return total number of bytes in the reftable.
-		 */
+		/// <summary>Get total number of bytes</summary>
+		/// <returns>total number of bytes in the reftable.</returns>
 		public virtual long TotalBytes() {
 			return totalBytes;
 		}
 
-		/*
-		 * Get number of padding bytes
-		 *
-		 * @return bytes of padding used to maintain block alignment.
-		 */
+		/// <summary>Get number of padding bytes</summary>
+		/// <returns>bytes of padding used to maintain block alignment.</returns>
 		public virtual long PaddingBytes() {
 			return paddingUsed;
 		}
 
-		/*
-		 * Get size of ref index
-		 *
-		 * @return number of bytes in the ref index; 0 if no index was used.
-		 */
+		/// <summary>Get size of ref index</summary>
+		/// <returns>number of bytes in the ref index; 0 if no index was used.</returns>
 		public virtual int RefIndexSize() {
 			return refIndexSize;
 		}
 
-		/*
-		 * Get number of ref index levels
-		 *
-		 * @return number of levels in the ref index.
-		 */
+		/// <summary>Get number of ref index levels</summary>
+		/// <returns>number of levels in the ref index.</returns>
 		public virtual int RefIndexLevels() {
 			return refIndexLevels;
 		}
 
-		/*
-		 * Get size of object index
-		 *
-		 * @return number of bytes in the object index; 0 if no index.
-		 */
+		/// <summary>Get size of object index</summary>
+		/// <returns>number of bytes in the object index; 0 if no index.</returns>
 		public virtual int ObjIndexSize() {
 			return objIndexSize;
 		}
 
-		/*
-		 * Get number of levels in object index
-		 *
-		 * @return number of levels in the object index.
-		 */
+		/// <summary>Get number of levels in object index</summary>
+		/// <returns>number of levels in the object index.</returns>
 		public virtual int ObjIndexLevels() {
 			return objIndexLevels;
 		}
 
-		/*
-		 * Get number of bytes required to uniquely identify all objects in the
-		 * reftable
-		 *
-		 * @return number of bytes required to uniquely identify all objects in
-		 *         the reftable. Unique abbreviations in hex would be
-		 *         {@code 2 * objIdLength()}.
-		 */
+		/// <summary>
+		/// Get number of bytes required to uniquely identify all objects in the
+		/// reftable
+		/// </summary>
+		/// <returns>
+		/// number of bytes required to uniquely identify all objects in
+		///         the reftable. Unique abbreviations in hex would be
+		///         <c>2 * objIdLength()</c>.
+		/// </returns>
 		public virtual int ObjIdLength() {
 			return objIdLen;
 		}

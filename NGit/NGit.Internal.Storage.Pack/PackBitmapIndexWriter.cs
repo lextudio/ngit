@@ -12,19 +12,14 @@ namespace NGit.Internal.Storage.Pack;
 using Sharpen;
 using PackBitmapIndexBuilder = NGit.Internal.Storage.File.PackBitmapIndexBuilder;
 
-/*
- * Represents a function that accepts a collection of bitmaps and write them
- * into storage.
- */
+/// <summary>
+/// Represents a function that accepts a collection of bitmaps and write them
+/// into storage.
+/// </summary>
 public interface PackBitmapIndexWriter {
-	/*
-	 * @param bitmaps
-	 *            list of bitmaps to be written to a bitmap index
-	 * @param packChecksum
-	 *            checksum of the pack that the bitmap index refers to
-	 * @throws IOException
-	 *             thrown in case of IO errors while writing the bitmap index
-	 */
+	/// <param name="bitmaps">list of bitmaps to be written to a bitmap index</param>
+	/// <param name="packChecksum">checksum of the pack that the bitmap index refers to</param>
+	/// <exception cref="System.IO.IOException">thrown in case of IO errors while writing the bitmap index</exception>
 	void Write(PackBitmapIndexBuilder bitmaps, byte[] packChecksum);
 }
 

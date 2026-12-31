@@ -19,22 +19,19 @@ using RevFlag = NGit.Revwalk.RevFlag;
 using RevSort = NGit.Revwalk.RevSort;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Checks the reachability using bitmaps.
- */
+/// <summary>Checks the reachability using bitmaps.</summary>
 public class BitmappedReachabilityChecker : ReachabilityChecker {
 	private readonly RevWalk walk;
 
-	/*
-	 * @param walk
-	 *            walk on the repository to get or create the bitmaps for the
-	 *            commits. It must have bitmaps.
-	 * @throws AssertionError
-	 *             runtime exception if walk is over a repository without
-	 *             bitmaps
-	 * @throws IOException
-	 *             if the index or the object reader cannot be opened.
-	 */
+	/// <param name="walk">
+	/// walk on the repository to get or create the bitmaps for the
+	///            commits. It must have bitmaps.
+	/// </param>
+	/// <exception cref="System.IO.IOException">if the index or the object reader cannot be opened.</exception>
+	/// <remarks>
+	/// Throws <c>AssertionError</c> runtime exception if walk is over a repository without
+	///             bitmaps
+	/// </remarks>
 	public BitmappedReachabilityChecker(RevWalk walk) {
 		this.walk = walk;
 		if (walk.ObjectReader.BitmapIndex == null) {
@@ -43,12 +40,11 @@ public class BitmappedReachabilityChecker : ReachabilityChecker {
 		}
 	}
 
-	/*
-	 * Check all targets are reachable from the starters.
-	 * <p>
-	 * In this implementation, it is recommended to put the most popular
-	 * starters (e.g. refs/heads tips) at the beginning.
-	 */
+	/// <summary>Check all targets are reachable from the starters.</summary>
+	/// <remarks>
+	/// In this implementation, it is recommended to put the most popular
+	/// starters (e.g. refs/heads tips) at the beginning.
+	/// </remarks>
 	public virtual Optional<RevCommit> AreAllReachable(Collection<RevCommit> targets, Stream<RevCommit> starters) {
 		List<RevCommit> remainingTargets = new ArrayList<RevCommit>(targets);
 		walk.Reset();
@@ -73,24 +69,20 @@ public class BitmappedReachabilityChecker : ReachabilityChecker {
 		return Optional.Of<RevCommit>(remainingTargets.Get(0));
 	}
 
-	/*
-	 * This filter emits commits that were not bitmap-reachable from anything
-	 * visited before. Or in other words, commits that add something (themselves
-	 * or their bitmap) to the "reached" bitmap.
-	 *
-	 * Current progress can be queried via {@link #isReachable(RevCommit)}.
-	 */
+	/// <summary>
+	/// This filter emits commits that were not bitmap-reachable from anything
+	/// visited before. Or in other words, commits that add something (themselves
+	/// or their bitmap) to the "reached" bitmap.
+	///
+	/// Current progress can be queried via <c>isReachable(RevCommit)</c>.
+	/// </summary>
 	internal class ReachedFilter : RevFilter {
 		internal readonly BitmapIndex repoBitmaps;
 
 		internal readonly BitmapIndex.BitmapBuilder reached;
 
-		/*
-		 * Create a filter that emits only previously unreachable commits.
-		 *
-		 * @param repoBitmaps
-		 *            bitmap index of the repo
-		 */
+		/// <summary>Create a filter that emits only previously unreachable commits.</summary>
+		/// <param name="repoBitmaps">bitmap index of the repo</param>
 		public ReachedFilter(BitmapIndex repoBitmaps) {
 			this.repoBitmaps = repoBitmaps;
 			this.reached = repoBitmaps.NewBitmapBuilder();

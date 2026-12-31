@@ -44,65 +44,47 @@ namespace NGit.Transport;
 using Sharpen;
 using FS = NGit.Util.FS;
 
-/*
- * NetRC file parser.
- *
- * @since 3.5
- */
+/// <summary>NetRC file parser.</summary>
 public class NetRC {
 	internal static readonly Pattern NETRC = Pattern.Compile("(\\S+)");
 
 	//$NON-NLS-1$
-	/*
-	 * 'default' netrc entry. This is the same as machine name except that
-	 * default matches any name. There can be only one default token, and it
-	 * must be after all machine tokens.
-	 */
+	/// <summary>
+	/// 'default' netrc entry. This is the same as machine name except that
+	/// default matches any name. There can be only one default token, and it
+	/// must be after all machine tokens.
+	/// </summary>
 	internal const string DEFAULT_ENTRY = "default";
 
 	//$NON-NLS-1$
-	/*
-	 * .netrc file entry
-	 */
+	/// <summary>.netrc file entry</summary>
 	public class NetRCEntry {
-		/*
-		 * login netrc entry
-		 */
+		/// <summary>login netrc entry</summary>
 		public string login;
 
-		/*
-		 * password netrc entry
-		 */
+		/// <summary>password netrc entry</summary>
 		public char[] password;
 
-		/*
-		 * machine netrc entry
-		 */
+		/// <summary>machine netrc entry</summary>
 		public string machine;
 
-		/*
-		 * account netrc entry
-		 */
+		/// <summary>account netrc entry</summary>
 		public string account;
 
-		/*
-		 * macdef netrc entry. Defines a macro. This token functions like the
-		 * ftp macdef command functions. A macro is defined with the specified
-		 * name; its contents begins with the next .netrc line and continues
-		 * until a null line (consecutive new-line characters) is encountered.
-		 * If a macro named init is defined, it is automatically executed as the
-		 * last step in the auto-login process.
-		 */
+		/// <summary>
+		/// macdef netrc entry. Defines a macro. This token functions like the
+		/// ftp macdef command functions. A macro is defined with the specified
+		/// name; its contents begins with the next .netrc line and continues
+		/// until a null line (consecutive new-line characters) is encountered.
+		/// If a macro named init is defined, it is automatically executed as the
+		/// last step in the auto-login process.
+		/// </summary>
 		public string macdef;
 
-		/*
-		 * macro script body of macdef entry.
-		 */
+		/// <summary>macro script body of macdef entry.</summary>
 		public string macbody;
 
-		/*
-		 * Default constructor
-		 */
+		/// <summary>Default constructor</summary>
 		public NetRCEntry() {
 		}
 
@@ -167,9 +149,7 @@ public class NetRC {
 		}
 	}
 
-	/*
-	 * <p>Constructor for NetRC.</p>
-	 */
+	/// <summary>Constructor for NetRC.</summary>
 	public NetRC() {
 		netrc = GetDefaultFile();
 		if (netrc != null) {
@@ -177,12 +157,8 @@ public class NetRC {
 		}
 	}
 
-	/*
-	 * <p>Constructor for NetRC.</p>
-	 *
-	 * @param netrc
-	 *            the .netrc file
-	 */
+	/// <summary>Constructor for NetRC.</summary>
+	/// <param name="netrc">the .netrc file</param>
 	public NetRC(File netrc) {
 		this.netrc = netrc;
 		Parse();
@@ -203,13 +179,9 @@ public class NetRC {
 		return null;
 	}
 
-	/*
-	 * Get entry by host name
-	 *
-	 * @param host
-	 *            the host name
-	 * @return entry associated with host name or null
-	 */
+	/// <summary>Get entry by host name</summary>
+	/// <param name="host">the host name</param>
+	/// <returns>entry associated with host name or null</returns>
 	public virtual NetRC.NetRCEntry GetEntry(string host) {
 		if (netrc == null) {
 			return null;
@@ -224,11 +196,8 @@ public class NetRC {
 		return entry;
 	}
 
-	/*
-	 * Get all entries collected from .netrc file
-	 *
-	 * @return all entries collected from .netrc file
-	 */
+	/// <summary>Get all entries collected from .netrc file</summary>
+	/// <value>all entries collected from .netrc file</value>
 	public virtual Collection<NetRC.NetRCEntry> Entries => hosts.Values();
 
 	private void Parse() {

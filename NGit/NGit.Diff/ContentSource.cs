@@ -11,6 +11,7 @@ namespace NGit.Diff;
 
 using Sharpen;
 using Constants = NGit.Constants;
+using FileTreeIterator = NGit.Treewalk.FileTreeIterator;
 using LargeObjectException = NGit.Errors.LargeObjectException;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
@@ -21,89 +22,71 @@ using PathFilter = NGit.Treewalk.Filter.PathFilter;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
-/*
- * Supplies the content of a file for
- * {@link org.eclipse.jgit.diff.DiffFormatter}.
- * <p>
- * A content source is not thread-safe. Sources may contain state, including
- * information about the last ObjectLoader they returned. Callers must be
- * careful to ensure there is no more than one ObjectLoader pending on any
- * source, at any time.
- */
+/// <summary>
+/// Supplies the content of a file for
+/// <see cref="DiffFormatter"/>.
+/// </summary>
+/// <remarks>
+/// A content source is not thread-safe. Sources may contain state, including
+/// information about the last ObjectLoader they returned. Callers must be
+/// careful to ensure there is no more than one ObjectLoader pending on any
+/// source, at any time.
+/// </remarks>
 public abstract class ContentSource {
-	/*
-	 * Construct a content source for an ObjectReader.
-	 *
-	 * @param reader
-	 *            the reader to obtain blobs from.
-	 * @return a source wrapping the reader.
-	 */
+	/// <summary>Construct a content source for an ObjectReader.</summary>
+	/// <param name="reader">the reader to obtain blobs from.</param>
+	/// <returns>a source wrapping the reader.</returns>
 	public static ContentSource Create(ObjectReader reader) {
 		return new ContentSource.ObjectReaderSource(reader);
 	}
 
-	/*
-	 * Construct a content source for a working directory.
-	 *
-	 * If the iterator is a {@link org.eclipse.jgit.treewalk.FileTreeIterator}
-	 * an optimized version is used that doesn't require seeking through a
-	 * TreeWalk.
-	 *
-	 * @param iterator
-	 *            the iterator to obtain source files through.
-	 * @return a content source wrapping the iterator.
-	 */
+	/// <summary>
+	/// Construct a content source for a working directory.
+	///
+	/// If the iterator is a <see cref="FileTreeIterator"/>
+	/// an optimized version is used that doesn't require seeking through a
+	/// TreeWalk.
+	/// </summary>
+	/// <param name="iterator">the iterator to obtain source files through.</param>
+	/// <returns>a content source wrapping the iterator.</returns>
 	public static ContentSource Create(WorkingTreeIterator iterator) {
 		return new ContentSource.WorkingTreeSource(iterator);
 	}
 
-	/*
-	 * Determine the size of the object.
-	 *
-	 * @param path
-	 *            the path of the file, relative to the root of the repository.
-	 * @param id
-	 *            blob id of the file, if known.
-	 * @return the size in bytes.
-	 * @throws java.io.IOException
-	 *             the file cannot be accessed.
-	 */
+	/// <summary>Determine the size of the object.</summary>
+	/// <param name="path">the path of the file, relative to the root of the repository.</param>
+	/// <param name="id">blob id of the file, if known.</param>
+	/// <returns>the size in bytes.</returns>
+	/// <exception cref="System.IO.IOException">the file cannot be accessed.</exception>
 	public abstract long Size(string path, ObjectId id);
 
-	/*
-	 * Open the object.
-	 *
-	 * @param path
-	 *            the path of the file, relative to the root of the repository.
-	 * @param id
-	 *            blob id of the file, if known.
-	 * @return a loader that can supply the content of the file. The loader must
-	 *         be used before another loader can be obtained from this same
-	 *         source.
-	 * @throws java.io.IOException
-	 *             the file cannot be accessed.
-	 */
+	/// <summary>Open the object.</summary>
+	/// <param name="path">the path of the file, relative to the root of the repository.</param>
+	/// <param name="id">blob id of the file, if known.</param>
+	/// <returns>
+	/// a loader that can supply the content of the file. The loader must
+	///         be used before another loader can be obtained from this same
+	///         source.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the file cannot be accessed.</exception>
 	public abstract ObjectLoader Open(string path, ObjectId id);
 
-	/*
-	 * Closes the used resources like ObjectReader, TreeWalk etc. Default
-	 * implementation does nothing.
-	 *
-	 * @since 6.2
-	 */
+	/// <summary>
+	/// Closes the used resources like ObjectReader, TreeWalk etc. Default
+	/// implementation does nothing.
+	/// </summary>
 	public virtual void Close() {
 		// Do nothing
 	}
 
-	/*
-	 * Checks if the source is from "working tree", so it can be accessed as a
-	 * file directly.
-	 *
-	 * @since 6.2
-	 *
-	 * @return true if working tree source and false otherwise (loader must be
-	 *         used)
-	 */
+	/// <summary>
+	/// Checks if the source is from "working tree", so it can be accessed as a
+	/// file directly.
+	/// </summary>
+	/// <value>
+	/// true if working tree source and false otherwise (loader must be
+	///         used)
+	/// </value>
 	public virtual bool IsWorkingTreeSource => false;
 
 	internal class ObjectReaderSource : ContentSource {
@@ -222,36 +205,25 @@ public abstract class ContentSource {
 		public override bool IsWorkingTreeSource => true;
 	}
 
-	/* A pair of sources to access the old and new sides of a DiffEntry. */
+	/// <summary>A pair of sources to access the old and new sides of a DiffEntry.</summary>
 	public sealed class Pair {
 		internal readonly ContentSource oldSource;
 
 		internal readonly ContentSource newSource;
 
-		/*
-		 * Construct a pair of sources.
-		 *
-		 * @param oldSource
-		 *            source to read the old side of a DiffEntry.
-		 * @param newSource
-		 *            source to read the new side of a DiffEntry.
-		 */
+		/// <summary>Construct a pair of sources.</summary>
+		/// <param name="oldSource">source to read the old side of a DiffEntry.</param>
+		/// <param name="newSource">source to read the new side of a DiffEntry.</param>
 		public Pair(ContentSource oldSource, ContentSource newSource) {
 			this.oldSource = oldSource;
 			this.newSource = newSource;
 		}
 
-		/*
-		 * Determine the size of the object.
-		 *
-		 * @param side
-		 *            which side of the entry to read (OLD or NEW).
-		 * @param ent
-		 *            the entry to examine.
-		 * @return the size in bytes.
-		 * @throws IOException
-		 *             the file cannot be accessed.
-		 */
+		/// <summary>Determine the size of the object.</summary>
+		/// <param name="side">which side of the entry to read (OLD or NEW).</param>
+		/// <param name="ent">the entry to examine.</param>
+		/// <returns>the size in bytes.</returns>
+		/// <exception cref="System.IO.IOException">the file cannot be accessed.</exception>
 		public long Size(DiffEntry.Side side, DiffEntry ent) {
 			switch (side.Ordinal()) {
 			case 0 /* OLD */:
@@ -263,19 +235,15 @@ public abstract class ContentSource {
 			}
 		}
 
-		/*
-		 * Open the object.
-		 *
-		 * @param side
-		 *            which side of the entry to read (OLD or NEW).
-		 * @param ent
-		 *            the entry to examine.
-		 * @return a loader that can supply the content of the file. The loader
-		 *         must be used before another loader can be obtained from this
-		 *         same source.
-		 * @throws IOException
-		 *             the file cannot be accessed.
-		 */
+		/// <summary>Open the object.</summary>
+		/// <param name="side">which side of the entry to read (OLD or NEW).</param>
+		/// <param name="ent">the entry to examine.</param>
+		/// <returns>
+		/// a loader that can supply the content of the file. The loader
+		///         must be used before another loader can be obtained from this
+		///         same source.
+		/// </returns>
+		/// <exception cref="System.IO.IOException">the file cannot be accessed.</exception>
 		public ObjectLoader Open(DiffEntry.Side side, DiffEntry ent) {
 			switch (side.Ordinal()) {
 			case 0 /* OLD */:
@@ -287,26 +255,15 @@ public abstract class ContentSource {
 			}
 		}
 
-		/*
-		 * Closes used resources.
-		 *
-		 * @since 6.2
-		 */
+		/// <summary>Closes used resources.</summary>
 		public void Close() {
 			oldSource.Close();
 			newSource.Close();
 		}
 
-		/*
-		 * Checks if source (side) is a "working tree".
-		 *
-		 * @since 6.2
-		 *
-		 * @param side
-		 *            which side of the entry to read (OLD or NEW).
-		 * @return is the source a "working tree"
-		 *
-		 */
+		/// <summary>Checks if source (side) is a "working tree".</summary>
+		/// <param name="side">which side of the entry to read (OLD or NEW).</param>
+		/// <returns>is the source a "working tree"</returns>
 		public bool IsWorkingTreeSource(DiffEntry.Side side) {
 			switch (side.Ordinal()) {
 			case 0 /* OLD */:

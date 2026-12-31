@@ -18,18 +18,11 @@ using ReflogEntry = NGit.ReflogEntry;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Command class to list the stashed commits in a repository.
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-stash.html"
- *      >Git documentation about Stash</a>
- */
+/// <summary>Command class to list the stashed commits in a repository.</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-stash.html"/>
 public class StashListCommand : GitCommand<Collection<RevCommit>> {
-	/*
-	 * Create a new stash list command
-	 *
-	 * @param repo a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Create a new stash list command</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	public StashListCommand(global::NGit.Repository repo) : base(repo) {
 	}
 

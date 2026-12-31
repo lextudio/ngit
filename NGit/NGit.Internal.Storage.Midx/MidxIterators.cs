@@ -14,66 +14,58 @@ using MutableObjectId = NGit.MutableObjectId;
 using PackIndex = NGit.Internal.Storage.File.PackIndex;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 
-/*
- * Helpers for midx iterators
- */
+/// <summary>Helpers for midx iterators</summary>
 public sealed class MidxIterators {
-	/*
-	 * Wrap a PackIndex iterator so it looks like a midx iterator with a fixed
-	 * packId
-	 *
-	 * @param packName
-	 *            pack name this iterator is going over
-	 * @param idx
-	 *            a PackIndex
-	 * @return a midx iterator that returns the objects of the pack index in the
-	 *         original iterator order
-	 */
+	/// <summary>
+	/// Wrap a PackIndex iterator so it looks like a midx iterator with a fixed
+	/// packId
+	/// </summary>
+	/// <param name="packName">pack name this iterator is going over</param>
+	/// <param name="idx">a PackIndex</param>
+	/// <returns>
+	/// a midx iterator that returns the objects of the pack index in the
+	///         original iterator order
+	/// </returns>
 	public static MultiPackIndex.MidxIterator FromPackIndexIterator(string packName, PackIndex idx) {
 		return new MidxIterators.MidxIteratorOverPackIndex(packName, idx);
 	}
 
-	/*
-	 * Wrap a SHA-1 sorted list of {@link PackedObjectInfo} so it looks like a
-	 * midx iterator with a fixed packId.
-	 *
-	 * @param packName
-	 *            pack name this iterator is going over
-	 * @param objects
-	 *            objects in the pack, sorted in SHA-1 order
-	 * @return a midx iterator that returns the objects in list order
-	 */
+	/// <summary>
+	/// Wrap a SHA-1 sorted list of <see cref="PackedObjectInfo"/> so it looks like a
+	/// midx iterator with a fixed packId.
+	/// </summary>
+	/// <param name="packName">pack name this iterator is going over</param>
+	/// <param name="objects">objects in the pack, sorted in SHA-1 order</param>
+	/// <returns>a midx iterator that returns the objects in list order</returns>
 	public static MultiPackIndex.MidxIterator FromObjectsToPack<T0_>(string packName, List<T0_> objects) where T0_ : PackedObjectInfo {
 		return new MidxIterators.MidxIteratorOverObjectsToPack(packName, Collections.ListOf<PackedObjectInfo>(objects));
 	}
 
-	/*
-	 * Merge results from multiple midx iterators.
-	 * <p>
-	 * This iterator can return duplicates (in ascending packId order). Wrap
-	 * with {@link #dedup(MidxIterator)} to remove duplicates.
-	 * <p>
-	 * This iterator shifts the pack ids in iterator order. If the first
-	 * iterator covers 3 packs, packIds of the second iterator are increased by
-	 * 3.
-	 *
-	 * @param iterators
-	 *            midx iterators to combine
-	 * @return a unique iterator that returns the union of the iterators in sha1
-	 *         order. The packIds of the entries are shi
-	 */
+	/// <summary>Merge results from multiple midx iterators.</summary>
+	/// <param name="iterators">midx iterators to combine</param>
+	/// <returns>
+	/// a unique iterator that returns the union of the iterators in sha1
+	///         order. The packIds of the entries are shi
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// This iterator can return duplicates (in ascending packId order). Wrap
+	/// with <see cref="MidxIterators.Dedup"/> to remove duplicates.
+	/// </para><para>
+	/// This iterator shifts the pack ids in iterator order. If the first
+	/// iterator covers 3 packs, packIds of the second iterator are increased by
+	/// 3.</para>
+	/// </remarks>
 	public static MultiPackIndex.MidxIterator Join(List<MultiPackIndex.MidxIterator> iterators) {
 		return new MidxIterators.JoinMidxIterator(iterators);
 	}
 
-	/*
-	 * Dedup consecutive duplicates from a midx iterator
-	 *
-	 * @param source
-	 *            a midx iterator emitting entries in sha1 order. In case of
-	 *            duplicates, the first one is returned and others skipped.
-	 * @return iterator without duplicates.
-	 */
+	/// <summary>Dedup consecutive duplicates from a midx iterator</summary>
+	/// <param name="source">
+	/// a midx iterator emitting entries in sha1 order. In case of
+	///            duplicates, the first one is returned and others skipped.
+	/// </param>
+	/// <returns>iterator without duplicates.</returns>
 	public static MultiPackIndex.MidxIterator Dedup(MultiPackIndex.MidxIterator source) {
 		return new MidxIterators.DedupMidxIterator(source);
 	}
@@ -81,9 +73,7 @@ public sealed class MidxIterators {
 	private MidxIterators() {
 	}
 
-	/*
-	 * Convert a PackIndex iterator into a MidxIterator
-	 */
+	/// <summary>Convert a PackIndex iterator into a MidxIterator</summary>
 	internal class MidxIteratorOverPackIndex : MultiPackIndex.MidxIterator {
 		internal readonly List<string> packNames;
 
@@ -141,9 +131,7 @@ public sealed class MidxIterators {
 		}
 	}
 
-	/*
-	 * Convert a SHA-1 sorted list of PackedObjectInfo into a MidxIterator
-	 */
+	/// <summary>Convert a SHA-1 sorted list of PackedObjectInfo into a MidxIterator</summary>
 	internal class MidxIteratorOverObjectsToPack : MultiPackIndex.MidxIterator {
 		internal readonly List<string> packNames;
 
@@ -276,13 +264,11 @@ public sealed class MidxIterators {
 
 		internal readonly MultiPackIndex.MutableEntry copy = new MultiPackIndex.MutableEntry();
 
-		/*
-		 * Iterator over sorted by sha1 entries that removes duplicates choosing
-		 * the first one found.
-		 *
-		 * @param src
-		 *            iterator in sha1 order
-		 */
+		/// <summary>
+		/// Iterator over sorted by sha1 entries that removes duplicates choosing
+		/// the first one found.
+		/// </summary>
+		/// <param name="src">iterator in sha1 order</param>
 		internal DedupMidxIterator(MultiPackIndex.MidxIterator src) {
 			this.src = src;
 			ReadNext();

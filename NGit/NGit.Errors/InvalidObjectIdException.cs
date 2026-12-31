@@ -14,27 +14,17 @@ namespace NGit.Errors;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Thrown when an invalid object id is passed in as an argument.
- */
+/// <summary>Thrown when an invalid object id is passed in as an argument.</summary>
 public class InvalidObjectIdException : System.ArgumentException {
-	/*
-	 * Create exception with bytes of the invalid object id.
-	 *
-	 * @param bytes containing the invalid id.
-	 * @param offset in the byte array where the error occurred.
-	 * @param length of the sequence of invalid bytes.
-	 */
+	/// <summary>Create exception with bytes of the invalid object id.</summary>
+	/// <param name="bytes">containing the invalid id.</param>
+	/// <param name="offset">in the byte array where the error occurred.</param>
+	/// <param name="length">of the sequence of invalid bytes.</param>
 	public InvalidObjectIdException(byte[] bytes, int offset, int length) : base(Msg(bytes, offset, length)) {
 	}
 
-	/*
-	 * Constructor for InvalidObjectIdException
-	 *
-	 * @param id
-	 *            the invalid id.
-	 * @since 4.1
-	 */
+	/// <summary>Constructor for InvalidObjectIdException</summary>
+	/// <param name="id">the invalid id.</param>
 	public InvalidObjectIdException(string id) : base(MessageFormat.Format(JGitText.Get().invalidId, id)) {
 	}
 

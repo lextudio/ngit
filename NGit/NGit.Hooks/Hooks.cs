@@ -14,130 +14,84 @@ using JGitText = NGit.Internal.JGitText;
 using LfsFactory = NGit.Util.LfsFactory;
 using Repository = NGit.Repository;
 
-/*
- * Factory class for instantiating supported hooks.
- *
- * @since 4.0
- */
+/// <summary>Factory class for instantiating supported hooks.</summary>
 public class Hooks {
-	/*
-	 * Create pre-commit hook for the given repository with the default error
-	 * stream
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @param outputStream
-	 *            The output stream, or {@code null} to use {@code System.out}
-	 * @return The pre-commit hook for the given repository.
-	 */
+	/// <summary>
+	/// Create pre-commit hook for the given repository with the default error
+	/// stream
+	/// </summary>
+	/// <param name="repo">a <see cref="Repository"/> object.</param>
+	/// <param name="outputStream">The output stream, or <c>null</c> to use <c>System.out</c></param>
+	/// <returns>The pre-commit hook for the given repository.</returns>
 	public static PreCommitHook PreCommit(Repository repo, PrintStream outputStream) {
 		return new PreCommitHook(repo, outputStream);
 	}
 
-	/*
-	 * Create pre-commit hook for the given repository
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @param outputStream
-	 *            The output stream, or {@code null} to use {@code System.out}
-	 * @param errorStream
-	 *            The error stream, or {@code null} to use {@code System.err}
-	 * @return The pre-commit hook for the given repository.
-	 * @since 5.6
-	 */
+	/// <summary>Create pre-commit hook for the given repository</summary>
+	/// <param name="repo">a <see cref="Repository"/> object.</param>
+	/// <param name="outputStream">The output stream, or <c>null</c> to use <c>System.out</c></param>
+	/// <param name="errorStream">The error stream, or <c>null</c> to use <c>System.err</c></param>
+	/// <returns>The pre-commit hook for the given repository.</returns>
 	public static PreCommitHook PreCommit(Repository repo, PrintStream outputStream, PrintStream errorStream) {
 		return new PreCommitHook(repo, outputStream, errorStream);
 	}
 
-	/*
-	 * Create post-commit hook for the given repository with the default error
-	 * stream
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @param outputStream
-	 *            The output stream, or {@code null} to use {@code System.out}
-	 * @return The post-commit hook for the given repository.
-	 * @since 4.5
-	 */
+	/// <summary>
+	/// Create post-commit hook for the given repository with the default error
+	/// stream
+	/// </summary>
+	/// <param name="repo">a <see cref="Repository"/> object.</param>
+	/// <param name="outputStream">The output stream, or <c>null</c> to use <c>System.out</c></param>
+	/// <returns>The post-commit hook for the given repository.</returns>
 	public static PostCommitHook PostCommit(Repository repo, PrintStream outputStream) {
 		return new PostCommitHook(repo, outputStream);
 	}
 
-	/*
-	 * Create post-commit hook for the given repository
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @param outputStream
-	 *            The output stream, or {@code null} to use {@code System.out}
-	 * @param errorStream
-	 *            The error stream, or {@code null} to use {@code System.err}
-	 * @return The pre-commit hook for the given repository.
-	 * @since 5.6
-	 */
+	/// <summary>Create post-commit hook for the given repository</summary>
+	/// <param name="repo">a <see cref="Repository"/> object.</param>
+	/// <param name="outputStream">The output stream, or <c>null</c> to use <c>System.out</c></param>
+	/// <param name="errorStream">The error stream, or <c>null</c> to use <c>System.err</c></param>
+	/// <returns>The pre-commit hook for the given repository.</returns>
 	public static PostCommitHook PostCommit(Repository repo, PrintStream outputStream, PrintStream errorStream) {
 		return new PostCommitHook(repo, outputStream, errorStream);
 	}
 
-	/*
-	 * Create prepare-commit-msg hook for the given repository
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @param outputStream
-	 *            The output stream, or {@code null} to use {@code System.out}
-	 * @param errorStream
-	 *            The error stream, or {@code null} to use {@code System.err}
-	 * @return The prepare-commit-msg hook for the given repository.
-	 * @since 8.1
-	 */
+	/// <summary>Create prepare-commit-msg hook for the given repository</summary>
+	/// <param name="repo">a <see cref="Repository"/> object.</param>
+	/// <param name="outputStream">The output stream, or <c>null</c> to use <c>System.out</c></param>
+	/// <param name="errorStream">The error stream, or <c>null</c> to use <c>System.err</c></param>
+	/// <returns>The prepare-commit-msg hook for the given repository.</returns>
 	public static PrepareCommitMsgHook PrepareCommitMsg(Repository repo, PrintStream outputStream, PrintStream errorStream) {
 		return new PrepareCommitMsgHook(repo, outputStream, errorStream);
 	}
 
-	/*
-	 * Create commit-msg hook for the given repository with the default error
-	 * stream
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @param outputStream
-	 *            The output stream, or {@code null} to use {@code System.out}
-	 * @return The commit-msg hook for the given repository.
-	 */
+	/// <summary>
+	/// Create commit-msg hook for the given repository with the default error
+	/// stream
+	/// </summary>
+	/// <param name="repo">a <see cref="Repository"/> object.</param>
+	/// <param name="outputStream">The output stream, or <c>null</c> to use <c>System.out</c></param>
+	/// <returns>The commit-msg hook for the given repository.</returns>
 	public static CommitMsgHook CommitMsg(Repository repo, PrintStream outputStream) {
 		return new CommitMsgHook(repo, outputStream);
 	}
 
-	/*
-	 * Create commit-msg hook for the given repository
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @param outputStream
-	 *            The output stream, or {@code null} to use {@code System.out}
-	 * @param errorStream
-	 *            The error stream, or {@code null} to use {@code System.err}
-	 * @return The pre-commit hook for the given repository.
-	 * @since 5.6
-	 */
+	/// <summary>Create commit-msg hook for the given repository</summary>
+	/// <param name="repo">a <see cref="Repository"/> object.</param>
+	/// <param name="outputStream">The output stream, or <c>null</c> to use <c>System.out</c></param>
+	/// <param name="errorStream">The error stream, or <c>null</c> to use <c>System.err</c></param>
+	/// <returns>The pre-commit hook for the given repository.</returns>
 	public static CommitMsgHook CommitMsg(Repository repo, PrintStream outputStream, PrintStream errorStream) {
 		return new CommitMsgHook(repo, outputStream, errorStream);
 	}
 
-	/*
-	 * Create pre-push hook for the given repository with the default error
-	 * stream
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @param outputStream
-	 *            The output stream, or {@code null} to use {@code System.out}
-	 * @return The pre-push hook for the given repository.
-	 * @since 4.2
-	 */
+	/// <summary>
+	/// Create pre-push hook for the given repository with the default error
+	/// stream
+	/// </summary>
+	/// <param name="repo">a <see cref="Repository"/> object.</param>
+	/// <param name="outputStream">The output stream, or <c>null</c> to use <c>System.out</c></param>
+	/// <returns>The pre-push hook for the given repository.</returns>
 	public static PrePushHook PrePush(Repository repo, PrintStream outputStream) {
 		if (LfsFactory.GetInstance().IsAvailable) {
 			PrePushHook hook = LfsFactory.GetInstance().GetPrePushHook(repo, outputStream);
@@ -155,18 +109,11 @@ public class Hooks {
 		return new PrePushHook(repo, outputStream);
 	}
 
-	/*
-	 * Create pre-push hook for the given repository
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @param outputStream
-	 *            The output stream, or {@code null} to use {@code System.out}
-	 * @param errorStream
-	 *            The error stream, or {@code null} to use {@code System.err}
-	 * @return The pre-push hook for the given repository.
-	 * @since 5.6
-	 */
+	/// <summary>Create pre-push hook for the given repository</summary>
+	/// <param name="repo">a <see cref="Repository"/> object.</param>
+	/// <param name="outputStream">The output stream, or <c>null</c> to use <c>System.out</c></param>
+	/// <param name="errorStream">The error stream, or <c>null</c> to use <c>System.err</c></param>
+	/// <returns>The pre-push hook for the given repository.</returns>
 	public static PrePushHook PrePush(Repository repo, PrintStream outputStream, PrintStream errorStream) {
 		if (LfsFactory.GetInstance().IsAvailable) {
 			PrePushHook hook = LfsFactory.GetInstance().GetPrePushHook(repo, outputStream, errorStream);
@@ -184,18 +131,11 @@ public class Hooks {
 		return new PrePushHook(repo, outputStream, errorStream);
 	}
 
-	/*
-	 * Create post-receive hook for the given repository
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @param outputStream
-	 *            The output stream, or {@code null} to use {@code System.out}
-	 * @param errorStream
-	 *            The error stream, or {@code null} to use {@code System.err}
-	 * @return The post-receive hook for the given repository.
-	 * @since 8.0
-	 */
+	/// <summary>Create post-receive hook for the given repository</summary>
+	/// <param name="repo">a <see cref="Repository"/> object.</param>
+	/// <param name="outputStream">The output stream, or <c>null</c> to use <c>System.out</c></param>
+	/// <param name="errorStream">The error stream, or <c>null</c> to use <c>System.err</c></param>
+	/// <returns>The post-receive hook for the given repository.</returns>
 	public static PostReceiveHook PostReceive(Repository repo, PrintStream outputStream, PrintStream errorStream) {
 		return new PostReceiveHook(repo, outputStream, errorStream);
 	}

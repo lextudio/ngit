@@ -12,37 +12,29 @@ namespace NGit.Notes;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * This exception will be thrown from the
- * {@link org.eclipse.jgit.notes.NoteMerger} when a conflict on Notes content is
- * found during merge.
- */
+/// <summary>
+/// This exception will be thrown from the
+/// <see cref="NoteMerger"/> when a conflict on Notes content is
+/// found during merge.
+/// </summary>
 public class NotesMergeConflictException : System.IO.IOException {
-	/*
-	 * Construct a NotesMergeConflictException for the specified base, ours and
-	 * theirs note versions.
-	 *
-	 * @param base
-	 *            note version
-	 * @param ours
-	 *            note version
-	 * @param theirs
-	 *            note version
-	 */
+	/// <summary>
+	/// Construct a NotesMergeConflictException for the specified base, ours and
+	/// theirs note versions.
+	/// </summary>
+	/// <param name="base">note version</param>
+	/// <param name="ours">note version</param>
+	/// <param name="theirs">note version</param>
 	public NotesMergeConflictException(Note @base, Note ours, Note theirs) : base(MessageFormat.Format(JGitText.Get().mergeConflictOnNotes, NoteOn(@base, ours, theirs), NoteData(@base), NoteData(ours), NoteData(theirs))) {
 	}
 
-	/*
-	 * Constructs a NotesMergeConflictException for the specified base, ours and
-	 * theirs versions of the root note tree.
-	 *
-	 * @param base
-	 *            version of the root note tree
-	 * @param ours
-	 *            version of the root note tree
-	 * @param theirs
-	 *            version of the root note tree
-	 */
+	/// <summary>
+	/// Constructs a NotesMergeConflictException for the specified base, ours and
+	/// theirs versions of the root note tree.
+	/// </summary>
+	/// <param name="base">version of the root note tree</param>
+	/// <param name="ours">version of the root note tree</param>
+	/// <param name="theirs">version of the root note tree</param>
 	public NotesMergeConflictException(NonNoteEntry @base, NonNoteEntry ours, NonNoteEntry theirs) : base(MessageFormat.Format(JGitText.Get().mergeConflictOnNonNoteEntries, Name(@base), Name(ours), Name(theirs))) {
 	}
 

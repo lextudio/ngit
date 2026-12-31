@@ -12,44 +12,25 @@ namespace NGit.Transport;
 using Sharpen;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 
-/*
- * Exception handler for processing {@link ReceiveCommand}.
- *
- * @since 5.7
- */
+/// <summary>Exception handler for processing <see cref="ReceiveCommand"/>.</summary>
 public interface ReceiveCommandErrorHandler {
-	/*
-	 * Handle an exception thrown while validating the new commit ID.
-	 *
-	 * @param cmd
-	 *            offending command
-	 * @param e
-	 *            exception thrown
-	 */
+	/// <summary>Handle an exception thrown while validating the new commit ID.</summary>
+	/// <param name="cmd">offending command</param>
+	/// <param name="e">exception thrown</param>
 	void HandleNewIdValidationException(ReceiveCommand cmd, System.IO.IOException e) {
 		cmd.SetResult(ReceiveCommand.Result.REJECTED_MISSING_OBJECT, cmd.NewId.Name());
 	}
 
-	/*
-	 * Handle an exception thrown while validating the old commit ID.
-	 *
-	 * @param cmd
-	 *            offending command
-	 * @param e
-	 *            exception thrown
-	 */
+	/// <summary>Handle an exception thrown while validating the old commit ID.</summary>
+	/// <param name="cmd">offending command</param>
+	/// <param name="e">exception thrown</param>
 	void HandleOldIdValidationException(ReceiveCommand cmd, System.IO.IOException e) {
 		cmd.SetResult(ReceiveCommand.Result.REJECTED_MISSING_OBJECT, cmd.OldId.Name());
 	}
 
-	/*
-	 * Handle an exception thrown while checking if the update is fast-forward.
-	 *
-	 * @param cmd
-	 *            offending command
-	 * @param e
-	 *            exception thrown
-	 */
+	/// <summary>Handle an exception thrown while checking if the update is fast-forward.</summary>
+	/// <param name="cmd">offending command</param>
+	/// <param name="e">exception thrown</param>
 	void HandleFastForwardCheckException(ReceiveCommand cmd, System.IO.IOException e) {
 		if (e is MissingObjectException) {
 			cmd.SetResult(ReceiveCommand.Result.REJECTED_MISSING_OBJECT, e.Message);
@@ -59,14 +40,9 @@ public interface ReceiveCommandErrorHandler {
 		}
 	}
 
-	/*
-	 * Handle an exception thrown while checking if the update is fast-forward.
-	 *
-	 * @param cmds
-	 *            commands being processed
-	 * @param e
-	 *            exception thrown
-	 */
+	/// <summary>Handle an exception thrown while checking if the update is fast-forward.</summary>
+	/// <param name="cmds">commands being processed</param>
+	/// <param name="e">exception thrown</param>
 	void HandleBatchRefUpdateException(List<ReceiveCommand> cmds, System.IO.IOException e) {
 		foreach (ReceiveCommand cmd in cmds) {
 			if (cmd.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED) {

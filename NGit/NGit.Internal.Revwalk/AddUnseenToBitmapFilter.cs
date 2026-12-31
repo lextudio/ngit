@@ -17,32 +17,33 @@ using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using RevFlag = NGit.Revwalk.RevFlag;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * A RevFilter that adds the visited commits to {@code bitmap} as a side
- * effect.
- * <p>
- * When the walk hits a commit that is part of {@code bitmap}'s
- * BitmapIndex, that entire bitmap is ORed into {@code bitmap} and the
- * commit and its parents are marked as SEEN so that the walk does not
- * have to visit its ancestors.  This ensures the walk is very short if
- * there is good bitmap coverage.
- * <p>
- * Commits named in {@code seen} are considered already seen.  If one is
- * encountered, that commit and its parents will be marked with the SEEN
- * flag to prevent the walk from visiting its ancestors.
- */
+/// <summary>
+/// A RevFilter that adds the visited commits to <c>bitmap</c> as a side
+/// effect.
+/// </summary>
+/// <remarks>
+/// <para>
+/// When the walk hits a commit that is part of <c>bitmap</c>'s
+/// BitmapIndex, that entire bitmap is ORed into <c>bitmap</c> and the
+/// commit and its parents are marked as SEEN so that the walk does not
+/// have to visit its ancestors.  This ensures the walk is very short if
+/// there is good bitmap coverage.
+/// </para><para>
+/// Commits named in <c>seen</c> are considered already seen.  If one is
+/// encountered, that commit and its parents will be marked with the SEEN
+/// flag to prevent the walk from visiting its ancestors.</para>
+/// </remarks>
 public class AddUnseenToBitmapFilter : RevFilter {
 	private readonly BitmapIndex.BitmapBuilder seen;
 
 	private readonly BitmapIndex.BitmapBuilder bitmap;
 
-	/*
-	 * Create a filter that adds visited commits to the given bitmap, but does not walk
-	 * through the objects in {@code seen}.
-	 *
-	 * @param seen objects that are already seen
-	 * @param bitmap bitmap to write visited commits to
-	 */
+	/// <summary>
+	/// Create a filter that adds visited commits to the given bitmap, but does not walk
+	/// through the objects in <c>seen</c>.
+	/// </summary>
+	/// <param name="seen">objects that are already seen</param>
+	/// <param name="bitmap">bitmap to write visited commits to</param>
 	public AddUnseenToBitmapFilter(BitmapIndex.BitmapBuilder seen, BitmapIndex.BitmapBuilder bitmap) {
 		this.seen = seen;
 		this.bitmap = bitmap;

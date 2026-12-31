@@ -15,10 +15,10 @@ using ModifiableFileWatcher = SshdSharp.Common.Util.Io.ModifiableFileWatcher;
 using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using PublicKeyEntry = SshdSharp.Common.Config.Keys.PublicKeyEntry;
 
-/*
- * An implementation of an OpenSSH key revocation list (KRL), either a binary
- * KRL or a simple list of public keys.
- */
+/// <summary>
+/// An implementation of an OpenSSH key revocation list (KRL), either a binary
+/// KRL or a simple list of public keys.
+/// </summary>
 internal class OpenSshKrl : ModifiableFileWatcher {
 	internal sealed class State {
 		internal readonly Set<string> keys;
@@ -30,12 +30,12 @@ internal class OpenSshKrl : ModifiableFileWatcher {
 			this.krl = krl;
 		}
 
-		/* @return keys */
+		/// <returns>keys</returns>
 		public Set<string> Keys() {
 			return keys;
 		}
 
-		/* @return krl */
+		/// <returns>krl</returns>
 		public OpenSshBinaryKrl Krl() {
 			return krl;
 		}

@@ -22,49 +22,38 @@ using LfsConnectionFactory = NGit.Lfs.Internal.LfsConnectionFactory;
 using LfsText = NGit.Lfs.Internal.LfsText;
 using Repository = NGit.Repository;
 
-/*
- * Built-in LFS smudge filter
- *
- * When content is read from git's object-database and written to the filesystem
- * and this filter is configured for that content, then this filter will replace
- * the content of LFS pointer files with the original content. This happens e.g.
- * when a checkout needs to update a working tree file which is under LFS
- * control.
- *
- * @since 4.6
- */
+/// <summary>
+/// Built-in LFS smudge filter
+///
+/// When content is read from git's object-database and written to the filesystem
+/// and this filter is configured for that content, then this filter will replace
+/// the content of LFS pointer files with the original content. This happens e.g.
+/// when a checkout needs to update a working tree file which is under LFS
+/// control.
+/// </summary>
 public class SmudgeFilter : FilterCommand {
-	/*
-	 * Max number of bytes to copy in a single {@link #run()} call.
-	 */
+	/// <summary>Max number of bytes to copy in a single <see cref="SmudgeFilter.Run"/> call.</summary>
 	private const int MAX_COPY_BYTES = 1024 * 1024 * 256;
 
-	/*
-	 * The factory is responsible for creating instances of
-	 * {@link org.eclipse.jgit.lfs.SmudgeFilter}
-	 */
+	/// <summary>
+	/// The factory is responsible for creating instances of
+	/// <see cref="SmudgeFilter"/>
+	/// </summary>
 	public static readonly FilterCommandFactory FACTORY = new FilterCommandFactoryLambda((a0_, a1_, a2_) => new SmudgeFilter(a0_, a1_, a2_));
 
-	/*
-	 * Register this filter in JGit
-	 */
+	/// <summary>Register this filter in JGit</summary>
 	internal static void Register() {
 		FilterCommandRegistry.Register(Constants.BUILTIN_FILTER_PREFIX + global::NGit.Lfs.Lib.Constants.ATTR_FILTER_DRIVER_PREFIX + Constants.ATTR_FILTER_TYPE_SMUDGE, FACTORY);
 	}
 
-	/*
-	 * Constructor for SmudgeFilter.
-	 *
-	 * @param db
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @param in
-	 *            a {@link java.io.InputStream} object. The stream is closed in
-	 *            any case.
-	 * @param out
-	 *            a {@link java.io.OutputStream} object.
-	 * @throws java.io.IOException
-	 *             in case of an error
-	 */
+	/// <summary>Constructor for SmudgeFilter.</summary>
+	/// <param name="db">a <see cref="Repository"/> object.</param>
+	/// <param name="in">
+	/// a <c>java.io.InputStream</c> object. The stream is closed in
+	///            any case.
+	/// </param>
+	/// <param name="out">a <c>java.io.OutputStream</c> object.</param>
+	/// <exception cref="System.IO.IOException">in case of an error</exception>
 	public SmudgeFilter(Repository db, InputStream @in, OutputStream @out) : this(@in.MarkSupported() ? @in : new BufferedInputStream(@in), @out, db) {
 	}
 
@@ -94,20 +83,12 @@ public class SmudgeFilter : FilterCommand {
 		}
 	}
 
-	/*
-	 * Download content which is hosted on a LFS server
-	 *
-	 * @param lfs
-	 *            local {@link Lfs} storage.
-	 * @param db
-	 *            the repository to work with
-	 * @param res
-	 *            the objects to download
-	 * @return the paths of all mediafiles which have been downloaded
-	 * @throws IOException
-	 *             if an IO error occurred
-	 * @since 4.11
-	 */
+	/// <summary>Download content which is hosted on a LFS server</summary>
+	/// <param name="lfs">local <see cref="Lfs"/> storage.</param>
+	/// <param name="db">the repository to work with</param>
+	/// <param name="res">the objects to download</param>
+	/// <returns>the paths of all mediafiles which have been downloaded</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static Collection<Path> DownloadLfsResource(Lfs lfs, Repository db, params LfsPointer[] res) {
 		Collection<Path> downloadedPaths = new ArrayList<Path>();
 		Map<string, LfsPointer> oidStr2ptr = new HashMap<string, LfsPointer>();

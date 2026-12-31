@@ -19,26 +19,24 @@ using SshConstants = NGit.Transport.SshConstants;
 using URIish = NGit.Transport.URIish;
 using UserInteraction = SshdSharp.Client.Auth.Keyboard.UserInteraction;
 
-/*
- * A {@link UserInteraction} callback implementation based on a
- * {@link CredentialsProvider}.
- */
+/// <summary>
+/// A <see cref="UserInteraction"/> callback implementation based on a
+/// <see cref="CredentialsProvider"/>.
+/// </summary>
 public class JGitUserInteraction : UserInteraction {
 	private readonly CredentialsProvider provider;
 
-	/*
-	 * We need to reset the JGit credentials provider if we have repeated
-	 * attempts.
-	 */
+	/// <summary>
+	/// We need to reset the JGit credentials provider if we have repeated
+	/// attempts.
+	/// </summary>
 	private readonly Map<Session, SessionListener> ongoing = new ConcurrentHashMap<Session, SessionListener>();
 
-	/*
-	 * Creates a new {@link JGitUserInteraction} for interactive password input
-	 * based on the given {@link CredentialsProvider}.
-	 *
-	 * @param provider
-	 *            to use
-	 */
+	/// <summary>
+	/// Creates a new <see cref="JGitUserInteraction"/> for interactive password input
+	/// based on the given <see cref="CredentialsProvider"/>.
+	/// </summary>
+	/// <param name="provider">to use</param>
 	public JGitUserInteraction(CredentialsProvider provider) {
 		this.provider = provider;
 	}
@@ -127,25 +125,20 @@ public class JGitUserInteraction : UserInteraction {
 		return null;
 	}
 
-	/*
-	 * Creates a {@link URIish} from the given remote address and user name.
-	 *
-	 * @param userName
-	 *            for the uri
-	 * @param remote
-	 *            address of the remote host
-	 * @return the uri, with {@link SshConstants#SSH_SCHEME} as scheme
-	 */
+	/// <summary>Creates a <see cref="URIish"/> from the given remote address and user name.</summary>
+	/// <param name="userName">for the uri</param>
+	/// <param name="remote">address of the remote host</param>
+	/// <returns>the uri, with <see cref="SshConstants.SSH_SCHEME"/> as scheme</returns>
 	public static URIish ToURI(string userName, InetSocketAddress remote) {
 		string host = remote.GetHostString();
 		int port = remote.GetPort();
 		return (new URIish()).SetScheme(SshConstants.SSH_SCHEME).SetHost(host).SetPort(port).SetUser(userName);
 	}
 
-	/*
-	 * A {@link SessionListener} that removes itself from the session when
-	 * authentication is done or the session is closed.
-	 */
+	/// <summary>
+	/// A <see cref="SessionListener"/> that removes itself from the session when
+	/// authentication is done or the session is closed.
+	/// </summary>
 	internal class SessionAuthMarker : SessionListener {
 		internal readonly Map<Session, SessionListener> registered;
 

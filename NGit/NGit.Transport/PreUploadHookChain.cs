@@ -12,23 +12,20 @@ namespace NGit.Transport;
 using Sharpen;
 using ObjectId = NGit.ObjectId;
 
-/*
- * {@link org.eclipse.jgit.transport.PreUploadHook} that delegates to a list of
- * other hooks.
- * <p>
- * Hooks are run in the order passed to the constructor. If running a method on
- * one hook throws an exception, execution of remaining hook methods is aborted.
- */
+/// <summary>
+/// <see cref="PreUploadHook"/> that delegates to a list of
+/// other hooks.
+/// </summary>
+/// <remarks>
+/// Hooks are run in the order passed to the constructor. If running a method on
+/// one hook throws an exception, execution of remaining hook methods is aborted.
+/// </remarks>
 public class PreUploadHookChain : PreUploadHook {
 	private readonly List<PreUploadHook> hooks;
 
-	/*
-	 * Create a new hook chaining the given hooks together.
-	 *
-	 * @param hooks
-	 *            hooks to execute, in order.
-	 * @return a new hook chain of the given hooks.
-	 */
+	/// <summary>Create a new hook chaining the given hooks together.</summary>
+	/// <param name="hooks">hooks to execute, in order.</param>
+	/// <returns>a new hook chain of the given hooks.</returns>
 	public static PreUploadHook NewChain(List<PreUploadHook> hooks) {
 		List<PreUploadHook> newHooks = hooks.Stream().Filter(new PredicateLambda<PreUploadHook>((hook) => !hook.Equals(PreUploadHook.NULL))).Collect<List<PreUploadHook>, object>(Collectors.ToList<PreUploadHook>());
 		if (newHooks.IsEmpty()) {

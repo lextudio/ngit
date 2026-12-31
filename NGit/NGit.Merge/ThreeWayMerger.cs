@@ -14,62 +14,43 @@ using Sharpen;
 using AbstractTreeIterator = NGit.Treewalk.AbstractTreeIterator;
 using AnyObjectId = NGit.AnyObjectId;
 using EmptyTreeIterator = NGit.Treewalk.EmptyTreeIterator;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevTree = NGit.Revwalk.RevTree;
 
-/*
- * A merge of 2 trees, using a common base ancestor tree.
- */
+/// <summary>A merge of 2 trees, using a common base ancestor tree.</summary>
 public abstract class ThreeWayMerger : Merger {
 	private RevTree baseTree;
 
 	private ObjectId baseCommitId;
 
-	/*
-	 * Create a new merge instance for a repository.
-	 *
-	 * @param local
-	 *            the repository this merger will read and write data on.
-	 */
+	/// <summary>Create a new merge instance for a repository.</summary>
+	/// <param name="local">the repository this merger will read and write data on.</param>
 	protected internal ThreeWayMerger(global::NGit.Repository local) : base(local) {
 	}
 
-	/*
-	 * Create a new merge instance for a repository.
-	 *
-	 * @param local
-	 *            the repository this merger will read and write data on.
-	 * @param inCore
-	 *            perform the merge in core with no working folder involved
-	 */
+	/// <summary>Create a new merge instance for a repository.</summary>
+	/// <param name="local">the repository this merger will read and write data on.</param>
+	/// <param name="inCore">perform the merge in core with no working folder involved</param>
 	protected internal ThreeWayMerger(global::NGit.Repository local, bool inCore) : this(local) {
 	}
 
-	/*
-	 * Create a new in-core merge instance from an inserter.
-	 *
-	 * @param inserter
-	 *            the inserter to write objects to.
-	 * @since 4.8
-	 */
+	/// <summary>Create a new in-core merge instance from an inserter.</summary>
+	/// <param name="inserter">the inserter to write objects to.</param>
 	protected internal ThreeWayMerger(global::NGit.ObjectInserter inserter) : base(inserter) {
 	}
 
-	/*
-	 * Set the common ancestor tree.
-	 *
-	 * @param id
-	 *            common base treeish; null to automatically compute the common
-	 *            base from the input commits during
-	 *            {@link #merge(AnyObjectId...)}.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             the object is not a treeish.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the object does not exist.
-	 * @throws java.io.IOException
-	 *             the object could not be read.
-	 */
+	/// <summary>Set the common ancestor tree.</summary>
+	/// <param name="id">
+	/// common base treeish; null to automatically compute the common
+	///            base from the input commits during
+	///            <see cref="ThreeWayMerger.Merge"/>.
+	/// </param>
+	/// <exception cref="IncorrectObjectTypeException">the object is not a treeish.</exception>
+	/// <exception cref="MissingObjectException">the object does not exist.</exception>
+	/// <exception cref="System.IO.IOException">the object could not be read.</exception>
 	public virtual void SetBase(AnyObjectId id) {
 		if (id != null) {
 			baseTree = walk.ParseTree(id);
@@ -88,14 +69,12 @@ public abstract class ThreeWayMerger : Merger {
 
 	public override ObjectId BaseCommitId => baseCommitId;
 
-	/*
-	 * Create an iterator to walk the merge base.
-	 *
-	 * @return an iterator over the caller-specified merge base, or the natural
-	 *         merge base of the two input commits.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Create an iterator to walk the merge base.</summary>
+	/// <returns>
+	/// an iterator over the caller-specified merge base, or the natural
+	///         merge base of the two input commits.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal virtual AbstractTreeIterator MergeBase() {
 		if (baseTree != null) {
 			return OpenTree(baseTree);

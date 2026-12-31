@@ -11,17 +11,10 @@ namespace NGit.Attributes;
 
 using Sharpen;
 
-/*
- * Interface for classes which provide git attributes
- *
- * @since 4.2
- */
+/// <summary>Interface for classes which provide git attributes</summary>
 public interface AttributesProvider {
-	/*
-	 * Get attributes
-	 *
-	 * @return the currently active attributes
-	 */
+	/// <summary>Get attributes</summary>
+	/// <value>the currently active attributes</value>
 	global::NGit.Attributes.Attributes Attributes { get; }
 }
 

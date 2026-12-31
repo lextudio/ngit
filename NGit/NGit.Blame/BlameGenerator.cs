@@ -42,44 +42,44 @@ using RevWalk = NGit.Revwalk.RevWalk;
 using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
-/*
- * Generate author information for lines based on a provided file.
- * <p>
- * Applications that want a simple one-shot computation of blame for a file
- * should use {@link #computeBlameResult()} to prepare the entire result in one
- * method call. This may block for significant time as the history of the
- * repository must be traversed until information is gathered for every line.
- * <p>
- * Applications that want more incremental update behavior may use either the
- * raw {@link #next()} streaming approach supported by this class, or construct
- * a {@link org.eclipse.jgit.blame.BlameResult} using
- * {@link org.eclipse.jgit.blame.BlameResult#create(BlameGenerator)} and
- * incrementally construct the result with
- * {@link org.eclipse.jgit.blame.BlameResult#computeNext()}.
- * <p>
- * This class is not thread-safe.
- * <p>
- * An instance of BlameGenerator can only be used once. To blame multiple files
- * the application must create a new BlameGenerator.
- * <p>
- * During blame processing there are two files involved:
- * <ul>
- * <li>result - The file whose lines are being examined. This is the revision
- * the user is trying to view blame/annotation information alongside of.</li>
- * <li>source - The file that was blamed with supplying one or more lines of
- * data into result. The source may be a different file path (due to copy or
- * rename). Source line numbers may differ from result line numbers due to lines
- * being added/removed in intermediate revisions.</li>
- * </ul>
- * <p>
- * The blame algorithm is implemented by initially assigning responsibility for
- * all lines of the result to the starting commit. A difference against the
- * commit's ancestor is computed, and responsibility is passed to the ancestor
- * commit for any lines that are common. The starting commit is blamed only for
- * the lines that do not appear in the ancestor, if any. The loop repeats using
- * the ancestor, until there are no more lines to acquire information on, or the
- * file's creation point is discovered in history.
- */
+/// <summary>Generate author information for lines based on a provided file.</summary>
+/// <remarks>
+/// <para>
+/// Applications that want a simple one-shot computation of blame for a file
+/// should use <see cref="BlameGenerator.ComputeBlameResult"/> to prepare the entire result in one
+/// method call. This may block for significant time as the history of the
+/// repository must be traversed until information is gathered for every line.
+/// </para><para>
+/// Applications that want more incremental update behavior may use either the
+/// raw <see cref="BlameGenerator.Next"/> streaming approach supported by this class, or construct
+/// a <see cref="BlameResult"/> using
+/// <see cref="BlameResult.Create"/> and
+/// incrementally construct the result with
+/// <see cref="BlameResult.ComputeNext"/>.
+/// </para><para>
+/// This class is not thread-safe.
+/// </para><para>
+/// An instance of BlameGenerator can only be used once. To blame multiple files
+/// the application must create a new BlameGenerator.
+/// </para><para>
+/// During blame processing there are two files involved:
+/// </para><list type="bullet">
+/// <item><description>result - The file whose lines are being examined. This is the revision
+/// the user is trying to view blame/annotation information alongside of.</description></item>
+/// <item><description>source - The file that was blamed with supplying one or more lines of
+/// data into result. The source may be a different file path (due to copy or
+/// rename). Source line numbers may differ from result line numbers due to lines
+/// being added/removed in intermediate revisions.</description></item>
+/// </list>
+/// <para>
+/// The blame algorithm is implemented by initially assigning responsibility for
+/// all lines of the result to the starting commit. A difference against the
+/// commit's ancestor is computed, and responsibility is passed to the ancestor
+/// commit for any lines that are common. The starting commit is blamed only for
+/// the lines that do not appear in the ancestor, if any. The loop repeats using
+/// the ancestor, until there are no more lines to acquire information on, or the
+/// file's creation point is discovered in history.</para>
+/// </remarks>
 public class BlameGenerator : AutoCloseable {
 	private readonly global::NGit.Repository repository;
 
@@ -87,10 +87,10 @@ public class BlameGenerator : AutoCloseable {
 
 	private readonly MutableObjectId idBuf;
 
-	/* Revision pool used to acquire commits from. */
+	/// <summary>Revision pool used to acquire commits from.</summary>
 	private RevWalk revPool;
 
-	/* Indicates the commit was put into the queue at least once. */
+	/// <summary>Indicates the commit was put into the queue at least once.</summary>
 	private RevFlag SEEN;
 
 	private ObjectReader reader;
@@ -103,23 +103,23 @@ public class BlameGenerator : AutoCloseable {
 
 	private global::NGit.Diff.RenameDetector renameDetector;
 
-	/* Potential candidates, sorted by commit time descending. */
+	/// <summary>Potential candidates, sorted by commit time descending.</summary>
 	private Candidate queue;
 
-	/* Number of lines that still need to be discovered. */
+	/// <summary>Number of lines that still need to be discovered.</summary>
 	private int remaining;
 
-	/* Blame is currently assigned to this source. */
+	/// <summary>Blame is currently assigned to this source.</summary>
 	private Candidate outCandidate;
 
 	private Region outRegion;
 
 	private readonly BlameCache blameCache;
 
-	/*
-	 * Blame in reverse order needs the source lines, but we don't have them in
-	 * the cache. We need to ignore the cache in that case.
-	 */
+	/// <summary>
+	/// Blame in reverse order needs the source lines, but we don't have them in
+	/// the cache. We need to ignore the cache in that case.
+	/// </summary>
 	private bool useCache = true;
 
 	private readonly BlameGenerator.Stats stats = new BlameGenerator.Stats();
@@ -132,33 +132,31 @@ public class BlameGenerator : AutoCloseable {
 
 	private Set<ObjectId> ignoreIds = Collections.EmptySet<ObjectId>();
 
-	/*
-	 * Create a blame generator for the repository and path (relative to
-	 * repository)
-	 *
-	 * @param repository
-	 *            repository to access revision data from.
-	 * @param path
-	 *            initial path of the file to start scanning (relative to the
-	 *            repository).
-	 */
+	/// <summary>
+	/// Create a blame generator for the repository and path (relative to
+	/// repository)
+	/// </summary>
+	/// <param name="repository">repository to access revision data from.</param>
+	/// <param name="path">
+	/// initial path of the file to start scanning (relative to the
+	///            repository).
+	/// </param>
 	public BlameGenerator(global::NGit.Repository repository, string path) : this(repository, path, null) {
 	}
 
-	/*
-	 * Create a blame generator for the repository and path (relative to
-	 * repository)
-	 *
-	 * @param repository
-	 *            repository to access revision data from.
-	 * @param path
-	 *            initial path of the file to start scanning (relative to the
-	 *            repository).
-	 * @param blameCache
-	 *            previously calculated blames. This generator will *not*
-	 *            populate it, just consume it.
-	 * @since 7.2
-	 */
+	/// <summary>
+	/// Create a blame generator for the repository and path (relative to
+	/// repository)
+	/// </summary>
+	/// <param name="repository">repository to access revision data from.</param>
+	/// <param name="path">
+	/// initial path of the file to start scanning (relative to the
+	///            repository).
+	/// </param>
+	/// <param name="blameCache">
+	/// previously calculated blames. This generator will *not*
+	///            populate it, just consume it.
+	/// </param>
 	public BlameGenerator(global::NGit.Repository repository, string path, BlameCache blameCache) {
 		this.repository = repository;
 		this.resultPath = PathFilter.Create(path);
@@ -190,56 +188,39 @@ public class BlameGenerator : AutoCloseable {
 		treeWalk.IsRecursive = true;
 	}
 
-	/*
-	 * Get repository
-	 *
-	 * @return repository being scanned for revision history
-	 */
+	/// <summary>Get repository</summary>
+	/// <value>repository being scanned for revision history</value>
 	public virtual global::NGit.Repository Repository => repository;
 
-	/*
-	 * Get result path
-	 *
-	 * @return path file path being processed
-	 */
+	/// <summary>Get result path</summary>
+	/// <value>path file path being processed</value>
 	public virtual string ResultPath => resultPath.Path;
 
-	/*
-	 * Difference algorithm to use when comparing revisions.
-	 *
-	 * @param algorithm
-	 *            a {@link org.eclipse.jgit.diff.DiffAlgorithm}
-	 * @return {@code this}
-	 */
+	/// <summary>Difference algorithm to use when comparing revisions.</summary>
+	/// <param name="algorithm">a <see cref="DiffAlgorithm"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual BlameGenerator SetDiffAlgorithm(DiffAlgorithm algorithm) {
 		diffAlgorithm = algorithm;
 		return this;
 	}
 
-	/*
-	 * Text comparator to use when comparing revisions.
-	 *
-	 * @param comparator
-	 *            a {@link org.eclipse.jgit.diff.RawTextComparator}
-	 * @return {@code this}
-	 */
+	/// <summary>Text comparator to use when comparing revisions.</summary>
+	/// <param name="comparator">a <see cref="RawTextComparator"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual BlameGenerator SetTextComparator(RawTextComparator comparator) {
 		textComparator = comparator;
 		return this;
 	}
 
-	/*
-	 * Enable (or disable) following file renames, on by default.
-	 * <p>
-	 * If true renames are followed using the standard FollowFilter behavior
-	 * used by RevWalk (which matches {@code git log --follow} in the C
-	 * implementation). This is not the same as copy/move detection as
-	 * implemented by the C implementation's of {@code git blame -M -C}.
-	 *
-	 * @param follow
-	 *            enable following.
-	 * @return {@code this}
-	 */
+	/// <summary>Enable (or disable) following file renames, on by default.</summary>
+	/// <param name="follow">enable following.</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// If true renames are followed using the standard FollowFilter behavior
+	/// used by RevWalk (which matches <c>git log --follow</c> in the C
+	/// implementation). This is not the same as copy/move detection as
+	/// implemented by the C implementation's of <c>git blame -M -C</c>.
+	/// </remarks>
 	public virtual BlameGenerator SetFollowFileRenames(bool follow) {
 		if (follow) {
 			renameDetector = new global::NGit.Diff.RenameDetector(Repository);
@@ -250,18 +231,13 @@ public class BlameGenerator : AutoCloseable {
 		return this;
 	}
 
-	/*
-	 * Enable Commit Graph related optimizations.
-	 * <p>
-	 * If true, all commits will be parsed from Commit Graph if Commit Graph is
-	 * available. Use ChangedPathFilter if available.
-	 *
-	 * @param useCommitGraph
-	 *            set useCommitGraphOptimizations.
-	 * @return {@code this}
-	 *
-	 * @since 7.8
-	 */
+	/// <summary>Enable Commit Graph related optimizations.</summary>
+	/// <param name="useCommitGraph">set useCommitGraphOptimizations.</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// If true, all commits will be parsed from Commit Graph if Commit Graph is
+	/// available. Use ChangedPathFilter if available.
+	/// </remarks>
 	public virtual BlameGenerator SetUseCommitGraphOptimizations(bool useCommitGraph) {
 		useCommitGraphOptimizations = useCommitGraph;
 		changedPathTreeFilter = ChangedPathTreeFilter.Create(resultPath.Path);
@@ -269,53 +245,44 @@ public class BlameGenerator : AutoCloseable {
 		return this;
 	}
 
-	/*
-	 * Obtain the RenameDetector, allowing the application to configure its
-	 * settings for rename score and breaking behavior.
-	 *
-	 * @return the rename detector, or {@code null} if
-	 *         {@code setFollowFileRenames(false)}.
-	 */
+	/// <summary>
+	/// Obtain the RenameDetector, allowing the application to configure its
+	/// settings for rename score and breaking behavior.
+	/// </summary>
+	/// <value>
+	/// the rename detector, or <c>null</c> if
+	///         <c>setFollowFileRenames(false)</c>.
+	/// </value>
 	public virtual global::NGit.Diff.RenameDetector RenameDetector => renameDetector;
 
-	/*
-	 * Stats about this generator
-	 *
-	 * @return the stats of this generator
-	 * @since 7.2
-	 */
+	/// <summary>Stats about this generator</summary>
+	/// <returns>the stats of this generator</returns>
 	public virtual BlameGenerator.Stats GetStats() {
 		return stats;
 	}
 
-	/*
-	 * Enable/disable the use of cache (if present). Enabled by default.
-	 * <p>
-	 * If caller need source line numbers, the generator cannot use the cache
-	 * (source lines are not there). Use this method to disable the cache in
-	 * that case.
-	 *
-	 * @param useCache
-	 *            should this generator use the cache.
-	 * @since 7.2
-	 */
+	/// <summary>Enable/disable the use of cache (if present). Enabled by default.</summary>
+	/// <param name="useCache">should this generator use the cache.</param>
+	/// <remarks>
+	/// If caller need source line numbers, the generator cannot use the cache
+	/// (source lines are not there). Use this method to disable the cache in
+	/// that case.
+	/// </remarks>
 	public virtual void SetUseCache(bool useCache) {
 		this.useCache = useCache;
 	}
 
-	/*
-	 * Set revisions to ignore during blame.
-	 * <p>
-	 * Revisions to ignore are applied during forward blame traversal. When an
-	 * ignored commit is encountered, modified lines are transferred to the
-	 * parent commit without attributing blame to the ignored revision.
-	 *
-	 * @param ids
-	 *            a {@link java.util.Collection} of
-	 *            {@link org.eclipse.jgit.lib.ObjectId}.
-	 * @return {@code this}
-	 * @since 7.8
-	 */
+	/// <summary>Set revisions to ignore during blame.</summary>
+	/// <param name="ids">
+	/// a <c>java.util.Collection</c> of
+	///            <see cref="ObjectId"/>.
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// Revisions to ignore are applied during forward blame traversal. When an
+	/// ignored commit is encountered, modified lines are transferred to the
+	/// parent commit without attributing blame to the ignored revision.
+	/// </remarks>
 	public virtual BlameGenerator SetIgnoreRevs<T0_>(Collection<T0_> ids) where T0_ : ObjectId {
 		if (ids != null && !ids.IsEmpty()) {
 			this.ignoreIds = Collections.UnmodifiableSet<ObjectId>(new HashSet<ObjectId>(Collections.ListOf<ObjectId>(ids)));
@@ -330,42 +297,32 @@ public class BlameGenerator : AutoCloseable {
 		return !ignoreIds.IsEmpty() && n.sourceCommit != null && !(n is Candidate.ReverseCandidate) && ignoreIds.Contains(n.sourceCommit.Id);
 	}
 
-	/*
-	 * Push a candidate blob onto the generator's traversal stack.
-	 * <p>
-	 * Candidates should be pushed in history order from oldest-to-newest.
-	 * Applications should push the starting commit first, then the index
-	 * revision (if the index is interesting), and finally the working tree copy
-	 * (if the working tree is interesting).
-	 *
-	 * @param description
-	 *            description of the blob revision, such as "Working Tree".
-	 * @param contents
-	 *            contents of the file.
-	 * @return {@code this}
-	 * @throws java.io.IOException
-	 *             the repository cannot be read.
-	 */
+	/// <summary>Push a candidate blob onto the generator's traversal stack.</summary>
+	/// <param name="description">description of the blob revision, such as "Working Tree".</param>
+	/// <param name="contents">contents of the file.</param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="System.IO.IOException">the repository cannot be read.</exception>
+	/// <remarks>
+	/// Candidates should be pushed in history order from oldest-to-newest.
+	/// Applications should push the starting commit first, then the index
+	/// revision (if the index is interesting), and finally the working tree copy
+	/// (if the working tree is interesting).
+	/// </remarks>
 	public virtual BlameGenerator Push(string description, byte[] contents) {
 		return Push(description, new RawText(contents));
 	}
 
-	/*
-	 * Push a candidate blob onto the generator's traversal stack.
-	 * <p>
-	 * Candidates should be pushed in history order from oldest-to-newest.
-	 * Applications should push the starting commit first, then the index
-	 * revision (if the index is interesting), and finally the working tree copy
-	 * (if the working tree is interesting).
-	 *
-	 * @param description
-	 *            description of the blob revision, such as "Working Tree".
-	 * @param contents
-	 *            contents of the file.
-	 * @return {@code this}
-	 * @throws java.io.IOException
-	 *             the repository cannot be read.
-	 */
+	/// <summary>Push a candidate blob onto the generator's traversal stack.</summary>
+	/// <param name="description">description of the blob revision, such as "Working Tree".</param>
+	/// <param name="contents">contents of the file.</param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="System.IO.IOException">the repository cannot be read.</exception>
+	/// <remarks>
+	/// Candidates should be pushed in history order from oldest-to-newest.
+	/// Applications should push the starting commit first, then the index
+	/// revision (if the index is interesting), and finally the working tree copy
+	/// (if the working tree is interesting).
+	/// </remarks>
 	public virtual BlameGenerator Push(string description, RawText contents) {
 		if (description == null) {
 			description = JGitText.Get().blameNotCommittedYet;
@@ -378,19 +335,15 @@ public class BlameGenerator : AutoCloseable {
 		return this;
 	}
 
-	/*
-	 * Pushes HEAD, index, and working tree as appropriate for blaming the file
-	 * given in the constructor {@link #BlameGenerator(Repository, String)}
-	 * against HEAD. Includes special handling in case the file is in conflict
-	 * state from an unresolved merge conflict.
-	 *
-	 * @return {@code this}
-	 * @throws NoHeadException
-	 *             if the repository has no HEAD
-	 * @throws IOException
-	 *             if an error occurs
-	 * @since 5.6
-	 */
+	/// <summary>
+	/// Pushes HEAD, index, and working tree as appropriate for blaming the file
+	/// given in the constructor <see cref="BlameGenerator"/>
+	/// against HEAD. Includes special handling in case the file is in conflict
+	/// state from an unresolved merge conflict.
+	/// </summary>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="NoHeadException">if the repository has no HEAD</exception>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual BlameGenerator PrepareHead() {
 		global::NGit.Repository repo = Repository;
 		ObjectId head = repo.Resolve(Constants.HEAD);
@@ -475,22 +428,17 @@ public class BlameGenerator : AutoCloseable {
 		return copy;
 	}
 
-	/*
-	 * Push a candidate object onto the generator's traversal stack.
-	 * <p>
-	 * Candidates should be pushed in history order from oldest-to-newest.
-	 * Applications should push the starting commit first, then the index
-	 * revision (if the index is interesting), and finally the working tree copy
-	 * (if the working tree is interesting).
-	 *
-	 * @param description
-	 *            description of the blob revision, such as "Working Tree".
-	 * @param id
-	 *            may be a commit or a blob.
-	 * @return {@code this}
-	 * @throws java.io.IOException
-	 *             the repository cannot be read.
-	 */
+	/// <summary>Push a candidate object onto the generator's traversal stack.</summary>
+	/// <param name="description">description of the blob revision, such as "Working Tree".</param>
+	/// <param name="id">may be a commit or a blob.</param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="System.IO.IOException">the repository cannot be read.</exception>
+	/// <remarks>
+	/// Candidates should be pushed in history order from oldest-to-newest.
+	/// Applications should push the starting commit first, then the index
+	/// revision (if the index is interesting), and finally the working tree copy
+	/// (if the working tree is interesting).
+	/// </remarks>
 	public virtual BlameGenerator Push(string description, AnyObjectId id) {
 		ObjectLoader ldr = reader.Open(id);
 		if (ldr.Type == Constants.OBJ_BLOB) {
@@ -520,64 +468,64 @@ public class BlameGenerator : AutoCloseable {
 		return this;
 	}
 
-	/*
-	 * Configure the generator to compute reverse blame (history of deletes).
-	 * <p>
-	 * This method is expensive as it immediately runs a RevWalk over the
-	 * history spanning the expression {@code start..end} (end being more recent
-	 * than start) and then performs the equivalent operation as
-	 * {@link #push(String, AnyObjectId)} to begin blame traversal from the
-	 * commit named by {@code start} walking forwards through history until
-	 * {@code end} blaming line deletions.
-	 * <p>
-	 * A reverse blame may produce multiple sources for the same result line,
-	 * each of these is a descendant commit that removed the line, typically
-	 * this occurs when the same deletion appears in multiple side branches such
-	 * as due to a cherry-pick. Applications relying on reverse should use
-	 * {@link org.eclipse.jgit.blame.BlameResult} as it filters these duplicate
-	 * sources and only remembers the first (oldest) deletion.
-	 *
-	 * @param start
-	 *            oldest commit to traverse from. The result file will be loaded
-	 *            from this commit's tree.
-	 * @param end
-	 *            most recent commit to stop traversal at. Usually an active
-	 *            branch tip, tag, or HEAD.
-	 * @return {@code this}
-	 * @throws java.io.IOException
-	 *             the repository cannot be read.
-	 */
+	/// <summary>Configure the generator to compute reverse blame (history of deletes).</summary>
+	/// <param name="start">
+	/// oldest commit to traverse from. The result file will be loaded
+	///            from this commit's tree.
+	/// </param>
+	/// <param name="end">
+	/// most recent commit to stop traversal at. Usually an active
+	///            branch tip, tag, or HEAD.
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="System.IO.IOException">the repository cannot be read.</exception>
+	/// <remarks>
+	/// <para>
+	/// This method is expensive as it immediately runs a RevWalk over the
+	/// history spanning the expression <c>start..end</c> (end being more recent
+	/// than start) and then performs the equivalent operation as
+	/// <see cref="BlameGenerator.Push"/> to begin blame traversal from the
+	/// commit named by <c>start</c> walking forwards through history until
+	/// <c>end</c> blaming line deletions.
+	/// </para><para>
+	/// A reverse blame may produce multiple sources for the same result line,
+	/// each of these is a descendant commit that removed the line, typically
+	/// this occurs when the same deletion appears in multiple side branches such
+	/// as due to a cherry-pick. Applications relying on reverse should use
+	/// <see cref="BlameResult"/> as it filters these duplicate
+	/// sources and only remembers the first (oldest) deletion.</para>
+	/// </remarks>
 	public virtual BlameGenerator Reverse(AnyObjectId start, AnyObjectId end) {
 		return Reverse(start, Collections.Singleton<ObjectId>(end.ToObjectId()));
 	}
 
-	/*
-	 * Configure the generator to compute reverse blame (history of deletes).
-	 * <p>
-	 * This method is expensive as it immediately runs a RevWalk over the
-	 * history spanning the expression {@code start..end} (end being more recent
-	 * than start) and then performs the equivalent operation as
-	 * {@link #push(String, AnyObjectId)} to begin blame traversal from the
-	 * commit named by {@code start} walking forwards through history until
-	 * {@code end} blaming line deletions.
-	 * <p>
-	 * A reverse blame may produce multiple sources for the same result line,
-	 * each of these is a descendant commit that removed the line, typically
-	 * this occurs when the same deletion appears in multiple side branches such
-	 * as due to a cherry-pick. Applications relying on reverse should use
-	 * {@link org.eclipse.jgit.blame.BlameResult} as it filters these duplicate
-	 * sources and only remembers the first (oldest) deletion.
-	 *
-	 * @param start
-	 *            oldest commit to traverse from. The result file will be loaded
-	 *            from this commit's tree.
-	 * @param end
-	 *            most recent commits to stop traversal at. Usually an active
-	 *            branch tip, tag, or HEAD.
-	 * @return {@code this}
-	 * @throws java.io.IOException
-	 *             the repository cannot be read.
-	 */
+	/// <summary>Configure the generator to compute reverse blame (history of deletes).</summary>
+	/// <param name="start">
+	/// oldest commit to traverse from. The result file will be loaded
+	///            from this commit's tree.
+	/// </param>
+	/// <param name="end">
+	/// most recent commits to stop traversal at. Usually an active
+	///            branch tip, tag, or HEAD.
+	/// </param>
+	/// <returns><c>this</c></returns>
+	/// <exception cref="System.IO.IOException">the repository cannot be read.</exception>
+	/// <remarks>
+	/// <para>
+	/// This method is expensive as it immediately runs a RevWalk over the
+	/// history spanning the expression <c>start..end</c> (end being more recent
+	/// than start) and then performs the equivalent operation as
+	/// <see cref="BlameGenerator.Push"/> to begin blame traversal from the
+	/// commit named by <c>start</c> walking forwards through history until
+	/// <c>end</c> blaming line deletions.
+	/// </para><para>
+	/// A reverse blame may produce multiple sources for the same result line,
+	/// each of these is a descendant commit that removed the line, typically
+	/// this occurs when the same deletion appears in multiple side branches such
+	/// as due to a cherry-pick. Applications relying on reverse should use
+	/// <see cref="BlameResult"/> as it filters these duplicate
+	/// sources and only remembers the first (oldest) deletion.</para>
+	/// </remarks>
 	public virtual BlameGenerator Reverse<T0_>(AnyObjectId start, Collection<T0_> end) where T0_ : ObjectId {
 		InitRevPool(true);
 		ReverseWalk.ReverseCommit result = (ReverseWalk.ReverseCommit)revPool.ParseCommit(start);
@@ -601,25 +549,16 @@ public class BlameGenerator : AutoCloseable {
 		return this;
 	}
 
-	/*
-	 * Allocate a new RevFlag for use by the caller.
-	 *
-	 * @param name
-	 *            unique name of the flag in the blame context.
-	 * @return the newly allocated flag.
-	 * @since 3.4
-	 */
+	/// <summary>Allocate a new RevFlag for use by the caller.</summary>
+	/// <param name="name">unique name of the flag in the blame context.</param>
+	/// <returns>the newly allocated flag.</returns>
 	public virtual RevFlag NewFlag(string name) {
 		return revPool.NewFlag(name);
 	}
 
-	/*
-	 * Execute the generator in a blocking fashion until all data is ready.
-	 *
-	 * @return the complete result. Null if no file exists for the given path.
-	 * @throws java.io.IOException
-	 *             the repository cannot be read.
-	 */
+	/// <summary>Execute the generator in a blocking fashion until all data is ready.</summary>
+	/// <returns>the complete result. Null if no file exists for the given path.</returns>
+	/// <exception cref="System.IO.IOException">the repository cannot be read.</exception>
 	public virtual BlameResult ComputeBlameResult() {
 		try {
 			BlameResult r = BlameResult.Create(this);
@@ -633,16 +572,14 @@ public class BlameGenerator : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Step the blame algorithm one iteration.
-	 *
-	 * @return true if the generator has found a region's source. The getSource*
-	 *         and {@link #getResultStart()}, {@link #getResultEnd()} methods
-	 *         can be used to inspect the region found. False if there are no
-	 *         more regions to describe.
-	 * @throws java.io.IOException
-	 *             repository cannot be read.
-	 */
+	/// <summary>Step the blame algorithm one iteration.</summary>
+	/// <returns>
+	/// true if the generator has found a region's source. The getSource*
+	///         and <see cref="BlameGenerator.ResultStart"/>, <see cref="BlameGenerator.ResultEnd"/> methods
+	///         can be used to inspect the region found. False if there are no
+	///         more regions to describe.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">repository cannot be read.</exception>
 	public virtual bool Next() {
 		// If there is a source still pending, produce the next region.
 		if (outRegion != null) {
@@ -1106,29 +1043,21 @@ public class BlameGenerator : AutoCloseable {
 		return false;
 	}
 
-	/*
-	 * Get the revision blamed for the current region.
-	 * <p>
-	 * The source commit may be null if the line was blamed to an uncommitted
-	 * revision, such as the working tree copy, or during a reverse blame if the
-	 * line survives to the end revision (e.g. the branch tip).
-	 *
-	 * @return current revision being blamed.
-	 */
+	/// <summary>Get the revision blamed for the current region.</summary>
+	/// <value>current revision being blamed.</value>
+	/// <remarks>
+	/// The source commit may be null if the line was blamed to an uncommitted
+	/// revision, such as the working tree copy, or during a reverse blame if the
+	/// line survives to the end revision (e.g. the branch tip).
+	/// </remarks>
 	public virtual RevCommit SourceCommit => outCandidate.sourceCommit;
 
-	/*
-	 * Get source author
-	 *
-	 * @return current author being blamed
-	 */
+	/// <summary>Get source author</summary>
+	/// <value>current author being blamed</value>
 	public virtual PersonIdent SourceAuthor => outCandidate.Author;
 
-	/*
-	 * Get source committer
-	 *
-	 * @return current committer being blamed
-	 */
+	/// <summary>Get source committer</summary>
+	/// <value>current committer being blamed</value>
 	public virtual PersonIdent SourceCommitter {
 		get {
 			RevCommit c = SourceCommit;
@@ -1136,48 +1065,46 @@ public class BlameGenerator : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Get source path
-	 *
-	 * @return path of the file being blamed
-	 */
+	/// <summary>Get source path</summary>
+	/// <value>path of the file being blamed</value>
 	public virtual string SourcePath => outCandidate.sourcePath.Path;
 
-	/*
-	 * Get rename score
-	 *
-	 * @return rename score if a rename occurred in {@link #getSourceCommit}
-	 */
+	/// <summary>Get rename score</summary>
+	/// <value>rename score if a rename occurred in <see cref="BlameGenerator.SourceCommit"/></value>
 	public virtual int RenameScore => outCandidate.renameScore;
 
-	/*
-	 * Get first line of the source data that has been blamed for the current
-	 * region
-	 * <p>
-	 * This value is not reliable when the generator is reusing cached values.
-	 * Cache doesn't keep the source lines, the returned value is based on the
-	 * result and can be off if the region moved in previous commits.
-	 *
-	 * @return first line of the source data that has been blamed for the
-	 *         current region. This is line number of where the region was added
-	 *         during {@link #getSourceCommit()} in file
-	 *         {@link #getSourcePath()}.
-	 */
+	/// <summary>
+	/// Get first line of the source data that has been blamed for the current
+	/// region
+	/// </summary>
+	/// <value>
+	/// first line of the source data that has been blamed for the
+	///         current region. This is line number of where the region was added
+	///         during <see cref="BlameGenerator.SourceCommit"/> in file
+	///         <see cref="BlameGenerator.SourcePath"/>.
+	/// </value>
+	/// <remarks>
+	/// This value is not reliable when the generator is reusing cached values.
+	/// Cache doesn't keep the source lines, the returned value is based on the
+	/// result and can be off if the region moved in previous commits.
+	/// </remarks>
 	public virtual int SourceStart => outRegion.sourceStart;
 
-	/*
-	 * Get one past the range of the source data that has been blamed for the
-	 * current region
-	 * <p>
-	 * This value is not reliable when the generator is reusing cached values.
-	 * Cache doesn't keep the source lines, the returned value is based on the
-	 * result and can be off if the region moved in previous commits.
-	 *
-	 * @return one past the range of the source data that has been blamed for
-	 *         the current region. This is line number of where the region was
-	 *         added during {@link #getSourceCommit()} in file
-	 *         {@link #getSourcePath()}.
-	 */
+	/// <summary>
+	/// Get one past the range of the source data that has been blamed for the
+	/// current region
+	/// </summary>
+	/// <value>
+	/// one past the range of the source data that has been blamed for
+	///         the current region. This is line number of where the region was
+	///         added during <see cref="BlameGenerator.SourceCommit"/> in file
+	///         <see cref="BlameGenerator.SourcePath"/>.
+	/// </value>
+	/// <remarks>
+	/// This value is not reliable when the generator is reusing cached values.
+	/// Cache doesn't keep the source lines, the returned value is based on the
+	/// result and can be off if the region moved in previous commits.
+	/// </remarks>
 	public virtual int SourceEnd {
 		get {
 			Region r = outRegion;
@@ -1185,25 +1112,27 @@ public class BlameGenerator : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Get first line of the result that {@link #getSourceCommit()} has been
-	 * blamed for providing
-	 *
-	 * @return first line of the result that {@link #getSourceCommit()} has been
-	 *         blamed for providing. Line numbers use 0 based indexing.
-	 */
+	/// <summary>
+	/// Get first line of the result that <see cref="BlameGenerator.SourceCommit"/> has been
+	/// blamed for providing
+	/// </summary>
+	/// <value>
+	/// first line of the result that <see cref="BlameGenerator.SourceCommit"/> has been
+	///         blamed for providing. Line numbers use 0 based indexing.
+	/// </value>
 	public virtual int ResultStart => outRegion.resultStart;
 
-	/*
-	 * Get one past the range of the result that {@link #getSourceCommit()} has
-	 * been blamed for providing
-	 *
-	 * @return one past the range of the result that {@link #getSourceCommit()}
-	 *         has been blamed for providing. Line numbers use 0 based indexing.
-	 *         Because a source cannot be blamed for an empty region of the
-	 *         result, {@link #getResultEnd()} is always at least one larger
-	 *         than {@link #getResultStart()}.
-	 */
+	/// <summary>
+	/// Get one past the range of the result that <see cref="BlameGenerator.SourceCommit"/> has
+	/// been blamed for providing
+	/// </summary>
+	/// <value>
+	/// one past the range of the result that <see cref="BlameGenerator.SourceCommit"/>
+	///         has been blamed for providing. Line numbers use 0 based indexing.
+	///         Because a source cannot be blamed for an empty region of the
+	///         result, <see cref="BlameGenerator.ResultEnd"/> is always at least one larger
+	///         than <see cref="BlameGenerator.ResultStart"/>.
+	/// </value>
 	public virtual int ResultEnd {
 		get {
 			Region r = outRegion;
@@ -1211,50 +1140,43 @@ public class BlameGenerator : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Get number of lines in the current region being blamed to
-	 * {@link #getSourceCommit()}
-	 *
-	 * @return number of lines in the current region being blamed to
-	 *         {@link #getSourceCommit()}. This is always the value of the
-	 *         expression {@code getResultEnd() - getResultStart()}, but also
-	 *         {@code getSourceEnd() - getSourceStart()}.
-	 */
+	/// <summary>
+	/// Get number of lines in the current region being blamed to
+	/// <see cref="BlameGenerator.SourceCommit"/>
+	/// </summary>
+	/// <value>
+	/// number of lines in the current region being blamed to
+	///         <see cref="BlameGenerator.SourceCommit"/>. This is always the value of the
+	///         expression <c>getResultEnd() - getResultStart()</c>, but also
+	///         <c>getSourceEnd() - getSourceStart()</c>.
+	/// </value>
 	public virtual int RegionLength => outRegion.length;
 
-	/*
-	 * Get complete contents of the source file blamed for the current output
-	 * region
-	 *
-	 * @return complete contents of the source file blamed for the current
-	 *         output region. This is the contents of {@link #getSourcePath()}
-	 *         within {@link #getSourceCommit()}. The source contents is
-	 *         temporarily available as an artifact of the blame algorithm. Most
-	 *         applications will want the result contents for display to users.
-	 */
+	/// <summary>
+	/// Get complete contents of the source file blamed for the current output
+	/// region
+	/// </summary>
+	/// <value>
+	/// complete contents of the source file blamed for the current
+	///         output region. This is the contents of <see cref="BlameGenerator.SourcePath"/>
+	///         within <see cref="BlameGenerator.SourceCommit"/>. The source contents is
+	///         temporarily available as an artifact of the blame algorithm. Most
+	///         applications will want the result contents for display to users.
+	/// </value>
 	public virtual RawText SourceContents => outCandidate.sourceText;
 
-	/*
-	 * Get complete file contents of the result file blame is annotating
-	 *
-	 * @return complete file contents of the result file blame is annotating.
-	 *         This value is accessible only after being configured and only
-	 *         immediately before the first call to {@link #next()}. Returns
-	 *         null if the path does not exist.
-	 * @throws java.io.IOException
-	 *             repository cannot be read.
-	 * @throws java.lang.IllegalStateException
-	 *             {@link #next()} has already been invoked.
-	 */
+	/// <summary>Get complete file contents of the result file blame is annotating</summary>
+	/// <value>
+	/// complete file contents of the result file blame is annotating.
+	///         This value is accessible only after being configured and only
+	///         immediately before the first call to <see cref="BlameGenerator.Next"/>. Returns
+	///         null if the path does not exist.
+	/// </value>
+	/// <exception cref="System.IO.IOException">repository cannot be read.</exception>
+	/// <exception cref="System.InvalidOperationException"><see cref="BlameGenerator.Next"/> has already been invoked.</exception>
 	public virtual RawText ResultContents => queue != null ? queue.sourceText : null;
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Release the current blame session.
-	 *
-	 * @since 4.0
-	 */
+	/// <summary>Release the current blame session.</summary>
 	public virtual void Close() {
 		revPool.Close();
 		queue = null;
@@ -1298,13 +1220,9 @@ public class BlameGenerator : AutoCloseable {
 		return ent.GetChangeType() == DiffEntry.ChangeType.RENAME || ent.GetChangeType() == DiffEntry.ChangeType.COPY;
 	}
 
-	/*
-	 * Stats about the work done by the generator
-	 *
-	 * @since 7.2
-	 */
+	/// <summary>Stats about the work done by the generator</summary>
 	public class Stats {
-		/* Candidates taken from the queue */
+		/// <summary>Candidates taken from the queue</summary>
 		internal int candidatesVisited;
 
 		internal bool cacheHit;
@@ -1319,71 +1237,49 @@ public class BlameGenerator : AutoCloseable {
 
 		internal int changedPathFilterFalsePositive;
 
-		/*
-		 * Number of candidates taken from the queue
-		 * <p>
-		 * The generator could signal it's done without exhausting all
-		 * candidates if there is no more remaining lines or the last visited
-		 * candidate is found in the cache.
-		 *
-		 * @return number of candidates taken from the queue
-		 */
+		/// <summary>Number of candidates taken from the queue</summary>
+		/// <value>number of candidates taken from the queue</value>
+		/// <remarks>
+		/// The generator could signal it's done without exhausting all
+		/// candidates if there is no more remaining lines or the last visited
+		/// candidate is found in the cache.
+		/// </remarks>
 		public virtual int CandidatesVisited => candidatesVisited;
 
-		/*
-		 * The generator found a blamed version in the cache
-		 *
-		 * @return true if we used results from the cache
-		 */
+		/// <summary>The generator found a blamed version in the cache</summary>
+		/// <value>true if we used results from the cache</value>
 		public virtual bool IsCacheHit => cacheHit;
 
-		/*
-		 * Number of blobs parsed
-		 *
-		 * @return number of blobs parsed
-		 *
-		 * @since 7.8
-		 */
+		/// <summary>Number of blobs parsed</summary>
+		/// <value>number of blobs parsed</value>
 		public virtual int BlobsParsed => blobsParsed;
 
-		/*
-		 * Number of trees parsed
-		 *
-		 * @return number of trees parsed
-		 *
-		 * @since 7.8
-		 */
+		/// <summary>Number of trees parsed</summary>
+		/// <value>number of trees parsed</value>
 		public virtual int TreesParsed => treesParsed;
 
-		/*
-		 * Times the changedPathFilter said the commit does not touch a path
-		 *
-		 * @return count of times the changed path filter returned false
-		 *
-		 * @since 7.8
-		 */
+		/// <summary>Times the changedPathFilter said the commit does not touch a path</summary>
+		/// <value>count of times the changed path filter returned false</value>
 		public virtual int ChangedPathFilterNegative => changedPathFilterNegative;
 
-		/*
-		 * Times the changedPathFilter said the commit does contain a path, and
-		 * it was true.
-		 *
-		 * @return count of times the changed path filter returned true and
-		 *         later it was right.
-		 *
-		 * @since 7.8
-		 */
+		/// <summary>
+		/// Times the changedPathFilter said the commit does contain a path, and
+		/// it was true.
+		/// </summary>
+		/// <value>
+		/// count of times the changed path filter returned true and
+		///         later it was right.
+		/// </value>
 		public virtual int ChangedPathFilterTruePositive => changedPathFilterTruePositive;
 
-		/*
-		 * Times the changedPathFilter said the commit does contains a path, and
-		 * later it was not true.
-		 *
-		 * @return count of times the changed path filter returned true and
-		 *         later was wrong.
-		 *
-		 * @since 7.8
-		 */
+		/// <summary>
+		/// Times the changedPathFilter said the commit does contains a path, and
+		/// later it was not true.
+		/// </summary>
+		/// <value>
+		/// count of times the changed path filter returned true and
+		///         later was wrong.
+		/// </value>
 		public virtual int ChangedPathFilterFalsePositive => changedPathFilterFalsePositive;
 	}
 }

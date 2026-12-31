@@ -12,49 +12,43 @@ namespace NGit.Revwalk;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Application level mark bit for {@link org.eclipse.jgit.revwalk.RevObject}s.
- * <p>
- * To create a flag use
- * {@link org.eclipse.jgit.revwalk.RevWalk#newFlag(String)}.
- */
+/// <summary>Application level mark bit for <see cref="RevObject"/>s.</summary>
+/// <remarks>
+/// To create a flag use
+/// <see cref="RevWalk.NewFlag"/>.
+/// </remarks>
 public class RevFlag {
-	/*
-	 * Uninteresting by {@link RevWalk#markUninteresting(RevCommit)}.
-	 * <p>
-	 * We flag commits as uninteresting if the caller does not want commits
-	 * reachable from a commit to {@link RevWalk#markUninteresting(RevCommit)}.
-	 * This flag is always carried into the commit's parents and is a key part
-	 * of the "rev-list B --not A" feature; A is marked UNINTERESTING.
-	 * <p>
-	 * This is a static flag. Its RevWalk is not available.
-	 */
+	/// <summary>Uninteresting by <see cref="RevWalk.MarkUninteresting"/>.</summary>
+	/// <remarks>
+	/// <para>
+	/// We flag commits as uninteresting if the caller does not want commits
+	/// reachable from a commit to <see cref="RevWalk.MarkUninteresting"/>.
+	/// This flag is always carried into the commit's parents and is a key part
+	/// of the "rev-list B --not A" feature; A is marked UNINTERESTING.
+	/// </para><para>
+	/// This is a static flag. Its RevWalk is not available.</para>
+	/// </remarks>
 	public static readonly RevFlag UNINTERESTING = new RevFlag.StaticRevFlag("UNINTERESTING", RevWalk.UNINTERESTING);
 
 	//$NON-NLS-1$
-	/*
-	 * Set on RevCommit instances added to {@link RevWalk#pending} queue.
-	 * <p>
-	 * We use this flag to avoid adding the same commit instance twice to our
-	 * queue, especially if we reached it by more than one path.
-	 * <p>
-	 * This is a static flag. Its RevWalk is not available.
-	 *
-	 * @since 3.0
-	 */
+	/// <summary>Set on RevCommit instances added to <c>RevWalk.pending</c> queue.</summary>
+	/// <remarks>
+	/// <para>
+	/// We use this flag to avoid adding the same commit instance twice to our
+	/// queue, especially if we reached it by more than one path.
+	/// </para><para>
+	/// This is a static flag. Its RevWalk is not available.</para>
+	/// </remarks>
 	public static readonly RevFlag SEEN = new RevFlag.StaticRevFlag("SEEN", RevWalk.SEEN);
 
 	//$NON-NLS-1$
-	/*
-	 * Set on RevObject instances when generating a navigation for unshallow request.
-	 * <p>
-	 * Commits which used to be shallow in the client, but which are
-	 * being extended as part of this fetch.  These commits should be
-	 * returned to the caller as UNINTERESTING so that their blobs/trees
-	 * can be marked appropriately in the pack writer.
-	 *
-	 * @since 7.5
-	 */
+	/// <summary>Set on RevObject instances when generating a navigation for unshallow request.</summary>
+	/// <remarks>
+	/// Commits which used to be shallow in the client, but which are
+	/// being extended as part of this fetch.  These commits should be
+	/// returned to the caller as UNINTERESTING so that their blobs/trees
+	/// can be marked appropriately in the pack writer.
+	/// </remarks>
 	public static readonly RevFlag UNSHALLOW = new RevFlag.StaticRevFlag("UNSHALLOW", RevWalk.UNSHALLOW);
 
 	//$NON-NLS-1$
@@ -70,11 +64,8 @@ public class RevFlag {
 		mask = m;
 	}
 
-	/*
-	 * Get the revision walk instance this flag was created from.
-	 *
-	 * @return the walker this flag was allocated out of, and belongs to.
-	 */
+	/// <summary>Get the revision walk instance this flag was created from.</summary>
+	/// <returns>the walker this flag was allocated out of, and belongs to.</returns>
 	public virtual RevWalk GetRevWalk() {
 		return walker;
 	}

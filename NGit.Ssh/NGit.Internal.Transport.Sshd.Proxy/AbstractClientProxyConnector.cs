@@ -16,9 +16,7 @@ using IoSession = SshdSharp.Common.Io.IoSession;
 using JGitClientSession = NGit.Internal.Transport.Sshd.JGitClientSession;
 using Readable = SshdSharp.Common.Util.Readable;
 
-/*
- * Basic common functionality for a {@link StatefulProxyConnector}.
- */
+/// <summary>Basic common functionality for a <see cref="StatefulProxyConnector"/>.</summary>
 public abstract class AbstractClientProxyConnector : StatefulProxyConnector {
 	internal interface ThrowingConsumer<T> {
 		void Consume(T arg);
@@ -32,7 +30,7 @@ public abstract class AbstractClientProxyConnector : StatefulProxyConnector {
 
 	private static readonly long DEFAULT_PROXY_TIMEOUT_NANOS = TimeUnit.SECONDS.ToNanos(30L);
 
-	/* Guards {@link #done} and {@link #bufferedCommands}. */
+	/// <summary>Guards <c>done</c> and <c>bufferedCommands</c>.</summary>
 	private readonly object @lock = new object();
 
 	private bool done;
@@ -47,30 +45,23 @@ public abstract class AbstractClientProxyConnector : StatefulProxyConnector {
 
 	private AbstractClientProxyConnector.ThrowingConsumer<Readable> trailingDataHandler;
 
-	/* The ultimate remote address to connect to. */
+	/// <summary>The ultimate remote address to connect to.</summary>
 	protected internal readonly InetSocketAddress remoteAddress;
 
-	/* The proxy address. */
+	/// <summary>The proxy address.</summary>
 	protected internal readonly InetSocketAddress proxyAddress;
 
-	/* The user to authenticate at the proxy with. */
+	/// <summary>The user to authenticate at the proxy with.</summary>
 	protected internal string proxyUser;
 
-	/* The password to use for authentication at the proxy. */
+	/// <summary>The password to use for authentication at the proxy.</summary>
 	protected internal char[] proxyPassword;
 
-	/*
-	 * Creates a new {@link AbstractClientProxyConnector}.
-	 *
-	 * @param proxyAddress
-	 *            of the proxy server we're connecting to
-	 * @param remoteAddress
-	 *            of the target server to connect to
-	 * @param proxyUser
-	 *            to authenticate at the proxy with; may be {@code null}
-	 * @param proxyPassword
-	 *            to authenticate at the proxy with; may be {@code null}
-	 */
+	/// <summary>Creates a new <see cref="AbstractClientProxyConnector"/>.</summary>
+	/// <param name="proxyAddress">of the proxy server we're connecting to</param>
+	/// <param name="remoteAddress">of the target server to connect to</param>
+	/// <param name="proxyUser">to authenticate at the proxy with; may be <c>null</c></param>
+	/// <param name="proxyPassword">to authenticate at the proxy with; may be <c>null</c></param>
 	public AbstractClientProxyConnector(InetSocketAddress proxyAddress, InetSocketAddress remoteAddress, string proxyUser, char[] proxyPassword) {
 		this.proxyAddress = proxyAddress;
 		this.remoteAddress = remoteAddress;
@@ -78,13 +69,11 @@ public abstract class AbstractClientProxyConnector : StatefulProxyConnector {
 		this.proxyPassword = proxyPassword == null ? new char[0] : proxyPassword;
 	}
 
-	/*
-	 * Initializes this instance. Installs itself as proxy handler on the
-	 * session.
-	 *
-	 * @param session
-	 *            to initialize for
-	 */
+	/// <summary>
+	/// Initializes this instance. Installs itself as proxy handler on the
+	/// session.
+	/// </summary>
+	/// <param name="session">to initialize for</param>
 	protected internal virtual void Init(ClientSession session) {
 		long millis = session.GetLongProperty(StatefulProxyConnector.TIMEOUT_PROPERTY, 0);
 		remainingProxyProtocolTime = (millis > 0) ? TimeUnit.MILLISECONDS.ToNanos(millis) : DEFAULT_PROXY_TIMEOUT_NANOS;
@@ -101,11 +90,8 @@ public abstract class AbstractClientProxyConnector : StatefulProxyConnector {
 		}
 	}
 
-	/*
-	 * Obtains the timeout for the whole rest of the proxy connection protocol.
-	 *
-	 * @return the timeout in milliseconds, always &gt; 0L
-	 */
+	/// <summary>Obtains the timeout for the whole rest of the proxy connection protocol.</summary>
+	/// <value>the timeout in milliseconds, always &gt; 0L</value>
 	protected internal virtual long Timeout {
 		get {
 			long last = lastProxyOperationTime;
@@ -122,28 +108,24 @@ public abstract class AbstractClientProxyConnector : StatefulProxyConnector {
 		}
 	}
 
-	/*
-	 * Adjusts the timeout calculation to not account of elapsed time since the
-	 * last time the timeout was gotten. Can be used for instance to ignore time
-	 * spent in user dialogs be counted against the overall proxy connection
-	 * protocol timeout.
-	 */
+	/// <summary>
+	/// Adjusts the timeout calculation to not account of elapsed time since the
+	/// last time the timeout was gotten. Can be used for instance to ignore time
+	/// spent in user dialogs be counted against the overall proxy connection
+	/// protocol timeout.
+	/// </summary>
 	protected internal virtual void AdjustTimeout() {
 		lastProxyOperationTime = JavaSystem.NanoTime();
 	}
 
-	/*
-	 * Sets the "done" flag.
-	 *
-	 * @param success
-	 *            whether the connector terminated successfully.
-	 * @param lastData
-	 *            if {@code success == true}, a buffer that may contain the
-	 *            remaining data received (can be {@code null} if no further
-	 *            data was received)
-	 * @throws Exception
-	 *             if starting ssh fails
-	 */
+	/// <summary>Sets the "done" flag.</summary>
+	/// <param name="success">whether the connector terminated successfully.</param>
+	/// <param name="lastData">
+	/// if <c>success == true</c>, a buffer that may contain the
+	///            remaining data received (can be <c>null</c> if no further
+	///            data was received)
+	/// </param>
+	/// <exception cref="System.Exception">if starting ssh fails</exception>
 	protected internal virtual void SetDone(bool success, Buffer lastData) {
 		List<Callable<object>> buffered;
 		Runnable unset = unregister.GetAndSet(null);
@@ -178,9 +160,7 @@ public abstract class AbstractClientProxyConnector : StatefulProxyConnector {
 		starter.Call();
 	}
 
-	/*
-	 * Clears the proxy password.
-	 */
+	/// <summary>Clears the proxy password.</summary>
 	protected internal virtual void ClearPassword() {
 		Arrays.Fill(proxyPassword, '\u0000');
 		proxyPassword = new char[0];

@@ -11,14 +11,8 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * ls-refs protocol v2 request.
- *
- * <p>
- * This is used as an input to {@link ProtocolV2Hook}.
- *
- * @since 5.1
- */
+/// <summary>ls-refs protocol v2 request.</summary>
+/// <remarks>This is used as an input to <see cref="ProtocolV2Hook"/>.</remarks>
 public sealed class LsRefsV2Request {
 	private readonly List<string> refPrefixes;
 
@@ -41,70 +35,48 @@ public sealed class LsRefsV2Request {
 		this.clientSID = clientSID;
 	}
 
-	/*
-	 * Get ref prefixes
-	 *
-	 * @return ref prefixes that the client requested.
-	 */
+	/// <summary>Get ref prefixes</summary>
+	/// <value>ref prefixes that the client requested.</value>
 	public List<string> RefPrefixes => refPrefixes;
 
-	/*
-	 * Whether the client requests symbolic references
-	 *
-	 * @return true if the client requests symbolic references.
-	 */
+	/// <summary>Whether the client requests symbolic references</summary>
+	/// <value>true if the client requests symbolic references.</value>
 	public bool Symrefs => symrefs;
 
-	/*
-	 * Whether the client requests tags to be peeled
-	 *
-	 * @return true if the client requests tags to be peeled.
-	 */
+	/// <summary>Whether the client requests tags to be peeled</summary>
+	/// <value>true if the client requests tags to be peeled.</value>
 	public bool Peel => peel;
 
-	/*
-	 * Get agent reported by the client
-	 *
-	 * @return agent as reported by the client
-	 *
-	 * @since 5.2
-	 */
+	/// <summary>Get agent reported by the client</summary>
+	/// <value>agent as reported by the client</value>
 	public string Agent => agent;
 
-	/*
-	 * Get session-id reported by the client
-	 *
-	 * @return session-id as reported by the client
-	 *
-	 * @since 6.4
-	 */
+	/// <summary>Get session-id reported by the client</summary>
+	/// <value>session-id as reported by the client</value>
 	public string ClientSID => clientSID;
 
-	/*
-	 * Get application-specific options provided by the client using
-	 * --server-option.
-	 * <p>
-	 * It returns just the content, without the "server-option=" prefix. E.g. a
-	 * request with server-option=A and server-option=B lines returns the list
-	 * [A, B].
-	 *
-	 * @return application-specific options from the client as an unmodifiable
-	 *         list
-	 *
-	 * @since 5.2
-	 */
+	/// <summary>
+	/// Get application-specific options provided by the client using
+	/// --server-option.
+	/// </summary>
+	/// <value>
+	/// application-specific options from the client as an unmodifiable
+	///         list
+	/// </value>
+	/// <remarks>
+	/// It returns just the content, without the "server-option=" prefix. E.g. a
+	/// request with server-option=A and server-option=B lines returns the list
+	/// [A, B].
+	/// </remarks>
 	public List<string> ServerOptions => serverOptions;
 
-	/*
-	 * Create builder
-	 *
-	 * @return A builder of {@link LsRefsV2Request}.
-	 */
+	/// <summary>Create builder</summary>
+	/// <returns>A builder of <see cref="LsRefsV2Request"/>.</returns>
 	public static LsRefsV2Request.Builder DoBuilder() {
 		return new LsRefsV2Request.Builder();
 	}
 
-	/* A builder for {@link LsRefsV2Request}. */
+	/// <summary>A builder for <see cref="LsRefsV2Request"/>.</summary>
 	public sealed class Builder {
 		internal List<string> refPrefixes = Collections.EmptyList<string>();
 
@@ -121,95 +93,75 @@ public sealed class LsRefsV2Request {
 		internal Builder() {
 		}
 
-		/*
-		 * Set ref prefixes
-		 *
-		 * @param value
-		 *            ref prefix values
-		 * @return the Builder
-		 */
+		/// <summary>Set ref prefixes</summary>
+		/// <param name="value">ref prefix values</param>
+		/// <returns>the Builder</returns>
 		public LsRefsV2Request.Builder SetRefPrefixes(List<string> value) {
 			refPrefixes = value;
 			return this;
 		}
 
-		/*
-		 * Set symrefs
-		 *
-		 * @param value
-		 *            of symrefs
-		 * @return the Builder
-		 */
+		/// <summary>Set symrefs</summary>
+		/// <param name="value">of symrefs</param>
+		/// <returns>the Builder</returns>
 		public LsRefsV2Request.Builder SetSymrefs(bool value) {
 			symrefs = value;
 			return this;
 		}
 
-		/*
-		 * Set whether to peel tags
-		 *
-		 * @param value
-		 *            of peel
-		 * @return the Builder
-		 */
+		/// <summary>Set whether to peel tags</summary>
+		/// <param name="value">of peel</param>
+		/// <returns>the Builder</returns>
 		public LsRefsV2Request.Builder SetPeel(bool value) {
 			peel = value;
 			return this;
 		}
 
-		/*
-		 * Records an application-specific option supplied in a server-option
-		 * line, for later retrieval with
-		 * {@link LsRefsV2Request#getServerOptions}.
-		 *
-		 * @param value
-		 *            the client-supplied server-option capability, without
-		 *            leading "server-option=".
-		 * @return this builder
-		 * @since 5.2
-		 */
+		/// <summary>
+		/// Records an application-specific option supplied in a server-option
+		/// line, for later retrieval with
+		/// <see cref="LsRefsV2Request.ServerOptions"/>.
+		/// </summary>
+		/// <param name="value">
+		/// the client-supplied server-option capability, without
+		///            leading "server-option=".
+		/// </param>
+		/// <returns>this builder</returns>
 		public LsRefsV2Request.Builder AddServerOption(string value) {
 			serverOptions.Add(value);
 			return this;
 		}
 
-		/*
-		 * Value of an agent line received after the command and before the
-		 * arguments. E.g. "agent=a.b.c/1.0" should set "a.b.c/1.0".
-		 *
-		 * @param value
-		 *            the client-supplied agent capability, without leading
-		 *            "agent="
-		 * @return this builder
-		 *
-		 * @since 5.2
-		 */
+		/// <summary>
+		/// Value of an agent line received after the command and before the
+		/// arguments. E.g. "agent=a.b.c/1.0" should set "a.b.c/1.0".
+		/// </summary>
+		/// <param name="value">
+		/// the client-supplied agent capability, without leading
+		///            "agent="
+		/// </param>
+		/// <returns>this builder</returns>
 		public LsRefsV2Request.Builder SetAgent(string value) {
 			agent = value;
 			return this;
 		}
 
-		/*
-		 * Value of a session-id line received after the command and before the
-		 * arguments. E.g. "session-id=a.b.c" should set "a.b.c".
-		 *
-		 * @param value
-		 *            the client-supplied session-id capability, without leading
-		 *            "session-id="
-		 * @return this builder
-		 *
-		 * @since 6.4
-		 */
+		/// <summary>
+		/// Value of a session-id line received after the command and before the
+		/// arguments. E.g. "session-id=a.b.c" should set "a.b.c".
+		/// </summary>
+		/// <param name="value">
+		/// the client-supplied session-id capability, without leading
+		///            "session-id="
+		/// </param>
+		/// <returns>this builder</returns>
 		public LsRefsV2Request.Builder SetClientSID(string value) {
 			clientSID = value;
 			return this;
 		}
 
-		/*
-		 * Builds the request
-		 *
-		 * @return LsRefsV2Request the request
-		 */
+		/// <summary>Builds the request</summary>
+		/// <returns>LsRefsV2Request the request</returns>
 		public LsRefsV2Request Build() {
 			return new LsRefsV2Request(Collections.UnmodifiableList<string>(refPrefixes), symrefs, peel, agent, Collections.UnmodifiableList<string>(serverOptions), clientSID);
 		}

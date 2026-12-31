@@ -12,21 +12,14 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 
-/*
- * Helper class to manipulate a list of packs with (maybe) midxs.
- **/
+/// <summary>Helper class to manipulate a list of packs with (maybe) midxs.</summary>
 public sealed class MidxPackList {
 	private static readonly Comparator<DfsPackFile> PACK_NAME_COMPARATOR = Comparator.Comparing<DfsPackFile, string>(new FunctionLambda<DfsPackFile, string>((pack) => pack.PackDescription.PackName));
 
-	/*
-	 * Wrap the packs list into a MidxPackList
-	 * <p>
-	 * The input list is well-formed, doesn't have duplicated packs/midxs.
-	 *
-	 * @param packs
-	 *            list of packs (regular or tip midxs)
-	 * @return a MidxPackList instance
-	 */
+	/// <summary>Wrap the packs list into a MidxPackList</summary>
+	/// <param name="packs">list of packs (regular or tip midxs)</param>
+	/// <returns>a MidxPackList instance</returns>
+	/// <remarks>The input list is well-formed, doesn't have duplicated packs/midxs.</remarks>
 	public static MidxPackList Create(params DfsPackFile[] packs) {
 		return new MidxPackList(Arrays.AsList<DfsPackFile>(packs));
 	}
@@ -37,17 +30,17 @@ public sealed class MidxPackList {
 		this.packs = packs;
 	}
 
-	/*
-	 * Get all plain packs in the list, either top-level or inside midxs
-	 * <p>
-	 * Inside midx, the packs are in reverse lookup order. This code restores
-	 * their original order. i.e. the list with packs [INSERT, midx(COMPACT-2,
-	 * COMPACT-3), midx(GC, COMPACT-1)] becomes [INSERT, COMPACT-3, COMPACT-2,
-	 * COMPACT-1, GC].
-	 *
-	 * @return a list of all "real" packs in this pack list, either top level or
-	 *         inside midxs.
-	 **/
+	/// <summary>Get all plain packs in the list, either top-level or inside midxs</summary>
+	/// <value>
+	/// a list of all "real" packs in this pack list, either top level or
+	///         inside midxs.
+	/// </value>
+	/// <remarks>
+	/// Inside midx, the packs are in reverse lookup order. This code restores
+	/// their original order. i.e. the list with packs [INSERT, midx(COMPACT-2,
+	/// COMPACT-3), midx(GC, COMPACT-1)] becomes [INSERT, COMPACT-3, COMPACT-2,
+	/// COMPACT-1, GC].
+	/// </remarks>
 	public List<DfsPackFile> AllPlainPacks {
 		get {
 			List<DfsPackFile> plainPacks = new ArrayList<DfsPackFile>();
@@ -71,12 +64,11 @@ public sealed class MidxPackList {
 		}
 	}
 
-	/*
-	 * Get all midx in the list, either top-level or inside other midxs
-	 *
-	 * @return a list of all midxs in thist list, either top level or nested
-	 *         inside other midxs.
-	 **/
+	/// <summary>Get all midx in the list, either top-level or inside other midxs</summary>
+	/// <value>
+	/// a list of all midxs in thist list, either top level or nested
+	///         inside other midxs.
+	/// </value>
 	public List<DfsPackFileMidx> AllMidxPacks {
 		get {
 			List<DfsPackFileMidx> topLevelMidxs = packs.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => p.PackDescription.HasFileExt(PackExt.MULTI_PACK_INDEX))).Map<DfsPackFileMidx>(new FunctionLambda<DfsPackFile, DfsPackFileMidx>((p) => (DfsPackFileMidx)p)).ToList();
@@ -93,27 +85,20 @@ public sealed class MidxPackList {
 		}
 	}
 
-	/*
-	 * Alias for {@link #findAllCoveringMidxs(List)}, as convenience for tests
-	 *
-	 * @param pack
-	 *            a single pack
-	 * @return all the midxs that include (directly or indirectly) the pack
-	 */
+	/// <summary>Alias for <see cref="MidxPackList.FindAllCoveringMidxs"/>, as convenience for tests</summary>
+	/// <param name="pack">a single pack</param>
+	/// <returns>all the midxs that include (directly or indirectly) the pack</returns>
 	internal Set<DfsPackFileMidx> FindAllCoveringMidxs(params DfsPackFile[] pack) {
 		return FindAllCoveringMidxs(Arrays.AsList<DfsPackFile>(pack));
 	}
 
-	/*
-	 * Return all the midxs that cover (directoy or indirectly) a set of packs
-	 * <p>
-	 * In a chain like midx3(p6, p5) -> midx2(p4, p3) -> midx1(p2, p1), if we
-	 * check for p3, midx3 and midx2 are covering it and midx1 is not.
-	 *
-	 * @param queryPacks
-	 *            subset of packs we are checking for coverage
-	 * @return set of midxs from the packlist that should also be removed
-	 */
+	/// <summary>Return all the midxs that cover (directoy or indirectly) a set of packs</summary>
+	/// <param name="queryPacks">subset of packs we are checking for coverage</param>
+	/// <returns>set of midxs from the packlist that should also be removed</returns>
+	/// <remarks>
+	/// In a chain like midx3(p6, p5) -&gt; midx2(p4, p3) -&gt; midx1(p2, p1), if we
+	/// check for p3, midx3 and midx2 are covering it and midx1 is not.
+	/// </remarks>
 	public Set<DfsPackFileMidx> FindAllCoveringMidxs(List<DfsPackFile> queryPacks) {
 		if (queryPacks.IsEmpty()) {
 			return Collections.EmptySet<DfsPackFileMidx>();
@@ -144,14 +129,9 @@ public sealed class MidxPackList {
 		return impactedMidxs;
 	}
 
-	/*
-	 * Return the top midx of the chain in the repo
-	 *
-	 * <p>
-	 * In the unlikely case of multiple unconnected midxs, take the most recent.
-	 *
-	 * @return top midx
-	 */
+	/// <summary>Return the top midx of the chain in the repo</summary>
+	/// <value>top midx</value>
+	/// <remarks>In the unlikely case of multiple unconnected midxs, take the most recent.</remarks>
 	public DfsPackFileMidx TopMidxPack {
 		get {
 			List<DfsPackFileMidx> topLevelMidxs = packs.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => p.PackDescription.HasFileExt(PackExt.MULTI_PACK_INDEX))).Map<DfsPackFileMidx>(new FunctionLambda<DfsPackFile, DfsPackFileMidx>((p) => (DfsPackFileMidx)p)).ToList();
@@ -166,14 +146,12 @@ public sealed class MidxPackList {
 		}
 	}
 
-	/*
-	 * Return all the plain packs not covered by this midx or its parents.
-	 *
-	 * @param midx
-	 *            a multipack index. Null midx returns all packs in db.
-	 * @return all the packs in the db that are not covered by this midx or its
-	 *         parents.
-	 */
+	/// <summary>Return all the plain packs not covered by this midx or its parents.</summary>
+	/// <param name="midx">a multipack index. Null midx returns all packs in db.</param>
+	/// <returns>
+	/// all the packs in the db that are not covered by this midx or its
+	///         parents.
+	/// </returns>
 	public List<DfsPackFile> GetPlainPacksNotCoveredBy(DfsPackFileMidx midx) {
 		if (midx == null) {
 			return AllPlainPacks;
@@ -184,21 +162,18 @@ public sealed class MidxPackList {
 		return AllPlainPacks.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => !covered.Contains(p))).ToList();
 	}
 
-	/*
-	 * Get a builder to add/remove packs from the list
-	 *
-	 * @return the builder
-	 */
+	/// <summary>Get a builder to add/remove packs from the list</summary>
+	/// <returns>the builder</returns>
 	public MidxPackList.Builder Edit() {
 		return new MidxPackList.Builder(packs);
 	}
 
-	/*
-	 * Builder to mutate the list of packs.
-	 *
-	 * It removes midxs from the list as packs are removed, to maintain a valid
-	 * view of the packlist
-	 */
+	/// <summary>
+	/// Builder to mutate the list of packs.
+	///
+	/// It removes midxs from the list as packs are removed, to maintain a valid
+	/// view of the packlist
+	/// </summary>
 	public sealed class Builder {
 		internal readonly List<DfsPackFile> packList;
 
@@ -206,27 +181,21 @@ public sealed class MidxPackList {
 			this.packList = new ArrayList<DfsPackFile>(packs);
 		}
 
-		/*
-		 * Add pack to the packlist
-		 *
-		 * @param toAdd
-		 *            pack to add
-		 * @return this builder
-		 */
+		/// <summary>Add pack to the packlist</summary>
+		/// <param name="toAdd">pack to add</param>
+		/// <returns>this builder</returns>
 		public MidxPackList.Builder Add(DfsPackFile toAdd) {
 			packList.Add(toAdd);
 			return this;
 		}
 
-		/*
-		 * Delete the pack from the pack list
-		 *
-		 * Including any midx covering it directly or indirectly
-		 *
-		 * @param toDelete
-		 *            a pack to remove from the list
-		 * @return this builder
-		 */
+		/// <summary>
+		/// Delete the pack from the pack list
+		///
+		/// Including any midx covering it directly or indirectly
+		/// </summary>
+		/// <param name="toDelete">a pack to remove from the list</param>
+		/// <returns>this builder</returns>
 		public MidxPackList.Builder Delete(DfsPackFile toDelete) {
 			// Check first top-level packs. In compact these are the most
 			// common packages being replaced.
@@ -261,21 +230,20 @@ public sealed class MidxPackList {
 			return this;
 		}
 
-		/*
-		 * Return the list of packs that replace a midx if we remove a pack
-		 *
-		 * When the pack is removed, any midx covering it (and above in the
-		 * chain) is invalid. Each invalid midx is replaced with its covered
-		 * packs (excluding the deleted pack)
-		 *
-		 * @param midx
-		 *            the midx
-		 * @param toDelete
-		 *            the pack to remove
-		 * @return the resulting list of packs after removing the pack. It can
-		 *         be null (nothing to change), empty (replace with nothing,
-		 *         i.e. delete the midx) or a list of packs
-		 */
+		/// <summary>
+		/// Return the list of packs that replace a midx if we remove a pack
+		///
+		/// When the pack is removed, any midx covering it (and above in the
+		/// chain) is invalid. Each invalid midx is replaced with its covered
+		/// packs (excluding the deleted pack)
+		/// </summary>
+		/// <param name="midx">the midx</param>
+		/// <param name="toDelete">the pack to remove</param>
+		/// <returns>
+		/// the resulting list of packs after removing the pack. It can
+		///         be null (nothing to change), empty (replace with nothing,
+		///         i.e. delete the midx) or a list of packs
+		/// </returns>
 		internal List<DfsPackFile> GetPacksToReplaceMidx(DfsPackFileMidx midx, DfsPackFile toDelete) {
 			List<DfsPackFile> result = new ArrayList<DfsPackFile>();
 			DfsPackFileMidx current = midx;
@@ -301,11 +269,8 @@ public sealed class MidxPackList {
 			return null;
 		}
 
-		/*
-		 * Create a new pack list with the modifications
-		 *
-		 * @return a new packlist with the changes applied
-		 */
+		/// <summary>Create a new pack list with the modifications</summary>
+		/// <returns>a new packlist with the changes applied</returns>
 		public MidxPackList Build() {
 			return new MidxPackList(packList);
 		}

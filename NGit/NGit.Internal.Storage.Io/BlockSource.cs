@@ -11,12 +11,11 @@ namespace NGit.Internal.Storage.Io;
 
 using Sharpen;
 
-/*
- * Provides content blocks of file.
- * <p>
- * {@code BlockSource} implementations must decide if they will be thread-safe,
- * or not.
- */
+/// <summary>Provides content blocks of file.</summary>
+/// <remarks>
+/// <c>BlockSource</c> implementations must decide if they will be thread-safe,
+/// or not.
+/// </remarks>
 public abstract class BlockSource : AutoCloseable {
 	internal sealed class BlockSource_1 : BlockSource {
 		internal BlockSource_1(byte[] val_content) {
@@ -44,27 +43,20 @@ public abstract class BlockSource : AutoCloseable {
 		internal readonly byte[] val_content;
 	}
 
-	/*
-	 * Wrap a byte array as a {@code BlockSource}.
-	 *
-	 * @param content
-	 *            input file.
-	 * @return block source to read from {@code content}.
-	 */
+	/// <summary>Wrap a byte array as a <c>BlockSource</c>.</summary>
+	/// <param name="content">input file.</param>
+	/// <returns>block source to read from <c>content</c>.</returns>
 	public static BlockSource From(byte[] content) {
 		return new BlockSource_1(content);
 	}
 
-	/*
-	 * Read from a {@code FileInputStream}.
-	 * <p>
-	 * The returned {@code BlockSource} is not thread-safe, as it must seek the
-	 * file channel to read a block.
-	 *
-	 * @param in
-	 *            the file. The {@code BlockSource} will close {@code in}.
-	 * @return wrapper for {@code in}.
-	 */
+	/// <summary>Read from a <c>FileInputStream</c>.</summary>
+	/// <param name="in">the file. The <c>BlockSource</c> will close <c>in</c>.</param>
+	/// <returns>wrapper for <c>in</c>.</returns>
+	/// <remarks>
+	/// The returned <c>BlockSource</c> is not thread-safe, as it must seek the
+	/// file channel to read a block.
+	/// </remarks>
 	public static BlockSource From(FileInputStream @in) {
 		return From(@in.GetChannel());
 	}
@@ -100,55 +92,40 @@ public abstract class BlockSource : AutoCloseable {
 		internal readonly FileChannel val_ch;
 	}
 
-	/*
-	 * Read from a {@code FileChannel}.
-	 * <p>
-	 * The returned {@code BlockSource} is not thread-safe, as it must seek the
-	 * file channel to read a block.
-	 *
-	 * @param ch
-	 *            the file. The {@code BlockSource} will close {@code ch}.
-	 * @return wrapper for {@code ch}.
-	 */
+	/// <summary>Read from a <c>FileChannel</c>.</summary>
+	/// <param name="ch">the file. The <c>BlockSource</c> will close <c>ch</c>.</param>
+	/// <returns>wrapper for <c>ch</c>.</returns>
+	/// <remarks>
+	/// The returned <c>BlockSource</c> is not thread-safe, as it must seek the
+	/// file channel to read a block.
+	/// </remarks>
 	public static BlockSource From(FileChannel ch) {
 		return new BlockSource_2(ch);
 	}
 
-	/*
-	 * Read a block from the file.
-	 * <p>
-	 * To reduce copying, the returned ByteBuffer should have an accessible
-	 * array and {@code arrayOffset() == 0}. The caller will discard the
-	 * ByteBuffer and directly use the backing array.
-	 *
-	 * @param position
-	 *            position of the block in the file, specified in bytes from the
-	 *            beginning of the file.
-	 * @param blockSize
-	 *            size to read.
-	 * @return buffer containing the block content.
-	 * @throws java.io.IOException
-	 *             if block cannot be read.
-	 */
+	/// <summary>Read a block from the file.</summary>
+	/// <param name="position">
+	/// position of the block in the file, specified in bytes from the
+	///            beginning of the file.
+	/// </param>
+	/// <param name="blockSize">size to read.</param>
+	/// <returns>buffer containing the block content.</returns>
+	/// <exception cref="System.IO.IOException">if block cannot be read.</exception>
+	/// <remarks>
+	/// To reduce copying, the returned ByteBuffer should have an accessible
+	/// array and <c>arrayOffset() == 0</c>. The caller will discard the
+	/// ByteBuffer and directly use the backing array.
+	/// </remarks>
 	public abstract ByteBuffer Read(long position, int blockSize);
 
-	/*
-	 * Determine the size of the file.
-	 *
-	 * @return total number of bytes in the file.
-	 * @throws java.io.IOException
-	 *             if size cannot be obtained.
-	 */
+	/// <summary>Determine the size of the file.</summary>
+	/// <returns>total number of bytes in the file.</returns>
+	/// <exception cref="System.IO.IOException">if size cannot be obtained.</exception>
 	public abstract long Size();
 
-	/*
-	 * Advise the {@code BlockSource} a sequential scan is starting.
-	 *
-	 * @param startPos
-	 *            starting position.
-	 * @param endPos
-	 *            ending position.
-	 */
+	/// <summary>Advise the <c>BlockSource</c> a sequential scan is starting.</summary>
+	/// <param name="startPos">starting position.</param>
+	/// <param name="endPos">ending position.</param>
 	public virtual void AdviseSequentialRead(long startPos, long endPos) {
 		// Do nothing by default.
 	}

@@ -14,6 +14,7 @@ namespace NGit.Revwalk;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
+using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using MutableInteger = NGit.Util.MutableInteger;
 using ObjectInserter = NGit.ObjectInserter;
 using ObjectReader = NGit.ObjectReader;
@@ -21,9 +22,7 @@ using PersonIdent = NGit.PersonIdent;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using StringUtils = NGit.Util.StringUtils;
 
-/*
- * An annotated tag.
- */
+/// <summary>An annotated tag.</summary>
 public class RevTag : RevObject {
 	private static readonly byte[] SIGNATURE_START = Constants.EncodeASCII("-----BEGIN");
 
@@ -34,53 +33,54 @@ public class RevTag : RevObject {
 
 	private static readonly byte[] SSH_SIGNATURE_START = Constants.EncodeASCII(Constants.SSH_SIGNATURE_PREFIX);
 
-	/*
-	 * Parse an annotated tag from its canonical format.
-	 *
-	 * This method constructs a temporary revision pool, parses the tag as
-	 * supplied, and returns it to the caller. Since the tag was built inside of
-	 * a private revision pool its object pointer will be initialized, but will
-	 * not have its headers loaded.
-	 *
-	 * Applications are discouraged from using this API. Callers usually need
-	 * more than one object. Use
-	 * {@link org.eclipse.jgit.revwalk.RevWalk#parseTag(AnyObjectId)} to obtain
-	 * a RevTag from an existing repository.
-	 *
-	 * @param raw
-	 *            the canonical formatted tag to be parsed.
-	 * @return the parsed tag, in an isolated revision pool that is not
-	 *         available to the caller.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             the tag contains a malformed header that cannot be handled.
-	 */
+	/// <summary>
+	/// Parse an annotated tag from its canonical format.
+	///
+	/// This method constructs a temporary revision pool, parses the tag as
+	/// supplied, and returns it to the caller. Since the tag was built inside of
+	/// a private revision pool its object pointer will be initialized, but will
+	/// not have its headers loaded.
+	///
+	/// Applications are discouraged from using this API. Callers usually need
+	/// more than one object. Use
+	/// <see cref="RevWalk.ParseTag"/> to obtain
+	/// a RevTag from an existing repository.
+	/// </summary>
+	/// <param name="raw">the canonical formatted tag to be parsed.</param>
+	/// <returns>
+	/// the parsed tag, in an isolated revision pool that is not
+	///         available to the caller.
+	/// </returns>
+	/// <exception cref="CorruptObjectException">the tag contains a malformed header that cannot be handled.</exception>
 	public static RevTag Parse(byte[] raw) {
 		return Parse(new RevWalk((ObjectReader)(null)), raw);
 	}
 
-	/*
-	 * Parse an annotated tag from its canonical format.
-	 * <p>
-	 * This method inserts the tag directly into the caller supplied revision
-	 * pool, making it appear as though the tag exists in the repository, even
-	 * if it doesn't. The repository under the pool is not affected.
-	 * <p>
-	 * The body of the tag (message, tagger, signature) is always retained in
-	 * the returned {@code RevTag}, even if the supplied {@code RevWalk} has
-	 * been configured with {@code setRetainBody(false)}.
-	 *
-	 * @param rw
-	 *            the revision pool to allocate the tag within. The tag's object
-	 *            pointer will be obtained from this pool.
-	 * @param raw
-	 *            the canonical formatted tag to be parsed. This buffer will be
-	 *            retained by the returned {@code RevTag} and must not be
-	 *            modified by the caller.
-	 * @return the parsed tag, in an isolated revision pool that is not
-	 *         available to the caller.
-	 * @throws org.eclipse.jgit.errors.CorruptObjectException
-	 *             the tag contains a malformed header that cannot be handled.
-	 */
+	/// <summary>Parse an annotated tag from its canonical format.</summary>
+	/// <param name="rw">
+	/// the revision pool to allocate the tag within. The tag's object
+	///            pointer will be obtained from this pool.
+	/// </param>
+	/// <param name="raw">
+	/// the canonical formatted tag to be parsed. This buffer will be
+	///            retained by the returned <c>RevTag</c> and must not be
+	///            modified by the caller.
+	/// </param>
+	/// <returns>
+	/// the parsed tag, in an isolated revision pool that is not
+	///         available to the caller.
+	/// </returns>
+	/// <exception cref="CorruptObjectException">the tag contains a malformed header that cannot be handled.</exception>
+	/// <remarks>
+	/// <para>
+	/// This method inserts the tag directly into the caller supplied revision
+	/// pool, making it appear as though the tag exists in the repository, even
+	/// if it doesn't. The repository under the pool is not affected.
+	/// </para><para>
+	/// The body of the tag (message, tagger, signature) is always retained in
+	/// the returned <c>RevTag</c>, even if the supplied <c>RevWalk</c> has
+	/// been configured with <c>setRetainBody(false)</c>.</para>
+	/// </remarks>
 	public static RevTag Parse(RevWalk rw, byte[] raw) {
 		using (ObjectInserter.Formatter fmt = new ObjectInserter.Formatter())
 		{
@@ -97,12 +97,8 @@ public class RevTag : RevObject {
 
 	private string tagName;
 
-	/*
-	 * Create a new tag reference.
-	 *
-	 * @param id
-	 *            object name for the tag.
-	 */
+	/// <summary>Create a new tag reference.</summary>
+	/// <param name="id">object name for the tag.</param>
 	protected internal RevTag(AnyObjectId id) : base(id) {
 	}
 
@@ -139,20 +135,20 @@ public class RevTag : RevObject {
 
 	public sealed override int Type => Constants.OBJ_TAG;
 
-	/*
-	 * Parse the tagger identity from the raw buffer.
-	 * <p>
-	 * This method parses and returns the content of the tagger line, after
-	 * taking the tag's character set into account and decoding the tagger
-	 * name and email address. This method is fairly expensive and produces a
-	 * new PersonIdent instance on each invocation. Callers should invoke this
-	 * method only if they are certain they will be outputting the result, and
-	 * should cache the return value for as long as necessary to use all
-	 * information from it.
-	 *
-	 * @return identity of the tagger (name, email) and the time the tag
-	 *         was made by the tagger; null if no tagger line was found.
-	 */
+	/// <summary>Parse the tagger identity from the raw buffer.</summary>
+	/// <value>
+	/// identity of the tagger (name, email) and the time the tag
+	///         was made by the tagger; null if no tagger line was found.
+	/// </value>
+	/// <remarks>
+	/// This method parses and returns the content of the tagger line, after
+	/// taking the tag's character set into account and decoding the tagger
+	/// name and email address. This method is fairly expensive and produces a
+	/// new PersonIdent instance on each invocation. Callers should invoke this
+	/// method only if they are certain they will be outputting the result, and
+	/// should cache the return value for as long as necessary to use all
+	/// information from it.
+	/// </remarks>
 	public PersonIdent TaggerIdent {
 		get {
 			byte[] raw = buffer;
@@ -219,13 +215,11 @@ public class RevTag : RevObject {
 		}
 	}
 
-	/*
-	 * Parse the GPG signature from the raw buffer.
-	 *
-	 * @return contents of the GPG signature; {@code null} if the tag was not
-	 *         signed.
-	 * @since 5.11
-	 */
+	/// <summary>Parse the GPG signature from the raw buffer.</summary>
+	/// <value>
+	/// contents of the GPG signature; <c>null</c> if the tag was not
+	///         signed.
+	/// </value>
 	public byte[] RawGpgSignature {
 		get {
 			byte[] raw = buffer;
@@ -237,16 +231,14 @@ public class RevTag : RevObject {
 		}
 	}
 
-	/*
-	 * Parse the complete tag message and decode it to a string.
-	 * <p>
-	 * This method parses and returns the message portion of the tag buffer,
-	 * after taking the tag's character set into account and decoding the buffer
-	 * using that character set. This method is a fairly expensive operation and
-	 * produces a new string on each invocation.
-	 *
-	 * @return decoded tag message as a string. Never null.
-	 */
+	/// <summary>Parse the complete tag message and decode it to a string.</summary>
+	/// <value>decoded tag message as a string. Never null.</value>
+	/// <remarks>
+	/// This method parses and returns the message portion of the tag buffer,
+	/// after taking the tag's character set into account and decoding the buffer
+	/// using that character set. This method is a fairly expensive operation and
+	/// produces a new string on each invocation.
+	/// </remarks>
 	public string FullMessage {
 		get {
 			byte[] raw = buffer;
@@ -265,21 +257,22 @@ public class RevTag : RevObject {
 		}
 	}
 
-	/*
-	 * Parse the tag message and return the first "line" of it.
-	 * <p>
-	 * The first line is everything up to the first pair of LFs. This is the
-	 * "oneline" format, suitable for output in a single line display.
-	 * <p>
-	 * This method parses and returns the message portion of the tag buffer,
-	 * after taking the tag's character set into account and decoding the buffer
-	 * using that character set. This method is a fairly expensive operation and
-	 * produces a new string on each invocation.
-	 *
-	 * @return decoded tag message as a string. Never null. The returned string
-	 *         does not contain any LFs, even if the first paragraph spanned
-	 *         multiple lines. Embedded LFs are converted to spaces.
-	 */
+	/// <summary>Parse the tag message and return the first "line" of it.</summary>
+	/// <value>
+	/// decoded tag message as a string. Never null. The returned string
+	///         does not contain any LFs, even if the first paragraph spanned
+	///         multiple lines. Embedded LFs are converted to spaces.
+	/// </value>
+	/// <remarks>
+	/// <para>
+	/// The first line is everything up to the first pair of LFs. This is the
+	/// "oneline" format, suitable for output in a single line display.
+	/// </para><para>
+	/// This method parses and returns the message portion of the tag buffer,
+	/// after taking the tag's character set into account and decoding the buffer
+	/// using that character set. This method is a fairly expensive operation and
+	/// produces a new string on each invocation.</para>
+	/// </remarks>
 	public string ShortMessage {
 		get {
 			byte[] raw = buffer;
@@ -320,56 +313,48 @@ public class RevTag : RevObject {
 		}
 	}
 
-	/*
-	 * Get a reference to the object this tag was placed on.
-	 * <p>
-	 * Note that the returned object has only been looked up (see
-	 * {@link org.eclipse.jgit.revwalk.RevWalk#lookupAny(AnyObjectId, int)}. To
-	 * access the contents it needs to be parsed, see
-	 * {@link org.eclipse.jgit.revwalk.RevWalk#parseHeaders(RevObject)} and
-	 * {@link org.eclipse.jgit.revwalk.RevWalk#parseBody(RevObject)}.
-	 * <p>
-	 * As an alternative, use
-	 * {@link org.eclipse.jgit.revwalk.RevWalk#peel(RevObject)} and pass this
-	 * {@link org.eclipse.jgit.revwalk.RevTag} to peel it until the first
-	 * non-tag object.
-	 *
-	 * @return object this tag refers to (only looked up, not parsed)
-	 */
+	/// <summary>Get a reference to the object this tag was placed on.</summary>
+	/// <value>object this tag refers to (only looked up, not parsed)</value>
+	/// <remarks>
+	/// <para>
+	/// Note that the returned object has only been looked up (see
+	/// <see cref="RevWalk.LookupAny"/>. To
+	/// access the contents it needs to be parsed, see
+	/// <see cref="RevWalk.ParseHeaders"/> and
+	/// <see cref="RevWalk.ParseBody"/>.
+	/// </para><para>
+	/// As an alternative, use
+	/// <see cref="RevWalk.Peel"/> and pass this
+	/// <see cref="RevTag"/> to peel it until the first
+	/// non-tag object.</para>
+	/// </remarks>
 	public RevObject Object => @object;
 
-	/*
-	 * Get the name of this tag, from the tag header.
-	 *
-	 * @return name of the tag, according to the tag header.
-	 */
+	/// <summary>Get the name of this tag, from the tag header.</summary>
+	/// <value>name of the tag, according to the tag header.</value>
 	public string TagName => tagName;
 
-	/*
-	 * Obtain the raw unparsed tag body (<b>NOTE - THIS IS NOT A COPY</b>).
-	 * <p>
-	 * This method is exposed only to provide very fast, efficient access to
-	 * this tag's message buffer. Applications relying on this buffer should be
-	 * very careful to ensure they do not modify its contents during their use
-	 * of it.
-	 *
-	 * @return the raw unparsed tag body. This is <b>NOT A COPY</b>. Do not
-	 *         alter the returned array.
-	 * @since 5.11
-	 */
+	/// <summary>Obtain the raw unparsed tag body (NOTE - THIS IS NOT A COPY).</summary>
+	/// <value>
+	/// the raw unparsed tag body. This is NOT A COPY. Do not
+	///         alter the returned array.
+	/// </value>
+	/// <remarks>
+	/// This method is exposed only to provide very fast, efficient access to
+	/// this tag's message buffer. Applications relying on this buffer should be
+	/// very careful to ensure they do not modify its contents during their use
+	/// of it.
+	/// </remarks>
 	public byte[] RawBuffer => buffer;
 
-	/*
-	 * Discard the message buffer to reduce memory usage.
-	 * <p>
-	 * After discarding the memory usage of the {@code RevTag} is reduced to
-	 * only the {@link #getObject()} pointer and {@link #getTagName()}.
-	 * Accessing other properties such as {@link #getTaggerIdent()} or either
-	 * message function requires reloading the buffer by invoking
-	 * {@link org.eclipse.jgit.revwalk.RevWalk#parseBody(RevObject)}.
-	 *
-	 * @since 4.0
-	 */
+	/// <summary>Discard the message buffer to reduce memory usage.</summary>
+	/// <remarks>
+	/// After discarding the memory usage of the <c>RevTag</c> is reduced to
+	/// only the <see cref="RevTag.Object"/> pointer and <see cref="RevTag.TagName"/>.
+	/// Accessing other properties such as <see cref="RevTag.TaggerIdent"/> or either
+	/// message function requires reloading the buffer by invoking
+	/// <see cref="RevWalk.ParseBody"/>.
+	/// </remarks>
 	public void DisposeBody() {
 		buffer = null;
 	}

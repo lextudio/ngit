@@ -13,13 +13,9 @@ using Sharpen;
 using ResolveMerger = NGit.Merge.ResolveMerger;
 using RevCommit = NGit.Revwalk.RevCommit;
 
-/*
- * The result of a {@link org.eclipse.jgit.api.RebaseCommand} execution
- */
+/// <summary>The result of a <see cref="RebaseCommand"/> execution</summary>
 public class RebaseResult {
-	/*
-	 * The overall status
-	 */
+	/// <summary>The overall status</summary>
 	public abstract class Status : Sharpen.Enum {
 		internal sealed class Status_1 : RebaseResult.Status {
 			internal Status_1() {
@@ -28,9 +24,7 @@ public class RebaseResult {
 			public override bool IsSuccessful => true;
 		}
 
-		/*
-		 * Rebase was successful, HEAD points to the new commit
-		 */
+		/// <summary>Rebase was successful, HEAD points to the new commit</summary>
 		public static readonly Status OK = (Status)new Status_1().Init("OK", 0);
 
 		internal sealed class Status_2 : RebaseResult.Status {
@@ -40,9 +34,7 @@ public class RebaseResult {
 			public override bool IsSuccessful => false;
 		}
 
-		/*
-		 * Aborted; the original HEAD was restored
-		 */
+		/// <summary>Aborted; the original HEAD was restored</summary>
 		public static readonly Status ABORTED = (Status)new Status_2().Init("ABORTED", 1);
 
 		internal sealed class Status_3 : RebaseResult.Status {
@@ -52,9 +44,7 @@ public class RebaseResult {
 			public override bool IsSuccessful => false;
 		}
 
-		/*
-		 * Stopped due to a conflict; must either abort or resolve or skip
-		 */
+		/// <summary>Stopped due to a conflict; must either abort or resolve or skip</summary>
 		public static readonly Status STOPPED = (Status)new Status_3().Init("STOPPED", 2);
 
 		internal sealed class Status_4 : RebaseResult.Status {
@@ -64,11 +54,7 @@ public class RebaseResult {
 			public override bool IsSuccessful => false;
 		}
 
-		/*
-		 * Stopped for editing in the context of an interactive rebase
-		 *
-		 * @since 3.2
-		 */
+		/// <summary>Stopped for editing in the context of an interactive rebase</summary>
 		public static readonly Status EDIT = (Status)new Status_4().Init("EDIT", 3);
 
 		internal sealed class Status_5 : RebaseResult.Status {
@@ -78,9 +64,7 @@ public class RebaseResult {
 			public override bool IsSuccessful => false;
 		}
 
-		/*
-		 * Failed; the original HEAD was restored
-		 */
+		/// <summary>Failed; the original HEAD was restored</summary>
 		public static readonly Status FAILED = (Status)new Status_5().Init("FAILED", 4);
 
 		internal sealed class Status_6 : RebaseResult.Status {
@@ -90,12 +74,10 @@ public class RebaseResult {
 			public override bool IsSuccessful => false;
 		}
 
-		/*
-		 * The repository contains uncommitted changes and the rebase is not a
-		 * fast-forward
-		 *
-		 * @since 3.2
-		 */
+		/// <summary>
+		/// The repository contains uncommitted changes and the rebase is not a
+		/// fast-forward
+		/// </summary>
 		public static readonly Status UNCOMMITTED_CHANGES = (Status)new Status_6().Init("UNCOMMITTED_CHANGES", 5);
 
 		internal sealed class Status_7 : RebaseResult.Status {
@@ -105,9 +87,7 @@ public class RebaseResult {
 			public override bool IsSuccessful => false;
 		}
 
-		/*
-		 * Conflicts: checkout of target HEAD failed
-		 */
+		/// <summary>Conflicts: checkout of target HEAD failed</summary>
 		public static readonly Status CONFLICTS = (Status)new Status_7().Init("CONFLICTS", 6);
 
 		internal sealed class Status_8 : RebaseResult.Status {
@@ -117,9 +97,7 @@ public class RebaseResult {
 			public override bool IsSuccessful => true;
 		}
 
-		/*
-		 * Already up-to-date
-		 */
+		/// <summary>Already up-to-date</summary>
 		public static readonly Status UP_TO_DATE = (Status)new Status_8().Init("UP_TO_DATE", 7);
 
 		internal sealed class Status_9 : RebaseResult.Status {
@@ -129,9 +107,7 @@ public class RebaseResult {
 			public override bool IsSuccessful => true;
 		}
 
-		/*
-		 * Fast-forward, HEAD points to the new commit
-		 */
+		/// <summary>Fast-forward, HEAD points to the new commit</summary>
 		public static readonly Status FAST_FORWARD = (Status)new Status_9().Init("FAST_FORWARD", 8);
 
 		internal sealed class Status_10 : RebaseResult.Status {
@@ -141,11 +117,7 @@ public class RebaseResult {
 			public override bool IsSuccessful => false;
 		}
 
-		/*
-		 * Continue with nothing left to commit (possibly want skip).
-		 *
-		 * @since 2.0
-		 */
+		/// <summary>Continue with nothing left to commit (possibly want skip).</summary>
 		public static readonly Status NOTHING_TO_COMMIT = (Status)new Status_10().Init("NOTHING_TO_COMMIT", 9);
 
 		internal sealed class Status_11 : RebaseResult.Status {
@@ -155,10 +127,7 @@ public class RebaseResult {
 			public override bool IsSuccessful => false;
 		}
 
-		/*
-		 * Interactive rebase has been prepared
-		 * @since 3.2
-		 */
+		/// <summary>Interactive rebase has been prepared</summary>
 		public static readonly Status INTERACTIVE_PREPARED = (Status)new Status_11().Init("INTERACTIVE_PREPARED", 10);
 
 		internal sealed class Status_12 : RebaseResult.Status {
@@ -168,11 +137,7 @@ public class RebaseResult {
 			public override bool IsSuccessful => true;
 		}
 
-		/*
-		 * Applying stash resulted in conflicts
-		 *
-		 * @since 3.2
-		 */
+		/// <summary>Applying stash resulted in conflicts</summary>
 		public static readonly Status STASH_APPLY_CONFLICTS = (Status)new Status_12().Init("STASH_APPLY_CONFLICTS", 11);
 
 		private static readonly Status[] values_ = { OK, ABORTED, STOPPED, EDIT, FAILED, UNCOMMITTED_CHANGES, CONFLICTS, UP_TO_DATE, FAST_FORWARD, NOTHING_TO_COMMIT, INTERACTIVE_PREPARED, STASH_APPLY_CONFLICTS };
@@ -185,11 +150,8 @@ public class RebaseResult {
 			return (Status)Sharpen.Enum.ValueOf(typeof(Status), name);
 		}
 
-		/*
-		 * Whether the rebase was successful
-		 *
-		 * @return whether the status indicates a successful result
-		 */
+		/// <summary>Whether the rebase was successful</summary>
+		/// <value>whether the status indicates a successful result</value>
 		public abstract bool IsSuccessful { get; }
 	}
 
@@ -227,107 +189,86 @@ public class RebaseResult {
 		currentCommit = commit;
 	}
 
-	/*
-	 * Create <code>RebaseResult</code>
-	 *
-	 * @param status
-	 *            the overall rebase status
-	 * @param commit
-	 *            current commit
-	 * @return the RebaseResult
-	 */
+	/// <summary>Create <c>RebaseResult</c></summary>
+	/// <param name="status">the overall rebase status</param>
+	/// <param name="commit">current commit</param>
+	/// <returns>the RebaseResult</returns>
 	internal static RebaseResult Result(RebaseResult.Status status, RevCommit commit) {
 		return new RebaseResult(status, commit);
 	}
 
-	/*
-	 * Create <code>RebaseResult</code> with status {@link Status#FAILED}
-	 *
-	 * @param failingPaths
-	 *            list of paths causing this rebase to fail
-	 * @return the RebaseResult
-	 */
+	/// <summary>Create <c>RebaseResult</c> with status <see cref="RebaseResult.Status.FAILED"/></summary>
+	/// <param name="failingPaths">list of paths causing this rebase to fail</param>
+	/// <returns>the RebaseResult</returns>
 	internal static RebaseResult Failed(Map<string, ResolveMerger.MergeFailureReason> failingPaths) {
 		RebaseResult result = new RebaseResult(RebaseResult.Status.FAILED);
 		result.failingPaths = failingPaths;
 		return result;
 	}
 
-	/*
-	 * Create <code>RebaseResult</code> with status {@link Status#CONFLICTS}
-	 *
-	 * @param conflicts
-	 *            the list of conflicting paths
-	 * @return the RebaseResult
-	 */
+	/// <summary>Create <c>RebaseResult</c> with status <see cref="RebaseResult.Status.CONFLICTS"/></summary>
+	/// <param name="conflicts">the list of conflicting paths</param>
+	/// <returns>the RebaseResult</returns>
 	internal static RebaseResult Conflicts(List<string> conflicts) {
 		RebaseResult result = new RebaseResult(RebaseResult.Status.CONFLICTS);
 		result.conflicts = conflicts;
 		return result;
 	}
 
-	/*
-	 * Create <code>RebaseResult</code> with status
-	 * {@link Status#UNCOMMITTED_CHANGES}
-	 *
-	 * @param uncommittedChanges
-	 *            the list of paths
-	 * @return the RebaseResult
-	 */
+	/// <summary>
+	/// Create <c>RebaseResult</c> with status
+	/// <see cref="RebaseResult.Status.UNCOMMITTED_CHANGES"/>
+	/// </summary>
+	/// <param name="uncommittedChanges">the list of paths</param>
+	/// <returns>the RebaseResult</returns>
 	internal static RebaseResult UncommittedChanges(List<string> uncommittedChanges) {
 		RebaseResult result = new RebaseResult(RebaseResult.Status.UNCOMMITTED_CHANGES);
 		result.uncommittedChanges = uncommittedChanges;
 		return result;
 	}
 
-	/*
-	 * Get the status
-	 *
-	 * @return the overall status
-	 */
+	/// <summary>Get the status</summary>
+	/// <returns>the overall status</returns>
 	public virtual RebaseResult.Status GetStatus() {
 		return status;
 	}
 
-	/*
-	 * Get the current commit if status is
-	 * {@link org.eclipse.jgit.api.RebaseResult.Status#STOPPED}, otherwise
-	 * <code>null</code>
-	 *
-	 * @return the current commit if status is
-	 *         {@link org.eclipse.jgit.api.RebaseResult.Status#STOPPED},
-	 *         otherwise <code>null</code>
-	 */
+	/// <summary>
+	/// Get the current commit if status is
+	/// <see cref="RebaseResult.Status.STOPPED"/>, otherwise
+	/// <c>null</c>
+	/// </summary>
+	/// <value>
+	/// the current commit if status is
+	///         <see cref="RebaseResult.Status.STOPPED"/>,
+	///         otherwise <c>null</c>
+	/// </value>
 	public virtual RevCommit CurrentCommit => currentCommit;
 
-	/*
-	 * Get the list of paths causing this rebase to fail
-	 *
-	 * @return the list of paths causing this rebase to fail (see
-	 *         {@link org.eclipse.jgit.merge.ResolveMerger#getFailingPaths()}
-	 *         for details) if status is
-	 *         {@link org.eclipse.jgit.api.RebaseResult.Status#FAILED},
-	 *         otherwise <code>null</code>
-	 */
+	/// <summary>Get the list of paths causing this rebase to fail</summary>
+	/// <value>
+	/// the list of paths causing this rebase to fail (see
+	///         <see cref="ResolveMerger.GetFailingPaths"/>
+	///         for details) if status is
+	///         <see cref="RebaseResult.Status.FAILED"/>,
+	///         otherwise <c>null</c>
+	/// </value>
 	public virtual Map<string, ResolveMerger.MergeFailureReason> FailingPaths => failingPaths;
 
-	/*
-	 * Get the list of conflicts
-	 *
-	 * @return the list of conflicts if status is
-	 *         {@link org.eclipse.jgit.api.RebaseResult.Status#CONFLICTS}
-	 */
+	/// <summary>Get the list of conflicts</summary>
+	/// <returns>
+	/// the list of conflicts if status is
+	///         <see cref="RebaseResult.Status.CONFLICTS"/>
+	/// </returns>
 	public virtual List<string> GetConflicts() {
 		return conflicts;
 	}
 
-	/*
-	 * <p>Getter for the field <code>uncommittedChanges</code>.</p>
-	 *
-	 * @return the list of uncommitted changes if status is
-	 *         {@link org.eclipse.jgit.api.RebaseResult.Status#UNCOMMITTED_CHANGES}
-	 * @since 3.2
-	 */
+	/// <summary>Getter for the field <c>uncommittedChanges</c>.</summary>
+	/// <returns>
+	/// the list of uncommitted changes if status is
+	///         <see cref="RebaseResult.Status.UNCOMMITTED_CHANGES"/>
+	/// </returns>
 	public virtual List<string> GetUncommittedChanges() {
 		return uncommittedChanges;
 	}

@@ -16,14 +16,15 @@ using Constants = NGit.Constants;
 using ObjectId = NGit.ObjectId;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 
-/*
- * Per-object state used by
- * {@link org.eclipse.jgit.internal.storage.pack.PackWriter}.
- * <p>
- * {@code PackWriter} uses this class to track the things it needs to include in
- * the newly generated pack file, and how to efficiently obtain the raw data for
- * each object as they are written to the output stream.
- */
+/// <summary>
+/// Per-object state used by
+/// <see cref="PackWriter"/>.
+/// </summary>
+/// <remarks>
+/// <c>PackWriter</c> uses this class to track the things it needs to include in
+/// the newly generated pack file, and how to efficiently obtain the raw data for
+/// each object as they are written to the output stream.
+/// </remarks>
 public class ObjectToPack : PackedObjectInfo {
 	private const int REUSE_AS_IS = 1 << 0;
 
@@ -47,62 +48,59 @@ public class ObjectToPack : PackedObjectInfo {
 
 	private const int NON_DELTA_MASK = 0xfff;
 
-	/* Other object being packed that this will delta against. */
+	/// <summary>Other object being packed that this will delta against.</summary>
 	private ObjectId deltaBase;
 
-	/*
-	 * Bit field, from bit 0 to bit 31:
-	 * <ul>
-	 * <li>1 bit: canReuseAsIs</li>
-	 * <li>1 bit: deltaAttempted</li>
-	 * <li>1 bit: doNotDelta</li>
-	 * <li>1 bit: edgeObject</li>
-	 * <li>1 bit: unused</li>
-	 * <li>3 bits: type</li>
-	 * <li>4 bits: subclass flags (if any)</li>
-	 * <li>--</li>
-	 * <li>20 bits: deltaDepth</li>
-	 * </ul>
-	 */
+	/// <summary>Bit field, from bit 0 to bit 31:</summary>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>1 bit: canReuseAsIs</description></item>
+	/// <item><description>1 bit: deltaAttempted</description></item>
+	/// <item><description>1 bit: doNotDelta</description></item>
+	/// <item><description>1 bit: edgeObject</description></item>
+	/// <item><description>1 bit: unused</description></item>
+	/// <item><description>3 bits: type</description></item>
+	/// <item><description>4 bits: subclass flags (if any)</description></item>
+	/// <item><description>--</description></item>
+	/// <item><description>20 bits: deltaDepth</description></item>
+	/// </list>
+	/// </remarks>
 	private int flags;
 
-	/* Hash of the object's tree path. */
+	/// <summary>Hash of the object's tree path.</summary>
 	private int pathHash;
 
-	/* If present, deflated delta instruction stream for this object. */
+	/// <summary>If present, deflated delta instruction stream for this object.</summary>
 	private DeltaCache.Ref cachedDelta;
 
-	/*
-	 * Construct for the specified object id.
-	 *
-	 * @param src
-	 *            object id of object for packing
-	 * @param type
-	 *            real type code of the object, not its in-pack type.
-	 */
+	/// <summary>Construct for the specified object id.</summary>
+	/// <param name="src">object id of object for packing</param>
+	/// <param name="type">real type code of the object, not its in-pack type.</param>
 	public ObjectToPack(AnyObjectId src, int type) : base(src) {
 		flags = type << TYPE_SHIFT;
 	}
 
-	/*
-	 * Get delta base object id if object is going to be packed in delta
-	 * representation
-	 *
-	 * @return delta base object id if object is going to be packed in delta
-	 *         representation; null otherwise - if going to be packed as a whole
-	 *         object.
-	 */
+	/// <summary>
+	/// Get delta base object id if object is going to be packed in delta
+	/// representation
+	/// </summary>
+	/// <value>
+	/// delta base object id if object is going to be packed in delta
+	///         representation; null otherwise - if going to be packed as a whole
+	///         object.
+	/// </value>
 	public ObjectId DeltaBaseId => deltaBase;
 
-	/*
-	 * Get delta base object to pack if object is going to be packed in delta
-	 * representation and delta is specified as object to pack
-	 *
-	 * @return delta base object to pack if object is going to be packed in
-	 *         delta representation and delta is specified as object to pack;
-	 *         null otherwise - if going to be packed as a whole object or delta
-	 *         base is specified only as id.
-	 */
+	/// <summary>
+	/// Get delta base object to pack if object is going to be packed in delta
+	/// representation and delta is specified as object to pack
+	/// </summary>
+	/// <value>
+	/// delta base object to pack if object is going to be packed in
+	///         delta representation and delta is specified as object to pack;
+	///         null otherwise - if going to be packed as a whole object or delta
+	///         base is specified only as id.
+	/// </value>
 	public ObjectToPack DeltaBase {
 		get {
 			if (deltaBase is ObjectToPack) {
@@ -112,16 +110,15 @@ public class ObjectToPack : PackedObjectInfo {
 		}
 	}
 
-	/*
-	 * Set delta base for the object. Delta base set by this method is used
-	 * by {@link PackWriter} to write object - determines its representation
-	 * in a created pack.
-	 *
-	 * @param deltaBase
-	 *            delta base object or null if object should be packed as a
-	 *            whole object.
-	 *
-	 */
+	/// <summary>
+	/// Set delta base for the object. Delta base set by this method is used
+	/// by <see cref="PackWriter"/> to write object - determines its representation
+	/// in a created pack.
+	/// </summary>
+	/// <param name="deltaBase">
+	/// delta base object or null if object should be packed as a
+	///            whole object.
+	/// </param>
 	internal void SetDeltaBase(ObjectId deltaBase) {
 		this.deltaBase = deltaBase;
 	}
@@ -147,19 +144,15 @@ public class ObjectToPack : PackedObjectInfo {
 		}
 	}
 
-	/*
-	 * Whether object is going to be written as delta
-	 *
-	 * @return true if object is going to be written as delta; false otherwise.
-	 */
+	/// <summary>Whether object is going to be written as delta</summary>
+	/// <value>true if object is going to be written as delta; false otherwise.</value>
 	public bool IsDeltaRepresentation => deltaBase != null;
 
-	/*
-	 * Check if object is already written in a pack. This information is
-	 * used to achieve delta-base precedence in a pack file.
-	 *
-	 * @return true if object is already written; false otherwise.
-	 */
+	/// <summary>
+	/// Check if object is already written in a pack. This information is
+	/// used to achieve delta-base precedence in a pack file.
+	/// </summary>
+	/// <value>true if object is already written; false otherwise.</value>
 	public bool IsWritten {
 		get {
 			return 1 < Offset;
@@ -199,26 +192,26 @@ public class ObjectToPack : PackedObjectInfo {
 		Offset = 1;
 	}
 
-	/*
-	 * Whether an existing representation was selected to be reused as-is into
-	 * the pack stream.
-	 *
-	 * @return true if an existing representation was selected to be reused
-	 *         as-is into the pack stream.
-	 */
+	/// <summary>
+	/// Whether an existing representation was selected to be reused as-is into
+	/// the pack stream.
+	/// </summary>
+	/// <value>
+	/// true if an existing representation was selected to be reused
+	///         as-is into the pack stream.
+	/// </value>
 	public bool IsReuseAsIs => (flags & REUSE_AS_IS) != 0;
 
 	internal void SetReuseAsIs() {
 		flags |= REUSE_AS_IS;
 	}
 
-	/*
-	 * Forget the reuse information previously stored.
-	 * <p>
-	 * Implementations may subclass this method, but they must also invoke the
-	 * super version with {@code super.clearReuseAsIs()} to ensure the flag is
-	 * properly cleared for the writer.
-	 */
+	/// <summary>Forget the reuse information previously stored.</summary>
+	/// <remarks>
+	/// Implementations may subclass this method, but they must also invoke the
+	/// super version with <c>super.clearReuseAsIs()</c> to ensure the flag is
+	/// properly cleared for the writer.
+	/// </remarks>
 	protected internal virtual void ClearReuseAsIs() {
 		flags &= ~REUSE_AS_IS;
 	}
@@ -249,66 +242,47 @@ public class ObjectToPack : PackedObjectInfo {
 		}
 	}
 
-	/*
-	 * Get the extended flags on this object, in the range [0x0, 0xf].
-	 *
-	 * @return the extended flags on this object, in the range [0x0, 0xf].
-	 */
+	/// <summary>Get the extended flags on this object, in the range [0x0, 0xf].</summary>
+	/// <value>the extended flags on this object, in the range [0x0, 0xf].</value>
 	protected internal int ExtendedFlags {
 		get {
 			return (flags >>> EXT_SHIFT) & EXT_MASK;
 		}
-		/*
-		 * Set the extended flags used by the subclass.
-		 *
-		 * Subclass implementations may store up to 4 bits of information inside of
-		 * the internal flags field already used by the base ObjectToPack instance.
-		 *
-		 * @param extFlags
-		 *            additional flag bits to store in the flags field. Due to space
-		 *            constraints only values [0x0, 0xf] are permitted.
-		 */
 		set {
 			flags = ((value & EXT_MASK) << EXT_SHIFT) | (flags & NON_EXT_MASK);
 		}
 	}
 
-	/*
-	 * Determine if a particular extended flag bit has been set.
-	 *
-	 * This implementation may be faster than calling
-	 * {@link #getExtendedFlags()} and testing the result.
-	 *
-	 * @param flag
-	 *            the flag mask to test, must be between 0x0 and 0xf.
-	 * @return true if any of the bits matching the mask are non-zero.
-	 */
+	/// <summary>
+	/// Determine if a particular extended flag bit has been set.
+	///
+	/// This implementation may be faster than calling
+	/// <see cref="ObjectToPack.ExtendedFlags"/> and testing the result.
+	/// </summary>
+	/// <param name="flag">the flag mask to test, must be between 0x0 and 0xf.</param>
+	/// <returns>true if any of the bits matching the mask are non-zero.</returns>
 	protected internal bool IsExtendedFlag(int flag) {
 		return (flags & (flag << EXT_SHIFT)) != 0;
 	}
 
-	/*
-	 * Set an extended flag bit.
-	 *
-	 * This implementation is more efficient than getting the extended flags,
-	 * adding the bit, and setting them all back.
-	 *
-	 * @param flag
-	 *            the bits to set, must be between 0x0 and 0xf.
-	 */
+	/// <summary>
+	/// Set an extended flag bit.
+	///
+	/// This implementation is more efficient than getting the extended flags,
+	/// adding the bit, and setting them all back.
+	/// </summary>
+	/// <param name="flag">the bits to set, must be between 0x0 and 0xf.</param>
 	protected internal void SetExtendedFlag(int flag) {
 		flags |= (flag & EXT_MASK) << EXT_SHIFT;
 	}
 
-	/*
-	 * Clear an extended flag bit.
-	 *
-	 * This implementation is more efficient than getting the extended flags,
-	 * removing the bit, and setting them all back.
-	 *
-	 * @param flag
-	 *            the bits to clear, must be between 0x0 and 0xf.
-	 */
+	/// <summary>
+	/// Clear an extended flag bit.
+	///
+	/// This implementation is more efficient than getting the extended flags,
+	/// removing the bit, and setting them all back.
+	/// </summary>
+	/// <param name="flag">the bits to clear, must be between 0x0 and 0xf.</param>
 	protected internal void ClearExtendedFlag(int flag) {
 		flags &= ~((flag & EXT_MASK) << EXT_SHIFT);
 	}
@@ -353,18 +327,15 @@ public class ObjectToPack : PackedObjectInfo {
 		}
 	}
 
-	/*
-	 * Remember a specific representation for reuse at a later time.
-	 * <p>
-	 * Implementers should remember the representation chosen, so it can be
-	 * reused at a later time.
-	 * {@link org.eclipse.jgit.internal.storage.pack.PackWriter} may invoke this
-	 * method multiple times for the same object, each time saving the current
-	 * best representation found.
-	 *
-	 * @param ref
-	 *            the object representation.
-	 */
+	/// <summary>Remember a specific representation for reuse at a later time.</summary>
+	/// <param name="ref">the object representation.</param>
+	/// <remarks>
+	/// Implementers should remember the representation chosen, so it can be
+	/// reused at a later time.
+	/// <see cref="PackWriter"/> may invoke this
+	/// method multiple times for the same object, each time saving the current
+	/// best representation found.
+	/// </remarks>
 	public virtual void Select(StoredObjectRepresentation @ref) {
 		// Empty by default.
 	}

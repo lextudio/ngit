@@ -15,15 +15,16 @@ using Sharpen;
 using ObjectId = NGit.ObjectId;
 using ProgressMonitor = NGit.ProgressMonitor;
 using Ref = NGit.Ref;
+using TransportException = NGit.Errors.TransportException;
 
-/*
- * Base helper class for fetch connection implementations. Provides some common
- * typical structures and methods used during fetch connection.
- * <p>
- * Implementors of fetch over pack-based protocols should consider using
- * {@link BasePackFetchConnection} instead.
- * </p>
- */
+/// <summary>
+/// Base helper class for fetch connection implementations. Provides some common
+/// typical structures and methods used during fetch connection.
+/// </summary>
+/// <remarks>
+/// Implementors of fetch over pack-based protocols should consider using
+/// <see cref="BasePackFetchConnection"/> instead.
+/// </remarks>
 internal abstract class BaseFetchConnection : BaseConnection, FetchConnection {
 	public void Fetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have) {
 		Fetch(monitor, want, have, null);
@@ -34,32 +35,27 @@ internal abstract class BaseFetchConnection : BaseConnection, FetchConnection {
 		DoFetch(monitor, want, have);
 	}
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * Default implementation of {@link FetchConnection#didFetchIncludeTags()} -
-	 * returning false.
-	 */
+	/// <summary>
+	/// Default implementation of <see cref="FetchConnection.DidFetchIncludeTags"/> -
+	/// returning false.
+	/// </summary>
 	public virtual bool DidFetchIncludeTags() {
 		return false;
 	}
 
-	/*
-	 * Implementation of {@link #fetch(ProgressMonitor, Collection, Set)}
-	 * without checking for multiple fetch.
-	 *
-	 * @param monitor
-	 *            as in {@link #fetch(ProgressMonitor, Collection, Set)}
-	 * @param want
-	 *            as in {@link #fetch(ProgressMonitor, Collection, Set)}
-	 * @param have
-	 *            as in {@link #fetch(ProgressMonitor, Collection, Set)}
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             as in {@link #fetch(ProgressMonitor, Collection, Set)}, but
-	 *             implementation doesn't have to care about multiple
-	 *             {@link #fetch(ProgressMonitor, Collection, Set)} calls, as it
-	 *             is checked in this class.
-	 */
+	/// <summary>
+	/// Implementation of <see cref="BaseFetchConnection.Fetch"/>
+	/// without checking for multiple fetch.
+	/// </summary>
+	/// <param name="monitor">as in <see cref="BaseFetchConnection.Fetch"/></param>
+	/// <param name="want">as in <see cref="BaseFetchConnection.Fetch"/></param>
+	/// <param name="have">as in <see cref="BaseFetchConnection.Fetch"/></param>
+	/// <exception cref="TransportException">
+	/// as in <see cref="BaseFetchConnection.Fetch"/>, but
+	///             implementation doesn't have to care about multiple
+	///             <see cref="BaseFetchConnection.Fetch"/> calls, as it
+	///             is checked in this class.
+	/// </exception>
 	protected internal abstract void DoFetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have);
 
 	public abstract bool DidFetchTestConnectivity();

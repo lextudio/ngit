@@ -44,15 +44,13 @@ using StringUtils = NGit.Util.StringUtils;
 using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
 using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 
-/*
- * A class used to execute a {@code Merge} command. It has setters for all
- * supported options and arguments of this command and a {@link #call()} method
- * to finally execute the command. Each instance of this class should only be
- * used for one invocation of the command (means: one call to {@link #call()})
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-merge.html"
- *      >Git documentation about Merge</a>
- */
+/// <summary>
+/// A class used to execute a <c>Merge</c> command. It has setters for all
+/// supported options and arguments of this command and a <c>call()</c> method
+/// to finally execute the command. Each instance of this class should only be
+/// used for one invocation of the command (means: one call to <c>call()</c>)
+/// </summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-merge.html"/>
 public class MergeCommand : GitCommand<MergeResult> {
 	private MergeStrategy mergeStrategy = MergeStrategy.RECURSIVE;
 
@@ -72,16 +70,12 @@ public class MergeCommand : GitCommand<MergeResult> {
 
 	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
 
-	/*
-	 * Values for the "merge.conflictStyle" git config.
-	 *
-	 * @since 5.12
-	 */
+	/// <summary>Values for the "merge.conflictStyle" git config.</summary>
 	public class ConflictStyle : Sharpen.Enum {
-		/* "merge" style: only ours/theirs. This is the default. */
+		/// <summary>"merge" style: only ours/theirs. This is the default.</summary>
 		public static readonly ConflictStyle MERGE = (ConflictStyle)new ConflictStyle().Init("MERGE", 0);
 
-		/* "diff3" style: ours/base/theirs. */
+		/// <summary>"diff3" style: ours/base/theirs.</summary>
 		public static readonly ConflictStyle DIFF3 = (ConflictStyle)new ConflictStyle().Init("DIFF3", 1);
 
 		private static readonly ConflictStyle[] values_ = { MERGE, DIFF3 };
@@ -95,28 +89,28 @@ public class MergeCommand : GitCommand<MergeResult> {
 		}
 	}
 
-	/*
-	 * The modes available for fast forward merges corresponding to the
-	 * <code>--ff</code>, <code>--no-ff</code> and <code>--ff-only</code>
-	 * options under <code>branch.&lt;name&gt;.mergeoptions</code>.
-	 */
+	/// <summary>
+	/// The modes available for fast forward merges corresponding to the
+	/// <c>--ff</c>, <c>--no-ff</c> and <c>--ff-only</c>
+	/// options under <c>branch.&lt;name&gt;.mergeoptions</c>.
+	/// </summary>
 	public class FastForwardMode : Sharpen.Enum, Config.ConfigEnum {
-		/*
-		 * Corresponds to the default --ff option (for a fast forward update the
-		 * branch pointer only).
-		 */
+		/// <summary>
+		/// Corresponds to the default --ff option (for a fast forward update the
+		/// branch pointer only).
+		/// </summary>
 		public static readonly FastForwardMode FF = (FastForwardMode)new FastForwardMode().Init("FF", 0);
 
-		/*
-		 * Corresponds to the --no-ff option (create a merge commit even for a
-		 * fast forward).
-		 */
+		/// <summary>
+		/// Corresponds to the --no-ff option (create a merge commit even for a
+		/// fast forward).
+		/// </summary>
 		public static readonly FastForwardMode NO_FF = (FastForwardMode)new FastForwardMode().Init("NO_FF", 1);
 
-		/*
-		 * Corresponds to the --ff-only option (abort unless the merge is a fast
-		 * forward).
-		 */
+		/// <summary>
+		/// Corresponds to the --ff-only option (abort unless the merge is a fast
+		/// forward).
+		/// </summary>
 		public static readonly FastForwardMode FF_ONLY = (FastForwardMode)new FastForwardMode().Init("FF_ONLY", 2);
 
 		private static readonly FastForwardMode[] values_ = { FF, NO_FF, FF_ONLY };
@@ -144,24 +138,18 @@ public class MergeCommand : GitCommand<MergeResult> {
 			return Name().EqualsIgnoreCase(@in.Substring(2).Replace('-', '_'));
 		}
 
-		/*
-		 * The modes available for fast forward merges corresponding to the
-		 * options under <code>merge.ff</code>.
-		 */
+		/// <summary>
+		/// The modes available for fast forward merges corresponding to the
+		/// options under <c>merge.ff</c>.
+		/// </summary>
 		public class Merge : Sharpen.Enum {
-			/*
-			 * {@link FastForwardMode#FF}.
-			 */
+			/// <summary><see cref="MergeCommand.FastForwardMode.FF"/>.</summary>
 			public static readonly Merge TRUE = (Merge)new Merge().Init("TRUE", 0);
 
-			/*
-			 * {@link FastForwardMode#NO_FF}.
-			 */
+			/// <summary><see cref="MergeCommand.FastForwardMode.NO_FF"/>.</summary>
 			public static readonly Merge FALSE = (Merge)new Merge().Init("FALSE", 1);
 
-			/*
-			 * {@link FastForwardMode#FF_ONLY}.
-			 */
+			/// <summary><see cref="MergeCommand.FastForwardMode.FF_ONLY"/>.</summary>
 			public static readonly Merge ONLY = (Merge)new Merge().Init("ONLY", 2);
 
 			private static readonly Merge[] values_ = { TRUE, FALSE, ONLY };
@@ -174,14 +162,12 @@ public class MergeCommand : GitCommand<MergeResult> {
 				return (Merge)Sharpen.Enum.ValueOf(typeof(Merge), name);
 			}
 
-			/*
-			 * Map from <code>FastForwardMode</code> to
-			 * <code>FastForwardMode.Merge</code>.
-			 *
-			 * @param ffMode
-			 *            the <code>FastForwardMode</code> value to be mapped
-			 * @return the mapped <code>FastForwardMode.Merge</code> value
-			 */
+			/// <summary>
+			/// Map from <c>FastForwardMode</c> to
+			/// <c>FastForwardMode.Merge</c>.
+			/// </summary>
+			/// <param name="ffMode">the <c>FastForwardMode</c> value to be mapped</param>
+			/// <returns>the mapped <c>FastForwardMode.Merge</c> value</returns>
 			public static MergeCommand.FastForwardMode.Merge ValueOf(MergeCommand.FastForwardMode ffMode) {
 				switch (ffMode.Ordinal()) {
 				case 1 /* NO_FF */:
@@ -194,14 +180,12 @@ public class MergeCommand : GitCommand<MergeResult> {
 			}
 		}
 
-		/*
-		 * Map from <code>FastForwardMode.Merge</code> to
-		 * <code>FastForwardMode</code>.
-		 *
-		 * @param ffMode
-		 *            the <code>FastForwardMode.Merge</code> value to be mapped
-		 * @return the mapped <code>FastForwardMode</code> value
-		 */
+		/// <summary>
+		/// Map from <c>FastForwardMode.Merge</c> to
+		/// <c>FastForwardMode</c>.
+		/// </summary>
+		/// <param name="ffMode">the <c>FastForwardMode.Merge</c> value to be mapped</param>
+		/// <returns>the mapped <c>FastForwardMode</c> value</returns>
 		public static MergeCommand.FastForwardMode ValueOf(MergeCommand.FastForwardMode.Merge ffMode) {
 			switch (ffMode.Ordinal()) {
 			case 1 /* FALSE */:
@@ -216,23 +200,17 @@ public class MergeCommand : GitCommand<MergeResult> {
 
 	private bool? commit;
 
-	/*
-	 * Constructor for MergeCommand.
-	 *
-	 * @param repo
-	 *            the {@link org.eclipse.jgit.lib.Repository}
-	 */
+	/// <summary>Constructor for MergeCommand.</summary>
+	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal MergeCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Execute the {@code Merge} command with all the options and parameters
-	 * collected by the setter methods (e.g. {@link #include(Ref)}) of this
-	 * class. Each instance of this class should only be used for one invocation
-	 * of the command. Don't call this method twice on an instance.
-	 */
+	/// <summary>
+	/// Execute the <c>Merge</c> command with all the options and parameters
+	/// collected by the setter methods (e.g. <see cref="MergeCommand.Include"/>) of this
+	/// class. Each instance of this class should only be used for one invocation
+	/// of the command. Don't call this method twice on an instance.
+	/// </summary>
 	public override MergeResult Call() {
 		CheckCallable();
 		FallBackToConfiguration();
@@ -424,10 +402,10 @@ public class MergeCommand : GitCommand<MergeResult> {
 		}
 	}
 
-	/*
-	 * Use values from the configuration if they have not been explicitly
-	 * defined via the setters
-	 */
+	/// <summary>
+	/// Use values from the configuration if they have not been explicitly
+	/// defined via the setters
+	/// </summary>
 	private void FallBackToConfiguration() {
 		MergeConfig config = MergeConfig.GetConfigForCurrentBranch(repo);
 		if (squash == null) {
@@ -462,186 +440,146 @@ public class MergeCommand : GitCommand<MergeResult> {
 		}
 	}
 
-	/*
-	 * Set merge strategy
-	 *
-	 * @param mergeStrategy
-	 *            the {@link org.eclipse.jgit.merge.MergeStrategy} to be used
-	 * @return {@code this}
-	 */
+	/// <summary>Set merge strategy</summary>
+	/// <param name="mergeStrategy">the <see cref="MergeStrategy"/> to be used</param>
+	/// <returns><c>this</c></returns>
 	public virtual MergeCommand SetStrategy(MergeStrategy mergeStrategy) {
 		CheckCallable();
 		this.mergeStrategy = mergeStrategy;
 		return this;
 	}
 
-	/*
-	 * Sets the content merge strategy to use if the
-	 * {@link #setStrategy(MergeStrategy) merge strategy} is "resolve" or
-	 * "recursive".
-	 *
-	 * @param strategy
-	 *            the {@link ContentMergeStrategy} to be used
-	 * @return {@code this}
-	 * @since 5.12
-	 */
+	/// <summary>
+	/// Sets the content merge strategy to use if the
+	/// <see cref="MergeCommand.SetStrategy">merge strategy</see> is "resolve" or
+	/// "recursive".
+	/// </summary>
+	/// <param name="strategy">the <see cref="ContentMergeStrategy"/> to be used</param>
+	/// <returns><c>this</c></returns>
 	public virtual MergeCommand SetContentMergeStrategy(ContentMergeStrategy strategy) {
 		CheckCallable();
 		this.contentStrategy = strategy;
 		return this;
 	}
 
-	/*
-	 * Sets the conflict style to be used when formatting merge conflicts.
-	 *
-	 * @param conflictStyle
-	 *            a {@link org.eclipse.jgit.api.MergeCommand.ConflictStyle}
-	 * @return {@code this}
-	 * @since 7.6
-	 */
+	/// <summary>Sets the conflict style to be used when formatting merge conflicts.</summary>
+	/// <param name="conflictStyle">a <see cref="MergeCommand.ConflictStyle"/></param>
+	/// <returns><c>this</c></returns>
 	public virtual MergeCommand SetConflictStyle(MergeCommand.ConflictStyle conflictStyle) {
 		this.conflictStyle = conflictStyle;
 		return this;
 	}
 
-	/*
-	 * Reference to a commit to be merged with the current head
-	 *
-	 * @param aCommit
-	 *            a reference to a commit which is merged with the current head
-	 * @return {@code this}
-	 */
+	/// <summary>Reference to a commit to be merged with the current head</summary>
+	/// <param name="aCommit">a reference to a commit which is merged with the current head</param>
+	/// <returns><c>this</c></returns>
 	public virtual MergeCommand Include(Ref aCommit) {
 		CheckCallable();
 		commits.Add(aCommit);
 		return this;
 	}
 
-	/*
-	 * Id of a commit which is to be merged with the current head
-	 *
-	 * @param aCommit
-	 *            the Id of a commit which is merged with the current head
-	 * @return {@code this}
-	 */
+	/// <summary>Id of a commit which is to be merged with the current head</summary>
+	/// <param name="aCommit">the Id of a commit which is merged with the current head</param>
+	/// <returns><c>this</c></returns>
 	public virtual MergeCommand Include(AnyObjectId aCommit) {
 		return Include(aCommit.GetName(), aCommit);
 	}
 
-	/*
-	 * Include a commit
-	 *
-	 * @param name
-	 *            a name of a {@code Ref} pointing to the commit
-	 * @param aCommit
-	 *            the Id of a commit which is merged with the current head
-	 * @return {@code this}
-	 */
+	/// <summary>Include a commit</summary>
+	/// <param name="name">a name of a <c>Ref</c> pointing to the commit</param>
+	/// <param name="aCommit">the Id of a commit which is merged with the current head</param>
+	/// <returns><c>this</c></returns>
 	public virtual MergeCommand Include(string name, AnyObjectId aCommit) {
 		return Include(new ObjectIdRef.Unpeeled(Ref.Storage.LOOSE, name, aCommit.Copy()));
 	}
 
-	/*
-	 * If <code>true</code>, will prepare the next commit in working tree and
-	 * index as if a real merge happened, but do not make the commit or move the
-	 * HEAD. Otherwise, perform the merge and commit the result.
-	 * <p>
-	 * In case the merge was successful but this flag was set to
-	 * <code>true</code> a {@link org.eclipse.jgit.api.MergeResult} with status
-	 * {@link org.eclipse.jgit.api.MergeResult.MergeStatus#MERGED_SQUASHED} or
-	 * {@link org.eclipse.jgit.api.MergeResult.MergeStatus#FAST_FORWARD_SQUASHED}
-	 * is returned.
-	 *
-	 * @param squash
-	 *            whether to squash commits or not
-	 * @return {@code this}
-	 * @since 2.0
-	 */
+	/// <summary>
+	/// If <c>true</c>, will prepare the next commit in working tree and
+	/// index as if a real merge happened, but do not make the commit or move the
+	/// HEAD. Otherwise, perform the merge and commit the result.
+	/// </summary>
+	/// <param name="squash">whether to squash commits or not</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// In case the merge was successful but this flag was set to
+	/// <c>true</c> a <see cref="MergeResult"/> with status
+	/// <see cref="MergeResult.MergeStatus.MERGED_SQUASHED"/> or
+	/// <see cref="MergeResult.MergeStatus.FAST_FORWARD_SQUASHED"/>
+	/// is returned.
+	/// </remarks>
 	public virtual MergeCommand SetSquash(bool squash) {
 		CheckCallable();
 		this.squash = Boolean.ValueOf(squash);
 		return this;
 	}
 
-	/*
-	 * Sets the fast forward mode.
-	 *
-	 * @param fastForwardMode
-	 *            corresponds to the --ff/--no-ff/--ff-only options. If
-	 *            {@code null} use the value of the {@code merge.ff} option
-	 *            configured in git config. If this option is not configured
-	 *            --ff is the built-in default.
-	 * @return {@code this}
-	 * @since 2.2
-	 */
+	/// <summary>Sets the fast forward mode.</summary>
+	/// <param name="fastForwardMode">
+	/// corresponds to the --ff/--no-ff/--ff-only options. If
+	///            <c>null</c> use the value of the <c>merge.ff</c> option
+	///            configured in git config. If this option is not configured
+	///            --ff is the built-in default.
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual MergeCommand SetFastForward(MergeCommand.FastForwardMode fastForwardMode) {
 		CheckCallable();
 		this.fastForwardMode = fastForwardMode;
 		return this;
 	}
 
-	/*
-	 * Controls whether the merge command should automatically commit after a
-	 * successful merge
-	 *
-	 * @param commit
-	 *            <code>true</code> if this command should commit (this is the
-	 *            default behavior). <code>false</code> if this command should
-	 *            not commit. In case the merge was successful but this flag was
-	 *            set to <code>false</code> a
-	 *            {@link org.eclipse.jgit.api.MergeResult} with type
-	 *            {@link org.eclipse.jgit.api.MergeResult} with status
-	 *            {@link org.eclipse.jgit.api.MergeResult.MergeStatus#MERGED_NOT_COMMITTED}
-	 *            is returned
-	 * @return {@code this}
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// Controls whether the merge command should automatically commit after a
+	/// successful merge
+	/// </summary>
+	/// <param name="commit">
+	/// <c>true</c> if this command should commit (this is the
+	///            default behavior). <c>false</c> if this command should
+	///            not commit. In case the merge was successful but this flag was
+	///            set to <c>false</c> a
+	///            <see cref="MergeResult"/> with type
+	///            <see cref="MergeResult"/> with status
+	///            <see cref="MergeResult.MergeStatus.MERGED_NOT_COMMITTED"/>
+	///            is returned
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual MergeCommand SetCommit(bool commit) {
 		this.commit = Boolean.ValueOf(commit);
 		return this;
 	}
 
-	/*
-	 * Set the commit message to be used for the merge commit (in case one is
-	 * created)
-	 *
-	 * @param message
-	 *            the message to be used for the merge commit
-	 * @return {@code this}
-	 * @since 3.5
-	 */
+	/// <summary>
+	/// Set the commit message to be used for the merge commit (in case one is
+	/// created)
+	/// </summary>
+	/// <param name="message">the message to be used for the merge commit</param>
+	/// <returns><c>this</c></returns>
 	public virtual MergeCommand SetMessage(string message) {
 		this.message = message;
 		return this;
 	}
 
-	/*
-	 * If set to true a change id will be inserted into the commit message
-	 *
-	 * An existing change id is not replaced. An initial change id (I000...)
-	 * will be replaced by the change id.
-	 *
-	 * @param insertChangeId
-	 *            whether to insert a change id
-	 * @return {@code this}
-	 * @since 5.0
-	 */
+	/// <summary>
+	/// If set to true a change id will be inserted into the commit message
+	///
+	/// An existing change id is not replaced. An initial change id (I000...)
+	/// will be replaced by the change id.
+	/// </summary>
+	/// <param name="insertChangeId">whether to insert a change id</param>
+	/// <returns><c>this</c></returns>
 	public virtual MergeCommand SetInsertChangeId(bool insertChangeId) {
 		CheckCallable();
 		this.insertChangeId = insertChangeId;
 		return this;
 	}
 
-	/*
-	 * The progress monitor associated with the diff operation. By default, this
-	 * is set to <code>NullProgressMonitor</code>
-	 *
-	 * @see NullProgressMonitor
-	 * @param monitor
-	 *            A progress monitor
-	 * @return this instance
-	 * @since 4.2
-	 */
+	/// <summary>
+	/// The progress monitor associated with the diff operation. By default, this
+	/// is set to <c>NullProgressMonitor</c>
+	/// </summary>
+	/// <seealso cref="NullProgressMonitor"/>
+	/// <param name="monitor">A progress monitor</param>
+	/// <returns>this instance</returns>
 	public virtual MergeCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.INSTANCE;

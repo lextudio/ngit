@@ -14,64 +14,55 @@ using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 using Ref = NGit.Ref;
 
-/*
- * Describes how refs in one repository copy into another repository.
- * <p>
- * A ref specification provides matching support and limited rules to rewrite a
- * reference in one repository to another reference in another repository.
- */
+/// <summary>Describes how refs in one repository copy into another repository.</summary>
+/// <remarks>
+/// A ref specification provides matching support and limited rules to rewrite a
+/// reference in one repository to another reference in another repository.
+/// </remarks>
 public class RefSpec {
-	/*
-	 * Suffix for wildcard ref spec component, that indicate matching all refs
-	 * with specified prefix.
-	 */
+	/// <summary>
+	/// Suffix for wildcard ref spec component, that indicate matching all refs
+	/// with specified prefix.
+	/// </summary>
 	public const string WILDCARD_SUFFIX = "/*";
 
 	//$NON-NLS-1$
-	/*
-	 * Check whether provided string is a wildcard ref spec component.
-	 *
-	 * @param s
-	 *            ref spec component - string to test. Can be null.
-	 * @return true if provided string is a wildcard ref spec component.
-	 */
+	/// <summary>Check whether provided string is a wildcard ref spec component.</summary>
+	/// <param name="s">ref spec component - string to test. Can be null.</param>
+	/// <returns>true if provided string is a wildcard ref spec component.</returns>
 	public static bool IsWildcard(string s) {
 		return s != null && s.Contains("*");
 		//$NON-NLS-1$
 	}
 
-	/* Does this specification ask for forced updated (rewind/reset)? */
+	/// <summary>Does this specification ask for forced updated (rewind/reset)?</summary>
 	private bool force;
 
-	/* Is this specification actually a wildcard match? */
+	/// <summary>Is this specification actually a wildcard match?</summary>
 	private bool wildcard;
 
-	/* Is this the special ":" RefSpec? */
+	/// <summary>Is this the special ":" RefSpec?</summary>
 	private bool matching;
 
-	/* Is this a negative refspec. */
+	/// <summary>Is this a negative refspec.</summary>
 	private bool negative;
 
-	/*
-	 * How strict to be about wildcards.
-	 *
-	 * @since 4.5
-	 */
+	/// <summary>How strict to be about wildcards.</summary>
 	public class WildcardMode : Sharpen.Enum {
-		/*
-		 * Reject refspecs with an asterisk on the source side and not the
-		 * destination side or vice versa. This is the mode used by FetchCommand
-		 * and PushCommand to create a one-to-one mapping between source and
-		 * destination refs.
-		 */
+		/// <summary>
+		/// Reject refspecs with an asterisk on the source side and not the
+		/// destination side or vice versa. This is the mode used by FetchCommand
+		/// and PushCommand to create a one-to-one mapping between source and
+		/// destination refs.
+		/// </summary>
 		public static readonly WildcardMode REQUIRE_MATCH = (WildcardMode)new WildcardMode().Init("REQUIRE_MATCH", 0);
 
-		/*
-		 * Allow refspecs with an asterisk on only one side. This can create a
-		 * many-to-one mapping between source and destination refs, so
-		 * expandFromSource and expandFromDestination are not usable in this
-		 * mode.
-		 */
+		/// <summary>
+		/// Allow refspecs with an asterisk on only one side. This can create a
+		/// many-to-one mapping between source and destination refs, so
+		/// expandFromSource and expandFromDestination are not usable in this
+		/// mode.
+		/// </summary>
 		public static readonly WildcardMode ALLOW_MISMATCH = (WildcardMode)new WildcardMode().Init("ALLOW_MISMATCH", 1);
 
 		private static readonly WildcardMode[] values_ = { REQUIRE_MATCH, ALLOW_MISMATCH };
@@ -85,21 +76,20 @@ public class RefSpec {
 		}
 	}
 
-	/* Whether a wildcard is allowed on one side but not the other. */
+	/// <summary>Whether a wildcard is allowed on one side but not the other.</summary>
 	private RefSpec.WildcardMode allowMismatchedWildcards;
 
-	/* Name of the ref(s) we would copy from. */
+	/// <summary>Name of the ref(s) we would copy from.</summary>
 	private string srcName;
 
-	/* Name of the ref(s) we would copy into. */
+	/// <summary>Name of the ref(s) we would copy into.</summary>
 	private string dstName;
 
-	/*
-	 * Construct an empty RefSpec.
-	 * <p>
-	 * A newly created empty RefSpec is not suitable for use in most
-	 * applications, as at least one field must be set to match a source name.
-	 */
+	/// <summary>Construct an empty RefSpec.</summary>
+	/// <remarks>
+	/// A newly created empty RefSpec is not suitable for use in most
+	/// applications, as at least one field must be set to match a source name.
+	/// </remarks>
 	public RefSpec() {
 		matching = false;
 		force = false;
@@ -110,53 +100,50 @@ public class RefSpec {
 		allowMismatchedWildcards = RefSpec.WildcardMode.REQUIRE_MATCH;
 	}
 
-	/*
-	 * Parse a ref specification for use during transport operations.
-	 * <p>
-	 * {@link RefSpec}s can be regular or negative, regular RefSpecs indicate
-	 * what to include in transport operations while negative RefSpecs indicate
-	 * what to exclude in fetch.
-	 * <p>
-	 * Negative {@link RefSpec}s can't be force, must have only source or
-	 * destination. Wildcard patterns are also supported in negative RefSpecs
-	 * but they can not go with {@code WildcardMode.REQUIRE_MATCH} because they
-	 * are natually one to many mappings.
-	 *
-	 * <p>
-	 * Specifications are typically one of the following forms:
-	 * <ul>
-	 * <li><code>refs/heads/master</code></li>
-	 * <li><code>refs/heads/master:refs/remotes/origin/master</code></li>
-	 * <li><code>refs/heads/*:refs/remotes/origin/*</code></li>
-	 * <li><code>+refs/heads/master</code></li>
-	 * <li><code>+refs/heads/master:refs/remotes/origin/master</code></li>
-	 * <li><code>+refs/heads/*:refs/remotes/origin/*</code></li>
-	 * <li><code>+refs/pull/&#42;/head:refs/remotes/origin/pr/*</code></li>
-	 * <li><code>:refs/heads/master</code></li>
-	 * </ul>
-	 *
-	 * If the wildcard mode allows mismatches, then these ref specs are also
-	 * valid:
-	 * <ul>
-	 * <li><code>refs/heads/*</code></li>
-	 * <li><code>refs/heads/*:refs/heads/master</code></li>
-	 * </ul>
-	 *
-	 * Negative specifications are usually like:
-	 * <ul>
-	 * <li><code>^:refs/heads/master</code></li>
-	 * <li><code>^refs/heads/*</code></li>
-	 * </ul>
-	 *
-	 * @param spec
-	 *            string describing the specification.
-	 * @param mode
-	 *            whether to allow a wildcard on one side without a wildcard on
-	 *            the other.
-	 * @throws java.lang.IllegalArgumentException
-	 *             the specification is invalid.
-	 * @since 4.5
-	 */
+	/// <summary>Parse a ref specification for use during transport operations.</summary>
+	/// <param name="spec">string describing the specification.</param>
+	/// <param name="mode">
+	/// whether to allow a wildcard on one side without a wildcard on
+	///            the other.
+	/// </param>
+	/// <exception cref="System.ArgumentException">the specification is invalid.</exception>
+	/// <remarks>
+	/// <para>
+	/// <see cref="RefSpec"/>s can be regular or negative, regular RefSpecs indicate
+	/// what to include in transport operations while negative RefSpecs indicate
+	/// what to exclude in fetch.
+	/// </para><para>
+	/// Negative <see cref="RefSpec"/>s can't be force, must have only source or
+	/// destination. Wildcard patterns are also supported in negative RefSpecs
+	/// but they can not go with <c>WildcardMode.REQUIRE_MATCH</c> because they
+	/// are natually one to many mappings.
+	///
+	/// </para><para>
+	/// Specifications are typically one of the following forms:
+	/// </para><list type="bullet">
+	/// <item><description><c>refs/heads/master</c></description></item>
+	/// <item><description><c>refs/heads/master:refs/remotes/origin/master</c></description></item>
+	/// <item><description><c>refs/heads/*:refs/remotes/origin/*</c></description></item>
+	/// <item><description><c>+refs/heads/master</c></description></item>
+	/// <item><description><c>+refs/heads/master:refs/remotes/origin/master</c></description></item>
+	/// <item><description><c>+refs/heads/*:refs/remotes/origin/*</c></description></item>
+	/// <item><description><c>+refs/pull/&#42;/head:refs/remotes/origin/pr/*</c></description></item>
+	/// <item><description><c>:refs/heads/master</c></description></item>
+	/// </list>
+	///
+	/// If the wildcard mode allows mismatches, then these ref specs are also
+	/// valid:
+	/// <list type="bullet">
+	/// <item><description><c>refs/heads/*</c></description></item>
+	/// <item><description><c>refs/heads/*:refs/heads/master</c></description></item>
+	/// </list>
+	///
+	/// Negative specifications are usually like:
+	/// <list type="bullet">
+	/// <item><description><c>^:refs/heads/master</c></description></item>
+	/// <item><description><c>^refs/heads/*</c></description></item>
+	/// </list>
+	/// </remarks>
 	public RefSpec(string spec, RefSpec.WildcardMode mode) {
 		this.allowMismatchedWildcards = mode;
 		string s = spec;
@@ -234,26 +221,23 @@ public class RefSpec {
 		matching = matchPushSpec;
 	}
 
-	/*
-	 * Parse a ref specification for use during transport operations.
-	 * <p>
-	 * Specifications are typically one of the following forms:
-	 * <ul>
-	 * <li><code>refs/heads/master</code></li>
-	 * <li><code>refs/heads/master:refs/remotes/origin/master</code></li>
-	 * <li><code>refs/heads/*:refs/remotes/origin/*</code></li>
-	 * <li><code>+refs/heads/master</code></li>
-	 * <li><code>+refs/heads/master:refs/remotes/origin/master</code></li>
-	 * <li><code>+refs/heads/*:refs/remotes/origin/*</code></li>
-	 * <li><code>+refs/pull/&#42;/head:refs/remotes/origin/pr/*</code></li>
-	 * <li><code>:refs/heads/master</code></li>
-	 * </ul>
-	 *
-	 * @param spec
-	 *            string describing the specification.
-	 * @throws java.lang.IllegalArgumentException
-	 *             the specification is invalid.
-	 */
+	/// <summary>Parse a ref specification for use during transport operations.</summary>
+	/// <param name="spec">string describing the specification.</param>
+	/// <exception cref="System.ArgumentException">the specification is invalid.</exception>
+	/// <remarks>
+	/// <para>
+	/// Specifications are typically one of the following forms:
+	/// </para><list type="bullet">
+	/// <item><description><c>refs/heads/master</c></description></item>
+	/// <item><description><c>refs/heads/master:refs/remotes/origin/master</c></description></item>
+	/// <item><description><c>refs/heads/*:refs/remotes/origin/*</c></description></item>
+	/// <item><description><c>+refs/heads/master</c></description></item>
+	/// <item><description><c>+refs/heads/master:refs/remotes/origin/master</c></description></item>
+	/// <item><description><c>+refs/heads/*:refs/remotes/origin/*</c></description></item>
+	/// <item><description><c>+refs/pull/&#42;/head:refs/remotes/origin/pr/*</c></description></item>
+	/// <item><description><c>:refs/heads/master</c></description></item>
+	/// </list>
+	/// </remarks>
 	public RefSpec(string spec) : this(spec, spec.StartsWithOrdinal("^") ? RefSpec.WildcardMode.ALLOW_MISMATCH : RefSpec.WildcardMode.REQUIRE_MATCH) {
 		//$NON-NLS-1$
 	}
@@ -268,29 +252,20 @@ public class RefSpec {
 		allowMismatchedWildcards = p.allowMismatchedWildcards;
 	}
 
-	/*
-	 * Tells whether this {@link RefSpec} is the special "matching" RefSpec ":"
-	 * for pushing.
-	 *
-	 * @return whether this is a "matching" RefSpec
-	 * @since 6.1
-	 */
+	/// <summary>
+	/// Tells whether this <see cref="RefSpec"/> is the special "matching" RefSpec ":"
+	/// for pushing.
+	/// </summary>
+	/// <value>whether this is a "matching" RefSpec</value>
 	public virtual bool IsMatching => matching;
 
-	/*
-	 * Check if this specification wants to forcefully update the destination.
-	 *
-	 * @return true if this specification asks for updates without merge tests.
-	 */
+	/// <summary>Check if this specification wants to forcefully update the destination.</summary>
+	/// <value>true if this specification asks for updates without merge tests.</value>
 	public virtual bool IsForceUpdate => force;
 
-	/*
-	 * Create a new RefSpec with a different force update setting.
-	 *
-	 * @param forceUpdate
-	 *            new value for force update in the returned instance.
-	 * @return a new RefSpec with force update as specified.
-	 */
+	/// <summary>Create a new RefSpec with a different force update setting.</summary>
+	/// <param name="forceUpdate">new value for force update in the returned instance.</param>
+	/// <returns>a new RefSpec with force update as specified.</returns>
 	public virtual RefSpec SetForceUpdate(bool forceUpdate) {
 		RefSpec r = new RefSpec(this);
 		if (forceUpdate && IsNegative) {
@@ -301,49 +276,38 @@ public class RefSpec {
 		return r;
 	}
 
-	/*
-	 * Check if this specification is actually a wildcard pattern.
-	 * <p>
-	 * If this is a wildcard pattern then the source and destination names
-	 * returned by {@link #getSource()} and {@link #getDestination()} will not
-	 * be actual ref names, but instead will be patterns.
-	 *
-	 * @return true if this specification could match more than one ref.
-	 */
+	/// <summary>Check if this specification is actually a wildcard pattern.</summary>
+	/// <returns>true if this specification could match more than one ref.</returns>
+	/// <remarks>
+	/// If this is a wildcard pattern then the source and destination names
+	/// returned by <see cref="RefSpec.Source"/> and <see cref="RefSpec.Destination"/> will not
+	/// be actual ref names, but instead will be patterns.
+	/// </remarks>
 	public virtual bool IsWildcard() {
 		return wildcard;
 	}
 
-	/*
-	 * Check if this specification is a negative one.
-	 *
-	 * @return true if this specification is negative.
-	 * @since 6.2
-	 */
+	/// <summary>Check if this specification is a negative one.</summary>
+	/// <value>true if this specification is negative.</value>
 	public virtual bool IsNegative => negative;
 
-	/*
-	 * Get the source ref description.
-	 * <p>
-	 * During a fetch this is the name of the ref on the remote repository we
-	 * are fetching from. During a push this is the name of the ref on the local
-	 * repository we are pushing out from.
-	 *
-	 * @return name (or wildcard pattern) to match the source ref.
-	 */
+	/// <summary>Get the source ref description.</summary>
+	/// <value>name (or wildcard pattern) to match the source ref.</value>
+	/// <remarks>
+	/// During a fetch this is the name of the ref on the remote repository we
+	/// are fetching from. During a push this is the name of the ref on the local
+	/// repository we are pushing out from.
+	/// </remarks>
 	public virtual string Source => srcName;
 
-	/*
-	 * Create a new RefSpec with a different source name setting.
-	 *
-	 * @param source
-	 *            new value for source in the returned instance.
-	 * @return a new RefSpec with source as specified.
-	 * @throws java.lang.IllegalStateException
-	 *             There is already a destination configured, and the wildcard
-	 *             status of the existing destination disagrees with the
-	 *             wildcard status of the new source.
-	 */
+	/// <summary>Create a new RefSpec with a different source name setting.</summary>
+	/// <param name="source">new value for source in the returned instance.</param>
+	/// <returns>a new RefSpec with source as specified.</returns>
+	/// <exception cref="System.InvalidOperationException">
+	/// There is already a destination configured, and the wildcard
+	///             status of the existing destination disagrees with the
+	///             wildcard status of the new source.
+	/// </exception>
 	public virtual RefSpec SetSource(string source) {
 		RefSpec r = new RefSpec(this);
 		r.srcName = CheckValid(source);
@@ -356,33 +320,29 @@ public class RefSpec {
 		return r;
 	}
 
-	/*
-	 * Get the destination ref description.
-	 * <p>
-	 * During a fetch this is the local tracking branch that will be updated
-	 * with the new ObjectId after fetching is complete. During a push this is
-	 * the remote ref that will be updated by the remote's receive-pack process.
-	 * <p>
-	 * If null during a fetch no tracking branch should be updated and the
-	 * ObjectId should be stored transiently in order to prepare a merge.
-	 * <p>
-	 * If null during a push, use {@link #getSource()} instead.
-	 *
-	 * @return name (or wildcard) pattern to match the destination ref.
-	 */
+	/// <summary>Get the destination ref description.</summary>
+	/// <value>name (or wildcard) pattern to match the destination ref.</value>
+	/// <remarks>
+	/// <para>
+	/// During a fetch this is the local tracking branch that will be updated
+	/// with the new ObjectId after fetching is complete. During a push this is
+	/// the remote ref that will be updated by the remote's receive-pack process.
+	/// </para><para>
+	/// If null during a fetch no tracking branch should be updated and the
+	/// ObjectId should be stored transiently in order to prepare a merge.
+	/// </para><para>
+	/// If null during a push, use <see cref="RefSpec.Source"/> instead.</para>
+	/// </remarks>
 	public virtual string Destination => dstName;
 
-	/*
-	 * Create a new RefSpec with a different destination name setting.
-	 *
-	 * @param destination
-	 *            new value for destination in the returned instance.
-	 * @return a new RefSpec with destination as specified.
-	 * @throws java.lang.IllegalStateException
-	 *             There is already a source configured, and the wildcard status
-	 *             of the existing source disagrees with the wildcard status of
-	 *             the new destination.
-	 */
+	/// <summary>Create a new RefSpec with a different destination name setting.</summary>
+	/// <param name="destination">new value for destination in the returned instance.</param>
+	/// <returns>a new RefSpec with destination as specified.</returns>
+	/// <exception cref="System.InvalidOperationException">
+	/// There is already a source configured, and the wildcard status
+	///             of the existing source disagrees with the wildcard status of
+	///             the new destination.
+	/// </exception>
 	public virtual RefSpec SetDestination(string destination) {
 		RefSpec r = new RefSpec(this);
 		r.dstName = CheckValid(destination);
@@ -395,18 +355,14 @@ public class RefSpec {
 		return r;
 	}
 
-	/*
-	 * Create a new RefSpec with a different source/destination name setting.
-	 *
-	 * @param source
-	 *            new value for source in the returned instance.
-	 * @param destination
-	 *            new value for destination in the returned instance.
-	 * @return a new RefSpec with destination as specified.
-	 * @throws java.lang.IllegalArgumentException
-	 *             The wildcard status of the new source disagrees with the
-	 *             wildcard status of the new destination.
-	 */
+	/// <summary>Create a new RefSpec with a different source/destination name setting.</summary>
+	/// <param name="source">new value for source in the returned instance.</param>
+	/// <param name="destination">new value for destination in the returned instance.</param>
+	/// <returns>a new RefSpec with destination as specified.</returns>
+	/// <exception cref="System.ArgumentException">
+	/// The wildcard status of the new source disagrees with the
+	///             wildcard status of the new destination.
+	/// </exception>
 	public virtual RefSpec SetSourceDestination(string source, string destination) {
 		if (IsWildcard(source) != IsWildcard(destination)) {
 			throw new System.InvalidOperationException(JGitText.Get().sourceDestinationMustMatch);
@@ -418,66 +374,52 @@ public class RefSpec {
 		return r;
 	}
 
-	/*
-	 * Does this specification's source description match the ref name?
-	 *
-	 * @param r
-	 *            ref name that should be tested.
-	 * @return true if the names match; false otherwise.
-	 */
+	/// <summary>Does this specification's source description match the ref name?</summary>
+	/// <param name="r">ref name that should be tested.</param>
+	/// <returns>true if the names match; false otherwise.</returns>
 	public virtual bool MatchSource(string r) {
 		return Match(r, Source);
 	}
 
-	/*
-	 * Does this specification's source description match the ref?
-	 *
-	 * @param r
-	 *            ref whose name should be tested.
-	 * @return true if the names match; false otherwise.
-	 */
+	/// <summary>Does this specification's source description match the ref?</summary>
+	/// <param name="r">ref whose name should be tested.</param>
+	/// <returns>true if the names match; false otherwise.</returns>
 	public virtual bool MatchSource(Ref r) {
 		return Match(r.Name, Source);
 	}
 
-	/*
-	 * Does this specification's destination description match the ref name?
-	 *
-	 * @param r
-	 *            ref name that should be tested.
-	 * @return true if the names match; false otherwise.
-	 */
+	/// <summary>Does this specification's destination description match the ref name?</summary>
+	/// <param name="r">ref name that should be tested.</param>
+	/// <returns>true if the names match; false otherwise.</returns>
 	public virtual bool MatchDestination(string r) {
 		return Match(r, Destination);
 	}
 
-	/*
-	 * Does this specification's destination description match the ref?
-	 *
-	 * @param r
-	 *            ref whose name should be tested.
-	 * @return true if the names match; false otherwise.
-	 */
+	/// <summary>Does this specification's destination description match the ref?</summary>
+	/// <param name="r">ref whose name should be tested.</param>
+	/// <returns>true if the names match; false otherwise.</returns>
 	public virtual bool MatchDestination(Ref r) {
 		return Match(r.Name, Destination);
 	}
 
-	/*
-	 * Expand this specification to exactly match a ref name.
-	 * <p>
-	 * Callers must first verify the passed ref name matches this specification,
-	 * otherwise expansion results may be unpredictable.
-	 *
-	 * @param r
-	 *            a ref name that matched our source specification. Could be a
-	 *            wildcard also.
-	 * @return a new specification expanded from provided ref name. Result
-	 *         specification is wildcard if and only if provided ref name is
-	 *         wildcard.
-	 * @throws java.lang.IllegalStateException
-	 *             when the RefSpec was constructed with wildcard mode that
-	 *             doesn't require matching wildcards.
-	 */
+	/// <summary>Expand this specification to exactly match a ref name.</summary>
+	/// <param name="r">
+	/// a ref name that matched our source specification. Could be a
+	///            wildcard also.
+	/// </param>
+	/// <returns>
+	/// a new specification expanded from provided ref name. Result
+	///         specification is wildcard if and only if provided ref name is
+	///         wildcard.
+	/// </returns>
+	/// <exception cref="System.InvalidOperationException">
+	/// when the RefSpec was constructed with wildcard mode that
+	///             doesn't require matching wildcards.
+	/// </exception>
+	/// <remarks>
+	/// Callers must first verify the passed ref name matches this specification,
+	/// otherwise expansion results may be unpredictable.
+	/// </remarks>
 	public virtual RefSpec ExpandFromSource(string r) {
 		if (allowMismatchedWildcards != RefSpec.WildcardMode.REQUIRE_MATCH) {
 			throw new System.InvalidOperationException(JGitText.Get().invalidExpandWildcard);
@@ -498,42 +440,46 @@ public class RefSpec {
 		return refName == null || refName.IsEmpty();
 	}
 
-	/*
-	 * Expand this specification to exactly match a ref.
-	 * <p>
-	 * Callers must first verify the passed ref matches this specification,
-	 * otherwise expansion results may be unpredictable.
-	 *
-	 * @param r
-	 *            a ref that matched our source specification. Could be a
-	 *            wildcard also.
-	 * @return a new specification expanded from provided ref name. Result
-	 *         specification is wildcard if and only if provided ref name is
-	 *         wildcard.
-	 * @throws java.lang.IllegalStateException
-	 *             when the RefSpec was constructed with wildcard mode that
-	 *             doesn't require matching wildcards.
-	 */
+	/// <summary>Expand this specification to exactly match a ref.</summary>
+	/// <param name="r">
+	/// a ref that matched our source specification. Could be a
+	///            wildcard also.
+	/// </param>
+	/// <returns>
+	/// a new specification expanded from provided ref name. Result
+	///         specification is wildcard if and only if provided ref name is
+	///         wildcard.
+	/// </returns>
+	/// <exception cref="System.InvalidOperationException">
+	/// when the RefSpec was constructed with wildcard mode that
+	///             doesn't require matching wildcards.
+	/// </exception>
+	/// <remarks>
+	/// Callers must first verify the passed ref matches this specification,
+	/// otherwise expansion results may be unpredictable.
+	/// </remarks>
 	public virtual RefSpec ExpandFromSource(Ref r) {
 		return ExpandFromSource(r.Name);
 	}
 
-	/*
-	 * Expand this specification to exactly match a ref name.
-	 * <p>
-	 * Callers must first verify the passed ref name matches this specification,
-	 * otherwise expansion results may be unpredictable.
-	 *
-	 * @param r
-	 *            a ref name that matched our destination specification. Could
-	 *            be a wildcard also.
-	 * @return a new specification expanded from provided ref name. Result
-	 *         specification is wildcard if and only if provided ref name is
-	 *         wildcard.
-	 * @throws java.lang.IllegalStateException
-	 *             when the RefSpec was constructed with wildcard mode that
-	 *             doesn't require matching wildcards.
-	 */
+	/// <summary>Expand this specification to exactly match a ref name.</summary>
+	/// <param name="r">
+	/// a ref name that matched our destination specification. Could
+	///            be a wildcard also.
+	/// </param>
+	/// <returns>
+	/// a new specification expanded from provided ref name. Result
+	///         specification is wildcard if and only if provided ref name is
+	///         wildcard.
+	/// </returns>
+	/// <exception cref="System.InvalidOperationException">
+	/// when the RefSpec was constructed with wildcard mode that
+	///             doesn't require matching wildcards.
+	/// </exception>
+	/// <remarks>
+	/// Callers must first verify the passed ref name matches this specification,
+	/// otherwise expansion results may be unpredictable.
+	/// </remarks>
 	public virtual RefSpec ExpandFromDestination(string r) {
 		if (allowMismatchedWildcards != RefSpec.WildcardMode.REQUIRE_MATCH) {
 			throw new System.InvalidOperationException(JGitText.Get().invalidExpandWildcard);
@@ -550,21 +496,21 @@ public class RefSpec {
 		return this;
 	}
 
-	/*
-	 * Expand this specification to exactly match a ref.
-	 * <p>
-	 * Callers must first verify the passed ref matches this specification,
-	 * otherwise expansion results may be unpredictable.
-	 *
-	 * @param r
-	 *            a ref that matched our destination specification.
-	 * @return a new specification expanded from provided ref name. Result
-	 *         specification is wildcard if and only if provided ref name is
-	 *         wildcard.
-	 * @throws java.lang.IllegalStateException
-	 *             when the RefSpec was constructed with wildcard mode that
-	 *             doesn't require matching wildcards.
-	 */
+	/// <summary>Expand this specification to exactly match a ref.</summary>
+	/// <param name="r">a ref that matched our destination specification.</param>
+	/// <returns>
+	/// a new specification expanded from provided ref name. Result
+	///         specification is wildcard if and only if provided ref name is
+	///         wildcard.
+	/// </returns>
+	/// <exception cref="System.InvalidOperationException">
+	/// when the RefSpec was constructed with wildcard mode that
+	///             doesn't require matching wildcards.
+	/// </exception>
+	/// <remarks>
+	/// Callers must first verify the passed ref matches this specification,
+	/// otherwise expansion results may be unpredictable.
+	/// </remarks>
 	public virtual RefSpec ExpandFromDestination(Ref r) {
 		return ExpandFromDestination(r.Name);
 	}

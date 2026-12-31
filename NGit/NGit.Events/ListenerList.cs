@@ -11,82 +11,52 @@ namespace NGit.Events;
 
 using Sharpen;
 
-/*
- * Manages a thread-safe list of {@link org.eclipse.jgit.events.RepositoryListener}s.
- */
+/// <summary>Manages a thread-safe list of <see cref="RepositoryListener"/>s.</summary>
 public class ListenerList {
 	private readonly Map<System.Type, CopyOnWriteArrayList<ListenerHandle>> lists = new ConcurrentHashMap<System.Type, CopyOnWriteArrayList<ListenerHandle>>();
 
-	/*
-	 * Register a {@link org.eclipse.jgit.events.WorkingTreeModifiedListener}.
-	 *
-	 * @param listener
-	 *            the listener implementation.
-	 * @return handle to later remove the listener.
-	 * @since 4.9
-	 */
+	/// <summary>Register a <see cref="WorkingTreeModifiedListener"/>.</summary>
+	/// <param name="listener">the listener implementation.</param>
+	/// <returns>handle to later remove the listener.</returns>
 	public virtual ListenerHandle AddWorkingTreeModifiedListener(WorkingTreeModifiedListener listener) {
 		return AddListener<WorkingTreeModifiedListener>(typeof(WorkingTreeModifiedListener), listener);
 	}
 
-	/*
-	 * Register an IndexChangedListener.
-	 *
-	 * @param listener
-	 *            the listener implementation.
-	 * @return handle to later remove the listener.
-	 */
+	/// <summary>Register an IndexChangedListener.</summary>
+	/// <param name="listener">the listener implementation.</param>
+	/// <returns>handle to later remove the listener.</returns>
 	public virtual ListenerHandle AddIndexChangedListener(IndexChangedListener listener) {
 		return AddListener<IndexChangedListener>(typeof(IndexChangedListener), listener);
 	}
 
-	/*
-	 * Register a RefsChangedListener.
-	 *
-	 * @param listener
-	 *            the listener implementation.
-	 * @return handle to later remove the listener.
-	 */
+	/// <summary>Register a RefsChangedListener.</summary>
+	/// <param name="listener">the listener implementation.</param>
+	/// <returns>handle to later remove the listener.</returns>
 	public virtual ListenerHandle AddRefsChangedListener(RefsChangedListener listener) {
 		return AddListener<RefsChangedListener>(typeof(RefsChangedListener), listener);
 	}
 
-	/*
-	 * Register a ConfigChangedListener.
-	 *
-	 * @param listener
-	 *            the listener implementation.
-	 * @return handle to later remove the listener.
-	 */
+	/// <summary>Register a ConfigChangedListener.</summary>
+	/// <param name="listener">the listener implementation.</param>
+	/// <returns>handle to later remove the listener.</returns>
 	public virtual ListenerHandle AddConfigChangedListener(ConfigChangedListener listener) {
 		return AddListener<ConfigChangedListener>(typeof(ConfigChangedListener), listener);
 	}
 
-	/*
-	 * Add a listener to the list.
-	 *
-	 * @param <T>
-	 *            type of {@code RepositoryListener}
-	 * @param type
-	 *            type of listener being registered.
-	 * @param listener
-	 *            the listener instance.
-	 * @return a handle to later remove the registration, if desired.
-	 */
+	/// <summary>Add a listener to the list.</summary>
+	/// <typeparam name="T">type of <c>RepositoryListener</c></typeparam>
+	/// <param name="type">type of listener being registered.</param>
+	/// <param name="listener">the listener instance.</param>
+	/// <returns>a handle to later remove the registration, if desired.</returns>
 	public virtual ListenerHandle AddListener<T>(System.Type type, T listener) where T : RepositoryListener {
 		ListenerHandle handle = new ListenerHandle(this, type, listener);
 		Add(handle);
 		return handle;
 	}
 
-	/*
-	 * Dispatch an event to all interested listeners.
-	 * <p>
-	 * Listeners are selected by the type of listener the event delivers to.
-	 *
-	 * @param event
-	 *            the event to deliver.
-	 */
+	/// <summary>Dispatch an event to all interested listeners.</summary>
+	/// <param name="event">the event to deliver.</param>
+	/// <remarks>Listeners are selected by the type of listener the event delivers to.</remarks>
 	public virtual void Dispatch<T>(RepositoryEvent<T> @event) where T : RepositoryListener {
 		List<ListenerHandle> list = lists.Get(@event.ListenerType);
 		if (list != null) {

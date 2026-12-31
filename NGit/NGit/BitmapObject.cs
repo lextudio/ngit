@@ -11,23 +11,13 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * Base object type accessed during bitmap expansion.
- *
- * @since 3.0
- */
+/// <summary>Base object type accessed during bitmap expansion.</summary>
 public abstract class BitmapObject {
-	/*
-	 * Get Git object type. See {@link org.eclipse.jgit.lib.Constants}.
-	 *
-	 * @return object type
-	 */
+	/// <summary>Get Git object type. See <see cref="Constants"/>.</summary>
+	/// <value>object type</value>
 	public abstract int Type { get; }
 
-	/*
-	 * Get the name of this object.
-	 *
-	 * @return unique hash of this object.
-	 */
+	/// <summary>Get the name of this object.</summary>
+	/// <value>unique hash of this object.</value>
 	public abstract global::NGit.ObjectId ObjectId { get; }
 }

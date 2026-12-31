@@ -13,26 +13,26 @@ namespace NGit.Revwalk.Filter;
 using Sharpen;
 using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
+using RawCharSequence = NGit.Util.RawCharSequence;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Abstract filter that searches text using extended regular expressions.
- */
+/// <summary>Abstract filter that searches text using extended regular expressions.</summary>
 public abstract class PatternMatchRevFilter : RevFilter {
-	/*
-	 * Encode a string pattern for faster matching on byte arrays.
-	 * <p>
-	 * Force the characters to our funny UTF-8 only convention that we use on
-	 * raw buffers. This avoids needing to perform character set decodes on the
-	 * individual commit buffers.
-	 *
-	 * @param patternText
-	 *            original pattern string supplied by the user or the
-	 *            application.
-	 * @return same pattern, but re-encoded to match our funny raw UTF-8
-	 *         character sequence {@link org.eclipse.jgit.util.RawCharSequence}.
-	 */
+	/// <summary>Encode a string pattern for faster matching on byte arrays.</summary>
+	/// <param name="patternText">
+	/// original pattern string supplied by the user or the
+	///            application.
+	/// </param>
+	/// <returns>
+	/// same pattern, but re-encoded to match our funny raw UTF-8
+	///         character sequence <see cref="RawCharSequence"/>.
+	/// </returns>
+	/// <remarks>
+	/// Force the characters to our funny UTF-8 only convention that we use on
+	/// raw buffers. This avoids needing to perform character set decodes on the
+	/// individual commit buffers.
+	/// </remarks>
 	protected internal static string ForceToRaw(string patternText) {
 		byte[] b = Constants.Encode(patternText);
 		StringBuilder needle = new StringBuilder(b.Length);
@@ -46,23 +46,24 @@ public abstract class PatternMatchRevFilter : RevFilter {
 
 	private readonly Matcher compiledPattern;
 
-	/*
-	 * Construct a new pattern matching filter.
-	 *
-	 * @param pattern
-	 *            text of the pattern. Callers may want to surround their
-	 *            pattern with ".*" on either end to allow matching in the
-	 *            middle of the string.
-	 * @param innerString
-	 *            should .* be wrapped around the pattern of ^ and $ are
-	 *            missing? Most users will want this set.
-	 * @param rawEncoding
-	 *            should {@link #forceToRaw(String)} be applied to the pattern
-	 *            before compiling it?
-	 * @param flags
-	 *            flags from {@link java.util.regex.Pattern} to control how
-	 *            matching performs.
-	 */
+	/// <summary>Construct a new pattern matching filter.</summary>
+	/// <param name="pattern">
+	/// text of the pattern. Callers may want to surround their
+	///            pattern with ".*" on either end to allow matching in the
+	///            middle of the string.
+	/// </param>
+	/// <param name="innerString">
+	/// should .* be wrapped around the pattern of ^ and $ are
+	///            missing? Most users will want this set.
+	/// </param>
+	/// <param name="rawEncoding">
+	/// should <see cref="PatternMatchRevFilter.ForceToRaw"/> be applied to the pattern
+	///            before compiling it?
+	/// </param>
+	/// <param name="flags">
+	/// flags from <c>java.util.regex.Pattern</c> to control how
+	///            matching performs.
+	/// </param>
 	protected internal PatternMatchRevFilter(string pattern, bool innerString, bool rawEncoding, int flags) {
 		if (pattern.Length == 0) {
 			throw new System.ArgumentException(JGitText.Get().cannotMatchOnEmptyString);
@@ -83,35 +84,28 @@ public abstract class PatternMatchRevFilter : RevFilter {
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Get the pattern this filter uses.
-	 *
-	 * @return the pattern this filter is applying to candidate strings.
-	 */
+	/// <summary>Get the pattern this filter uses.</summary>
+	/// <returns>the pattern this filter is applying to candidate strings.</returns>
 	public virtual string Pattern() {
 		return patternText;
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override bool Include(RevWalk walker, RevCommit cmit) {
 		return compiledPattern.Reset(Text(cmit)).Matches();
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override bool RequiresCommitBody() {
 		return true;
 	}
 
-	/*
-	 * Obtain the raw text to match against.
-	 *
-	 * @param cmit
-	 *            current commit being evaluated.
-	 * @return sequence for the commit's content that we need to match on.
-	 */
+	/// <summary>Obtain the raw text to match against.</summary>
+	/// <param name="cmit">current commit being evaluated.</param>
+	/// <returns>sequence for the commit's content that we need to match on.</returns>
 	protected internal abstract CharSequence Text(RevCommit cmit);
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override string ToString() {
 		return base.ToString() + "(\"" + patternText + "\")";
 	}

@@ -11,26 +11,16 @@ namespace NGit.Util;
 
 using Sharpen;
 
-/*
- * Equality utilities.
- *
- * @since 6.2
- */
+/// <summary>Equality utilities.</summary>
 public class Equality {
-	/*
-	 * Compare by reference
-	 *
-	 * @param <T>
-	 *            type of the objects to compare
-	 * @param a
-	 *            First object to compare
-	 * @param b
-	 *            Second object to compare
-	 * @return {@code true} if the objects are identical, {@code false}
-	 *         otherwise
-	 *
-	 * @since 6.2
-	 */
+	/// <summary>Compare by reference</summary>
+	/// <typeparam name="T">type of the objects to compare</typeparam>
+	/// <param name="a">First object to compare</param>
+	/// <param name="b">Second object to compare</param>
+	/// <returns>
+	/// <c>true</c> if the objects are identical, <c>false</c>
+	///         otherwise
+	/// </returns>
 	public static bool IsSameInstance<T>(T a, T b) {
 		return (object)a == (object)b;
 	}

@@ -10,75 +10,67 @@
 namespace NGit.Revwalk;
 
 using Sharpen;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitText = NGit.Internal.JGitText;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ProgressMonitor = NGit.ProgressMonitor;
 using Ref = NGit.Ref;
 
-/*
- * Utility methods for {@link org.eclipse.jgit.revwalk.RevWalk}.
- */
+/// <summary>Utility methods for <see cref="RevWalk"/>.</summary>
 public sealed class RevWalkUtils {
 	private RevWalkUtils() {
 		// Utility class
 	}
 
-	/*
-	 * Count the number of commits that are reachable from <code>start</code>
-	 * until a commit that is reachable from <code>end</code> is encountered. In
-	 * other words, count the number of commits that are in <code>start</code>,
-	 * but not in <code>end</code>.
-	 * <p>
-	 * Note that this method calls
-	 * {@link org.eclipse.jgit.revwalk.RevWalk#reset()} at the beginning. Also
-	 * note that the existing rev filter on the walk is left as-is, so be sure
-	 * to set the right rev filter before calling this method.
-	 *
-	 * @param walk
-	 *            the rev walk to use
-	 * @param start
-	 *            the commit to start counting from
-	 * @param end
-	 *            the commit where counting should end, or null if counting
-	 *            should be done until there are no more commits
-	 * @return the number of commits
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             if object is missing
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             if object has unexpected type
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Count the number of commits that are reachable from <c>start</c>
+	/// until a commit that is reachable from <c>end</c> is encountered. In
+	/// other words, count the number of commits that are in <c>start</c>,
+	/// but not in <c>end</c>.
+	/// </summary>
+	/// <param name="walk">the rev walk to use</param>
+	/// <param name="start">the commit to start counting from</param>
+	/// <param name="end">
+	/// the commit where counting should end, or null if counting
+	///            should be done until there are no more commits
+	/// </param>
+	/// <returns>the number of commits</returns>
+	/// <exception cref="MissingObjectException">if object is missing</exception>
+	/// <exception cref="IncorrectObjectTypeException">if object has unexpected type</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// Note that this method calls
+	/// <see cref="RevWalk.Reset"/> at the beginning. Also
+	/// note that the existing rev filter on the walk is left as-is, so be sure
+	/// to set the right rev filter before calling this method.
+	/// </remarks>
 	public static int Count(RevWalk walk, RevCommit start, RevCommit end) {
 		return Find(walk, start, end).Size();
 	}
 
-	/*
-	 * Find commits that are reachable from <code>start</code> until a commit
-	 * that is reachable from <code>end</code> is encountered. In other words,
-	 * Find of commits that are in <code>start</code>, but not in
-	 * <code>end</code>.
-	 * <p>
-	 * Note that this method calls
-	 * {@link org.eclipse.jgit.revwalk.RevWalk#reset()} at the beginning. Also
-	 * note that the existing rev filter on the walk is left as-is, so be sure
-	 * to set the right rev filter before calling this method.
-	 *
-	 * @param walk
-	 *            the rev walk to use
-	 * @param start
-	 *            the commit to start counting from
-	 * @param end
-	 *            the commit where counting should end, or null if counting
-	 *            should be done until there are no more commits
-	 * @return the commits found
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             if object is missing
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             if object has unexpected type
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Find commits that are reachable from <c>start</c> until a commit
+	/// that is reachable from <c>end</c> is encountered. In other words,
+	/// Find of commits that are in <c>start</c>, but not in
+	/// <c>end</c>.
+	/// </summary>
+	/// <param name="walk">the rev walk to use</param>
+	/// <param name="start">the commit to start counting from</param>
+	/// <param name="end">
+	/// the commit where counting should end, or null if counting
+	///            should be done until there are no more commits
+	/// </param>
+	/// <returns>the commits found</returns>
+	/// <exception cref="MissingObjectException">if object is missing</exception>
+	/// <exception cref="IncorrectObjectTypeException">if object has unexpected type</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// Note that this method calls
+	/// <see cref="RevWalk.Reset"/> at the beginning. Also
+	/// note that the existing rev filter on the walk is left as-is, so be sure
+	/// to set the right rev filter before calling this method.
+	/// </remarks>
 	public static List<RevCommit> Find(RevWalk walk, RevCommit start, RevCommit end) {
 		walk.Reset();
 		walk.MarkStart(start);
@@ -92,61 +84,49 @@ public sealed class RevWalkUtils {
 		return commits;
 	}
 
-	/*
-	 * Find the list of branches a given commit is reachable from when following
-	 * parents.
-	 * <p>
-	 * Note that this method calls
-	 * {@link org.eclipse.jgit.revwalk.RevWalk#reset()} at the beginning.
-	 * <p>
-	 * In order to improve performance this method assumes clock skew among
-	 * committers is never larger than 24 hours.
-	 *
-	 * @param commit
-	 *            the commit we are looking at
-	 * @param revWalk
-	 *            The RevWalk to be used.
-	 * @param refs
-	 *            the set of branches we want to see reachability from
-	 * @return the list of branches a given commit is reachable from
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             if object is missing
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             if object has unexpected type
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Find the list of branches a given commit is reachable from when following
+	/// parents.
+	/// </summary>
+	/// <param name="commit">the commit we are looking at</param>
+	/// <param name="revWalk">The RevWalk to be used.</param>
+	/// <param name="refs">the set of branches we want to see reachability from</param>
+	/// <returns>the list of branches a given commit is reachable from</returns>
+	/// <exception cref="MissingObjectException">if object is missing</exception>
+	/// <exception cref="IncorrectObjectTypeException">if object has unexpected type</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// <para>
+	/// Note that this method calls
+	/// <see cref="RevWalk.Reset"/> at the beginning.
+	/// </para><para>
+	/// In order to improve performance this method assumes clock skew among
+	/// committers is never larger than 24 hours.</para>
+	/// </remarks>
 	public static List<Ref> FindBranchesReachableFrom(RevCommit commit, RevWalk revWalk, Collection<Ref> refs) {
 		return FindBranchesReachableFrom(commit, revWalk, refs, NullProgressMonitor.INSTANCE);
 	}
 
-	/*
-	 * Find the list of branches a given commit is reachable from when following
-	 * parents.
-	 * <p>
-	 * Note that this method calls
-	 * {@link org.eclipse.jgit.revwalk.RevWalk#reset()} at the beginning.
-	 * <p>
-	 * In order to improve performance this method assumes clock skew among
-	 * committers is never larger than 24 hours.
-	 *
-	 * @param commit
-	 *            the commit we are looking at
-	 * @param revWalk
-	 *            The RevWalk to be used.
-	 * @param refs
-	 *            the set of branches we want to see reachability from
-	 * @param monitor
-	 *            the callback for progress and cancellation
-	 * @return the list of branches a given commit is reachable from
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             if object is missing
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             if object has unexpected type
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 5.4
-	 */
+	/// <summary>
+	/// Find the list of branches a given commit is reachable from when following
+	/// parents.
+	/// </summary>
+	/// <param name="commit">the commit we are looking at</param>
+	/// <param name="revWalk">The RevWalk to be used.</param>
+	/// <param name="refs">the set of branches we want to see reachability from</param>
+	/// <param name="monitor">the callback for progress and cancellation</param>
+	/// <returns>the list of branches a given commit is reachable from</returns>
+	/// <exception cref="MissingObjectException">if object is missing</exception>
+	/// <exception cref="IncorrectObjectTypeException">if object has unexpected type</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// <para>
+	/// Note that this method calls
+	/// <see cref="RevWalk.Reset"/> at the beginning.
+	/// </para><para>
+	/// In order to improve performance this method assumes clock skew among
+	/// committers is never larger than 24 hours.</para>
+	/// </remarks>
 	public static List<Ref> FindBranchesReachableFrom(RevCommit commit, RevWalk revWalk, Collection<Ref> refs, ProgressMonitor monitor) {
 		// Make sure commit is from the same RevWalk
 		commit = revWalk.ParseCommit(commit.Id);
@@ -174,21 +154,15 @@ public sealed class RevWalkUtils {
 		return result;
 	}
 
-	/*
-	 * If not already parsed, parses the headers of the given commit using the
-	 * given Rev Walker
-	 *
-	 * @param commit
-	 *            The commit to parse
-	 * @param walker
-	 *            The RevWalk to be used
-	 * @throws MissingObjectException
-	 *             if the object is missing
-	 * @throws IncorrectObjectTypeException
-	 *             if the object has an unexpected type
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// If not already parsed, parses the headers of the given commit using the
+	/// given Rev Walker
+	/// </summary>
+	/// <param name="commit">The commit to parse</param>
+	/// <param name="walker">The RevWalk to be used</param>
+	/// <exception cref="MissingObjectException">if the object is missing</exception>
+	/// <exception cref="IncorrectObjectTypeException">if the object has an unexpected type</exception>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	internal static void EnsureHeadersParsed(RevCommit commit, RevWalk walker) {
 		if ((commit.flags & RevWalk.PARSED) == 0) {
 			commit.ParseHeaders(walker);

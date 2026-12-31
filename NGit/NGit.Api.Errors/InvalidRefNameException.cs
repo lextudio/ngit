@@ -39,27 +39,16 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when an invalid Ref name was encountered
- */
+/// <summary>Exception thrown when an invalid Ref name was encountered</summary>
 public class InvalidRefNameException : GitAPIException {
-	/*
-	 * Constructor for InvalidRefNameException
-	 *
-	 * @param msg
-	 *            error message
-	 */
+	/// <summary>Constructor for InvalidRefNameException</summary>
+	/// <param name="msg">error message</param>
 	public InvalidRefNameException(string msg) : base(msg) {
 	}
 
-	/*
-	 * Constructor for InvalidRefNameException.
-	 *
-	 * @param msg
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable}
-	 */
+	/// <summary>Constructor for InvalidRefNameException.</summary>
+	/// <param name="msg">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c></param>
 	public InvalidRefNameException(string msg, System.Exception cause) : base(msg, cause) {
 	}
 }

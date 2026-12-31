@@ -12,24 +12,17 @@ namespace NGit.Internal.Diffmergetool;
 using Sharpen;
 using BooleanTriState = NGit.Internal.BooleanTriState;
 
-/*
- * The merge tool interface.
- */
+/// <summary>The merge tool interface.</summary>
 public interface ExternalMergeTool : ExternalDiffTool {
-	/*
-	 * Get the tool "trust exit code" option
-	 *
-	 * @return the tool "trust exit code" option
-	 */
+	/// <summary>Get the tool "trust exit code" option</summary>
+	/// <value>the tool "trust exit code" option</value>
 	BooleanTriState TrustExitCode { get; }
 
-	/*
-	 * Get tool command
-	 *
-	 * @param withBase
-	 *            get command with base present (true) or without base present
-	 *            (false)
-	 * @return the tool command
-	 */
+	/// <summary>Get tool command</summary>
+	/// <param name="withBase">
+	/// get command with base present (true) or without base present
+	///            (false)
+	/// </param>
+	/// <returns>the tool command</returns>
 	string GetCommand(bool withBase);
 }

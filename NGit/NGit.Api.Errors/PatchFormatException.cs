@@ -13,28 +13,17 @@ using Sharpen;
 using FormatError = NGit.Patch.FormatError;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Exception thrown when applying a patch fails due to an invalid format
- *
- * @since 2.0
- */
+/// <summary>Exception thrown when applying a patch fails due to an invalid format</summary>
 public class PatchFormatException : GitAPIException {
 	private List<FormatError> errors;
 
-	/*
-	 * Constructor for PatchFormatException
-	 *
-	 * @param errors
-	 *            a {@link java.util.List} of {@link FormatError}s
-	 */
+	/// <summary>Constructor for PatchFormatException</summary>
+	/// <param name="errors">a <c>java.util.List</c> of <see cref="FormatError"/>s</param>
 	public PatchFormatException(List<FormatError> errors) : base(MessageFormat.Format(JGitText.Get().patchFormatException, errors)) {
 		this.errors = errors;
 	}
 
-	/*
-	 * Get list of errors
-	 *
-	 * @return all the errors where unresolved conflicts have been detected
-	 */
+	/// <summary>Get list of errors</summary>
+	/// <value>all the errors where unresolved conflicts have been detected</value>
 	public virtual List<FormatError> Errors => errors;
 }

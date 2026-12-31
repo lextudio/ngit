@@ -13,39 +13,31 @@ using Sharpen;
 using IO = NGit.Util.IO;
 using RawParseUtils = NGit.Util.RawParseUtils;
 
-/*
- * Offers methods to read and write files formatted like the git-rebase-todo
- * file
- *
- * @since 3.2
- */
+/// <summary>
+/// Offers methods to read and write files formatted like the git-rebase-todo
+/// file
+/// </summary>
 public class RebaseTodoFile {
 	private Repository repo;
 
-	/*
-	 * Constructor for RebaseTodoFile.
-	 *
-	 * @param repo
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Constructor for RebaseTodoFile.</summary>
+	/// <param name="repo">a <see cref="Repository"/> object.</param>
 	public RebaseTodoFile(Repository repo) {
 		this.repo = repo;
 	}
 
-	/*
-	 * Read a file formatted like the git-rebase-todo file. The "done" file is
-	 * also formatted like the git-rebase-todo file. These files can be found in
-	 * .git/rebase-merge/ or .git/rebase-append/ folders.
-	 *
-	 * @param path
-	 *            path to the file relative to the repository's git-dir. E.g.
-	 *            "rebase-merge/git-rebase-todo" or "rebase-append/done"
-	 * @param includeComments
-	 *            <code>true</code> if also comments should be reported
-	 * @return the list of steps
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Read a file formatted like the git-rebase-todo file. The "done" file is
+	/// also formatted like the git-rebase-todo file. These files can be found in
+	/// .git/rebase-merge/ or .git/rebase-append/ folders.
+	/// </summary>
+	/// <param name="path">
+	/// path to the file relative to the repository's git-dir. E.g.
+	///            "rebase-merge/git-rebase-todo" or "rebase-append/done"
+	/// </param>
+	/// <param name="includeComments"><c>true</c> if also comments should be reported</param>
+	/// <returns>the list of steps</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual List<RebaseTodoLine> ReadRebaseTodo(string path, bool includeComments) {
 		byte[] buf = IO.ReadFully(new File(repo.Directory, path));
 		int ptr = 0;
@@ -117,19 +109,15 @@ public class RebaseTodoFile {
 		}
 	}
 
-	/*
-	 * Skip leading space, tab, CR and LF characters
-	 *
-	 * @param buf
-	 *            byte buffer
-	 * @param tokenBegin
-	 *            index of token begin
-	 * @param lineEnd
-	 *            index of line end
-	 * @return the token within the range of the given {@code buf} that doesn't
-	 *         need to be skipped, {@code -1} if no such token found within the
-	 *         range (i.e. empty line)
-	 */
+	/// <summary>Skip leading space, tab, CR and LF characters</summary>
+	/// <param name="buf">byte buffer</param>
+	/// <param name="tokenBegin">index of token begin</param>
+	/// <param name="lineEnd">index of line end</param>
+	/// <returns>
+	/// the token within the range of the given <c>buf</c> that doesn't
+	///         need to be skipped, <c>-1</c> if no such token found within the
+	///         range (i.e. empty line)
+	/// </returns>
 	private static int NextParsableToken(byte[] buf, int tokenBegin, int lineEnd) {
 		while (tokenBegin <= lineEnd && (buf[tokenBegin] == ' ' || buf[tokenBegin] == '\t' || buf[tokenBegin] == '\r')) {
 			tokenBegin++;
@@ -180,19 +168,14 @@ public class RebaseTodoFile {
 		return null;
 	}
 
-	/*
-	 * Write a file formatted like a git-rebase-todo file.
-	 *
-	 * @param path
-	 *            path to the file relative to the repository's git-dir. E.g.
-	 *            "rebase-merge/git-rebase-todo" or "rebase-append/done"
-	 * @param steps
-	 *            the steps to be written
-	 * @param append
-	 *            whether to append to an existing file or to write a new file
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Write a file formatted like a git-rebase-todo file.</summary>
+	/// <param name="path">
+	/// path to the file relative to the repository's git-dir. E.g.
+	///            "rebase-merge/git-rebase-todo" or "rebase-append/done"
+	/// </param>
+	/// <param name="steps">the steps to be written</param>
+	/// <param name="append">whether to append to an existing file or to write a new file</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void WriteRebaseTodoFile(string path, List<RebaseTodoLine> steps, bool append) {
 		using (OutputStream fw = new BufferedOutputStream(new FileOutputStream(new File(repo.Directory, path), append)))
 		{

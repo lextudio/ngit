@@ -32,64 +32,49 @@ using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
-/*
- * Compares the index, a tree, and the working directory Ignored files are not
- * taken into account. The following information is retrieved:
- * <ul>
- * <li>added files</li>
- * <li>changed files</li>
- * <li>removed files</li>
- * <li>missing files</li>
- * <li>modified files</li>
- * <li>conflicting files</li>
- * <li>untracked files</li>
- * <li>files with assume-unchanged flag</li>
- * </ul>
- */
+/// <summary>
+/// Compares the index, a tree, and the working directory Ignored files are not
+/// taken into account. The following information is retrieved:
+/// </summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item><description>added files</description></item>
+/// <item><description>changed files</description></item>
+/// <item><description>removed files</description></item>
+/// <item><description>missing files</description></item>
+/// <item><description>modified files</description></item>
+/// <item><description>conflicting files</description></item>
+/// <item><description>untracked files</description></item>
+/// <item><description>files with assume-unchanged flag</description></item>
+/// </list>
+/// </remarks>
 public class IndexDiff {
-	/*
-	 * Represents the state of the index for a certain path regarding the stages
-	 * - which stages exist for a path and which not (base, ours, theirs).
-	 * <p>
-	 * This is used for figuring out what kind of conflict occurred.
-	 *
-	 * @see IndexDiff#getConflictingStageStates()
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// Represents the state of the index for a certain path regarding the stages
+	/// - which stages exist for a path and which not (base, ours, theirs).
+	/// </summary>
+	/// <seealso cref="IndexDiff.ConflictingStageStates"/>
+	/// <remarks>This is used for figuring out what kind of conflict occurred.</remarks>
 	public class StageState : Sharpen.Enum {
-		/*
-		 * Exists in base, but neither in ours nor in theirs.
-		 */
+		/// <summary>Exists in base, but neither in ours nor in theirs.</summary>
 		public static readonly StageState BOTH_DELETED = (StageState)new StageState(1).Init("BOTH_DELETED", 0);
 
-		/*
-		 * Only exists in ours.
-		 */
+		/// <summary>Only exists in ours.</summary>
 		public static readonly StageState ADDED_BY_US = (StageState)new StageState(2).Init("ADDED_BY_US", 1);
 
-		/*
-		 * Exists in base and ours, but no in theirs.
-		 */
+		/// <summary>Exists in base and ours, but no in theirs.</summary>
 		public static readonly StageState DELETED_BY_THEM = (StageState)new StageState(3).Init("DELETED_BY_THEM", 2);
 
-		/*
-		 * Only exists in theirs.
-		 */
+		/// <summary>Only exists in theirs.</summary>
 		public static readonly StageState ADDED_BY_THEM = (StageState)new StageState(4).Init("ADDED_BY_THEM", 3);
 
-		/*
-		 * Exists in base and theirs, but not in ours.
-		 */
+		/// <summary>Exists in base and theirs, but not in ours.</summary>
 		public static readonly StageState DELETED_BY_US = (StageState)new StageState(5).Init("DELETED_BY_US", 4);
 
-		/*
-		 * Exists in ours and theirs, but not in base.
-		 */
+		/// <summary>Exists in ours and theirs, but not in base.</summary>
 		public static readonly StageState BOTH_ADDED = (StageState)new StageState(6).Init("BOTH_ADDED", 5);
 
-		/*
-		 * Exists in all stages, content conflict.
-		 */
+		/// <summary>Exists in all stages, content conflict.</summary>
 		public static readonly StageState BOTH_MODIFIED = (StageState)new StageState(7).Init("BOTH_MODIFIED", 6);
 
 		private static readonly StageState[] values_ = { BOTH_DELETED, ADDED_BY_US, DELETED_BY_THEM, ADDED_BY_THEM, DELETED_BY_US, BOTH_ADDED, BOTH_MODIFIED };
@@ -110,29 +95,20 @@ public class IndexDiff {
 
 		internal virtual int StageMask => stageMask;
 
-		/*
-		 * Whether there is a "base" stage entry
-		 *
-		 * @return whether there is a "base" stage entry
-		 */
+		/// <summary>Whether there is a "base" stage entry</summary>
+		/// <returns>whether there is a "base" stage entry</returns>
 		public virtual bool HasBase() {
 			return (stageMask & 1) != 0;
 		}
 
-		/*
-		 * Whether there is an "ours" stage entry
-		 *
-		 * @return whether there is an "ours" stage entry
-		 */
+		/// <summary>Whether there is an "ours" stage entry</summary>
+		/// <returns>whether there is an "ours" stage entry</returns>
 		public virtual bool HasOurs() {
 			return (stageMask & 2) != 0;
 		}
 
-		/*
-		 * Whether there is a "theirs" stage entry
-		 *
-		 * @return whether there is a "theirs" stage entry
-		 */
+		/// <summary>Whether there is a "theirs" stage entry</summary>
+		/// <returns>whether there is a "theirs" stage entry</returns>
 		public virtual bool HasTheirs() {
 			return (stageMask & 4) != 0;
 		}
@@ -251,34 +227,22 @@ public class IndexDiff {
 
 	private Map<FileMode, Set<string>> fileModes = new HashMap<FileMode, Set<string>>();
 
-	/*
-	 * Construct an IndexDiff
-	 *
-	 * @param repository
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @param revstr
-	 *            symbolic name e.g. HEAD An EmptyTreeIterator is used if
-	 *            <code>revstr</code> cannot be resolved.
-	 * @param workingTreeIterator
-	 *            iterator for working directory
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Construct an IndexDiff</summary>
+	/// <param name="repository">a <see cref="Repository"/> object.</param>
+	/// <param name="revstr">
+	/// symbolic name e.g. HEAD An EmptyTreeIterator is used if
+	///            <c>revstr</c> cannot be resolved.
+	/// </param>
+	/// <param name="workingTreeIterator">iterator for working directory</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public IndexDiff(Repository repository, string revstr, WorkingTreeIterator workingTreeIterator) : this(repository, repository.Resolve(revstr), workingTreeIterator) {
 	}
 
-	/*
-	 * Construct an Indexdiff
-	 *
-	 * @param repository
-	 *            a {@link org.eclipse.jgit.lib.Repository} object.
-	 * @param objectId
-	 *            tree id. If null, an EmptyTreeIterator is used.
-	 * @param workingTreeIterator
-	 *            iterator for working directory
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Construct an Indexdiff</summary>
+	/// <param name="repository">a <see cref="Repository"/> object.</param>
+	/// <param name="objectId">tree id. If null, an EmptyTreeIterator is used.</param>
+	/// <param name="workingTreeIterator">iterator for working directory</param>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public IndexDiff(Repository repository, ObjectId objectId, WorkingTreeIterator workingTreeIterator) {
 		this.repository = repository;
 		if (objectId != null) {
@@ -293,29 +257,17 @@ public class IndexDiff {
 		this.initialWorkingTreeIterator = workingTreeIterator;
 	}
 
-	/*
-	 * Defines how modifications in submodules are treated
-	 *
-	 * @param mode
-	 *            defines how modifications in submodules are treated
-	 * @since 3.6
-	 */
+	/// <summary>Defines how modifications in submodules are treated</summary>
+	/// <param name="mode">defines how modifications in submodules are treated</param>
 	public virtual void SetIgnoreSubmoduleMode(SubmoduleWalk.IgnoreSubmoduleMode mode) {
 		this.ignoreSubmoduleMode = mode;
 	}
 
-	/*
-	 * A factory to producing WorkingTreeIterators
-	 * @since 3.6
-	 */
+	/// <summary>A factory to producing WorkingTreeIterators</summary>
 	public interface WorkingTreeIteratorFactory {
-		/*
-		 * Get working tree iterator
-		 *
-		 * @param repo
-		 *            the repository
-		 * @return working tree iterator
-		 */
+		/// <summary>Get working tree iterator</summary>
+		/// <param name="repo">the repository</param>
+		/// <returns>working tree iterator</returns>
 		WorkingTreeIterator GetWorkingTreeIterator(Repository repo);
 	}
 
@@ -327,127 +279,103 @@ public class IndexDiff {
 
 	private IndexDiff.WorkingTreeIteratorFactory wTreeIt = new IndexDiff.WorkingTreeIteratorFactoryLambda((a0_) => new FileTreeIterator(a0_));
 
-	/*
-	 * Allows higher layers to set the factory for WorkingTreeIterators.
-	 *
-	 * @param wTreeIt
-	 *            working tree iterator factory
-	 * @since 3.6
-	 */
+	/// <summary>Allows higher layers to set the factory for WorkingTreeIterators.</summary>
+	/// <param name="wTreeIt">working tree iterator factory</param>
 	public virtual void SetWorkingTreeItFactory(IndexDiff.WorkingTreeIteratorFactory wTreeIt) {
 		this.wTreeIt = wTreeIt;
 	}
 
-	/*
-	 * Sets a filter. Can be used e.g. for restricting the tree walk to a set of
-	 * files.
-	 *
-	 * @param filter
-	 *            a {@link org.eclipse.jgit.treewalk.filter.TreeFilter} object.
-	 */
+	/// <summary>
+	/// Sets a filter. Can be used e.g. for restricting the tree walk to a set of
+	/// files.
+	/// </summary>
+	/// <param name="filter">a <see cref="TreeFilter"/> object.</param>
 	public virtual void SetFilter(TreeFilter filter) {
 		this.filter = filter;
 	}
 
-	/*
-	 * Run the diff operation. Until this is called, all lists will be empty.
-	 * Use {@link #diff(ProgressMonitor, int, int, String)} if a progress
-	 * monitor is required.
-	 *
-	 * @return if anything is different between index, tree, and workdir
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Run the diff operation. Until this is called, all lists will be empty.
+	/// Use <see cref="IndexDiff.Diff"/> if a progress
+	/// monitor is required.
+	/// </summary>
+	/// <returns>if anything is different between index, tree, and workdir</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual bool Diff() {
 		return Diff(null);
 	}
 
-	/*
-	 * Run the diff operation. Until this is called, all lists will be empty.
-	 * Use
-	 * {@link #diff(ProgressMonitor, int, int, String, RepositoryBuilderFactory)}
-	 * if a progress monitor is required.
-	 * <p>
-	 * The operation may create repositories for submodules using builders
-	 * provided by the given {@code factory}, if any, and will also close these
-	 * submodule repositories again.
-	 * </p>
-	 *
-	 * @param factory
-	 *            the {@link RepositoryBuilderFactory} to use to create builders
-	 *            to create submodule repositories, if needed; if {@code null},
-	 *            submodule repositories will be built using a plain
-	 *            {@link RepositoryBuilder}.
-	 * @return if anything is different between index, tree, and workdir
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 5.6
-	 */
+	/// <summary>
+	/// Run the diff operation. Until this is called, all lists will be empty.
+	/// Use
+	/// <see cref="IndexDiff.Diff"/>
+	/// if a progress monitor is required.
+	/// </summary>
+	/// <param name="factory">
+	/// the <see cref="RepositoryBuilderFactory"/> to use to create builders
+	///            to create submodule repositories, if needed; if <c>null</c>,
+	///            submodule repositories will be built using a plain
+	///            <see cref="RepositoryBuilder"/>.
+	/// </param>
+	/// <returns>if anything is different between index, tree, and workdir</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// The operation may create repositories for submodules using builders
+	/// provided by the given <c>factory</c>, if any, and will also close these
+	/// submodule repositories again.
+	/// </remarks>
 	public virtual bool Diff(RepositoryBuilderFactory factory) {
 		return Diff(null, 0, 0, "", factory);
 		//$NON-NLS-1$
 	}
 
-	/*
-	 * Run the diff operation. Until this is called, all lists will be empty.
-	 * <p>
-	 * The operation may be aborted by the progress monitor. In that event it
-	 * will report what was found before the cancel operation was detected.
-	 * Callers should ignore the result if monitor.isCancelled() is true. If a
-	 * progress monitor is not needed, callers should use {@link #diff()}
-	 * instead. Progress reporting is crude and approximate and only intended
-	 * for informing the user.
-	 *
-	 * @param monitor
-	 *            for reporting progress, may be null
-	 * @param estWorkTreeSize
-	 *            number or estimated files in the working tree
-	 * @param estIndexSize
-	 *            number of estimated entries in the cache
-	 * @param title
-	 *            a {@link java.lang.String} object.
-	 * @return if anything is different between index, tree, and workdir
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>Run the diff operation. Until this is called, all lists will be empty.</summary>
+	/// <param name="monitor">for reporting progress, may be null</param>
+	/// <param name="estWorkTreeSize">number or estimated files in the working tree</param>
+	/// <param name="estIndexSize">number of estimated entries in the cache</param>
+	/// <param name="title">a <c>java.lang.String</c> object.</param>
+	/// <returns>if anything is different between index, tree, and workdir</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// The operation may be aborted by the progress monitor. In that event it
+	/// will report what was found before the cancel operation was detected.
+	/// Callers should ignore the result if monitor.isCancelled() is true. If a
+	/// progress monitor is not needed, callers should use <see cref="IndexDiff.Diff"/>
+	/// instead. Progress reporting is crude and approximate and only intended
+	/// for informing the user.
+	/// </remarks>
 	public virtual bool Diff(ProgressMonitor monitor, int estWorkTreeSize, int estIndexSize, string title) {
 		return Diff(monitor, estWorkTreeSize, estIndexSize, title, null);
 	}
 
-	/*
-	 * Run the diff operation. Until this is called, all lists will be empty.
-	 * <p>
-	 * The operation may be aborted by the progress monitor. In that event it
-	 * will report what was found before the cancel operation was detected.
-	 * Callers should ignore the result if monitor.isCancelled() is true. If a
-	 * progress monitor is not needed, callers should use {@link #diff()}
-	 * instead. Progress reporting is crude and approximate and only intended
-	 * for informing the user.
-	 * </p>
-	 * <p>
-	 * The operation may create repositories for submodules using builders
-	 * provided by the given {@code factory}, if any, and will also close these
-	 * submodule repositories again.
-	 * </p>
-	 *
-	 * @param monitor
-	 *            for reporting progress, may be null
-	 * @param estWorkTreeSize
-	 *            number or estimated files in the working tree
-	 * @param estIndexSize
-	 *            number of estimated entries in the cache
-	 * @param title
-	 *            a {@link java.lang.String} object.
-	 * @param factory
-	 *            the {@link RepositoryBuilderFactory} to use to create builders
-	 *            to create submodule repositories, if needed; if {@code null},
-	 *            submodule repositories will be built using a plain
-	 *            {@link RepositoryBuilder}.
-	 * @return if anything is different between index, tree, and workdir
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 5.6
-	 */
+	/// <summary>Run the diff operation. Until this is called, all lists will be empty.</summary>
+	/// <param name="monitor">for reporting progress, may be null</param>
+	/// <param name="estWorkTreeSize">number or estimated files in the working tree</param>
+	/// <param name="estIndexSize">number of estimated entries in the cache</param>
+	/// <param name="title">a <c>java.lang.String</c> object.</param>
+	/// <param name="factory">
+	/// the <see cref="RepositoryBuilderFactory"/> to use to create builders
+	///            to create submodule repositories, if needed; if <c>null</c>,
+	///            submodule repositories will be built using a plain
+	///            <see cref="RepositoryBuilder"/>.
+	/// </param>
+	/// <returns>if anything is different between index, tree, and workdir</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// <para>
+	/// The operation may be aborted by the progress monitor. In that event it
+	/// will report what was found before the cancel operation was detected.
+	/// Callers should ignore the result if monitor.isCancelled() is true. If a
+	/// progress monitor is not needed, callers should use <see cref="IndexDiff.Diff"/>
+	/// instead. Progress reporting is crude and approximate and only intended
+	/// for informing the user.
+	/// </para>
+	/// <para>
+	/// The operation may create repositories for submodules using builders
+	/// provided by the given <c>factory</c>, if any, and will also close these
+	/// submodule repositories again.
+	/// </para>
+	/// </remarks>
 	public virtual bool Diff(ProgressMonitor monitor, int estWorkTreeSize, int estIndexSize, string title, RepositoryBuilderFactory factory) {
 		dirCache = repository.ReadDirCache();
 		using (TreeWalk treeWalk = new TreeWalk(repository))
@@ -676,83 +604,62 @@ public class IndexDiff {
 		conflicts.Put(path, stageState);
 	}
 
-	/*
-	 * Get list of files added to the index, not in the tree
-	 *
-	 * @return list of files added to the index, not in the tree
-	 */
+	/// <summary>Get list of files added to the index, not in the tree</summary>
+	/// <value>list of files added to the index, not in the tree</value>
 	public virtual Set<string> Added => added;
 
-	/*
-	 * Get list of files changed from tree to index
-	 *
-	 * @return list of files changed from tree to index
-	 */
+	/// <summary>Get list of files changed from tree to index</summary>
+	/// <value>list of files changed from tree to index</value>
 	public virtual Set<string> Changed => changed;
 
-	/*
-	 * Get list of files removed from index, but in tree
-	 *
-	 * @return list of files removed from index, but in tree
-	 */
+	/// <summary>Get list of files removed from index, but in tree</summary>
+	/// <value>list of files removed from index, but in tree</value>
 	public virtual Set<string> Removed => removed;
 
-	/*
-	 * Get list of files in index, but not filesystem
-	 *
-	 * @return list of files in index, but not filesystem
-	 */
+	/// <summary>Get list of files in index, but not filesystem</summary>
+	/// <value>list of files in index, but not filesystem</value>
 	public virtual Set<string> Missing => missing;
 
-	/*
-	 * Get list of files modified on disk relative to the index
-	 *
-	 * @return list of files modified on disk relative to the index
-	 */
+	/// <summary>Get list of files modified on disk relative to the index</summary>
+	/// <value>list of files modified on disk relative to the index</value>
 	public virtual Set<string> Modified => modified;
 
-	/*
-	 * Get list of files that are not ignored, and not in the index.
-	 *
-	 * @return list of files that are not ignored, and not in the index.
-	 */
+	/// <summary>Get list of files that are not ignored, and not in the index.</summary>
+	/// <value>list of files that are not ignored, and not in the index.</value>
 	public virtual Set<string> Untracked => untracked;
 
-	/*
-	 * Get list of files that are in conflict, corresponds to the keys of
-	 * {@link #getConflictingStageStates()}
-	 *
-	 * @return list of files that are in conflict, corresponds to the keys of
-	 *         {@link #getConflictingStageStates()}
-	 */
+	/// <summary>
+	/// Get list of files that are in conflict, corresponds to the keys of
+	/// <see cref="IndexDiff.ConflictingStageStates"/>
+	/// </summary>
+	/// <value>
+	/// list of files that are in conflict, corresponds to the keys of
+	///         <see cref="IndexDiff.ConflictingStageStates"/>
+	/// </value>
 	public virtual Set<string> Conflicting => conflicts.KeySet();
 
-	/*
-	 * Get the map from each path of {@link #getConflicting()} to its
-	 * corresponding {@link org.eclipse.jgit.lib.IndexDiff.StageState}
-	 *
-	 * @return the map from each path of {@link #getConflicting()} to its
-	 *         corresponding {@link org.eclipse.jgit.lib.IndexDiff.StageState}
-	 * @since 3.0
-	 */
+	/// <summary>
+	/// Get the map from each path of <see cref="IndexDiff.Conflicting"/> to its
+	/// corresponding <see cref="IndexDiff.StageState"/>
+	/// </summary>
+	/// <value>
+	/// the map from each path of <see cref="IndexDiff.Conflicting"/> to its
+	///         corresponding <see cref="IndexDiff.StageState"/>
+	/// </value>
 	public virtual Map<string, IndexDiff.StageState> ConflictingStageStates => conflicts;
 
-	/*
-	 * The method returns the list of ignored files and folders. Only the root
-	 * folder of an ignored folder hierarchy is reported. If a/b/c is listed in
-	 * the .gitignore then you should not expect a/b/c/d/e/f to be reported
-	 * here. Only a/b/c will be reported. Furthermore only ignored files /
-	 * folders are returned that are NOT in the index.
-	 *
-	 * @return list of files / folders that are ignored
-	 */
+	/// <summary>
+	/// The method returns the list of ignored files and folders. Only the root
+	/// folder of an ignored folder hierarchy is reported. If a/b/c is listed in
+	/// the .gitignore then you should not expect a/b/c/d/e/f to be reported
+	/// here. Only a/b/c will be reported. Furthermore only ignored files /
+	/// folders are returned that are NOT in the index.
+	/// </summary>
+	/// <value>list of files / folders that are ignored</value>
 	public virtual Set<string> IgnoredNotInIndex => ignored;
 
-	/*
-	 * Get list of files with the flag assume-unchanged
-	 *
-	 * @return list of files with the flag assume-unchanged
-	 */
+	/// <summary>Get list of files with the flag assume-unchanged</summary>
+	/// <value>list of files with the flag assume-unchanged</value>
 	public virtual Set<string> AssumeUnchanged {
 		get {
 			if (assumeUnchanged == null) {
@@ -768,33 +675,27 @@ public class IndexDiff {
 		}
 	}
 
-	/*
-	 * Get list of folders containing only untracked files/folders
-	 *
-	 * @return list of folders containing only untracked files/folders
-	 */
+	/// <summary>Get list of folders containing only untracked files/folders</summary>
+	/// <value>list of folders containing only untracked files/folders</value>
 	public virtual Set<string> UntrackedFolders => ((indexDiffFilter == null) ? Collections.EmptySet<string>() : new HashSet<string>(indexDiffFilter.UntrackedFolders));
 
-	/*
-	 * Get the file mode of the given path in the index
-	 *
-	 * @param path a {@link java.lang.String} object.
-	 * @return file mode
-	 */
+	/// <summary>Get the file mode of the given path in the index</summary>
+	/// <param name="path">a <c>java.lang.String</c> object.</param>
+	/// <returns>file mode</returns>
 	public virtual FileMode GetIndexMode(string path) {
 		DirCacheEntry entry = dirCache.GetEntry(path);
 		return entry != null ? entry.FileMode : FileMode.MISSING;
 	}
 
-	/*
-	 * Get the list of paths that IndexDiff has detected to differ and have the
-	 * given file mode
-	 *
-	 * @param mode a {@link org.eclipse.jgit.lib.FileMode} object.
-	 * @return the list of paths that IndexDiff has detected to differ and have
-	 *         the given file mode
-	 * @since 3.6
-	 */
+	/// <summary>
+	/// Get the list of paths that IndexDiff has detected to differ and have the
+	/// given file mode
+	/// </summary>
+	/// <param name="mode">a <see cref="FileMode"/> object.</param>
+	/// <returns>
+	/// the list of paths that IndexDiff has detected to differ and have
+	///         the given file mode
+	/// </returns>
 	public virtual Set<string> GetPathsWithIndexMode(FileMode mode) {
 		Set<string> paths = fileModes.Get(mode);
 		if (paths == null) {

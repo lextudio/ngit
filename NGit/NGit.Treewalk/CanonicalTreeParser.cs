@@ -17,13 +17,12 @@ using AttributesRule = NGit.Attributes.AttributesRule;
 using Constants = NGit.Constants;
 using FileMode = NGit.FileMode;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
+using MissingObjectException = NGit.Errors.MissingObjectException;
 using MutableObjectId = NGit.MutableObjectId;
 using ObjectId = NGit.ObjectId;
 using ObjectReader = NGit.ObjectReader;
 
-/*
- * Parses raw Git trees from the canonical semi-text/semi-binary format.
- */
+/// <summary>Parses raw Git trees from the canonical semi-text/semi-binary format.</summary>
 public class CanonicalTreeParser : AbstractTreeIterator {
 	private static readonly byte[] EMPTY = new byte[] {  };
 
@@ -31,43 +30,38 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 
 	private byte[] raw;
 
-	/* First offset within {@link #raw} of the prior entry. */
+	/// <summary>First offset within <c>raw</c> of the prior entry.</summary>
 	private int prevPtr;
 
-	/* First offset within {@link #raw} of the current entry's data. */
+	/// <summary>First offset within <c>raw</c> of the current entry's data.</summary>
 	private int currPtr;
 
-	/* Offset one past the current entry (first byte of next entry). */
+	/// <summary>Offset one past the current entry (first byte of next entry).</summary>
 	private int nextPtr;
 
-	/*
-	 * Create a new parser.
-	 */
+	/// <summary>Create a new parser.</summary>
 	public CanonicalTreeParser() {
 		Reset(EMPTY);
 	}
 
-	/*
-	 * Create a new parser for a tree appearing in a subset of a repository.
-	 *
-	 * @param prefix
-	 *            position of this iterator in the repository tree. The value
-	 *            may be null or the empty array to indicate the prefix is the
-	 *            root of the repository. A trailing slash ('/') is
-	 *            automatically appended if the prefix does not end in '/'.
-	 * @param reader
-	 *            reader to load the tree data from.
-	 * @param treeId
-	 *            identity of the tree being parsed; used only in exception
-	 *            messages if data corruption is found.
-	 * @throws MissingObjectException
-	 *             the object supplied is not available from the repository.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             the object supplied as an argument is not actually a tree and
-	 *             cannot be parsed as though it were a tree.
-	 * @throws java.io.IOException
-	 *             a loose object or pack file could not be read.
-	 */
+	/// <summary>Create a new parser for a tree appearing in a subset of a repository.</summary>
+	/// <param name="prefix">
+	/// position of this iterator in the repository tree. The value
+	///            may be null or the empty array to indicate the prefix is the
+	///            root of the repository. A trailing slash ('/') is
+	///            automatically appended if the prefix does not end in '/'.
+	/// </param>
+	/// <param name="reader">reader to load the tree data from.</param>
+	/// <param name="treeId">
+	/// identity of the tree being parsed; used only in exception
+	///            messages if data corruption is found.
+	/// </param>
+	/// <exception cref="MissingObjectException">the object supplied is not available from the repository.</exception>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// the object supplied as an argument is not actually a tree and
+	///             cannot be parsed as though it were a tree.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">a loose object or pack file could not be read.</exception>
 	public CanonicalTreeParser(byte[] prefix, ObjectReader reader, AnyObjectId treeId) : base(prefix) {
 		Reset(reader, treeId);
 	}
@@ -75,20 +69,13 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 	private CanonicalTreeParser(CanonicalTreeParser p) : base(p) {
 	}
 
-	/*
-	 * Get the parent of this tree parser.
-	 *
-	 * @return the parent of this tree parser.
-	 * @deprecated internal use only
-	 */
+	/// <summary>Get the parent of this tree parser.</summary>
+	/// <value>the parent of this tree parser.</value>
+	/// <remarks>Deprecated. internal use only</remarks>
 	public virtual CanonicalTreeParser Parent => (CanonicalTreeParser)parent;
 
-	/*
-	 * Reset this parser to walk through the given tree data.
-	 *
-	 * @param treeData
-	 *            the raw tree content.
-	 */
+	/// <summary>Reset this parser to walk through the given tree data.</summary>
+	/// <param name="treeData">the raw tree content.</param>
 	public virtual void Reset(byte[] treeData) {
 		attributesNode = null;
 		raw = treeData;
@@ -102,23 +89,19 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 		}
 	}
 
-	/*
-	 * Reset this parser to walk through the given tree.
-	 *
-	 * @param reader
-	 *            reader to use during repository access.
-	 * @param id
-	 *            identity of the tree being parsed; used only in exception
-	 *            messages if data corruption is found.
-	 * @return the root level parser.
-	 * @throws MissingObjectException
-	 *             the object supplied is not available from the repository.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             the object supplied as an argument is not actually a tree and
-	 *             cannot be parsed as though it were a tree.
-	 * @throws java.io.IOException
-	 *             a loose object or pack file could not be read.
-	 */
+	/// <summary>Reset this parser to walk through the given tree.</summary>
+	/// <param name="reader">reader to use during repository access.</param>
+	/// <param name="id">
+	/// identity of the tree being parsed; used only in exception
+	///            messages if data corruption is found.
+	/// </param>
+	/// <returns>the root level parser.</returns>
+	/// <exception cref="MissingObjectException">the object supplied is not available from the repository.</exception>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// the object supplied as an argument is not actually a tree and
+	///             cannot be parsed as though it were a tree.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">a loose object or pack file could not be read.</exception>
 	public virtual CanonicalTreeParser ResetRoot(ObjectReader reader, AnyObjectId id) {
 		CanonicalTreeParser p = this;
 		while (p.parent != null) {
@@ -128,11 +111,8 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 		return p;
 	}
 
-	/*
-	 * Get this iterator, or its parent, if the tree is at eof.
-	 *
-	 * @return this iterator, or its parent, if the tree is at eof.
-	 */
+	/// <summary>Get this iterator, or its parent, if the tree is at eof.</summary>
+	/// <returns>this iterator, or its parent, if the tree is at eof.</returns>
 	public virtual CanonicalTreeParser Next() {
 		CanonicalTreeParser p = this;
 		for (; ; ) {
@@ -152,22 +132,18 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 		}
 	}
 
-	/*
-	 * Reset this parser to walk through the given tree.
-	 *
-	 * @param reader
-	 *            reader to use during repository access.
-	 * @param id
-	 *            identity of the tree being parsed; used only in exception
-	 *            messages if data corruption is found.
-	 * @throws MissingObjectException
-	 *             the object supplied is not available from the repository.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             the object supplied as an argument is not actually a tree and
-	 *             cannot be parsed as though it were a tree.
-	 * @throws java.io.IOException
-	 *             a loose object or pack file could not be read.
-	 */
+	/// <summary>Reset this parser to walk through the given tree.</summary>
+	/// <param name="reader">reader to use during repository access.</param>
+	/// <param name="id">
+	/// identity of the tree being parsed; used only in exception
+	///            messages if data corruption is found.
+	/// </param>
+	/// <exception cref="MissingObjectException">the object supplied is not available from the repository.</exception>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// the object supplied as an argument is not actually a tree and
+	///             cannot be parsed as though it were a tree.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">a loose object or pack file could not be read.</exception>
 	public virtual void Reset(ObjectReader reader, AnyObjectId id) {
 		Reset(reader.Open(id, Constants.OBJ_TREE).CachedBytes);
 	}
@@ -181,21 +157,16 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 		return CreateSubtreeIterator0(reader, idBuffer);
 	}
 
-	/*
-	 * Back door to quickly create a subtree iterator for any subtree.
-	 * <p>
-	 * Don't use this unless you are ObjectWalk. The method is meant to be
-	 * called only once the current entry has been identified as a tree and its
-	 * identity has been converted into an ObjectId.
-	 *
-	 * @param reader
-	 *            reader to load the tree data from.
-	 * @param id
-	 *            ObjectId of the tree to open.
-	 * @return a new parser that walks over the current subtree.
-	 * @throws java.io.IOException
-	 *             a loose object or pack file could not be read.
-	 */
+	/// <summary>Back door to quickly create a subtree iterator for any subtree.</summary>
+	/// <param name="reader">reader to load the tree data from.</param>
+	/// <param name="id">ObjectId of the tree to open.</param>
+	/// <returns>a new parser that walks over the current subtree.</returns>
+	/// <exception cref="System.IO.IOException">a loose object or pack file could not be read.</exception>
+	/// <remarks>
+	/// Don't use this unless you are ObjectWalk. The method is meant to be
+	/// called only once the current entry has been identified as a tree and its
+	/// identity has been converted into an ObjectId.
+	/// </remarks>
 	public CanonicalTreeParser CreateSubtreeIterator0(ObjectReader reader, AnyObjectId id) {
 		CanonicalTreeParser p = new CanonicalTreeParser(this);
 		p.Reset(reader, id);
@@ -330,19 +301,19 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 		nextPtr = ptr + Constants.OBJECT_ID_LENGTH;
 	}
 
-	/*
-	 * Retrieve the {@link org.eclipse.jgit.attributes.AttributesNode} for the
-	 * current entry.
-	 *
-	 * @param reader
-	 *            {@link org.eclipse.jgit.lib.ObjectReader} used to parse the
-	 *            .gitattributes entry.
-	 * @return {@link org.eclipse.jgit.attributes.AttributesNode} for the
-	 *         current entry.
-	 * @throws java.io.IOException
-	 *             if an IO error occurred
-	 * @since 4.2
-	 */
+	/// <summary>
+	/// Retrieve the <see cref="AttributesNode"/> for the
+	/// current entry.
+	/// </summary>
+	/// <param name="reader">
+	/// <see cref="ObjectReader"/> used to parse the
+	///            .gitattributes entry.
+	/// </param>
+	/// <returns>
+	/// <see cref="AttributesNode"/> for the
+	///         current entry.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual AttributesNode GetEntryAttributesNode(ObjectReader reader) {
 		if (attributesNode == null) {
 			attributesNode = FindAttributes(reader);

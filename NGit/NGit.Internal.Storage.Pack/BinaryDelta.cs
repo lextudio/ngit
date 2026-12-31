@@ -15,22 +15,16 @@ using JGitText = NGit.Internal.JGitText;
 using QuotedString = NGit.Util.QuotedString;
 using RawParseUtils = NGit.Util.RawParseUtils;
 
-/*
- * Recreate a stream from a base stream and a GIT pack delta.
- * <p>
- * This entire class is heavily cribbed from <code>patch-delta.c</code> in the
- * GIT project. The original delta patching code was written by Nicolas Pitre
- * (&lt;nico@cam.org&gt;).
- * </p>
- */
+/// <summary>Recreate a stream from a base stream and a GIT pack delta.</summary>
+/// <remarks>
+/// This entire class is heavily cribbed from <c>patch-delta.c</c> in the
+/// GIT project. The original delta patching code was written by Nicolas Pitre
+/// (&lt;nico@cam.org&gt;).
+/// </remarks>
 public class BinaryDelta {
-	/*
-	 * Length of the base object in the delta stream.
-	 *
-	 * @param delta
-	 *            the delta stream, or at least the header of it.
-	 * @return the base object's size.
-	 */
+	/// <summary>Length of the base object in the delta stream.</summary>
+	/// <param name="delta">the delta stream, or at least the header of it.</param>
+	/// <returns>the base object's size.</returns>
 	public static long GetBaseSize(byte[] delta) {
 		int p = 0;
 		long baseLen = 0;
@@ -44,13 +38,9 @@ public class BinaryDelta {
 		return baseLen;
 	}
 
-	/*
-	 * Length of the resulting object in the delta stream.
-	 *
-	 * @param delta
-	 *            the delta stream, or at least the header of it.
-	 * @return the resulting object's size.
-	 */
+	/// <summary>Length of the resulting object in the delta stream.</summary>
+	/// <param name="delta">the delta stream, or at least the header of it.</param>
+	/// <returns>the resulting object's size.</returns>
 	public static long GetResultSize(byte[] delta) {
 		int p = 0;
 		// Skip length of the base object.
@@ -69,35 +59,34 @@ public class BinaryDelta {
 		return resLen;
 	}
 
-	/*
-	 * Apply the changes defined by delta to the data in base, yielding a new
-	 * array of bytes.
-	 *
-	 * @param base
-	 *            some byte representing an object of some kind.
-	 * @param delta
-	 *            a git pack delta defining the transform from one version to
-	 *            another.
-	 * @return patched base
-	 */
+	/// <summary>
+	/// Apply the changes defined by delta to the data in base, yielding a new
+	/// array of bytes.
+	/// </summary>
+	/// <param name="base">some byte representing an object of some kind.</param>
+	/// <param name="delta">
+	/// a git pack delta defining the transform from one version to
+	///            another.
+	/// </param>
+	/// <returns>patched base</returns>
 	public static byte[] Apply(byte[] @base, byte[] delta) {
 		return Apply(@base, delta, null);
 	}
 
-	/*
-	 * Apply the changes defined by delta to the data in base, yielding a new
-	 * array of bytes.
-	 *
-	 * @param base
-	 *            some byte representing an object of some kind.
-	 * @param delta
-	 *            a git pack delta defining the transform from one version to
-	 *            another.
-	 * @param result
-	 *            array to store the result into. If null the result will be
-	 *            allocated and returned.
-	 * @return either {@code result}, or the result array allocated.
-	 */
+	/// <summary>
+	/// Apply the changes defined by delta to the data in base, yielding a new
+	/// array of bytes.
+	/// </summary>
+	/// <param name="base">some byte representing an object of some kind.</param>
+	/// <param name="delta">
+	/// a git pack delta defining the transform from one version to
+	///            another.
+	/// </param>
+	/// <param name="result">
+	/// array to store the result into. If null the result will be
+	///            allocated and returned.
+	/// </param>
+	/// <returns>either <c>result</c>, or the result array allocated.</returns>
 	public static byte[] Apply(byte[] @base, byte[] delta, byte[] result) {
 		int deltaPtr = 0;
 		// Length of the base object (a variable length int).
@@ -183,27 +172,20 @@ public class BinaryDelta {
 		return result;
 	}
 
-	/*
-	 * Format this delta as a human readable string.
-	 *
-	 * @param delta
-	 *            the delta instruction sequence to format.
-	 * @return the formatted delta.
-	 */
+	/// <summary>Format this delta as a human readable string.</summary>
+	/// <param name="delta">the delta instruction sequence to format.</param>
+	/// <returns>the formatted delta.</returns>
 	public static string Format(byte[] delta) {
 		return Format(delta, true);
 	}
 
-	/*
-	 * Format this delta as a human readable string.
-	 *
-	 * @param delta
-	 *            the delta instruction sequence to format.
-	 * @param includeHeader
-	 *            true if the header (base size and result size) should be
-	 *            included in the formatting.
-	 * @return the formatted delta.
-	 */
+	/// <summary>Format this delta as a human readable string.</summary>
+	/// <param name="delta">the delta instruction sequence to format.</param>
+	/// <param name="includeHeader">
+	/// true if the header (base size and result size) should be
+	///            included in the formatting.
+	/// </param>
+	/// <returns>the formatted delta.</returns>
 	public static string Format(byte[] delta, bool includeHeader) {
 		StringBuilder r = new StringBuilder();
 		int deltaPtr = 0;

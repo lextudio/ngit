@@ -11,29 +11,23 @@ namespace NGit.Util;
 
 using Sharpen;
 
-/*
- * Describes the result of running an external process.
- *
- * @since 3.7
- */
+/// <summary>Describes the result of running an external process.</summary>
 public class ProcessResult {
-	/*
-	 * Status of a process' execution.
-	 */
+	/// <summary>Status of a process' execution.</summary>
 	public class Status : Sharpen.Enum {
-		/*
-		 * The script was found and launched properly. It may still have exited
-		 * with a non-zero {@link #exitCode}.
-		 */
+		/// <summary>
+		/// The script was found and launched properly. It may still have exited
+		/// with a non-zero <c>exitCode</c>.
+		/// </summary>
 		public static readonly Status OK = (Status)new Status().Init("OK", 0);
 
-		/* The script was not found on disk and thus could not be launched. */
+		/// <summary>The script was not found on disk and thus could not be launched.</summary>
 		public static readonly Status NOT_PRESENT = (Status)new Status().Init("NOT_PRESENT", 1);
 
-		/*
-		 * The script was found but could not be launched since it was not
-		 * supported by the current {@link FS}.
-		 */
+		/// <summary>
+		/// The script was found but could not be launched since it was not
+		/// supported by the current <see cref="FS"/>.
+		/// </summary>
 		public static readonly Status NOT_SUPPORTED = (Status)new Status().Init("NOT_SUPPORTED", 2);
 
 		private static readonly Status[] values_ = { OK, NOT_PRESENT, NOT_SUPPORTED };
@@ -47,57 +41,42 @@ public class ProcessResult {
 		}
 	}
 
-	/* The exit code of the process. */
+	/// <summary>The exit code of the process.</summary>
 	private readonly int exitCode;
 
-	/* Status of the process' execution. */
+	/// <summary>Status of the process' execution.</summary>
 	private readonly ProcessResult.Status status;
 
-	/*
-	 * Instantiates a process result with the given status and an exit code of
-	 * <code>-1</code>.
-	 *
-	 * @param status
-	 *            Status describing the execution of the external process.
-	 */
+	/// <summary>
+	/// Instantiates a process result with the given status and an exit code of
+	/// <c>-1</c>.
+	/// </summary>
+	/// <param name="status">Status describing the execution of the external process.</param>
 	public ProcessResult(ProcessResult.Status status) : this(-1, status) {
 	}
 
-	/*
-	 * <p>Constructor for ProcessResult.</p>
-	 *
-	 * @param exitCode
-	 *            Exit code of the process.
-	 * @param status
-	 *            Status describing the execution of the external process.
-	 */
+	/// <summary>Constructor for ProcessResult.</summary>
+	/// <param name="exitCode">Exit code of the process.</param>
+	/// <param name="status">Status describing the execution of the external process.</param>
 	public ProcessResult(int exitCode, ProcessResult.Status status) {
 		this.exitCode = exitCode;
 		this.status = status;
 	}
 
-	/*
-	 * Get exit code of the process.
-	 *
-	 * @return The exit code of the process.
-	 */
+	/// <summary>Get exit code of the process.</summary>
+	/// <value>The exit code of the process.</value>
 	public virtual int ExitCode => exitCode;
 
-	/*
-	 * Get the status of the process' execution.
-	 *
-	 * @return The status of the process' execution.
-	 */
+	/// <summary>Get the status of the process' execution.</summary>
+	/// <returns>The status of the process' execution.</returns>
 	public virtual ProcessResult.Status GetStatus() {
 		return status;
 	}
 
-	/*
-	 * Whether the execution occurred and resulted in an error
-	 *
-	 * @return <code>true</code> if the execution occurred and resulted in a
-	 *         return code different from 0, <code>false</code> otherwise.
-	 * @since 4.0
-	 */
+	/// <summary>Whether the execution occurred and resulted in an error</summary>
+	/// <value>
+	/// <c>true</c> if the execution occurred and resulted in a
+	///         return code different from 0, <c>false</c> otherwise.
+	/// </value>
 	public virtual bool IsExecutedWithError => GetStatus() == ProcessResult.Status.OK && ExitCode != 0;
 }

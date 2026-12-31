@@ -16,19 +16,19 @@ using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
 using RevWalk = NGit.Revwalk.RevWalk;
 
-/*
- * Snapshotting write-through cache of a {@link RefDirectory}.
- * <p>
- * This is intended to be short-term write-through snapshot based cache used in
- * a request scope to avoid re-reading packed-refs on each read and to avoid
- * refreshing paths to a loose ref that has already been refreshed.
- * <p>
- * Only use this class when concurrent writes from other requests (not using the
- * same instance of SnapshottingRefDirectory) generally need not be visible to
- * the current request. The exception to this is when such writes would cause
- * writes from this snapshot to fail due to their base ref value being
- * outdated.
- */
+/// <summary>Snapshotting write-through cache of a <see cref="RefDirectory"/>.</summary>
+/// <remarks>
+/// <para>
+/// This is intended to be short-term write-through snapshot based cache used in
+/// a request scope to avoid re-reading packed-refs on each read and to avoid
+/// refreshing paths to a loose ref that has already been refreshed.
+/// </para><para>
+/// Only use this class when concurrent writes from other requests (not using the
+/// same instance of SnapshottingRefDirectory) generally need not be visible to
+/// the current request. The exception to this is when such writes would cause
+/// writes from this snapshot to fail due to their base ref value being
+/// outdated.</para>
+/// </remarks>
 public class SnapshottingRefDirectory : RefDirectory {
 	internal readonly RefDirectory refDb;
 
@@ -36,22 +36,17 @@ public class SnapshottingRefDirectory : RefDirectory {
 
 	private volatile bool isValid;
 
-	/*
-	 * Create a snapshotting write-through cache of a {@link RefDirectory}.
-	 *
-	 * @param refDb
-	 * 		a reference to the ref database
-	 */
+	/// <summary>Create a snapshotting write-through cache of a <see cref="RefDirectory"/>.</summary>
+	/// <param name="refDb">a reference to the ref database</param>
 	internal SnapshottingRefDirectory(RefDirectory refDb) : base(refDb) {
 		this.refDb = refDb;
 	}
 
-	/*
-	 * Lazily initializes and returns a PackedRefList snapshot.
-	 * <p>
-	 * A newer snapshot will be returned when a ref update is performed using
-	 * this {@link SnapshottingRefDirectory}.
-	 */
+	/// <summary>Lazily initializes and returns a PackedRefList snapshot.</summary>
+	/// <remarks>
+	/// A newer snapshot will be returned when a ref update is performed using
+	/// this <see cref="SnapshottingRefDirectory"/>.
+	/// </remarks>
 	internal override RefDirectory.PackedRefList GetPackedRefs() {
 		if (!isValid) {
 			lock (this) {
@@ -122,18 +117,17 @@ public class SnapshottingRefDirectory : RefDirectory {
 		}
 	}
 
-	/*
-	 * Refresh our snapshot by calling the underlying RefDirectory's
-	 * getPackedRefs().
-	 * <p>
-	 * Update the in-memory copy of the underlying RefDirectory's packed-refs to
-	 * avoid the overhead of re-reading packed-refs on each new snapshot as the
-	 * packed-refs of the underlying RefDirectory may not get updated if most
-	 * threads use this snapshot.
-	 *
-	 * @throws IOException
-	 *             if an IO error occurred
-	 */
+	/// <summary>
+	/// Refresh our snapshot by calling the underlying RefDirectory's
+	/// getPackedRefs().
+	/// </summary>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>
+	/// Update the in-memory copy of the underlying RefDirectory's packed-refs to
+	/// avoid the overhead of re-reading packed-refs on each new snapshot as the
+	/// packed-refs of the underlying RefDirectory may not get updated if most
+	/// threads use this snapshot.
+	/// </remarks>
 	private void RefreshSnapshot() {
 		lock (this) {
 			CompareAndSetPackedRefs(packedRefs.Get(), refDb.GetPackedRefs());
@@ -223,16 +217,15 @@ public class SnapshottingRefDirectory : RefDirectory {
 			return SnapshottingRefDirectory.InvalidateSnapshotOnError<string, RefUpdate.Result>(new SnapshottingRefDirectory.FunctionThrowsExceptionLambda<string, RefUpdate.Result, System.IO.IOException>((a0_) => this.SuperLink(a0_)), target, RefDatabase);
 		}
 
-		/*
-		 * Invalidate the SnapshottingRefDirectory snapshot after locking the
-		 * ref.
-		 * <p>
-		 * Doing this after locking the ref ensures that the upcoming write is
-		 * not based on a cached value.
-		 *
-		 * @param name
-		 *            the name of the reference.
-		 */
+		/// <summary>
+		/// Invalidate the SnapshottingRefDirectory snapshot after locking the
+		/// ref.
+		/// </summary>
+		/// <param name="name">the name of the reference.</param>
+		/// <remarks>
+		/// Doing this after locking the ref ensures that the upcoming write is
+		/// not based on a cached value.
+		/// </remarks>
 		protected internal override void DoAfterLocking(string name) {
 			RefDatabase.InvalidateSnapshot();
 		}

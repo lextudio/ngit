@@ -16,30 +16,24 @@ using JGitText = NGit.Internal.JGitText;
 using NB = NGit.Util.NB;
 using SilentFileInputStream = NGit.Util.Io.SilentFileInputStream;
 
-/*
- * The loader returns the representation of the MultiPackIndex file content.
- */
+/// <summary>The loader returns the representation of the MultiPackIndex file content.</summary>
 public class MultiPackIndexLoader {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(MultiPackIndexLoader));
 
-	/*
-	 * Open an existing MultiPackIndex file for reading.
-	 * <p>
-	 * The format of the file will be automatically detected and a proper access
-	 * implementation for that format will be constructed and returned to the
-	 * caller. The file may or may not be held open by the returned instance.
-	 *
-	 * @param midxFile
-	 *            existing multi-pack-index to read.
-	 * @return a copy of the multi-pack-index file in memory
-	 * @throws FileNotFoundException
-	 *             the file does not exist.
-	 * @throws MultiPackIndexFormatException
-	 *             MultiPackIndex file's format is different from we expected.
-	 * @throws java.io.IOException
-	 *             the file exists but could not be read due to security errors
-	 *             or unexpected data corruption.
-	 */
+	/// <summary>Open an existing MultiPackIndex file for reading.</summary>
+	/// <param name="midxFile">existing multi-pack-index to read.</param>
+	/// <returns>a copy of the multi-pack-index file in memory</returns>
+	/// <exception cref="System.IO.FileNotFoundException">the file does not exist.</exception>
+	/// <exception cref="MultiPackIndexLoader.MultiPackIndexFormatException">MultiPackIndex file's format is different from we expected.</exception>
+	/// <exception cref="System.IO.IOException">
+	/// the file exists but could not be read due to security errors
+	///             or unexpected data corruption.
+	/// </exception>
+	/// <remarks>
+	/// The format of the file will be automatically detected and a proper access
+	/// implementation for that format will be constructed and returned to the
+	/// caller. The file may or may not be held open by the returned instance.
+	/// </remarks>
 	public static MultiPackIndex Open(File midxFile) {
 		using (SilentFileInputStream fd = new SilentFileInputStream(midxFile))
 		using (InputStream @in = new BufferedInputStream(fd))
@@ -56,24 +50,23 @@ public class MultiPackIndexLoader {
 		}
 	}
 
-	/*
-	 * Read an existing MultiPackIndex file from a buffered stream.
-	 * <p>
-	 * The format of the file will be automatically detected and a proper access
-	 * implementation for that format will be constructed and returned to the
-	 * caller. The file may or may not be held open by the returned instance.
-	 *
-	 * @param fd
-	 *            stream to read the multipack-index file from. The stream must be
-	 *            buffered as some small IOs are performed against the stream.
-	 *            The caller is responsible for closing the stream.
-	 * @return a copy of the MultiPackIndex file in memory
-	 * @throws MultiPackIndexFormatException
-	 *             the MultiPackIndex file's format is different from we
-	 *             expected.
-	 * @throws java.io.IOException
-	 *             the stream cannot be read.
-	 */
+	/// <summary>Read an existing MultiPackIndex file from a buffered stream.</summary>
+	/// <param name="fd">
+	/// stream to read the multipack-index file from. The stream must be
+	///            buffered as some small IOs are performed against the stream.
+	///            The caller is responsible for closing the stream.
+	/// </param>
+	/// <returns>a copy of the MultiPackIndex file in memory</returns>
+	/// <exception cref="MultiPackIndexLoader.MultiPackIndexFormatException">
+	/// the MultiPackIndex file's format is different from we
+	///             expected.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">the stream cannot be read.</exception>
+	/// <remarks>
+	/// The format of the file will be automatically detected and a proper access
+	/// implementation for that format will be constructed and returned to the
+	/// caller. The file may or may not be held open by the returned instance.
+	/// </remarks>
 	public static MultiPackIndex Read(InputStream fd) {
 		byte[] hdr = new byte[12];
 		IO.ReadFully(fd, hdr, 0, hdr.Length);
@@ -217,12 +210,12 @@ public class MultiPackIndexLoader {
 			this.offset = offset;
 		}
 
-		/* @return id */
+		/// <returns>id</returns>
 		public int Id() {
 			return id;
 		}
 
-		/* @return offset */
+		/// <returns>offset</returns>
 		public long Offset() {
 			return offset;
 		}
@@ -244,9 +237,7 @@ public class MultiPackIndexLoader {
 		}
 	}
 
-	/*
-	 * Accumulate byte[] of the different chunks, to build a multipack index
-	 */
+	/// <summary>Accumulate byte[] of the different chunks, to build a multipack index</summary>
 	// Visible for testing
 	internal class MultiPackIndexBuilder {
 		internal readonly int hashLength;
@@ -275,11 +266,8 @@ public class MultiPackIndexLoader {
 			this.hashLength = hashLength;
 		}
 
-		/*
-		 * Create builder
-		 *
-		 * @return A builder of {@link MultiPackIndex}.
-		 */
+		/// <summary>Create builder</summary>
+		/// <returns>A builder of <see cref="MultiPackIndex"/>.</returns>
 		internal static MultiPackIndexLoader.MultiPackIndexBuilder Builder() {
 			return new MultiPackIndexLoader.MultiPackIndexBuilder(Constants.OBJECT_ID_LENGTH);
 		}
@@ -372,16 +360,10 @@ public class MultiPackIndexLoader {
 		}
 	}
 
-	/*
-	 * Thrown when a MultiPackIndex file's format is different from we expected
-	 */
+	/// <summary>Thrown when a MultiPackIndex file's format is different from we expected</summary>
 	public class MultiPackIndexFormatException : System.IO.IOException {
-		/*
-		 * Construct an exception.
-		 *
-		 * @param why
-		 *            description of the type of error.
-		 */
+		/// <summary>Construct an exception.</summary>
+		/// <param name="why">description of the type of error.</param>
 		internal MultiPackIndexFormatException(string why) : base(why) {
 		}
 	}

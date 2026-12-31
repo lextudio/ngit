@@ -14,27 +14,16 @@ using BlockSource = NGit.Internal.Storage.Io.BlockSource;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using ReftableReader = NGit.Internal.Storage.Reftable.ReftableReader;
 
-/*
- * A reftable stored in {@link org.eclipse.jgit.internal.storage.dfs.DfsBlockCache}.
- */
+/// <summary>A reftable stored in <see cref="DfsBlockCache"/>.</summary>
 public class DfsReftable : BlockBasedFile {
-	/*
-	 * Construct a reader for an existing reftable.
-	 *
-	 * @param desc
-	 *            description of the reftable within the DFS.
-	 */
+	/// <summary>Construct a reader for an existing reftable.</summary>
+	/// <param name="desc">description of the reftable within the DFS.</param>
 	public DfsReftable(DfsPackDescription desc) : this(DfsBlockCache.GetInstance(), desc) {
 	}
 
-	/*
-	 * Construct a reader for an existing reftable.
-	 *
-	 * @param cache
-	 *            cache that will store the reftable data.
-	 * @param desc
-	 *            description of the reftable within the DFS.
-	 */
+	/// <summary>Construct a reader for an existing reftable.</summary>
+	/// <param name="cache">cache that will store the reftable data.</param>
+	/// <param name="desc">description of the reftable within the DFS.</param>
 	public DfsReftable(DfsBlockCache cache, DfsPackDescription desc) : base(cache, desc, PackExt.REFTABLE) {
 		int bs = desc.GetBlockSize(PackExt.REFTABLE);
 		if (bs > 0) {
@@ -44,24 +33,15 @@ public class DfsReftable : BlockBasedFile {
 		length = sz > 0 ? sz : -1;
 	}
 
-	/*
-	 * Get description that was originally used to configure this file.
-	 *
-	 * @return description that was originally used to configure this file.
-	 */
+	/// <summary>Get description that was originally used to configure this file.</summary>
+	/// <value>description that was originally used to configure this file.</value>
 	public virtual DfsPackDescription PackDescription => desc;
 
-	/*
-	 * Open reader on the reftable.
-	 * <p>
-	 * The returned reader is not thread safe.
-	 *
-	 * @param ctx
-	 *            reader to access the DFS storage.
-	 * @return cursor to read the table; caller must close.
-	 * @throws java.io.IOException
-	 *             table cannot be opened.
-	 */
+	/// <summary>Open reader on the reftable.</summary>
+	/// <param name="ctx">reader to access the DFS storage.</param>
+	/// <returns>cursor to read the table; caller must close.</returns>
+	/// <exception cref="System.IO.IOException">table cannot be opened.</exception>
+	/// <remarks>The returned reader is not thread safe.</remarks>
 	public virtual ReftableReader Open(DfsReader ctx) {
 		return new ReftableReader(new DfsReftable.CacheSource(this, cache, ctx));
 	}

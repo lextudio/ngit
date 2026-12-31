@@ -15,17 +15,14 @@ using AddToBitmapWithCacheFilter = NGit.Internal.Revwalk.AddToBitmapWithCacheFil
 using AddUnseenToBitmapFilter = NGit.Internal.Revwalk.AddUnseenToBitmapFilter;
 using AnyObjectId = NGit.AnyObjectId;
 using BitmapIndex = NGit.BitmapIndex;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectFilter = NGit.Revwalk.Filter.ObjectFilter;
 using ObjectId = NGit.ObjectId;
 using ProgressMonitor = NGit.ProgressMonitor;
 
-/*
- * Helper class to do ObjectWalks with pack index bitmaps.
- *
- * @since 4.10
- */
+/// <summary>Helper class to do ObjectWalks with pack index bitmaps.</summary>
 public sealed class BitmapWalker {
 	private readonly ObjectWalk walker;
 
@@ -40,79 +37,59 @@ public sealed class BitmapWalker {
 
 	private BitmapIndex.Bitmap prevBitmap;
 
-	/*
-	 * Create a BitmapWalker.
-	 *
-	 * @param walker
-	 *            walker to use when traversing the object graph.
-	 * @param bitmapIndex
-	 *            index to obtain bitmaps from.
-	 * @param pm
-	 *            progress monitor to report progress on.
-	 */
+	/// <summary>Create a BitmapWalker.</summary>
+	/// <param name="walker">walker to use when traversing the object graph.</param>
+	/// <param name="bitmapIndex">index to obtain bitmaps from.</param>
+	/// <param name="pm">progress monitor to report progress on.</param>
 	public BitmapWalker(ObjectWalk walker, BitmapIndex bitmapIndex, ProgressMonitor pm) {
 		this.walker = walker;
 		this.bitmapIndex = bitmapIndex;
 		this.pm = (pm == null) ? NullProgressMonitor.INSTANCE : pm;
 	}
 
-	/*
-	 * Set the cached commit for the walker.
-	 *
-	 * @param prevCommit
-	 *            the cached commit.
-	 * @since 5.8
-	 */
+	/// <summary>Set the cached commit for the walker.</summary>
+	/// <param name="prevCommit">the cached commit.</param>
 	public void SetPrevCommit(AnyObjectId prevCommit) {
 		this.prevCommit = prevCommit;
 	}
 
-	/*
-	 * Set the bitmap associated with the cached commit for the walker.
-	 *
-	 * @param prevBitmap
-	 *            the bitmap associated with the cached commit.
-	 * @since 5.8
-	 */
+	/// <summary>Set the bitmap associated with the cached commit for the walker.</summary>
+	/// <param name="prevBitmap">the bitmap associated with the cached commit.</param>
 	public void SetPrevBitmap(BitmapIndex.Bitmap prevBitmap) {
 		this.prevBitmap = prevBitmap;
 	}
 
-	/*
-	 * Return the number of objects that had to be walked because they were not covered by a
-	 * bitmap.
-	 *
-	 * @return the number of objects that had to be walked because they were not covered by a
-	 *     bitmap.
-	 */
+	/// <summary>
+	/// Return the number of objects that had to be walked because they were not covered by a
+	/// bitmap.
+	/// </summary>
+	/// <value>
+	/// the number of objects that had to be walked because they were not covered by a
+	///     bitmap.
+	/// </value>
 	public long CountOfBitmapIndexMisses => countOfBitmapIndexMisses;
 
-	/*
-	 * Return, as a bitmap, the objects reachable from the objects in start.
-	 *
-	 * @param start
-	 *            the objects to start the object traversal from.
-	 * @param seen
-	 *            the objects to skip if encountered during traversal.
-	 * @param ignoreMissing
-	 *            true to ignore missing objects, false otherwise.
-	 * @return as a bitmap, the objects reachable from the objects in start.
-	 * @throws org.eclipse.jgit.errors.MissingObjectException
-	 *             the object supplied is not available from the object
-	 *             database. This usually indicates the supplied object is
-	 *             invalid, but the reference was constructed during an earlier
-	 *             invocation to
-	 *             {@link org.eclipse.jgit.revwalk.RevWalk#lookupAny(AnyObjectId, int)}.
-	 * @throws org.eclipse.jgit.errors.IncorrectObjectTypeException
-	 *             the object was not parsed yet and it was discovered during
-	 *             parsing that it is not actually the type of the instance
-	 *             passed in. This usually indicates the caller used the wrong
-	 *             type in a
-	 *             {@link org.eclipse.jgit.revwalk.RevWalk#lookupAny(AnyObjectId, int)}
-	 *             call.
-	 * @throws java.io.IOException
-	 *             a pack file or loose object could not be read.
-	 */
+	/// <summary>Return, as a bitmap, the objects reachable from the objects in start.</summary>
+	/// <param name="start">the objects to start the object traversal from.</param>
+	/// <param name="seen">the objects to skip if encountered during traversal.</param>
+	/// <param name="ignoreMissing">true to ignore missing objects, false otherwise.</param>
+	/// <returns>as a bitmap, the objects reachable from the objects in start.</returns>
+	/// <exception cref="MissingObjectException">
+	/// the object supplied is not available from the object
+	///             database. This usually indicates the supplied object is
+	///             invalid, but the reference was constructed during an earlier
+	///             invocation to
+	///             <see cref="RevWalk.LookupAny"/>.
+	/// </exception>
+	/// <exception cref="IncorrectObjectTypeException">
+	/// the object was not parsed yet and it was discovered during
+	///             parsing that it is not actually the type of the instance
+	///             passed in. This usually indicates the caller used the wrong
+	///             type in a
+	///             <see cref="RevWalk.LookupAny"/>
+	///             call.
+	/// </exception>
+	/// <exception cref="System.IO.IOException">a pack file or loose object could not be read.</exception>
 	public BitmapIndex.BitmapBuilder FindObjects(Iterable<ObjectId> start, BitmapIndex.BitmapBuilder seen, bool ignoreMissing) {
 		if (!ignoreMissing) {
 			return FindObjectsWalk(start, seen, false);
@@ -215,9 +192,7 @@ public sealed class BitmapWalker {
 		return bitmapResult;
 	}
 
-	/*
-	 * Filter that excludes objects already in the given bitmap.
-	 */
+	/// <summary>Filter that excludes objects already in the given bitmap.</summary>
 	internal class BitmapObjectFilter : ObjectFilter {
 		internal readonly BitmapIndex.BitmapBuilder bitmap;
 

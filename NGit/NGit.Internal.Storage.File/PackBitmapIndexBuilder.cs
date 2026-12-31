@@ -18,10 +18,10 @@ using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 using ObjectToPack = NGit.Internal.Storage.Pack.ObjectToPack;
 
-/*
- * Helper for constructing
- * {@link org.eclipse.jgit.internal.storage.file.PackBitmapIndex}es.
- */
+/// <summary>
+/// Helper for constructing
+/// <see cref="PackBitmapIndex"/>es.
+/// </summary>
 public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 	private const int MAX_XOR_OFFSET_SEARCH = 10;
 
@@ -41,14 +41,14 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 
 	internal readonly global::NGit.ObjectIdOwnerMap<PackBitmapIndexBuilder.PositionEntry> positionEntries = new global::NGit.ObjectIdOwnerMap<PackBitmapIndexBuilder.PositionEntry>();
 
-	/*
-	 * Creates a PackBitmapIndex used for building the contents of an index
-	 * file.
-	 *
-	 * @param objects
-	 *            objects sorted by name. The list must be initially sorted by
-	 *            ObjectId (name); it will be resorted in place.
-	 */
+	/// <summary>
+	/// Creates a PackBitmapIndex used for building the contents of an index
+	/// file.
+	/// </summary>
+	/// <param name="objects">
+	/// objects sorted by name. The list must be initially sorted by
+	///            ObjectId (name); it will be resorted in place.
+	/// </param>
 	public PackBitmapIndexBuilder(List<ObjectToPack> objects) : base(new global::NGit.ObjectIdOwnerMap<BasePackBitmapIndex.StoredBitmap>()) {
 		byOffset = new global::NGit.Util.BlockList<PackBitmapIndexBuilder.PositionEntry>(objects.Size());
 		SortByOffsetAndIndex(byOffset, positionEntries, objects);
@@ -105,11 +105,8 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 		internal readonly PackBitmapIndexBuilder outer_;
 	}
 
-	/*
-	 * Get set of objects included in the pack.
-	 *
-	 * @return set of objects included in the pack.
-	 */
+	/// <summary>Get set of objects included in the pack.</summary>
+	/// <value>set of objects included in the pack.</value>
 	public virtual global::NGit.ObjectIdOwnerMap<global::NGit.ObjectIdOwnerMap.Entry> ObjectSet {
 		get {
 			global::NGit.ObjectIdOwnerMap<global::NGit.ObjectIdOwnerMap.Entry> r = new global::NGit.ObjectIdOwnerMap<global::NGit.ObjectIdOwnerMap.Entry>();
@@ -120,31 +117,21 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 		}
 	}
 
-	/*
-	 * Stores the bitmap for the objectId.
-	 *
-	 * @param objectId
-	 *            the object id key for the bitmap.
-	 * @param bitmap
-	 *            the bitmap
-	 * @param flags
-	 *            the flags to be stored with the bitmap
-	 */
+	/// <summary>Stores the bitmap for the objectId.</summary>
+	/// <param name="objectId">the object id key for the bitmap.</param>
+	/// <param name="bitmap">the bitmap</param>
+	/// <param name="flags">the flags to be stored with the bitmap</param>
 	public virtual void AddBitmap(AnyObjectId objectId, BitmapIndex.Bitmap bitmap, int flags) {
 		AddBitmap(objectId, bitmap.RetrieveCompressed(), flags);
 	}
 
-	/*
-	 * Processes a commit and prepares its bitmap to write to the bitmap index
-	 * file.
-	 *
-	 * @param c
-	 *            the commit corresponds to the bitmap.
-	 * @param bitmap
-	 *            the bitmap to be written.
-	 * @param flags
-	 *            the flags of the commit.
-	 */
+	/// <summary>
+	/// Processes a commit and prepares its bitmap to write to the bitmap index
+	/// file.
+	/// </summary>
+	/// <param name="c">the commit corresponds to the bitmap.</param>
+	/// <param name="bitmap">the bitmap to be written.</param>
+	/// <param name="flags">the flags of the commit.</param>
 	public virtual void ProcessBitmapForWrite(BitmapCommit c, BitmapIndex.Bitmap bitmap, int flags) {
 		EWAHCompressedBitmap compressed = bitmap.RetrieveCompressed();
 		compressed.Trim();
@@ -182,16 +169,10 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 		return result;
 	}
 
-	/*
-	 * Stores the bitmap for the objectId.
-	 *
-	 * @param objectId
-	 *            the object id key for the bitmap.
-	 * @param bitmap
-	 *            the bitmap
-	 * @param flags
-	 *            the flags to be stored with the bitmap
-	 */
+	/// <summary>Stores the bitmap for the objectId.</summary>
+	/// <param name="objectId">the object id key for the bitmap.</param>
+	/// <param name="bitmap">the bitmap</param>
+	/// <param name="flags">the flags to be stored with the bitmap</param>
 	public virtual void AddBitmap(AnyObjectId objectId, EWAHCompressedBitmap bitmap, int flags) {
 		bitmap.Trim();
 		BasePackBitmapIndex.StoredBitmap result = new BasePackBitmapIndex.StoredBitmap(objectId, bitmap, null, flags);
@@ -228,51 +209,32 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 		return objectId;
 	}
 
-	/*
-	 * Get the commit object bitmap.
-	 *
-	 * @return the commit object bitmap.
-	 */
+	/// <summary>Get the commit object bitmap.</summary>
+	/// <value>the commit object bitmap.</value>
 	public virtual EWAHCompressedBitmap Commits => commits;
 
-	/*
-	 * Get the tree object bitmap.
-	 *
-	 * @return the tree object bitmap.
-	 */
+	/// <summary>Get the tree object bitmap.</summary>
+	/// <value>the tree object bitmap.</value>
 	public virtual EWAHCompressedBitmap Trees => trees;
 
-	/*
-	 * Get the blob object bitmap.
-	 *
-	 * @return the blob object bitmap.
-	 */
+	/// <summary>Get the blob object bitmap.</summary>
+	/// <value>the blob object bitmap.</value>
 	public virtual EWAHCompressedBitmap Blobs => blobs;
 
-	/*
-	 * Get the tag object bitmap.
-	 *
-	 * @return the tag object bitmap.
-	 */
+	/// <summary>Get the tag object bitmap.</summary>
+	/// <value>the tag object bitmap.</value>
 	public virtual EWAHCompressedBitmap Tags => tags;
 
-	/*
-	 * Get the index storage options.
-	 *
-	 * @return the index storage options.
-	 */
+	/// <summary>Get the index storage options.</summary>
+	/// <value>the index storage options.</value>
 	public virtual int Options => PackBitmapIndexV1.OPT_FULL;
 
 	public override int GetBitmapCount() {
 		return bitmapsToWriteXorBuffer.Size() + bitmapsToWrite.Size();
 	}
 
-	/*
-	 * Remove all the bitmaps entries added.
-	 *
-	 * @param size
-	 *            the expected number of bitmap entries to be written.
-	 */
+	/// <summary>Remove all the bitmaps entries added.</summary>
+	/// <param name="size">the expected number of bitmap entries to be written.</param>
 	public virtual void ResetBitmaps(int size) {
 		Bitmaps.Clear();
 		bitmapsToWrite = new ArrayList<PackBitmapIndexBuilder.StoredEntry>(size);
@@ -282,11 +244,8 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 		return byOffset.Size();
 	}
 
-	/*
-	 * Get list of xor compressed entries that need to be written.
-	 *
-	 * @return a list of the xor compressed entries.
-	 */
+	/// <summary>Get list of xor compressed entries that need to be written.</summary>
+	/// <returns>a list of the xor compressed entries.</returns>
 	public virtual List<PackBitmapIndexBuilder.StoredEntry> GetCompressedBitmaps() {
 		while (!bitmapsToWriteXorBuffer.IsEmpty()) {
 			bitmapsToWrite.Add(GenerateStoredEntry(bitmapsToWriteXorBuffer.PollFirst()));
@@ -296,7 +255,7 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 		return bitmapsToReturn;
 	}
 
-	/* Data object for the on disk representation of a bitmap entry. */
+	/// <summary>Data object for the on disk representation of a bitmap entry.</summary>
 	public sealed class StoredEntry {
 		internal readonly global::NGit.ObjectId objectId;
 
@@ -308,23 +267,19 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 
 		internal readonly int flags;
 
-		/*
-		 * Create a StoredEntry
-		 *
-		 * @param objectId
-		 *            objectId of the object associated with the bitmap
-		 * @param idxPosition
-		 *            position of this object into the pack index (i.e. sorted
-		 *            by sha1)
-		 * @param bitmap
-		 *            bitmap associated with this object
-		 * @param xorOffset
-		 *            offset of the bitmap against which this bitmap is
-		 *            xor-compressed. If 0, then this bitmap is not
-		 *            xor-compressed against any other bitmap
-		 * @param flags
-		 *            flags for this bitmap
-		 */
+		/// <summary>Create a StoredEntry</summary>
+		/// <param name="objectId">objectId of the object associated with the bitmap</param>
+		/// <param name="idxPosition">
+		/// position of this object into the pack index (i.e. sorted
+		///            by sha1)
+		/// </param>
+		/// <param name="bitmap">bitmap associated with this object</param>
+		/// <param name="xorOffset">
+		/// offset of the bitmap against which this bitmap is
+		///            xor-compressed. If 0, then this bitmap is not
+		///            xor-compressed against any other bitmap
+		/// </param>
+		/// <param name="flags">flags for this bitmap</param>
 		public StoredEntry(global::NGit.ObjectId objectId, long idxPosition, EWAHCompressedBitmap bitmap, int xorOffset, int flags) {
 			this.objectId = objectId;
 			this.idxPosition = idxPosition;
@@ -333,36 +288,30 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 			this.flags = flags;
 		}
 
-		/*
-		 * Get the bitmap
-		 *
-		 * @return the bitmap
-		 */
+		/// <summary>Get the bitmap</summary>
+		/// <value>the bitmap</value>
 		public EWAHCompressedBitmap Bitmap => bitmap;
 
-		/*
-		 * Get the xorOffset
-		 *
-		 * @return the xorOffset
-		 */
+		/// <summary>Get the xorOffset</summary>
+		/// <value>the xorOffset</value>
 		public int XorOffset => xorOffset;
 
-		/*
-		 * Get the flags
-		 *
-		 * @return the flags
-		 */
+		/// <summary>Get the flags</summary>
+		/// <value>the flags</value>
 		public int Flags => flags;
 
-		/*
-		 * @return the position of the object with this bitmap in the primary
-		 *         index (i.e. ordered by sha1)
-		 */
+		/// <summary>
+		/// The position of the object with this bitmap in the primary
+		///         index (i.e. ordered by sha1)
+		/// </summary>
+		/// <value>
+		/// the position of the object with this bitmap in the primary
+		///         index (i.e. ordered by sha1)
+		/// </value>
 		public long IdxPosition => idxPosition;
 
-		/*
-		 * @return the objectId of the object associated with this bitmap
-		 */
+		/// <summary>The objectId of the object associated with this bitmap</summary>
+		/// <value>the objectId of the object associated with this bitmap</value>
 		public global::NGit.ObjectId ObjectId => objectId;
 	}
 

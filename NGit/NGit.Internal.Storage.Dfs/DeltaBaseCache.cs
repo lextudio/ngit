@@ -11,11 +11,8 @@ namespace NGit.Internal.Storage.Dfs;
 
 using Sharpen;
 
-/*
- * Caches recently used objects for {@link DfsReader}.
- * <p>
- * This cache is not thread-safe. Each reader should have its own cache.
- */
+/// <summary>Caches recently used objects for <see cref="DfsReader"/>.</summary>
+/// <remarks>This cache is not thread-safe. Each reader should have its own cache.</remarks>
 internal sealed class DeltaBaseCache {
 	private const int TABLE_BITS = 10;
 

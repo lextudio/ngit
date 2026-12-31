@@ -26,35 +26,21 @@ using RefDatabase = NGit.RefDatabase;
 using RemoteRefUpdate = NGit.Transport.RemoteRefUpdate;
 using RevObject = NGit.Revwalk.RevObject;
 
-/*
- * Pre-push hook that handles uploading LFS artefacts.
- *
- * @since 4.11
- */
+/// <summary>Pre-push hook that handles uploading LFS artefacts.</summary>
 public class LfsPrePushHook : PrePushHook {
 	private const string EMPTY = "";
 
 	//$NON-NLS-1$
 	private Collection<RemoteRefUpdate> refs;
 
-	/*
-	 * @param repo
-	 *            the repository
-	 * @param outputStream
-	 *            not used by this implementation
-	 */
+	/// <param name="repo">the repository</param>
+	/// <param name="outputStream">not used by this implementation</param>
 	public LfsPrePushHook(global::NGit.Repository repo, PrintStream outputStream) : base(repo, outputStream) {
 	}
 
-	/*
-	 * @param repo
-	 *            the repository
-	 * @param outputStream
-	 *            not used by this implementation
-	 * @param errorStream
-	 *            not used by this implementation
-	 * @since 5.6
-	 */
+	/// <param name="repo">the repository</param>
+	/// <param name="outputStream">not used by this implementation</param>
+	/// <param name="errorStream">not used by this implementation</param>
 	public LfsPrePushHook(global::NGit.Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
 	}
 

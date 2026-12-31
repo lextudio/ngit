@@ -18,6 +18,7 @@ using Constants = NGit.Constants;
 using Hooks = NGit.Hooks.Hooks;
 using JGitText = NGit.Internal.JGitText;
 using NotSupportedException = NGit.Errors.NotSupportedException;
+using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using PrePushHook = NGit.Hooks.PrePushHook;
 using ProgressMonitor = NGit.ProgressMonitor;
@@ -25,26 +26,26 @@ using Ref = NGit.Ref;
 using Repository = NGit.Repository;
 using TransportException = NGit.Errors.TransportException;
 
-/*
- * Connects two Git repositories together and copies objects between them.
- * <p>
- * A transport can be used for either fetching (copying objects into the
- * caller's repository from the remote repository) or pushing (copying objects
- * into the remote repository from the caller's repository). Each transport
- * implementation is responsible for the details associated with establishing
- * the network connection(s) necessary for the copy, as well as actually
- * shuffling data back and forth.
- * <p>
- * Transport instances and the connections they create are not thread-safe.
- * Callers must ensure a transport is accessed by only one thread at a time.
- */
+/// <summary>Connects two Git repositories together and copies objects between them.</summary>
+/// <remarks>
+/// <para>
+/// A transport can be used for either fetching (copying objects into the
+/// caller's repository from the remote repository) or pushing (copying objects
+/// into the remote repository from the caller's repository). Each transport
+/// implementation is responsible for the details associated with establishing
+/// the network connection(s) necessary for the copy, as well as actually
+/// shuffling data back and forth.
+/// </para><para>
+/// Transport instances and the connections they create are not thread-safe.
+/// Callers must ensure a transport is accessed by only one thread at a time.</para>
+/// </remarks>
 public abstract class Transport : AutoCloseable {
-	/* Type of operation a Transport is being opened for. */
+	/// <summary>Type of operation a Transport is being opened for.</summary>
 	public class Operation : Sharpen.Enum {
-		/* Transport is to fetch objects locally. */
+		/// <summary>Transport is to fetch objects locally.</summary>
 		public static readonly Operation FETCH = (Operation)new Operation().Init("FETCH", 0);
 
-		/* Transport is to push objects remotely. */
+		/// <summary>Transport is to push objects remotely.</summary>
 		public static readonly Operation PUSH = (Operation)new Operation().Init("PUSH", 1);
 
 		private static readonly Operation[] values_ = { FETCH, PUSH };
@@ -141,39 +142,34 @@ public abstract class Transport : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Register a TransportProtocol instance for use during open.
-	 * <p>
-	 * Protocol definitions are held by WeakReference, allowing them to be
-	 * garbage collected when the calling application drops all strongly held
-	 * references to the TransportProtocol. Therefore applications should use a
-	 * singleton pattern as described in
-	 * {@link org.eclipse.jgit.transport.TransportProtocol}'s class
-	 * documentation to ensure their protocol does not get disabled by garbage
-	 * collection earlier than expected.
-	 * <p>
-	 * The new protocol is registered in front of all earlier protocols, giving
-	 * it higher priority than the built-in protocol definitions.
-	 *
-	 * @param proto
-	 *            the protocol definition. Must not be null.
-	 */
+	/// <summary>Register a TransportProtocol instance for use during open.</summary>
+	/// <param name="proto">the protocol definition. Must not be null.</param>
+	/// <remarks>
+	/// <para>
+	/// Protocol definitions are held by WeakReference, allowing them to be
+	/// garbage collected when the calling application drops all strongly held
+	/// references to the TransportProtocol. Therefore applications should use a
+	/// singleton pattern as described in
+	/// <see cref="TransportProtocol"/>'s class
+	/// documentation to ensure their protocol does not get disabled by garbage
+	/// collection earlier than expected.
+	/// </para><para>
+	/// The new protocol is registered in front of all earlier protocols, giving
+	/// it higher priority than the built-in protocol definitions.</para>
+	/// </remarks>
 	public static void Register(TransportProtocol proto) {
 		protocols.Add(0, new WeakReference<TransportProtocol>(proto));
 	}
 
-	/*
-	 * Unregister a TransportProtocol instance.
-	 * <p>
-	 * Unregistering a protocol usually isn't necessary, as protocols are held
-	 * by weak references and will automatically clear when they are garbage
-	 * collected by the JVM. Matching is handled by reference equality, so the
-	 * exact reference given to {@link #register(TransportProtocol)} must be
-	 * used.
-	 *
-	 * @param proto
-	 *            the exact object previously given to register.
-	 */
+	/// <summary>Unregister a TransportProtocol instance.</summary>
+	/// <param name="proto">the exact object previously given to register.</param>
+	/// <remarks>
+	/// Unregistering a protocol usually isn't necessary, as protocols are held
+	/// by weak references and will automatically clear when they are garbage
+	/// collected by the JVM. Matching is handled by reference equality, so the
+	/// exact reference given to <see cref="Transport.Register"/> must be
+	/// used.
+	/// </remarks>
 	public static void Unregister(TransportProtocol proto) {
 		foreach (WeakReference<TransportProtocol> @ref in protocols) {
 			TransportProtocol refProto = @ref.Get();
@@ -183,11 +179,8 @@ public abstract class Transport : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Obtain a copy of the registered protocols.
-	 *
-	 * @return an immutable copy of the currently registered protocols.
-	 */
+	/// <summary>Obtain a copy of the registered protocols.</summary>
+	/// <returns>an immutable copy of the currently registered protocols.</returns>
 	public static List<TransportProtocol> GetTransportProtocols() {
 		int cnt = protocols.Size();
 		List<TransportProtocol> res = new ArrayList<TransportProtocol>(cnt);
@@ -203,52 +196,48 @@ public abstract class Transport : AutoCloseable {
 		return Collections.UnmodifiableList<TransportProtocol>(res);
 	}
 
-	/*
-	 * Open a new transport instance to connect two repositories.
-	 * <p>
-	 * This method assumes
-	 * {@link org.eclipse.jgit.transport.Transport.Operation#FETCH}.
-	 *
-	 * @param local
-	 *            existing local repository.
-	 * @param remote
-	 *            location of the remote repository - may be URI or remote
-	 *            configuration name.
-	 * @return the new transport instance. Never null. In case of multiple URIs
-	 *         in remote configuration, only the first is chosen.
-	 * @throws java.net.URISyntaxException
-	 *             the location is not a remote defined in the configuration
-	 *             file and is not a well-formed URL.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             the protocol specified is not supported.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the transport cannot open this URI.
-	 */
+	/// <summary>Open a new transport instance to connect two repositories.</summary>
+	/// <param name="local">existing local repository.</param>
+	/// <param name="remote">
+	/// location of the remote repository - may be URI or remote
+	///            configuration name.
+	/// </param>
+	/// <returns>
+	/// the new transport instance. Never null. In case of multiple URIs
+	///         in remote configuration, only the first is chosen.
+	/// </returns>
+	/// <exception cref="NotSupportedException">the protocol specified is not supported.</exception>
+	/// <exception cref="TransportException">the transport cannot open this URI.</exception>
+	/// <remarks>
+	/// <para>
+	/// This method assumes
+	/// <see cref="Transport.Operation.FETCH"/>.</para><para>Throws <c>java.net.URISyntaxException</c> the location is not a remote defined in the configuration
+	///             file and is not a well-formed URL.</para>
+	/// </remarks>
 	public static Transport Open(Repository local, string remote) {
 		return Open(local, remote, Transport.Operation.FETCH);
 	}
 
-	/*
-	 * Open a new transport instance to connect two repositories.
-	 *
-	 * @param local
-	 *            existing local repository.
-	 * @param remote
-	 *            location of the remote repository - may be URI or remote
-	 *            configuration name.
-	 * @param op
-	 *            planned use of the returned Transport; the URI may differ
-	 *            based on the type of connection desired.
-	 * @return the new transport instance. Never null. In case of multiple URIs
-	 *         in remote configuration, only the first is chosen.
-	 * @throws java.net.URISyntaxException
-	 *             the location is not a remote defined in the configuration
-	 *             file and is not a well-formed URL.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             the protocol specified is not supported.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the transport cannot open this URI.
-	 */
+	/// <summary>Open a new transport instance to connect two repositories.</summary>
+	/// <param name="local">existing local repository.</param>
+	/// <param name="remote">
+	/// location of the remote repository - may be URI or remote
+	///            configuration name.
+	/// </param>
+	/// <param name="op">
+	/// planned use of the returned Transport; the URI may differ
+	///            based on the type of connection desired.
+	/// </param>
+	/// <returns>
+	/// the new transport instance. Never null. In case of multiple URIs
+	///         in remote configuration, only the first is chosen.
+	/// </returns>
+	/// <exception cref="NotSupportedException">the protocol specified is not supported.</exception>
+	/// <exception cref="TransportException">the transport cannot open this URI.</exception>
+	/// <remarks>
+	/// Throws <c>java.net.URISyntaxException</c> the location is not a remote defined in the configuration
+	///             file and is not a well-formed URL.
+	/// </remarks>
 	public static Transport Open(Repository local, string remote, Transport.Operation op) {
 		if (local != null) {
 			RemoteConfig cfg = new RemoteConfig(local.GetConfig(), remote);
@@ -260,52 +249,48 @@ public abstract class Transport : AutoCloseable {
 		return Open(new URIish(remote));
 	}
 
-	/*
-	 * Open new transport instances to connect two repositories.
-	 * <p>
-	 * This method assumes
-	 * {@link org.eclipse.jgit.transport.Transport.Operation#FETCH}.
-	 *
-	 * @param local
-	 *            existing local repository.
-	 * @param remote
-	 *            location of the remote repository - may be URI or remote
-	 *            configuration name.
-	 * @return the list of new transport instances for every URI in remote
-	 *         configuration.
-	 * @throws java.net.URISyntaxException
-	 *             the location is not a remote defined in the configuration
-	 *             file and is not a well-formed URL.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             the protocol specified is not supported.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the transport cannot open this URI.
-	 */
+	/// <summary>Open new transport instances to connect two repositories.</summary>
+	/// <param name="local">existing local repository.</param>
+	/// <param name="remote">
+	/// location of the remote repository - may be URI or remote
+	///            configuration name.
+	/// </param>
+	/// <returns>
+	/// the list of new transport instances for every URI in remote
+	///         configuration.
+	/// </returns>
+	/// <exception cref="NotSupportedException">the protocol specified is not supported.</exception>
+	/// <exception cref="TransportException">the transport cannot open this URI.</exception>
+	/// <remarks>
+	/// <para>
+	/// This method assumes
+	/// <see cref="Transport.Operation.FETCH"/>.</para><para>Throws <c>java.net.URISyntaxException</c> the location is not a remote defined in the configuration
+	///             file and is not a well-formed URL.</para>
+	/// </remarks>
 	public static List<Transport> OpenAll(Repository local, string remote) {
 		return OpenAll(local, remote, Transport.Operation.FETCH);
 	}
 
-	/*
-	 * Open new transport instances to connect two repositories.
-	 *
-	 * @param local
-	 *            existing local repository.
-	 * @param remote
-	 *            location of the remote repository - may be URI or remote
-	 *            configuration name.
-	 * @param op
-	 *            planned use of the returned Transport; the URI may differ
-	 *            based on the type of connection desired.
-	 * @return the list of new transport instances for every URI in remote
-	 *         configuration.
-	 * @throws java.net.URISyntaxException
-	 *             the location is not a remote defined in the configuration
-	 *             file and is not a well-formed URL.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             the protocol specified is not supported.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the transport cannot open this URI.
-	 */
+	/// <summary>Open new transport instances to connect two repositories.</summary>
+	/// <param name="local">existing local repository.</param>
+	/// <param name="remote">
+	/// location of the remote repository - may be URI or remote
+	///            configuration name.
+	/// </param>
+	/// <param name="op">
+	/// planned use of the returned Transport; the URI may differ
+	///            based on the type of connection desired.
+	/// </param>
+	/// <returns>
+	/// the list of new transport instances for every URI in remote
+	///         configuration.
+	/// </returns>
+	/// <exception cref="NotSupportedException">the protocol specified is not supported.</exception>
+	/// <exception cref="TransportException">the transport cannot open this URI.</exception>
+	/// <remarks>
+	/// Throws <c>java.net.URISyntaxException</c> the location is not a remote defined in the configuration
+	///             file and is not a well-formed URL.
+	/// </remarks>
 	public static List<Transport> OpenAll(Repository local, string remote, Transport.Operation op) {
 		RemoteConfig cfg = new RemoteConfig(local.GetConfig(), remote);
 		if (DoesNotExist(cfg)) {
@@ -316,52 +301,50 @@ public abstract class Transport : AutoCloseable {
 		return OpenAll(local, cfg, op);
 	}
 
-	/*
-	 * Open a new transport instance to connect two repositories.
-	 * <p>
-	 * This method assumes
-	 * {@link org.eclipse.jgit.transport.Transport.Operation#FETCH}.
-	 *
-	 * @param local
-	 *            existing local repository.
-	 * @param cfg
-	 *            configuration describing how to connect to the remote
-	 *            repository.
-	 * @return the new transport instance. Never null. In case of multiple URIs
-	 *         in remote configuration, only the first is chosen.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             the protocol specified is not supported.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the transport cannot open this URI.
-	 * @throws java.lang.IllegalArgumentException
-	 *             if provided remote configuration doesn't have any URI
-	 *             associated.
-	 */
+	/// <summary>Open a new transport instance to connect two repositories.</summary>
+	/// <param name="local">existing local repository.</param>
+	/// <param name="cfg">
+	/// configuration describing how to connect to the remote
+	///            repository.
+	/// </param>
+	/// <returns>
+	/// the new transport instance. Never null. In case of multiple URIs
+	///         in remote configuration, only the first is chosen.
+	/// </returns>
+	/// <exception cref="NotSupportedException">the protocol specified is not supported.</exception>
+	/// <exception cref="TransportException">the transport cannot open this URI.</exception>
+	/// <exception cref="System.ArgumentException">
+	/// if provided remote configuration doesn't have any URI
+	///             associated.
+	/// </exception>
+	/// <remarks>
+	/// This method assumes
+	/// <see cref="Transport.Operation.FETCH"/>.
+	/// </remarks>
 	public static Transport Open(Repository local, RemoteConfig cfg) {
 		return Open(local, cfg, Transport.Operation.FETCH);
 	}
 
-	/*
-	 * Open a new transport instance to connect two repositories.
-	 *
-	 * @param local
-	 *            existing local repository.
-	 * @param cfg
-	 *            configuration describing how to connect to the remote
-	 *            repository.
-	 * @param op
-	 *            planned use of the returned Transport; the URI may differ
-	 *            based on the type of connection desired.
-	 * @return the new transport instance. Never null. In case of multiple URIs
-	 *         in remote configuration, only the first is chosen.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             the protocol specified is not supported.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the transport cannot open this URI.
-	 * @throws java.lang.IllegalArgumentException
-	 *             if provided remote configuration doesn't have any URI
-	 *             associated.
-	 */
+	/// <summary>Open a new transport instance to connect two repositories.</summary>
+	/// <param name="local">existing local repository.</param>
+	/// <param name="cfg">
+	/// configuration describing how to connect to the remote
+	///            repository.
+	/// </param>
+	/// <param name="op">
+	/// planned use of the returned Transport; the URI may differ
+	///            based on the type of connection desired.
+	/// </param>
+	/// <returns>
+	/// the new transport instance. Never null. In case of multiple URIs
+	///         in remote configuration, only the first is chosen.
+	/// </returns>
+	/// <exception cref="NotSupportedException">the protocol specified is not supported.</exception>
+	/// <exception cref="TransportException">the transport cannot open this URI.</exception>
+	/// <exception cref="System.ArgumentException">
+	/// if provided remote configuration doesn't have any URI
+	///             associated.
+	/// </exception>
 	public static Transport Open(Repository local, RemoteConfig cfg, Transport.Operation op) {
 		List<URIish> uris = GetURIs(cfg, op);
 		if (uris.IsEmpty()) {
@@ -372,46 +355,42 @@ public abstract class Transport : AutoCloseable {
 		return tn;
 	}
 
-	/*
-	 * Open new transport instances to connect two repositories.
-	 * <p>
-	 * This method assumes
-	 * {@link org.eclipse.jgit.transport.Transport.Operation#FETCH}.
-	 *
-	 * @param local
-	 *            existing local repository.
-	 * @param cfg
-	 *            configuration describing how to connect to the remote
-	 *            repository.
-	 * @return the list of new transport instances for every URI in remote
-	 *         configuration.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             the protocol specified is not supported.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the transport cannot open this URI.
-	 */
+	/// <summary>Open new transport instances to connect two repositories.</summary>
+	/// <param name="local">existing local repository.</param>
+	/// <param name="cfg">
+	/// configuration describing how to connect to the remote
+	///            repository.
+	/// </param>
+	/// <returns>
+	/// the list of new transport instances for every URI in remote
+	///         configuration.
+	/// </returns>
+	/// <exception cref="NotSupportedException">the protocol specified is not supported.</exception>
+	/// <exception cref="TransportException">the transport cannot open this URI.</exception>
+	/// <remarks>
+	/// This method assumes
+	/// <see cref="Transport.Operation.FETCH"/>.
+	/// </remarks>
 	public static List<Transport> OpenAll(Repository local, RemoteConfig cfg) {
 		return OpenAll(local, cfg, Transport.Operation.FETCH);
 	}
 
-	/*
-	 * Open new transport instances to connect two repositories.
-	 *
-	 * @param local
-	 *            existing local repository.
-	 * @param cfg
-	 *            configuration describing how to connect to the remote
-	 *            repository.
-	 * @param op
-	 *            planned use of the returned Transport; the URI may differ
-	 *            based on the type of connection desired.
-	 * @return the list of new transport instances for every URI in remote
-	 *         configuration.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             the protocol specified is not supported.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the transport cannot open this URI.
-	 */
+	/// <summary>Open new transport instances to connect two repositories.</summary>
+	/// <param name="local">existing local repository.</param>
+	/// <param name="cfg">
+	/// configuration describing how to connect to the remote
+	///            repository.
+	/// </param>
+	/// <param name="op">
+	/// planned use of the returned Transport; the URI may differ
+	///            based on the type of connection desired.
+	/// </param>
+	/// <returns>
+	/// the list of new transport instances for every URI in remote
+	///         configuration.
+	/// </returns>
+	/// <exception cref="NotSupportedException">the protocol specified is not supported.</exception>
+	/// <exception cref="TransportException">the transport cannot open this URI.</exception>
 	public static List<Transport> OpenAll(Repository local, RemoteConfig cfg, Transport.Operation op) {
 		List<URIish> uris = GetURIs(cfg, op);
 		List<Transport> transports = new ArrayList<Transport>(uris.Size());
@@ -444,39 +423,26 @@ public abstract class Transport : AutoCloseable {
 		return cfg.URIs.IsEmpty() && cfg.PushURIs.IsEmpty();
 	}
 
-	/*
-	 * Open a new transport instance to connect two repositories.
-	 *
-	 * @param local
-	 *            existing local repository.
-	 * @param uri
-	 *            location of the remote repository.
-	 * @return the new transport instance. Never null.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             the protocol specified is not supported.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the transport cannot open this URI.
-	 */
+	/// <summary>Open a new transport instance to connect two repositories.</summary>
+	/// <param name="local">existing local repository.</param>
+	/// <param name="uri">location of the remote repository.</param>
+	/// <returns>the new transport instance. Never null.</returns>
+	/// <exception cref="NotSupportedException">the protocol specified is not supported.</exception>
+	/// <exception cref="TransportException">the transport cannot open this URI.</exception>
 	public static Transport Open(Repository local, URIish uri) {
 		return Open(local, uri, null);
 	}
 
-	/*
-	 * Open a new transport instance to connect two repositories.
-	 *
-	 * @param local
-	 *            existing local repository.
-	 * @param uri
-	 *            location of the remote repository.
-	 * @param remoteName
-	 *            name of the remote, if the remote as configured in
-	 *            {@code local}; otherwise null.
-	 * @return the new transport instance. Never null.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             the protocol specified is not supported.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the transport cannot open this URI.
-	 */
+	/// <summary>Open a new transport instance to connect two repositories.</summary>
+	/// <param name="local">existing local repository.</param>
+	/// <param name="uri">location of the remote repository.</param>
+	/// <param name="remoteName">
+	/// name of the remote, if the remote as configured in
+	///            <c>local</c>; otherwise null.
+	/// </param>
+	/// <returns>the new transport instance. Never null.</returns>
+	/// <exception cref="NotSupportedException">the protocol specified is not supported.</exception>
+	/// <exception cref="TransportException">the transport cannot open this URI.</exception>
 	public static Transport Open(Repository local, URIish uri, string remoteName) {
 		foreach (WeakReference<TransportProtocol> @ref in protocols) {
 			TransportProtocol proto = @ref.Get();
@@ -493,20 +459,15 @@ public abstract class Transport : AutoCloseable {
 		throw new NotSupportedException(MessageFormat.Format(JGitText.Get().URINotSupported, uri));
 	}
 
-	/*
-	 * Open a new transport with no local repository.
-	 * <p>
-	 * Note that the resulting transport instance can not be used for fetching
-	 * or pushing, but only for reading remote refs.
-	 *
-	 * @param uri
-	 *            a {@link org.eclipse.jgit.transport.URIish} object.
-	 * @return new Transport instance
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             case that is not supported by JGit
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             if transport failed
-	 */
+	/// <summary>Open a new transport with no local repository.</summary>
+	/// <param name="uri">a <see cref="URIish"/> object.</param>
+	/// <returns>new Transport instance</returns>
+	/// <exception cref="NotSupportedException">case that is not supported by JGit</exception>
+	/// <exception cref="TransportException">if transport failed</exception>
+	/// <remarks>
+	/// Note that the resulting transport instance can not be used for fetching
+	/// or pushing, but only for reading remote refs.
+	/// </remarks>
 	public static Transport Open(URIish uri) {
 		foreach (WeakReference<TransportProtocol> @ref in protocols) {
 			TransportProtocol proto = @ref.Get();
@@ -521,31 +482,30 @@ public abstract class Transport : AutoCloseable {
 		throw new NotSupportedException(MessageFormat.Format(JGitText.Get().URINotSupported, uri));
 	}
 
-	/*
-	 * Convert push remote refs update specification from
-	 * {@link org.eclipse.jgit.transport.RefSpec} form to
-	 * {@link org.eclipse.jgit.transport.RemoteRefUpdate}. Conversion expands
-	 * wildcards by matching source part to local refs. expectedOldObjectId in
-	 * RemoteRefUpdate is set when specified in leases. Tracking branch is
-	 * configured if RefSpec destination matches source of any fetch ref spec
-	 * for this transport remote configuration.
-	 *
-	 * @param db
-	 *            local database.
-	 * @param specs
-	 *            collection of RefSpec to convert.
-	 * @param leases
-	 *            map from ref to lease (containing expected old object id)
-	 * @param fetchSpecs
-	 *            fetch specifications used for finding localtracking refs. May
-	 *            be null or empty collection.
-	 * @return collection of set up
-	 *         {@link org.eclipse.jgit.transport.RemoteRefUpdate}.
-	 * @throws java.io.IOException
-	 *             when problem occurred during conversion or specification set
-	 *             up: most probably, missing objects or refs.
-	 * @since 4.7
-	 */
+	/// <summary>
+	/// Convert push remote refs update specification from
+	/// <see cref="RefSpec"/> form to
+	/// <see cref="RemoteRefUpdate"/>. Conversion expands
+	/// wildcards by matching source part to local refs. expectedOldObjectId in
+	/// RemoteRefUpdate is set when specified in leases. Tracking branch is
+	/// configured if RefSpec destination matches source of any fetch ref spec
+	/// for this transport remote configuration.
+	/// </summary>
+	/// <param name="db">local database.</param>
+	/// <param name="specs">collection of RefSpec to convert.</param>
+	/// <param name="leases">map from ref to lease (containing expected old object id)</param>
+	/// <param name="fetchSpecs">
+	/// fetch specifications used for finding localtracking refs. May
+	///            be null or empty collection.
+	/// </param>
+	/// <returns>
+	/// collection of set up
+	///         <see cref="RemoteRefUpdate"/>.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// when problem occurred during conversion or specification set
+	///             up: most probably, missing objects or refs.
+	/// </exception>
 	public static Collection<RemoteRefUpdate> FindRemoteRefUpdatesFor(Repository db, Collection<RefSpec> specs, Map<string, RefLeaseSpec> leases, Collection<RefSpec> fetchSpecs) {
 		if (fetchSpecs == null) {
 			fetchSpecs = Collections.EmptyList<RefSpec>();
@@ -587,28 +547,29 @@ public abstract class Transport : AutoCloseable {
 		return result;
 	}
 
-	/*
-	 * Convert push remote refs update specification from
-	 * {@link org.eclipse.jgit.transport.RefSpec} form to
-	 * {@link org.eclipse.jgit.transport.RemoteRefUpdate}. Conversion expands
-	 * wildcards by matching source part to local refs. expectedOldObjectId in
-	 * RemoteRefUpdate is always set as null. Tracking branch is configured if
-	 * RefSpec destination matches source of any fetch ref spec for this
-	 * transport remote configuration.
-	 *
-	 * @param db
-	 *            local database.
-	 * @param specs
-	 *            collection of RefSpec to convert.
-	 * @param fetchSpecs
-	 *            fetch specifications used for finding localtracking refs. May
-	 *            be null or empty collection.
-	 * @return collection of set up
-	 *         {@link org.eclipse.jgit.transport.RemoteRefUpdate}.
-	 * @throws java.io.IOException
-	 *             when problem occurred during conversion or specification set
-	 *             up: most probably, missing objects or refs.
-	 */
+	/// <summary>
+	/// Convert push remote refs update specification from
+	/// <see cref="RefSpec"/> form to
+	/// <see cref="RemoteRefUpdate"/>. Conversion expands
+	/// wildcards by matching source part to local refs. expectedOldObjectId in
+	/// RemoteRefUpdate is always set as null. Tracking branch is configured if
+	/// RefSpec destination matches source of any fetch ref spec for this
+	/// transport remote configuration.
+	/// </summary>
+	/// <param name="db">local database.</param>
+	/// <param name="specs">collection of RefSpec to convert.</param>
+	/// <param name="fetchSpecs">
+	/// fetch specifications used for finding localtracking refs. May
+	///            be null or empty collection.
+	/// </param>
+	/// <returns>
+	/// collection of set up
+	///         <see cref="RemoteRefUpdate"/>.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// when problem occurred during conversion or specification set
+	///             up: most probably, missing objects or refs.
+	/// </exception>
 	public static Collection<RemoteRefUpdate> FindRemoteRefUpdatesFor(Repository db, Collection<RefSpec> specs, Collection<RefSpec> fetchSpecs) {
 		return FindRemoteRefUpdatesFor(db, specs, Collections.EmptyMap<string, RefLeaseSpec>(), fetchSpecs);
 	}
@@ -647,99 +608,90 @@ public abstract class Transport : AutoCloseable {
 		return null;
 	}
 
-	/*
-	 * Default setting for {@link #fetchThin} option.
-	 */
+	/// <summary>Default setting for <c>fetchThin</c> option.</summary>
 	public const bool DEFAULT_FETCH_THIN = true;
 
-	/*
-	 * Default setting for {@link #pushThin} option.
-	 */
+	/// <summary>Default setting for <c>pushThin</c> option.</summary>
 	public const bool DEFAULT_PUSH_THIN = false;
 
-	/*
-	 * Default setting for {@link #pushUseBitmaps} option.
-	 *
-	 * @since 6.4
-	 */
+	/// <summary>Default setting for <c>pushUseBitmaps</c> option.</summary>
 	public const bool DEFAULT_PUSH_USE_BITMAPS = true;
 
-	/*
-	 * Specification for fetch or push operations, to fetch or push all tags.
-	 * Acts as --tags.
-	 */
+	/// <summary>
+	/// Specification for fetch or push operations, to fetch or push all tags.
+	/// Acts as --tags.
+	/// </summary>
 	public static readonly RefSpec REFSPEC_TAGS;
 
 	//$NON-NLS-1$
-	/*
-	 * Specification for push operation, to push all refs under refs/heads. Acts
-	 * as --all.
-	 */
+	/// <summary>
+	/// Specification for push operation, to push all refs under refs/heads. Acts
+	/// as --all.
+	/// </summary>
 	public static readonly RefSpec REFSPEC_PUSH_ALL;
 
 	//$NON-NLS-1$
-	/* The repository this transport fetches into, or pushes out of. */
+	/// <summary>The repository this transport fetches into, or pushes out of.</summary>
 	protected internal readonly Repository local;
 
-	/* The URI used to create this transport. */
+	/// <summary>The URI used to create this transport.</summary>
 	protected internal readonly URIish uri;
 
-	/* Name of the upload pack program, if it must be executed. */
+	/// <summary>Name of the upload pack program, if it must be executed.</summary>
 	private string optionUploadPack = RemoteConfig.DEFAULT_UPLOAD_PACK;
 
-	/* Specifications to apply during fetch. */
+	/// <summary>Specifications to apply during fetch.</summary>
 	private List<RefSpec> fetch = Collections.EmptyList<RefSpec>();
 
-	/*
-	 * How {@link #fetch(ProgressMonitor, Collection)} should handle tags.
-	 * <p>
-	 * We default to {@link TagOpt#NO_TAGS} so as to avoid fetching annotated
-	 * tags during one-shot fetches used for later merges. This prevents
-	 * dragging down tags from repositories that we do not have established
-	 * tracking branches for. If we do not track the source repository, we most
-	 * likely do not care about any tags it publishes.
-	 */
+	/// <summary>How <see cref="Transport.Fetch"/> should handle tags.</summary>
+	/// <remarks>
+	/// We default to <see cref="global::NGit.Transport.TagOpt.NO_TAGS"/> so as to avoid fetching annotated
+	/// tags during one-shot fetches used for later merges. This prevents
+	/// dragging down tags from repositories that we do not have established
+	/// tracking branches for. If we do not track the source repository, we most
+	/// likely do not care about any tags it publishes.
+	/// </remarks>
 	private global::NGit.Transport.TagOpt tagopt = global::NGit.Transport.TagOpt.NO_TAGS;
 
-	/* Should fetch request thin-pack if remote repository can produce it. */
+	/// <summary>Should fetch request thin-pack if remote repository can produce it.</summary>
 	private bool fetchThin = DEFAULT_FETCH_THIN;
 
-	/* Name of the receive pack program, if it must be executed. */
+	/// <summary>Name of the receive pack program, if it must be executed.</summary>
 	private string optionReceivePack = RemoteConfig.DEFAULT_RECEIVE_PACK;
 
-	/* Specifications to apply during push. */
+	/// <summary>Specifications to apply during push.</summary>
 	private List<RefSpec> push = Collections.EmptyList<RefSpec>();
 
-	/* Should push produce thin-pack when sending objects to remote repository. */
+	/// <summary>Should push produce thin-pack when sending objects to remote repository.</summary>
 	private bool pushThin = DEFAULT_PUSH_THIN;
 
-	/* Should push be all-or-nothing atomic behavior? */
+	/// <summary>Should push be all-or-nothing atomic behavior?</summary>
 	private bool pushAtomic;
 
-	/* Should push use bitmaps? */
+	/// <summary>Should push use bitmaps?</summary>
 	private bool pushUseBitmaps = DEFAULT_PUSH_USE_BITMAPS;
 
-	/* Should push just check for operation result, not really push. */
+	/// <summary>Should push just check for operation result, not really push.</summary>
 	private bool dryRun;
 
-	/* Should an incoming (fetch) transfer validate objects? */
+	/// <summary>Should an incoming (fetch) transfer validate objects?</summary>
 	private global::NGit.ObjectChecker objectChecker;
 
-	/* Should refs no longer on the source be pruned from the destination? */
+	/// <summary>Should refs no longer on the source be pruned from the destination?</summary>
 	private bool removeDeletedRefs;
 
 	private global::NGit.Transport.FilterSpec filterSpec = global::NGit.Transport.FilterSpec.NO_FILTER;
 
-	/* Timeout in seconds to wait before aborting an IO read or write. */
+	/// <summary>Timeout in seconds to wait before aborting an IO read or write.</summary>
 	private int timeout;
 
-	/* Pack configuration used by this transport to make pack file. */
+	/// <summary>Pack configuration used by this transport to make pack file.</summary>
 	private global::NGit.Storage.Pack.PackConfig packConfig;
 
-	/* Assists with authentication the connection. */
+	/// <summary>Assists with authentication the connection.</summary>
 	private global::NGit.Transport.CredentialsProvider credentialsProvider;
 
-	/* The option strings associated with the push operation. */
+	/// <summary>The option strings associated with the push operation.</summary>
 	private List<string> pushOptions;
 
 	private PrintStream hookOutRedirect;
@@ -756,17 +708,16 @@ public abstract class Transport : AutoCloseable {
 
 	internal TransferConfig.ProtocolVersion protocol;
 
-	/*
-	 * Create a new transport instance.
-	 *
-	 * @param local
-	 *            the repository this instance will fetch into, or push out of.
-	 *            This must be the repository passed to
-	 *            {@link #open(Repository, URIish)}.
-	 * @param uri
-	 *            the URI used to access the remote repository. This must be the
-	 *            URI passed to {@link #open(Repository, URIish)}.
-	 */
+	/// <summary>Create a new transport instance.</summary>
+	/// <param name="local">
+	/// the repository this instance will fetch into, or push out of.
+	///            This must be the repository passed to
+	///            <see cref="Transport.Open"/>.
+	/// </param>
+	/// <param name="uri">
+	/// the URI used to access the remote repository. This must be the
+	///            URI passed to <see cref="Transport.Open"/>.
+	/// </param>
 	protected internal Transport(Repository local, URIish uri) {
 		TransferConfig tc = local.GetConfig().Get<TransferConfig>(TransferConfig.KEY);
 		this.local = local;
@@ -776,12 +727,8 @@ public abstract class Transport : AutoCloseable {
 		this.credentialsProvider = global::NGit.Transport.CredentialsProvider.GetDefault();
 	}
 
-	/*
-	 * Create a minimal transport instance not tied to a single repository.
-	 *
-	 * @param uri
-	 *            a {@link org.eclipse.jgit.transport.URIish} object.
-	 */
+	/// <summary>Create a minimal transport instance not tied to a single repository.</summary>
+	/// <param name="uri">a <see cref="URIish"/> object.</param>
 	protected internal Transport(URIish uri) {
 		this.uri = uri;
 		this.local = null;
@@ -789,30 +736,17 @@ public abstract class Transport : AutoCloseable {
 		this.credentialsProvider = global::NGit.Transport.CredentialsProvider.GetDefault();
 	}
 
-	/*
-	 * Get the URI this transport connects to.
-	 * <p>
-	 * Each transport instance connects to at most one URI at any point in time.
-	 *
-	 * @return the URI describing the location of the remote repository.
-	 */
+	/// <summary>Get the URI this transport connects to.</summary>
+	/// <value>the URI describing the location of the remote repository.</value>
+	/// <remarks>Each transport instance connects to at most one URI at any point in time.</remarks>
 	public virtual URIish URI => uri;
 
-	/*
-	 * Get the name of the remote executable providing upload-pack service.
-	 *
-	 * @return typically "git-upload-pack".
-	 */
+	/// <summary>Get the name of the remote executable providing upload-pack service.</summary>
+	/// <value>typically "git-upload-pack".</value>
 	public virtual string OptionUploadPack {
 		get {
 			return optionUploadPack;
 		}
-		/*
-		 * Set the name of the remote executable providing upload-pack services.
-		 *
-		 * @param where
-		 *            name of the executable.
-		 */
 		set {
 			if (value != null && value.Length > 0) {
 				optionUploadPack = value;
@@ -823,96 +757,66 @@ public abstract class Transport : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Sets a {@link PrintStream} a {@link PrePushHook} may write its stdout to.
-	 * If not set, {@link System#out} will be used.
-	 *
-	 * @param redirect
-	 *            {@link PrintStream} to use; if {@code null},
-	 *            {@link System#out} will be used
-	 * @since 6.4
-	 */
+	/// <summary>
+	/// Sets a <c>PrintStream</c> a <see cref="PrePushHook"/> may write its stdout to.
+	/// If not set, <c>System.out</c> will be used.
+	/// </summary>
+	/// <param name="redirect">
+	/// <c>PrintStream</c> to use; if <c>null</c>,
+	///            <c>System.out</c> will be used
+	/// </param>
 	public virtual void SetHookOutputStream(PrintStream redirect) {
 		hookOutRedirect = redirect;
 	}
 
-	/*
-	 * Sets a {@link PrintStream} a {@link PrePushHook} may write its stderr to.
-	 * If not set, {@link System#err} will be used.
-	 *
-	 * @param redirect
-	 *            {@link PrintStream} to use; if {@code null},
-	 *            {@link System#err} will be used
-	 * @since 6.4
-	 */
+	/// <summary>
+	/// Sets a <c>PrintStream</c> a <see cref="PrePushHook"/> may write its stderr to.
+	/// If not set, <c>System.err</c> will be used.
+	/// </summary>
+	/// <param name="redirect">
+	/// <c>PrintStream</c> to use; if <c>null</c>,
+	///            <c>System.err</c> will be used
+	/// </param>
 	public virtual void SetHookErrorStream(PrintStream redirect) {
 		hookErrRedirect = redirect;
 	}
 
-	/*
-	 * Get the description of how annotated tags should be treated during fetch.
-	 *
-	 * @return option indicating the behavior of annotated tags in fetch.
-	 */
+	/// <summary>Get the description of how annotated tags should be treated during fetch.</summary>
+	/// <value>option indicating the behavior of annotated tags in fetch.</value>
 	public virtual global::NGit.Transport.TagOpt TagOpt {
 		get {
 			return tagopt;
 		}
-		/*
-		 * Set the description of how annotated tags should be treated on fetch.
-		 *
-		 * @param option
-		 *            method to use when handling annotated tags.
-		 */
 		set {
 			tagopt = value != null ? value : global::NGit.Transport.TagOpt.AUTO_FOLLOW;
 		}
 	}
 
-	/*
-	 * Default setting is: {@link #DEFAULT_FETCH_THIN}
-	 *
-	 * @return true if fetch should request thin-pack when possible; false
-	 *         otherwise
-	 * @see PackTransport
-	 */
+	/// <summary>Default setting is: <see cref="Transport.DEFAULT_FETCH_THIN"/></summary>
+	/// <value>
+	/// true if fetch should request thin-pack when possible; false
+	///         otherwise
+	/// </value>
+	/// <seealso cref="PackTransport"/>
 	public virtual bool FetchThin {
 		get {
 			return fetchThin;
 		}
-		/*
-		 * Set the thin-pack preference for fetch operation. Default setting is:
-		 * {@link #DEFAULT_FETCH_THIN}
-		 *
-		 * @param fetchThin
-		 *            true when fetch should request thin-pack when possible; false
-		 *            when it shouldn't
-		 * @see PackTransport
-		 */
 		set {
 			this.fetchThin = value;
 		}
 	}
 
-	/*
-	 * Whether fetch will verify if received objects are formatted correctly.
-	 *
-	 * @return true if fetch will verify received objects are formatted
-	 *         correctly. Validating objects requires more CPU time on the
-	 *         client side of the connection.
-	 */
+	/// <summary>Whether fetch will verify if received objects are formatted correctly.</summary>
+	/// <value>
+	/// true if fetch will verify received objects are formatted
+	///         correctly. Validating objects requires more CPU time on the
+	///         client side of the connection.
+	/// </value>
 	public virtual bool CheckFetchedObjects {
 		get {
 			return ObjectChecker != null;
 		}
-		/*
-		 * Configure if checking received objects is enabled
-		 *
-		 * @param check
-		 *            true to enable checking received objects; false to assume all
-		 *            received objects are valid.
-		 * @see #setObjectChecker(ObjectChecker)
-		 */
 		set {
 			if (value && objectChecker == null) {
 				ObjectChecker = new global::NGit.ObjectChecker();
@@ -923,49 +827,30 @@ public abstract class Transport : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Get configured object checker for received objects
-	 *
-	 * @return configured object checker for received objects, or null.
-	 * @since 3.6
-	 */
+	/// <summary>Get configured object checker for received objects</summary>
+	/// <value>configured object checker for received objects, or null.</value>
 	public virtual global::NGit.ObjectChecker ObjectChecker {
 		get {
 			return objectChecker;
 		}
-		/*
-		 * Set the object checker to verify each received object with
-		 *
-		 * @param impl
-		 *            if non-null the object checking instance to verify each
-		 *            received object with; null to disable object checking.
-		 * @since 3.6
-		 */
 		set {
 			objectChecker = value;
 		}
 	}
 
-	/*
-	 * Default setting is:
-	 * {@link org.eclipse.jgit.transport.RemoteConfig#DEFAULT_RECEIVE_PACK}
-	 *
-	 * @return remote executable providing receive-pack service for pack
-	 *         transports.
-	 * @see PackTransport
-	 */
+	/// <summary>
+	/// Default setting is:
+	/// <see cref="RemoteConfig.DEFAULT_RECEIVE_PACK"/>
+	/// </summary>
+	/// <value>
+	/// remote executable providing receive-pack service for pack
+	///         transports.
+	/// </value>
+	/// <seealso cref="PackTransport"/>
 	public virtual string OptionReceivePack {
 		get {
 			return optionReceivePack;
 		}
-		/*
-		 * Set remote executable providing receive-pack service for pack transports.
-		 * Default setting is:
-		 * {@link org.eclipse.jgit.transport.RemoteConfig#DEFAULT_RECEIVE_PACK}
-		 *
-		 * @param optionReceivePack
-		 *            remote executable, if null or empty default one is set;
-		 */
 		set {
 			if (value != null && value.Length > 0) {
 				this.optionReceivePack = value;
@@ -976,148 +861,77 @@ public abstract class Transport : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Default setting is: {@value #DEFAULT_PUSH_THIN}
-	 *
-	 * @return true if push should produce thin-pack in pack transports
-	 * @see PackTransport
-	 */
+	/// <summary>Default setting is: <c>#DEFAULT_PUSH_THIN</c></summary>
+	/// <value>true if push should produce thin-pack in pack transports</value>
+	/// <seealso cref="PackTransport"/>
 	public virtual bool IsPushThin {
 		get {
 			return pushThin;
 		}
-		/*
-		 * Set thin-pack preference for push operation. Default setting is:
-		 * {@value #DEFAULT_PUSH_THIN}
-		 *
-		 * @param pushThin
-		 *            true when push should produce thin-pack in pack transports;
-		 *            false when it shouldn't
-		 * @see PackTransport
-		 */
 		set {
 			this.pushThin = value;
 		}
 	}
 
-	/*
-	 * Default setting is false.
-	 *
-	 * @return true if push requires all-or-nothing atomic behavior.
-	 * @since 4.2
-	 */
+	/// <summary>Default setting is false.</summary>
+	/// <value>true if push requires all-or-nothing atomic behavior.</value>
 	public virtual bool IsPushAtomic {
 		get {
 			return pushAtomic;
 		}
-		/*
-		 * Request atomic push (all references succeed, or none do).
-		 * <p>
-		 * Server must also support atomic push. If the server does not support the
-		 * feature the push will abort without making changes.
-		 *
-		 * @param atomic
-		 *            true when push should be an all-or-nothing operation.
-		 * @see PackTransport
-		 * @since 4.2
-		 */
 		set {
 			this.pushAtomic = value;
 		}
 	}
 
-	/*
-	 * Default setting is: {@value #DEFAULT_PUSH_USE_BITMAPS}
-	 *
-	 * @return true if push use bitmaps.
-	 * @since 6.4
-	 */
+	/// <summary>Default setting is: <c>#DEFAULT_PUSH_USE_BITMAPS</c></summary>
+	/// <value>true if push use bitmaps.</value>
 	public virtual bool IsPushUseBitmaps {
 		get {
 			return pushUseBitmaps;
 		}
-		/*
-		 * Set whether to use bitmaps for push. Default setting is:
-		 * {@value #DEFAULT_PUSH_USE_BITMAPS}
-		 *
-		 * @param useBitmaps
-		 *            false to disable use of bitmaps for push, true otherwise.
-		 * @since 6.4
-		 */
 		set {
 			this.pushUseBitmaps = value;
 		}
 	}
 
-	/*
-	 * Whether destination refs should be removed if they no longer exist at the
-	 * source repository.
-	 *
-	 * @return true if destination refs should be removed if they no longer
-	 *         exist at the source repository.
-	 */
+	/// <summary>
+	/// Whether destination refs should be removed if they no longer exist at the
+	/// source repository.
+	/// </summary>
+	/// <value>
+	/// true if destination refs should be removed if they no longer
+	///         exist at the source repository.
+	/// </value>
 	public virtual bool RemoveDeletedRefs {
 		get {
 			return removeDeletedRefs;
 		}
-		/*
-		 * Set whether or not to remove refs which no longer exist in the source.
-		 * <p>
-		 * If true, refs at the destination repository (local for fetch, remote for
-		 * push) are deleted if they no longer exist on the source side (remote for
-		 * fetch, local for push).
-		 * <p>
-		 * False by default, as this may cause data to become unreachable, and
-		 * eventually be deleted on the next GC.
-		 *
-		 * @param remove true to remove refs that no longer exist.
-		 */
 		set {
 			removeDeletedRefs = value;
 		}
 	}
 
-	/*
-	 * Get filter spec
-	 *
-	 * @return the last filter spec set with {@link #setFilterSpec(FilterSpec)},
-	 *         or {@link FilterSpec#NO_FILTER} if it was never invoked.
-	 * @since 5.4
-	 */
+	/// <summary>Get filter spec</summary>
+	/// <value>
+	/// the last filter spec set with <see cref="Transport.FilterSpec"/>,
+	///         or <see cref="global::NGit.Transport.FilterSpec.NO_FILTER"/> if it was never invoked.
+	/// </value>
 	public global::NGit.Transport.FilterSpec FilterSpec {
 		get {
 			return filterSpec;
 		}
-		/*
-		 * Set filter spec
-		 *
-		 * @param filter
-		 *            a new filter to use for this transport
-		 * @since 5.4
-		 */
 		set {
 			filterSpec = Objects.RequireNonNull<global::NGit.Transport.FilterSpec>(value);
 		}
 	}
 
-	/*
-	 * Retrieves the depth for a shallow clone.
-	 *
-	 * @return the depth, or {@code null} if none set
-	 * @since 6.3
-	 */
+	/// <summary>Retrieves the depth for a shallow clone.</summary>
+	/// <value>the depth, or <c>null</c> if none set</value>
 	public int? Depth {
 		get {
 			return depth;
 		}
-		/*
-		 * Limits fetching to the specified number of commits from the tip of each
-		 * remote branch history.
-		 *
-		 * @param depth
-		 *            the depth, or {@code null} to unset the depth
-		 * @since 6.3
-		 */
 		set {
 			if (value != null && value.IntValue() < 1) {
 				throw new System.ArgumentException(JGitText.Get().depthMustBeAt1);
@@ -1126,14 +940,11 @@ public abstract class Transport : AutoCloseable {
 		}
 	}
 
-	/*
-	 * Limits fetching to the specified number of commits from the tip of each
-	 * remote branch history.
-	 *
-	 * @param depth
-	 *            the depth
-	 * @since 6.3
-	 */
+	/// <summary>
+	/// Limits fetching to the specified number of commits from the tip of each
+	/// remote branch history.
+	/// </summary>
+	/// <param name="depth">the depth</param>
 	public void SetDepth(int depth) {
 		if (depth < 1) {
 			throw new System.ArgumentException(JGitText.Get().depthMustBeAt1);
@@ -1141,54 +952,30 @@ public abstract class Transport : AutoCloseable {
 		this.depth = Integer.ValueOf(depth);
 	}
 
-	/*
-	 * Get deepen-since
-	 *
-	 * @return the deepen-since for a shallow clone
-	 * @since 6.3
-	 */
+	/// <summary>Get deepen-since</summary>
+	/// <value>the deepen-since for a shallow clone</value>
 	public Instant DeepenSince {
 		get {
 			return deepenSince;
 		}
-		/*
-		 * Deepen or shorten the history of a shallow repository to include all reachable commits after a specified time.
-		 *
-		 * @param deepenSince the deepen-since. Must not be {@code null}
-		 * @since 6.3
-		 */
 		set {
 			this.deepenSince = value;
 		}
 	}
 
-	/*
-	 * Get list of deepen-not
-	 *
-	 * @return the list of deepen-not for a shallow clone
-	 * @since 6.3
-	 */
+	/// <summary>Get list of deepen-not</summary>
+	/// <value>the list of deepen-not for a shallow clone</value>
 	public List<string> DeepenNots {
 		get {
 			return deepenNots;
 		}
-		/*
-		 * Deepen or shorten the history of a shallow repository to exclude commits reachable from a specified remote branch or tag.
-		 *
-		 * @param deepenNots the deepen-not. Must not be {@code null}
-		 * @since 6.3
-		 */
 		set {
 			this.deepenNots = value;
 		}
 	}
 
-	/*
-	 * Apply provided remote configuration on this transport.
-	 *
-	 * @param cfg
-	 *            configuration to apply on this transport.
-	 */
+	/// <summary>Apply provided remote configuration on this transport.</summary>
+	/// <param name="cfg">configuration to apply on this transport.</param>
 	public virtual void ApplyConfig(RemoteConfig cfg) {
 		OptionUploadPack = cfg.UploadPack;
 		OptionReceivePack = cfg.ReceivePack;
@@ -1198,62 +985,43 @@ public abstract class Transport : AutoCloseable {
 		timeout = cfg.Timeout;
 	}
 
-	/*
-	 * Whether push operation should just check for possible result and not
-	 * really update remote refs
-	 *
-	 * @return true if push operation should just check for possible result and
-	 *         not really update remote refs, false otherwise - when push should
-	 *         act normally.
-	 */
+	/// <summary>
+	/// Whether push operation should just check for possible result and not
+	/// really update remote refs
+	/// </summary>
+	/// <value>
+	/// true if push operation should just check for possible result and
+	///         not really update remote refs, false otherwise - when push should
+	///         act normally.
+	/// </value>
 	public virtual bool IsDryRun {
 		get {
 			return dryRun;
 		}
-		/*
-		 * Set dry run option for push operation.
-		 *
-		 * @param dryRun
-		 *            true if push operation should just check for possible result
-		 *            and not really update remote refs, false otherwise - when push
-		 *            should act normally.
-		 */
 		set {
 			this.dryRun = value;
 		}
 	}
 
-	/*
-	 * Get timeout (in seconds) before aborting an IO operation.
-	 *
-	 * @return timeout (in seconds) before aborting an IO operation.
-	 */
+	/// <summary>Get timeout (in seconds) before aborting an IO operation.</summary>
+	/// <value>timeout (in seconds) before aborting an IO operation.</value>
 	public virtual int Timeout {
 		get {
 			return timeout;
 		}
-		/*
-		 * Set the timeout before willing to abort an IO call.
-		 *
-		 * @param seconds
-		 *            number of seconds to wait (with no data transfer occurring)
-		 *            before aborting an IO read or write operation with this
-		 *            remote.
-		 */
 		set {
 			timeout = value;
 		}
 	}
 
-	/*
-	 * Get the configuration used by the pack generator to make packs.
-	 *
-	 * If {@link #setPackConfig(PackConfig)} was previously given null a new
-	 * PackConfig is created on demand by this method using the source
-	 * repository's settings.
-	 *
-	 * @return the pack configuration. Never null.
-	 */
+	/// <summary>
+	/// Get the configuration used by the pack generator to make packs.
+	///
+	/// If <see cref="Transport.PackConfig"/> was previously given null a new
+	/// PackConfig is created on demand by this method using the source
+	/// repository's settings.
+	/// </summary>
+	/// <value>the pack configuration. Never null.</value>
 	public virtual global::NGit.Storage.Pack.PackConfig PackConfig {
 		get {
 			if (packConfig == null) {
@@ -1261,132 +1029,110 @@ public abstract class Transport : AutoCloseable {
 			}
 			return packConfig;
 		}
-		/*
-		 * Set the configuration used by the pack generator.
-		 *
-		 * @param pc
-		 *            configuration controlling packing parameters. If null the
-		 *            source repository's settings will be used.
-		 */
 		set {
 			packConfig = value;
 		}
 	}
 
-	/*
-	 * The configured credentials provider.
-	 *
-	 * @return the credentials provider, or null if no credentials provider is
-	 *         associated with this transport.
-	 */
+	/// <summary>The configured credentials provider.</summary>
+	/// <value>
+	/// the credentials provider, or null if no credentials provider is
+	///         associated with this transport.
+	/// </value>
 	public virtual global::NGit.Transport.CredentialsProvider CredentialsProvider {
 		get {
 			return credentialsProvider;
 		}
-		/*
-		 * A credentials provider to assist with authentication connections..
-		 *
-		 * @param credentialsProvider
-		 *            the credentials provider, or null if there is none
-		 */
 		set {
 			this.credentialsProvider = value;
 		}
 	}
 
-	/*
-	 * Get the option strings associated with the push operation
-	 *
-	 * @return the option strings associated with the push operation
-	 * @since 4.5
-	 */
+	/// <summary>Get the option strings associated with the push operation</summary>
+	/// <value>the option strings associated with the push operation</value>
 	public virtual List<string> PushOptions {
 		get {
 			return pushOptions;
 		}
-		/*
-		 * Sets the option strings associated with the push operation.
-		 *
-		 * @param pushOptions
-		 *            null if push options are unsupported
-		 * @since 4.5
-		 */
 		set {
 			this.pushOptions = value;
 		}
 	}
 
-	/*
-	 * Fetch objects and refs from the remote repository to the local one.
-	 * <p>
-	 * This is a utility function providing standard fetch behavior. Local
-	 * tracking refs associated with the remote repository are automatically
-	 * updated if this transport was created from a
-	 * {@link org.eclipse.jgit.transport.RemoteConfig} with fetch RefSpecs
-	 * defined.
-	 *
-	 * @param monitor
-	 *            progress monitor to inform the user about our processing
-	 *            activity. Must not be null. Use
-	 *            {@link org.eclipse.jgit.lib.NullProgressMonitor} if progress
-	 *            updates are not interesting or necessary.
-	 * @param toFetch
-	 *            specification of refs to fetch locally. May be null or the
-	 *            empty collection to use the specifications from the
-	 *            RemoteConfig. May contains regular and negative
-	 *            {@link RefSpec}s. Source for each regular RefSpec can't
-	 *            be null.
-	 * @return information describing the tracking refs updated.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             this transport implementation does not support fetching
-	 *             objects.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the remote connection could not be established or object
-	 *             copying (if necessary) failed or update specification was
-	 *             incorrect.
-	 * @since 5.11
-	 */
+	/// <summary>Fetch objects and refs from the remote repository to the local one.</summary>
+	/// <param name="monitor">
+	/// progress monitor to inform the user about our processing
+	///            activity. Must not be null. Use
+	///            <see cref="NullProgressMonitor"/> if progress
+	///            updates are not interesting or necessary.
+	/// </param>
+	/// <param name="toFetch">
+	/// specification of refs to fetch locally. May be null or the
+	///            empty collection to use the specifications from the
+	///            RemoteConfig. May contains regular and negative
+	///            <see cref="RefSpec"/>s. Source for each regular RefSpec can't
+	///            be null.
+	/// </param>
+	/// <returns>information describing the tracking refs updated.</returns>
+	/// <exception cref="NotSupportedException">
+	/// this transport implementation does not support fetching
+	///             objects.
+	/// </exception>
+	/// <exception cref="TransportException">
+	/// the remote connection could not be established or object
+	///             copying (if necessary) failed or update specification was
+	///             incorrect.
+	/// </exception>
+	/// <remarks>
+	/// This is a utility function providing standard fetch behavior. Local
+	/// tracking refs associated with the remote repository are automatically
+	/// updated if this transport was created from a
+	/// <see cref="RemoteConfig"/> with fetch RefSpecs
+	/// defined.
+	/// </remarks>
 	public virtual FetchResult Fetch(ProgressMonitor monitor, Collection<RefSpec> toFetch) {
 		return Fetch(monitor, toFetch, null);
 	}
 
-	/*
-	 * Fetch objects and refs from the remote repository to the local one.
-	 * <p>
-	 * This is a utility function providing standard fetch behavior. Local
-	 * tracking refs associated with the remote repository are automatically
-	 * updated if this transport was created from a
-	 * {@link org.eclipse.jgit.transport.RemoteConfig} with fetch RefSpecs
-	 * defined.
-	 *
-	 * @param monitor
-	 *            progress monitor to inform the user about our processing
-	 *            activity. Must not be null. Use
-	 *            {@link org.eclipse.jgit.lib.NullProgressMonitor} if progress
-	 *            updates are not interesting or necessary.
-	 * @param toFetch
-	 *            specification of refs to fetch locally. May be null or the
-	 *            empty collection to use the specifications from the
-	 *            RemoteConfig. May contain regular and negative
-	 *            {@link RefSpec}s. Source for each regular RefSpec can't
-	 *            be null.
-	 * @param branch
-	 *            the initial branch to check out when cloning the repository.
-	 *            Can be specified as ref name (<code>refs/heads/master</code>),
-	 *            branch name (<code>master</code>) or tag name
-	 *            (<code>v1.2.3</code>). The default is to use the branch
-	 *            pointed to by the cloned repository's HEAD and can be
-	 *            requested by passing {@code null} or <code>HEAD</code>.
-	 * @return information describing the tracking refs updated.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             this transport implementation does not support fetching
-	 *             objects.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the remote connection could not be established or object
-	 *             copying (if necessary) failed or update specification was
-	 *             incorrect.
-	 * @since 5.11
-	 */
+	/// <summary>Fetch objects and refs from the remote repository to the local one.</summary>
+	/// <param name="monitor">
+	/// progress monitor to inform the user about our processing
+	///            activity. Must not be null. Use
+	///            <see cref="NullProgressMonitor"/> if progress
+	///            updates are not interesting or necessary.
+	/// </param>
+	/// <param name="toFetch">
+	/// specification of refs to fetch locally. May be null or the
+	///            empty collection to use the specifications from the
+	///            RemoteConfig. May contain regular and negative
+	///            <see cref="RefSpec"/>s. Source for each regular RefSpec can't
+	///            be null.
+	/// </param>
+	/// <param name="branch">
+	/// the initial branch to check out when cloning the repository.
+	///            Can be specified as ref name (<c>refs/heads/master</c>),
+	///            branch name (<c>master</c>) or tag name
+	///            (<c>v1.2.3</c>). The default is to use the branch
+	///            pointed to by the cloned repository's HEAD and can be
+	///            requested by passing <c>null</c> or <c>HEAD</c>.
+	/// </param>
+	/// <returns>information describing the tracking refs updated.</returns>
+	/// <exception cref="NotSupportedException">
+	/// this transport implementation does not support fetching
+	///             objects.
+	/// </exception>
+	/// <exception cref="TransportException">
+	/// the remote connection could not be established or object
+	///             copying (if necessary) failed or update specification was
+	///             incorrect.
+	/// </exception>
+	/// <remarks>
+	/// This is a utility function providing standard fetch behavior. Local
+	/// tracking refs associated with the remote repository are automatically
+	/// updated if this transport was created from a
+	/// <see cref="RemoteConfig"/> with fetch RefSpecs
+	/// defined.
+	/// </remarks>
 	public virtual FetchResult Fetch(ProgressMonitor monitor, Collection<RefSpec> toFetch, string branch) {
 		if (toFetch == null || toFetch.IsEmpty()) {
 			// If the caller did not ask for anything use the defaults.
@@ -1424,49 +1170,52 @@ public abstract class Transport : AutoCloseable {
 		return result;
 	}
 
-	/*
-	 * Push objects and refs from the local repository to the remote one.
-	 * <p>
-	 * This is a utility function providing standard push behavior. It updates
-	 * remote refs and send there necessary objects according to remote ref
-	 * update specification. After successful remote ref update, associated
-	 * locally stored tracking branch is updated if set up accordingly. Detailed
-	 * operation result is provided after execution.
-	 * <p>
-	 * For setting up remote ref update specification from ref spec, see helper
-	 * method {@link #findRemoteRefUpdatesFor(Collection)}, predefined refspecs
-	 * ({@link #REFSPEC_TAGS}, {@link #REFSPEC_PUSH_ALL}) or consider using
-	 * directly {@link org.eclipse.jgit.transport.RemoteRefUpdate} for more
-	 * possibilities.
-	 * <p>
-	 * When {@link #isDryRun()} is true, result of this operation is just
-	 * estimation of real operation result, no real action is performed.
-	 *
-	 * @see RemoteRefUpdate
-	 * @param monitor
-	 *            progress monitor to inform the user about our processing
-	 *            activity. Must not be null. Use
-	 *            {@link org.eclipse.jgit.lib.NullProgressMonitor} if progress
-	 *            updates are not interesting or necessary.
-	 * @param toPush
-	 *            specification of refs to push. May be null or the empty
-	 *            collection to use the specifications from the RemoteConfig
-	 *            converted by {@link #findRemoteRefUpdatesFor(Collection)}. No
-	 *            more than 1 RemoteRefUpdate with the same remoteName is
-	 *            allowed. These objects are modified during this call.
-	 * @param out
-	 *            output stream to write messages to
-	 * @return information about results of remote refs updates, tracking refs
-	 *         updates and refs advertised by remote repository.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             this transport implementation does not support pushing
-	 *             objects.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the remote connection could not be established or object
-	 *             copying (if necessary) failed at I/O or protocol level or
-	 *             update specification was incorrect.
-	 * @since 3.0
-	 */
+	/// <summary>Push objects and refs from the local repository to the remote one.</summary>
+	/// <seealso cref="RemoteRefUpdate"/>
+	/// <param name="monitor">
+	/// progress monitor to inform the user about our processing
+	///            activity. Must not be null. Use
+	///            <see cref="NullProgressMonitor"/> if progress
+	///            updates are not interesting or necessary.
+	/// </param>
+	/// <param name="toPush">
+	/// specification of refs to push. May be null or the empty
+	///            collection to use the specifications from the RemoteConfig
+	///            converted by <see cref="Transport.FindRemoteRefUpdatesFor"/>. No
+	///            more than 1 RemoteRefUpdate with the same remoteName is
+	///            allowed. These objects are modified during this call.
+	/// </param>
+	/// <param name="out">output stream to write messages to</param>
+	/// <returns>
+	/// information about results of remote refs updates, tracking refs
+	///         updates and refs advertised by remote repository.
+	/// </returns>
+	/// <exception cref="NotSupportedException">
+	/// this transport implementation does not support pushing
+	///             objects.
+	/// </exception>
+	/// <exception cref="TransportException">
+	/// the remote connection could not be established or object
+	///             copying (if necessary) failed at I/O or protocol level or
+	///             update specification was incorrect.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// This is a utility function providing standard push behavior. It updates
+	/// remote refs and send there necessary objects according to remote ref
+	/// update specification. After successful remote ref update, associated
+	/// locally stored tracking branch is updated if set up accordingly. Detailed
+	/// operation result is provided after execution.
+	/// </para><para>
+	/// For setting up remote ref update specification from ref spec, see helper
+	/// method <see cref="Transport.FindRemoteRefUpdatesFor"/>, predefined refspecs
+	/// (<see cref="Transport.REFSPEC_TAGS"/>, <see cref="Transport.REFSPEC_PUSH_ALL"/>) or consider using
+	/// directly <see cref="RemoteRefUpdate"/> for more
+	/// possibilities.
+	/// </para><para>
+	/// When <see cref="Transport.IsDryRun"/> is true, result of this operation is just
+	/// estimation of real operation result, no real action is performed.</para>
+	/// </remarks>
 	public virtual PushResult Push(ProgressMonitor monitor, Collection<RemoteRefUpdate> toPush, OutputStream @out) {
 		if (toPush == null || toPush.IsEmpty()) {
 			// If the caller did not ask for anything use the defaults.
@@ -1492,175 +1241,168 @@ public abstract class Transport : AutoCloseable {
 		return pushProcess.Execute(monitor);
 	}
 
-	/*
-	 * Push objects and refs from the local repository to the remote one.
-	 * <p>
-	 * This is a utility function providing standard push behavior. It updates
-	 * remote refs and sends necessary objects according to remote ref update
-	 * specification. After successful remote ref update, associated locally
-	 * stored tracking branch is updated if set up accordingly. Detailed
-	 * operation result is provided after execution.
-	 * <p>
-	 * For setting up remote ref update specification from ref spec, see helper
-	 * method {@link #findRemoteRefUpdatesFor(Collection)}, predefined refspecs
-	 * ({@link #REFSPEC_TAGS}, {@link #REFSPEC_PUSH_ALL}) or consider using
-	 * directly {@link org.eclipse.jgit.transport.RemoteRefUpdate} for more
-	 * possibilities.
-	 * <p>
-	 * When {@link #isDryRun()} is true, result of this operation is just
-	 * estimation of real operation result, no real action is performed.
-	 *
-	 * @see RemoteRefUpdate
-	 * @param monitor
-	 *            progress monitor to inform the user about our processing
-	 *            activity. Must not be null. Use
-	 *            {@link org.eclipse.jgit.lib.NullProgressMonitor} if progress
-	 *            updates are not interesting or necessary.
-	 * @param toPush
-	 *            specification of refs to push. May be null or the empty
-	 *            collection to use the specifications from the RemoteConfig
-	 *            converted by {@link #findRemoteRefUpdatesFor(Collection)}. No
-	 *            more than 1 RemoteRefUpdate with the same remoteName is
-	 *            allowed. These objects are modified during this call.
-	 * @return information about results of remote refs updates, tracking refs
-	 *         updates and refs advertised by remote repository.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             this transport implementation does not support pushing
-	 *             objects.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the remote connection could not be established or object
-	 *             copying (if necessary) failed at I/O or protocol level or
-	 *             update specification was incorrect.
-	 */
+	/// <summary>Push objects and refs from the local repository to the remote one.</summary>
+	/// <seealso cref="RemoteRefUpdate"/>
+	/// <param name="monitor">
+	/// progress monitor to inform the user about our processing
+	///            activity. Must not be null. Use
+	///            <see cref="NullProgressMonitor"/> if progress
+	///            updates are not interesting or necessary.
+	/// </param>
+	/// <param name="toPush">
+	/// specification of refs to push. May be null or the empty
+	///            collection to use the specifications from the RemoteConfig
+	///            converted by <see cref="Transport.FindRemoteRefUpdatesFor"/>. No
+	///            more than 1 RemoteRefUpdate with the same remoteName is
+	///            allowed. These objects are modified during this call.
+	/// </param>
+	/// <returns>
+	/// information about results of remote refs updates, tracking refs
+	///         updates and refs advertised by remote repository.
+	/// </returns>
+	/// <exception cref="NotSupportedException">
+	/// this transport implementation does not support pushing
+	///             objects.
+	/// </exception>
+	/// <exception cref="TransportException">
+	/// the remote connection could not be established or object
+	///             copying (if necessary) failed at I/O or protocol level or
+	///             update specification was incorrect.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// This is a utility function providing standard push behavior. It updates
+	/// remote refs and sends necessary objects according to remote ref update
+	/// specification. After successful remote ref update, associated locally
+	/// stored tracking branch is updated if set up accordingly. Detailed
+	/// operation result is provided after execution.
+	/// </para><para>
+	/// For setting up remote ref update specification from ref spec, see helper
+	/// method <see cref="Transport.FindRemoteRefUpdatesFor"/>, predefined refspecs
+	/// (<see cref="Transport.REFSPEC_TAGS"/>, <see cref="Transport.REFSPEC_PUSH_ALL"/>) or consider using
+	/// directly <see cref="RemoteRefUpdate"/> for more
+	/// possibilities.
+	/// </para><para>
+	/// When <see cref="Transport.IsDryRun"/> is true, result of this operation is just
+	/// estimation of real operation result, no real action is performed.</para>
+	/// </remarks>
 	public virtual PushResult Push(ProgressMonitor monitor, Collection<RemoteRefUpdate> toPush) {
 		return Push(monitor, toPush, null);
 	}
 
-	/*
-	 * Convert push remote refs update specification from
-	 * {@link org.eclipse.jgit.transport.RefSpec} form to
-	 * {@link org.eclipse.jgit.transport.RemoteRefUpdate}. Conversion expands
-	 * wildcards by matching source part to local refs. expectedOldObjectId in
-	 * RemoteRefUpdate is always set as null. Tracking branch is configured if
-	 * RefSpec destination matches source of any fetch ref spec for this
-	 * transport remote configuration.
-	 * <p>
-	 * Conversion is performed for context of this transport (database, fetch
-	 * specifications).
-	 *
-	 * @param specs
-	 *            collection of RefSpec to convert.
-	 * @return collection of set up
-	 *         {@link org.eclipse.jgit.transport.RemoteRefUpdate}.
-	 * @throws java.io.IOException
-	 *             when problem occurred during conversion or specification set
-	 *             up: most probably, missing objects or refs.
-	 */
+	/// <summary>
+	/// Convert push remote refs update specification from
+	/// <see cref="RefSpec"/> form to
+	/// <see cref="RemoteRefUpdate"/>. Conversion expands
+	/// wildcards by matching source part to local refs. expectedOldObjectId in
+	/// RemoteRefUpdate is always set as null. Tracking branch is configured if
+	/// RefSpec destination matches source of any fetch ref spec for this
+	/// transport remote configuration.
+	/// </summary>
+	/// <param name="specs">collection of RefSpec to convert.</param>
+	/// <returns>
+	/// collection of set up
+	///         <see cref="RemoteRefUpdate"/>.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// when problem occurred during conversion or specification set
+	///             up: most probably, missing objects or refs.
+	/// </exception>
+	/// <remarks>
+	/// Conversion is performed for context of this transport (database, fetch
+	/// specifications).
+	/// </remarks>
 	public virtual Collection<RemoteRefUpdate> FindRemoteRefUpdatesFor(Collection<RefSpec> specs) {
 		return FindRemoteRefUpdatesFor(local, specs, Collections.EmptyMap<string, RefLeaseSpec>(), fetch);
 	}
 
-	/*
-	 * Convert push remote refs update specification from
-	 * {@link org.eclipse.jgit.transport.RefSpec} form to
-	 * {@link org.eclipse.jgit.transport.RemoteRefUpdate}. Conversion expands
-	 * wildcards by matching source part to local refs. expectedOldObjectId in
-	 * RemoteRefUpdate is set according to leases. Tracking branch is configured
-	 * if RefSpec destination matches source of any fetch ref spec for this
-	 * transport remote configuration.
-	 * <p>
-	 * Conversion is performed for context of this transport (database, fetch
-	 * specifications).
-	 *
-	 * @param specs
-	 *            collection of RefSpec to convert.
-	 * @param leases
-	 *            map from ref to lease (containing expected old object id)
-	 * @return collection of set up
-	 *         {@link org.eclipse.jgit.transport.RemoteRefUpdate}.
-	 * @throws java.io.IOException
-	 *             when problem occurred during conversion or specification set
-	 *             up: most probably, missing objects or refs.
-	 * @since 4.7
-	 */
+	/// <summary>
+	/// Convert push remote refs update specification from
+	/// <see cref="RefSpec"/> form to
+	/// <see cref="RemoteRefUpdate"/>. Conversion expands
+	/// wildcards by matching source part to local refs. expectedOldObjectId in
+	/// RemoteRefUpdate is set according to leases. Tracking branch is configured
+	/// if RefSpec destination matches source of any fetch ref spec for this
+	/// transport remote configuration.
+	/// </summary>
+	/// <param name="specs">collection of RefSpec to convert.</param>
+	/// <param name="leases">map from ref to lease (containing expected old object id)</param>
+	/// <returns>
+	/// collection of set up
+	///         <see cref="RemoteRefUpdate"/>.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// when problem occurred during conversion or specification set
+	///             up: most probably, missing objects or refs.
+	/// </exception>
+	/// <remarks>
+	/// Conversion is performed for context of this transport (database, fetch
+	/// specifications).
+	/// </remarks>
 	public virtual Collection<RemoteRefUpdate> FindRemoteRefUpdatesFor(Collection<RefSpec> specs, Map<string, RefLeaseSpec> leases) {
 		return FindRemoteRefUpdatesFor(local, specs, leases, fetch);
 	}
 
-	/*
-	 * Begins a new connection for fetching from the remote repository.
-	 * <p>
-	 * If the transport has no local repository, the fetch connection can only
-	 * be used for reading remote refs.
-	 *
-	 * @return a fresh connection to fetch from the remote repository.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             the implementation does not support fetching.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the remote connection could not be established.
-	 */
+	/// <summary>Begins a new connection for fetching from the remote repository.</summary>
+	/// <returns>a fresh connection to fetch from the remote repository.</returns>
+	/// <exception cref="NotSupportedException">the implementation does not support fetching.</exception>
+	/// <exception cref="TransportException">the remote connection could not be established.</exception>
+	/// <remarks>
+	/// If the transport has no local repository, the fetch connection can only
+	/// be used for reading remote refs.
+	/// </remarks>
 	public abstract FetchConnection OpenFetch();
 
-	/*
-	 * Begins a new connection for fetching from the remote repository.
-	 * <p>
-	 * If the transport has no local repository, the fetch connection can only
-	 * be used for reading remote refs.
-	 * </p>
-	 * <p>
-	 * If the server supports git protocol V2, the {@link RefSpec}s and the
-	 * additional patterns, if any, are used to restrict the server's ref
-	 * advertisement to matching refs only.
-	 * </p>
-	 * <p>
-	 * Transports that want to support git protocol V2 <em>must</em> override
-	 * this; the default implementation ignores its arguments and calls
-	 * {@link #openFetch()}.
-	 * </p>
-	 *
-	 * @param refSpecs
-	 *            that will be fetched via
-	 *            {@link FetchConnection#fetch(ProgressMonitor, Collection, java.util.Set, OutputStream)} later
-	 * @param additionalPatterns
-	 *            that will be set as ref prefixes if the server supports git
-	 *            protocol V2; {@code null} values are ignored
-	 *
-	 * @return a fresh connection to fetch from the remote repository.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             the implementation does not support fetching.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the remote connection could not be established.
-	 * @since 5.11
-	 */
+	/// <summary>Begins a new connection for fetching from the remote repository.</summary>
+	/// <param name="refSpecs">
+	/// that will be fetched via
+	///            <see cref="FetchConnection.Fetch"/> later
+	/// </param>
+	/// <param name="additionalPatterns">
+	/// that will be set as ref prefixes if the server supports git
+	///            protocol V2; <c>null</c> values are ignored
+	/// </param>
+	/// <returns>a fresh connection to fetch from the remote repository.</returns>
+	/// <exception cref="NotSupportedException">the implementation does not support fetching.</exception>
+	/// <exception cref="TransportException">the remote connection could not be established.</exception>
+	/// <remarks>
+	/// <para>
+	/// If the transport has no local repository, the fetch connection can only
+	/// be used for reading remote refs.
+	/// </para>
+	/// <para>
+	/// If the server supports git protocol V2, the <see cref="RefSpec"/>s and the
+	/// additional patterns, if any, are used to restrict the server's ref
+	/// advertisement to matching refs only.
+	/// </para>
+	/// <para>
+	/// Transports that want to support git protocol V2 must override
+	/// this; the default implementation ignores its arguments and calls
+	/// <see cref="Transport.OpenFetch"/>.
+	/// </para>
+	/// </remarks>
 	public virtual FetchConnection OpenFetch(Collection<RefSpec> refSpecs, params string[] additionalPatterns) {
 		return OpenFetch();
 	}
 
-	/*
-	 * Begins a new connection for pushing into the remote repository.
-	 *
-	 * @return a fresh connection to push into the remote repository.
-	 * @throws org.eclipse.jgit.errors.NotSupportedException
-	 *             the implementation does not support pushing.
-	 * @throws org.eclipse.jgit.errors.TransportException
-	 *             the remote connection could not be established
-	 */
+	/// <summary>Begins a new connection for pushing into the remote repository.</summary>
+	/// <returns>a fresh connection to push into the remote repository.</returns>
+	/// <exception cref="NotSupportedException">the implementation does not support pushing.</exception>
+	/// <exception cref="TransportException">the remote connection could not be established</exception>
 	public abstract PushConnection OpenPush();
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Close any resources used by this transport.
-	 * <p>
-	 * If the remote repository is contacted by a network socket this method
-	 * must close that network socket, disconnecting the two peers. If the
-	 * remote repository is actually local (same system) this method must close
-	 * any open file handles used to read the "remote" repository.
-	 * <p>
-	 * {@code AutoClosable.close()} declares that it throws {@link Exception}.
-	 * Implementers shouldn't throw checked exceptions. This override narrows
-	 * the signature to prevent them from doing so.
-	 */
+	/// <summary>Close any resources used by this transport.</summary>
+	/// <remarks>
+	/// <para>
+	/// If the remote repository is contacted by a network socket this method
+	/// must close that network socket, disconnecting the two peers. If the
+	/// remote repository is actually local (same system) this method must close
+	/// any open file handles used to read the "remote" repository.
+	/// </para><para>
+	/// <c>AutoClosable.close()</c> declares that it throws <see cref="System.Exception"/>.
+	/// Implementers shouldn't throw checked exceptions. This override narrows
+	/// the signature to prevent them from doing so.</para>
+	/// </remarks>
 	public abstract void Close();
 
 	static Transport() {

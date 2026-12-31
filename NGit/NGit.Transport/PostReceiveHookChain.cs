@@ -11,24 +11,19 @@ namespace NGit.Transport;
 
 using Sharpen;
 
-/*
- * {@link org.eclipse.jgit.transport.PostReceiveHook} that delegates to a list
- * of other hooks.
- * <p>
- * Hooks are run in the order passed to the constructor.
- */
+/// <summary>
+/// <see cref="PostReceiveHook"/> that delegates to a list
+/// of other hooks.
+/// </summary>
+/// <remarks>Hooks are run in the order passed to the constructor.</remarks>
 public class PostReceiveHookChain : PostReceiveHook {
 	private readonly PostReceiveHook[] hooks;
 
 	private readonly int count;
 
-	/*
-	 * Create a new hook chaining the given hooks together.
-	 *
-	 * @param hooks
-	 *            hooks to execute, in order.
-	 * @return a new hook chain of the given hooks.
-	 */
+	/// <summary>Create a new hook chaining the given hooks together.</summary>
+	/// <param name="hooks">hooks to execute, in order.</param>
+	/// <returns>a new hook chain of the given hooks.</returns>
 	public static PostReceiveHook NewChain<T0_>(List<T0_> hooks) where T0_ : class, PostReceiveHook {
 		PostReceiveHook[] newHooks = new PostReceiveHook[hooks.Size()];
 		int i = 0;

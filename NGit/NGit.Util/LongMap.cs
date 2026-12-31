@@ -11,48 +11,33 @@ namespace NGit.Util;
 
 using Sharpen;
 
-/*
- * Simple Map&lt;long, Object&gt;.
- *
- * @param <V>
- *            type of the value instance.
- * @since 4.9
- */
+/// <summary>Simple Map&lt;long, Object&gt;.</summary>
+/// <typeparam name="V">type of the value instance.</typeparam>
 public class LongMap<V> {
 	internal LongMap.Node<V>[] table;
 
-	/* Number of entries currently in the map. */
+	/// <summary>Number of entries currently in the map.</summary>
 	internal int size;
 
-	/* Next {@link #size} to trigger a {@link #grow()}. */
+	/// <summary>Next <c>size</c> to trigger a <c>grow()</c>.</summary>
 	internal int growAt;
 
-	/*
-	 * Initialize an empty LongMap.
-	 */
+	/// <summary>Initialize an empty LongMap.</summary>
 	public LongMap() {
 		table = LongMap.CreateArray<V>(64);
 		growAt = (int)(table.Length * LongMap.LOAD_FACTOR);
 	}
 
-	/*
-	 * Whether {@code key} is present in the map.
-	 *
-	 * @param key
-	 *            the key to find.
-	 * @return {@code true} if {@code key} is present in the map.
-	 */
+	/// <summary>Whether <c>key</c> is present in the map.</summary>
+	/// <param name="key">the key to find.</param>
+	/// <returns><c>true</c> if <c>key</c> is present in the map.</returns>
 	public virtual bool ContainsKey(long key) {
 		return Get(key) != null;
 	}
 
-	/*
-	 * Get value for this {@code key}
-	 *
-	 * @param key
-	 *            the key to find.
-	 * @return stored value for this key, or {@code null}.
-	 */
+	/// <summary>Get value for this <c>key</c></summary>
+	/// <param name="key">the key to find.</param>
+	/// <returns>stored value for this key, or <c>null</c>.</returns>
 	public virtual V Get(long key) {
 		for (LongMap.Node<V> n = table[Index(key)]; n != null; n = n.next) {
 			if (n.key == key) {
@@ -62,13 +47,9 @@ public class LongMap<V> {
 		return default;
 	}
 
-	/*
-	 * Remove an entry from the map
-	 *
-	 * @param key
-	 *            key to remove from the map.
-	 * @return old value of the key, or {@code null}.
-	 */
+	/// <summary>Remove an entry from the map</summary>
+	/// <param name="key">key to remove from the map.</param>
+	/// <returns>old value of the key, or <c>null</c>.</returns>
 	public virtual V Remove(long key) {
 		LongMap.Node<V> n = table[Index(key)];
 		LongMap.Node<V> prior = null;
@@ -89,15 +70,10 @@ public class LongMap<V> {
 		return default;
 	}
 
-	/*
-	 * Put a new entry into the map
-	 *
-	 * @param key
-	 *            key to store {@code value} under.
-	 * @param value
-	 *            new value.
-	 * @return prior value, or null.
-	 */
+	/// <summary>Put a new entry into the map</summary>
+	/// <param name="key">key to store <c>value</c> under.</param>
+	/// <param name="value">new value.</param>
+	/// <returns>prior value, or null.</returns>
 	public virtual V Put(long key, V value) {
 		for (LongMap.Node<V> n = table[Index(key)]; n != null; n = n.next) {
 			if (n.key == key) {

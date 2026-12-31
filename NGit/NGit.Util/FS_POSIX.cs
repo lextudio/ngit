@@ -17,11 +17,7 @@ using JGitText = NGit.Internal.JGitText;
 using Repository = NGit.Repository;
 using StoredConfig = NGit.StoredConfig;
 
-/*
- * Base FS for POSIX based systems
- *
- * @since 3.0
- */
+/// <summary>Base FS for POSIX based systems</summary>
 public class FS_POSIX : FS {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(FS_POSIX));
 
@@ -54,36 +50,25 @@ public class FS_POSIX : FS {
 		}
 	}
 
-	/*
-	 * Default constructor.
-	 */
+	/// <summary>Default constructor.</summary>
 	protected internal FS_POSIX() {
 	}
 
-	/*
-	 * Constructor
-	 *
-	 * @param src
-	 *            FS to copy some settings from
-	 */
+	/// <summary>Constructor</summary>
+	/// <param name="src">FS to copy some settings from</param>
 	protected internal FS_POSIX(FS src) : base(src) {
 		if (src is FS_POSIX) {
 			umask = ((FS_POSIX)src).umask;
 		}
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override FS NewInstance() {
 		return new FS_POSIX(this);
 	}
 
-	/*
-	 * Set the umask, overriding any value observed from the shell.
-	 *
-	 * @param umask
-	 *            mask to apply when creating files.
-	 * @since 4.0
-	 */
+	/// <summary>Set the umask, overriding any value observed from the shell.</summary>
+	/// <param name="umask">mask to apply when creating files.</param>
 	public virtual void SetUmask(int umask) {
 		this.umask = umask;
 	}
@@ -97,7 +82,7 @@ public class FS_POSIX : FS {
 		return u;
 	}
 
-	/* @return mask returned from running {@code umask} command in shell. */
+	/// <returns>mask returned from running <c>umask</c> command in shell.</returns>
 	private static int ReadUmask() {
 		try {
 			Process p = Runtime.GetRuntime().Exec(new string[] { "sh", "-c", "umask" }, null, null);
@@ -118,7 +103,7 @@ public class FS_POSIX : FS {
 		}
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	protected internal override File DiscoverGitExe() {
 		string path = SystemReader.GetInstance().Getenv("PATH");
 		//$NON-NLS-1$
@@ -167,15 +152,15 @@ public class FS_POSIX : FS {
 		return gitExe;
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override bool IsCaseSensitive => !SystemReader.GetInstance().IsMacOS;
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override bool SupportsExecute() {
 		return true;
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override bool CanExecute(File f) {
 		if (!IsFile(f)) {
 			return false;
@@ -190,7 +175,7 @@ public class FS_POSIX : FS {
 		}
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override bool SetExecute(File f, bool canExecute) {
 		if (!IsFile(f)) {
 			return false;
@@ -231,7 +216,7 @@ public class FS_POSIX : FS {
 		}
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override ProcessBuilder RunInShell(string cmd, string[] args) {
 		global::Sharpen.List<string> argv = new ArrayList<string>(5 + args.Length);
 		argv.Add("sh");
@@ -256,37 +241,37 @@ public class FS_POSIX : FS {
 		return QuotedString.BOURNE.Quote(cmd);
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override ProcessResult RunHookIfPresent(Repository repository, string hookName, string[] args, OutputStream outRedirect, OutputStream errRedirect, string stdinArgs) {
 		return InternalRunHookIfPresent(repository, hookName, args, outRedirect, errRedirect, stdinArgs);
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override bool RetryFailedLockFileCommit() {
 		return false;
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override void SetHidden(File path, bool hidden) {
 		// no action on POSIX
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override FS.Attributes GetAttributes(File path) {
 		return FileUtils.GetFileAttributesPosix(this, path);
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override File Normalize(File file) {
 		return FileUtils.Normalize(file);
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override string Normalize(string name) {
 		return FileUtils.Normalize(name);
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public override bool SupportsAtomicCreateNewFile() {
 		if (supportsAtomicFileCreation == FS_POSIX.AtomicFileCreation.UNDEFINED) {
 			try {
@@ -311,32 +296,27 @@ public class FS_POSIX : FS {
 		return supportsAtomicFileCreation == FS_POSIX.AtomicFileCreation.SUPPORTED;
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * An implementation of the File#createNewFile() semantics which can create
-	 * a unique file atomically also on NFS. If the config option
-	 * {@code core.supportsAtomicCreateNewFile = true} (which is the default)
-	 * then simply Files#createFile() is called.
-	 *
-	 * But if {@code core.supportsAtomicCreateNewFile = false} then after
-	 * successful creation of the lock file a hard link to that lock file is
-	 * created and the attribute nlink of the lock file is checked to be 2. If
-	 * multiple clients manage to create the same lock file nlink would be
-	 * greater than 2 showing the error. The hard link needs to be retained
-	 * until the corresponding file is no longer needed in order to prevent that
-	 * another process can create the same file concurrently using another NFS
-	 * client which might not yet see the file due to caching.
-	 *
-	 * @see "https://www.time-travellers.org/shane/papers/NFS_considered_harmful.html"
-	 * @param file
-	 *            the unique file to be created atomically
-	 * @return LockToken this lock token must be held until the file is no
-	 *         longer needed
-	 * @throws IOException
-	 *             if an IO error occurred
-	 * @since 5.0
-	 */
+	/// <summary>
+	/// An implementation of the File#createNewFile() semantics which can create
+	/// a unique file atomically also on NFS. If the config option
+	/// <c>core.supportsAtomicCreateNewFile = true</c> (which is the default)
+	/// then simply Files#createFile() is called.
+	///
+	/// But if <c>core.supportsAtomicCreateNewFile = false</c> then after
+	/// successful creation of the lock file a hard link to that lock file is
+	/// created and the attribute nlink of the lock file is checked to be 2. If
+	/// multiple clients manage to create the same lock file nlink would be
+	/// greater than 2 showing the error. The hard link needs to be retained
+	/// until the corresponding file is no longer needed in order to prevent that
+	/// another process can create the same file concurrently using another NFS
+	/// client which might not yet see the file due to caching.
+	/// </summary>
+	/// <param name="file">the unique file to be created atomically</param>
+	/// <returns>
+	/// LockToken this lock token must be held until the file is no
+	///         longer needed
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public override FS.LockToken CreateNewFileAtomic(File file) {
 		Path path;
 		try {

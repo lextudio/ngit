@@ -23,17 +23,17 @@ using StreamCopyThread = NGit.Util.Io.StreamCopyThread;
 using SystemReader = NGit.Util.SystemReader;
 using TransportException = NGit.Errors.TransportException;
 
-/*
- * Transport through an SSH tunnel.
- * <p>
- * The SSH transport requires the remote side to have Git installed, as the
- * transport logs into the remote system and executes a Git helper program on
- * the remote side to read (or write) the remote repository's files.
- * <p>
- * This transport does not support direct SCP style of copying files, as it
- * assumes there are Git specific smarts on the remote side to perform object
- * enumeration, save file modification and hook execution.
- */
+/// <summary>Transport through an SSH tunnel.</summary>
+/// <remarks>
+/// <para>
+/// The SSH transport requires the remote side to have Git installed, as the
+/// transport logs into the remote system and executes a Git helper program on
+/// the remote side to read (or write) the remote repository's files.
+/// </para><para>
+/// This transport does not support direct SCP style of copying files, as it
+/// assumes there are Git specific smarts on the remote side to perform object
+/// enumeration, save file modification and hook execution.</para>
+/// </remarks>
 public class TransportGitSsh : SshTransport, PackTransport {
 	private const string EXT = "ext";
 

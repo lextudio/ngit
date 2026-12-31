@@ -11,43 +11,32 @@ namespace NGit.Attributes;
 
 using Sharpen;
 
-/*
- * Represents a bundle of attributes inherited from a base directory.
- *
- * This class is not thread safe, it maintains state about the last match.
- *
- * @since 3.7
- */
+/// <summary>
+/// Represents a bundle of attributes inherited from a base directory.
+///
+/// This class is not thread safe, it maintains state about the last match.
+/// </summary>
 public class AttributesNode {
-	/* The rules that have been parsed into this node. */
+	/// <summary>The rules that have been parsed into this node.</summary>
 	private readonly List<AttributesRule> rules;
 
-	/*
-	 * Create an empty ignore node with no rules.
-	 */
+	/// <summary>Create an empty ignore node with no rules.</summary>
 	public AttributesNode() {
 		rules = new ArrayList<AttributesRule>();
 	}
 
-	/*
-	 * Create an ignore node with given rules.
-	 *
-	 * @param rules
-	 *            list of rules.
-	 */
+	/// <summary>Create an ignore node with given rules.</summary>
+	/// <param name="rules">list of rules.</param>
 	public AttributesNode(List<AttributesRule> rules) {
 		this.rules = rules;
 	}
 
-	/*
-	 * Parse files according to gitattribute standards.
-	 *
-	 * @param in
-	 *            input stream holding the standard ignore format. The caller is
-	 *            responsible for closing the stream.
-	 * @throws java.io.IOException
-	 *             Error thrown when reading an ignore file.
-	 */
+	/// <summary>Parse files according to gitattribute standards.</summary>
+	/// <param name="in">
+	/// input stream holding the standard ignore format. The caller is
+	///            responsible for closing the stream.
+	/// </param>
+	/// <exception cref="System.IO.IOException">Error thrown when reading an ignore file.</exception>
 	public virtual void Parse(InputStream @in) {
 		BufferedReader br = AsReader(@in);
 		string txt;
@@ -78,10 +67,7 @@ public class AttributesNode {
 		return new BufferedReader(new InputStreamReader(@in, StandardCharsets.UTF_8));
 	}
 
-	/*
-	 * Getter for the field <code>rules</code>.
-	 *
-	 * @return list of all ignore rules held by this node
-	 */
+	/// <summary>Getter for the field <c>rules</c>.</summary>
+	/// <value>list of all ignore rules held by this node</value>
 	public virtual List<AttributesRule> Rules => Collections.UnmodifiableList<AttributesRule>(rules);
 }

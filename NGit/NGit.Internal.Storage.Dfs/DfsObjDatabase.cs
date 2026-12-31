@@ -24,11 +24,11 @@ using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using PackIndexWriter = NGit.Internal.Storage.Pack.PackIndexWriter;
 using PackIndexWriterLambda = NGit.Internal.Storage.Pack.PackIndexWriterLambda;
 
-/*
- * Manages objects stored in
- * {@link org.eclipse.jgit.internal.storage.dfs.DfsPackFile} on a storage
- * system.
- */
+/// <summary>
+/// Manages objects stored in
+/// <see cref="DfsPackFile"/> on a storage
+/// system.
+/// </summary>
 public abstract class DfsObjDatabase : ObjectDatabase {
 	internal sealed class PackList_1 : DfsObjDatabase.PackList {
 		internal PackList_1(DfsPackFile[] base0_, DfsReftable[] base1_) : base(base0_, base1_) {
@@ -41,69 +41,61 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 
 	private static readonly DfsObjDatabase.PackList NO_PACKS = new PackList_1(new DfsPackFile[0], new DfsReftable[0]);
 
-	/*
-	 * Sources for a pack file.
-	 * <p>
-	 * <strong>Note:</strong> When sorting packs by source, do not use the default
-	 * comparator based on {@link Enum#compareTo}. Prefer {@link
-	 * #DEFAULT_COMPARATOR} or your own {@link ComparatorBuilder}.
-	 */
+	/// <summary>Sources for a pack file.</summary>
+	/// <remarks>
+	/// Note: When sorting packs by source, do not use the default
+	/// comparator based on <c>Enum.compareTo</c>. Prefer <see cref="DfsObjDatabase.PackSource.DEFAULT_COMPARATOR"/> or your own <see cref="DfsObjDatabase.PackSource.ComparatorBuilder"/>.
+	/// </remarks>
 	public class PackSource : Sharpen.Enum {
-		/* The pack is created by ObjectInserter due to local activity. */
+		/// <summary>The pack is created by ObjectInserter due to local activity.</summary>
 		public static readonly PackSource INSERT = (PackSource)new PackSource().Init("INSERT", 0);
 
-		/*
-		 * The pack is created by PackParser due to a network event.
-		 * <p>
-		 * A received pack can be from either a push into the repository, or a
-		 * fetch into the repository, the direction doesn't matter. A received
-		 * pack was built by the remote Git implementation and may not match the
-		 * storage layout preferred by this version. Received packs are likely
-		 * to be either compacted or garbage collected in the future.
-		 */
+		/// <summary>The pack is created by PackParser due to a network event.</summary>
+		/// <remarks>
+		/// A received pack can be from either a push into the repository, or a
+		/// fetch into the repository, the direction doesn't matter. A received
+		/// pack was built by the remote Git implementation and may not match the
+		/// storage layout preferred by this version. Received packs are likely
+		/// to be either compacted or garbage collected in the future.
+		/// </remarks>
 		public static readonly PackSource RECEIVE = (PackSource)new PackSource().Init("RECEIVE", 1);
 
-		/*
-		 * The pack was created by compacting multiple packs together.
-		 * <p>
-		 * Packs created by compacting multiple packs together aren't nearly as
-		 * efficient as a fully garbage collected repository, but may save disk
-		 * space by reducing redundant copies of base objects.
-		 *
-		 * @see DfsPackCompactor
-		 */
+		/// <summary>The pack was created by compacting multiple packs together.</summary>
+		/// <seealso cref="DfsPackCompactor"/>
+		/// <remarks>
+		/// Packs created by compacting multiple packs together aren't nearly as
+		/// efficient as a fully garbage collected repository, but may save disk
+		/// space by reducing redundant copies of base objects.
+		/// </remarks>
 		public static readonly PackSource COMPACT = (PackSource)new PackSource().Init("COMPACT", 2);
 
-		/*
-		 * Pack was created by Git incremental garbage collection from
-		 * heads/tags.
-		 */
+		/// <summary>
+		/// Pack was created by Git incremental garbage collection from
+		/// heads/tags.
+		/// </summary>
 		public static readonly PackSource GC_PART = (PackSource)new PackSource().Init("GC_PART", 3);
 
-		/*
-		 * Pack was created by Git garbage collection by this implementation.
-		 * <p>
-		 * This source is only used by the {@link DfsGarbageCollector} when it
-		 * builds a pack file by traversing the object graph and copying all
-		 * reachable objects into a new pack stream.
-		 *
-		 * @see DfsGarbageCollector
-		 */
+		/// <summary>Pack was created by Git garbage collection by this implementation.</summary>
+		/// <seealso cref="DfsGarbageCollector"/>
+		/// <remarks>
+		/// This source is only used by the <see cref="DfsGarbageCollector"/> when it
+		/// builds a pack file by traversing the object graph and copying all
+		/// reachable objects into a new pack stream.
+		/// </remarks>
 		public static readonly PackSource GC = (PackSource)new PackSource().Init("GC", 4);
 
-		/* Created from non-heads by incremental garbage collection. */
+		/// <summary>Created from non-heads by incremental garbage collection.</summary>
 		public static readonly PackSource GC_REST_PART = (PackSource)new PackSource().Init("GC_REST_PART", 5);
 
-		/* Created from non-heads by {@link DfsGarbageCollector}. */
+		/// <summary>Created from non-heads by <see cref="DfsGarbageCollector"/>.</summary>
 		public static readonly PackSource GC_REST = (PackSource)new PackSource().Init("GC_REST", 6);
 
-		/*
-		 * Pack was created by Git garbage collection.
-		 * <p>
-		 * This pack contains only unreachable garbage that was found during the
-		 * last GC pass. It is retained in a new pack until it is safe to prune
-		 * these objects from the repository.
-		 */
+		/// <summary>Pack was created by Git garbage collection.</summary>
+		/// <remarks>
+		/// This pack contains only unreachable garbage that was found during the
+		/// last GC pass. It is retained in a new pack until it is safe to prune
+		/// these objects from the repository.
+		/// </remarks>
 		public static readonly PackSource UNREACHABLE_GARBAGE = (PackSource)new PackSource().Init("UNREACHABLE_GARBAGE", 7);
 
 		private static readonly PackSource[] values_ = { INSERT, RECEIVE, COMPACT, GC_PART, GC, GC_REST_PART, GC_REST, UNREACHABLE_GARBAGE };
@@ -116,34 +108,29 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 			return (PackSource)Sharpen.Enum.ValueOf(typeof(PackSource), name);
 		}
 
-		/*
-		 * Default comparator for sources.
-		 * <p>
-		 * Sorts generally newer, smaller types such as {@code INSERT} and {@code
-		 * RECEIVE} earlier; older, larger types such as {@code GC} later; and
-		 * {@code UNREACHABLE_GARBAGE} at the end.
-		 */
+		/// <summary>Default comparator for sources.</summary>
+		/// <remarks>
+		/// Sorts generally newer, smaller types such as <c>INSERT</c> and <c>RECEIVE</c> earlier; older, larger types such as <c>GC</c> later; and
+		/// <c>UNREACHABLE_GARBAGE</c> at the end.
+		/// </remarks>
 		public static readonly Comparator<DfsObjDatabase.PackSource> DEFAULT_COMPARATOR = (new DfsObjDatabase.PackSource.ComparatorBuilder()).Add(INSERT, RECEIVE).Add(COMPACT).Add(GC_PART).Add(GC).Add(GC_REST_PART).Add(GC_REST).Add(UNREACHABLE_GARBAGE).Build();
 
-		/*
-		 * Builder for describing {@link PackSource} ordering where some values are
-		 * explicitly considered equal to others.
-		 */
+		/// <summary>
+		/// Builder for describing <see cref="DfsObjDatabase.PackSource"/> ordering where some values are
+		/// explicitly considered equal to others.
+		/// </summary>
 		public class ComparatorBuilder {
 			internal readonly Map<DfsObjDatabase.PackSource, int?> ranks = new HashMap<DfsObjDatabase.PackSource, int?>();
 
 			internal int counter;
 
-			/*
-			 * Add a collection of sources that should sort as equal.
-			 * <p>
-			 * Sources in the input will sort after sources listed in previous calls
-			 * to this method.
-			 *
-			 * @param sources
-			 *            sources in this equivalence class.
-			 * @return this.
-			 */
+			/// <summary>Add a collection of sources that should sort as equal.</summary>
+			/// <param name="sources">sources in this equivalence class.</param>
+			/// <returns>this.</returns>
+			/// <remarks>
+			/// Sources in the input will sort after sources listed in previous calls
+			/// to this method.
+			/// </remarks>
 			public virtual DfsObjDatabase.PackSource.ComparatorBuilder Add(params DfsObjDatabase.PackSource[] sources) {
 				foreach (DfsObjDatabase.PackSource s in sources) {
 					ranks.Put(s, Integer.ValueOf(counter));
@@ -152,14 +139,12 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 				return this;
 			}
 
-			/*
-			 * Build the comparator.
-			 *
-			 * @return new comparator instance.
-			 * @throws IllegalArgumentException
-			 *             not all {@link PackSource} instances were explicitly assigned
-			 *             an equivalence class.
-			 */
+			/// <summary>Build the comparator.</summary>
+			/// <returns>new comparator instance.</returns>
+			/// <exception cref="System.ArgumentException">
+			/// not all <see cref="DfsObjDatabase.PackSource"/> instances were explicitly assigned
+			///             an equivalence class.
+			/// </exception>
 			public virtual Comparator<DfsObjDatabase.PackSource> Build() {
 				return new DfsObjDatabase.PackSource.PackSourceComparator(ranks);
 			}
@@ -196,14 +181,9 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 
 	private bool useMultipackIndex;
 
-	/*
-	 * Initialize an object database for our repository.
-	 *
-	 * @param repository
-	 *            repository owning this object database.
-	 * @param options
-	 *            how readers should access the object database.
-	 */
+	/// <summary>Initialize an object database for our repository.</summary>
+	/// <param name="repository">repository owning this object database.</param>
+	/// <param name="options">how readers should access the object database.</param>
 	protected internal DfsObjDatabase(DfsRepository repository, DfsReaderOptions options) {
 		this.repository = repository;
 		this.packList = new AtomicReference<DfsObjDatabase.PackList>(NO_PACKS);
@@ -212,24 +192,18 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		this.useMultipackIndex = repository.GetConfig().GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_MULTIPACKINDEX, false);
 	}
 
-	/*
-	 * Get configured reader options, such as read-ahead.
-	 *
-	 * @return configured reader options, such as read-ahead.
-	 */
+	/// <summary>Get configured reader options, such as read-ahead.</summary>
+	/// <value>configured reader options, such as read-ahead.</value>
 	public virtual DfsReaderOptions ReaderOptions => readerOptions;
 
-	/*
-	 * Set the comparator used when searching for objects across packs.
-	 * <p>
-	 * An optimal comparator will find more objects without having to load large
-	 * idx files from storage only to find that they don't contain the object.
-	 * See {@link DfsPackDescription#objectLookupComparator()} for the default
-	 * heuristics.
-	 *
-	 * @param packComparator
-	 *            comparator.
-	 */
+	/// <summary>Set the comparator used when searching for objects across packs.</summary>
+	/// <param name="packComparator">comparator.</param>
+	/// <remarks>
+	/// An optimal comparator will find more objects without having to load large
+	/// idx files from storage only to find that they don't contain the object.
+	/// See <see cref="DfsPackDescription.ObjectLookupComparator"/> for the default
+	/// heuristics.
+	/// </remarks>
 	public virtual void SetPackComparator(Comparator<DfsPackDescription> packComparator) {
 		this.packComparator = packComparator;
 	}
@@ -242,107 +216,84 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		return new DfsInserter(this);
 	}
 
-	/*
-	 * Whether to use multipack indexes in the list of packs
-	 * <p>
-	 * This overrides the value in the core.multiPackIndex config key read at
-	 * construction time.
-	 *
-	 * @param value
-	 *            value to set in the flag
-	 */
+	/// <summary>Whether to use multipack indexes in the list of packs</summary>
+	/// <param name="value">value to set in the flag</param>
+	/// <remarks>
+	/// This overrides the value in the core.multiPackIndex config key read at
+	/// construction time.
+	/// </remarks>
 	public virtual void SetUseMultipackIndex(bool value) {
 		this.useMultipackIndex = value;
 	}
 
-	/*
-	 * Should this object db return multipack indexes
-	 *
-	 * @return current value of the flag
-	 */
+	/// <summary>Should this object db return multipack indexes</summary>
+	/// <returns>current value of the flag</returns>
 	protected internal virtual bool UseMultipackIndex() {
 		return this.useMultipackIndex;
 	}
 
-	/*
-	 * Scan and list all available pack files in the repository.
-	 *
-	 * @return list of available packs. The returned array is shared with the
-	 *         implementation and must not be modified by the caller.
-	 * @throws java.io.IOException
-	 *             the pack list cannot be initialized.
-	 */
+	/// <summary>Scan and list all available pack files in the repository.</summary>
+	/// <value>
+	/// list of available packs. The returned array is shared with the
+	///         implementation and must not be modified by the caller.
+	/// </value>
+	/// <exception cref="System.IO.IOException">the pack list cannot be initialized.</exception>
 	public virtual DfsPackFile[] Packs => GetPackList().packs;
 
-	/*
-	 * Scan and list all available reftable files in the repository.
-	 *
-	 * @return list of available reftables. The returned array is shared with
-	 *         the implementation and must not be modified by the caller.
-	 * @throws java.io.IOException
-	 *             the pack list cannot be initialized.
-	 */
+	/// <summary>Scan and list all available reftable files in the repository.</summary>
+	/// <value>
+	/// list of available reftables. The returned array is shared with
+	///         the implementation and must not be modified by the caller.
+	/// </value>
+	/// <exception cref="System.IO.IOException">the pack list cannot be initialized.</exception>
 	public virtual DfsReftable[] Reftables => GetPackList().reftables;
 
-	/*
-	 * Scan and list all available pack files in the repository.
-	 *
-	 * @return list of available packs, with some additional metadata. The
-	 *         returned array is shared with the implementation and must not be
-	 *         modified by the caller.
-	 * @throws java.io.IOException
-	 *             the pack list cannot be initialized.
-	 */
+	/// <summary>Scan and list all available pack files in the repository.</summary>
+	/// <returns>
+	/// list of available packs, with some additional metadata. The
+	///         returned array is shared with the implementation and must not be
+	///         modified by the caller.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">the pack list cannot be initialized.</exception>
 	public virtual DfsObjDatabase.PackList GetPackList() {
 		return ScanPacks(NO_PACKS);
 	}
 
-	/*
-	 * Get repository owning this object database.
-	 *
-	 * @return repository owning this object database.
-	 */
+	/// <summary>Get repository owning this object database.</summary>
+	/// <value>repository owning this object database.</value>
 	protected internal virtual DfsRepository Repository => repository;
 
-	/*
-	 * List currently known pack files in the repository, without scanning.
-	 *
-	 * @return list of available packs. The returned array is shared with the
-	 *         implementation and must not be modified by the caller.
-	 */
+	/// <summary>List currently known pack files in the repository, without scanning.</summary>
+	/// <value>
+	/// list of available packs. The returned array is shared with the
+	///         implementation and must not be modified by the caller.
+	/// </value>
 	public virtual DfsPackFile[] CurrentPacks => CurrentPackList.packs;
 
-	/*
-	 * List currently known reftable files in the repository, without scanning.
-	 *
-	 * @return list of available reftables. The returned array is shared with
-	 *         the implementation and must not be modified by the caller.
-	 */
+	/// <summary>List currently known reftable files in the repository, without scanning.</summary>
+	/// <value>
+	/// list of available reftables. The returned array is shared with
+	///         the implementation and must not be modified by the caller.
+	/// </value>
 	public virtual DfsReftable[] CurrentReftables => CurrentPackList.reftables;
 
-	/*
-	 * List currently known pack files in the repository, without scanning.
-	 *
-	 * @return list of available packs, with some additional metadata. The
-	 *         returned array is shared with the implementation and must not be
-	 *         modified by the caller.
-	 */
+	/// <summary>List currently known pack files in the repository, without scanning.</summary>
+	/// <value>
+	/// list of available packs, with some additional metadata. The
+	///         returned array is shared with the implementation and must not be
+	///         modified by the caller.
+	/// </value>
 	public virtual DfsObjDatabase.PackList CurrentPackList => packList.Get();
 
-	/*
-	 * Does the requested object exist in this database?
-	 * <p>
-	 * This differs from ObjectDatabase's implementation in that we can selectively
-	 * ignore unreachable (garbage) objects.
-	 *
-	 * @param objectId
-	 *            identity of the object to test for existence of.
-	 * @param avoidUnreachableObjects
-	 *            if true, ignore objects that are unreachable.
-	 * @return true if the specified object is stored in this database.
-	 * @throws java.io.IOException
-	 *             the object store cannot be accessed.
-	 */
+	/// <summary>Does the requested object exist in this database?</summary>
+	/// <param name="objectId">identity of the object to test for existence of.</param>
+	/// <param name="avoidUnreachableObjects">if true, ignore objects that are unreachable.</param>
+	/// <returns>true if the specified object is stored in this database.</returns>
+	/// <exception cref="System.IO.IOException">the object store cannot be accessed.</exception>
+	/// <remarks>
+	/// This differs from ObjectDatabase's implementation in that we can selectively
+	/// ignore unreachable (garbage) objects.
+	/// </remarks>
 	public virtual bool Has(AnyObjectId objectId, bool avoidUnreachableObjects) {
 		using (ObjectReader or = NewReader())
 		{
@@ -351,174 +302,145 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		}
 	}
 
-	/*
-	 * Generate a new unique name for a pack file.
-	 *
-	 * @param source
-	 *            where the pack stream is created.
-	 * @return a unique name for the pack file. Must not collide with any other
-	 *         pack file name in the same DFS.
-	 * @throws java.io.IOException
-	 *             a new unique pack description cannot be generated.
-	 */
+	/// <summary>Generate a new unique name for a pack file.</summary>
+	/// <param name="source">where the pack stream is created.</param>
+	/// <returns>
+	/// a unique name for the pack file. Must not collide with any other
+	///         pack file name in the same DFS.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">a new unique pack description cannot be generated.</exception>
 	protected internal abstract DfsPackDescription NewPack(DfsObjDatabase.PackSource source);
 
-	/*
-	 * Generate a new unique name for a pack file.
-	 *
-	 * <p>
-	 * Default implementation of this method would be equivalent to
-	 * {@code newPack(source).setEstimatedPackSize(estimatedPackSize)}. But the
-	 * clients can override this method to use the given
-	 * {@code estimatedPackSize} value more efficiently in the process of
-	 * creating a new
-	 * {@link org.eclipse.jgit.internal.storage.dfs.DfsPackDescription} object.
-	 *
-	 * @param source
-	 *            where the pack stream is created.
-	 * @param estimatedPackSize
-	 *            the estimated size of the pack.
-	 * @return a unique name for the pack file. Must not collide with any other
-	 *         pack file name in the same DFS.
-	 * @throws java.io.IOException
-	 *             a new unique pack description cannot be generated.
-	 */
+	/// <summary>Generate a new unique name for a pack file.</summary>
+	/// <param name="source">where the pack stream is created.</param>
+	/// <param name="estimatedPackSize">the estimated size of the pack.</param>
+	/// <returns>
+	/// a unique name for the pack file. Must not collide with any other
+	///         pack file name in the same DFS.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">a new unique pack description cannot be generated.</exception>
+	/// <remarks>
+	/// Default implementation of this method would be equivalent to
+	/// <c>newPack(source).setEstimatedPackSize(estimatedPackSize)</c>. But the
+	/// clients can override this method to use the given
+	/// <c>estimatedPackSize</c> value more efficiently in the process of
+	/// creating a new
+	/// <see cref="DfsPackDescription"/> object.
+	/// </remarks>
 	protected internal virtual DfsPackDescription NewPack(DfsObjDatabase.PackSource source, long estimatedPackSize) {
 		DfsPackDescription pack = NewPack(source);
 		pack.SetEstimatedPackSize(estimatedPackSize);
 		return pack;
 	}
 
-	/*
-	 * Commit a pack and index pair that was written to the DFS.
-	 * <p>
-	 * Committing the pack/index pair makes them visible to readers. The JGit
-	 * DFS code always writes the pack, then the index. This allows a simple
-	 * commit process to do nothing if readers always look for both files to
-	 * exist and the DFS performs atomic creation of the file (e.g. stream to a
-	 * temporary file and rename to target on close).
-	 * <p>
-	 * During pack compaction or GC the new pack file may be replacing other
-	 * older files. Implementations should remove those older files (if any) as
-	 * part of the commit of the new file.
-	 * <p>
-	 * This method is a trivial wrapper around
-	 * {@link #commitPackImpl(Collection, Collection)} that calls the
-	 * implementation and fires events.
-	 *
-	 * @param desc
-	 *            description of the new packs.
-	 * @param replaces
-	 *            if not null, list of packs to remove.
-	 * @throws java.io.IOException
-	 *             the packs cannot be committed. On failure a rollback must
-	 *             also be attempted by the caller.
-	 */
+	/// <summary>Commit a pack and index pair that was written to the DFS.</summary>
+	/// <param name="desc">description of the new packs.</param>
+	/// <param name="replaces">if not null, list of packs to remove.</param>
+	/// <exception cref="System.IO.IOException">
+	/// the packs cannot be committed. On failure a rollback must
+	///             also be attempted by the caller.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// Committing the pack/index pair makes them visible to readers. The JGit
+	/// DFS code always writes the pack, then the index. This allows a simple
+	/// commit process to do nothing if readers always look for both files to
+	/// exist and the DFS performs atomic creation of the file (e.g. stream to a
+	/// temporary file and rename to target on close).
+	/// </para><para>
+	/// During pack compaction or GC the new pack file may be replacing other
+	/// older files. Implementations should remove those older files (if any) as
+	/// part of the commit of the new file.
+	/// </para><para>
+	/// This method is a trivial wrapper around
+	/// <see cref="DfsObjDatabase.CommitPackImpl"/> that calls the
+	/// implementation and fires events.</para>
+	/// </remarks>
 	protected internal virtual void CommitPack(Collection<DfsPackDescription> desc, Collection<DfsPackDescription> replaces) {
 		CommitPackImpl(desc, replaces);
 		Repository.FireEvent<DfsPacksChangedListener>(new DfsPacksChangedEvent());
 	}
 
-	/*
-	 * Implementation of pack commit.
-	 * <p>
-	 * Implementations must take care to clean up midxs that become invalid when
-	 * any of their covered packs is replaced.
-	 *
-	 * @see #commitPack(Collection, Collection)
-	 * @param desc
-	 *            description of the new packs.
-	 * @param replaces
-	 *            if not null, list of packs to remove.
-	 * @throws java.io.IOException
-	 *             the packs cannot be committed.
-	 */
+	/// <summary>Implementation of pack commit.</summary>
+	/// <seealso cref="DfsObjDatabase.CommitPack"/>
+	/// <param name="desc">description of the new packs.</param>
+	/// <param name="replaces">if not null, list of packs to remove.</param>
+	/// <exception cref="System.IO.IOException">the packs cannot be committed.</exception>
+	/// <remarks>
+	/// Implementations must take care to clean up midxs that become invalid when
+	/// any of their covered packs is replaced.
+	/// </remarks>
 	protected internal abstract void CommitPackImpl(Collection<DfsPackDescription> desc, Collection<DfsPackDescription> replaces);
 
-	/*
-	 * Try to rollback a pack creation.
-	 * <p>
-	 * JGit DFS always writes the pack first, then the index. If the pack does
-	 * not yet exist, then neither does the index. A safe DFS implementation
-	 * would try to remove both files to ensure they are really gone.
-	 * <p>
-	 * A rollback does not support failures, as it only occurs when there is
-	 * already a failure in progress. A DFS implementor may wish to log
-	 * warnings/error messages when a rollback fails, but should not send new
-	 * exceptions up the Java callstack.
-	 *
-	 * @param desc
-	 *            pack to delete.
-	 */
+	/// <summary>Try to rollback a pack creation.</summary>
+	/// <param name="desc">pack to delete.</param>
+	/// <remarks>
+	/// <para>
+	/// JGit DFS always writes the pack first, then the index. If the pack does
+	/// not yet exist, then neither does the index. A safe DFS implementation
+	/// would try to remove both files to ensure they are really gone.
+	/// </para><para>
+	/// A rollback does not support failures, as it only occurs when there is
+	/// already a failure in progress. A DFS implementor may wish to log
+	/// warnings/error messages when a rollback fails, but should not send new
+	/// exceptions up the Java callstack.</para>
+	/// </remarks>
 	protected internal abstract void RollbackPack(Collection<DfsPackDescription> desc);
 
-	/*
-	 * List the available pack files.
-	 * <p>
-	 * The returned list must support random access and must be mutable by the
-	 * caller. It is sorted in place using the natural sorting of the returned
-	 * DfsPackDescription objects.
-	 * <p>
-	 * With multipack index enabled, this method returns the descriptions of the
-	 * multipack index(es) (which include descriptions of covered packs) and of
-	 * packs not covered by the midxs. With multipack index disabled, it returns
-	 * only regular packs (the midx is just ignored).
-	 *
-	 * @return available packs. May be empty if there are no packs.
-	 * @throws java.io.IOException
-	 *             the packs cannot be listed and the object database is not
-	 *             functional to the caller.
-	 */
+	/// <summary>List the available pack files.</summary>
+	/// <returns>available packs. May be empty if there are no packs.</returns>
+	/// <exception cref="System.IO.IOException">
+	/// the packs cannot be listed and the object database is not
+	///             functional to the caller.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// The returned list must support random access and must be mutable by the
+	/// caller. It is sorted in place using the natural sorting of the returned
+	/// DfsPackDescription objects.
+	/// </para><para>
+	/// With multipack index enabled, this method returns the descriptions of the
+	/// multipack index(es) (which include descriptions of covered packs) and of
+	/// packs not covered by the midxs. With multipack index disabled, it returns
+	/// only regular packs (the midx is just ignored).</para>
+	/// </remarks>
 	protected internal abstract List<DfsPackDescription> ListPacks();
 
-	/*
-	 * Open a pack, pack index, or other related file for reading.
-	 *
-	 * @param desc
-	 *            description of pack related to the data that will be read.
-	 *            This is an instance previously obtained from
-	 *            {@link #listPacks()}, but not necessarily from the same
-	 *            DfsObjDatabase instance.
-	 * @param ext
-	 *            file extension that will be read i.e "pack" or "idx".
-	 * @return channel to read the file.
-	 * @throws java.io.FileNotFoundException
-	 *             the file does not exist.
-	 * @throws java.io.IOException
-	 *             the file cannot be opened.
-	 */
+	/// <summary>Open a pack, pack index, or other related file for reading.</summary>
+	/// <param name="desc">
+	/// description of pack related to the data that will be read.
+	///            This is an instance previously obtained from
+	///            <see cref="DfsObjDatabase.ListPacks"/>, but not necessarily from the same
+	///            DfsObjDatabase instance.
+	/// </param>
+	/// <param name="ext">file extension that will be read i.e "pack" or "idx".</param>
+	/// <returns>channel to read the file.</returns>
+	/// <exception cref="System.IO.FileNotFoundException">the file does not exist.</exception>
+	/// <exception cref="System.IO.IOException">the file cannot be opened.</exception>
 	protected internal abstract ReadableChannel OpenFile(DfsPackDescription desc, PackExt ext);
 
-	/*
-	 * Open a pack, pack index, or other related file for writing.
-	 *
-	 * @param desc
-	 *            description of pack related to the data that will be written.
-	 *            This is an instance previously obtained from
-	 *            {@link #newPack(PackSource)}.
-	 * @param ext
-	 *            file extension that will be written i.e "pack" or "idx".
-	 * @return channel to write the file.
-	 * @throws java.io.IOException
-	 *             the file cannot be opened.
-	 */
+	/// <summary>Open a pack, pack index, or other related file for writing.</summary>
+	/// <param name="desc">
+	/// description of pack related to the data that will be written.
+	///            This is an instance previously obtained from
+	///            <see cref="DfsObjDatabase.NewPack"/>.
+	/// </param>
+	/// <param name="ext">file extension that will be written i.e "pack" or "idx".</param>
+	/// <returns>channel to write the file.</returns>
+	/// <exception cref="System.IO.IOException">the file cannot be opened.</exception>
 	protected internal abstract DfsOutputStream WriteFile(DfsPackDescription desc, PackExt ext);
 
-	/*
-	 * Add a pack to the in-memory pack list without scanning storage.
-	 * <p>
-	 * Inserts {@code newPack} at the front of this instance's cached pack list
-	 * (initializing the cache via {@link #listPacks()} first if needed, and
-	 * skipping insertion if an entry with the same key is already present)
-	 * without invoking {@link #commitPackImpl(Collection, Collection)}. This
-	 * allows subclasses to make a newly written pack visible to readers on this
-	 * database instance before or without committing it to persistent storage.
-	 *
-	 * @param newPack
-	 *            description of the pack to add.
-	 * @throws java.io.IOException
-	 *             if existing packs must be scanned first and cannot be listed.
-	 */
+	/// <summary>Add a pack to the in-memory pack list without scanning storage.</summary>
+	/// <param name="newPack">description of the pack to add.</param>
+	/// <exception cref="System.IO.IOException">if existing packs must be scanned first and cannot be listed.</exception>
+	/// <remarks>
+	/// Inserts <c>newPack</c> at the front of this instance's cached pack list
+	/// (initializing the cache via <see cref="DfsObjDatabase.ListPacks"/> first if needed, and
+	/// skipping insertion if an entry with the same key is already present)
+	/// without invoking <see cref="DfsObjDatabase.CommitPackImpl"/>. This
+	/// allows subclasses to make a newly written pack visible to readers on this
+	/// database instance before or without committing it to persistent storage.
+	/// </remarks>
 	protected internal virtual void AddPack(DfsPackDescription newPack) {
 		AddPack(CreateDfsPackFile(DfsBlockCache.GetInstance(), newPack));
 	}
@@ -603,15 +525,15 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		return DescTreeToPackList(scanned, old);
 	}
 
-	/*
-	 * Translate the valid list of descriptions (with midx as trees of packs)
-	 * into DfsPackFile and DfsReftable instances
-	 *
-	 * @param descTree
-	 *            a valid list of descriptions, may contain midx. Covered packs
-	 *            and nested midxs are NOT in the top level list.
-	 * @return a packlist with the new/reused DfsPackFile instances
-	 */
+	/// <summary>
+	/// Translate the valid list of descriptions (with midx as trees of packs)
+	/// into DfsPackFile and DfsReftable instances
+	/// </summary>
+	/// <param name="descTree">
+	/// a valid list of descriptions, may contain midx. Covered packs
+	///            and nested midxs are NOT in the top level list.
+	/// </param>
+	/// <returns>a packlist with the new/reused DfsPackFile instances</returns>
 	public virtual DfsObjDatabase.PackList DescTreeToPackList(List<DfsPackDescription> descTree) {
 		return DescTreeToPackList(descTree, NO_PACKS);
 	}
@@ -661,34 +583,23 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		return new DfsObjDatabase.PackList(newPacks.ToArray<DfsPackFile>(new DfsPackFile[0]), newReftables.ToArray<DfsReftable>(new DfsReftable[0]));
 	}
 
-	/*
-	 * Create instances of DfsPackFile
-	 * <p>
-	 * Implementors can decide to construct or wrap DfsPackFile in different
-	 * ways.
-	 *
-	 * @param cache
-	 *            block cache
-	 * @param dsc
-	 *            pack description
-	 * @return the dfs packfile
-	 */
+	/// <summary>Create instances of DfsPackFile</summary>
+	/// <param name="cache">block cache</param>
+	/// <param name="dsc">pack description</param>
+	/// <returns>the dfs packfile</returns>
+	/// <remarks>
+	/// Implementors can decide to construct or wrap DfsPackFile in different
+	/// ways.
+	/// </remarks>
 	public virtual DfsPackFile CreateDfsPackFile(DfsBlockCache cache, DfsPackDescription dsc) {
 		return new DfsPackFile(cache, dsc);
 	}
 
-	/*
-	 * Create instances of DfsPackFileMidx
-	 *
-	 * @param cache
-	 *            block cache
-	 * @param dsc
-	 *            pack description
-	 * @param containsReftables
-	 *            used to return packs inside this midx that also have reftables
-	 *
-	 * @return the dfs packfile
-	 */
+	/// <summary>Create instances of DfsPackFileMidx</summary>
+	/// <param name="cache">block cache</param>
+	/// <param name="dsc">pack description</param>
+	/// <param name="containsReftables">used to return packs inside this midx that also have reftables</param>
+	/// <returns>the dfs packfile</returns>
 	protected internal virtual DfsPackFileMidx CreateDfsPackFileMidx(DfsBlockCache cache, DfsPackDescription dsc, List<DfsPackDescription> containsReftables) {
 		DfsPackFileMidx @base = null;
 		if (dsc.MultiPackIndexBase != null) {
@@ -723,18 +634,13 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		return forReuse;
 	}
 
-	/*
-	 * Get comparator to sort {@link DfsReftable} by priority.
-	 *
-	 * @return comparator to sort {@link DfsReftable} by priority.
-	 */
+	/// <summary>Get comparator to sort <see cref="DfsReftable"/> by priority.</summary>
+	/// <returns>comparator to sort <see cref="DfsReftable"/> by priority.</returns>
 	protected internal virtual Comparator<DfsReftable> ReftableComparator() {
 		return Comparator.Comparing<DfsReftable, DfsPackDescription>(new FunctionLambda<DfsReftable, DfsPackDescription>((a0_) => a0_.PackDescription), DfsPackDescription.ReftableComparator());
 	}
 
-	/*
-	 * Clears the cached list of packs, forcing them to be scanned again.
-	 */
+	/// <summary>Clears the cached list of packs, forcing them to be scanned again.</summary>
 	protected internal virtual void ClearCache() {
 		packList.Set(NO_PACKS);
 	}
@@ -743,12 +649,12 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		packList.Set(NO_PACKS);
 	}
 
-	/* Snapshot of packs scanned in a single pass. */
+	/// <summary>Snapshot of packs scanned in a single pass.</summary>
 	public class PackList {
-		/* All known packs, sorted. */
+		/// <summary>All known packs, sorted.</summary>
 		public readonly DfsPackFile[] packs;
 
-		/* All known reftables, sorted. */
+		/// <summary>All known reftables, sorted.</summary>
 		public readonly DfsReftable[] reftables;
 
 		internal long lastModified = -1;
@@ -758,11 +664,8 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 			this.reftables = reftables;
 		}
 
-		/*
-		 * Get last modified time of all packs
-		 *
-		 * @return last modified time of all packs, in milliseconds.
-		 */
+		/// <summary>Get last modified time of all packs</summary>
+		/// <value>last modified time of all packs, in milliseconds.</value>
 		public virtual long LastModified {
 			get {
 				if (lastModified < 0) {
@@ -781,16 +684,13 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		}
 	}
 
-	/*
-	 * Returns a writer to store the bitmap index in this object database.
-	 *
-	 * @param pack
-	 *            Pack file to which the bitmaps are associated.
-	 * @return a writer to store bitmaps associated with the pack
-	 * @throws IOException
-	 *             when some I/O problem occurs while creating or writing to
-	 *             output stream
-	 */
+	/// <summary>Returns a writer to store the bitmap index in this object database.</summary>
+	/// <param name="pack">Pack file to which the bitmaps are associated.</param>
+	/// <returns>a writer to store bitmaps associated with the pack</returns>
+	/// <exception cref="System.IO.IOException">
+	/// when some I/O problem occurs while creating or writing to
+	///             output stream
+	/// </exception>
 	public virtual PackBitmapIndexWriter GetPackBitmapIndexWriter(DfsPackDescription pack) {
 		return new PackBitmapIndexWriterLambda((bitmaps, packDataChecksum) => {
 			using (DfsOutputStream @out = WriteFile(pack, PackExt.BITMAP_INDEX))
@@ -805,18 +705,14 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		});
 	}
 
-	/*
-	 * Returns a writer to store the pack index in this object database.
-	 *
-	 * @param pack
-	 *            Pack file to which the index is associated.
-	 * @param indexVersion
-	 *            which version of the index to write
-	 * @return a writer to store the index associated with the pack
-	 * @throws IOException
-	 *             when some I/O problem occurs while creating or writing to
-	 *             output stream
-	 */
+	/// <summary>Returns a writer to store the pack index in this object database.</summary>
+	/// <param name="pack">Pack file to which the index is associated.</param>
+	/// <param name="indexVersion">which version of the index to write</param>
+	/// <returns>a writer to store the index associated with the pack</returns>
+	/// <exception cref="System.IO.IOException">
+	/// when some I/O problem occurs while creating or writing to
+	///             output stream
+	/// </exception>
 	public virtual PackIndexWriter GetPackIndexWriter(DfsPackDescription pack, int indexVersion) {
 		return new PackIndexWriterLambda((objectsToStore, packDataChecksum) => {
 			using (DfsOutputStream @out = WriteFile(pack, PackExt.INDEX))

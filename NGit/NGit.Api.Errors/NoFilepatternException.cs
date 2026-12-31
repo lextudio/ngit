@@ -40,28 +40,19 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when the options given to a command don't include a
- * file pattern which is mandatory for processing.
- */
+/// <summary>
+/// Exception thrown when the options given to a command don't include a
+/// file pattern which is mandatory for processing.
+/// </summary>
 public class NoFilepatternException : GitAPIException {
-	/*
-	 * Constructor for NoFilepatternException.
-	 *
-	 * @param message
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable}
-	 */
+	/// <summary>Constructor for NoFilepatternException.</summary>
+	/// <param name="message">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c></param>
 	public NoFilepatternException(string message, System.Exception cause) : base(message, cause) {
 	}
 
-	/*
-	 * Constructor for NoFilepatternException.
-	 *
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Constructor for NoFilepatternException.</summary>
+	/// <param name="message">error message</param>
 	public NoFilepatternException(string message) : base(message) {
 	}
 }

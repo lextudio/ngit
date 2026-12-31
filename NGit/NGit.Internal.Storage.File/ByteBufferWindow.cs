@@ -14,11 +14,8 @@ namespace NGit.Internal.Storage.File;
 using Sharpen;
 using PackOutputStream = NGit.Internal.Storage.Pack.PackOutputStream;
 
-/*
- * A window for accessing git packs using a {@link ByteBuffer} for storage.
- *
- * @see ByteWindow
- */
+/// <summary>A window for accessing git packs using a <c>ByteBuffer</c> for storage.</summary>
+/// <seealso cref="ByteWindow"/>
 internal sealed class ByteBufferWindow : ByteWindow {
 	private readonly ByteBuffer buffer;
 

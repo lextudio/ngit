@@ -10,36 +10,39 @@
 namespace NGit.Fnmatch;
 
 using Sharpen;
+using InvalidPatternException = NGit.Errors.InvalidPatternException;
 using NoClosingBracketException = NGit.Errors.NoClosingBracketException;
 
-/*
- * This class can be used to match filenames against fnmatch like patterns. It
- * is not thread save.
- * <p>
- * Supported are the wildcard characters * and ? and groups with:
- * <ul>
- * <li>characters e.g. [abc]</li>
- * <li>ranges e.g. [a-z]</li>
- * <li>the following character classes
- * <ul>
- * <li>[:alnum:]</li>
- * <li>[:alpha:]</li>
- * <li>[:blank:]</li>
- * <li>[:cntrl:]</li>
- * <li>[:digit:]</li>
- * <li>[:graph:]</li>
- * <li>[:lower:]</li>
- * <li>[:print:]</li>
- * <li>[:punct:]</li>
- * <li>[:space:]</li>
- * <li>[:upper:]</li>
- * <li>[:word:]</li>
- * <li>[:xdigit:]</li>
- * </ul>
- * e. g. [[:xdigit:]]</li>
- * </ul>
- * Any character can be escaped by prepending it with a \
- */
+/// <summary>
+/// This class can be used to match filenames against fnmatch like patterns. It
+/// is not thread save.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Supported are the wildcard characters * and ? and groups with:
+/// </para><list type="bullet">
+/// <item><description>characters e.g. [abc]</description></item>
+/// <item><description>ranges e.g. [a-z]</description></item>
+/// <item><description>the following character classes
+/// <list type="bullet">
+/// <item><description>[:alnum:]</description></item>
+/// <item><description>[:alpha:]</description></item>
+/// <item><description>[:blank:]</description></item>
+/// <item><description>[:cntrl:]</description></item>
+/// <item><description>[:digit:]</description></item>
+/// <item><description>[:graph:]</description></item>
+/// <item><description>[:lower:]</description></item>
+/// <item><description>[:print:]</description></item>
+/// <item><description>[:punct:]</description></item>
+/// <item><description>[:space:]</description></item>
+/// <item><description>[:upper:]</description></item>
+/// <item><description>[:word:]</description></item>
+/// <item><description>[:xdigit:]</description></item>
+/// </list>
+/// e. g. [[:xdigit:]]</description></item>
+/// </list>
+/// Any character can be escaped by prepending it with a \
+/// </remarks>
 public class FileNameMatcher {
 	internal static readonly List<Head> EMPTY_HEAD_LIST = Collections.EmptyList<Head>();
 
@@ -50,30 +53,22 @@ public class FileNameMatcher {
 
 	private List<Head> heads;
 
-	/*
-	 * {{@link #extendStringToMatchByOneCharacter(char)} needs a list for the
-	 * new heads, allocating a new array would be bad for the performance, as
-	 * the method gets called very often.
-	 *
-	 */
+	/// <summary>
+	/// {<c>extendStringToMatchByOneCharacter(char)</c> needs a list for the
+	/// new heads, allocating a new array would be bad for the performance, as
+	/// the method gets called very often.
+	/// </summary>
 	private List<Head> listForLocalUseage;
 
-	/*
-	 *
-	 * @param headsStartValue
-	 *            must be a list which will never be modified.
-	 */
+	/// <param name="headsStartValue">must be a list which will never be modified.</param>
 	private FileNameMatcher(List<Head> headsStartValue) : this(headsStartValue, headsStartValue) {
 	}
 
-	/*
-	 *
-	 * @param headsStartValue
-	 *            must be a list which will never be modified.
-	 * @param heads
-	 *            a list which will be cloned and then used as current head
-	 *            list.
-	 */
+	/// <param name="headsStartValue">must be a list which will never be modified.</param>
+	/// <param name="heads">
+	/// a list which will be cloned and then used as current head
+	///            list.
+	/// </param>
 	private FileNameMatcher(List<Head> headsStartValue, List<Head> heads) {
 		this.headsStartValue = headsStartValue;
 		this.heads = new ArrayList<Head>(heads.Size());
@@ -81,29 +76,25 @@ public class FileNameMatcher {
 		this.listForLocalUseage = new ArrayList<Head>(heads.Size());
 	}
 
-	/*
-	 * Constructor for FileNameMatcher
-	 *
-	 * @param patternString
-	 *            must contain a pattern which fnmatch would accept.
-	 * @param invalidWildgetCharacter
-	 *            if this parameter isn't null then this character will not
-	 *            match at wildcards(* and ? are wildcards).
-	 * @throws org.eclipse.jgit.errors.InvalidPatternException
-	 *             if the patternString contains a invalid fnmatch pattern.
-	 */
+	/// <summary>Constructor for FileNameMatcher</summary>
+	/// <param name="patternString">must contain a pattern which fnmatch would accept.</param>
+	/// <param name="invalidWildgetCharacter">
+	/// if this parameter isn't null then this character will not
+	///            match at wildcards(* and ? are wildcards).
+	/// </param>
+	/// <exception cref="InvalidPatternException">if the patternString contains a invalid fnmatch pattern.</exception>
 	public FileNameMatcher(string patternString, char? invalidWildgetCharacter) : this(CreateHeadsStartValues(patternString, invalidWildgetCharacter)) {
 	}
 
-	/*
-	 * A Copy Constructor which creates a new
-	 * {@link org.eclipse.jgit.fnmatch.FileNameMatcher} with the same state and
-	 * reset point like <code>other</code>.
-	 *
-	 * @param other
-	 *            another {@link org.eclipse.jgit.fnmatch.FileNameMatcher}
-	 *            instance.
-	 */
+	/// <summary>
+	/// A Copy Constructor which creates a new
+	/// <see cref="FileNameMatcher"/> with the same state and
+	/// reset point like <c>other</c>.
+	/// </summary>
+	/// <param name="other">
+	/// another <see cref="FileNameMatcher"/>
+	///            instance.
+	/// </param>
 	public FileNameMatcher(FileNameMatcher other) : this(other.headsStartValue, other.heads) {
 	}
 
@@ -234,10 +225,8 @@ public class FileNameMatcher {
 		return new WildCardHead(star);
 	}
 
-	/*
-	 * @param c new character to append
-	 * @return true to continue, false if the matcher can stop appending
-	 */
+	/// <param name="c">new character to append</param>
+	/// <returns>true to continue, false if the matcher can stop appending</returns>
 	private bool ExtendStringToMatchByOneCharacter(char c) {
 		List<Head> newHeads = listForLocalUseage;
 		newHeads.Clear();
@@ -276,13 +265,11 @@ public class FileNameMatcher {
 		return -1;
 	}
 
-	/*
-	 * Append to the string which is matched against the patterns of this class
-	 *
-	 * @param stringToMatch
-	 *            extends the string which is matched against the patterns of
-	 *            this class.
-	 */
+	/// <summary>Append to the string which is matched against the patterns of this class</summary>
+	/// <param name="stringToMatch">
+	/// extends the string which is matched against the patterns of
+	///            this class.
+	/// </param>
 	public virtual void Append(string stringToMatch) {
 		for (int i = 0; i < stringToMatch.Length; i++) {
 			char c = stringToMatch[i];
@@ -292,34 +279,30 @@ public class FileNameMatcher {
 		}
 	}
 
-	/*
-	 * Resets this matcher to it's state right after construction.
-	 */
+	/// <summary>Resets this matcher to it's state right after construction.</summary>
 	public virtual void Reset() {
 		heads.Clear();
 		heads.AddAll(headsStartValue);
 	}
 
-	/*
-	 * Create a {@link org.eclipse.jgit.fnmatch.FileNameMatcher} instance which
-	 * uses the same pattern like this matcher, but has the current state of
-	 * this matcher as reset and start point
-	 *
-	 * @return a {@link org.eclipse.jgit.fnmatch.FileNameMatcher} instance which
-	 *         uses the same pattern like this matcher, but has the current
-	 *         state of this matcher as reset and start point.
-	 */
+	/// <summary>
+	/// Create a <see cref="FileNameMatcher"/> instance which
+	/// uses the same pattern like this matcher, but has the current state of
+	/// this matcher as reset and start point
+	/// </summary>
+	/// <returns>
+	/// a <see cref="FileNameMatcher"/> instance which
+	///         uses the same pattern like this matcher, but has the current
+	///         state of this matcher as reset and start point.
+	/// </returns>
 	public virtual FileNameMatcher CreateMatcherForSuffix() {
 		List<Head> copyOfHeads = new ArrayList<Head>(heads.Size());
 		copyOfHeads.AddAll(heads);
 		return new FileNameMatcher(copyOfHeads);
 	}
 
-	/*
-	 * Whether the matcher matches
-	 *
-	 * @return whether the matcher matches
-	 */
+	/// <summary>Whether the matcher matches</summary>
+	/// <returns>whether the matcher matches</returns>
 	public virtual bool IsMatch() {
 		if (heads.IsEmpty()) {
 			return false;
@@ -334,11 +317,8 @@ public class FileNameMatcher {
 		return false;
 	}
 
-	/*
-	 * Whether a match can be appended
-	 *
-	 * @return a boolean.
-	 */
+	/// <summary>Whether a match can be appended</summary>
+	/// <returns>a boolean.</returns>
 	public virtual bool CanAppendMatch() {
 		foreach (Head head in heads) {
 			if (head != LastHead.INSTANCE) {

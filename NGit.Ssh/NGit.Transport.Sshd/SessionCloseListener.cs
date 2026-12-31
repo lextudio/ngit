@@ -11,19 +11,13 @@ namespace NGit.Transport.Sshd;
 
 using Sharpen;
 
-/*
- * A {@code SessionCloseListener} is invoked when a {@link SshdSession} is
- * closed.
- *
- * @since 5.2
- */
+/// <summary>
+/// A <c>SessionCloseListener</c> is invoked when a <see cref="SshdSession"/> is
+/// closed.
+/// </summary>
 public interface SessionCloseListener {
-	/*
-	 * Invoked when a {@link SshdSession} has been closed.
-	 *
-	 * @param session
-	 *            that was closed.
-	 */
+	/// <summary>Invoked when a <see cref="SshdSession"/> has been closed.</summary>
+	/// <param name="session">that was closed.</param>
 	void SessionClosed(SshdSession session);
 }
 

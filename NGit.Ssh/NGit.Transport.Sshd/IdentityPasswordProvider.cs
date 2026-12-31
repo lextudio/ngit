@@ -12,65 +12,49 @@ namespace NGit.Transport.Sshd;
 using Sharpen;
 using AuthenticationCanceledException = NGit.Internal.Transport.Sshd.AuthenticationCanceledException;
 using CredentialItem = NGit.Transport.CredentialItem;
+using CredentialsProvider = NGit.Transport.CredentialsProvider;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 using StringUtils = NGit.Util.StringUtils;
 using URIish = NGit.Transport.URIish;
 
-/*
- * A {@link KeyPasswordProvider} based on a {@link CredentialsProvider}.
- *
- * @since 5.2
- */
+/// <summary>A <see cref="KeyPasswordProvider"/> based on a <see cref="CredentialsProvider"/>.</summary>
 public class IdentityPasswordProvider : KeyPasswordProvider {
 	private global::NGit.Transport.CredentialsProvider provider;
 
-	/*
-	 * The number of times to ask successively for a password for a given
-	 * identity resource.
-	 */
+	/// <summary>
+	/// The number of times to ask successively for a password for a given
+	/// identity resource.
+	/// </summary>
 	private int attempts = 1;
 
-	/*
-	 * A simple state object for repeated attempts to get a password for a
-	 * resource.
-	 */
+	/// <summary>
+	/// A simple state object for repeated attempts to get a password for a
+	/// resource.
+	/// </summary>
 	protected internal class State {
 		internal int count = 0;
 
 		internal char[] password;
 
-		/*
-		 * Obtains the current count. The initial count is zero.
-		 *
-		 * @return the count
-		 */
+		/// <summary>Obtains the current count. The initial count is zero.</summary>
+		/// <value>the count</value>
 		public virtual int Count => count;
 
-		/*
-		 * Increments the current count. Should be called for each new attempt
-		 * to get a password.
-		 *
-		 * @return the incremented count.
-		 */
+		/// <summary>
+		/// Increments the current count. Should be called for each new attempt
+		/// to get a password.
+		/// </summary>
+		/// <returns>the incremented count.</returns>
 		public virtual int IncCount() {
 			return ++count;
 		}
 
-		/*
-		 * Retrieves the password from the current attempt.
-		 *
-		 * @return the password, or {@code null} if none was obtained
-		 */
+		/// <summary>Retrieves the password from the current attempt.</summary>
+		/// <value>the password, or <c>null</c> if none was obtained</value>
 		public virtual char[] Password {
 			get {
 				return password;
 			}
-			/*
-			 * Remembers the password.
-			 *
-			 * @param password
-			 *            the password
-			 */
 			set {
 				if (this.password != null) {
 					Arrays.Fill(this.password, '\u0000');
@@ -85,18 +69,14 @@ public class IdentityPasswordProvider : KeyPasswordProvider {
 		}
 	}
 
-	/*
-	 * Counts per resource key.
-	 */
+	/// <summary>Counts per resource key.</summary>
 	private readonly Map<URIish, IdentityPasswordProvider.State> current = new HashMap<URIish, IdentityPasswordProvider.State>();
 
-	/*
-	 * Creates a new {@link IdentityPasswordProvider} to get the passphrase for
-	 * an encrypted identity.
-	 *
-	 * @param provider
-	 *            to use
-	 */
+	/// <summary>
+	/// Creates a new <see cref="IdentityPasswordProvider"/> to get the passphrase for
+	/// an encrypted identity.
+	/// </summary>
+	/// <param name="provider">to use</param>
 	public IdentityPasswordProvider(global::NGit.Transport.CredentialsProvider provider) {
 		this.provider = provider;
 	}
@@ -115,21 +95,18 @@ public class IdentityPasswordProvider : KeyPasswordProvider {
 		return GetPassword(uri, attempt, current.ComputeIfAbsent(uri, new FunctionLambda<URIish, IdentityPasswordProvider.State>((_) => new IdentityPasswordProvider.State())));
 	}
 
-	/*
-	 * Retrieves a password to decrypt a private key.
-	 *
-	 * @param uri
-	 *            identifying the resource to obtain a password for
-	 * @param attempt
-	 *            number of previous attempts to get a passphrase
-	 * @param state
-	 *            encapsulating state information about attempts to get the
-	 *            password
-	 * @return the password, or {@code null} or the empty string if none
-	 *         available.
-	 * @throws IOException
-	 *             if an error occurs
-	 */
+	/// <summary>Retrieves a password to decrypt a private key.</summary>
+	/// <param name="uri">identifying the resource to obtain a password for</param>
+	/// <param name="attempt">number of previous attempts to get a passphrase</param>
+	/// <param name="state">
+	/// encapsulating state information about attempts to get the
+	///            password
+	/// </param>
+	/// <returns>
+	/// the password, or <c>null</c> or the empty string if none
+	///         available.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	protected internal virtual char[] GetPassword(URIish uri, int attempt, IdentityPasswordProvider.State state) {
 		state.Password = null;
 		state.IncCount();
@@ -139,31 +116,30 @@ public class IdentityPasswordProvider : KeyPasswordProvider {
 		return pass;
 	}
 
-	/*
-	 * Retrieves the JGit {@link CredentialsProvider} to use for user
-	 * interaction.
-	 *
-	 * @return the {@link CredentialsProvider} or {@code null} if none
-	 *         configured
-	 * @since 5.10
-	 */
+	/// <summary>
+	/// Retrieves the JGit <see cref="global::NGit.Transport.CredentialsProvider"/> to use for user
+	/// interaction.
+	/// </summary>
+	/// <value>
+	/// the <see cref="global::NGit.Transport.CredentialsProvider"/> or <c>null</c> if none
+	///         configured
+	/// </value>
 	protected internal virtual global::NGit.Transport.CredentialsProvider CredentialsProvider => provider;
 
-	/*
-	 * Obtains the passphrase/password for an encrypted private key via the
-	 * {@link #getCredentialsProvider() configured CredentialsProvider}.
-	 *
-	 * @param uri
-	 *            identifying the resource to obtain a password for
-	 * @param message
-	 *            optional message text to display; may be {@code null} or empty
-	 *            if none
-	 * @return the password entered, or {@code null} if no
-	 *         {@link CredentialsProvider} is configured or none was entered
-	 * @throws java.util.concurrent.CancellationException
-	 *             if the user canceled the operation
-	 * @since 5.10
-	 */
+	/// <summary>
+	/// Obtains the passphrase/password for an encrypted private key via the
+	/// <see cref="IdentityPasswordProvider.CredentialsProvider">configured CredentialsProvider</see>.
+	/// </summary>
+	/// <param name="uri">identifying the resource to obtain a password for</param>
+	/// <param name="message">
+	/// optional message text to display; may be <c>null</c> or empty
+	///            if none
+	/// </param>
+	/// <returns>
+	/// the password entered, or <c>null</c> if no
+	///         <see cref="global::NGit.Transport.CredentialsProvider"/> is configured or none was entered
+	/// </returns>
+	/// <remarks>Throws <c>java.util.concurrent.CancellationException</c> if the user canceled the operation</remarks>
 	protected internal virtual char[] GetPassword(URIish uri, string message) {
 		if (provider == null) {
 			return null;
@@ -189,44 +165,35 @@ public class IdentityPasswordProvider : KeyPasswordProvider {
 		}
 	}
 
-	/*
-	 * Cancels the authentication process. Called by
-	 * {@link #getPassword(URIish, String)} when the user interaction has been
-	 * canceled. If this throws a
-	 * {@link java.util.concurrent.CancellationException}, the authentication
-	 * process is aborted; otherwise it may continue with the next configured
-	 * authentication mechanism, if any.
-	 * <p>
-	 * This default implementation always throws a
-	 * {@link java.util.concurrent.CancellationException}.
-	 * </p>
-	 *
-	 * @throws java.util.concurrent.CancellationException
-	 *             always
-	 * @since 5.10
-	 */
+	/// <summary>
+	/// Cancels the authentication process. Called by
+	/// <see cref="IdentityPasswordProvider.GetPassword"/> when the user interaction has been
+	/// canceled. If this throws a
+	/// <c>java.util.concurrent.CancellationException</c>, the authentication
+	/// process is aborted; otherwise it may continue with the next configured
+	/// authentication mechanism, if any.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// This default implementation always throws a
+	/// <c>java.util.concurrent.CancellationException</c>.
+	/// </para><para>Throws <c>java.util.concurrent.CancellationException</c> always</para>
+	/// </remarks>
 	protected internal virtual void CancelAuthentication() {
 		throw new AuthenticationCanceledException();
 	}
 
-	/*
-	 * Invoked to inform the password provider about the decoding result.
-	 *
-	 * @param uri
-	 *            identifying the key resource the key was attempted to be
-	 *            loaded from
-	 * @param state
-	 *            associated with this key
-	 * @param password
-	 *            the password that was attempted
-	 * @param err
-	 *            the attempt result - {@code null} for success
-	 * @return how to proceed in case of error
-	 * @throws IOException
-	 *             if an IO error occurred
-	 * @throws GeneralSecurityException
-	 *             something went wrong
-	 */
+	/// <summary>Invoked to inform the password provider about the decoding result.</summary>
+	/// <param name="uri">
+	/// identifying the key resource the key was attempted to be
+	///            loaded from
+	/// </param>
+	/// <param name="state">associated with this key</param>
+	/// <param name="password">the password that was attempted</param>
+	/// <param name="err">the attempt result - <c>null</c> for success</param>
+	/// <returns>how to proceed in case of error</returns>
+	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> something went wrong</remarks>
 	protected internal virtual bool KeyLoaded(URIish uri, IdentityPasswordProvider.State state, char[] password, System.Exception err) {
 		if (err == null || password == null) {
 			// Success, or an error before we even asked for a password (could

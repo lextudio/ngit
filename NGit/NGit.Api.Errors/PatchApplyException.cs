@@ -11,29 +11,16 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 
-/*
- * Exception thrown when applying a patch fails
- *
- * @since 2.0
- */
+/// <summary>Exception thrown when applying a patch fails</summary>
 public class PatchApplyException : GitAPIException {
-	/*
-	 * Constructor for PatchApplyException
-	 *
-	 * @param message
-	 *            error message
-	 * @param cause
-	 *            a {@link java.lang.Throwable}
-	 */
+	/// <summary>Constructor for PatchApplyException</summary>
+	/// <param name="message">error message</param>
+	/// <param name="cause">a <c>java.lang.Throwable</c></param>
 	public PatchApplyException(string message, System.Exception cause) : base(message, cause) {
 	}
 
-	/*
-	 * Constructor for PatchApplyException
-	 *
-	 * @param message
-	 *            error message
-	 */
+	/// <summary>Constructor for PatchApplyException</summary>
+	/// <param name="message">error message</param>
 	public PatchApplyException(string message) : base(message) {
 	}
 }

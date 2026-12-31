@@ -25,24 +25,24 @@ using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
 using RepositoryCache = NGit.RepositoryCache;
 
-/*
- * Traditional file system based {@link org.eclipse.jgit.lib.ObjectDatabase}.
- * <p>
- * This is the classical object database representation for a Git repository,
- * where objects are stored loose by hashing them into directories by their
- * {@link org.eclipse.jgit.lib.ObjectId}, or are stored in compressed containers
- * known as {@link org.eclipse.jgit.internal.storage.file.Pack}s.
- * <p>
- * Optionally an object database can reference one or more alternates; other
- * ObjectDatabase instances that are searched in addition to the current
- * database.
- * <p>
- * Databases are divided into two halves: a half that is considered to be fast
- * to search (the {@code PackFile}s), and a half that is considered to be slow
- * to search (loose objects). When alternates are present the fast half is fully
- * searched (recursively through all alternates) before the slow half is
- * considered.
- */
+/// <summary>Traditional file system based <see cref="ObjectDatabase"/>.</summary>
+/// <remarks>
+/// <para>
+/// This is the classical object database representation for a Git repository,
+/// where objects are stored loose by hashing them into directories by their
+/// <see cref="ObjectId"/>, or are stored in compressed containers
+/// known as <see cref="Pack"/>s.
+/// </para><para>
+/// Optionally an object database can reference one or more alternates; other
+/// ObjectDatabase instances that are searched in addition to the current
+/// database.
+/// </para><para>
+/// Databases are divided into two halves: a half that is considered to be fast
+/// to search (the <c>PackFile</c>s), and a half that is considered to be slow
+/// to search (loose objects). When alternates are present the fast half is fully
+/// searched (recursively through all alternates) before the slow half is
+/// considered.</para>
+/// </remarks>
 public class ObjectDirectory : FileObjectDatabase {
 	internal interface TriFunctionThrowsException<A, A2, A3, R, E> where E : System.Exception {
 		R Apply(A a, A2 a2, A3 a3);
@@ -54,7 +54,7 @@ public class ObjectDirectory : FileObjectDatabase {
 		}
 	}
 
-	/* Maximum number of candidates offered as resolutions of abbreviation. */
+	/// <summary>Maximum number of candidates offered as resolutions of abbreviation.</summary>
 	private const int RESOLVE_ABBREV_LIMIT = 256;
 
 	private ObjectDirectory.AlternateHandle handle;
@@ -79,10 +79,10 @@ public class ObjectDirectory : FileObjectDatabase {
 
 	private readonly AtomicReference<ObjectDirectory.AlternateHandle[]> alternates;
 
-	/*
-	 * Snapshot of the alternates file taken when it was last loaded, or null
-	 * if the alternates were given explicitly and must not be refreshed.
-	 */
+	/// <summary>
+	/// Snapshot of the alternates file taken when it was last loaded, or null
+	/// if the alternates were given explicitly and must not be refreshed.
+	/// </summary>
 	private volatile FileSnapshot alternatesSnapshot;
 
 	private readonly File shallowFile;
@@ -91,24 +91,19 @@ public class ObjectDirectory : FileObjectDatabase {
 
 	private Set<ObjectId> shallowCommitsIds;
 
-	/*
-	 * Initialize a reference to an on-disk object directory.
-	 *
-	 * @param cfg
-	 *            configuration this directory consults for write settings.
-	 * @param dir
-	 *            the location of the <code>objects</code> directory.
-	 * @param alternatePaths
-	 *            a list of alternate object directories
-	 * @param fs
-	 *            the file system abstraction which will be necessary to perform
-	 *            certain file system operations.
-	 * @param shallowFile
-	 *            file which contains IDs of shallow commits, null if shallow
-	 *            commits handling should be turned off
-	 * @throws java.io.IOException
-	 *             an alternate object cannot be opened.
-	 */
+	/// <summary>Initialize a reference to an on-disk object directory.</summary>
+	/// <param name="cfg">configuration this directory consults for write settings.</param>
+	/// <param name="dir">the location of the <c>objects</c> directory.</param>
+	/// <param name="alternatePaths">a list of alternate object directories</param>
+	/// <param name="fs">
+	/// the file system abstraction which will be necessary to perform
+	///            certain file system operations.
+	/// </param>
+	/// <param name="shallowFile">
+	/// file which contains IDs of shallow commits, null if shallow
+	///            commits handling should be turned off
+	/// </param>
+	/// <exception cref="System.IO.IOException">an alternate object cannot be opened.</exception>
 	public ObjectDirectory(global::NGit.Config cfg, File dir, File[] alternatePaths, global::NGit.Util.FS fs, File shallowFile) {
 		Init_();
 		config = cfg;
@@ -142,18 +137,12 @@ public class ObjectDirectory : FileObjectDatabase {
 
 	public sealed override File Directory => loose.Directory;
 
-	/*
-	 * <p>Getter for the field <code>packDirectory</code>.</p>
-	 *
-	 * @return the location of the <code>pack</code> directory.
-	 */
+	/// <summary>Getter for the field <c>packDirectory</c>.</summary>
+	/// <value>the location of the <c>pack</c> directory.</value>
 	public File PackDirectory => packed.Directory;
 
-	/*
-	 * <p>Getter for the field <code>preservedDirectory</code>.</p>
-	 *
-	 * @return the location of the <code>preserved</code> directory.
-	 */
+	/// <summary>Getter for the field <c>preservedDirectory</c>.</summary>
+	/// <value>the location of the <c>preserved</c> directory.</value>
 	public File PreservedDirectory => preserved.Directory;
 
 	public override bool Exists() {
@@ -170,12 +159,11 @@ public class ObjectDirectory : FileObjectDatabase {
 		return new ObjectDirectoryInserter(this, config);
 	}
 
-	/*
-	 * Create a new inserter that inserts all objects as pack files, not loose
-	 * objects.
-	 *
-	 * @return new inserter.
-	 */
+	/// <summary>
+	/// Create a new inserter that inserts all objects as pack files, not loose
+	/// objects.
+	/// </summary>
+	/// <returns>new inserter.</returns>
 	public virtual PackInserter NewPackInserter() {
 		return new PackInserter(this);
 	}
@@ -219,10 +207,7 @@ public class ObjectDirectory : FileObjectDatabase {
 		}
 	}
 
-	/*
-	 * <p>
-	 * Add a single existing pack to the list of available pack files.
-	 */
+	/// <summary>Add a single existing pack to the list of available pack files.</summary>
 	public override Pack OpenPack(File pack) {
 		PackFile pf;
 		try {
@@ -714,9 +699,7 @@ public class ObjectDirectory : FileObjectDatabase {
 		return new ObjectDirectory.AlternateHandle(db_1);
 	}
 
-	/*
-	 * Compute the location of a loose object file.
-	 */
+	/// <summary>Compute the location of a loose object file.</summary>
 	public override File FileFor(AnyObjectId objectId) {
 		return loose.FileFor(objectId);
 	}

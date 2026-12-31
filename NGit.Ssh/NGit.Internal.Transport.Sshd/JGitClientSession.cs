@@ -19,10 +19,13 @@ using Cipher = SshdSharp.Common.Cipher.Cipher;
 using CipherFactory = SshdSharp.Common.Cipher.CipherFactory;
 using ClientBuilder = SshdSharp.Client.ClientBuilder;
 using ClientFactoryManager = SshdSharp.Client.ClientFactoryManager;
+using ClientSession = SshdSharp.Client.Session.ClientSession;
 using ClientSessionImpl = SshdSharp.Client.Session.ClientSessionImpl;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
+using CredentialsProvider = NGit.Transport.CredentialsProvider;
 using DHFactory = SshdSharp.Common.Kex.DHFactory;
 using FileNameMatcher = NGit.Fnmatch.FileNameMatcher;
+using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
 using InvalidPatternException = NGit.Errors.InvalidPatternException;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 using KexExtensions = SshdSharp.Common.Kex.Extension.KexExtensions;
@@ -41,36 +44,36 @@ using SshConstants = NGit.Transport.SshConstants;
 using StatefulProxyConnector = NGit.Internal.Transport.Sshd.Proxy.StatefulProxyConnector;
 using StringUtils = NGit.Util.StringUtils;
 
-/*
- * A {@link org.apache.sshd.client.session.ClientSession ClientSession} that can
- * be associated with the {@link HostConfigEntry} the session was created for.
- * The {@link JGitSshClient} creates such sessions and sets this association.
- * <p>
- * Also provides for associating a JGit {@link CredentialsProvider} with a
- * session.
- * </p>
- */
+/// <summary>
+/// A <see cref="ClientSession">ClientSession</see> that can
+/// be associated with the <see cref="HostConfigEntry"/> the session was created for.
+/// The <see cref="JGitSshClient"/> creates such sessions and sets this association.
+/// </summary>
+/// <remarks>
+/// Also provides for associating a JGit <see cref="CredentialsProvider"/> with a
+/// session.
+/// </remarks>
 public class JGitClientSession : ClientSessionImpl {
-	/*
-	 * Attribute set by {@link JGitSshClient} to make the
-	 * {@link KeyPasswordProvider} factory accessible via the session.
-	 */
+	/// <summary>
+	/// Attribute set by <see cref="JGitSshClient"/> to make the
+	/// <see cref="KeyPasswordProvider"/> factory accessible via the session.
+	/// </summary>
 	public static readonly AttributeRepository.AttributeKey<Supplier<KeyPasswordProvider>> KEY_PASSWORD_PROVIDER_FACTORY = new AttributeRepository.AttributeKey<Supplier<KeyPasswordProvider>>();
 
-	/*
-	 * Default setting for the maximum number of bytes to read in the initial
-	 * protocol version exchange. 64kb is what OpenSSH &lt; 8.0 read; OpenSSH
-	 * 8.0 changed it to 8Mb, but that seems excessive for the purpose stated in
-	 * RFC 4253. The Apache MINA sshd default in
-	 * {@link org.apache.sshd.core.CoreModuleProperties#MAX_IDENTIFICATION_SIZE}
-	 * is 16kb.
-	 */
+	/// <summary>
+	/// Default setting for the maximum number of bytes to read in the initial
+	/// protocol version exchange. 64kb is what OpenSSH &lt; 8.0 read; OpenSSH
+	/// 8.0 changed it to 8Mb, but that seems excessive for the purpose stated in
+	/// RFC 4253. The Apache MINA sshd default in
+	/// <see cref="CoreModuleProperties.MAX_IDENTIFICATION_SIZE"/>
+	/// is 16kb.
+	/// </summary>
 	private const int DEFAULT_MAX_IDENTIFICATION_SIZE = 64 * 1024;
 
-	/*
-	 * Cipher implementations that we never ever want to use, even if Apache
-	 * MINA SSHD has implementations for them.
-	 */
+	/// <summary>
+	/// Cipher implementations that we never ever want to use, even if Apache
+	/// MINA SSHD has implementations for them.
+	/// </summary>
 	private static readonly Set<CipherFactory> FORBIDDEN_CIPHERS = Collections.Singleton<CipherFactory>(BuiltinCiphers.none);
 
 	private global::SshdSharp.Client.Config.Hosts.HostConfigEntry hostConfig;
@@ -83,64 +86,43 @@ public class JGitClientSession : ClientSessionImpl {
 
 	private volatile StatefulProxyConnector proxyHandler;
 
-	/*
-	 * @param manager
-	 *            client factory manager
-	 * @param session
-	 *            the session
-	 * @throws Exception
-	 *             an error occurred
-	 */
+	/// <param name="manager">client factory manager</param>
+	/// <param name="session">the session</param>
+	/// <exception cref="System.Exception">an error occurred</exception>
 	public JGitClientSession(ClientFactoryManager manager, global::SshdSharp.Common.Io.IoSession session) : base(manager, session) {
 	}
 
-	/*
-	 * Retrieves the {@link HostConfigEntry} this session was created for.
-	 *
-	 * @return the {@link HostConfigEntry}, or {@code null} if none set
-	 */
+	/// <summary>
+	/// Retrieves the <see cref="global::SshdSharp.Client.Config.Hosts.HostConfigEntry"/> this session was created for.
+	/// </summary>
+	/// <value>
+	/// the <see cref="global::SshdSharp.Client.Config.Hosts.HostConfigEntry"/>, or <c>null</c> if none set
+	/// </value>
 	public virtual global::SshdSharp.Client.Config.Hosts.HostConfigEntry HostConfigEntry {
 		get {
 			return hostConfig;
 		}
-		/*
-		 * Sets the {@link HostConfigEntry} this session was created for.
-		 *
-		 * @param hostConfig
-		 *            the {@link HostConfigEntry}
-		 */
 		set {
 			this.hostConfig = value;
 		}
 	}
 
-	/*
-	 * Retrieves the {@link CredentialsProvider} set for this session.
-	 *
-	 * @return the provider, or {@code null} if none is set.
-	 */
+	/// <summary>Retrieves the <see cref="global::NGit.Transport.CredentialsProvider"/> set for this session.</summary>
+	/// <value>the provider, or <c>null</c> if none is set.</value>
 	public virtual global::NGit.Transport.CredentialsProvider CredentialsProvider {
 		get {
 			return credentialsProvider;
 		}
-		/*
-		 * Sets the {@link CredentialsProvider} for this session.
-		 *
-		 * @param provider
-		 *            to set
-		 */
 		set {
 			credentialsProvider = value;
 		}
 	}
 
-	/*
-	 * Sets a {@link StatefulProxyConnector} to handle proxy connection
-	 * protocols.
-	 *
-	 * @param handler
-	 *            to set
-	 */
+	/// <summary>
+	/// Sets a <see cref="StatefulProxyConnector"/> to handle proxy connection
+	/// protocols.
+	/// </summary>
+	/// <param name="handler">to set</param>
 	public virtual void SetProxyHandler(StatefulProxyConnector handler) {
 		proxyHandler = handler;
 	}
@@ -179,12 +161,10 @@ public class JGitClientSession : ClientSessionImpl {
 		return base.SendKexInit();
 	}
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * As long as we're still setting up the proxy connection, diverts messages
-	 * to the {@link StatefulProxyConnector}.
-	 */
+	/// <summary>
+	/// As long as we're still setting up the proxy connection, diverts messages
+	/// to the <see cref="StatefulProxyConnector"/>.
+	/// </summary>
 	public override void MessageReceived(Readable buffer) {
 		StatefulProxyConnector proxy = proxyHandler;
 		if (proxy != null) {
@@ -366,22 +346,21 @@ public class JGitClientSession : ClientSessionImpl {
 		}
 	}
 
-	/*
-	 * Modifies a given algorithm list according to a list from the ssh config,
-	 * including add ('+'), remove ('-') and reordering ('^') operators.
-	 *
-	 * @param defaultList
-	 *            to modify
-	 * @param allAvailable
-	 *            all available values
-	 * @param fromConfig
-	 *            telling how to modify the {@code defaultList}, must not be
-	 *            {@code null} or empty
-	 * @param overrideKey
-	 *            ssh config key; used for logging
-	 * @return the modified list or {@code null} if {@code overrideKey} is not
-	 *         set
-	 */
+	/// <summary>
+	/// Modifies a given algorithm list according to a list from the ssh config,
+	/// including add ('+'), remove ('-') and reordering ('^') operators.
+	/// </summary>
+	/// <param name="defaultList">to modify</param>
+	/// <param name="allAvailable">all available values</param>
+	/// <param name="fromConfig">
+	/// telling how to modify the <c>defaultList</c>, must not be
+	///            <c>null</c> or empty
+	/// </param>
+	/// <param name="overrideKey">ssh config key; used for logging</param>
+	/// <returns>
+	/// the modified list or <c>null</c> if <c>overrideKey</c> is not
+	///         set
+	/// </returns>
 	public virtual List<string> ModifyAlgorithmList(List<string> defaultList, Set<string> allAvailable, string fromConfig, string overrideKey) {
 		Set<string> defaults = new LinkedHashSet<string>();
 		defaults.AddAll(defaultList);
@@ -448,26 +427,23 @@ public class JGitClientSession : ClientSessionImpl {
 		return newNames;
 	}
 
-	/*
-	 * Reads the RFC 4253, section 4.2 protocol version identification. The
-	 * Apache MINA sshd default implementation checks for NUL bytes also in any
-	 * preceding lines, whereas RFC 4253 requires such a check only for the
-	 * actual identification string starting with "SSH-". Likewise, the 255
-	 * character limit exists only for the identification string, not for the
-	 * preceding lines. CR-LF handling is also relaxed.
-	 *
-	 * @param buffer
-	 *            to read from
-	 * @param server
-	 *            whether we're an SSH server (should always be {@code false})
-	 * @return the lines read, with the server identification line last, or
-	 *         {@code null} if no identification line was found and more bytes
-	 *         are needed
-	 * @throws StreamCorruptedException
-	 *             if the identification is malformed
-	 * @see <a href="https://tools.ietf.org/html/rfc4253#section-4.2">RFC 4253,
-	 *      section 4.2</a>
-	 */
+	/// <summary>
+	/// Reads the RFC 4253, section 4.2 protocol version identification. The
+	/// Apache MINA sshd default implementation checks for NUL bytes also in any
+	/// preceding lines, whereas RFC 4253 requires such a check only for the
+	/// actual identification string starting with "SSH-". Likewise, the 255
+	/// character limit exists only for the identification string, not for the
+	/// preceding lines. CR-LF handling is also relaxed.
+	/// </summary>
+	/// <param name="buffer">to read from</param>
+	/// <param name="server">whether we're an SSH server (should always be <c>false</c>)</param>
+	/// <returns>
+	/// the lines read, with the server identification line last, or
+	///         <c>null</c> if no identification line was found and more bytes
+	///         are needed
+	/// </returns>
+	/// <seealso href="https://tools.ietf.org/html/rfc4253#section-4.2"/>
+	/// <remarks>Throws <c>StreamCorruptedException</c> if the identification is malformed</remarks>
 	protected override List<string> DoReadIdentification(Buffer buffer, bool server) {
 		if (server) {
 			// Should never happen. No translation; internal bug.
@@ -568,23 +544,18 @@ public class JGitClientSession : ClientSessionImpl {
 		}
 	}
 
-	/*
-	 * An {@link AttributeRepository} that chains together two other attribute
-	 * sources in a hierarchy.
-	 */
+	/// <summary>
+	/// An <see cref="AttributeRepository"/> that chains together two other attribute
+	/// sources in a hierarchy.
+	/// </summary>
 	public class ChainingAttributes : AttributeRepository {
 		internal readonly AttributeRepository @delegate;
 
 		internal readonly AttributeRepository parent;
 
-		/*
-		 * Create a new {@link ChainingAttributes} attribute source.
-		 *
-		 * @param self
-		 *            to search for attributes first
-		 * @param parent
-		 *            to search for attributes if not found in {@code self}
-		 */
+		/// <summary>Create a new <see cref="JGitClientSession.ChainingAttributes"/> attribute source.</summary>
+		/// <param name="self">to search for attributes first</param>
+		/// <param name="parent">to search for attributes if not found in <c>self</c></param>
 		public ChainingAttributes(AttributeRepository self, AttributeRepository parent) {
 			this.@delegate = self;
 			this.parent = parent;
@@ -609,28 +580,24 @@ public class JGitClientSession : ClientSessionImpl {
 		}
 	}
 
-	/*
-	 * A {@link ChainingAttributes} repository that doubles as a
-	 * {@link PropertyResolver}. The property map can be set via the attribute
-	 * key {@link SessionAttributes#PROPERTIES}.
-	 */
+	/// <summary>
+	/// A <see cref="JGitClientSession.ChainingAttributes"/> repository that doubles as a
+	/// <see cref="PropertyResolver"/>. The property map can be set via the attribute
+	/// key <see cref="JGitClientSession.SessionAttributes.PROPERTIES"/>.
+	/// </summary>
 	public class SessionAttributes : JGitClientSession.ChainingAttributes, PropertyResolver {
-		/* Key for storing a map of properties in the attributes. */
+		/// <summary>Key for storing a map of properties in the attributes.</summary>
 		public static readonly AttributeRepository.AttributeKey<Map<string, object>> PROPERTIES = new AttributeRepository.AttributeKey<Map<string, object>>();
 
 		internal readonly PropertyResolver parentProperties;
 
-		/*
-		 * Creates a new {@link SessionAttributes} attribute and property
-		 * source.
-		 *
-		 * @param self
-		 *            to search for attributes first
-		 * @param parent
-		 *            to search for attributes if not found in {@code self}
-		 * @param parentProperties
-		 *            to search for properties if not found in {@code self}
-		 */
+		/// <summary>
+		/// Creates a new <see cref="JGitClientSession.SessionAttributes"/> attribute and property
+		/// source.
+		/// </summary>
+		/// <param name="self">to search for attributes first</param>
+		/// <param name="parent">to search for attributes if not found in <c>self</c></param>
+		/// <param name="parentProperties">to search for properties if not found in <c>self</c></param>
 		public SessionAttributes(AttributeRepository self, AttributeRepository parent, PropertyResolver parentProperties) : base(self, parent) {
 			this.parentProperties = parentProperties;
 		}

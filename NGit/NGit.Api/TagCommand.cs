@@ -30,27 +30,25 @@ using Signers = NGit.Signers;
 using TagBuilder = NGit.TagBuilder;
 using UnsupportedSigningFormatException = NGit.Api.Errors.UnsupportedSigningFormatException;
 
-/*
- * Create/update an annotated tag object or a simple unannotated tag
- * <p>
- * Examples (<code>git</code> is a {@link org.eclipse.jgit.api.Git} instance):
- * <p>
- * Create a new tag for the current commit:
- *
- * <pre>
- * git.tag().setName(&quot;v1.0&quot;).setMessage(&quot;First stable release&quot;).call();
- * </pre>
- * <p>
- *
- * Create a new unannotated tag for the current commit:
- *
- * <pre>
- * git.tag().setName(&quot;v1.0&quot;).setAnnotated(false).call();
- * </pre>
- *
- * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-tag.html"
- *      >Git documentation about Tag</a>
- */
+/// <summary>Create/update an annotated tag object or a simple unannotated tag</summary>
+/// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-tag.html"/>
+/// <remarks>
+/// <para>
+/// Examples (<c>git</c> is a <see cref="Git"/> instance):
+/// </para><para>
+/// Create a new tag for the current commit:
+///
+/// <code>
+/// git.tag().setName(&quot;v1.0&quot;).setMessage(&quot;First stable release&quot;).call();
+/// </code>
+/// </para><para>
+///
+/// Create a new unannotated tag for the current commit:
+///
+/// <code>
+/// git.tag().setName(&quot;v1.0&quot;).setAnnotated(false).call();
+/// </code></para>
+/// </remarks>
 public class TagCommand : GitCommand<Ref> {
 	private RevObject id;
 
@@ -74,25 +72,18 @@ public class TagCommand : GitCommand<Ref> {
 
 	private CredentialsProvider credentialsProvider;
 
-	/*
-	 * <p>Constructor for TagCommand.</p>
-	 *
-	 * @param repo a {@link org.eclipse.jgit.lib.Repository} object.
-	 */
+	/// <summary>Constructor for TagCommand.</summary>
+	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	protected internal TagCommand(global::NGit.Repository repo) : base(repo) {
 		this.credentialsProvider = CredentialsProvider.GetDefault();
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Executes the {@code tag} command with all the options and parameters
-	 * collected by the setter methods of this class. Each instance of this
-	 * class should only be used for one invocation of the command (means: one
-	 * call to {@link #call()})
-	 *
-	 * @since 2.0
-	 */
+	/// <summary>
+	/// Executes the <c>tag</c> command with all the options and parameters
+	/// collected by the setter methods of this class. Each instance of this
+	/// class should only be used for one invocation of the command (means: one
+	/// call to <c>call()</c>)
+	/// </summary>
 	public override Ref Call() {
 		CheckCallable();
 		ProcessOptions();
@@ -162,16 +153,15 @@ public class TagCommand : GitCommand<Ref> {
 		}
 	}
 
-	/*
-	 * Sets default values for not explicitly specified options. Then validates
-	 * that all required data has been provided.
-	 *
-	 * @throws InvalidTagNameException
-	 *             if the tag name is null or invalid
-	 * @throws UnsupportedSigningFormatException
-	 *             if the tag should be signed but {@code gpg.format} is not
-	 *             {@link GpgFormat#OPENPGP}
-	 */
+	/// <summary>
+	/// Sets default values for not explicitly specified options. Then validates
+	/// that all required data has been provided.
+	/// </summary>
+	/// <exception cref="InvalidTagNameException">if the tag name is null or invalid</exception>
+	/// <exception cref="UnsupportedSigningFormatException">
+	/// if the tag should be signed but <c>gpg.format</c> is not
+	///             <see cref="GpgConfig.GpgFormat.OPENPGP"/>
+	/// </exception>
 	private void ProcessOptions() {
 		if (name == null || !global::NGit.Repository.IsValidRefName(Constants.R_TAGS + name)) {
 			throw new InvalidTagNameException(MessageFormat.Format(JGitText.Get().tagNameInvalid, name == null ? "<null>" : name));
@@ -213,187 +203,140 @@ public class TagCommand : GitCommand<Ref> {
 		}
 	}
 
-	/*
-	 * Set the tag <code>name</code>.
-	 *
-	 * @param name
-	 *            the tag name used for the {@code tag}
-	 * @return {@code this}
-	 */
+	/// <summary>Set the tag <c>name</c>.</summary>
+	/// <param name="name">the tag name used for the <c>tag</c></param>
+	/// <returns><c>this</c></returns>
 	public virtual TagCommand SetName(string name) {
 		CheckCallable();
 		this.name = name;
 		return this;
 	}
 
-	/*
-	 * Get the tag <code>name</code>.
-	 *
-	 * @return the tag name used for the <code>tag</code>
-	 */
+	/// <summary>Get the tag <c>name</c>.</summary>
+	/// <value>the tag name used for the <c>tag</c></value>
 	public virtual string Name => name;
 
-	/*
-	 * Get the tag <code>message</code>.
-	 *
-	 * @return the tag message used for the <code>tag</code>
-	 */
+	/// <summary>Get the tag <c>message</c>.</summary>
+	/// <value>the tag message used for the <c>tag</c></value>
 	public virtual string Message => message;
 
-	/*
-	 * Set the tag <code>message</code>.
-	 *
-	 * @param message
-	 *            the tag message used for the {@code tag}
-	 * @return {@code this}
-	 */
+	/// <summary>Set the tag <c>message</c>.</summary>
+	/// <param name="message">the tag message used for the <c>tag</c></param>
+	/// <returns><c>this</c></returns>
 	public virtual TagCommand SetMessage(string message) {
 		CheckCallable();
 		this.message = message;
 		return this;
 	}
 
-	/*
-	 * Whether {@link #setSigned(boolean) setSigned(true)} has been called or
-	 * whether a {@link #setSigningKey(String) signing key ID} has been set;
-	 * i.e., whether -s or -u was specified explicitly.
-	 *
-	 * @return whether the tag is signed
-	 */
+	/// <summary>
+	/// Whether <see cref="TagCommand.SetSigned">setSigned(true)</see> has been called or
+	/// whether a <see cref="TagCommand.SetSigningKey">signing key ID</see> has been set;
+	/// i.e., whether -s or -u was specified explicitly.
+	/// </summary>
+	/// <value>whether the tag is signed</value>
 	public virtual bool IsSigned => Boolean.TRUE.Equals(signed) || signingKey != null;
 
-	/*
-	 * If set to true the Tag command creates a signed tag object. This
-	 * corresponds to the parameter -s (--sign or --no-sign) on the command
-	 * line.
-	 * <p>
-	 * If {@code true}, the tag will be a signed annotated tag.
-	 * </p>
-	 *
-	 * @param signed
-	 *            whether to sign
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// If set to true the Tag command creates a signed tag object. This
+	/// corresponds to the parameter -s (--sign or --no-sign) on the command
+	/// line.
+	/// </summary>
+	/// <param name="signed">whether to sign</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>If <c>true</c>, the tag will be a signed annotated tag.</remarks>
 	public virtual TagCommand SetSigned(bool signed) {
 		CheckCallable();
 		this.signed = Boolean.ValueOf(signed);
 		return this;
 	}
 
-	/*
-	 * Sets the {@link Signer} to use if the commit is to be signed.
-	 *
-	 * @param signer
-	 *            to use; if {@code null}, the default signer will be used
-	 * @return {@code this}
-	 * @since 7.0
-	 */
+	/// <summary>Sets the <see cref="Signer"/> to use if the commit is to be signed.</summary>
+	/// <param name="signer">to use; if <c>null</c>, the default signer will be used</param>
+	/// <returns><c>this</c></returns>
 	public virtual TagCommand SetSigner(Signer signer) {
 		CheckCallable();
 		this.signer = signer;
 		return this;
 	}
 
-	/*
-	 * Sets an external {@link GpgConfig} to use. Whether it will be used is at
-	 * the discretion of the {@link #setSigner(Signer)}.
-	 *
-	 * @param config
-	 *            to set; if {@code null}, the config will be loaded from the
-	 *            git config of the repository
-	 * @return {@code this}
-	 * @since 5.11
-	 */
+	/// <summary>
+	/// Sets an external <see cref="GpgConfig"/> to use. Whether it will be used is at
+	/// the discretion of the <see cref="TagCommand.SetSigner"/>.
+	/// </summary>
+	/// <param name="config">
+	/// to set; if <c>null</c>, the config will be loaded from the
+	///            git config of the repository
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual TagCommand SetGpgConfig(GpgConfig config) {
 		CheckCallable();
 		this.gpgConfig = config;
 		return this;
 	}
 
-	/*
-	 * Sets the tagger of the tag. If the tagger is null, a PersonIdent will be
-	 * created from the info in the repository.
-	 *
-	 * @param tagger
-	 *            a {@link org.eclipse.jgit.lib.PersonIdent} object.
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Sets the tagger of the tag. If the tagger is null, a PersonIdent will be
+	/// created from the info in the repository.
+	/// </summary>
+	/// <param name="tagger">a <see cref="PersonIdent"/> object.</param>
+	/// <returns><c>this</c></returns>
 	public virtual TagCommand SetTagger(PersonIdent tagger) {
 		CheckCallable();
 		this.tagger = tagger;
 		return this;
 	}
 
-	/*
-	 * Get the <code>tagger</code> who created the tag.
-	 *
-	 * @return the tagger of the tag
-	 */
+	/// <summary>Get the <c>tagger</c> who created the tag.</summary>
+	/// <value>the tagger of the tag</value>
 	public virtual PersonIdent Tagger => tagger;
 
-	/*
-	 * Get the tag's object id
-	 *
-	 * @return the object id of the tag
-	 */
+	/// <summary>Get the tag's object id</summary>
+	/// <value>the object id of the tag</value>
 	public virtual RevObject ObjectId => id;
 
-	/*
-	 * Sets the object id of the tag. If the object id is {@code null}, the
-	 * commit pointed to from HEAD will be used.
-	 *
-	 * @param id
-	 *            a {@link org.eclipse.jgit.revwalk.RevObject} object.
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// Sets the object id of the tag. If the object id is <c>null</c>, the
+	/// commit pointed to from HEAD will be used.
+	/// </summary>
+	/// <param name="id">a <see cref="RevObject"/> object.</param>
+	/// <returns><c>this</c></returns>
 	public virtual TagCommand SetObjectId(RevObject id) {
 		CheckCallable();
 		this.id = id;
 		return this;
 	}
 
-	/*
-	 * Whether this is a forced update
-	 *
-	 * @return is this a force update
-	 */
+	/// <summary>Whether this is a forced update</summary>
+	/// <value>is this a force update</value>
 	public virtual bool IsForceUpdate => forceUpdate;
 
-	/*
-	 * If set to true the Tag command may replace an existing tag object. This
-	 * corresponds to the parameter -f on the command line.
-	 *
-	 * @param forceUpdate
-	 *            whether this is a forced update
-	 * @return {@code this}
-	 */
+	/// <summary>
+	/// If set to true the Tag command may replace an existing tag object. This
+	/// corresponds to the parameter -f on the command line.
+	/// </summary>
+	/// <param name="forceUpdate">whether this is a forced update</param>
+	/// <returns><c>this</c></returns>
 	public virtual TagCommand SetForceUpdate(bool forceUpdate) {
 		CheckCallable();
 		this.forceUpdate = forceUpdate;
 		return this;
 	}
 
-	/*
-	 * Configure this tag to be created as an annotated tag
-	 *
-	 * @param annotated
-	 *            whether this shall be an annotated tag
-	 * @return {@code this}
-	 * @since 3.0
-	 */
+	/// <summary>Configure this tag to be created as an annotated tag</summary>
+	/// <param name="annotated">whether this shall be an annotated tag</param>
+	/// <returns><c>this</c></returns>
 	public virtual TagCommand SetAnnotated(bool annotated) {
 		CheckCallable();
 		this.annotated = Boolean.ValueOf(annotated);
 		return this;
 	}
 
-	/*
-	 * Whether this will create an annotated tag.
-	 *
-	 * @return true if this command will create an annotated tag (default is
-	 *         true)
-	 * @since 3.0
-	 */
+	/// <summary>Whether this will create an annotated tag.</summary>
+	/// <value>
+	/// true if this command will create an annotated tag (default is
+	///         true)
+	/// </value>
 	public virtual bool IsAnnotated {
 		get {
 			bool setExplicitly = Boolean.TRUE.Equals(annotated) || IsSigned;
@@ -405,49 +348,39 @@ public class TagCommand : GitCommand<Ref> {
 		}
 	}
 
-	/*
-	 * Sets the signing key.
-	 * <p>
-	 * Per spec of {@code user.signingKey}: this will be sent to the GPG program
-	 * as is, i.e. can be anything supported by the GPG program.
-	 * </p>
-	 * <p>
-	 * Note, if none was set or {@code null} is specified a default will be
-	 * obtained from the configuration.
-	 * </p>
-	 * <p>
-	 * If set to a non-{@code null} value, the tag will be a signed annotated
-	 * tag.
-	 * </p>
-	 *
-	 * @param signingKey
-	 *            signing key; {@code null} allowed
-	 * @return {@code this}
-	 * @since 5.11
-	 */
+	/// <summary>Sets the signing key.</summary>
+	/// <param name="signingKey">signing key; <c>null</c> allowed</param>
+	/// <returns><c>this</c></returns>
+	/// <remarks>
+	/// <para>
+	/// Per spec of <c>user.signingKey</c>: this will be sent to the GPG program
+	/// as is, i.e. can be anything supported by the GPG program.
+	/// </para>
+	/// <para>
+	/// Note, if none was set or <c>null</c> is specified a default will be
+	/// obtained from the configuration.
+	/// </para>
+	/// <para>
+	/// If set to a non-<c>null</c> value, the tag will be a signed annotated
+	/// tag.
+	/// </para>
+	/// </remarks>
 	public virtual TagCommand SetSigningKey(string signingKey) {
 		CheckCallable();
 		this.signingKey = signingKey;
 		return this;
 	}
 
-	/*
-	 * Retrieves the signing key ID.
-	 *
-	 * @return the key ID set, or {@code null} if none is set
-	 * @since 5.11
-	 */
+	/// <summary>Retrieves the signing key ID.</summary>
+	/// <value>the key ID set, or <c>null</c> if none is set</value>
 	public virtual string SigningKey => signingKey;
 
-	/*
-	 * Sets a {@link CredentialsProvider}
-	 *
-	 * @param credentialsProvider
-	 *            the provider to use when querying for credentials (eg., during
-	 *            signing)
-	 * @return {@code this}
-	 * @since 5.11
-	 */
+	/// <summary>Sets a <see cref="CredentialsProvider"/></summary>
+	/// <param name="credentialsProvider">
+	/// the provider to use when querying for credentials (eg., during
+	///            signing)
+	/// </param>
+	/// <returns><c>this</c></returns>
 	public virtual TagCommand SetCredentialsProvider(CredentialsProvider credentialsProvider) {
 		CheckCallable();
 		this.credentialsProvider = credentialsProvider;

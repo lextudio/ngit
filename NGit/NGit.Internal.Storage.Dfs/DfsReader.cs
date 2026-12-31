@@ -31,19 +31,18 @@ using PackOutputStream = NGit.Internal.Storage.Pack.PackOutputStream;
 using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
 using ProgressMonitor = NGit.ProgressMonitor;
 
-/*
- * Reader to access repository content through.
- * <p>
- * See the base {@link org.eclipse.jgit.lib.ObjectReader} documentation for
- * details. Notably, a reader is not thread safe.
- */
+/// <summary>Reader to access repository content through.</summary>
+/// <remarks>
+/// See the base <see cref="ObjectReader"/> documentation for
+/// details. Notably, a reader is not thread safe.
+/// </remarks>
 public class DfsReader : ObjectReader, ObjectReuseAsIs {
 	private const int MAX_RESOLVE_MATCHES = 256;
 
-	/* Temporary buffer large enough for at least one raw object id. */
+	/// <summary>Temporary buffer large enough for at least one raw object id.</summary>
 	internal readonly byte[] tempId = new byte[Constants.OBJECT_ID_LENGTH];
 
-	/* Database this reader loads objects from. */
+	/// <summary>Database this reader loads objects from.</summary>
 	internal readonly DfsObjDatabase db;
 
 	internal readonly DfsReaderIoStats.Accumulator stats = new DfsReaderIoStats.Accumulator();
@@ -60,12 +59,8 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 
 	private List<DfsReader.PackLoadListener> packLoadListeners = new ArrayList<DfsReader.PackLoadListener>();
 
-	/*
-	 * Initialize a new DfsReader
-	 *
-	 * @param db
-	 *            parent DfsObjDatabase.
-	 */
+	/// <summary>Initialize a new DfsReader</summary>
+	/// <param name="db">parent DfsObjDatabase.</param>
 	protected internal DfsReader(DfsObjDatabase db) {
 		this.db = db;
 		this.streamFileThreshold = db.ReaderOptions.StreamFileThreshold;
@@ -102,13 +97,9 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		}
 	}
 
-	/*
-	 * Give subclasses a chance to record pack index stats
-	 *
-	 * @param packBitmapIndex
-	 *            packBitmapIndex found in a pack (never null)
-	 * @return an instance of BitmapIndex
-	 */
+	/// <summary>Give subclasses a chance to record pack index stats</summary>
+	/// <param name="packBitmapIndex">packBitmapIndex found in a pack (never null)</param>
+	/// <returns>an instance of BitmapIndex</returns>
 	protected internal virtual global::NGit.BitmapIndex CreateBitmapIndex(PackBitmapIndex packBitmapIndex) {
 		return new BitmapIndexImpl(packBitmapIndex);
 	}
@@ -647,28 +638,25 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		((DfsCachedPack)pack).CopyAsIs(@out, this);
 	}
 
-	/*
-	 * Copy bytes from the window to a caller supplied buffer.
-	 *
-	 * @param file
-	 *            the file the desired window is stored within.
-	 * @param position
-	 *            position within the file to read from.
-	 * @param dstbuf
-	 *            destination buffer to copy into.
-	 * @param dstoff
-	 *            offset within <code>dstbuf</code> to start copying into.
-	 * @param cnt
-	 *            number of bytes to copy. This value may exceed the number of
-	 *            bytes remaining in the window starting at offset
-	 *            <code>pos</code>.
-	 * @return number of bytes actually copied; this may be less than
-	 *         <code>cnt</code> if <code>cnt</code> exceeded the number of bytes
-	 *         available.
-	 * @throws IOException
-	 *             this cursor does not match the provider or id and the proper
-	 *             window could not be acquired through the provider's cache.
-	 */
+	/// <summary>Copy bytes from the window to a caller supplied buffer.</summary>
+	/// <param name="file">the file the desired window is stored within.</param>
+	/// <param name="position">position within the file to read from.</param>
+	/// <param name="dstbuf">destination buffer to copy into.</param>
+	/// <param name="dstoff">offset within <c>dstbuf</c> to start copying into.</param>
+	/// <param name="cnt">
+	/// number of bytes to copy. This value may exceed the number of
+	///            bytes remaining in the window starting at offset
+	///            <c>pos</c>.
+	/// </param>
+	/// <returns>
+	/// number of bytes actually copied; this may be less than
+	///         <c>cnt</c> if <c>cnt</c> exceeded the number of bytes
+	///         available.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// this cursor does not match the provider or id and the proper
+	///             window could not be acquired through the provider's cache.
+	/// </exception>
 	internal virtual int Copy(BlockBasedFile file, long position, byte[] dstbuf, int dstoff, int cnt) {
 		if (cnt == 0) {
 			return 0;
@@ -691,27 +679,24 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		return cnt - need;
 	}
 
-	/*
-	 * Inflate a region of the pack starting at {@code position}.
-	 *
-	 * @param pack
-	 *            the file the desired window is stored within.
-	 * @param position
-	 *            position within the file to read from.
-	 * @param dstbuf
-	 *            destination buffer the inflater should output decompressed
-	 *            data to. Must be large enough to store the entire stream,
-	 *            unless headerOnly is true.
-	 * @param headerOnly
-	 *            if true the caller wants only {@code dstbuf.length} bytes.
-	 * @return number of bytes inflated into <code>dstbuf</code>.
-	 * @throws IOException
-	 *             this cursor does not match the provider or id and the proper
-	 *             window could not be acquired through the provider's cache.
-	 * @throws DataFormatException
-	 *             the inflater encountered an invalid chunk of data. Data
-	 *             stream corruption is likely.
-	 */
+	/// <summary>Inflate a region of the pack starting at <c>position</c>.</summary>
+	/// <param name="pack">the file the desired window is stored within.</param>
+	/// <param name="position">position within the file to read from.</param>
+	/// <param name="dstbuf">
+	/// destination buffer the inflater should output decompressed
+	///            data to. Must be large enough to store the entire stream,
+	///            unless headerOnly is true.
+	/// </param>
+	/// <param name="headerOnly">if true the caller wants only <c>dstbuf.length</c> bytes.</param>
+	/// <returns>number of bytes inflated into <c>dstbuf</c>.</returns>
+	/// <exception cref="System.IO.IOException">
+	/// this cursor does not match the provider or id and the proper
+	///             window could not be acquired through the provider's cache.
+	/// </exception>
+	/// <remarks>
+	/// Throws <c>DataFormatException</c> the inflater encountered an invalid chunk of data. Data
+	///             stream corruption is likely.
+	/// </remarks>
 	internal virtual int Inflate(DfsPackFile pack, long position, byte[] dstbuf, bool headerOnly) {
 		long start = JavaSystem.NanoTime();
 		PrepareInflater();
@@ -772,18 +757,13 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		block = null;
 	}
 
-	/*
-	 * Get IO statistics accumulated by this reader.
-	 *
-	 * @return IO statistics accumulated by this reader.
-	 */
+	/// <summary>Get IO statistics accumulated by this reader.</summary>
+	/// <value>IO statistics accumulated by this reader.</value>
 	public virtual DfsReaderIoStats IoStats => new DfsReaderIoStats(stats);
 
-	/* Announces when data is loaded by reader */
+	/// <summary>Announces when data is loaded by reader</summary>
 	protected internal interface PackLoadListener {
-		/*
-		 * Immutable copy of a DFS block metadata
-		 */
+		/// <summary>Immutable copy of a DFS block metadata</summary>
 		public class DfsBlockData {
 			internal readonly int identityHash;
 
@@ -803,44 +783,32 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 			public virtual int Size => size;
 		}
 
-		/*
-		 * This is called when an index reference (e.g. primary index, reverse
-		 * index, ...) is set in the reader, regarless if loaded from scratch or
-		 * copied from cache.
-		 *
-		 * During the lifetime of the reader, the reference for an index should
-		 * be set only once.
-		 *
-		 * @param packName
-		 *            Name of the pack
-		 * @param src
-		 *            Source of the pack (e.g. GC, COMPACT, ...)
-		 * @param ext
-		 *            Extension in the pack (e.g. IDX, RIDX, ...)
-		 * @param size
-		 *            Size of the data loaded (usually as bytes in disk)
-		 * @param loadedIdx
-		 *            reference to the loaded index
-		 */
+		/// <summary>
+		/// This is called when an index reference (e.g. primary index, reverse
+		/// index, ...) is set in the reader, regarless if loaded from scratch or
+		/// copied from cache.
+		///
+		/// During the lifetime of the reader, the reference for an index should
+		/// be set only once.
+		/// </summary>
+		/// <param name="packName">Name of the pack</param>
+		/// <param name="src">Source of the pack (e.g. GC, COMPACT, ...)</param>
+		/// <param name="ext">Extension in the pack (e.g. IDX, RIDX, ...)</param>
+		/// <param name="size">Size of the data loaded (usually as bytes in disk)</param>
+		/// <param name="loadedIdx">reference to the loaded index</param>
 		void OnIndexLoad(string packName, DfsObjDatabase.PackSource src, PackExt ext, long size, object loadedIdx);
 
-		/*
-		 * This is called when a dfs block is loaded into the reader.
-		 *
-		 * The reader keeps only one block at a time in memory, so during a
-		 * request the same block could be loaded multiple times.
-		 *
-		 * @param packName
-		 *            Name of the pack this block belongs to
-		 * @param src
-		 *            Source of the pack (e.g. GC, COMPACT, ...)
-		 * @param ext
-		 *            Extension in the pack (e.g. PACK or REFTABLE)
-		 * @param position
-		 *            Offset in the file requested by caller
-		 * @param dfsBlockData
-		 *            Metadata of the block
-		 */
+		/// <summary>
+		/// This is called when a dfs block is loaded into the reader.
+		///
+		/// The reader keeps only one block at a time in memory, so during a
+		/// request the same block could be loaded multiple times.
+		/// </summary>
+		/// <param name="packName">Name of the pack this block belongs to</param>
+		/// <param name="src">Source of the pack (e.g. GC, COMPACT, ...)</param>
+		/// <param name="ext">Extension in the pack (e.g. PACK or REFTABLE)</param>
+		/// <param name="position">Offset in the file requested by caller</param>
+		/// <param name="dfsBlockData">Metadata of the block</param>
 		void OnBlockLoad(string packName, DfsObjDatabase.PackSource src, PackExt ext, long position, DfsReader.PackLoadListener.DfsBlockData dfsBlockData);
 	}
 
@@ -852,20 +820,13 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		packLoadListeners.ForEach(new ConsumerLambda<DfsReader.PackLoadListener>((listener) => listener.OnBlockLoad(file.FileName, file.desc.PackSource, file.ext, position, DfsReader.PackLoadListener.DfsBlockData.Of(dfsBlock))));
 	}
 
-	/*
-	 * Add listener to record loads by this reader
-	 *
-	 * @param listener a listener
-	 */
+	/// <summary>Add listener to record loads by this reader</summary>
+	/// <param name="listener">a listener</param>
 	protected internal virtual void AddPackLoadListener(DfsReader.PackLoadListener listener) {
 		packLoadListeners.Add(listener);
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * Release the current window cursor.
-	 */
+	/// <summary>Release the current window cursor.</summary>
 	public override void Close() {
 		last = null;
 		block = null;

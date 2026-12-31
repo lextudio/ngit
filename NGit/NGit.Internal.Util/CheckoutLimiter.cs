@@ -13,19 +13,19 @@ using Sharpen;
 using CheckoutLimits = NGit.Dircache.CheckoutLimits;
 using JGitText = NGit.Internal.JGitText;
 
-/* Tracks cumulative byte and file-count write budgets for a single checkout. */
+/// <summary>Tracks cumulative byte and file-count write budgets for a single checkout.</summary>
 public class CheckoutLimiter {
-	/*
-	 * Thrown when a checkout operation exceeds configured per-operation write
-	 * limits.
-	 */
+	/// <summary>
+	/// Thrown when a checkout operation exceeds configured per-operation write
+	/// limits.
+	/// </summary>
 	public class CheckoutLimitExceededException : System.IO.IOException {
-		/* Which configured checkout write limit was exceeded. */
+		/// <summary>Which configured checkout write limit was exceeded.</summary>
 		public class Reason : Sharpen.Enum {
-			/* Per-operation checkout byte write limit exceeded. */
+			/// <summary>Per-operation checkout byte write limit exceeded.</summary>
 			public static readonly Reason BYTES_EXCEEDED = (Reason)new Reason().Init("BYTES_EXCEEDED", 0);
 
-			/* Per-operation checkout file write count limit exceeded. */
+			/// <summary>Per-operation checkout file write count limit exceeded.</summary>
 			public static readonly Reason FILE_COUNT_EXCEEDED = (Reason)new Reason().Init("FILE_COUNT_EXCEEDED", 1);
 
 			private static readonly Reason[] values_ = { BYTES_EXCEEDED, FILE_COUNT_EXCEEDED };
@@ -48,20 +48,14 @@ public class CheckoutLimiter {
 			this.limit = limit;
 		}
 
-		/*
-		 * Returns which configured checkout write limit was exceeded.
-		 *
-		 * @return the exceeded limit reason
-		 */
+		/// <summary>Returns which configured checkout write limit was exceeded.</summary>
+		/// <returns>the exceeded limit reason</returns>
 		public virtual CheckoutLimiter.CheckoutLimitExceededException.Reason GetReason() {
 			return reason;
 		}
 
-		/*
-		 * Returns the configured limit value that was exceeded.
-		 *
-		 * @return the configured byte or file-count limit
-		 */
+		/// <summary>Returns the configured limit value that was exceeded.</summary>
+		/// <value>the configured byte or file-count limit</value>
 		public virtual long Limit => limit;
 
 		internal static string FormatMessage(CheckoutLimiter.CheckoutLimitExceededException.Reason reason, long limit) {
@@ -91,34 +85,25 @@ public class CheckoutLimiter {
 		this.maxFiles = limits.MaxFiles();
 	}
 
-	/*
-	 * Creates a fresh limiter for the given checkout limits, or returns a no-op
-	 * limiter when all limits are disabled.
-	 *
-	 * @param limits
-	 *            configured checkout limits
-	 * @return a non-null {@link CheckoutLimiter}
-	 */
+	/// <summary>
+	/// Creates a fresh limiter for the given checkout limits, or returns a no-op
+	/// limiter when all limits are disabled.
+	/// </summary>
+	/// <param name="limits">configured checkout limits</param>
+	/// <returns>a non-null <see cref="CheckoutLimiter"/></returns>
 	public static CheckoutLimiter Create(CheckoutLimits limits) {
 		Objects.RequireNonNull<CheckoutLimits>(limits);
 		return limits.IsUnlimited ? NOOP : new CheckoutLimiter(limits);
 	}
 
-	/*
-	 * Returns whether a positive byte limit is configured.
-	 *
-	 * @return {@code true} if a positive byte limit is configured
-	 */
+	/// <summary>Returns whether a positive byte limit is configured.</summary>
+	/// <returns><c>true</c> if a positive byte limit is configured</returns>
 	public virtual bool HasByteLimit() {
 		return maxBytes > 0L;
 	}
 
-	/*
-	 * Records one file written during the checkout operation.
-	 *
-	 * @throws CheckoutLimitExceededException
-	 *             if the configured file-count limit would be exceeded
-	 */
+	/// <summary>Records one file written during the checkout operation.</summary>
+	/// <exception cref="CheckoutLimiter.CheckoutLimitExceededException">if the configured file-count limit would be exceeded</exception>
 	public virtual void RecordFile() {
 		if (maxFiles > 0) {
 			if (fileCount >= maxFiles) {
@@ -128,17 +113,13 @@ public class CheckoutLimiter {
 		}
 	}
 
-	/*
-	 * Verifies {@code bytes} fits in the remaining byte budget without
-	 * debiting.
-	 *
-	 * @param bytes
-	 *            non-negative number of bytes to check
-	 * @throws CheckoutLimitExceededException
-	 *             if {@code bytes} exceeds the remaining byte budget
-	 * @throws IllegalArgumentException
-	 *             if {@code bytes} is negative
-	 */
+	/// <summary>
+	/// Verifies <c>bytes</c> fits in the remaining byte budget without
+	/// debiting.
+	/// </summary>
+	/// <param name="bytes">non-negative number of bytes to check</param>
+	/// <exception cref="CheckoutLimiter.CheckoutLimitExceededException">if <c>bytes</c> exceeds the remaining byte budget</exception>
+	/// <exception cref="System.ArgumentException">if <c>bytes</c> is negative</exception>
 	public virtual void CheckBytes(long bytes) {
 		CheckNonNegative(bytes);
 		if (maxBytes > 0L && bytes > maxBytes - usedBytes) {
@@ -146,16 +127,10 @@ public class CheckoutLimiter {
 		}
 	}
 
-	/*
-	 * Charges {@code bytes} against the cumulative byte budget.
-	 *
-	 * @param bytes
-	 *            non-negative number of bytes to charge
-	 * @throws CheckoutLimitExceededException
-	 *             if {@code bytes} exceeds the remaining byte budget
-	 * @throws IllegalArgumentException
-	 *             if {@code bytes} is negative
-	 */
+	/// <summary>Charges <c>bytes</c> against the cumulative byte budget.</summary>
+	/// <param name="bytes">non-negative number of bytes to charge</param>
+	/// <exception cref="CheckoutLimiter.CheckoutLimitExceededException">if <c>bytes</c> exceeds the remaining byte budget</exception>
+	/// <exception cref="System.ArgumentException">if <c>bytes</c> is negative</exception>
 	public virtual void RecordBytes(long bytes) {
 		CheckBytes(bytes);
 		if (maxBytes > 0L) {
@@ -163,14 +138,12 @@ public class CheckoutLimiter {
 		}
 	}
 
-	/*
-	 * Wraps {@code delegate} so every written byte permanently debits budget.
-	 *
-	 * @param delegate
-	 *            output stream to wrap
-	 * @return an {@link OutputStream} enforcing the byte budget, or
-	 *         {@code delegate} when no byte limit is configured
-	 */
+	/// <summary>Wraps <c>delegate</c> so every written byte permanently debits budget.</summary>
+	/// <param name="delegate">output stream to wrap</param>
+	/// <returns>
+	/// an <c>OutputStream</c> enforcing the byte budget, or
+	///         <c>delegate</c> when no byte limit is configured
+	/// </returns>
 	public virtual OutputStream WrapOutputStream(OutputStream @delegate) {
 		Objects.RequireNonNull<OutputStream>(@delegate);
 		return maxBytes <= 0L ? @delegate : new CheckoutLimiter.LimitingOutputStream(this, @delegate);

@@ -15,12 +15,11 @@ using DirCacheNameConflictException = NGit.Errors.DirCacheNameConflictException;
 using FileMode = NGit.FileMode;
 using Paths = NGit.Util.Paths;
 
-/*
- * Generic update/editing support for {@link DirCache}.
- * <p>
- * The different update strategies extend this class to provide their own unique
- * services to applications.
- */
+/// <summary>Generic update/editing support for <see cref="DirCache"/>.</summary>
+/// <remarks>
+/// The different update strategies extend this class to provide their own unique
+/// services to applications.
+/// </remarks>
 public abstract class BaseDirCacheEditor {
 	/* The cache instance this editor updates during {@link #finish()}. */
 	protected internal global::NGit.Dircache.DirCache cache;
@@ -37,42 +36,34 @@ public abstract class BaseDirCacheEditor {
 	 */
 	protected internal DirCacheEntry[] entries;
 
-	/* Total number of valid entries in {@link BaseDirCacheEditor#entries}. */
+	/// <summary>Total number of valid entries in <see cref="BaseDirCacheEditor.entries"/>.</summary>
 	protected internal int entryCnt;
 
-	/*
-	 * Construct a new editor.
-	 *
-	 * @param dc
-	 *            the cache this editor will eventually update.
-	 * @param ecnt
-	 *            estimated number of entries the editor will have upon
-	 *            completion. This sizes the initial entry table.
-	 */
+	/// <summary>Construct a new editor.</summary>
+	/// <param name="dc">the cache this editor will eventually update.</param>
+	/// <param name="ecnt">
+	/// estimated number of entries the editor will have upon
+	///            completion. This sizes the initial entry table.
+	/// </param>
 	protected internal BaseDirCacheEditor(global::NGit.Dircache.DirCache dc, int ecnt) {
 		cache = dc;
 		entries = new DirCacheEntry[ecnt];
 	}
 
-	/*
-	 * Get the {@code DirCache}
-	 *
-	 * @return the cache we will update on {@link #finish()}.
-	 */
+	/// <summary>Get the <c>DirCache</c></summary>
+	/// <value>the cache we will update on <see cref="BaseDirCacheEditor.Finish"/>.</value>
 	public virtual global::NGit.Dircache.DirCache DirCache => cache;
 
-	/*
-	 * Append one entry into the resulting entry list.
-	 * <p>
-	 * The entry is placed at the end of the entry list. The caller is
-	 * responsible for making sure the final table is correctly sorted.
-	 * <p>
-	 * The {@link #entries} table is automatically expanded if there is
-	 * insufficient space for the new addition.
-	 *
-	 * @param newEntry
-	 *            the new entry to add.
-	 */
+	/// <summary>Append one entry into the resulting entry list.</summary>
+	/// <param name="newEntry">the new entry to add.</param>
+	/// <remarks>
+	/// <para>
+	/// The entry is placed at the end of the entry list. The caller is
+	/// responsible for making sure the final table is correctly sorted.
+	/// </para><para>
+	/// The <see cref="BaseDirCacheEditor.entries"/> table is automatically expanded if there is
+	/// insufficient space for the new addition.</para>
+	/// </remarks>
 	protected internal virtual void FastAdd(DirCacheEntry newEntry) {
 		if (entries.Length == entryCnt) {
 			DirCacheEntry[] n = new DirCacheEntry[(entryCnt + 16) * 3 / 2];
@@ -82,26 +73,23 @@ public abstract class BaseDirCacheEditor {
 		entries[entryCnt++] = newEntry;
 	}
 
-	/*
-	 * Add a range of existing entries from the destination cache.
-	 * <p>
-	 * The entries are placed at the end of the entry list, preserving their
-	 * current order. The caller is responsible for making sure the final table
-	 * is correctly sorted.
-	 * <p>
-	 * This method copies from the destination cache, which has not yet been
-	 * updated with this editor's new table. So all offsets into the destination
-	 * cache are not affected by any updates that may be currently taking place
-	 * in this editor.
-	 * <p>
-	 * The {@link #entries} table is automatically expanded if there is
-	 * insufficient space for the new additions.
-	 *
-	 * @param pos
-	 *            first entry to copy from the destination cache.
-	 * @param cnt
-	 *            number of entries to copy.
-	 */
+	/// <summary>Add a range of existing entries from the destination cache.</summary>
+	/// <param name="pos">first entry to copy from the destination cache.</param>
+	/// <param name="cnt">number of entries to copy.</param>
+	/// <remarks>
+	/// <para>
+	/// The entries are placed at the end of the entry list, preserving their
+	/// current order. The caller is responsible for making sure the final table
+	/// is correctly sorted.
+	/// </para><para>
+	/// This method copies from the destination cache, which has not yet been
+	/// updated with this editor's new table. So all offsets into the destination
+	/// cache are not affected by any updates that may be currently taking place
+	/// in this editor.
+	/// </para><para>
+	/// The <see cref="BaseDirCacheEditor.entries"/> table is automatically expanded if there is
+	/// insufficient space for the new additions.</para>
+	/// </remarks>
 	protected internal virtual void FastKeep(int pos, int cnt) {
 		if (entryCnt + cnt > entries.Length) {
 			int m1 = (entryCnt + 16) * 3 / 2;
@@ -114,29 +102,32 @@ public abstract class BaseDirCacheEditor {
 		entryCnt += cnt;
 	}
 
-	/*
-	 * Finish this builder and update the destination
-	 * {@link org.eclipse.jgit.dircache.DirCache}.
-	 * <p>
-	 * When this method completes this builder instance is no longer usable by
-	 * the calling application. A new builder must be created to make additional
-	 * changes to the index entries.
-	 * <p>
-	 * After completion the DirCache returned by {@link #getDirCache()} will
-	 * contain all modifications.
-	 * <p>
-	 * <i>Note to implementors:</i> Make sure {@link #entries} is fully sorted
-	 * then invoke {@link #replace()} to update the DirCache with the new table.
-	 */
+	/// <summary>
+	/// Finish this builder and update the destination
+	/// <see cref="global::NGit.Dircache.DirCache"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// When this method completes this builder instance is no longer usable by
+	/// the calling application. A new builder must be created to make additional
+	/// changes to the index entries.
+	/// </para><para>
+	/// After completion the DirCache returned by <see cref="BaseDirCacheEditor.DirCache"/> will
+	/// contain all modifications.
+	/// </para><para>
+	/// Note to implementors: Make sure <see cref="BaseDirCacheEditor.entries"/> is fully sorted
+	/// then invoke <see cref="BaseDirCacheEditor.Replace"/> to update the DirCache with the new table.</para>
+	/// </remarks>
 	public abstract void Finish();
 
-	/*
-	 * Update the DirCache with the contents of
-	 * {@link BaseDirCacheEditor#entries}.
-	 * <p>
-	 * This method should be invoked only during an implementation of
-	 * {@link #finish()}, and only after {@link #entries} is sorted.
-	 */
+	/// <summary>
+	/// Update the DirCache with the contents of
+	/// <see cref="BaseDirCacheEditor.entries"/>.
+	/// </summary>
+	/// <remarks>
+	/// This method should be invoked only during an implementation of
+	/// <see cref="BaseDirCacheEditor.Finish"/>, and only after <see cref="BaseDirCacheEditor.entries"/> is sorted.
+	/// </remarks>
 	protected internal virtual void Replace() {
 		CheckNameConflicts();
 		if (entryCnt < entries.Length / 2) {
@@ -210,23 +201,24 @@ public abstract class BaseDirCacheEditor {
 		return true;
 	}
 
-	/*
-	 * Finish, write, commit this change, and release the index lock.
-	 * <p>
-	 * If this method fails (returns false) the lock is still released.
-	 * <p>
-	 * This is a utility method for applications as the finish-write-commit
-	 * pattern is very common after using a builder to update entries.
-	 *
-	 * @return true if the commit was successful and the file contains the new
-	 *         data; false if the commit failed and the file remains with the
-	 *         old data.
-	 * @throws java.lang.IllegalStateException
-	 *             the lock is not held.
-	 * @throws java.io.IOException
-	 *             the output file could not be created. The caller no longer
-	 *             holds the lock.
-	 */
+	/// <summary>Finish, write, commit this change, and release the index lock.</summary>
+	/// <returns>
+	/// true if the commit was successful and the file contains the new
+	///         data; false if the commit failed and the file remains with the
+	///         old data.
+	/// </returns>
+	/// <exception cref="System.InvalidOperationException">the lock is not held.</exception>
+	/// <exception cref="System.IO.IOException">
+	/// the output file could not be created. The caller no longer
+	///             holds the lock.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// If this method fails (returns false) the lock is still released.
+	/// </para><para>
+	/// This is a utility method for applications as the finish-write-commit
+	/// pattern is very common after using a builder to update entries.</para>
+	/// </remarks>
 	public virtual bool Commit() {
 		Finish();
 		cache.Write();

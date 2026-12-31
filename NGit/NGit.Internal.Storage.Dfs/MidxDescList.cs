@@ -12,32 +12,20 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 
-/*
- * Helper class for calculations over a list of pack descriptions
- */
+/// <summary>Helper class for calculations over a list of pack descriptions</summary>
 public class MidxDescList {
-	/*
-	 * Wrap the list of pack descriptions into a MidxDescList
-	 * <p>
-	 * The input list is well-formed, doesn't have duplicated packs/midxs.
-	 *
-	 * @param descs
-	 *            list of pack descriptions
-	 * @return amidxDescList instance
-	 */
+	/// <summary>Wrap the list of pack descriptions into a MidxDescList</summary>
+	/// <param name="descs">list of pack descriptions</param>
+	/// <returns>amidxDescList instance</returns>
+	/// <remarks>The input list is well-formed, doesn't have duplicated packs/midxs.</remarks>
 	public static MidxDescList Create(DfsPackDescription[] descs) {
 		return new MidxDescList(Arrays.AsList<DfsPackDescription>(descs));
 	}
 
-	/*
-	 * Wrap the packs list into amidxDescList
-	 * <p>
-	 * The input list is well-formed, doesn't have duplicated packs/midxs.
-	 *
-	 * @param descs
-	 *            list of pack descriptions
-	 * @return amidxDescList instance
-	 */
+	/// <summary>Wrap the packs list into amidxDescList</summary>
+	/// <param name="descs">list of pack descriptions</param>
+	/// <returns>amidxDescList instance</returns>
+	/// <remarks>The input list is well-formed, doesn't have duplicated packs/midxs.</remarks>
 	public static MidxDescList Create(List<DfsPackDescription> descs) {
 		return new MidxDescList(descs);
 	}
@@ -48,27 +36,20 @@ public class MidxDescList {
 		this.descs = descs;
 	}
 
-	/*
-	 * Wrapper over {@link #findAllCoveringMidxs(Collection)} for the tests
-	 *
-	 * @param pack
-	 *            a single pack
-	 * @return midxs containing the pack
-	 */
+	/// <summary>Wrapper over <see cref="MidxDescList.FindAllCoveringMidxs"/> for the tests</summary>
+	/// <param name="pack">a single pack</param>
+	/// <returns>midxs containing the pack</returns>
 	public virtual Set<DfsPackDescription> FindAllCoveringMidxs(DfsPackDescription pack) {
 		return FindAllCoveringMidxs(List.Of<DfsPackDescription>(pack));
 	}
 
-	/*
-	 * Return the union of midxs that cover the query packs (directly or
-	 * indirectly).
-	 * <p>
-	 * An midx covers itself and its bases.
-	 *
-	 * @param queryPacks
-	 *            packs to be modified
-	 * @return midxs covering any of the query packs
-	 */
+	/// <summary>
+	/// Return the union of midxs that cover the query packs (directly or
+	/// indirectly).
+	/// </summary>
+	/// <param name="queryPacks">packs to be modified</param>
+	/// <returns>midxs covering any of the query packs</returns>
+	/// <remarks>An midx covers itself and its bases.</remarks>
 	public virtual Set<DfsPackDescription> FindAllCoveringMidxs(Collection<DfsPackDescription> queryPacks) {
 		if (queryPacks.IsEmpty()) {
 			return Collections.EmptySet<DfsPackDescription>();

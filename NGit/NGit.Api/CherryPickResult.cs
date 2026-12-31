@@ -14,13 +14,9 @@ using Ref = NGit.Ref;
 using ResolveMerger = NGit.Merge.ResolveMerger;
 using RevCommit = NGit.Revwalk.RevCommit;
 
-/*
- * Encapsulates the result of a {@link org.eclipse.jgit.api.CherryPickCommand}.
- */
+/// <summary>Encapsulates the result of a <see cref="CherryPickCommand"/>.</summary>
 public class CherryPickResult {
-	/*
-	 * The cherry-pick status
-	 */
+	/// <summary>The cherry-pick status</summary>
 	public class CherryPickStatus : Sharpen.Enum {
 		internal sealed class CherryPickStatus_1 : CherryPickResult.CherryPickStatus {
 			internal CherryPickStatus_1() {
@@ -32,7 +28,7 @@ public class CherryPickResult {
 			}
 		}
 
-		/* Cherry-pick succeeded */
+		/// <summary>Cherry-pick succeeded</summary>
 		public static readonly CherryPickStatus OK = (CherryPickStatus)new CherryPickStatus_1().Init("OK", 0);
 
 		internal sealed class CherryPickStatus_2 : CherryPickResult.CherryPickStatus {
@@ -45,7 +41,7 @@ public class CherryPickResult {
 			}
 		}
 
-		/* Cherry-pick failed */
+		/// <summary>Cherry-pick failed</summary>
 		public static readonly CherryPickStatus FAILED = (CherryPickStatus)new CherryPickStatus_2().Init("FAILED", 1);
 
 		internal sealed class CherryPickStatus_3 : CherryPickResult.CherryPickStatus {
@@ -58,7 +54,7 @@ public class CherryPickResult {
 			}
 		}
 
-		/* Cherry-pick found conflicts to be resolved */
+		/// <summary>Cherry-pick found conflicts to be resolved</summary>
 		public static readonly CherryPickStatus CONFLICTING = (CherryPickStatus)new CherryPickStatus_3().Init("CONFLICTING", 2);
 
 		private static readonly CherryPickStatus[] values_ = { OK, FAILED, CONFLICTING };
@@ -80,14 +76,9 @@ public class CherryPickResult {
 
 	private readonly Map<string, ResolveMerger.MergeFailureReason> failingPaths;
 
-	/*
-	 * Constructor for CherryPickResult
-	 *
-	 * @param newHead
-	 *            commit the head points at after this cherry-pick
-	 * @param cherryPickedRefs
-	 *            list of successfully cherry-picked <code>Ref</code>'s
-	 */
+	/// <summary>Constructor for CherryPickResult</summary>
+	/// <param name="newHead">commit the head points at after this cherry-pick</param>
+	/// <param name="cherryPickedRefs">list of successfully cherry-picked <c>Ref</c>'s</param>
 	public CherryPickResult(RevCommit newHead, List<Ref> cherryPickedRefs) {
 		this.status = CherryPickResult.CherryPickStatus.OK;
 		this.newHead = newHead;
@@ -95,14 +86,12 @@ public class CherryPickResult {
 		this.failingPaths = null;
 	}
 
-	/*
-	 * Constructor for CherryPickResult
-	 *
-	 * @param failingPaths
-	 *            list of paths causing this cherry-pick to fail (see
-	 *            {@link org.eclipse.jgit.merge.ResolveMerger#getFailingPaths()}
-	 *            for details)
-	 */
+	/// <summary>Constructor for CherryPickResult</summary>
+	/// <param name="failingPaths">
+	/// list of paths causing this cherry-pick to fail (see
+	///            <see cref="ResolveMerger.GetFailingPaths"/>
+	///            for details)
+	/// </param>
 	public CherryPickResult(Map<string, ResolveMerger.MergeFailureReason> failingPaths) {
 		this.status = CherryPickResult.CherryPickStatus.FAILED;
 		this.newHead = null;
@@ -117,44 +106,38 @@ public class CherryPickResult {
 		this.failingPaths = null;
 	}
 
-	/*
-	 * A <code>CherryPickResult</code> with status
-	 * {@link CherryPickStatus#CONFLICTING}
-	 */
+	/// <summary>
+	/// A <c>CherryPickResult</c> with status
+	/// <see cref="CherryPickResult.CherryPickStatus.CONFLICTING"/>
+	/// </summary>
 	public static readonly CherryPickResult CONFLICT = new CherryPickResult(CherryPickResult.CherryPickStatus.CONFLICTING);
 
-	/*
-	 * Get status
-	 *
-	 * @return the status this cherry-pick resulted in
-	 */
+	/// <summary>Get status</summary>
+	/// <value>the status this cherry-pick resulted in</value>
 	public virtual CherryPickResult.CherryPickStatus Status => status;
 
-	/*
-	 * Get the new head after this cherry-pick
-	 *
-	 * @return the commit the head points at after this cherry-pick,
-	 *         <code>null</code> if {@link #getStatus} is not
-	 *         {@link org.eclipse.jgit.api.CherryPickResult.CherryPickStatus#OK}
-	 */
+	/// <summary>Get the new head after this cherry-pick</summary>
+	/// <value>
+	/// the commit the head points at after this cherry-pick,
+	///         <c>null</c> if <see cref="CherryPickResult.Status"/> is not
+	///         <see cref="CherryPickResult.CherryPickStatus.OK"/>
+	/// </value>
 	public virtual RevCommit NewHead => newHead;
 
-	/*
-	 * Get the cherry-picked {@code Ref}s
-	 *
-	 * @return the list of successfully cherry-picked <code>Ref</code>'s,
-	 *         <code>null</code> if {@link #getStatus} is not
-	 *         {@link org.eclipse.jgit.api.CherryPickResult.CherryPickStatus#OK}
-	 */
+	/// <summary>Get the cherry-picked <c>Ref</c>s</summary>
+	/// <value>
+	/// the list of successfully cherry-picked <c>Ref</c>'s,
+	///         <c>null</c> if <see cref="CherryPickResult.Status"/> is not
+	///         <see cref="CherryPickResult.CherryPickStatus.OK"/>
+	/// </value>
 	public virtual List<Ref> CherryPickedRefs => cherryPickedRefs;
 
-	/*
-	 * Get the list of paths causing this cherry-pick to fail
-	 *
-	 * @return the list of paths causing this cherry-pick to fail (see
-	 *         {@link org.eclipse.jgit.merge.ResolveMerger#getFailingPaths()}
-	 *         for details), <code>null</code> if {@link #getStatus} is not
-	 *         {@link org.eclipse.jgit.api.CherryPickResult.CherryPickStatus#FAILED}
-	 */
+	/// <summary>Get the list of paths causing this cherry-pick to fail</summary>
+	/// <value>
+	/// the list of paths causing this cherry-pick to fail (see
+	///         <see cref="ResolveMerger.GetFailingPaths"/>
+	///         for details), <c>null</c> if <see cref="CherryPickResult.Status"/> is not
+	///         <see cref="CherryPickResult.CherryPickStatus.FAILED"/>
+	/// </value>
 	public virtual Map<string, ResolveMerger.MergeFailureReason> FailingPaths => failingPaths;
 }

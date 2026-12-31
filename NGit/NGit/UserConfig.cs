@@ -14,11 +14,9 @@ namespace NGit;
 using Sharpen;
 using SystemReader = NGit.Util.SystemReader;
 
-/*
- * The standard "user" configuration parameters.
- */
+/// <summary>The standard "user" configuration parameters.</summary>
 public class UserConfig {
-	/* Key for {@link Config#get(SectionParser)}. */
+	/// <summary>Key for <see cref="Config.Get"/>.</summary>
 	public static readonly Config.SectionParser<UserConfig> KEY = new Config.SectionParserLambda<UserConfig>((a0_) => new UserConfig(a0_));
 
 	private string authorName;
@@ -60,81 +58,83 @@ public class UserConfig {
 		}
 	}
 
-	/*
-	 * Get the author name as defined in the git variables and configurations.
-	 *
-	 * @return the author name as defined in the git variables and
-	 *         configurations. If no name could be found, try to use the system
-	 *         user name instead.
-	 */
+	/// <summary>Get the author name as defined in the git variables and configurations.</summary>
+	/// <value>
+	/// the author name as defined in the git variables and
+	///         configurations. If no name could be found, try to use the system
+	///         user name instead.
+	/// </value>
 	public virtual string AuthorName => authorName;
 
-	/*
-	 * Get the committer name as defined in the git variables and
-	 * configurations.
-	 *
-	 * @return the committer name as defined in the git variables and
-	 *         configurations. If no name could be found, try to use the system
-	 *         user name instead.
-	 */
+	/// <summary>
+	/// Get the committer name as defined in the git variables and
+	/// configurations.
+	/// </summary>
+	/// <value>
+	/// the committer name as defined in the git variables and
+	///         configurations. If no name could be found, try to use the system
+	///         user name instead.
+	/// </value>
 	public virtual string CommitterName => committerName;
 
-	/*
-	 * Get the author email as defined in git variables and configurations.
-	 *
-	 * @return the author email as defined in git variables and configurations.
-	 *         If no email could be found, try to propose one default with the
-	 *         user name and the host name.
-	 */
+	/// <summary>Get the author email as defined in git variables and configurations.</summary>
+	/// <value>
+	/// the author email as defined in git variables and configurations.
+	///         If no email could be found, try to propose one default with the
+	///         user name and the host name.
+	/// </value>
 	public virtual string AuthorEmail => authorEmail;
 
-	/*
-	 * Get the committer email as defined in git variables and configurations.
-	 *
-	 * @return the committer email as defined in git variables and
-	 *         configurations. If no email could be found, try to propose one
-	 *         default with the user name and the host name.
-	 */
+	/// <summary>Get the committer email as defined in git variables and configurations.</summary>
+	/// <value>
+	/// the committer email as defined in git variables and
+	///         configurations. If no email could be found, try to propose one
+	///         default with the user name and the host name.
+	/// </value>
 	public virtual string CommitterEmail => committerEmail;
 
-	/*
-	 * Whether the author name was not explicitly configured but constructed
-	 * from information the system has about the logged on user
-	 *
-	 * @return true if the author name was not explicitly configured but
-	 *         constructed from information the system has about the logged on
-	 *         user
-	 */
+	/// <summary>
+	/// Whether the author name was not explicitly configured but constructed
+	/// from information the system has about the logged on user
+	/// </summary>
+	/// <value>
+	/// true if the author name was not explicitly configured but
+	///         constructed from information the system has about the logged on
+	///         user
+	/// </value>
 	public virtual bool IsAuthorNameImplicit => isAuthorNameImplicit;
 
-	/*
-	 * Whether the author email was not explicitly configured but constructed
-	 * from information the system has about the logged on user
-	 *
-	 * @return true if the author email was not explicitly configured but
-	 *         constructed from information the system has about the logged on
-	 *         user
-	 */
+	/// <summary>
+	/// Whether the author email was not explicitly configured but constructed
+	/// from information the system has about the logged on user
+	/// </summary>
+	/// <value>
+	/// true if the author email was not explicitly configured but
+	///         constructed from information the system has about the logged on
+	///         user
+	/// </value>
 	public virtual bool IsAuthorEmailImplicit => isAuthorEmailImplicit;
 
-	/*
-	 * Whether the committer name was not explicitly configured but constructed
-	 * from information the system has about the logged on user
-	 *
-	 * @return true if the committer name was not explicitly configured but
-	 *         constructed from information the system has about the logged on
-	 *         user
-	 */
+	/// <summary>
+	/// Whether the committer name was not explicitly configured but constructed
+	/// from information the system has about the logged on user
+	/// </summary>
+	/// <value>
+	/// true if the committer name was not explicitly configured but
+	///         constructed from information the system has about the logged on
+	///         user
+	/// </value>
 	public virtual bool IsCommitterNameImplicit => isCommitterNameImplicit;
 
-	/*
-	 * Whether the author email was not explicitly configured but constructed
-	 * from information the system has about the logged on user
-	 *
-	 * @return true if the author email was not explicitly configured but
-	 *         constructed from information the system has about the logged on
-	 *         user
-	 */
+	/// <summary>
+	/// Whether the author email was not explicitly configured but constructed
+	/// from information the system has about the logged on user
+	/// </summary>
+	/// <value>
+	/// true if the author email was not explicitly configured but
+	///         constructed from information the system has about the logged on
+	///         user
+	/// </value>
 	public virtual bool IsCommitterEmailImplicit => isCommitterEmailImplicit;
 
 	private static string GetNameInternal(Config rc, string envKey) {
@@ -149,10 +149,10 @@ public class UserConfig {
 		return StripInvalidCharacters(username);
 	}
 
-	/*
-	 * @return try to get user name of the logged on user from the operating
-	 *         system
-	 */
+	/// <returns>
+	/// try to get user name of the logged on user from the operating
+	///         system
+	/// </returns>
 	private static string GetDefaultUserName() {
 		// get the system user name
 		string username = System().GetProperty(Constants.OS_USER_NAME_KEY);
@@ -178,10 +178,10 @@ public class UserConfig {
 		//$NON-NLS-1$//$NON-NLS-2$
 	}
 
-	/*
-	 * @return try to construct email for logged on user using system
-	 *         information
-	 */
+	/// <returns>
+	/// try to construct email for logged on user using system
+	///         information
+	/// </returns>
 	private static string GetDefaultEmail() {
 		// try to construct an email
 		string username = GetDefaultUserName();

@@ -11,26 +11,20 @@ namespace NGit;
 
 using Sharpen;
 
-/*
- * Headers defined on the packed-refs file.
- *
- * @since 7.7
- */
+/// <summary>Headers defined on the packed-refs file.</summary>
 public class PackedRefsTrait : Sharpen.Enum {
-	/* If in the header, denotes the file has sorted data. */
+	/// <summary>If in the header, denotes the file has sorted data.</summary>
 	public static readonly PackedRefsTrait SORTED = (PackedRefsTrait)new PackedRefsTrait(" sorted").Init("SORTED", 0);
 
 	//$NON-NLS-1$
-	/*
-	 * If in the header, denotes the file has peeled data for (refs/tags/...).
-	 */
+	/// <summary>If in the header, denotes the file has peeled data for (refs/tags/...).</summary>
 	public static readonly PackedRefsTrait PEELED = (PackedRefsTrait)new PackedRefsTrait(" peeled").Init("PEELED", 1);
 
 	//$NON-NLS-1$
-	/*
-	 * If in the header, denotes the file has peeled data for all the refs which
-	 * are peelable.
-	 */
+	/// <summary>
+	/// If in the header, denotes the file has peeled data for all the refs which
+	/// are peelable.
+	/// </summary>
 	public static readonly PackedRefsTrait FULLY_PEELED = (PackedRefsTrait)new PackedRefsTrait(" fully-peeled").Init("FULLY_PEELED", 2);
 
 	private static readonly PackedRefsTrait[] values_ = { SORTED, PEELED, FULLY_PEELED };
@@ -50,12 +44,11 @@ public class PackedRefsTrait : Sharpen.Enum {
 		this.value = value;
 	}
 
-	/*
-	 * Gives the string representation of trait like it appears in packed-refs
-	 * header
-	 *
-	 * @return String representation of the trait.
-	 */
+	/// <summary>
+	/// Gives the string representation of trait like it appears in packed-refs
+	/// header
+	/// </summary>
+	/// <returns>String representation of the trait.</returns>
 	public virtual string Value() {
 		return value;
 	}

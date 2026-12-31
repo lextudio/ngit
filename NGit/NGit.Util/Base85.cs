@@ -12,11 +12,7 @@ namespace NGit.Util;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-/*
- * Base-85 encoder/decoder.
- *
- * @since 5.12
- */
+/// <summary>Base-85 encoder/decoder.</summary>
 public sealed class Base85 {
 	private static readonly byte[] ENCODE;
 
@@ -26,42 +22,34 @@ public sealed class Base85 {
 		// No instantiation
 	}
 
-	/*
-	 * Determines the length of the base-85 encoding for {@code rawLength}
-	 * bytes.
-	 *
-	 * @param rawLength
-	 *            number of bytes to encode
-	 * @return number of bytes needed for the base-85 encoding of
-	 *         {@code rawLength} bytes
-	 */
+	/// <summary>
+	/// Determines the length of the base-85 encoding for <c>rawLength</c>
+	/// bytes.
+	/// </summary>
+	/// <param name="rawLength">number of bytes to encode</param>
+	/// <returns>
+	/// number of bytes needed for the base-85 encoding of
+	///         <c>rawLength</c> bytes
+	/// </returns>
 	public static int EncodedLength(int rawLength) {
 		return (rawLength + 3) / 4 * 5;
 	}
 
-	/*
-	 * Encodes the given {@code data} in Base-85.
-	 *
-	 * @param data
-	 *            to encode
-	 * @return encoded data
-	 */
+	/// <summary>Encodes the given <c>data</c> in Base-85.</summary>
+	/// <param name="data">to encode</param>
+	/// <returns>encoded data</returns>
 	public static byte[] Encode(byte[] data) {
 		return Encode(data, 0, data.Length);
 	}
 
-	/*
-	 * Encodes {@code length} bytes of {@code data} in Base-85, beginning at the
-	 * {@code start} index.
-	 *
-	 * @param data
-	 *            to encode
-	 * @param start
-	 *            index of the first byte to encode
-	 * @param length
-	 *            number of bytes to encode
-	 * @return encoded data
-	 */
+	/// <summary>
+	/// Encodes <c>length</c> bytes of <c>data</c> in Base-85, beginning at the
+	/// <c>start</c> index.
+	/// </summary>
+	/// <param name="data">to encode</param>
+	/// <param name="start">index of the first byte to encode</param>
+	/// <param name="length">number of bytes to encode</param>
+	/// <returns>encoded data</returns>
 	public static byte[] Encode(byte[] data, int start, int length) {
 		byte[] result = new byte[EncodedLength(length)];
 		int end = start + length;
@@ -89,43 +77,37 @@ public sealed class Base85 {
 		return result;
 	}
 
-	/*
-	 * Decodes the Base-85 {@code encoded} data into a byte array of
-	 * {@code expectedSize} bytes.
-	 *
-	 * @param encoded
-	 *            Base-85 encoded data
-	 * @param expectedSize
-	 *            of the result
-	 * @return the decoded bytes
-	 * @throws IllegalArgumentException
-	 *             if expectedSize doesn't match, the encoded data has a length
-	 *             that is not a multiple of 5, or there are invalid characters
-	 *             in the encoded data
-	 */
+	/// <summary>
+	/// Decodes the Base-85 <c>encoded</c> data into a byte array of
+	/// <c>expectedSize</c> bytes.
+	/// </summary>
+	/// <param name="encoded">Base-85 encoded data</param>
+	/// <param name="expectedSize">of the result</param>
+	/// <returns>the decoded bytes</returns>
+	/// <exception cref="System.ArgumentException">
+	/// if expectedSize doesn't match, the encoded data has a length
+	///             that is not a multiple of 5, or there are invalid characters
+	///             in the encoded data
+	/// </exception>
 	public static byte[] Decode(byte[] encoded, int expectedSize) {
 		return Decode(encoded, 0, encoded.Length, expectedSize);
 	}
 
-	/*
-	 * Decodes {@code length} bytes of Base-85 {@code encoded} data, beginning
-	 * at the {@code start} index, into a byte array of {@code expectedSize}
-	 * bytes.
-	 *
-	 * @param encoded
-	 *            Base-85 encoded data
-	 * @param start
-	 *            index at which the data to decode starts in {@code encoded}
-	 * @param length
-	 *            of the Base-85 encoded data
-	 * @param expectedSize
-	 *            of the result
-	 * @return the decoded bytes
-	 * @throws IllegalArgumentException
-	 *             if expectedSize doesn't match, {@code length} is not a
-	 *             multiple of 5, or there are invalid characters in the encoded
-	 *             data
-	 */
+	/// <summary>
+	/// Decodes <c>length</c> bytes of Base-85 <c>encoded</c> data, beginning
+	/// at the <c>start</c> index, into a byte array of <c>expectedSize</c>
+	/// bytes.
+	/// </summary>
+	/// <param name="encoded">Base-85 encoded data</param>
+	/// <param name="start">index at which the data to decode starts in <c>encoded</c></param>
+	/// <param name="length">of the Base-85 encoded data</param>
+	/// <param name="expectedSize">of the result</param>
+	/// <returns>the decoded bytes</returns>
+	/// <exception cref="System.ArgumentException">
+	/// if expectedSize doesn't match, <c>length</c> is not a
+	///             multiple of 5, or there are invalid characters in the encoded
+	///             data
+	/// </exception>
 	public static byte[] Decode(byte[] encoded, int start, int length, int expectedSize) {
 		if (length % 5 != 0) {
 			throw new System.ArgumentException(JGitText.Get().base85length);

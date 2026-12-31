@@ -13,18 +13,18 @@ using Sharpen;
 using ObjectId = NGit.ObjectId;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 
-/*
- * Git repository stored entirely in the local process memory.
- * <p>
- * This implementation builds on the DFS repository by storing all reference and
- * object data in the local process. It is not very efficient and exists only
- * for unit testing and small experiments.
- * <p>
- * The repository is thread-safe. Memory used is released only when this object
- * is garbage collected. Closing the repository has no impact on its memory.
- */
+/// <summary>Git repository stored entirely in the local process memory.</summary>
+/// <remarks>
+/// <para>
+/// This implementation builds on the DFS repository by storing all reference and
+/// object data in the local process. It is not very efficient and exists only
+/// for unit testing and small experiments.
+/// </para><para>
+/// The repository is thread-safe. Memory used is released only when this object
+/// is garbage collected. Closing the repository has no impact on its memory.</para>
+/// </remarks>
 public class InMemoryRepository : DfsRepository {
-	/* Builder for in-memory repositories. */
+	/// <summary>Builder for in-memory repositories.</summary>
 	public class Builder : DfsRepositoryBuilder {
 		public override InMemoryRepository Build() {
 			return new InMemoryRepository(this);
@@ -39,12 +39,8 @@ public class InMemoryRepository : DfsRepository {
 
 	private string gitwebDescription;
 
-	/*
-	 * Initialize a new in-memory repository.
-	 *
-	 * @param repoDesc
-	 *            description of the repository.
-	 */
+	/// <summary>Initialize a new in-memory repository.</summary>
+	/// <param name="repoDesc">description of the repository.</param>
 	public InMemoryRepository(DfsRepositoryDescription repoDesc) : this((InMemoryRepository.Builder)(new InMemoryRepository.Builder()).SetRepositoryDescription(repoDesc)) {
 	}
 
@@ -53,11 +49,8 @@ public class InMemoryRepository : DfsRepository {
 		refdb = CreateRefDatabase();
 	}
 
-	/*
-	 * Creates a new in-memory ref database.
-	 *
-	 * @return a new in-memory reference database.
-	 */
+	/// <summary>Creates a new in-memory ref database.</summary>
+	/// <returns>a new in-memory reference database.</returns>
 	protected internal virtual InMemoryRepository.MemRefDatabase CreateRefDatabase() {
 		return new InMemoryRepository.MemRefDatabase(this);
 	}
@@ -66,14 +59,9 @@ public class InMemoryRepository : DfsRepository {
 
 	public override global::NGit.RefDatabase RefDatabase => refdb;
 
-	/*
-	 * Enable (or disable) the atomic reference transaction support.
-	 * <p>
-	 * Useful for testing atomic support enabled or disabled.
-	 *
-	 * @param atomic
-	 *            whether to use atomic reference transaction support
-	 */
+	/// <summary>Enable (or disable) the atomic reference transaction support.</summary>
+	/// <param name="atomic">whether to use atomic reference transaction support</param>
+	/// <remarks>Useful for testing atomic support enabled or disabled.</remarks>
 	public virtual void SetPerformsAtomicTransactions(bool atomic) {
 		refdb.performsAtomicTransactions = atomic;
 	}
@@ -87,7 +75,7 @@ public class InMemoryRepository : DfsRepository {
 		}
 	}
 
-	/* DfsObjDatabase used by InMemoryRepository. */
+	/// <summary>DfsObjDatabase used by InMemoryRepository.</summary>
 	public class MemObjDatabase : DfsObjDatabase {
 		internal List<DfsPackDescription> packs = new ArrayList<DfsPackDescription>();
 
@@ -98,12 +86,8 @@ public class InMemoryRepository : DfsRepository {
 		internal MemObjDatabase(DfsRepository repo) : base(repo, new DfsReaderOptions()) {
 		}
 
-		/*
-		 * Set readable channel block size
-		 *
-		 * @param blockSize
-		 *            force a different block size for testing.
-		 */
+		/// <summary>Set readable channel block size</summary>
+		/// <param name="blockSize">force a different block size for testing.</param>
 		public virtual void SetReadableChannelBlockSizeForTest(int blockSize) {
 			this.blockSize = blockSize;
 		}
@@ -296,11 +280,11 @@ public class InMemoryRepository : DfsRepository {
 		}
 	}
 
-	/* DfsRefDatabase used by InMemoryRepository. */
+	/// <summary>DfsRefDatabase used by InMemoryRepository.</summary>
 	protected internal class MemRefDatabase : DfsReftableDatabase {
 		internal bool performsAtomicTransactions = true;
 
-		/* Initialize a new in-memory ref database. */
+		/// <summary>Initialize a new in-memory ref database.</summary>
 		protected internal MemRefDatabase(InMemoryRepository outer_) : base(outer_) {
 			this.outer_ = outer_;
 		}

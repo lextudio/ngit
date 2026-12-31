@@ -10,25 +10,19 @@
 namespace NGit;
 
 using Sharpen;
+using PackIndex = NGit.Internal.Storage.File.PackIndex;
 
-/*
- * Simple set of ObjectIds.
- * <p>
- * Usually backed by a read-only data structure such as
- * {@link org.eclipse.jgit.internal.storage.file.PackIndex}. Mutable types like
- * {@link org.eclipse.jgit.lib.ObjectIdOwnerMap} also implement the interface by
- * checking keys.
- *
- * @since 4.2
- */
+/// <summary>Simple set of ObjectIds.</summary>
+/// <remarks>
+/// Usually backed by a read-only data structure such as
+/// <see cref="PackIndex"/>. Mutable types like
+/// <see cref="ObjectIdOwnerMap{V}"/> also implement the interface by
+/// checking keys.
+/// </remarks>
 public interface ObjectIdSet {
-	/*
-	 * Returns true if the objectId is contained within the collection.
-	 *
-	 * @param objectId
-	 *            the objectId to find
-	 * @return whether the collection contains the objectId.
-	 */
+	/// <summary>Returns true if the objectId is contained within the collection.</summary>
+	/// <param name="objectId">the objectId to find</param>
+	/// <returns>whether the collection contains the objectId.</returns>
 	bool Contains(AnyObjectId objectId);
 }
 

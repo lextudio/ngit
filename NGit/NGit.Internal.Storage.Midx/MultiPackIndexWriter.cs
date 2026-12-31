@@ -17,33 +17,17 @@ using JGitText = NGit.Internal.JGitText;
 using NB = NGit.Util.NB;
 using ProgressMonitor = NGit.ProgressMonitor;
 
-/*
- * Writes a collection of indexes as a multipack index.
- * <p>
- * See <a href=
- * "https://git-scm.com/docs/pack-format#_multi_pack_index_midx_files_have_the_following_format">multipack
- * index format spec</a>
- *
- * @since 7.2
- */
+/// <summary>Writes a collection of indexes as a multipack index.</summary>
+/// <remarks>
+/// See <see href="https://git-scm.com/docs/pack-format#_multi_pack_index_midx_files_have_the_following_format">multipack
+/// index format spec</see>
+/// </remarks>
 public class MultiPackIndexWriter {
 	private const int LIMIT_31_BITS = unchecked((1 << 31) - 1);
 
 	private const int MIDX_HEADER_SIZE = 12;
 
-	/*
-	 * Data about the written multipack index
-	 *
-	 * @param bytesWritten
-	 *            byte-size of the multipack index
-	 * @param objectCount
-	 *            count objects in this midx (i.e. unique objects in the covered
-	 *            packs)
-	 * @param packNames
-	 *            packNames
-	 * @param checksum
-	 *            checksum of the written midx
-	 */
+	/// <summary>Data about the written multipack index</summary>
 	public sealed class Result {
 		internal readonly long bytesWritten;
 
@@ -60,22 +44,22 @@ public class MultiPackIndexWriter {
 			this.checksum = checksum;
 		}
 
-		/* @return bytesWritten */
+		/// <returns>bytesWritten</returns>
 		public long BytesWritten() {
 			return bytesWritten;
 		}
 
-		/* @return objectCount */
+		/// <returns>objectCount</returns>
 		public int ObjectCount() {
 			return objectCount;
 		}
 
-		/* @return packNames */
+		/// <returns>packNames</returns>
 		public List<string> PackNames() {
 			return packNames;
 		}
 
-		/* @return checksum */
+		/// <returns>checksum</returns>
 		public string Checksum() {
 			return checksum;
 		}
@@ -97,20 +81,15 @@ public class MultiPackIndexWriter {
 		}
 	}
 
-	/*
-	 * Writes the inputs in the multipack index format in the outputStream.
-	 *
-	 * @param monitor
-	 *            progress monitor
-	 * @param outputStream
-	 *            stream to write the multipack index file
-	 * @param data
-	 *            a pack index merger with the data sources (in order) for this
-	 *            midx
-	 * @return data about the write (e.g. bytes written)
-	 * @throws IOException
-	 *             Error writing to the stream
-	 */
+	/// <summary>Writes the inputs in the multipack index format in the outputStream.</summary>
+	/// <param name="monitor">progress monitor</param>
+	/// <param name="outputStream">stream to write the multipack index file</param>
+	/// <param name="data">
+	/// a pack index merger with the data sources (in order) for this
+	///            midx
+	/// </param>
+	/// <returns>data about the write (e.g. bytes written)</returns>
+	/// <exception cref="System.IO.IOException">Error writing to the stream</exception>
 	public virtual MultiPackIndexWriter.Result Write(ProgressMonitor monitor, OutputStream outputStream, PackIndexMerger data) {
 		// List of chunks in the order they need to be written
 		List<MultiPackIndexWriter.ChunkHeader> chunkHeaders = CreateChunkHeaders(data);
@@ -160,21 +139,15 @@ public class MultiPackIndexWriter {
 		return chunkHeaders;
 	}
 
-	/*
-	 * Write the first 12 bytes of the multipack index.
-	 * <p>
-	 * These bytes include things like magic number, version, number of
-	 * chunks...
-	 *
-	 * @param out
-	 *            output stream to write
-	 * @param numChunks
-	 *            number of chunks this multipack index is going to have
-	 * @param packCount
-	 *            number of packs covered by this multipack index
-	 * @throws IOException
-	 *             error writing to the output stream
-	 */
+	/// <summary>Write the first 12 bytes of the multipack index.</summary>
+	/// <param name="out">output stream to write</param>
+	/// <param name="numChunks">number of chunks this multipack index is going to have</param>
+	/// <param name="packCount">number of packs covered by this multipack index</param>
+	/// <exception cref="System.IO.IOException">error writing to the output stream</exception>
+	/// <remarks>
+	/// These bytes include things like magic number, version, number of
+	/// chunks...
+	/// </remarks>
 	private void WriteHeader(CancellableDigestOutputStream @out, int numChunks, int packCount) {
 		byte[] headerBuffer = new byte[MIDX_HEADER_SIZE];
 		NB.EncodeInt32(headerBuffer, 0, MultiPackIndexConstants.MIDX_SIGNATURE);
@@ -185,17 +158,13 @@ public class MultiPackIndexWriter {
 		@out.Flush();
 	}
 
-	/*
-	 * Write a table of "chunkId, start-offset", with a special value "0,
-	 * end-of-previous_chunk", to mark the end.
-	 *
-	 * @param out
-	 *            output stream to write
-	 * @param chunkHeaders
-	 *            list of chunks in the order they are expected to be written
-	 * @throws IOException
-	 *             error writing to the output stream
-	 */
+	/// <summary>
+	/// Write a table of "chunkId, start-offset", with a special value "0,
+	/// end-of-previous_chunk", to mark the end.
+	/// </summary>
+	/// <param name="out">output stream to write</param>
+	/// <param name="chunkHeaders">list of chunks in the order they are expected to be written</param>
+	/// <exception cref="System.IO.IOException">error writing to the output stream</exception>
 	private void WriteChunkLookup(CancellableDigestOutputStream @out, List<MultiPackIndexWriter.ChunkHeader> chunkHeaders) {
 		// first chunk will start at header + this lookup block
 		long chunkStart = MIDX_HEADER_SIZE + (long)(chunkHeaders.Size() + 1) * MultiPackIndexConstants.CHUNK_LOOKUP_WIDTH;
@@ -213,18 +182,14 @@ public class MultiPackIndexWriter {
 		@out.Write(chunkEntry);
 	}
 
-	/*
-	 * Write the fanout table for the object ids
-	 * <p>
-	 * Table with 256 entries (one byte), where the ith entry, F[i], stores the
-	 * number of OIDs with first byte at most i. Thus, F[255] stores the total
-	 * number of objects.
-	 *
-	 * @param ctx
-	 *            write context
-	 * @throws IOException
-	 *             error writing to the output stream
-	 */
+	/// <summary>Write the fanout table for the object ids</summary>
+	/// <param name="ctx">write context</param>
+	/// <exception cref="System.IO.IOException">error writing to the output stream</exception>
+	/// <remarks>
+	/// Table with 256 entries (one byte), where the ith entry, F[i], stores the
+	/// number of OIDs with first byte at most i. Thus, F[255] stores the total
+	/// number of objects.
+	/// </remarks>
 	private void WriteFanoutTable(MultiPackIndexWriter.WriteContext ctx) {
 		byte[] tmp = new byte[4];
 		int[] fanout = new int[256];
@@ -242,16 +207,10 @@ public class MultiPackIndexWriter {
 		}
 	}
 
-	/*
-	 * Write the OID lookup chunk
-	 * <p>
-	 * A list of OIDs in sha1 order.
-	 *
-	 * @param ctx
-	 *            write context
-	 * @throws IOException
-	 *             error writing to the output stream
-	 */
+	/// <summary>Write the OID lookup chunk</summary>
+	/// <param name="ctx">write context</param>
+	/// <exception cref="System.IO.IOException">error writing to the output stream</exception>
+	/// <remarks>A list of OIDs in sha1 order.</remarks>
 	private void WriteOidLookUp(MultiPackIndexWriter.WriteContext ctx) {
 		byte[] tmp = new byte[Constants.OBJECT_ID_LENGTH];
 		Iterator<MultiPackIndex.MutableEntry> iterator = ctx.data.BySha1Iterator();
@@ -262,18 +221,14 @@ public class MultiPackIndexWriter {
 		}
 	}
 
-	/*
-	 * Write the object offsets chunk
-	 * <p>
-	 * A list of offsets, parallel to the list of OIDs. If the offset is too
-	 * large (see {@link #fitsIn31bits(long)}), this contains the position in
-	 * the large offsets list (marked with a 1 in the most significant bit).
-	 *
-	 * @param ctx
-	 *            write context
-	 * @throws IOException
-	 *             error writing to the output stream
-	 */
+	/// <summary>Write the object offsets chunk</summary>
+	/// <param name="ctx">write context</param>
+	/// <exception cref="System.IO.IOException">error writing to the output stream</exception>
+	/// <remarks>
+	/// A list of offsets, parallel to the list of OIDs. If the offset is too
+	/// large (see <c>fitsIn31bits(long)</c>), this contains the position in
+	/// the large offsets list (marked with a 1 in the most significant bit).
+	/// </remarks>
 	private void WriteObjectOffsets(MultiPackIndexWriter.WriteContext ctx) {
 		byte[] entry = new byte[8];
 		Iterator<MultiPackIndex.MutableEntry> iterator = ctx.data.BySha1Iterator();
@@ -291,17 +246,13 @@ public class MultiPackIndexWriter {
 		}
 	}
 
-	/*
-	 * Writes the reverse index chunk
-	 * <p>
-	 * This stores the position of the objects in the main index, ordered first
-	 * by pack and then by offset
-	 *
-	 * @param ctx
-	 *            write context
-	 * @throws IOException
-	 *             error writing to the output stream
-	 */
+	/// <summary>Writes the reverse index chunk</summary>
+	/// <param name="ctx">write context</param>
+	/// <exception cref="System.IO.IOException">error writing to the output stream</exception>
+	/// <remarks>
+	/// This stores the position of the objects in the main index, ordered first
+	/// by pack and then by offset
+	/// </remarks>
 	private void WriteRidx(MultiPackIndexWriter.WriteContext ctx) {
 		int[] objsPerPack = ctx.data.ObjectsPerPack;
 		int packCount = objsPerPack.Length;
@@ -403,31 +354,21 @@ public class MultiPackIndexWriter {
 		ctx.@out.Write(buffer);
 	}
 
-	/*
-	 * Write the large offset chunk
-	 * <p>
-	 * A list of large offsets (long). The regular offset chunk will point to a
-	 * position here.
-	 *
-	 * @param ctx
-	 *            writer context
-	 * @throws IOException
-	 *             error writing to the output stream
-	 */
+	/// <summary>Write the large offset chunk</summary>
+	/// <param name="ctx">writer context</param>
+	/// <exception cref="System.IO.IOException">error writing to the output stream</exception>
+	/// <remarks>
+	/// A list of large offsets (long). The regular offset chunk will point to a
+	/// position here.
+	/// </remarks>
 	private void WriteObjectLargeOffsets(MultiPackIndexWriter.WriteContext ctx) {
 		ctx.@out.Write(ctx.largeOffsets.offsets, 0, ctx.largeOffsets.bytePosition);
 	}
 
-	/*
-	 * Write the list of packfiles chunk
-	 * <p>
-	 * List of packfiles (in lexicographical order) with an \0 at the end
-	 *
-	 * @param ctx
-	 *            writer context
-	 * @throws IOException
-	 *             error writing to the output stream
-	 */
+	/// <summary>Write the list of packfiles chunk</summary>
+	/// <param name="ctx">writer context</param>
+	/// <exception cref="System.IO.IOException">error writing to the output stream</exception>
+	/// <remarks>List of packfiles (in lexicographical order) with an \0 at the end</remarks>
 	private void WritePackfileNames(MultiPackIndexWriter.WriteContext ctx) {
 		foreach (string packName in ctx.data.PackNames) {
 			// Spec doesn't talk about encoding.
@@ -436,15 +377,10 @@ public class MultiPackIndexWriter {
 		}
 	}
 
-	/*
-	 * Write final checksum of the data written to the stream
-	 *
-	 * @param out
-	 *            output stream used to write
-	 * @return the checksum (same value that is written as footer of the file)
-	 * @throws IOException
-	 *             error writing to the output stream
-	 */
+	/// <summary>Write final checksum of the data written to the stream</summary>
+	/// <param name="out">output stream used to write</param>
+	/// <returns>the checksum (same value that is written as footer of the file)</returns>
+	/// <exception cref="System.IO.IOException">error writing to the output stream</exception>
 	private byte[] WriteCheckSum(CancellableDigestOutputStream @out) {
 		byte[] checksum = @out.Digest;
 		@out.Write(checksum);
@@ -452,16 +388,13 @@ public class MultiPackIndexWriter {
 		return checksum;
 	}
 
-	/*
-	 * If there is at least one offset value larger than 2^32-1, then the large
-	 * offset chunk must exist, and offsets larger than 2^31-1 must be stored in
-	 * it instead
-	 *
-	 * @param offset
-	 *            object offset
-	 *
-	 * @return true if the offset fits in 31 bits
-	 */
+	/// <summary>
+	/// If there is at least one offset value larger than 2^32-1, then the large
+	/// offset chunk must exist, and offsets larger than 2^31-1 must be stored in
+	/// it instead
+	/// </summary>
+	/// <param name="offset">object offset</param>
+	/// <returns>true if the offset fits in 31 bits</returns>
 	private static bool FitsIn31bits(long offset) {
 		return offset <= LIMIT_31_BITS;
 	}
@@ -476,14 +409,12 @@ public class MultiPackIndexWriter {
 			bytePosition = 0;
 		}
 
-		/*
-		 * Add an offset to the large offset chunk
-		 *
-		 * @param largeOffset
-		 *            a large offset
-		 * @return the position of the just inserted offset (as in number of
-		 *         offsets, NOT in bytes)
-		 */
+		/// <summary>Add an offset to the large offset chunk</summary>
+		/// <param name="largeOffset">a large offset</param>
+		/// <returns>
+		/// the position of the just inserted offset (as in number of
+		///         offsets, NOT in bytes)
+		/// </returns>
 		internal virtual int Append(long largeOffset) {
 			int at = bytePosition;
 			NB.EncodeInt64(offsets, at, largeOffset);
@@ -505,17 +436,17 @@ public class MultiPackIndexWriter {
 			this.writerFn = writerFn;
 		}
 
-		/* @return chunkId */
+		/// <returns>chunkId</returns>
 		public int ChunkId() {
 			return chunkId;
 		}
 
-		/* @return size */
+		/// <returns>size</returns>
 		public long Size() {
 			return size;
 		}
 
-		/* @return writerFn */
+		/// <returns>writerFn</returns>
 		public MultiPackIndexWriter.ChunkWriter WriterFn() {
 			return writerFn;
 		}

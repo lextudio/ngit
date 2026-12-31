@@ -24,59 +24,54 @@ using RefWriter = NGit.RefWriter;
 using Repository = NGit.Repository;
 using TransportException = NGit.Errors.TransportException;
 
-/*
- * Generic push support for dumb transport protocols.
- * <p>
- * Since there are no Git-specific smarts on the remote side of the connection
- * the client side must handle everything on its own. The generic push support
- * requires being able to delete, create and overwrite files on the remote side,
- * as well as create any missing directories (if necessary). Typically this can
- * be handled through an FTP style protocol.
- * <p>
- * Objects not on the remote side are uploaded as pack files, using one pack
- * file per invocation. This simplifies the implementation as only two data
- * files need to be written to the remote repository.
- * <p>
- * Push support supplied by this class is not multiuser safe. Concurrent pushes
- * to the same repository may yield an inconsistent reference database which may
- * confuse fetch clients.
- * <p>
- * A single push is concurrently safe with multiple fetch requests, due to the
- * careful order of operations used to update the repository. Clients fetching
- * may receive transient failures due to short reads on certain files if the
- * protocol does not support atomic file replacement.
- *
- * @see WalkRemoteObjectDatabase
- */
+/// <summary>Generic push support for dumb transport protocols.</summary>
+/// <seealso cref="WalkRemoteObjectDatabase"/>
+/// <remarks>
+/// <para>
+/// Since there are no Git-specific smarts on the remote side of the connection
+/// the client side must handle everything on its own. The generic push support
+/// requires being able to delete, create and overwrite files on the remote side,
+/// as well as create any missing directories (if necessary). Typically this can
+/// be handled through an FTP style protocol.
+/// </para><para>
+/// Objects not on the remote side are uploaded as pack files, using one pack
+/// file per invocation. This simplifies the implementation as only two data
+/// files need to be written to the remote repository.
+/// </para><para>
+/// Push support supplied by this class is not multiuser safe. Concurrent pushes
+/// to the same repository may yield an inconsistent reference database which may
+/// confuse fetch clients.
+/// </para><para>
+/// A single push is concurrently safe with multiple fetch requests, due to the
+/// careful order of operations used to update the repository. Clients fetching
+/// may receive transient failures due to short reads on certain files if the
+/// protocol does not support atomic file replacement.</para>
+/// </remarks>
 internal class WalkPushConnection : BaseConnection, PushConnection {
-	/* The repository this transport pushes out of. */
+	/// <summary>The repository this transport pushes out of.</summary>
 	private readonly Repository local;
 
-	/* Location of the remote repository we are writing to. */
+	/// <summary>Location of the remote repository we are writing to.</summary>
 	private readonly URIish uri;
 
-	/* Database connection to the remote repository. */
+	/// <summary>Database connection to the remote repository.</summary>
 	internal readonly WalkRemoteObjectDatabase dest;
 
-	/* The configured transport we were constructed by. */
+	/// <summary>The configured transport we were constructed by.</summary>
 	private readonly Transport transport;
 
-	/*
-	 * Packs already known to reside in the remote repository.
-	 * <p>
-	 * This is a LinkedHashMap to maintain the original order.
-	 */
+	/// <summary>Packs already known to reside in the remote repository.</summary>
+	/// <remarks>This is a LinkedHashMap to maintain the original order.</remarks>
 	private LinkedHashMap<string, string> packNames;
 
-	/* Complete listing of refs the remote will have after our push. */
+	/// <summary>Complete listing of refs the remote will have after our push.</summary>
 	private Map<string, Ref> newRefs;
 
-	/*
-	 * Updates which require altering the packed-refs file to complete.
-	 * <p>
-	 * If this collection is non-empty then any refs listed in {@link #newRefs}
-	 * with a storage class of {@link Storage#PACKED} will be written.
-	 */
+	/// <summary>Updates which require altering the packed-refs file to complete.</summary>
+	/// <remarks>
+	/// If this collection is non-empty then any refs listed in <c>newRefs</c>
+	/// with a storage class of <see cref="Ref.Storage.PACKED"/> will be written.
+	/// </remarks>
 	private Collection<RemoteRefUpdate> packedRefUpdates;
 
 	internal WalkPushConnection(WalkTransport walkTransport, WalkRemoteObjectDatabase w) {

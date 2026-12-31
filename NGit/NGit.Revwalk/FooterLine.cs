@@ -12,15 +12,13 @@ namespace NGit.Revwalk;
 using Sharpen;
 using RawParseUtils = NGit.Util.RawParseUtils;
 
-/*
- * Single line at the end of a message, such as a "Signed-off-by: someone".
- * <p>
- * These footer lines tend to be used to represent additional information about
- * a commit, like the path it followed through reviewers before finally being
- * accepted into the project's main repository as an immutable commit.
- *
- * @see RevCommit#getFooterLines()
- */
+/// <summary>Single line at the end of a message, such as a "Signed-off-by: someone".</summary>
+/// <seealso cref="RevCommit.FooterLines"/>
+/// <remarks>
+/// These footer lines tend to be used to represent additional information about
+/// a commit, like the path it followed through reviewers before finally being
+/// accepted into the project's main repository as an immutable commit.
+/// </remarks>
 public sealed class FooterLine {
 	private readonly byte[] buffer;
 
@@ -43,28 +41,18 @@ public sealed class FooterLine {
 		valEnd = ve;
 	}
 
-	/*
-	 * Extract the footer lines from the given message.
-	 *
-	 * @param str
-	 *            the message to extract footers from.
-	 * @return ordered list of footer lines; empty list if no footers found.
-	 * @see RevCommit#getFooterLines()
-	 * @since 6.7
-	 */
+	/// <summary>Extract the footer lines from the given message.</summary>
+	/// <param name="str">the message to extract footers from.</param>
+	/// <returns>ordered list of footer lines; empty list if no footers found.</returns>
+	/// <seealso cref="RevCommit.FooterLines"/>
 	public static List<FooterLine> FromMessage(string str) {
 		return FromMessage(str.GetBytes());
 	}
 
-	/*
-	 * Extract the footer lines from the given message.
-	 *
-	 * @param raw
-	 *            the raw message to extract footers from.
-	 * @return ordered list of footer lines; empty list if no footers found.
-	 * @see RevCommit#getFooterLines()
-	 * @since 6.7
-	 */
+	/// <summary>Extract the footer lines from the given message.</summary>
+	/// <param name="raw">the raw message to extract footers from.</param>
+	/// <returns>ordered list of footer lines; empty list if no footers found.</returns>
+	/// <seealso cref="RevCommit.FooterLines"/>
 	public static List<FooterLine> FromMessage(byte[] raw) {
 		// Find the end of the last paragraph.
 		int parEnd = raw.Length;
@@ -118,38 +106,30 @@ public sealed class FooterLine {
 		return r;
 	}
 
-	/*
-	 * Get the values of all footer lines with the given key.
-	 *
-	 * @param footers
-	 *            list of footers to find the values in.
-	 * @param keyName
-	 *            footer key to find values of, case-insensitive.
-	 * @return values of footers with key of {@code keyName}, ordered by their
-	 *         order of appearance. Duplicates may be returned if the same
-	 *         footer appeared more than once. Empty list if no footers appear
-	 *         with the specified key, or there are no footers at all.
-	 * @see #fromMessage
-	 * @since 6.7
-	 */
+	/// <summary>Get the values of all footer lines with the given key.</summary>
+	/// <param name="footers">list of footers to find the values in.</param>
+	/// <param name="keyName">footer key to find values of, case-insensitive.</param>
+	/// <returns>
+	/// values of footers with key of <c>keyName</c>, ordered by their
+	///         order of appearance. Duplicates may be returned if the same
+	///         footer appeared more than once. Empty list if no footers appear
+	///         with the specified key, or there are no footers at all.
+	/// </returns>
+	/// <seealso cref="FooterLine.FromMessage"/>
 	public static List<string> GetValues(List<FooterLine> footers, string keyName) {
 		return GetValues(footers, new FooterKey(keyName));
 	}
 
-	/*
-	 * Get the values of all footer lines with the given key.
-	 *
-	 * @param footers
-	 *            list of footers to find the values in.
-	 * @param key
-	 *            footer key to find values of, case-insensitive.
-	 * @return values of footers with key of {@code keyName}, ordered by their
-	 *         order of appearance. Duplicates may be returned if the same
-	 *         footer appeared more than once. Empty list if no footers appear
-	 *         with the specified key, or there are no footers at all.
-	 * @see #fromMessage
-	 * @since 6.7
-	 */
+	/// <summary>Get the values of all footer lines with the given key.</summary>
+	/// <param name="footers">list of footers to find the values in.</param>
+	/// <param name="key">footer key to find values of, case-insensitive.</param>
+	/// <returns>
+	/// values of footers with key of <c>keyName</c>, ordered by their
+	///         order of appearance. Duplicates may be returned if the same
+	///         footer appeared more than once. Empty list if no footers appear
+	///         with the specified key, or there are no footers at all.
+	/// </returns>
+	/// <seealso cref="FooterLine.FromMessage"/>
 	public static List<string> GetValues(List<FooterLine> footers, FooterKey key) {
 		if (footers.IsEmpty()) {
 			return Collections.EmptyList<string>();
@@ -163,13 +143,9 @@ public sealed class FooterLine {
 		return r;
 	}
 
-	/*
-	 * Whether keys match
-	 *
-	 * @param key
-	 *            key to test this line's key name against.
-	 * @return true if {@code key.getName().equalsIgnorecase(getKey())}.
-	 */
+	/// <summary>Whether keys match</summary>
+	/// <param name="key">key to test this line's key name against.</param>
+	/// <returns>true if <c>key.getName().equalsIgnorecase(getKey())</c>.</returns>
 	public bool Matches(FooterKey key) {
 		byte[] kRaw = key.raw;
 		int len = kRaw.Length;
@@ -189,24 +165,22 @@ public sealed class FooterLine {
 		return true;
 	}
 
-	/*
-	 * Get key name of this footer.
-	 *
-	 * @return key name of this footer; that is the text before the ":" on the
-	 *         line footer's line. The text is decoded according to the commit's
-	 *         specified (or assumed) character encoding.
-	 */
+	/// <summary>Get key name of this footer.</summary>
+	/// <value>
+	/// key name of this footer; that is the text before the ":" on the
+	///         line footer's line. The text is decoded according to the commit's
+	///         specified (or assumed) character encoding.
+	/// </value>
 	public string Key => RawParseUtils.Decode(enc, buffer, keyStart, keyEnd);
 
-	/*
-	 * Get value of this footer.
-	 *
-	 * @return value of this footer; that is the text after the ":" and any
-	 *         leading whitespace has been skipped. May be the empty string if
-	 *         the footer has no value (line ended with ":"). The text is
-	 *         decoded according to the commit's specified (or assumed)
-	 *         character encoding.
-	 */
+	/// <summary>Get value of this footer.</summary>
+	/// <value>
+	/// value of this footer; that is the text after the ":" and any
+	///         leading whitespace has been skipped. May be the empty string if
+	///         the footer has no value (line ended with ":"). The text is
+	///         decoded according to the commit's specified (or assumed)
+	///         character encoding.
+	/// </value>
 	public string Value {
 		get {
 			return RawParseUtils.Decode(enc, buffer, valStart, valEnd).ReplaceAll("\n +", " ");
@@ -214,16 +188,14 @@ public sealed class FooterLine {
 		}
 	}
 
-	/*
-	 * Extract the email address (if present) from the footer.
-	 * <p>
-	 * If there is an email address looking string inside of angle brackets
-	 * (e.g. "&lt;a@b&gt;"), the return value is the part extracted from inside the
-	 * brackets. If no brackets are found, then {@link #getValue()} is returned
-	 * if the value contains an '@' sign. Otherwise, null.
-	 *
-	 * @return email address appearing in the value of this footer, or null.
-	 */
+	/// <summary>Extract the email address (if present) from the footer.</summary>
+	/// <value>email address appearing in the value of this footer, or null.</value>
+	/// <remarks>
+	/// If there is an email address looking string inside of angle brackets
+	/// (e.g. "&lt;a@b&gt;"), the return value is the part extracted from inside the
+	/// brackets. If no brackets are found, then <see cref="FooterLine.Value"/> is returned
+	/// if the value contains an '@' sign. Otherwise, null.
+	/// </remarks>
 	public string EmailAddress {
 		get {
 			int lt = RawParseUtils.NextLF(buffer, valStart, '<');
@@ -242,22 +214,26 @@ public sealed class FooterLine {
 		}
 	}
 
-	/*
-	 * @return start offset of the footer relative to the original raw message
-	 *         byte buffer
-	 *
-	 * @see #fromMessage(byte[])
-	 * @since 6.9
-	 */
+	/// <summary>
+	/// Start offset of the footer relative to the original raw message
+	///         byte buffer
+	/// </summary>
+	/// <value>
+	/// start offset of the footer relative to the original raw message
+	///         byte buffer
+	/// </value>
+	/// <seealso cref="FooterLine.FromMessage"/>
 	public int StartOffset => keyStart;
 
-	/*
-	 * @return end offset of the footer relative to the original raw message
-	 *         byte buffer
-	 *
-	 * @see #fromMessage(byte[])
-	 * @since 6.9
-	 */
+	/// <summary>
+	/// End offset of the footer relative to the original raw message
+	///         byte buffer
+	/// </summary>
+	/// <value>
+	/// end offset of the footer relative to the original raw message
+	///         byte buffer
+	/// </value>
+	/// <seealso cref="FooterLine.FromMessage"/>
 	public int EndOffset => valEnd;
 
 	public override string ToString() {

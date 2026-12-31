@@ -17,11 +17,8 @@ using JGitText = NGit.Internal.JGitText;
 using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 
-/*
- * Support for the pack bitmap index v1 format.
- *
- * @see PackBitmapIndex
- */
+/// <summary>Support for the pack bitmap index v1 format.</summary>
+/// <seealso cref="PackBitmapIndex"/>
 internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
 	internal static readonly byte[] MAGIC = new byte[] { unchecked((byte)('B')), unchecked((byte)('I')), unchecked((byte)('T')), unchecked((byte)('M')) };
 
@@ -235,10 +232,10 @@ internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
 		return bitmap;
 	}
 
-	/*
-	 * Temporary holder of object position in pack index and other metadata for
-	 * {@code StoredBitmap}.
-	 */
+	/// <summary>
+	/// Temporary holder of object position in pack index and other metadata for
+	/// <c>StoredBitmap</c>.
+	/// </summary>
 	internal sealed class IdxPositionBitmap {
 		internal int nthObjectId;
 
