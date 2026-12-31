@@ -82,7 +82,7 @@ sealed class TextMerge(RawText[] texts, string style, int length, string[] names
 
 	RawText Part(int side, Lines lines) => new([.. Enumerable.Range(lines.Start, lines.Count).SelectMany(line => LineOf(texts[side], line).ToArray())]);
 
-	static List<Edit> Compare(RawText before, RawText after) => [.. new HistogramDiff().Diff(RawTextComparator.DEFAULT, before, after)];
+	static List<Edit> Compare(RawText before, RawText after) => [.. new HistogramDiff().Diff(RawTextComparator.Default, before, after)];
 
 	/// <summary>Lines that lie side by side belong together too.</summary>
 	public byte[] Make()

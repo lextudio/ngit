@@ -13,8 +13,8 @@ public static class BouncyCastleGpg
 	/// <param name="folder">The folder of GnuPG; the one that gpg would use if it is null.</param>
 	public static void Register(string? folder = null)
 	{
-		Signers.Set(GpgConfig.GpgFormat.OPENPGP, new BouncyCastleGpgSigner(folder));
-		SignatureVerifiers.Set(GpgConfig.GpgFormat.OPENPGP, new BouncyCastleGpgSignatureVerifier(folder));
+		Signers.Set(GpgConfig.GpgFormat.Openpgp, new BouncyCastleGpgSigner(folder));
+		SignatureVerifiers.Set(GpgConfig.GpgFormat.Openpgp, new BouncyCastleGpgSignatureVerifier(folder));
 	}
 }
 
@@ -113,7 +113,7 @@ public sealed class BouncyCastleGpgSignatureVerifier(string? folder = null) : Si
 		string keyId = signature.KeyId == 0 ? "" : signature.KeyId.ToString("x16");
 		var created = new Sharpen.Date(new DateTimeOffset(signature.CreationTime).ToUnixTimeMilliseconds());
 
-		SignatureVerifier.SignatureVerification Unknown(string message) => new(name, created, signer, fingerprint, signer, false, false, SignatureVerifier.TrustLevel.UNKNOWN, message);
+		SignatureVerifier.SignatureVerification Unknown(string message) => new(name, created, signer, fingerprint, signer, false, false, SignatureVerifier.TrustLevel.Unknown, message);
 		if (fingerprint != null && !fingerprint.EndsWith(keyId, StringComparison.Ordinal) && fingerprint.Length == 40) // In version 6 the key ID is the beginning.
 			return Unknown($"Inconsistent signature; key ID {keyId} does not match issuer fingerprint {fingerprint}");
 		fingerprint ??= keyId.Length > 0 ? keyId : null;
@@ -141,15 +141,15 @@ public sealed class BouncyCastleGpgSignatureVerifier(string? folder = null) : Si
 			throw new JGitInternalException("Signature verification failed", e);
 		}
 		string? owner = found.UserIds.FirstOrDefault(id => signer != null && UserId.IsMatch(id, $"<{signer}>")) ?? found.UserIds.FirstOrDefault() ?? signer;
-		return new(name, created, signer, fingerprint, owner, isVerified, found.IsExpired(signature.CreationTime), found.IsRevoked ? SignatureVerifier.TrustLevel.NEVER : Trust(found.Main.GetTrustData()), found.IsRevoked ? "The key is revoked" : null);
+		return new(name, created, signer, fingerprint, owner, isVerified, found.IsExpired(signature.CreationTime), found.IsRevoked ? SignatureVerifier.TrustLevel.Never : Trust(found.Main.GetTrustData()), found.IsRevoked ? "The key is revoked" : null);
 	}
 
 	/// <summary>GnuPG may write a packet with its trust behind a key. The file "trustdb.gpg" is not read.</summary>
 	static SignatureVerifier.TrustLevel Trust(byte[]? packet) => packet is [_, _, (byte)'g', (byte)'p', (byte)'g', _, ..] ? (packet[0] & 0x0F) switch {
-		3 => SignatureVerifier.TrustLevel.NEVER,
-		4 => SignatureVerifier.TrustLevel.MARGINAL,
-		5 => SignatureVerifier.TrustLevel.FULL,
-		6 => SignatureVerifier.TrustLevel.ULTIMATE,
-		_ => SignatureVerifier.TrustLevel.UNKNOWN,
-	} : SignatureVerifier.TrustLevel.UNKNOWN;
+		3 => SignatureVerifier.TrustLevel.Never,
+		4 => SignatureVerifier.TrustLevel.Marginal,
+		5 => SignatureVerifier.TrustLevel.Full,
+		6 => SignatureVerifier.TrustLevel.Ultimate,
+		_ => SignatureVerifier.TrustLevel.Unknown,
+	} : SignatureVerifier.TrustLevel.Unknown;
 }

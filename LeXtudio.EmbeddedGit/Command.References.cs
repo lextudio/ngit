@@ -175,11 +175,11 @@ partial class Command
 	}
 
 	/// <summary>The message as git keeps it: with one empty line where there are more, and without those at both ends.</summary>
-	static string Clean(string message, bool hasComments) => CommitConfig.CleanText(message, hasComments ? CommitConfig.CleanupMode.STRIP : CommitConfig.CleanupMode.WHITESPACE, '#') is { Length: > 0 } text ? text.TrimEnd('\n') + "\n" : "";
+	static string Clean(string message, bool hasComments) => CommitConfig.CleanText(message, hasComments ? CommitConfig.CleanupMode.Strip : CommitConfig.CleanupMode.Whitespace, '#') is { Length: > 0 } text ? text.TrimEnd('\n') + "\n" : "";
 
 	PersonIdent FindUser()
 	{
-		var user = repository.GetConfig().Get<UserConfig>(UserConfig.KEY);
+		var user = repository.GetConfig().Get<UserConfig>(UserConfig.Key);
 		return user.IsCommitterNameImplicit || user.IsCommitterEmailImplicit
 			? throw Fail(128, "Git does not know who you are. Tell it once:\n\n  git config --global user.name \"Your Name\"\n  git config --global user.email \"you@example.com\"\n") : new(repository);
 	}
@@ -198,7 +198,7 @@ partial class Command
 
 	static void Check(RefUpdate.Result result, string name)
 	{
-		if (result != RefUpdate.Result.NEW && result != RefUpdate.Result.FAST_FORWARD && result != RefUpdate.Result.FORCED && result != RefUpdate.Result.NO_CHANGE && result != RefUpdate.Result.RENAMED)
+		if (result != RefUpdate.Result.New && result != RefUpdate.Result.FastForward && result != RefUpdate.Result.Forced && result != RefUpdate.Result.NoChange && result != RefUpdate.Result.Renamed)
 			throw Fail(128, $"fatal: cannot change '{name}': {result.ToString()!.ToLowerInvariant().Replace('_', ' ')}");
 	}
 

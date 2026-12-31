@@ -25,7 +25,7 @@ partial class Command
 		string? wanted = repository.GetConfig().GetString("diff", null, "algorithm");
 		// Myers' way takes too long for big texts that have little in common.
 		bool isHistogram = wanted is "histogram" or "patience" || (double)old.Size() * @new.Size() > 4e8;
-		var edits = DiffAlgorithm.GetAlgorithm(isHistogram ? DiffAlgorithm.SupportedAlgorithm.HISTOGRAM : DiffAlgorithm.SupportedAlgorithm.MYERS).Diff(RawTextComparator.DEFAULT, old, @new);
+		var edits = DiffAlgorithm.GetAlgorithm(isHistogram ? DiffAlgorithm.SupportedAlgorithm.Histogram : DiffAlgorithm.SupportedAlgorithm.Myers).Diff(RawTextComparator.Default, old, @new);
 		return Arrange([.. edits.Select(edit => new TextChange(edit.BeginA, edit.EndA, edit.BeginB, edit.EndB))], old, @new);
 	}
 
@@ -48,9 +48,9 @@ partial class Command
 					if (roomUp > 0 || kept.Count == 0)
 						break;
 				} else {
-					while (up < roomUp && RawTextComparator.DEFAULT.Equals(text, start - 1 - up, text, end - 1 - up))
+					while (up < roomUp && RawTextComparator.Default.Equals(text, start - 1 - up, text, end - 1 - up))
 						up++;
-					while (down < roomDown && RawTextComparator.DEFAULT.Equals(text, start + down, text, end + down))
+					while (down < roomDown && RawTextComparator.Default.Equals(text, start + down, text, end + down))
 						down++;
 				}
 				if (i + 1 < changes.Count && down == roomDown) { // It meets the next one.
@@ -233,7 +233,7 @@ partial class Command
 		string IdOf(Side side, byte[] content) => side.Mode == 0 ? "0000000" : Short(IsModule(side.Mode) ? side.Id : HashOf(content));
 	}
 
-	static NGit.ObjectId HashOf(byte[] content) => new NGit.ObjectInserter.Formatter().IdFor(NGit.Constants.OBJ_BLOB, content);
+	static NGit.ObjectId HashOf(byte[] content) => new NGit.ObjectInserter.Formatter().IdFor(NGit.Constants.ObjBlob, content);
 
 	(int Added, int Removed, bool IsBinary) CountLines(Delta delta)
 	{
@@ -417,8 +417,8 @@ partial class Command
 	static int ModeOf(string path)
 	{
 		var file = new FileInfo(path);
-		return (file.LinkTarget != null ? NGit.FileMode.SYMLINK : !file.Exists ? NGit.FileMode.MISSING
-			: !OperatingSystem.IsWindows() && (file.UnixFileMode & UnixFileMode.UserExecute) != 0 ? NGit.FileMode.EXECUTABLE_FILE : NGit.FileMode.REGULAR_FILE).Bits;
+		return (file.LinkTarget != null ? NGit.FileMode.Symlink : !file.Exists ? NGit.FileMode.Missing
+			: !OperatingSystem.IsWindows() && (file.UnixFileMode & UnixFileMode.UserExecute) != 0 ? NGit.FileMode.ExecutableFile : NGit.FileMode.RegularFile).Bits;
 	}
 
 	/// <summary>The two ends of "a..b" or "a...b", for the latter with the base of the two in place of the first; or null.</summary>
@@ -465,7 +465,7 @@ partial class Command
 				break;
 			}
 			if (Parse(id) is NGit.Revwalk.RevBlob)
-				blobs.Add(new(revision[(revision.IndexOf(':') + 1)..], NGit.FileMode.REGULAR_FILE.Bits, id));
+				blobs.Add(new(revision[(revision.IndexOf(':') + 1)..], NGit.FileMode.RegularFile.Bits, id));
 			else
 				trees.Add(ToTree(Parse(id), revision));
 			first++;
@@ -520,7 +520,7 @@ partial class Command
 	NGit.Revwalk.RevCommit? FindBase(NGit.AnyObjectId one, NGit.AnyObjectId two)
 	{
 		using var walk = new NGit.Revwalk.RevWalk(repository);
-		walk.RevFilter = NGit.Revwalk.Filter.RevFilter.MERGE_BASE;
+		walk.RevFilter = NGit.Revwalk.Filter.RevFilter.MergeBase;
 		walk.MarkStart(walk.ParseCommit(one));
 		walk.MarkStart(walk.ParseCommit(two));
 		return walk.Next() is { } found ? ParseCommit(found) : null;

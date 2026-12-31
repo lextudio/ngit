@@ -644,11 +644,11 @@ partial class Command
 			string full = ToFullPath(file);
 			if (!File.Exists(full) && arguments.Count < 2)
 				return 1;
-			config = Load(new FileBasedConfig(new Sharpen.File(full), NGit.Util.FS.DETECTED));
+			config = Load(new FileBasedConfig(new Sharpen.File(full), NGit.Util.FS.Detected));
 		} else if (global)
-			config = Load(NGit.Util.SystemReader.GetInstance().OpenUserConfig(null, NGit.Util.FS.DETECTED));
+			config = Load(NGit.Util.SystemReader.GetInstance().OpenUserConfig(null, NGit.Util.FS.Detected));
 		else if (opened != null)
-			config = local && !isChange ? Load(new FileBasedConfig(new Sharpen.File(InGitFolder("config")), NGit.Util.FS.DETECTED)) : repository.GetConfig();
+			config = local && !isChange ? Load(new FileBasedConfig(new Sharpen.File(InGitFolder("config")), NGit.Util.FS.Detected)) : repository.GetConfig();
 		else if (local || isChange)
 			throw Fail(128, "fatal: not in a git directory");
 		else

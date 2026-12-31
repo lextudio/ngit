@@ -21,8 +21,8 @@ public sealed class GpgTests : IDisposable
 
 	public void Dispose()
 	{
-		NGit.Signers.Set(NGit.GpgConfig.GpgFormat.OPENPGP, null);
-		NGit.SignatureVerifiers.Set(NGit.GpgConfig.GpgFormat.OPENPGP, null);
+		NGit.Signers.Set(NGit.GpgConfig.GpgFormat.Openpgp, null);
+		NGit.SignatureVerifiers.Set(NGit.GpgConfig.GpgFormat.Openpgp, null);
 		if (hasGpg)
 			RunTool("gpgconf", "--kill", "all");
 		Directory.Delete(home, recursive: true);

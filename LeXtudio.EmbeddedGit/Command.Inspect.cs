@@ -189,15 +189,15 @@ partial class Command
 				walk.MarkStart(commit);
 		}
 		if (isByBranch)
-			walk.Sort(RevSort.TOPO_KEEP_BRANCH_TOGETHER);
+			walk.Sort(RevSort.TopoKeepBranchTogether);
 		else if (isByDate) {
-			walk.Sort(RevSort.COMMIT_TIME_DESC);
-			walk.Sort(RevSort.TOPO, true);
+			walk.Sort(RevSort.CommitTimeDesc);
+			walk.Sort(RevSort.Topo, true);
 		}
 		PathList paths = ToPaths(arguments, first);
 		if (!paths.IsAll) {
 			walk.SetRewriteParents(false);
-			walk.TreeFilter = AndTreeFilter.Create(PathFilterGroup.CreateFromStrings(paths.Paths), TreeFilter.ANY_DIFF);
+			walk.TreeFilter = AndTreeFilter.Create(PathFilterGroup.CreateFromStrings(paths.Paths), TreeFilter.AnyDiff);
 		}
 
 		bool isLimited = limit < 0 && isTerminal;
@@ -284,12 +284,12 @@ partial class Command
 		if (arguments.Count != 1)
 			throw Fail(129, "usage: git blame [--porcelain] <file>");
 		string path = ToRepositoryPath(arguments[0]);
-		if (FindHead() is not { } head || TreeWalk.ForPath(repository, path, head.Tree) is not { } found || FileMode.TREE.Equals(found.GetRawMode(0)))
+		if (FindHead() is not { } head || TreeWalk.ForPath(repository, path, head.Tree) is not { } found || FileMode.Tree.Equals(found.GetRawMode(0)))
 			throw Fail(128, $"fatal: no such path '{path}' in HEAD");
 		found.Close();
 		var text = new NGit.Diff.RawText(ReadWorkingFile(path)); // With the line ends that the repository has.
 		using var generator = new NGit.Blame.BlameGenerator(repository, path);
-		generator.SetDiffAlgorithm(NGit.Diff.DiffAlgorithm.GetAlgorithm(NGit.Diff.DiffAlgorithm.SupportedAlgorithm.MYERS));
+		generator.SetDiffAlgorithm(NGit.Diff.DiffAlgorithm.GetAlgorithm(NGit.Diff.DiffAlgorithm.SupportedAlgorithm.Myers));
 		generator.Push(null, head);
 		generator.Push(null, text);
 		NGit.Blame.BlameResult blame = generator.ComputeBlameResult();
@@ -347,7 +347,7 @@ partial class Command
 			using TreeWalk? walk = TreeWalk.ForPath(repository, ToRepositoryPath(path), tree);
 			if (walk == null)
 				continue;
-			if (isRecursive && FileMode.TREE.Equals(walk.GetRawMode(0)))
+			if (isRecursive && FileMode.Tree.Equals(walk.GetRawMode(0)))
 				PrintTree(walk.GetObjectId(0), path + "/", true);
 			else // The path as it was given, from the current folder.
 				PrintTreeEntry(walk, path);

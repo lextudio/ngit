@@ -46,7 +46,7 @@ partial class Command
 		string? ReadPath()
 		{
 			string path = Text[4..];
-			path = path.StartsWith('"') ? NGit.Util.QuotedString.GIT_PATH.Dequote(path.Split('\t')[0]) : path.Split('\t')[0];
+			path = path.StartsWith('"') ? NGit.Util.QuotedString.GitPath.Dequote(path.Split('\t')[0]) : path.Split('\t')[0];
 			if (path == "/dev/null")
 				return null;
 			int slash = path.IndexOf('/');
@@ -59,7 +59,7 @@ partial class Command
 			string names = Text[11..];
 			if (names.StartsWith('"')) {
 				int middle = names.IndexOf("\" \"", StringComparison.Ordinal);
-				names = middle < 0 ? "" : NGit.Util.QuotedString.GIT_PATH.Dequote(names[..(middle + 1)]) + " " + NGit.Util.QuotedString.GIT_PATH.Dequote(names[(middle + 2)..]);
+				names = middle < 0 ? "" : NGit.Util.QuotedString.GitPath.Dequote(names[..(middle + 1)]) + " " + NGit.Util.QuotedString.GitPath.Dequote(names[(middle + 2)..]);
 			}
 			int half = names.Length / 2;
 			return names.Length > 4 && names[half] == ' ' && names.StartsWith("a/") && names[(half + 1)..].StartsWith("b/") && names[2..half] == names[(half + 3)..] ? names[(half + 3)..] : null;
@@ -162,7 +162,7 @@ partial class Command
 				throw Fail(128, "error: No valid patches in input");
 			if (file.OldPath != null && file.NewPath != null && file.OldPath != file.NewPath)
 				throw Fail(128, "error: this git applies no patches that rename files or change binary ones");
-			if (file.NewMode != 0 && !FileMode.REGULAR_FILE.Equals(file.NewMode) && !IsProgram(file.NewMode) && !IsLink(file.NewMode))
+			if (file.NewMode != 0 && !FileMode.RegularFile.Equals(file.NewMode) && !IsProgram(file.NewMode) && !IsLink(file.NewMode))
 				throw Fail(128, $"error: invalid mode in the patch for {file.Path}");
 			CheckPath(file.Path);
 		}
@@ -238,12 +238,12 @@ partial class Command
 				throw Fail(1, $"error: {path}: already exists in {(cached ? "index" : "working directory")}");
 			if (!file.IsNew && mode == 0)
 				throw Fail(1, $"error: {path}: {(cached ? "does not exist in index" : "No such file or directory")}");
-			if (mode != 0 && !FileMode.REGULAR_FILE.Equals(mode) && !IsProgram(mode) && !(cached && IsLink(mode)))
+			if (mode != 0 && !FileMode.RegularFile.Equals(mode) && !IsProgram(mode) && !(cached && IsLink(mode)))
 				throw Fail(1, $"error: {path}: this git changes only usual files with a patch");
 			if (file.IsNew && !cached && IsLink(file.NewMode))
 				throw Fail(1, $"error: {path}: this git makes no links with a patch");
 			if (file.NewMode == 0) // A patch of only lines does not say it.
-				file.NewMode = mode != 0 ? mode : FileMode.REGULAR_FILE.Bits;
+				file.NewMode = mode != 0 ? mode : FileMode.RegularFile.Bits;
 			file.Result = ApplyHunks(file, mode == 0 ? [] : cached ? ReadBlob(entry!.ObjectId) : ReadWorkingFile(path));
 			if (file.IsDeleted && file.Result.Length > 0)
 				throw Fail(1, $"error: removal patch leaves file contents\nerror: {path}: patch does not apply");

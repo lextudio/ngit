@@ -46,11 +46,11 @@ sealed class Settings : SystemReader.Delegate
 	Settings(SystemReader system) : base(system) { }
 
 	static readonly SystemReader system = SystemReader.GetInstance();
-	static readonly Sharpen.File userFolder = FS.DETECTED.UserHome();
+	static readonly Sharpen.File userFolder = FS.Detected.UserHome();
 
 	public static void Use(string? home)
 	{
-		FS files = FS.DETECTED;
+		FS files = FS.Detected;
 		files.SetUserHome(home == null ? userFolder : new(home));
 		files.SetGitSystemConfig(null);
 		if (files is FS_POSIX posix)

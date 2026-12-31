@@ -86,9 +86,9 @@ partial class Command
 			specs.AddRange(remote.FetchRefSpecs.Where(usual => usual.IsWildcard() && !usual.IsNegative && usual.MatchSource(spec.Source)).Select(usual => usual.ExpandFromSource(spec.Source)));
 		if (force)
 			specs = [.. specs.Select(spec => spec.SetForceUpdate(true))];
-		if (tags == TagOpt.FETCH_TAGS) {
+		if (tags == TagOpt.FetchTags) {
 			specs.Add(new RefSpec("refs/tags/*:refs/tags/*").SetForceUpdate(force));
-			tags = TagOpt.NO_TAGS;
+			tags = TagOpt.NoTags;
 		}
 		if (tags != null)
 			transport.TagOpt = tags;
@@ -105,10 +105,10 @@ partial class Command
 		int code = 0;
 		bool hasHeader = false;
 		foreach (TrackingRefUpdate update in result.TrackingRefUpdates) {
-			if (update.Result == RefUpdate.Result.NO_CHANGE || update.Result == RefUpdate.Result.NOT_ATTEMPTED)
+			if (update.Result == RefUpdate.Result.NoChange || update.Result == RefUpdate.Result.NotAttempted)
 				continue;
 			string name = update.LocalName, shown = name.StartsWith("refs/remotes/") ? name[13..] : name.StartsWith("refs/tags/") ? name[10..] : name;
-			bool isTag = name.StartsWith("refs/tags/"), isNew = IsZero(update.OldObjectId), isGone = IsZero(update.NewObjectId), isRejected = update.Result == RefUpdate.Result.REJECTED;
+			bool isTag = name.StartsWith("refs/tags/"), isNew = IsZero(update.OldObjectId), isGone = IsZero(update.NewObjectId), isRejected = update.Result == RefUpdate.Result.Rejected;
 			if (!hasHeader)
 				Note($"From {UrlOf(remote)}\n");
 			hasHeader = true;
@@ -149,7 +149,7 @@ partial class Command
 	int Fetch(Arguments arguments)
 	{
 		bool all = arguments.Flag("--all"), prune = arguments.Flag("-p", "--prune"), force = arguments.Flag("-f", "--force"), hasTags = arguments.Flag("-t", "--tags"), hasNone = arguments.Flag("-n", "--no-tags");
-		TagOpt? tags = hasTags ? TagOpt.FETCH_TAGS : hasNone ? TagOpt.NO_TAGS : null;
+		TagOpt? tags = hasTags ? TagOpt.FetchTags : hasNone ? TagOpt.NoTags : null;
 		arguments.End();
 		if (!all)
 			return Fetch(FindRemote(arguments.Count > 0 ? arguments[0] : UsualRemote), [.. arguments.From(1)], tags, prune, force);
@@ -304,14 +304,14 @@ partial class Command
 			RemoteRefUpdate.Status status = update.GetStatus();
 			string names = $"{parcel.Shown} -> {parcel.Target}";
 			ObjectId? old = update.ExpectedOldObjectId;
-			if (status == RemoteRefUpdate.Status.OK && update.IsDelete)
+			if (status == RemoteRefUpdate.Status.Ok && update.IsDelete)
 				lines.Add($" - [deleted]         {parcel.Target}\n");
-			else if (status == RemoteRefUpdate.Status.OK && IsZero(old))
+			else if (status == RemoteRefUpdate.Status.Ok && IsZero(old))
 				lines.Add($" * {(parcel.IsTag ? "[new tag]        " : "[new branch]     ")} {names}\n");
-			else if (status == RemoteRefUpdate.Status.OK)
+			else if (status == RemoteRefUpdate.Status.Ok)
 				lines.Add(update.IsFastForward && !parcel.IsTag ? $"   {Short(old!)}..{Short(update.NewObjectId)}  {names}\n" : $" + {Short(old!)}...{Short(update.NewObjectId)} {names} (forced update)\n");
-			else if (status != RemoteRefUpdate.Status.UP_TO_DATE) {
-				string why = status == RemoteRefUpdate.Status.REJECTED_NONFASTFORWARD ? "fetch first" : status == RemoteRefUpdate.Status.REJECTED_REMOTE_CHANGED ? parcel.IsTag ? "already exists" : "stale info" : update.Message ?? status.ToString()!;
+			else if (status != RemoteRefUpdate.Status.UpToDate) {
+				string why = status == RemoteRefUpdate.Status.RejectedNonfastforward ? "fetch first" : status == RemoteRefUpdate.Status.RejectedRemoteChanged ? parcel.IsTag ? "already exists" : "stale info" : update.Message ?? status.ToString()!;
 				lines.Add(why is "fetch first" or "already exists" or "stale info" ? $" ! [rejected]        {names} ({why})\n" : $" ! [remote rejected] {names} ({why})\n");
 				reasons.Add(why);
 			}
@@ -323,7 +323,7 @@ partial class Command
 		else
 			Note($"To {url}\n{string.Concat(lines)}");
 		if (track) {
-			foreach (Parcel parcel in parcels.Where(parcel => !parcel.IsTag && !parcel.Update.IsDelete && parcel.Shown != "HEAD" && (parcel.Update.GetStatus() == RemoteRefUpdate.Status.OK || parcel.Update.GetStatus() == RemoteRefUpdate.Status.UP_TO_DATE))) {
+			foreach (Parcel parcel in parcels.Where(parcel => !parcel.IsTag && !parcel.Update.IsDelete && parcel.Shown != "HEAD" && (parcel.Update.GetStatus() == RemoteRefUpdate.Status.Ok || parcel.Update.GetStatus() == RemoteRefUpdate.Status.UpToDate))) {
 				SetUpstream(parcel.Shown, remote.Name, parcel.Target);
 				Say($"branch '{parcel.Shown}' set up to track '{remote.Name}/{parcel.Target}'.\n");
 			}
@@ -472,7 +472,7 @@ partial class Command
 	{
 		string message = $"clone: from {address}";
 		var there = new Dictionary<string, Ref>();
-		Fetch(FindRemote("origin"), [], depth > 0 ? TagOpt.AUTO_FOLLOW : TagOpt.FETCH_TAGS, depth: depth, use: result => {
+		Fetch(FindRemote("origin"), [], depth > 0 ? TagOpt.AutoFollow : TagOpt.FetchTags, depth: depth, use: result => {
 			foreach (Ref reference in result.AdvertisedRefs)
 				there[reference.Name] = reference;
 		});

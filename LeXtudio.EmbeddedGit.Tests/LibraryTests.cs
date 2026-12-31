@@ -49,6 +49,17 @@ public sealed class LibraryTests : IDisposable
 
 	NGit.Repository Open(string folder) => new FileRepositoryBuilder().SetWorkTree(new Sharpen.File(Path.Combine(work.Root, folder))).Build();
 
+	/// <summary>The message is made from the name that JGit gives the result, not from the one of C#.</summary>
+	[Fact]
+	public void A_locked_reference_is_named_in_words()
+	{
+		MakeHistory();
+		work.Write("one/.git/refs/heads/held.lock", "");
+		var (code, text) = work.Run("one", ["branch", "held"]);
+		Assert.Equal(128, code);
+		Assert.Contains("fatal: cannot change 'refs/heads/held': lock failure", text);
+	}
+
 	[Fact]
 	public void The_installed_git_works_with_the_daemon()
 	{
@@ -100,7 +111,7 @@ public sealed class LibraryTests : IDisposable
 	{
 		using var memory = new InMemoryRepository(new DfsRepositoryDescription("memory"));
 		using (NGit.ObjectInserter inserter = memory.NewObjectInserter()) {
-			inserter.Insert(NGit.Constants.OBJ_COMMIT, System.Text.Encoding.UTF8.GetBytes("tree nothing\n"));
+			inserter.Insert(NGit.Constants.ObjCommit, System.Text.Encoding.UTF8.GetBytes("tree nothing\n"));
 			inserter.Flush();
 		}
 		FsckErrors(new DfsFsck(memory), 1);
@@ -162,7 +173,7 @@ public sealed class LibraryTests : IDisposable
 		var tools = new DiffTools(one);
 		Assert.Equal("mine", tools.GetDefaultToolName(false));
 		var folder = new Sharpen.File(Path.Combine(work.Root, "one"));
-		var result = tools.Compare(new FileElement("Main.txt", FileElement.Type.LOCAL, folder), new FileElement("Side.txt", FileElement.Type.REMOTE, folder), tools.UserDefinedTools.Get("mine"), true);
+		var result = tools.Compare(new FileElement("Main.txt", FileElement.Type.Local, folder), new FileElement("Side.txt", FileElement.Type.Remote, folder), tools.UserDefinedTools.Get("mine"), true);
 		Assert.Equal(0, result.Rc);
 		Assert.Equal("Main\nSide\n", System.Text.Encoding.UTF8.GetString(result.Stdout.ToByteArray()));
 	}

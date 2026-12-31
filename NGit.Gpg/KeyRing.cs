@@ -37,7 +37,7 @@ sealed class KeyRing(string folder)
 			return named;
 		if (OperatingSystem.IsWindows() && system.Getenv("APPDATA") is { Length: > 0 } data && Path.Combine(data, "gnupg") is var windows && Directory.Exists(windows))
 			return windows;
-		return Path.Combine(FS.DETECTED.UserHome().GetPath(), ".gnupg");
+		return Path.Combine(FS.Detected.UserHome().GetPath(), ".gnupg");
 	}
 
 	/// <summary>Reads the files of public keys again at the next question.</summary>

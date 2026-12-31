@@ -12,8 +12,8 @@ public sealed partial class SshTests
 
 	void ForgetSigning()
 	{
-		NGit.Signers.Set(NGit.GpgConfig.GpgFormat.SSH, null);
-		NGit.SignatureVerifiers.Set(NGit.GpgConfig.GpgFormat.SSH, null);
+		NGit.Signers.Set(NGit.GpgConfig.GpgFormat.Ssh, null);
+		NGit.SignatureVerifiers.Set(NGit.GpgConfig.GpgFormat.Ssh, null);
 		if (agentChanged)
 			Environment.SetEnvironmentVariable("SSH_AUTH_SOCK", agentBefore);
 	}
@@ -26,8 +26,8 @@ public sealed partial class SshTests
 		work.Write("allowed", string.Concat(allowed.Select(line => line + "\n")));
 		foreach (var (name, value) in new[] { ("gpg.format", "ssh"), ("user.signingKey", signingKey), ("user.name", "Ada"), ("user.email", "ada@example.com"), ("gpg.ssh.allowedSignersFile", At("allowed")) })
 			work.DoInstalled("one", "config", name, value);
-		NGit.Signers.Set(NGit.GpgConfig.GpgFormat.SSH, new SshSignerFactory().Create());
-		NGit.SignatureVerifiers.Set(NGit.GpgConfig.GpgFormat.SSH, new SshSignatureVerifierFactory().Create());
+		NGit.Signers.Set(NGit.GpgConfig.GpgFormat.Ssh, new SshSignerFactory().Create());
+		NGit.SignatureVerifiers.Set(NGit.GpgConfig.GpgFormat.Ssh, new SshSignatureVerifierFactory().Create());
 		return Git.Open(new Sharpen.File(At("one")));
 	}
 

@@ -78,12 +78,12 @@ partial class Command
 			if (walk.IsSubtree) {
 				if (!paths.Reaches(path) || !hasFiles && walk.IdEqual(0, 1))
 					continue;
-				bool isKnown = FileMode.TREE.Equals(staged);
-				if (!isKnown && FileMode.TREE.Equals(file) && unknown != Unknown.None && reported == null && !IsModule(index.GetEntry(path)?.RawMode ?? 0)) {
+				bool isKnown = FileMode.Tree.Equals(staged);
+				if (!isKnown && FileMode.Tree.Equals(file) && unknown != Unknown.None && reported == null && !IsModule(index.GetEntry(path)?.RawMode ?? 0)) {
 					AddUnknown(items, at!, walk.ObjectReader, paths, unknown, hasIgnored, false);
 					reported = path + "/";
 				}
-				if (isKnown || hasTree && FileMode.TREE.Equals(head))
+				if (isKnown || hasTree && FileMode.Tree.Equals(head))
 					walk.EnterSubtree();
 				continue;
 			}
@@ -94,7 +94,7 @@ partial class Command
 						last = null;
 						continue;
 					}
-					items.Add(last = new(path) { Sides = new DirCacheEntry[3], FileMode = FileMode.TREE.Equals(file) ? 0 : file });
+					items.Add(last = new(path) { Sides = new DirCacheEntry[3], FileMode = FileMode.Tree.Equals(file) ? 0 : file });
 					if (last.FileMode != 0)
 						last.FileId = at!.GetEntryObjectId();
 					if (hasTree && head != 0) {
@@ -108,7 +108,7 @@ partial class Command
 			last = null;
 			if (!paths.Includes(path))
 				continue;
-			bool isThere = file != 0 && !FileMode.TREE.Equals(file);
+			bool isThere = file != 0 && !FileMode.Tree.Equals(file);
 			var item = new Item(path);
 			if (hasTree && head != 0) {
 				item.HeadMode = head;
@@ -126,7 +126,7 @@ partial class Command
 					item.FileId = IsModule(file) && !IsModule(staged) ? ObjectId.ZeroId() : at.GetEntryObjectId();
 					if (IsModule(staged) && IsModule(file))
 						LookAtSubmodule(of, item);
-					else if (updatesIndex && item.FileMode == staged && item.FileId.Equals((object)item.IndexId) && !item.IsIntent && at.CompareMetadata(entry) != WorkingTreeIterator.MetadataDiff.EQUAL)
+					else if (updatesIndex && item.FileMode == staged && item.FileId.Equals((object)item.IndexId) && !item.IsIntent && at.CompareMetadata(entry) != WorkingTreeIterator.MetadataDiff.Equal)
 						fresh[path] = (item.IndexId, at.EntryLastModifiedInstant, at.EntryLength);
 				} else if (IsModule(staged) && Directory.Exists(System.IO.Path.Combine(of.WorkTree.GetPath(), path))) {
 					item.FileMode = staged; // One that nobody has got.
@@ -183,7 +183,7 @@ partial class Command
 		for (var at = (WorkingTreeIterator)folder.CreateSubtreeIterator(reader); !at.Eof(); at.Next(1)) {
 			int mode = at.EntryRawMode;
 			string name = at.EntryPathString;
-			if (FileMode.TREE.Equals(mode)) {
+			if (FileMode.Tree.Equals(mode)) {
 				if (!paths.Reaches(name))
 					continue;
 				var (hasUnknownBelow, hasIgnoredBelow) = AddUnknown(found, at, reader, paths, unknown, hasIgnored, isIgnored);
@@ -200,10 +200,10 @@ partial class Command
 				break;
 		}
 		if (isWhole && result.HasUnknown) {
-			items.Add(new(path + "/") { FileMode = FileMode.TREE.Bits, IsUnknown = true });
+			items.Add(new(path + "/") { FileMode = FileMode.Tree.Bits, IsUnknown = true });
 			items.AddRange(found.Where(item => item.IsIgnored));
 		} else if (isWhole && result.HasIgnored && hasIgnored)
-			items.Add(new(path + "/") { FileMode = FileMode.TREE.Bits, IsIgnored = true });
+			items.Add(new(path + "/") { FileMode = FileMode.Tree.Bits, IsIgnored = true });
 		return result;
 	}
 
@@ -233,7 +233,7 @@ partial class Command
 		using var walk = new TreeWalk(repository);
 		foreach (ObjectId? tree in (ObjectId?[])[before, after])
 			walk.AddTree(tree == null ? new EmptyTreeIterator() : new CanonicalTreeParser(null, walk.ObjectReader, tree));
-		walk.Filter = NGit.Treewalk.Filter.TreeFilter.ANY_DIFF;
+		walk.Filter = NGit.Treewalk.Filter.TreeFilter.AnyDiff;
 		while (walk.Next()) {
 			string path = walk.PathString;
 			if (walk.IsSubtree) {
@@ -295,7 +295,7 @@ partial class Command
 		while (walk.Next()) {
 			if (walk.GetTree<WorkingTreeIterator>(0, typeof(WorkingTreeIterator)) is not { } at)
 				continue;
-			if (walk.PathString == path && !FileMode.TREE.Equals(walk.GetRawMode(0)))
+			if (walk.PathString == path && !FileMode.Tree.Equals(walk.GetRawMode(0)))
 				return work(at);
 			if (walk.IsSubtree)
 				walk.EnterSubtree();
@@ -311,15 +311,15 @@ partial class Command
 		if (sources.Count == 0 || targets.Count == 0)
 			return deltas;
 		using ObjectReader reader = repository.NewObjectReader();
-		var detector = new NGit.Diff.RenameDetector(reader, repository.GetConfig().Get<NGit.Diff.DiffConfig>(NGit.Diff.DiffConfig.KEY));
+		var detector = new NGit.Diff.RenameDetector(reader, repository.GetConfig().Get<NGit.Diff.DiffConfig>(NGit.Diff.DiffConfig.Key));
 		foreach (Delta delta in sources.Values)
 			detector.Add(new Entry(delta));
 		foreach (Delta delta in targets.Values)
 			detector.Add(new Entry(delta));
 		var pair = new NGit.Diff.ContentSource.Pair(new Contents(path => ContentOf(sources[path].Old)), new Contents(path => ContentOf(targets[path].New)));
 		var renamed = new Dictionary<string, Delta>();
-		foreach (NGit.Diff.DiffEntry entry in detector.Compute(pair, NullProgressMonitor.INSTANCE)) {
-			if (entry.GetChangeType() == NGit.Diff.DiffEntry.ChangeType.RENAME && sources.Remove(entry.OldPath, out Delta? source))
+		foreach (NGit.Diff.DiffEntry entry in detector.Compute(pair, NullProgressMonitor.Instance)) {
+			if (entry.GetChangeType() == NGit.Diff.DiffEntry.ChangeType.Rename && sources.Remove(entry.OldPath, out Delta? source))
 				renamed[entry.NewPath] = new('R', source.Old, targets[entry.NewPath].New, entry.Score);
 		}
 		return [.. deltas.Where(delta => delta.Kind != 'D' || IsModule(delta.Old.Mode) || sources.ContainsKey(delta.Old.Path))
@@ -331,19 +331,19 @@ partial class Command
 		public Entry(Delta delta)
 		{
 			bool isAdded = delta.Kind == 'A';
-			oldPath = isAdded ? DEV_NULL : delta.Old.Path;
-			newPath = isAdded ? delta.New.Path : DEV_NULL;
+			oldPath = isAdded ? DevNull : delta.Old.Path;
+			newPath = isAdded ? delta.New.Path : DevNull;
 			oldMode = NGit.FileMode.FromBits(delta.Old.Mode);
 			newMode = NGit.FileMode.FromBits(delta.New.Mode);
 			oldId = AbbreviatedObjectId.FromObjectId(delta.Old.Id);
 			newId = AbbreviatedObjectId.FromObjectId(delta.New.Id);
-			changeType = isAdded ? ChangeType.ADD : ChangeType.DELETE;
+			changeType = isAdded ? ChangeType.Add : ChangeType.Delete;
 		}
 	}
 
 	sealed class Contents(Func<string, byte[]> read) : NGit.Diff.ContentSource
 	{
 		public override long Size(string path, ObjectId id) => read(path).Length;
-		public override ObjectLoader Open(string path, ObjectId id) => new ObjectLoader.SmallObject(Constants.OBJ_BLOB, read(path));
+		public override ObjectLoader Open(string path, ObjectId id) => new ObjectLoader.SmallObject(Constants.ObjBlob, read(path));
 	}
 }

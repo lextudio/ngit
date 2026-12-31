@@ -64,7 +64,7 @@ partial class Command
 				if (walk.GetTree<WorkingTreeIterator>(0, typeof(WorkingTreeIterator)) is not { } file)
 					continue;
 				string path = walk.PathString;
-				if (FileMode.TREE.Equals(walk.GetRawMode(0))) {
+				if (FileMode.Tree.Equals(walk.GetRawMode(0))) {
 					walk.EnterSubtree();
 					continue;
 				}
@@ -80,7 +80,7 @@ partial class Command
 					entry.SetLength(file.EntryLength);
 					Sharpen.InputStream content = file.OpenEntryStream();
 					try {
-						entry.SetObjectId(inserter.Insert(Constants.OBJ_BLOB, file.GetEntryContentLength(), content));
+						entry.SetObjectId(inserter.Insert(Constants.ObjBlob, file.GetEntryContentLength(), content));
 					} finally {
 						content.Close();
 					}
@@ -125,9 +125,9 @@ partial class Command
 		if (paths.Count == 0)
 			return found;
 		DirCache wanted = DirCache.NewInCore();
-		SetEntries(wanted, paths.Select(path => NewEntry(path, FileMode.REGULAR_FILE.Bits, none)));
+		SetEntries(wanted, paths.Select(path => NewEntry(path, FileMode.RegularFile.Bits, none)));
 		using var walk = new TreeWalk(repository);
-		walk.SetOperationType(TreeWalk.OperationType.CHECKOUT_OP);
+		walk.SetOperationType(TreeWalk.OperationType.CheckoutOp);
 		walk.AddTree(new DirCacheIterator(wanted));
 		var files = new FileTreeIterator(repository);
 		files.SetDirCacheIterator(walk, 0);
@@ -138,8 +138,8 @@ partial class Command
 				continue;
 			if (walk.IsSubtree)
 				walk.EnterSubtree();
-			if (!FileMode.TREE.Equals(walk.GetRawMode(0)))
-				found[walk.PathString] = new(walk.GetEolStreamType(TreeWalk.OperationType.CHECKOUT_OP), null);
+			if (!FileMode.Tree.Equals(walk.GetRawMode(0)))
+				found[walk.PathString] = new(walk.GetEolStreamType(TreeWalk.OperationType.CheckoutOp), null);
 		}
 		return found;
 	}

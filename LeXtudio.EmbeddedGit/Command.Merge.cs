@@ -70,7 +70,7 @@ partial class Command
 	ObjectId WriteBlob(byte[] content)
 	{
 		using ObjectInserter inserter = repository.NewObjectInserter();
-		ObjectId id = inserter.Insert(Constants.OBJ_BLOB, content);
+		ObjectId id = inserter.Insert(Constants.ObjBlob, content);
 		inserter.Flush();
 		return id;
 	}
@@ -164,7 +164,7 @@ partial class Command
 			return new Merged(files, conflicts);
 		});
 
-		static bool IsRenamed(Delta delta) => delta.Kind == 'R' && !delta.Old.Id.Equals((object)Constants.EMPTY_BLOB_ID);
+		static bool IsRenamed(Delta delta) => delta.Kind == 'R' && !delta.Old.Id.Equals((object)Constants.EmptyBlobId);
 
 		static void Move(Dictionary<string, Side> files, string from, string to)
 		{
@@ -177,7 +177,7 @@ partial class Command
 	int FindMarkLength(string path)
 	{
 		using var walk = new NGit.Treewalk.TreeWalk(repository);
-		walk.SetOperationType(NGit.Treewalk.TreeWalk.OperationType.CHECKIN_OP);
+		walk.SetOperationType(NGit.Treewalk.TreeWalk.OperationType.CheckinOp);
 		walk.AddTree(new NGit.Treewalk.FileTreeIterator(repository));
 		walk.Filter = NGit.Treewalk.Filter.PathFilter.Create(path);
 		while (walk.Next()) {
@@ -416,7 +416,7 @@ partial class Command
 	/// <summary>The commit with all changes, and what it is called. Nothing knows it yet.</summary>
 	(ObjectId Commit, string Text) MakeStash(RevCommit head, string? message, List<Item> items, List<string> unknown)
 	{
-		var settings = repository.GetConfig().Get<UserConfig>(UserConfig.KEY); // Nobody else sees it.
+		var settings = repository.GetConfig().Get<UserConfig>(UserConfig.Key); // Nobody else sees it.
 		PersonIdent user = settings.IsCommitterNameImplicit || settings.IsCommitterEmailImplicit ? new("git", "git@stash") : new(repository);
 		string branch = HeadName is { } name ? NameOfHead(name) : "(no branch)", about = $"{branch}: {Short(head)} {head.ShortMessage}";
 		ObjectId index = WriteTree(), indexCommit = WriteCommit(index, [head], user, user, $"index on {about}\n");

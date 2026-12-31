@@ -183,8 +183,8 @@ partial class Command
 			return [.. names.Select(One)];
 		}
 		using var walk = new RevWalk(repository);
-		walk.Sort(RevSort.TOPO);
-		walk.Sort(RevSort.REVERSE, true);
+		walk.Sort(RevSort.Topo);
+		walk.Sort(RevSort.Reverse, true);
 		foreach (string name in names) {
 			int dots = name.IndexOf("..", StringComparison.Ordinal);
 			if (name.Contains("..."))
@@ -407,8 +407,8 @@ partial class Command
 	List<RevCommit> FindOwn(RevCommit of, RevCommit without)
 	{
 		using var walk = new RevWalk(repository);
-		walk.Sort(RevSort.TOPO_KEEP_BRANCH_TOGETHER);
-		walk.Sort(RevSort.REVERSE, true);
+		walk.Sort(RevSort.TopoKeepBranchTogether);
+		walk.Sort(RevSort.Reverse, true);
 		walk.MarkStart(walk.ParseCommit(of));
 		walk.MarkUninteresting(walk.ParseCommit(without));
 		var commits = new List<RevCommit>();
@@ -459,7 +459,7 @@ partial class Command
 	RevCommit? FindBase(RevCommit one, RevCommit two)
 	{
 		using var walk = new RevWalk(repository);
-		walk.RevFilter = NGit.Revwalk.Filter.RevFilter.MERGE_BASE;
+		walk.RevFilter = NGit.Revwalk.Filter.RevFilter.MergeBase;
 		walk.MarkStart(walk.ParseCommit(one));
 		walk.MarkStart(walk.ParseCommit(two));
 		return walk.Next() is { } found && walk.Next() == null ? ParseCommit(found) : null;

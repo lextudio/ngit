@@ -372,9 +372,9 @@ sealed partial class Command(Run run, GitHost host, string folder) : IDisposable
 	string InGitFolder(string name) => Path.Combine(repository.Directory.GetPath(), name);
 
 	static bool Has(FileMode mode, int bits) => mode.Equals(bits);
-	static bool IsLink(int mode) => Has(FileMode.SYMLINK, mode);
-	static bool IsModule(int mode) => Has(FileMode.GITLINK, mode);
-	static bool IsProgram(int mode) => Has(FileMode.EXECUTABLE_FILE, mode);
+	static bool IsLink(int mode) => Has(FileMode.Symlink, mode);
+	static bool IsModule(int mode) => Has(FileMode.Gitlink, mode);
+	static bool IsProgram(int mode) => Has(FileMode.ExecutableFile, mode);
 	static string Octal(int mode) => Convert.ToString(mode, 8).PadLeft(6, '0');
 
 	/// <summary>Those above a file of the working tree, given as the repository names it.</summary>
