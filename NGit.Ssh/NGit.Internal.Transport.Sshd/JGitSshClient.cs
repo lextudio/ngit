@@ -20,6 +20,7 @@ using CredentialsProvider = NGit.Transport.CredentialsProvider;
 using DefaultConnectFuture = SshdSharp.Client.Future.DefaultConnectFuture;
 using FactoryManager = SshdSharp.Common.FactoryManager;
 using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
+using FilePasswordProviderManager = SshdSharp.Common.Config.Keys.FilePasswordProviderManager;
 using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
 using HttpClientConnector = NGit.Internal.Transport.Sshd.Proxy.HttpClientConnector;
 using IoConnectFuture = SshdSharp.Common.Io.IoConnectFuture;
@@ -259,8 +260,8 @@ public class JGitSshClient : SshClient {
 		}
 		else {
 			KeyIdentityProvider defaultKeysProvider = GetKeyIdentityProvider();
-			if (defaultKeysProvider is global::SshdSharp.Common.Keyprovider.AbstractResourceKeyPairProvider<object>) {
-				((global::SshdSharp.Common.Keyprovider.AbstractResourceKeyPairProvider<object>)(object)defaultKeysProvider).SetPasswordFinder(passwordProvider);
+			if (defaultKeysProvider is FilePasswordProviderManager) {
+				((FilePasswordProviderManager)defaultKeysProvider).SetFilePasswordProvider(passwordProvider);
 			}
 			KeyIdentityProvider combinedProvider = new JGitSshClient.CombinedKeyIdentityProvider(ourConfiguredKeysProvider, defaultKeysProvider);
 			session.SetKeyIdentityProvider(combinedProvider);

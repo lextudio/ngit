@@ -1692,7 +1692,7 @@ public class PackWriter : AutoCloseable {
 		}
 		try {
 			pm.WaitForCompletion();
-			foreach (Future<object> f in futures) {
+			foreach (var f in futures) {
 				try {
 					f.Get();
 				}
@@ -1702,7 +1702,7 @@ public class PackWriter : AutoCloseable {
 			}
 		}
 		catch (System.Threading.ThreadInterruptedException ie) {
-			foreach (Future<object> f in futures) {
+			foreach (var f in futures) {
 				f.Cancel(true);
 			}
 			throw new System.IO.IOException(JGitText.Get().packingCancelledDuringObjectsWriting, ie);
