@@ -181,9 +181,21 @@ index d9154aa..37db02d 100644
  
  		private void checkCancellation(Throwable e) {
 diff --git a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/JGitSshClient.java b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/JGitSshClient.java
-index 6e9bd62..84a75ca 100644
+index 6e9bd62..b4f8779 100644
 --- a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/JGitSshClient.java
 +++ b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/JGitSshClient.java
+@@ -43,10 +43,10 @@
+ import org.apache.sshd.client.session.SessionFactory;
+ import org.apache.sshd.common.AttributeRepository;
+ import org.apache.sshd.common.config.keys.FilePasswordProvider;
++import org.apache.sshd.common.config.keys.FilePasswordProviderManager;
+ import org.apache.sshd.common.future.SshFutureListener;
+ import org.apache.sshd.common.io.IoConnectFuture;
+ import org.apache.sshd.common.io.IoSession;
+-import org.apache.sshd.common.keyprovider.AbstractResourceKeyPairProvider;
+ import org.apache.sshd.common.keyprovider.KeyIdentityProvider;
+ import org.apache.sshd.common.session.SessionContext;
+ import org.apache.sshd.common.session.helpers.AbstractSession;
 @@ -176,7 +176,7 @@ private AttributeRepository sessionAttributes(AttributeRepository parent,
  		// AttributeRepository for the new session where it will find them.
  		// We can set the host config only once the session object has been
@@ -193,6 +205,19 @@ index 6e9bd62..84a75ca 100644
  		data.put(HOST_CONFIG_ENTRY, hostConfig);
  		data.put(ORIGINAL_REMOTE_ADDRESS, originalAddress);
  		data.put(TARGET_SERVER, new SshdSocketAddress(originalAddress));
+@@ -302,9 +302,9 @@ private JGitClientSession createSession(IoSession ioSession,
+ 			session.setKeyIdentityProvider(ourConfiguredKeysProvider);
+ 		} else {
+ 			KeyIdentityProvider defaultKeysProvider = getKeyIdentityProvider();
+-			if (defaultKeysProvider instanceof AbstractResourceKeyPairProvider<?>) {
+-				((AbstractResourceKeyPairProvider<?>) defaultKeysProvider)
+-						.setPasswordFinder(passwordProvider);
++			if (defaultKeysProvider instanceof FilePasswordProviderManager) {
++				((FilePasswordProviderManager) defaultKeysProvider)
++						.setFilePasswordProvider(passwordProvider);
+ 			}
+ 			KeyIdentityProvider combinedProvider = new CombinedKeyIdentityProvider(
+ 					ourConfiguredKeysProvider, defaultKeysProvider);
 diff --git a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/agent/ConnectorFactoryProvider.java b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/agent/ConnectorFactoryProvider.java
 index aba7a76..c6aefd0 100644
 --- a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/agent/ConnectorFactoryProvider.java
