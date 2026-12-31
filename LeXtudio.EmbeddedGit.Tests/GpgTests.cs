@@ -163,7 +163,7 @@ public sealed class GpgTests : IDisposable
 		return to.ToArray();
 	}
 
-	static PgpPublicKey[] PublicKeys(string name) => [.. new PgpPublicKeyRingBundle(PgpUtilities.GetDecoderStream(new MemoryStream(Resource(name + ".asc")))).GetKeyRings().SelectMany(r => r.GetPublicKeys())];
+	static PgpPublicKey[] PublicKeys(string name) => [.. new PgpPublicKeyRingBundle(PgpUtilities.GetDecoderStream(new MemoryStream(Resource(name + ".asc")))).GetKeyRings().SelectMany(r => r.PublicKeys)];
 
 	[Theory]
 	[InlineData("rsa", "D148210FAF36468055B83D0F5A6DEB83FBC8E864", "A5E4CD2CBBE44A16E4D6EC05C2E3C3A599DC763C")]

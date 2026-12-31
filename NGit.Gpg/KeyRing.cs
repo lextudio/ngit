@@ -9,10 +9,10 @@ namespace NGit.Gpg.Bc;
 /// <param name="IsExact">The key itself was named, not only its owner or the main key.</param>
 sealed record FoundKey(PgpPublicKey Key, PgpPublicKey Main, bool IsExact)
 {
-	public string[] UserIds => [.. Main.GetUserIds()];
+	public string[] UserIds => [.. Main.UserIds];
 
 	/// <summary>If the key was valid at a time.</summary>
-	public bool IsExpired(DateTime at) => IsExpired(Main, Main.GetValidSeconds(), at) || Key != Main && IsExpired(Key, Key.GetValidSeconds(Main), at);
+	public bool IsExpired(DateTime at) => IsExpired(Main, Main.ValidSeconds, at) || Key != Main && IsExpired(Key, Key.GetValidSeconds(Main), at);
 
 	public bool IsRevoked => Main.HasRevocation() || Key.HasRevocation();
 
@@ -106,12 +106,12 @@ sealed class KeyRing(string folder)
 
 	static IEnumerable<FoundKey> Choose(IEnumerable<PgpPublicKeyRing> rings, string fingerprint, string? owner)
 	{
-		PgpPublicKey[][] all = [.. rings.Select(r => r.GetPublicKeys().ToArray()).Where(keys => keys.Length > 0)];
+		PgpPublicKey[][] all = [.. rings.Select(r => r.PublicKeys.ToArray()).Where(keys => keys.Length > 0)];
 		// "!" is GnuPG's sign for "this key and no other of its owner".
 		fingerprint = fingerprint.TrimEnd('!').Replace(" ", "").ToLowerInvariant();
 		if (fingerprint.Length >= 8 && fingerprint.All(char.IsAsciiHexDigit)) {
 			foreach (PgpPublicKey[] keys in all) {
-				if (keys.FirstOrDefault(k => Convert.ToHexStringLower(k.GetFingerprint()).EndsWith(fingerprint, StringComparison.Ordinal)) is not { } named)
+				if (keys.FirstOrDefault(k => Convert.ToHexStringLower(k.Fingerprint).EndsWith(fingerprint, StringComparison.Ordinal)) is not { } named)
 					continue;
 				if (CanSign(named))
 					yield return new(named, keys[0], true);
@@ -122,7 +122,7 @@ sealed class KeyRing(string folder)
 		if (owner == null)
 			yield break;
 		foreach (PgpPublicKey[] keys in all) {
-			if (keys[0].GetUserIds().Any(id => UserId.IsMatch(id, owner)) && SigningKey(keys) is { } key)
+			if (keys[0].UserIds.Any(id => UserId.IsMatch(id, owner)) && SigningKey(keys) is { } key)
 				yield return new(key, keys[0], false);
 		}
 	}
@@ -134,7 +134,7 @@ sealed class KeyRing(string folder)
 		return able.FirstOrDefault(k => !k.IsMasterKey && !new FoundKey(k, keys[0], false).IsRevoked && !new FoundKey(k, keys[0], false).IsExpired(DateTime.UtcNow)) ?? able.FirstOrDefault(k => k.IsMasterKey) ?? able.FirstOrDefault();
 	}
 
-	static bool CanSign(PgpPublicKey key) => key.GetSignatures().Any(s => (s.GetHashedSubPackets()?.GetKeyFlags() & PgpKeyFlags.CanSign) > 0);
+	static bool CanSign(PgpPublicKey key) => key.Signatures.Any(s => (s.HashedSubPackets?.KeyFlags & IPgpKeyFlags.CanSign) > 0);
 
 	// ---- private keys
 
@@ -154,12 +154,12 @@ sealed class KeyRing(string folder)
 			using Stream stream = PgpUtilities.GetDecoderStream(new MemoryStream(File.ReadAllBytes(SecretRing)));
 			rings = [.. new PgpSecretKeyRingBundle(stream).GetKeyRings()];
 			// GnuPG's old format, and what "gpg --export-secret-keys" writes. It has the public keys too.
-			foreach (FoundKey key in found.Concat(FindForSigning(rings.Select(r => new PgpPublicKeyRing(new MemoryStream([.. r.GetPublicKeys().SelectMany(k => k.GetEncoded())]))), name))) {
+			foreach (FoundKey key in found.Concat(FindForSigning(rings.Select(r => new PgpPublicKeyRing(new MemoryStream([.. r.PublicKeys.SelectMany(k => k.Encoded)]))), name))) {
 				if (rings.Select(r => r.GetSecretKey(key.Key.KeyId)).FirstOrDefault(s => s is { IsPrivateKeyEmpty: false }) is { } secret)
 					return (key, getPassphrase => Open(SecretRing, () => Extract(secret, getPassphrase)));
 			}
 		}
-		throw new PgpException(found.Length > 0 ? $"unable to find associated secret key for public key: {Convert.ToHexString(found[0].Key.GetFingerprint())}"
+		throw new PgpException(found.Length > 0 ? $"unable to find associated secret key for public key: {Convert.ToHexString(found[0].Key.Fingerprint)}"
 			: File.Exists(Keybox) || File.Exists(PublicRing) || rings.Length > 0 ? $"Unable to find a public-key with key or user id: {name}"
 			: $"no keys of GnuPG found in {folder}");
 	}

@@ -69,7 +69,7 @@ public sealed class BouncyCastleGpgSigner(string? folder = null) : ISigner
 		if (provider == null)
 			throw new PgpException("The key has a passphrase, and there is no credentials provider to ask for it");
 		var passphrase = new CredentialItem.Password("Passphrase");
-		if (!provider.Get(new URIish(), new CredentialItem.InformationalMessage($"GPG Key (fingerprint {Convert.ToHexString(key.GetFingerprint())})"), passphrase))
+		if (!provider.Get(new URIish(), new CredentialItem.InformationalMessage($"GPG Key (fingerprint {Convert.ToHexString(key.Fingerprint)})"), passphrase))
 			throw new CanceledException("Signing was cancelled");
 		return passphrase.Value ?? [];
 	}
@@ -97,7 +97,7 @@ public sealed class BouncyCastleGpgSignatureVerifier(string? folder = null) : IS
 			using Stream stream = PgpUtilities.GetDecoderStream(new MemoryStream(text));
 			PgpObject? found = new PgpObjectFactory(stream).NextPgpObject();
 			if (found is PgpCompressedData compressed)
-				found = new PgpObjectFactory(compressed.GetDataStream()).NextPgpObject();
+				found = new PgpObjectFactory(compressed.DataStream).NextPgpObject();
 			return found is PgpSignatureList { Count: > 0 } all ? all[0] : throw new JGitInternalException("Signature does not decode into a signature object");
 		} catch (Exception e) when (e is PgpException or IOException or ArgumentException) {
 			throw new JGitInternalException("Signature cannot be parsed", e);
@@ -107,9 +107,9 @@ public sealed class BouncyCastleGpgSignatureVerifier(string? folder = null) : IS
 	public ISignatureVerifier.SignatureVerification Verify(Repository repository, GpgConfig config, byte[] data, byte[] signatureData)
 	{
 		PgpSignature signature = Parse(signatureData);
-		PgpSignatureSubpacketVector? details = signature.GetHashedSubPackets();
-		string? fingerprint = details?.GetIssuerFingerprint() is { } issuer ? Convert.ToHexStringLower(issuer.GetFingerprint()) : null;
-		string? signer = details?.GetSignerUserId() is { Length: > 0 } user ? UserId.Address(user) ?? user : null;
+		PgpSignatureSubpacketVector? details = signature.HashedSubPackets;
+		string? fingerprint = details?.IssuerFingerprint is { } issuer ? Convert.ToHexStringLower(issuer.Fingerprint) : null;
+		string? signer = details?.SignerUserId is { Length: > 0 } user ? UserId.Address(user) ?? user : null;
 		string keyId = signature.KeyId == 0 ? "" : signature.KeyId.ToString("x16");
 		var created = new Sharpen.Date(new DateTimeOffset(signature.CreationTime).ToUnixTimeMilliseconds());
 
@@ -141,7 +141,7 @@ public sealed class BouncyCastleGpgSignatureVerifier(string? folder = null) : IS
 			throw new JGitInternalException("Signature verification failed", e);
 		}
 		string? owner = found.UserIds.FirstOrDefault(id => signer != null && UserId.IsMatch(id, $"<{signer}>")) ?? found.UserIds.FirstOrDefault() ?? signer;
-		return new(name, created, signer, fingerprint, owner, isVerified, found.IsExpired(signature.CreationTime), found.IsRevoked ? ISignatureVerifier.TrustLevel.Never : Trust(found.Main.GetTrustData()), found.IsRevoked ? "The key is revoked" : null);
+		return new(name, created, signer, fingerprint, owner, isVerified, found.IsExpired(signature.CreationTime), found.IsRevoked ? ISignatureVerifier.TrustLevel.Never : Trust(found.Main.TrustData), found.IsRevoked ? "The key is revoked" : null);
 	}
 
 	/// <summary>GnuPG may write a packet with its trust behind a key. The file "trustdb.gpg" is not read.</summary>

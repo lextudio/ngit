@@ -111,7 +111,7 @@ static class SecretKeyFile
 	static AsymmetricKeyParameter? Create(SExpression values, PgpPublicKey publicKey)
 	{
 		BigInteger Number(string name) => new(1, values.Value(name));
-		switch (publicKey.GetKey()) {
+		switch (publicKey.Key) {
 			case RsaKeyParameters rsa when values.Name == "rsa":
 				BigInteger d = Number("d"), p = Number("p"), q = Number("q");
 				return !Number("n").Equals(rsa.Modulus) || !p.Multiply(q).Equals(rsa.Modulus) ? null
@@ -121,10 +121,10 @@ static class SecretKeyFile
 				return dsa.Parameters.G.ModPow(x, dsa.Parameters.P).Equals(dsa.Y) ? new DsaPrivateKeyParameters(x, dsa.Parameters) : null;
 			case Ed25519PublicKeyParameters ed25519 when values.Name == "ecc":
 				var secret25519 = new Ed25519PrivateKeyParameters(Seed(values.Value("d"), Ed25519PrivateKeyParameters.KeySize));
-				return secret25519.GeneratePublicKey().GetEncoded().AsSpan().SequenceEqual(ed25519.GetEncoded()) ? secret25519 : null;
+				return secret25519.GeneratePublicKey().Encoded.AsSpan().SequenceEqual(ed25519.Encoded) ? secret25519 : null;
 			case Ed448PublicKeyParameters ed448 when values.Name == "ecc":
 				var secret448 = new Ed448PrivateKeyParameters(Seed(values.Value("d"), Ed448PrivateKeyParameters.KeySize));
-				return secret448.GeneratePublicKey().GetEncoded().AsSpan().SequenceEqual(ed448.GetEncoded()) ? secret448 : null;
+				return secret448.GeneratePublicKey().Encoded.AsSpan().SequenceEqual(ed448.Encoded) ? secret448 : null;
 			case ECPublicKeyParameters curve when values.Name == "ecc":
 				BigInteger number = Number("d");
 				return curve.Parameters.G.Multiply(number).Normalize().Equals(curve.Q.Normalize()) ? new ECPrivateKeyParameters("ECDSA", number, curve.Parameters) : null;
