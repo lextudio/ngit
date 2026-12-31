@@ -48,7 +48,6 @@ foreach ($file in [IO.Directory]::GetFiles("$work/stubs", '*.class', [IO.SearchO
     [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($copy))
     if (-not [IO.File]::Exists($copy)) { [IO.File]::Copy($file, $copy) }
 }
-# SshdSharp has properties for the getters and setters of sshd.
-Convert-Java "$work/java" "$work/library" ($roots + @{ 'org.apache.sshd' = 'SshdSharp' }) "$work/cs" $ssh.packages 'org.apache.sshd'
+Convert-Java "$work/java" "$work/library" ($roots + @{ 'org.apache.sshd' = 'SshdSharp' }) "$work/cs" $ssh.packages
 Remove-Listed "$work/cs/org/eclipse/jgit" $ssh.replaced.ForEach({ [IO.Path]::ChangeExtension($_, '.cs') })
 Write-Converted ([IO.Path]::GetFullPath("$PSScriptRoot/../NGit.Ssh")) $ssh.module

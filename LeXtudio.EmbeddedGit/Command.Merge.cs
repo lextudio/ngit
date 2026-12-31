@@ -34,8 +34,8 @@ partial class Command
 		public (ObjectId Tree, string Name) FindBase(RevCommit ours, RevCommit theirs)
 		{
 			RevCommit? found = GetBaseCommit(walk.ParseCommit(ours), walk.ParseCommit(theirs));
-			GetObjectInserter().Flush();
-			return found == null ? throw Fail(128, "fatal: refusing to merge unrelated histories") : (found.GetTree().ToObjectId(), IsVirtual(found) ? "merged common ancestors" : found.Name()[..7]);
+			ObjectInserter.Flush();
+			return found == null ? throw Fail(128, "fatal: refusing to merge unrelated histories") : (found.Tree.ToObjectId(), IsVirtual(found) ? "merged common ancestors" : found.Name()[..7]);
 
 			// Made of several commits, and not written anywhere.
 			bool IsVirtual(RevCommit commit) => !reader.Has(commit);
@@ -130,12 +130,12 @@ partial class Command
 			merger.SetBase(baseTree);
 			var files = new Dictionary<string, Side>();
 			if (merger.Merge(ourTree, theirTree)) {
-				merger.GetObjectInserter().Flush();
-				foreach (Side file in FilesOf(merger.GetResultTreeId()))
+				merger.ObjectInserter.Flush();
+				foreach (Side file in FilesOf(merger.ResultTreeId))
 					files.Add(file.Path, file);
 				return new Merged(files, conflicts);
 			}
-			merger.GetObjectInserter().Flush();
+			merger.ObjectInserter.Flush();
 			if (merger.Failed())
 				throw Fail(128, $"fatal: cannot merge {string.Join(", ", merger.GetFailingPaths().KeySet())}");
 			// Only what differs is in the merger's index: the rest is as here.
@@ -145,8 +145,8 @@ partial class Command
 				files.Remove(delta.Old.Path);
 			foreach (Side side in CompareTrees(baseTree, ourTree).Select(delta => delta.New))
 				files.Remove(side.Path);
-			foreach (var entries in Entries(merger.Index).GroupBy(entry => entry.GetPathString())) {
-				Side?[] stages = [.. Enumerable.Range(0, 4).Select(stage => entries.FirstOrDefault(entry => entry.GetStage() == stage) is { } entry ? new Side(entries.Key, entry.GetRawMode(), entry.GetObjectId()) : null)];
+			foreach (var entries in Entries(merger.Index).GroupBy(entry => entry.PathString)) {
+				Side?[] stages = [.. Enumerable.Range(0, 4).Select(stage => entries.FirstOrDefault(entry => entry.Stage == stage) is { } entry ? new Side(entries.Key, entry.RawMode, entry.ObjectId) : null)];
 				if (stages[0] is { } whole) {
 					files[entries.Key] = whole;
 					continue;
@@ -154,8 +154,8 @@ partial class Command
 				files.Remove(entries.Key);
 				var conflict = new Conflict(entries.Key, stages[1], stages[2], stages[3]);
 				conflict.File = stages[2] ?? stages[3];
-				if (stages[2] is { } ours && stages[3] is { } theirs && merger.GetMergeResults().Get(entries.Key) is { } result && result.GetSequences().Size() == 3) {
-					byte[] text = new TextMerge([.. result.GetSequences().Cast<RawText>()], style, FindMarkLength(entries.Key),
+				if (stages[2] is { } ours && stages[3] is { } theirs && merger.MergeResults.Get(entries.Key) is { } result && result.Sequences.Size() == 3) {
+					byte[] text = new TextMerge([.. result.Sequences.Cast<RawText>()], style, FindMarkLength(entries.Key),
 						names.TryGetValue(entries.Key, out var own) ? [$"{baseName}:{own.Base}", $"{ourName}:{own.Ours}", $"{theirName}:{own.Theirs}"] : [baseName, ourName, theirName]).Make();
 					conflict.File = new(entries.Key, ours.Mode == stages[1]?.Mode ? theirs.Mode : ours.Mode, WriteBlob(text));
 				}
@@ -179,11 +179,11 @@ partial class Command
 		using var walk = new NGit.Treewalk.TreeWalk(repository);
 		walk.SetOperationType(NGit.Treewalk.TreeWalk.OperationType.CHECKIN_OP);
 		walk.AddTree(new NGit.Treewalk.FileTreeIterator(repository));
-		walk.SetFilter(NGit.Treewalk.Filter.PathFilter.Create(path));
+		walk.Filter = NGit.Treewalk.Filter.PathFilter.Create(path);
 		while (walk.Next()) {
-			if (walk.GetPathString() == path)
-				return int.TryParse(walk.GetAttributes().GetValue("conflict-marker-size"), out int length) && length > 0 ? length : 7;
-			if (walk.IsSubtree())
+			if (walk.PathString == path)
+				return int.TryParse(walk.Attributes.GetValue("conflict-marker-size"), out int length) && length > 0 ? length : 7;
+			if (walk.IsSubtree)
 				walk.EnterSubtree();
 		}
 		return 7;
@@ -199,7 +199,7 @@ partial class Command
 		if (merged.Conflicts.Count == 0)
 			return;
 		var paths = merged.Conflicts.Select(conflict => conflict.Path).ToHashSet();
-		EditIndex(all => all.Where(entry => !paths.Contains(entry.GetPathString())).Concat(merged.Conflicts.SelectMany(conflict => new[] { conflict.Base, conflict.Ours, conflict.Theirs }
+		EditIndex(all => all.Where(entry => !paths.Contains(entry.PathString)).Concat(merged.Conflicts.SelectMany(conflict => new[] { conflict.Base, conflict.Ours, conflict.Theirs }
 			.Select((side, place) => side == null ? null : NewEntry(conflict.Path, side.Mode, side.Id, place + 1)).OfType<DirCacheEntry>())));
 	}
 
@@ -242,9 +242,9 @@ partial class Command
 		walk.MarkStart(walk.ParseCommit(from));
 		walk.MarkUninteresting(walk.ParseCommit(without));
 		while (walk.Next() is { } commit) {
-			PersonIdent author = commit.GetAuthorIdent();
-			text.Append($"\ncommit {commit.Name()}\nAuthor: {author.GetName()} <{author.GetEmailAddress()}>\nDate:   {ToDate(author)}\n\n");
-			foreach (string line in LinesOf(commit.GetFullMessage()))
+			PersonIdent author = commit.AuthorIdent;
+			text.Append($"\ncommit {commit.Name()}\nAuthor: {author.Name} <{author.EmailAddress}>\nDate:   {ToDate(author)}\n\n");
+			foreach (string line in LinesOf(commit.FullMessage))
 				text.Append($"    {line}\n");
 		}
 		repository.WriteSquashCommitMsg(text.ToString());
@@ -253,7 +253,7 @@ partial class Command
 	/// <summary>Takes back what a merge has done, but not the user's other changes.</summary>
 	int AbortMerge()
 	{
-		RestoreTree(FindHead()!.GetTree());
+		RestoreTree(FindHead()!.Tree);
 		EndOperation();
 		return 0;
 	}
@@ -263,13 +263,13 @@ partial class Command
 	{
 		var paths = Scan(repository, tree, true, false).Select(item => item.Path).ToHashSet();
 		List<DirCacheEntry> before = [.. FilesOf(tree).Where(file => paths.Contains(file.Path)).Select(file => NewEntry(file.Path, file.Mode, file.Id))];
-		foreach (string path in paths.Except(before.Select(entry => entry.GetPathString()))) {
+		foreach (string path in paths.Except(before.Select(entry => entry.PathString))) {
 			if (File.Exists(root + path))
 				File.Delete(root + path);
 			DeleteEmptyFolders(path);
 		}
 		WriteFiles(before);
-		EditIndex(all => all.Where(entry => !paths.Contains(entry.GetPathString())).Concat(before));
+		EditIndex(all => all.Where(entry => !paths.Contains(entry.PathString)).Concat(before));
 	}
 
 	const string refusedMerge = "error: Your local changes to files would be overwritten by merge.\nPlease commit your changes before you merge.\nAborting";
@@ -287,7 +287,7 @@ partial class Command
 			Say("Already up to date.\n");
 			return 0;
 		}
-		ObjectId after = theirs.GetTree();
+		ObjectId after = theirs.Tree;
 		if (ours == null || kind < MergeKind.NoForward && IsMerged(ours, theirs)) {
 			CheckOutCommit(theirs);
 			if (ours != null && !isQuiet)
@@ -297,11 +297,11 @@ partial class Command
 			if (kind == MergeKind.OnlyForward)
 				throw Fail(128, "fatal: Not possible to fast-forward, aborting.");
 			PersonIdent user = FindUser(); // Before anything changes.
-			if (CompareIndex(ours.GetTree(), PathList.All).Count > 0)
+			if (CompareIndex(ours.Tree, PathList.All).Count > 0)
 				throw Fail(1, refusedMerge);
 			var (baseTree, baseName) = WithMerger((merger, _) => merger.FindBase(ours, theirs));
-			Merged merged = MergeTrees(baseTree, ours.GetTree(), theirs.GetTree(), baseName, "HEAD", theirName);
-			PutMerged(ours.GetTree(), merged, _ => refusedMerge);
+			Merged merged = MergeTrees(baseTree, ours.Tree, theirs.Tree, baseName, "HEAD", theirName);
+			PutMerged(ours.Tree, merged, _ => refusedMerge);
 			bool isSquash = kind == MergeKind.Squash;
 			if (isSquash) {
 				WriteSquashMessage(theirs, ours);
@@ -329,7 +329,7 @@ partial class Command
 				Say("Merge made by the 'ort' strategy.\n");
 		}
 		if (!isQuiet)
-			Print(CompareTrees(ours?.GetTree(), after), new() { HasStat = true, HasSummary = true, HasRenames = true });
+			Print(CompareTrees(ours?.Tree, after), new() { HasStat = true, HasSummary = true, HasRenames = true });
 		return 0;
 	}
 
@@ -348,7 +348,7 @@ partial class Command
 			throw Fail(1, $"merge: {name} - not something we can merge");
 		RevCommit theirs = FindCommit(name);
 		if (message == null) {
-			string? full = FindAnyRef(name)?.GetName();
+			string? full = FindAnyRef(name)?.Name;
 			string kind = full == null ? "commit" : full.StartsWith("refs/heads/") ? "branch" : full.StartsWith("refs/remotes/") ? "remote-tracking branch" : full.StartsWith("refs/tags/") ? "tag" : "commit";
 			string into = HeadName is { } head ? NameOfHead(head) : "HEAD";
 			message = $"Merge {kind} '{name}'{(into is "main" or "master" ? "" : $" into {into}")}";
@@ -360,7 +360,7 @@ partial class Command
 
 	const string Stashed = "refs/stash";
 
-	Sharpen.List<ReflogEntry> FindEntries() => FindRef(Stashed) is { } stash ? repository.GetRefDatabase().GetReflogReader(stash).GetReverseEntries() : new Sharpen.ArrayList<ReflogEntry>();
+	Sharpen.List<ReflogEntry> FindEntries() => FindRef(Stashed) is { } stash ? repository.RefDatabase.GetReflogReader(stash).GetReverseEntries() : new Sharpen.ArrayList<ReflogEntry>();
 
 	/// <summary>An entry as the user names it: "stash@{1}", "1", or nothing for the newest.</summary>
 	(int Place, string Name, RevCommit Commit) Choose(Arguments arguments)
@@ -378,7 +378,7 @@ partial class Command
 			throw Fail(1, $"error: {name} is not a valid reference");
 		if (place >= entries.Size())
 			throw Fail(128, $"fatal: log for '{name[..name.IndexOf('@')]}' only has {entries.Size()} entries");
-		return (place, name, ParseCommit(entries.Get(place).GetNewId()));
+		return (place, name, ParseCommit(entries.Get(place).NewId));
 	}
 
 	int PushEntry(Arguments arguments)
@@ -391,7 +391,7 @@ partial class Command
 		RevCommit head = FindHead() ?? throw Fail(1, "You do not have the initial commit yet");
 		if (repository.ReadDirCache().HasUnmergedPaths())
 			throw Fail(1, "error: there are files in conflict. Resolve them first.");
-		List<Item> items = Scan(repository, head.GetTree(), true, true, null, hasUnknown ? Unknown.Files : Unknown.None, all);
+		List<Item> items = Scan(repository, head.Tree, true, true, null, hasUnknown ? Unknown.Files : Unknown.None, all);
 		List<string> unknown = [.. items.Where(item => (item.IsUnknown || item.IsIgnored) && !item.Path.EndsWith('/')).Select(item => item.Path)];
 		if (unknown.Count == 0 && !items.Any(item => item.IsStaged || item.IsChanged))
 		{
@@ -406,7 +406,7 @@ partial class Command
 			File.Delete(root + path);
 			DeleteEmptyFolders(path);
 		}
-		ForceOut(keepsIndex ? WriteTree() : head.GetTree());
+		ForceOut(keepsIndex ? WriteTree() : head.Tree);
 		EndOperation(); // A merge that was going on is in the entry.
 		if (!isQuiet)
 			Say($"Saved working directory and index state {text}\n");
@@ -417,8 +417,8 @@ partial class Command
 	(ObjectId Commit, string Text) MakeStash(RevCommit head, string? message, List<Item> items, List<string> unknown)
 	{
 		var settings = repository.GetConfig().Get<UserConfig>(UserConfig.KEY); // Nobody else sees it.
-		PersonIdent user = settings.IsCommitterNameImplicit() || settings.IsCommitterEmailImplicit() ? new("git", "git@stash") : new(repository);
-		string branch = HeadName is { } name ? NameOfHead(name) : "(no branch)", about = $"{branch}: {Short(head)} {head.GetShortMessage()}";
+		PersonIdent user = settings.IsCommitterNameImplicit || settings.IsCommitterEmailImplicit ? new("git", "git@stash") : new(repository);
+		string branch = HeadName is { } name ? NameOfHead(name) : "(no branch)", about = $"{branch}: {Short(head)} {head.ShortMessage}";
 		ObjectId index = WriteTree(), indexCommit = WriteCommit(index, [head], user, user, $"index on {about}\n");
 		string text = string.IsNullOrEmpty(message) ? $"WIP on {about}" : $"On {branch}: {message}";
 		var parents = new List<ObjectId> { head, indexCommit };
@@ -448,9 +448,9 @@ partial class Command
 		arguments.Flag("--stat");
 		arguments.End();
 		RevCommit commit = Choose(arguments).Commit;
-		List<Delta> deltas = CompareTrees(ParseCommit(commit.GetParent(0)).GetTree(), commit.GetTree());
-		if (hasUnknown && commit.GetParentCount() > 2)
-			deltas = [.. deltas.Concat(CompareTrees(null, ParseCommit(commit.GetParent(2)).GetTree())).OrderBy(delta => delta.New.Path, StringComparer.Ordinal)];
+		List<Delta> deltas = CompareTrees(ParseCommit(commit.GetParent(0)).Tree, commit.Tree);
+		if (hasUnknown && commit.ParentCount > 2)
+			deltas = [.. deltas.Concat(CompareTrees(null, ParseCommit(commit.GetParent(2)).Tree)).OrderBy(delta => delta.New.Path, StringComparer.Ordinal)];
 		Print(deltas, new() { HasNames = hasNames, HasKinds = hasKinds, HasPatch = hasPatch && !hasNames && !hasKinds, HasStat = !hasPatch && !hasNames && !hasKinds, HasRenames = true });
 		return 0;
 	}
@@ -459,7 +459,7 @@ partial class Command
 	int ApplyEntry(RevCommit commit, bool hasIndex)
 	{
 		int code = 0;
-		ObjectId head = FindHead()?.GetTree() ?? throw Fail(1, "You do not have the initial commit yet"), before = ParseCommit(commit.GetParent(0)).GetTree(), staged = ParseCommit(commit.GetParent(1)).GetTree();
+		ObjectId head = FindHead()?.Tree ?? throw Fail(1, "You do not have the initial commit yet"), before = ParseCommit(commit.GetParent(0)).Tree, staged = ParseCommit(commit.GetParent(1)).Tree;
 		if (CompareIndex(head, PathList.All).Count > 0) {
 			SayError("error: there are staged changes. Commit or unstage them first.\n");
 			return End(1);
@@ -469,13 +469,13 @@ partial class Command
 			SayError("error: conflicts in index. Try without --index.\n");
 			return 1;
 		}
-		List<Side> unknown = commit.GetParentCount() > 2 ? FilesOf(ParseCommit(commit.GetParent(2)).GetTree()) : [];
+		List<Side> unknown = commit.ParentCount > 2 ? FilesOf(ParseCommit(commit.GetParent(2)).Tree) : [];
 		string[] taken = [.. unknown.Where(file => Exists(root + file.Path)).Select(file => file.Path)];
 		if (taken.Length > 0) {
 			SayError(string.Concat(taken.Select(path => $"{path} already exists, no checkout\n")) + "error: could not restore untracked files from stash\n");
 			return End(1);
 		}
-		Merged merged = MergeTrees(before, head, commit.GetTree(), "Stash base", "Updated upstream", "Stashed changes");
+		Merged merged = MergeTrees(before, head, commit.Tree, "Stash base", "Updated upstream", "Stashed changes");
 		try {
 			PutMerged(head, merged, changed => TellWhatIsInTheWay(head, changed, "merge", "merge") + "\n");
 		} catch (CommandException e) when (e.Code == 1) {
@@ -493,9 +493,9 @@ partial class Command
 		else { // Only files that are new are in the index.
 			var known = FilesOf(head).ToDictionary(file => file.Path);
 			EditIndex(all => {
-				var now = all.ToDictionary(entry => entry.GetPathString());
-				return known.Values.Select(file => now.TryGetValue(file.Path, out DirCacheEntry? entry) && entry.GetRawMode() == file.Mode && entry.GetObjectId().Equals((object)file.Id) ? entry : NewEntry(file.Path, file.Mode, file.Id))
-					.Concat(all.Where(entry => !known.ContainsKey(entry.GetPathString())));
+				var now = all.ToDictionary(entry => entry.PathString);
+				return known.Values.Select(file => now.TryGetValue(file.Path, out DirCacheEntry? entry) && entry.RawMode == file.Mode && entry.ObjectId.Equals((object)file.Id) ? entry : NewEntry(file.Path, file.Mode, file.Id))
+					.Concat(all.Where(entry => !known.ContainsKey(entry.PathString)));
 			});
 		}
 		return End(code);
@@ -511,7 +511,7 @@ partial class Command
 	int DropEntry((int Place, string Name, RevCommit Commit) entry)
 	{
 		// The list of what the reference was before is all that there is of the others.
-		string file = System.IO.Path.Combine(repository.GetCommonDirectory().GetPath(), "logs", Stashed);
+		string file = System.IO.Path.Combine(repository.CommonDirectory.GetPath(), "logs", Stashed);
 		List<string> lines = [.. File.ReadAllLines(file).Where(line => line != "")];
 		int place = lines.Count - 1 - entry.Place;
 		if (lines.Count == 1)
@@ -538,7 +538,7 @@ partial class Command
 		if (FindRef(Stashed) == null)
 			return;
 		DeleteReference(Stashed);
-		File.Delete(System.IO.Path.Combine(repository.GetCommonDirectory().GetPath(), "logs", Stashed));
+		File.Delete(System.IO.Path.Combine(repository.CommonDirectory.GetPath(), "logs", Stashed));
 	}
 
 	int TakeBack(Arguments arguments, bool isPop)
@@ -568,7 +568,7 @@ partial class Command
 				throw Fail(129, "usage: git stash list");
 			int place = 0;
 			foreach (ReflogEntry entry in FindEntries())
-				Say($"stash@{{{place++}}}: {entry.GetComment()}\n");
+				Say($"stash@{{{place++}}}: {entry.Comment}\n");
 			return 0;
 		case "show":
 			return ShowEntry(arguments);

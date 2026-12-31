@@ -11,8 +11,8 @@ public sealed class SystemConnectorFactory : ConnectorFactory {
 	private const string pipes = @"\\.\pipe\", variable = "SSH_AUTH_SOCK";
 
 	private sealed class Descriptor(string agent, string name) : ConnectorFactory.ConnectorDescriptor {
-		public string GetIdentityAgent() => agent;
-		public string GetDisplayName() => name;
+		public string IdentityAgent => agent;
+		public string DisplayName => name;
 	}
 
 	private static readonly Descriptor one = OperatingSystem.IsWindows() ? new(pipes + "openssh-ssh-agent", "OpenSSH agent") : new(variable, "ssh-agent");
@@ -24,13 +24,13 @@ public sealed class SystemConnectorFactory : ConnectorFactory {
 			['$', .. var name] => NGit.Util.SystemReader.GetInstance().Getenv(name.Trim('{', '}')),
 			_ => identityAgent,
 		};
-		return new SystemConnector(string.IsNullOrEmpty(address) && OperatingSystem.IsWindows() ? one.GetIdentityAgent() : address);
+		return new SystemConnector(string.IsNullOrEmpty(address) && OperatingSystem.IsWindows() ? one.IdentityAgent : address);
 	}
 
-	public bool IsSupported() => true;
-	public string GetName() => "system";
-	public Collection<ConnectorFactory.ConnectorDescriptor> GetSupportedConnectors() => Collections.Singleton<ConnectorFactory.ConnectorDescriptor>(one);
-	public ConnectorFactory.ConnectorDescriptor GetDefaultConnector() => one;
+	public bool IsSupported => true;
+	public string Name => "system";
+	public Collection<ConnectorFactory.ConnectorDescriptor> SupportedConnectors => Collections.Singleton<ConnectorFactory.ConnectorDescriptor>(one);
+	public ConnectorFactory.ConnectorDescriptor DefaultConnector => one;
 
 	private sealed class SystemConnector(string address) : AbstractConnector {
 		private System.IO.Stream agent;

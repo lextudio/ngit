@@ -67,6 +67,6 @@ sealed class Settings : SystemReader.Delegate
 	{
 		public override void Load() { }
 		public override void Save() { }
-		public override bool IsOutdated() => false;
+		public override bool IsOutdated => false;
 	}
 }

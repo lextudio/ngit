@@ -27,7 +27,7 @@ partial class Command
 		try {
 			return repository.LockDirCache();
 		} catch (NGit.Errors.LockFailedException) {
-			throw Fail(128, $"fatal: Unable to create '{ToSlashes(repository.GetIndexFile().GetPath())}.lock': File exists.");
+			throw Fail(128, $"fatal: Unable to create '{ToSlashes(repository.IndexFile.GetPath())}.lock': File exists.");
 		}
 	}
 
@@ -42,7 +42,7 @@ partial class Command
 	static DirCacheEntry NewEntry(string path, int mode, ObjectId id, int stage = 0)
 	{
 		var entry = new DirCacheEntry(path, stage);
-		entry.SetFileMode(FileMode.FromBits(mode));
+		entry.FileMode = FileMode.FromBits(mode);
 		entry.SetObjectId(id);
 		return entry;
 	}
@@ -59,25 +59,25 @@ partial class Command
 			var files = new FileTreeIterator(repository);
 			walk.AddTree(files);
 			files.SetDirCacheIterator(walk, walk.AddTree(new DirCacheIterator(repository.ReadDirCache())));
-			walk.SetFilter(PathFilterGroup.CreateFromStrings([.. paths]));
+			walk.Filter = PathFilterGroup.CreateFromStrings([.. paths]);
 			while (walk.Next()) {
 				if (walk.GetTree<WorkingTreeIterator>(0, typeof(WorkingTreeIterator)) is not { } file)
 					continue;
-				string path = walk.GetPathString();
+				string path = walk.PathString;
 				if (FileMode.TREE.Equals(walk.GetRawMode(0))) {
 					walk.EnterSubtree();
 					continue;
 				}
-				if (!wanted.Contains(path) || entries.LastOrDefault()?.GetPathString() == path)
+				if (!wanted.Contains(path) || entries.LastOrDefault()?.PathString == path)
 					continue;
 				var known = walk.GetTree<DirCacheIterator>(1, typeof(DirCacheIterator));
 				var entry = new DirCacheEntry(path);
-				entry.SetFileMode(file.GetIndexFileMode(known));
-				entry.SetLastModified(file.GetEntryLastModifiedInstant());
-				if (IsModule(file.GetEntryRawMode()))
+				entry.FileMode = file.GetIndexFileMode(known);
+				entry.SetLastModified(file.EntryLastModifiedInstant);
+				if (IsModule(file.EntryRawMode))
 					entry.SetObjectId(file.GetEntryObjectId());
 				else {
-					entry.SetLength(file.GetEntryLength());
+					entry.SetLength(file.EntryLength);
 					Sharpen.InputStream content = file.OpenEntryStream();
 					try {
 						entry.SetObjectId(inserter.Insert(Constants.OBJ_BLOB, file.GetEntryContentLength(), content));
@@ -91,9 +91,9 @@ partial class Command
 		inserter.Flush();
 		EditIndex(all => {
 			// A file can be where a folder was, and the other way round.
-			var added = entries.Select(entry => entry.GetPathString()).ToHashSet();
-			var above = entries.SelectMany(entry => FoldersOf(entry.GetPathString())).ToHashSet();
-			return all.Where(entry => entry.GetPathString() is var path && !wanted.Contains(path) && !above.Contains(path) && !FoldersOf(path).Any(added.Contains)).Concat(entries);
+			var added = entries.Select(entry => entry.PathString).ToHashSet();
+			var above = entries.SelectMany(entry => FoldersOf(entry.PathString)).ToHashSet();
+			return all.Where(entry => entry.PathString is var path && !wanted.Contains(path) && !above.Contains(path) && !FoldersOf(path).Any(added.Contains)).Concat(entries);
 		});
 	}
 
@@ -112,9 +112,9 @@ partial class Command
 	{
 		List<Side> files = tree == null ? [] : FilesOf(tree, paths);
 		EditIndex(all => {
-			var known = all.Where(entry => entry.GetStage() == 0 && !entry.IsIntentToAdd()).ToDictionary(entry => entry.GetPathString());
-			return all.Where(entry => !paths.Includes(entry.GetPathString()))
-				.Concat(files.Select(file => known.TryGetValue(file.Path, out DirCacheEntry? entry) && file.Mode == entry.GetRawMode() && file.Id.Equals((object)entry.GetObjectId()) ? entry : NewEntry(file.Path, file.Mode, file.Id)));
+			var known = all.Where(entry => entry.Stage == 0 && !entry.IsIntentToAdd).ToDictionary(entry => entry.PathString);
+			return all.Where(entry => !paths.Includes(entry.PathString))
+				.Concat(files.Select(file => known.TryGetValue(file.Path, out DirCacheEntry? entry) && file.Mode == entry.RawMode && file.Id.Equals((object)entry.ObjectId) ? entry : NewEntry(file.Path, file.Mode, file.Id)));
 		});
 	}
 
@@ -125,21 +125,21 @@ partial class Command
 		if (paths.Count == 0)
 			return found;
 		DirCache wanted = DirCache.NewInCore();
-		SetEntries(wanted, paths.Select(path => NewEntry(path, FileMode.REGULAR_FILE.GetBits(), none)));
+		SetEntries(wanted, paths.Select(path => NewEntry(path, FileMode.REGULAR_FILE.Bits, none)));
 		using var walk = new TreeWalk(repository);
 		walk.SetOperationType(TreeWalk.OperationType.CHECKOUT_OP);
 		walk.AddTree(new DirCacheIterator(wanted));
 		var files = new FileTreeIterator(repository);
 		files.SetDirCacheIterator(walk, 0);
 		walk.AddTree(files);
-		walk.SetFilter(PathFilterGroup.CreateFromStrings([.. paths]));
+		walk.Filter = PathFilterGroup.CreateFromStrings([.. paths]);
 		while (walk.Next()) {
 			if (walk.GetRawMode(0) == 0)
 				continue;
-			if (walk.IsSubtree())
+			if (walk.IsSubtree)
 				walk.EnterSubtree();
 			if (!FileMode.TREE.Equals(walk.GetRawMode(0)))
-				found[walk.GetPathString()] = new(walk.GetEolStreamType(TreeWalk.OperationType.CHECKOUT_OP), null);
+				found[walk.PathString] = new(walk.GetEolStreamType(TreeWalk.OperationType.CHECKOUT_OP), null);
 		}
 		return found;
 	}
@@ -147,13 +147,13 @@ partial class Command
 	/// <summary>Writes files as the index or a tree has them. The entries get what the index keeps of files.</summary>
 	void WriteFiles(IReadOnlyCollection<DirCacheEntry> entries)
 	{
-		var ends = FindLineEnds([.. entries.Select(entry => entry.GetPathString())]);
+		var ends = FindLineEnds([.. entries.Select(entry => entry.PathString)]);
 		var checkout = new Checkout(repository).SetRecursiveDeletion(true);
 		using ObjectReader reader = repository.NewObjectReader();
 		int done = 0;
 		foreach (DirCacheEntry entry in entries) {
-			string path = entry.GetPathString();
-			if (IsModule(entry.GetRawMode()))
+			string path = entry.PathString;
+			if (IsModule(entry.RawMode))
 				checkout.CheckoutGitlink(entry, path);
 			else {
 				string full = root + path;
@@ -220,7 +220,7 @@ partial class Command
 
 	void SayWhatStays(DirCacheCheckout checkout)
 	{
-		foreach (string path in checkout.GetToBeDeleted())
+		foreach (string path in checkout.ToBeDeleted)
 			SayError($"warning: unable to delete '{path}'\n");
 	}
 
@@ -246,7 +246,7 @@ partial class Command
 				command.ShowProgress(phase, Math.Min(done, total), total);
 		}
 		public void EndTask() => phase = null;
-		public bool IsCancelled() => command.IsCancelled;
+		public bool IsCancelled => command.IsCancelled;
 		public void ShowDuration(bool enabled) { }
 	}
 

@@ -297,7 +297,7 @@ sealed partial class Command(Run run, GitHost host, string folder) : IDisposable
 	{
 		MendRepository();
 		var builder = (FileRepositoryBuilder)new FileRepositoryBuilder().FindGitDir(new Sharpen.File(folder));
-		if (builder.GetGitDir() != null)
+		if (builder.GitDir != null)
 			Use(builder.Build());
 	}
 
@@ -305,7 +305,7 @@ sealed partial class Command(Run run, GitHost host, string folder) : IDisposable
 	{
 		Close();
 		opened = repository;
-		root = repository.IsBare() ? null : ToSlashes(repository.GetWorkTree().GetPath()).TrimEnd('/') + "/";
+		root = repository.IsBare ? null : ToSlashes(repository.WorkTree.GetPath()).TrimEnd('/') + "/";
 		parser = new(repository);
 	}
 
@@ -369,7 +369,7 @@ sealed partial class Command(Run run, GitHost host, string folder) : IDisposable
 
 	string ReadText(string file) => Encoding.UTF8.GetString(file == "-" ? run.ReadInput() : ReadFile(ToFullPath(file)));
 
-	string InGitFolder(string name) => Path.Combine(repository.GetDirectory().GetPath(), name);
+	string InGitFolder(string name) => Path.Combine(repository.Directory.GetPath(), name);
 
 	static bool Has(FileMode mode, int bits) => mode.Equals(bits);
 	static bool IsLink(int mode) => Has(FileMode.SYMLINK, mode);
@@ -404,10 +404,10 @@ sealed partial class Command(Run run, GitHost host, string folder) : IDisposable
 				bool hasStage = revision.Length > 3 && revision[2] == ':' && revision[1] is >= '0' and <= '3';
 				string path = revision[(hasStage ? 3 : 1)..];
 				int stage = hasStage ? revision[1] - '0' : 0;
-				id = Entries(repository.ReadDirCache()).FirstOrDefault(entry => entry.GetStage() == stage && entry.GetPathString() == path)?.GetObjectId();
+				id = Entries(repository.ReadDirCache()).FirstOrDefault(entry => entry.Stage == stage && entry.PathString == path)?.ObjectId;
 			} else
 				id = repository.Resolve(revision.EndsWith(':') ? revision[..^1] + "^{tree}" : revision);
-			return id != null && repository.GetObjectDatabase().Has(id) ? id : null;
+			return id != null && repository.ObjectDatabase.Has(id) ? id : null;
 		} catch (Exception e) when (e is not (CommandException or OperationCanceledException)) {
 			return null;
 		}
@@ -435,18 +435,18 @@ sealed partial class Command(Run run, GitHost host, string folder) : IDisposable
 	RevObject Peel(RevObject from)
 	{
 		while (from is RevTag tag)
-			from = Parse(tag.GetObject());
+			from = Parse(tag.Object);
 		return from;
 	}
 
 	/// <summary>The tree of a commit, a tag or a tree.</summary>
-	ObjectId ToTree(RevObject from, string name) => Peel(from) switch { RevCommit commit => commit.GetTree(), RevTree tree => tree, _ => throw Fail(128, $"fatal: '{name}' is not a tree") };
+	ObjectId ToTree(RevObject from, string name) => Peel(from) switch { RevCommit commit => commit.Tree, RevTree tree => tree, _ => throw Fail(128, $"fatal: '{name}' is not a tree") };
 
 	/// <summary>Null before the first commit.</summary>
-	RevCommit? FindHead() => repository.ExactRef("HEAD")?.GetObjectId() is { } id ? ParseCommit(id) : null;
+	RevCommit? FindHead() => repository.ExactRef("HEAD")?.ObjectId is { } id ? ParseCommit(id) : null;
 
 	/// <summary>The full name of the current branch, or null if there is none.</summary>
-	string? HeadName => repository.ExactRef("HEAD") is { } head && head.IsSymbolic() ? head.GetTarget().GetName() : null;
+	string? HeadName => repository.ExactRef("HEAD") is { } head && head.IsSymbolic ? head.Target.Name : null;
 
 	Ref? FindRef(string name) => NGit.Repository.IsValidRefName(name) ? repository.ExactRef(name) : null;
 	Ref? FindBranch(string name) => FindRef("refs/heads/" + name);

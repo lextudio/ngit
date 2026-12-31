@@ -26,7 +26,7 @@ partial class Command
 
 	/// <summary>The full name of what a branch follows, or null. The id is null if that is not there.</summary>
 	(string Name, ObjectId? Id)? FindUpstream(string branch) =>
-		branch.StartsWith("refs/heads/") && new BranchConfig(repository.GetConfig(), branch[11..]).GetTrackingBranch() is { } name ? (name, FindRef(name)?.GetObjectId()) : null;
+		branch.StartsWith("refs/heads/") && new BranchConfig(repository.GetConfig(), branch[11..]).TrackingBranch is { } name ? (name, FindRef(name)?.ObjectId) : null;
 
 	/// <summary>How many commits only the first one has, and only the second one.</summary>
 	(int Ahead, int Behind) CountCommits(AnyObjectId one, AnyObjectId two)
@@ -36,7 +36,7 @@ partial class Command
 		int Count(AnyObjectId of, AnyObjectId without)
 		{
 			using var walk = new RevWalk(repository);
-			walk.SetRetainBody(false);
+			walk.RetainBody = false;
 			walk.MarkStart(walk.ParseCommit(of));
 			walk.MarkUninteresting(walk.ParseCommit(without));
 			int count = 0;
@@ -46,10 +46,10 @@ partial class Command
 		}
 	}
 
-	IEnumerable<Ref> References(string prefix = "refs/") => repository.GetRefDatabase().GetRefsByPrefix(prefix).Where(reference => reference.GetObjectId() != null).OrderBy(reference => reference.GetName(), StringComparer.Ordinal);
+	IEnumerable<Ref> References(string prefix = "refs/") => repository.RefDatabase.GetRefsByPrefix(prefix).Where(reference => reference.ObjectId != null).OrderBy(reference => reference.Name, StringComparer.Ordinal);
 
-	static string TypeOf(AnyObjectId from) => from is RevObject found ? Constants.TypeString(found.GetType()) : "";
-	static string MessageOf(RevObject from) => from switch { RevTag tag => tag.GetFullMessage(), RevCommit commit => commit.GetFullMessage(), _ => "" };
+	static string TypeOf(AnyObjectId from) => from is RevObject found ? Constants.TypeString(found.Type) : "";
+	static string MessageOf(RevObject from) => from switch { RevTag tag => tag.FullMessage, RevCommit commit => commit.FullMessage, _ => "" };
 
 	void PrintTrack(string branch, bool hasBrackets)
 	{
@@ -59,7 +59,7 @@ partial class Command
 		if (id == null)
 			text = "gone";
 		else {
-			var (ahead, behind) = CountCommits(FindRef(branch)!.GetObjectId(), id);
+			var (ahead, behind) = CountCommits(FindRef(branch)!.ObjectId, id);
 			text = string.Join(", ", new[] { ahead > 0 ? $"ahead {ahead}" : null, behind > 0 ? $"behind {behind}" : null }.Where(part => part != null));
 		}
 		Say(text != "" && hasBrackets ? $"[{text}]" : text);
@@ -67,7 +67,7 @@ partial class Command
 
 	void PrintAtom(string atom, Ref reference, RevObject found)
 	{
-		string name = reference.GetName();
+		string name = reference.Name;
 		if (atom.StartsWith('*')) {
 			if (found is not RevTag)
 				return;
@@ -90,7 +90,7 @@ partial class Command
 		else if (atom == "HEAD")
 			Say(HeadName == name ? "*" : " ");
 		else if (atom == "symref")
-			Say(reference.IsSymbolic() ? reference.GetTarget().GetName() : "");
+			Say(reference.IsSymbolic ? reference.Target.Name : "");
 		else if (atom is "upstream" or "upstream:short")
 			Say(FindUpstream(name) is var (upstream, _) ? rest == "" ? upstream : Shorten(upstream) : "");
 		else if (atom is "upstream:track" or "upstream:track,nobracket")
@@ -138,19 +138,19 @@ partial class Command
 		if (merged != null) { // All commits of it at once: there can be many tags.
 			known = [];
 			using var walk = new RevWalk(repository);
-			walk.SetRetainBody(false);
+			walk.RetainBody = false;
 			walk.MarkStart(walk.ParseCommit(FindCommit(merged)));
 			while (walk.Next() is { } commit)
 				known.Add(commit.Name());
 		}
 		foreach (Ref reference in References()) {
-			if (arguments.Count > 0 && !arguments.From(0).Any(pattern => PathList.IsAt(reference.GetName(), pattern)))
+			if (arguments.Count > 0 && !arguments.From(0).Any(pattern => PathList.IsAt(reference.Name, pattern)))
 				continue;
 			RevObject found;
 			try {
-				found = Parse(reference.GetObjectId());
+				found = Parse(reference.ObjectId);
 			} catch (IOException) {
-				SayError($"warning: ignoring broken ref {reference.GetName()}\n");
+				SayError($"warning: ignoring broken ref {reference.Name}\n");
 				continue;
 			}
 			RevObject target = Peel(found);
@@ -180,7 +180,7 @@ partial class Command
 	PersonIdent FindUser()
 	{
 		var user = repository.GetConfig().Get<UserConfig>(UserConfig.KEY);
-		return user.IsCommitterNameImplicit() || user.IsCommitterEmailImplicit()
+		return user.IsCommitterNameImplicit || user.IsCommitterEmailImplicit
 			? throw Fail(128, "Git does not know who you are. Tell it once:\n\n  git config --global user.name \"Your Name\"\n  git config --global user.email \"you@example.com\"\n") : new(repository);
 	}
 
@@ -189,7 +189,7 @@ partial class Command
 	{
 		RefUpdate update = repository.UpdateRef(name, detaches);
 		update.SetNewObjectId(id);
-		update.SetForceUpdate(force);
+		update.IsForceUpdate = force;
 		update.SetRefLogMessage(message, false);
 		if (opened != null && name == "refs/stash")
 			update.SetForceRefLog(true);
@@ -205,7 +205,7 @@ partial class Command
 	void DeleteReference(string name)
 	{
 		RefUpdate update = repository.UpdateRef(name);
-		update.SetForceUpdate(true);
+		update.IsForceUpdate = true;
 		Check(update.Delete(), name);
 	}
 
@@ -219,7 +219,7 @@ partial class Command
 		if (deletes)
 			return DeleteTags(arguments);
 		if (lists || arguments.Count == 0 && message == null && !isAnnotated) {
-			foreach (string found in References("refs/tags/").Select(reference => reference.GetName()[10..])) {
+			foreach (string found in References("refs/tags/").Select(reference => reference.Name[10..])) {
 				if (arguments.Count == 0 || arguments.From(0).Any(pattern => PathList.Fits(found, pattern)))
 					Say(found + "\n");
 			}
@@ -231,15 +231,15 @@ partial class Command
 		if (name.StartsWith('-') || !NGit.Repository.IsValidRefName(full))
 			throw Fail(128, $"fatal: '{name}' is not a valid tag name.");
 		ObjectId target = TryFind(start) ?? throw Fail(128, $"fatal: Failed to resolve '{start}' as a valid ref.");
-		ObjectId? before = FindRef(full)?.GetObjectId();
+		ObjectId? before = FindRef(full)?.ObjectId;
 		if (before != null && !force)
 			throw Fail(128, $"fatal: tag '{name}' already exists");
 		if (message != null || isAnnotated) {
 			var tag = new TagBuilder();
-			tag.SetTag(name);
+			tag.Tag = name;
 			tag.SetObjectId(Parse(target));
-			tag.SetTagger(FindUser());
-			tag.SetMessage(Clean(message ?? throw Fail(128, "error: there is no editor for the message: use git tag -a -m \"...\""), hasComments: true));
+			tag.Tagger = FindUser();
+			tag.Message = Clean(message ?? throw Fail(128, "error: there is no editor for the message: use git tag -a -m \"...\""), hasComments: true);
 			using ObjectInserter inserter = repository.NewObjectInserter();
 			target = inserter.Insert(tag);
 			inserter.Flush();
@@ -259,8 +259,8 @@ partial class Command
 				code = 1;
 				continue;
 			}
-			DeleteReference(tag.GetName());
-			Say($"Deleted tag '{name}' (was {Short(tag.GetObjectId())})\n");
+			DeleteReference(tag.Name);
+			Say($"Deleted tag '{name}' (was {Short(tag.ObjectId)})\n");
 		}
 		return code;
 	}

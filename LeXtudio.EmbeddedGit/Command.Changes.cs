@@ -60,7 +60,7 @@ partial class Command
 		var fresh = new Dictionary<string, (ObjectId Id, Sharpen.Instant Time, long Length)>();
 		DirCache index = of.ReadDirCache();
 		using var walk = new TreeWalk(of);
-		walk.AddTree(tree == null ? new EmptyTreeIterator() : new CanonicalTreeParser(null, walk.GetObjectReader(), tree));
+		walk.AddTree(tree == null ? new EmptyTreeIterator() : new CanonicalTreeParser(null, walk.ObjectReader, tree));
 		walk.AddTree(new DirCacheIterator(index));
 		if (hasFiles) {
 			var files = new FileTreeIterator(of);
@@ -70,25 +70,25 @@ partial class Command
 		string? reported = null; // A folder whose unknown files are already in the list.
 		Item? last = null;
 		while (walk.Next()) {
-			string path = walk.GetPathString();
+			string path = walk.PathString;
 			int head = walk.GetRawMode(0), staged = walk.GetRawMode(1), file = hasFiles ? walk.GetRawMode(2) : 0;
 			var at = hasFiles ? walk.GetTree<WorkingTreeIterator>(2, typeof(WorkingTreeIterator)) : null;
 			if (reported != null && !path.StartsWith(reported, StringComparison.Ordinal))
 				reported = null;
-			if (walk.IsSubtree()) {
+			if (walk.IsSubtree) {
 				if (!paths.Reaches(path) || !hasFiles && walk.IdEqual(0, 1))
 					continue;
 				bool isKnown = FileMode.TREE.Equals(staged);
-				if (!isKnown && FileMode.TREE.Equals(file) && unknown != Unknown.None && reported == null && !IsModule(index.GetEntry(path)?.GetRawMode() ?? 0)) {
-					AddUnknown(items, at!, walk.GetObjectReader(), paths, unknown, hasIgnored, false);
+				if (!isKnown && FileMode.TREE.Equals(file) && unknown != Unknown.None && reported == null && !IsModule(index.GetEntry(path)?.RawMode ?? 0)) {
+					AddUnknown(items, at!, walk.ObjectReader, paths, unknown, hasIgnored, false);
 					reported = path + "/";
 				}
 				if (isKnown || hasTree && FileMode.TREE.Equals(head))
 					walk.EnterSubtree();
 				continue;
 			}
-			DirCacheEntry? entry = staged == 0 ? null : walk.GetTree<DirCacheIterator>(1, typeof(DirCacheIterator)).GetDirCacheEntry();
-			if (entry is { } && entry.GetStage() > 0) {
+			DirCacheEntry? entry = staged == 0 ? null : walk.GetTree<DirCacheIterator>(1, typeof(DirCacheIterator)).DirCacheEntry;
+			if (entry is { } && entry.Stage > 0) {
 				if (last?.Path != path || last.Sides == null) {
 					if (!paths.Includes(path)) {
 						last = null;
@@ -102,7 +102,7 @@ partial class Command
 						last.HeadId = walk.GetObjectId(0);
 					}
 				}
-				last.Sides![entry.GetStage() - 1] = entry;
+				last.Sides![entry.Stage - 1] = entry;
 				continue;
 			}
 			last = null;
@@ -116,9 +116,9 @@ partial class Command
 			}
 			if (entry != null) {
 				item.IndexMode = staged;
-				item.IndexId = entry.GetObjectId();
-				item.IsIntent = entry.IsIntentToAdd();
-				if (!hasFiles || entry.IsSkipWorkTree() || entry.IsAssumeValid()) {
+				item.IndexId = entry.ObjectId;
+				item.IsIntent = entry.IsIntentToAdd;
+				if (!hasFiles || entry.IsSkipWorkTree || entry.IsAssumeValid) {
 					item.FileMode = staged;
 					item.FileId = item.IndexId;
 				} else if (isThere) {
@@ -127,8 +127,8 @@ partial class Command
 					if (IsModule(staged) && IsModule(file))
 						LookAtSubmodule(of, item);
 					else if (updatesIndex && item.FileMode == staged && item.FileId.Equals((object)item.IndexId) && !item.IsIntent && at.CompareMetadata(entry) != WorkingTreeIterator.MetadataDiff.EQUAL)
-						fresh[path] = (item.IndexId, at.GetEntryLastModifiedInstant(), at.GetEntryLength());
-				} else if (IsModule(staged) && Directory.Exists(System.IO.Path.Combine(of.GetWorkTree().GetPath(), path))) {
+						fresh[path] = (item.IndexId, at.EntryLastModifiedInstant, at.EntryLength);
+				} else if (IsModule(staged) && Directory.Exists(System.IO.Path.Combine(of.WorkTree.GetPath(), path))) {
 					item.FileMode = staged; // One that nobody has got.
 					item.FileId = item.IndexId;
 				}
@@ -158,7 +158,7 @@ partial class Command
 		}
 		try {
 			foreach (DirCacheEntry entry in Entries(index)) {
-				if (entry.GetStage() != 0 || !fresh.TryGetValue(entry.GetPathString(), out var known) || !known.Id.Equals((object)entry.GetObjectId()))
+				if (entry.Stage != 0 || !fresh.TryGetValue(entry.PathString, out var known) || !known.Id.Equals((object)entry.ObjectId))
 					continue;
 				entry.SetLastModified(known.Time);
 				entry.SetLength(known.Length);
@@ -173,7 +173,7 @@ partial class Command
 	/// <summary>The files of a folder that git does not know.</summary>
 	static (bool HasUnknown, bool HasIgnored) AddUnknown(List<Item> items, WorkingTreeIterator folder, ObjectReader reader, PathList paths, Unknown unknown, bool hasIgnored, bool isIgnored)
 	{
-		string path = folder.GetEntryPathString();
+		string path = folder.EntryPathString;
 		isIgnored |= folder.IsEntryIgnored();
 		if (isIgnored && !hasIgnored)
 			return default;
@@ -181,8 +181,8 @@ partial class Command
 		List<Item> found = isWhole ? [] : items;
 		(bool HasUnknown, bool HasIgnored) result = default;
 		for (var at = (WorkingTreeIterator)folder.CreateSubtreeIterator(reader); !at.Eof(); at.Next(1)) {
-			int mode = at.GetEntryRawMode();
-			string name = at.GetEntryPathString();
+			int mode = at.EntryRawMode;
+			string name = at.EntryPathString;
 			if (FileMode.TREE.Equals(mode)) {
 				if (!paths.Reaches(name))
 					continue;
@@ -200,17 +200,17 @@ partial class Command
 				break;
 		}
 		if (isWhole && result.HasUnknown) {
-			items.Add(new(path + "/") { FileMode = FileMode.TREE.GetBits(), IsUnknown = true });
+			items.Add(new(path + "/") { FileMode = FileMode.TREE.Bits, IsUnknown = true });
 			items.AddRange(found.Where(item => item.IsIgnored));
 		} else if (isWhole && result.HasIgnored && hasIgnored)
-			items.Add(new(path + "/") { FileMode = FileMode.TREE.GetBits(), IsIgnored = true });
+			items.Add(new(path + "/") { FileMode = FileMode.TREE.Bits, IsIgnored = true });
 		return result;
 	}
 
 	void LookAtSubmodule(Repository of, Item item)
 	{
 		item.HasCommit = !item.FileId.Equals((object)item.IndexId);
-		var builder = (FileRepositoryBuilder)new FileRepositoryBuilder().SetWorkTree(new Sharpen.File(of.GetWorkTree(), item.Path)).SetMustExist(true);
+		var builder = (FileRepositoryBuilder)new FileRepositoryBuilder().SetWorkTree(new Sharpen.File(of.WorkTree, item.Path)).SetMustExist(true);
 		using Repository inside = builder.Build();
 		ObjectId? head = inside.Resolve("HEAD^{tree}");
 		foreach (Item found in Scan(inside, head, true, true, null, Unknown.Folders)) {
@@ -219,7 +219,7 @@ partial class Command
 		}
 	}
 
-	static IEnumerable<DirCacheEntry> Entries(DirCache index) => Enumerable.Range(0, index.GetEntryCount()).Select(index.GetEntry);
+	static IEnumerable<DirCacheEntry> Entries(DirCache index) => Enumerable.Range(0, index.EntryCount).Select(index.GetEntry);
 
 	// ---- Differences
 
@@ -232,11 +232,11 @@ partial class Command
 		var found = new List<Delta>();
 		using var walk = new TreeWalk(repository);
 		foreach (ObjectId? tree in (ObjectId?[])[before, after])
-			walk.AddTree(tree == null ? new EmptyTreeIterator() : new CanonicalTreeParser(null, walk.GetObjectReader(), tree));
-		walk.SetFilter(NGit.Treewalk.Filter.TreeFilter.ANY_DIFF);
+			walk.AddTree(tree == null ? new EmptyTreeIterator() : new CanonicalTreeParser(null, walk.ObjectReader, tree));
+		walk.Filter = NGit.Treewalk.Filter.TreeFilter.ANY_DIFF;
 		while (walk.Next()) {
-			string path = walk.GetPathString();
-			if (walk.IsSubtree()) {
+			string path = walk.PathString;
+			if (walk.IsSubtree) {
 				if (paths.Reaches(path))
 					walk.EnterSubtree();
 			} else if (paths.Includes(path))
@@ -291,13 +291,13 @@ partial class Command
 		var files = new FileTreeIterator(repository);
 		walk.AddTree(files);
 		files.SetDirCacheIterator(walk, walk.AddTree(new DirCacheIterator(repository.ReadDirCache())));
-		walk.SetFilter(NGit.Treewalk.Filter.PathFilter.Create(path));
+		walk.Filter = NGit.Treewalk.Filter.PathFilter.Create(path);
 		while (walk.Next()) {
 			if (walk.GetTree<WorkingTreeIterator>(0, typeof(WorkingTreeIterator)) is not { } at)
 				continue;
-			if (walk.GetPathString() == path && !FileMode.TREE.Equals(walk.GetRawMode(0)))
+			if (walk.PathString == path && !FileMode.TREE.Equals(walk.GetRawMode(0)))
 				return work(at);
-			if (walk.IsSubtree())
+			if (walk.IsSubtree)
 				walk.EnterSubtree();
 		}
 		return default;
@@ -319,8 +319,8 @@ partial class Command
 		var pair = new NGit.Diff.ContentSource.Pair(new Contents(path => ContentOf(sources[path].Old)), new Contents(path => ContentOf(targets[path].New)));
 		var renamed = new Dictionary<string, Delta>();
 		foreach (NGit.Diff.DiffEntry entry in detector.Compute(pair, NullProgressMonitor.INSTANCE)) {
-			if (entry.GetChangeType() == NGit.Diff.DiffEntry.ChangeType.RENAME && sources.Remove(entry.GetOldPath(), out Delta? source))
-				renamed[entry.GetNewPath()] = new('R', source.Old, targets[entry.GetNewPath()].New, entry.GetScore());
+			if (entry.GetChangeType() == NGit.Diff.DiffEntry.ChangeType.RENAME && sources.Remove(entry.OldPath, out Delta? source))
+				renamed[entry.NewPath] = new('R', source.Old, targets[entry.NewPath].New, entry.Score);
 		}
 		return [.. deltas.Where(delta => delta.Kind != 'D' || IsModule(delta.Old.Mode) || sources.ContainsKey(delta.Old.Path))
 			.Select(delta => delta.Kind == 'A' && renamed.TryGetValue(delta.New.Path, out Delta? found) ? found : delta)];

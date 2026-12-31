@@ -25,7 +25,7 @@ public sealed class BouncyCastleGpgSigner(string? folder = null) : Signer
 	readonly KeyRing ring = new(folder ?? KeyRing.FindFolder());
 
 	static string NameOf(GpgConfig config, PersonIdent committer, string? signingKey) =>
-		(signingKey ?? config.GetSigningKey()) is { Length: > 0 } name ? name : $"<{committer.GetEmailAddress()}>";
+		(signingKey ?? config.SigningKey) is { Length: > 0 } name ? name : $"<{committer.EmailAddress}>";
 
 	public GpgSignature Sign(Repository repository, GpgConfig config, byte[] data, PersonIdent committer, string signingKey, CredentialsProvider credentialsProvider)
 	{
@@ -37,7 +37,7 @@ public sealed class BouncyCastleGpgSigner(string? folder = null) : Signer
 			var details = new PgpSignatureSubpacketGenerator();
 			details.SetIssuerFingerprint(false, key.Key);
 			// GnuPG also adds the address of the signer.
-			string? address = committer.GetEmailAddress();
+			string? address = committer.EmailAddress;
 			if (key.UserIds is [{ Length: > 0 } first, ..] && (string.IsNullOrEmpty(address) || !key.UserIds.Any(id => id.Contains(address))))
 				address = UserId.Address(first) ?? first;
 			if (!string.IsNullOrEmpty(address))
@@ -71,7 +71,7 @@ public sealed class BouncyCastleGpgSigner(string? folder = null) : Signer
 		var passphrase = new CredentialItem.Password("Passphrase");
 		if (!provider.Get(new URIish(), new CredentialItem.InformationalMessage($"GPG Key (fingerprint {Convert.ToHexString(key.GetFingerprint())})"), passphrase))
 			throw new CanceledException("Signing was cancelled");
-		return passphrase.GetValue() ?? [];
+		return passphrase.Value ?? [];
 	}
 
 	/// <summary>GnuPG refuses a digest that is shorter than an elliptic curve.</summary>
@@ -87,7 +87,7 @@ public sealed class BouncyCastleGpgSignatureVerifier(string? folder = null) : Si
 
 	readonly KeyRing ring = new(folder ?? KeyRing.FindFolder());
 
-	public string GetName() => name;
+	public string Name => name;
 
 	public void Clear() => ring.Clear();
 

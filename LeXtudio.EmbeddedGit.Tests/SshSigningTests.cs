@@ -38,7 +38,7 @@ public sealed partial class SshTests
 		git.Commit().SetAllowEmpty(true).SetMessage("Signed").SetAuthor("Ada", "ada@example.com").SetCommitter("Ada", "ada@example.com").SetSign(true).SetCredentialsProvider(asker);
 
 	static NGit.SignatureVerifier.SignatureVerification Verify(Git git, string name = "HEAD") =>
-		Assert.Single(git.VerifySignature().AddName(name).Call().Values().ToArray(Array.Empty<VerificationResult>())).GetVerification();
+		Assert.Single(git.VerifySignature().AddName(name).Call().Values().ToArray(Array.Empty<VerificationResult>())).Verification;
 
 	/// <summary>Both take the signature of the object.</summary>
 	void AssertGood(Git git, string name)

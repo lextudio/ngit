@@ -26,7 +26,7 @@ partial class Command
 		// Myers' way takes too long for big texts that have little in common.
 		bool isHistogram = wanted is "histogram" or "patience" || (double)old.Size() * @new.Size() > 4e8;
 		var edits = DiffAlgorithm.GetAlgorithm(isHistogram ? DiffAlgorithm.SupportedAlgorithm.HISTOGRAM : DiffAlgorithm.SupportedAlgorithm.MYERS).Diff(RawTextComparator.DEFAULT, old, @new);
-		return Arrange([.. edits.Select(edit => new TextChange(edit.GetBeginA(), edit.GetEndA(), edit.GetBeginB(), edit.GetEndB()))], old, @new);
+		return Arrange([.. edits.Select(edit => new TextChange(edit.BeginA, edit.EndA, edit.BeginB, edit.EndB))], old, @new);
 	}
 
 	/// <summary>
@@ -112,7 +112,7 @@ partial class Command
 	/// <summary>With its end, if it has one.</summary>
 	internal static ReadOnlySpan<byte> LineOf(RawText text, int line)
 	{
-		byte[] all = text.GetRawContent();
+		byte[] all = text.RawContent;
 		var place = text.GetRawString(line);
 		int start = place.ArrayOffset() + place.Position(), end = start + place.Remaining();
 		return all.AsSpan(start, (end < all.Length && all[end] == '\n' ? end + 1 : end) - start);
@@ -418,7 +418,7 @@ partial class Command
 	{
 		var file = new FileInfo(path);
 		return (file.LinkTarget != null ? NGit.FileMode.SYMLINK : !file.Exists ? NGit.FileMode.MISSING
-			: !OperatingSystem.IsWindows() && (file.UnixFileMode & UnixFileMode.UserExecute) != 0 ? NGit.FileMode.EXECUTABLE_FILE : NGit.FileMode.REGULAR_FILE).GetBits();
+			: !OperatingSystem.IsWindows() && (file.UnixFileMode & UnixFileMode.UserExecute) != 0 ? NGit.FileMode.EXECUTABLE_FILE : NGit.FileMode.REGULAR_FILE).Bits;
 	}
 
 	/// <summary>The two ends of "a..b" or "a...b", for the latter with the base of the two in place of the first; or null.</summary>
@@ -465,7 +465,7 @@ partial class Command
 				break;
 			}
 			if (Parse(id) is NGit.Revwalk.RevBlob)
-				blobs.Add(new(revision[(revision.IndexOf(':') + 1)..], NGit.FileMode.REGULAR_FILE.GetBits(), id));
+				blobs.Add(new(revision[(revision.IndexOf(':') + 1)..], NGit.FileMode.REGULAR_FILE.Bits, id));
 			else
 				trees.Add(ToTree(Parse(id), revision));
 			first++;
@@ -477,7 +477,7 @@ partial class Command
 		if (blobs.Count > 0)
 			throw Fail(129, "error: this git compares a file's content only with another one");
 		PathList paths = ToPaths(arguments, first);
-		Print(trees.Count > 1 ? CompareTrees(trees[0], trees[1], paths) : isStaged ? CompareIndex(trees.Count > 0 ? trees[0] : FindHead()?.GetTree(), paths)
+		Print(trees.Count > 1 ? CompareTrees(trees[0], trees[1], paths) : isStaged ? CompareIndex(trees.Count > 0 ? trees[0] : FindHead()?.Tree, paths)
 			: CompareFiles(trees.FirstOrDefault(), trees.Count > 0, paths), format);
 		return 0;
 	}
@@ -504,11 +504,11 @@ partial class Command
 			(before, after) = (ToTree(objects[0], arguments[0]), ToTree(objects[1], arguments[1]));
 		else {
 			var commit = FindCommit(arguments[0]);
-			if (commit.GetParentCount() > 1 || commit.GetParentCount() == 0 && !hasRoot)
+			if (commit.ParentCount > 1 || commit.ParentCount == 0 && !hasRoot)
 				return 0;
-			after = commit.GetTree();
-			if (commit.GetParentCount() > 0)
-				before = ParseCommit(commit.GetParent(0)).GetTree();
+			after = commit.Tree;
+			if (commit.ParentCount > 0)
+				before = ParseCommit(commit.GetParent(0)).Tree;
 			if (hasId)
 				Say(commit.Name() + (format.IsZ ? "\0" : "\n"));
 		}
@@ -520,7 +520,7 @@ partial class Command
 	NGit.Revwalk.RevCommit? FindBase(NGit.AnyObjectId one, NGit.AnyObjectId two)
 	{
 		using var walk = new NGit.Revwalk.RevWalk(repository);
-		walk.SetRevFilter(NGit.Revwalk.Filter.RevFilter.MERGE_BASE);
+		walk.RevFilter = NGit.Revwalk.Filter.RevFilter.MERGE_BASE;
 		walk.MarkStart(walk.ParseCommit(one));
 		walk.MarkStart(walk.ParseCommit(two));
 		return walk.Next() is { } found ? ParseCommit(found) : null;

@@ -50,13 +50,13 @@ partial class Command
 			throw new OperationCanceledException();
 	}
 
-	static string Describe(RevCommit commit) => $"{Short(commit)} ({commit.GetShortMessage()})";
-	ObjectId TreeOfParent(RevCommit commit, int parent) => commit.GetParentCount() == 0 ? WriteTree([]) : ParseCommit(commit.GetParent(parent)).GetTree();
+	static string Describe(RevCommit commit) => $"{Short(commit)} ({commit.ShortMessage})";
+	ObjectId TreeOfParent(RevCommit commit, int parent) => commit.ParentCount == 0 ? WriteTree([]) : ParseCommit(commit.GetParent(parent)).Tree;
 
 	/// <summary>Makes the change of a commit, or takes it back, in index and working tree. The index is as `ours`.</summary>
 	List<Conflict> PutChange(RevCommit commit, bool isRevert, int mainline, ObjectId ours)
 	{
-		ObjectId before = TreeOfParent(commit, Math.Max(mainline - 1, 0)), after = commit.GetTree();
+		ObjectId before = TreeOfParent(commit, Math.Max(mainline - 1, 0)), after = commit.Tree;
 		string name = Describe(commit), parent = "parent of " + name;
 		Merged merged = isRevert ? MergeTrees(after, ours, before, name, "HEAD", parent) : MergeTrees(before, ours, after, parent, "HEAD", name);
 		PutMerged(ours, merged, changed => TellWhatIsInTheWay(ours, changed, "merge", "merge"));
@@ -69,12 +69,12 @@ partial class Command
 
 	static string MessageOf(RevCommit commit, Replay how)
 	{
-		string message = commit.GetFullMessage(), subject = message.Split('\n')[0];
+		string message = commit.FullMessage, subject = message.Split('\n')[0];
 		if (!how.IsRevert)
 			return how.HasOrigin ? AddTrailer(message, $"(cherry picked from commit {commit.Name()})") : message;
 		const string start = "Revert \"";
 		subject = subject.StartsWith(start) && !subject[start.Length..].StartsWith(start) ? $"Reapply \"{subject[start.Length..]}" : $"Revert \"{subject}\"";
-		return $"{subject}\n\nThis reverts commit {commit.Name()}" + (commit.GetParentCount() > 1 ? $", reversing\nchanges made to {commit.GetParent(Math.Max(how.Mainline - 1, 0)).Name()}" : "") + ".\n";
+		return $"{subject}\n\nThis reverts commit {commit.Name()}" + (commit.ParentCount > 1 ? $", reversing\nchanges made to {commit.GetParent(Math.Max(how.Mainline - 1, 0)).Name()}" : "") + ".\n";
 	}
 
 	/// <summary>Lines such as "Signed-off-by: ..." at the end of a message are one part.</summary>
@@ -91,24 +91,24 @@ partial class Command
 	{
 		if (isQuiet)
 			return;
-		PersonIdent author = commit.GetAuthorIdent(), committer = commit.GetCommitterIdent();
-		Say($"[{(HeadName is { } name ? NameOfHead(name) : "detached HEAD")}{(commit.GetParentCount() == 0 ? " (root-commit)" : "")} {Short(commit)}] {commit.GetFullMessage().Split('\n')[0]}\n");
-		if (author.GetName() != committer.GetName() || author.GetEmailAddress() != committer.GetEmailAddress())
-			Say($" Author: {author.GetName()} <{author.GetEmailAddress()}>\n");
+		PersonIdent author = commit.AuthorIdent, committer = commit.CommitterIdent;
+		Say($"[{(HeadName is { } name ? NameOfHead(name) : "detached HEAD")}{(commit.ParentCount == 0 ? " (root-commit)" : "")} {Short(commit)}] {commit.FullMessage.Split('\n')[0]}\n");
+		if (author.Name != committer.Name || author.EmailAddress != committer.EmailAddress)
+			Say($" Author: {author.Name} <{author.EmailAddress}>\n");
 		if (hasDate)
 			Say($" Date: {ToDate(author)}\n");
-		Print(CompareTrees(before, commit.GetTree()), new() { HasShortStat = true, HasSummary = true, HasRenames = true });
+		Print(CompareTrees(before, commit.Tree), new() { HasShortStat = true, HasSummary = true, HasRenames = true });
 	}
 
 	const string unmergedHint = "hint: Fix them up in the work tree, and then use 'git add/rm <file>'\nhint: as appropriate to mark resolution and make a commit.\n";
 	const string mergeHint = "hint: Disable this message with \"git config set advice.mergeConflict false\"\n";
 
-	string[] FindUnmerged() => [.. Entries(repository.ReadDirCache()).Where(entry => entry.GetStage() != 0).Select(entry => entry.GetPathString()).Distinct()];
+	string[] FindUnmerged() => [.. Entries(repository.ReadDirCache()).Where(entry => entry.Stage != 0).Select(entry => entry.PathString).Distinct()];
 
 	/// <summary>Takes back what was begun, and goes to a commit, but keeps the user's changes in other files.</summary>
 	void GoBack(RevCommit target)
 	{
-		ObjectId tree = target.GetTree();
+		ObjectId tree = target.Tree;
 		RestoreTree(tree);
 		repository.WriteOrigHead(FindHead());
 		SetReference("HEAD", target, $"reset: moving to {target.Name()}");
@@ -123,14 +123,14 @@ partial class Command
 		if (FindUnmerged().Length > 0)
 			throw how.Fail($"error: {(how.IsRevert ? "Reverting" : "Cherry-picking")} is not possible because you have unmerged files.\n{unmergedHint.TrimEnd('\n')}");
 		RevCommit? head = FindHead();
-		if (!how.HasNoCommit && (head == null || CompareIndex(head.GetTree(), PathList.All).Count > 0))
+		if (!how.HasNoCommit && (head == null || CompareIndex(head.Tree, PathList.All).Count > 0))
 			throw how.Fail($"error: your local changes would be overwritten by {name}.\nhint: commit your changes or stash them to proceed.");
-		if (commit.GetParentCount() > 1 && how.Mainline == 0)
+		if (commit.ParentCount > 1 && how.Mainline == 0)
 			throw how.Fail($"error: commit {commit.Name()} is a merge but no -m option was given.");
-		if (how.Mainline > Math.Max(commit.GetParentCount(), 1))
+		if (how.Mainline > Math.Max(commit.ParentCount, 1))
 			throw how.Fail($"error: commit {commit.Name()} does not have parent {how.Mainline}");
 		PersonIdent? user = how.HasNoCommit ? null : FindUser(); // Before anything changes.
-		ObjectId ours = how.HasNoCommit ? WriteTree() : head!.GetTree();
+		ObjectId ours = how.HasNoCommit ? WriteTree() : head!.Tree;
 		List<Conflict> conflicts;
 		try {
 			conflicts = PutChange(commit, how.IsRevert, how.Mainline, ours);
@@ -142,7 +142,7 @@ partial class Command
 		if (conflicts.Count > 0) {
 			if (!how.HasNoCommit)
 				WriteState(how.IsRevert ? RevertHead : PickHead, commit.Name() + "\n");
-			SayError($"error: could not {(how.IsRevert ? "revert" : "apply")} {Short(commit)}... {commit.GetShortMessage()}\n" + (how.HasNoCommit
+			SayError($"error: could not {(how.IsRevert ? "revert" : "apply")} {Short(commit)}... {commit.ShortMessage}\n" + (how.HasNoCommit
 				? "hint: after resolving the conflicts, mark the corrected paths\nhint: with 'git add <paths>' or 'git rm <paths>'\n"
 				: $"hint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git {name} --continue\".\nhint: You can instead skip this commit with \"git {name} --skip\".\n"
 					+ $"hint: To abort and get back to the state before \"git {name}\",\nhint: run \"git {name} --abort\".\n") + mergeHint);
@@ -164,7 +164,7 @@ partial class Command
 			Status(new([]));
 			return 1;
 		}
-		ObjectId id = WriteCommit(tree, [head!], how.IsRevert ? user! : commit.GetAuthorIdent(), user!, message);
+		ObjectId id = WriteCommit(tree, [head!], how.IsRevert ? user! : commit.AuthorIdent, user!, message);
 		SetReference("HEAD", id, $"{name}: {message.Split('\n')[0]}");
 		File.Delete(InGitFolder(MergeMessage));
 		PrintNewCommit(ParseCommit(id), ours, hasDate: true);
@@ -225,7 +225,7 @@ partial class Command
 	{
 		for (int i = 0; i < steps.Count; i++) {
 			StopIfCancelled();
-			WriteState(SequencerTodo, string.Concat(steps.Skip(i).Select(step => $"{(how.IsRevert ? "revert" : "pick")} {Short(step)} {step.GetShortMessage()}\n")));
+			WriteState(SequencerTodo, string.Concat(steps.Skip(i).Select(step => $"{(how.IsRevert ? "revert" : "pick")} {Short(step)} {step.ShortMessage}\n")));
 			WriteState(SequencerSafety, FindHead()!.Name() + "\n");
 			if (PlayAgain(steps[i], how) is var code and not 0)
 				return code;
@@ -359,7 +359,7 @@ partial class Command
 	/// <summary>Says what is in the way, if there is something.</summary>
 	bool HasChanges(string action)
 	{
-		List<Item> items = [.. Scan(repository, FindHead()?.GetTree(), true, true).Where(item => !IsModule(item.IndexMode))];
+		List<Item> items = [.. Scan(repository, FindHead()?.Tree, true, true).Where(item => !IsModule(item.IndexMode))];
 		bool isChanged = items.Any(item => item.IsChanged || item.Sides != null), isStaged = items.Any(item => item.IsStaged || item.Sides != null);
 		if (!isChanged && !isStaged)
 			return false;
@@ -373,12 +373,12 @@ partial class Command
 	/// <summary>Where the branch began, if the one that it follows had to be made again since: the newest commit that was in it.</summary>
 	RevCommit? FindFork(string upstream, RevCommit head)
 	{
-		if (FindRef(upstream) is not { } reference || repository.GetRefDatabase().GetReflogReader(reference) is not { } reader)
+		if (FindRef(upstream) is not { } reference || repository.RefDatabase.GetReflogReader(reference) is not { } reader)
 			return null;
-		var seen = new HashSet<ObjectId> { reference.GetObjectId() };
+		var seen = new HashSet<ObjectId> { reference.ObjectId };
 		foreach (ReflogEntry entry in reader.GetReverseEntries()) {
-			foreach (ObjectId id in (ObjectId[])[entry.GetNewId(), entry.GetOldId()]) {
-				if (!IsZero(id) && repository.GetObjectDatabase().Has(id))
+			foreach (ObjectId id in (ObjectId[])[entry.NewId, entry.OldId]) {
+				if (!IsZero(id) && repository.ObjectDatabase.Has(id))
 					seen.Add(id);
 			}
 		}
@@ -392,7 +392,7 @@ partial class Command
 		int Count(IEnumerable<ObjectId> without)
 		{
 			using var walk = new RevWalk(repository);
-			walk.SetRetainBody(false);
+			walk.RetainBody = false;
 			walk.MarkStart(walk.ParseCommit(head));
 			foreach (ObjectId id in without)
 				walk.MarkUninteresting(walk.ParseCommit(id));
@@ -413,7 +413,7 @@ partial class Command
 		walk.MarkUninteresting(walk.ParseCommit(without));
 		var commits = new List<RevCommit>();
 		while (walk.Next() is { } commit) {
-			if (commit.GetParentCount() < 2)
+			if (commit.ParentCount < 2)
 				commits.Add(ParseCommit(commit));
 		}
 		return commits;
@@ -439,8 +439,8 @@ partial class Command
 		{
 			using var formatter = new PatchIdDiffFormatter();
 			formatter.SetRepository(repository);
-			formatter.Format(commit.GetParentCount() == 0 ? null : ParseCommit(commit.GetParent(0)).GetTree(), commit.GetTree());
-			return formatter.GetCalulatedPatchId();
+			formatter.Format(commit.ParentCount == 0 ? null : ParseCommit(commit.GetParent(0)).Tree, commit.Tree);
+			return formatter.CalulatedPatchId;
 		}
 	}
 
@@ -448,7 +448,7 @@ partial class Command
 	{
 		RevCommit at = to;
 		while (!at.Equals(from)) {
-			if (at.GetParentCount() != 1)
+			if (at.ParentCount != 1)
 				return false;
 			at = ParseCommit(at.GetParent(0));
 		}
@@ -459,7 +459,7 @@ partial class Command
 	RevCommit? FindBase(RevCommit one, RevCommit two)
 	{
 		using var walk = new RevWalk(repository);
-		walk.SetRevFilter(NGit.Revwalk.Filter.RevFilter.MERGE_BASE);
+		walk.RevFilter = NGit.Revwalk.Filter.RevFilter.MERGE_BASE;
 		walk.MarkStart(walk.ParseCommit(one));
 		walk.MarkStart(walk.ParseCommit(two));
 		return walk.Next() is { } found && walk.Next() == null ? ParseCommit(found) : null;
@@ -472,15 +472,15 @@ partial class Command
 		string? headName = HeadName;
 		RevCommit head = FindHead() ?? throw Fail(128, "fatal: there is no commit to rebase yet");
 		if (branch != null) {
-			headName = FindBranch(branch)?.GetName();
-			head = headName != null ? ParseCommit(FindRef(headName)!.GetObjectId()) : TryFind(branch) != null ? FindCommit(branch) : throw Fail(128, $"fatal: no such branch/commit '{branch}'");
+			headName = FindBranch(branch)?.Name;
+			head = headName != null ? ParseCommit(FindRef(headName)!.ObjectId) : TryFind(branch) != null ? FindCommit(branch) : throw Fail(128, $"fatal: no such branch/commit '{branch}'");
 		}
 		FindUser(); // Before anything changes.
 		string? stash = null;
 		if (stashes && MakeAutoStash() is { } made) {
 			stash = made.Name();
 			Say($"Created autostash: {Short(made)}\n");
-			ForceOut(FindHead()!.GetTree());
+			ForceOut(FindHead()!.Tree);
 		} else if (HasChanges(action == "rebase" ? "rebase" : "pull with rebase"))
 			return 1;
 
@@ -508,17 +508,17 @@ partial class Command
 
 		List<RevCommit> steps = FindOwn(head, limit);
 		DropKnown(steps, FindOwn(limit, head));
-		string list = string.Concat(steps.Select(step => $"pick {step.Name()} # {step.GetShortMessage()}\n"));
+		string list = string.Concat(steps.Select(step => $"pick {step.Name()} # {step.ShortMessage}\n"));
 		var done = new StringBuilder();
 		RevCommit start = onto;
-		while (steps.Count > 0 && steps[0].GetParentCount() == 1 && steps[0].GetParent(0).Equals(start)) { // It is there already.
+		while (steps.Count > 0 && steps[0].ParentCount == 1 && steps[0].GetParent(0).Equals(start)) { // It is there already.
 			start = steps[0];
-			done.Append($"pick {start.Name()} # {start.GetShortMessage()}\n");
+			done.Append($"pick {start.Name()} # {start.ShortMessage}\n");
 			steps.RemoveAt(0);
 		}
 		try {
-			ObjectId from = FindHead()!.GetTree();
-			CheckOut(from, start.GetTree(), () => TellWhatIsInTheWay(from, [.. CompareTrees(from, start.GetTree()).Select(delta => delta.New.Path)], "checkout", "switch branches"));
+			ObjectId from = FindHead()!.Tree;
+			CheckOut(from, start.Tree, () => TellWhatIsInTheWay(from, [.. CompareTrees(from, start.Tree).Select(delta => delta.New.Path)], "checkout", "switch branches"));
 		} catch (CommandException e) {
 			SayError($"{e.Message}\nerror: could not detach HEAD\n");
 			TakeAutoStash(stash);
@@ -554,41 +554,41 @@ partial class Command
 			RevCommit head = FindHead()!;
 			int number = ReadTodo(Done).Count + 1;
 			ProgressNote($"Rebasing ({number}/{number + todo.Count - 1})\r");
-			if (commit == null || commit.GetParentCount() == 1 && commit.GetParent(0).Equals(head)) {
+			if (commit == null || commit.ParentCount == 1 && commit.GetParent(0).Equals(head)) {
 				if (commit != null) {
 					CheckOutCommit(commit);
-					SetReference("HEAD", commit, $"{action} (pick): {commit.GetShortMessage()}", detaches: true);
+					SetReference("HEAD", commit, $"{action} (pick): {commit.ShortMessage}", detaches: true);
 				}
 				MarkAsDone();
 				continue;
 			}
 			List<Conflict> conflicts;
 			try {
-				conflicts = PutChange(commit, false, 0, head.GetTree());
+				conflicts = PutChange(commit, false, 0, head.Tree);
 			} catch (CommandException e) when (e.Code == 1) {
 				throw Fail(1, e.Message + "\nhint: Could not execute the todo command\nhint:\nhint:     " + todo[0] + "\nhint:\nhint: It has been rescheduled; To edit the command before continuing, please\nhint: edit the todo list first:\nhint:\nhint:     git rebase --edit-todo\nhint:     git rebase --continue\n");
 			}
 			MarkAsDone();
 			if (conflicts.Count > 0) {
-				string message = commit.GetFullMessage() + ListConflicts(conflicts);
-				PersonIdent author = commit.GetAuthorIdent();
-				string date = Encoding.UTF8.GetString(commit.GetRawBuffer()).Split('\n').First(line => line.StartsWith("author "));
+				string message = commit.FullMessage + ListConflicts(conflicts);
+				PersonIdent author = commit.AuthorIdent;
+				string date = Encoding.UTF8.GetString(commit.RawBuffer).Split('\n').First(line => line.StartsWith("author "));
 				WriteState(MergeMessage, message);
 				WriteState(RebaseHead, commit.Name() + "\n");
 				WriteState("rebase-merge/message", message);
 				WriteState("rebase-merge/stopped-sha", commit.Name() + "\n");
-				WriteState("rebase-merge/author-script", $"GIT_AUTHOR_NAME={InQuotes(author.GetName())}\nGIT_AUTHOR_EMAIL={InQuotes(author.GetEmailAddress())}\nGIT_AUTHOR_DATE='@{date[(date.LastIndexOf('>') + 2)..]}'\n");
-				SayError($"error: could not apply {Short(commit)}... {commit.GetShortMessage()}\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\n"
+				WriteState("rebase-merge/author-script", $"GIT_AUTHOR_NAME={InQuotes(author.Name)}\nGIT_AUTHOR_EMAIL={InQuotes(author.EmailAddress)}\nGIT_AUTHOR_DATE='@{date[(date.LastIndexOf('>') + 2)..]}'\n");
+				SayError($"error: could not apply {Short(commit)}... {commit.ShortMessage}\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\n"
 					+ "hint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\n" + mergeHint
-					+ $"Could not apply {Short(commit)}... # {commit.GetShortMessage()}\n");
+					+ $"Could not apply {Short(commit)}... # {commit.ShortMessage}\n");
 				return 1;
 			}
 			ObjectId tree = WriteTree();
-			if (tree.Equals((object)head.GetTree()) && !commit.GetTree().Equals((object)TreeOfParent(commit, 0))) {
-				Note($"dropping {commit.Name()} {commit.GetShortMessage()} -- patch contents already upstream\n");
+			if (tree.Equals((object)head.Tree) && !commit.Tree.Equals((object)TreeOfParent(commit, 0))) {
+				Note($"dropping {commit.Name()} {commit.ShortMessage} -- patch contents already upstream\n");
 				continue;
 			}
-			SetReference("HEAD", WriteCommit(tree, [head], commit.GetAuthorIdent(), user, commit.GetFullMessage()), $"{action} (pick): {commit.GetShortMessage()}", detaches: true);
+			SetReference("HEAD", WriteCommit(tree, [head], commit.AuthorIdent, user, commit.FullMessage), $"{action} (pick): {commit.ShortMessage}", detaches: true);
 
 			void MarkAsDone()
 			{
@@ -601,7 +601,7 @@ partial class Command
 		RevCommit last = FindHead()!;
 		string name = ReadState("rebase-merge/head-name")!;
 		if (name != Detached) {
-			if (FindRef(name)?.GetObjectId().Name() != ReadState("rebase-merge/orig-head"))
+			if (FindRef(name)?.ObjectId.Name() != ReadState("rebase-merge/orig-head"))
 				throw Fail(1, $"error: cannot change '{name}': it is no longer where it was when the rebase began");
 			SetReference(name, last, $"{action} (finish): {name} onto {ReadState("rebase-merge/onto")}");
 			LinkHead(name, $"{action} (finish): returning to {name}");
@@ -640,7 +640,7 @@ partial class Command
 		RevCommit head = FindHead()!;
 		if (FindUnmerged().Length > 0)
 			return null; // The check for changes says it.
-		List<Item> items = Scan(repository, head.GetTree(), true, true);
+		List<Item> items = Scan(repository, head.Tree, true, true);
 		return items.Any(item => item.IsStaged || item.IsChanged) ? MakeStash(head, "autostash", items, []).Commit : null;
 	}
 
@@ -673,12 +673,12 @@ partial class Command
 		}
 		RevCommit head = FindHead()!;
 		ObjectId tree = WriteTree();
-		if (!tree.Equals((object)head.GetTree())) {
+		if (!tree.Equals((object)head.Tree)) {
 			RevCommit stopped = FindState("rebase-merge/stopped-sha") ?? throw Fail(1, "error: you have staged changes in your working tree. Commit them first.");
-			string message = Clean(ReadState("rebase-merge/message") ?? stopped.GetFullMessage(), hasComments: true);
-			ObjectId id = WriteCommit(tree, [head], stopped.GetAuthorIdent(), FindUser(), message);
+			string message = Clean(ReadState("rebase-merge/message") ?? stopped.FullMessage, hasComments: true);
+			ObjectId id = WriteCommit(tree, [head], stopped.AuthorIdent, FindUser(), message);
 			SetReference("HEAD", id, $"rebase (continue): {message.Split('\n')[0]}", detaches: true);
-			PrintNewCommit(ParseCommit(id), head.GetTree(), hasDate: false);
+			PrintNewCommit(ParseCommit(id), head.Tree, hasDate: false);
 		}
 		EndStep();
 		return GoOn();
@@ -697,7 +697,7 @@ partial class Command
 	{
 		RevCommit before = ParseCommit(ObjectId.FromString(ReadState("rebase-merge/orig-head")!));
 		string name = ReadState("rebase-merge/head-name")!;
-		ForceOut(before.GetTree());
+		ForceOut(before.Tree);
 		if (name == Detached)
 			SetReference("HEAD", before, $"rebase (abort): returning to {before.Name()}", detaches: true);
 		else
@@ -727,7 +727,7 @@ partial class Command
 			case "--continue":
 				return ContinueRebase();
 			case "--skip":
-				ForceOut(FindHead()!.GetTree());
+				ForceOut(FindHead()!.Tree);
 				EndStep();
 				return GoOn();
 			case "--abort":

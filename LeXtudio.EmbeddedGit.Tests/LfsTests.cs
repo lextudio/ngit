@@ -50,12 +50,12 @@ public sealed class LfsTests : IDisposable
 	public void The_installed_git_takes_what_NGit_pushes()
 	{
 		using Git git = Git.Init().SetDirectory(new Sharpen.File(Path.Combine(work.Root, "one"))).SetInitialBranch("main").Call();
-		UseBuiltin(git.GetRepository());
+		UseBuiltin(git.Repository);
 		work.Write("one/.gitattributes", "*.bin filter=lfs diff=lfs merge=lfs -text\n");
 		byte[] first = MakeFile("one/first.bin", 300_000);
 		git.Add().AddFilepattern(".").Call();
 		git.Commit().SetMessage("Big files").Call();
-		Assert.True(git.Status().Call().IsClean());
+		Assert.True(git.Status().Call().IsClean);
 		string id = Convert.ToHexStringLower(SHA256.HashData(first));
 		Assert.Equal($"version https://git-lfs.github.com/spec/v1\noid sha256:{id}\nsize 300000\n", work.DoInstalled("one", "cat-file", "blob", "HEAD:first.bin"));
 
@@ -79,11 +79,11 @@ public sealed class LfsTests : IDisposable
 		work.DoInstalled("one", "push", "-q", "../served", "main");
 
 		using Git git = Git.Init().SetDirectory(new Sharpen.File(Path.Combine(work.Root, "two"))).SetInitialBranch("main").Call();
-		UseBuiltin(git.GetRepository());
+		UseBuiltin(git.Repository);
 		git.RemoteAdd().SetName("origin").SetUri(new(Path.Combine(work.Root, "served"))).Call();
 		git.Pull().SetRemote("origin").SetRemoteBranchName("main").Call();
 		Assert.Equal(first, File.ReadAllBytes(Path.Combine(work.Root, "two/first.bin")));
-		Assert.True(git.Status().Call().IsClean());
+		Assert.True(git.Status().Call().IsClean);
 
 		// What the server does not have ends the checkout with its words.
 		File.Delete(Path.Combine(work.Root, "two/first.bin"));

@@ -161,13 +161,12 @@ sealed class Connection(Run run, URL address) : HttpConnection
 	HttpResponseMessage Answer => (result ??= run.Ask(method, new(address.ToString()), body.ToByteArray(), headers)).Answer;
 
 	public void Connect() => _ = Answer;
-	public int GetResponseCode() => (int)Answer.StatusCode;
-	public string GetResponseMessage() => Answer.ReasonPhrase;
-	public InputStream GetInputStream() => new NetInputStream(Answer is null ? null : result!.Value.Content);
-	public OutputStream GetOutputStream() => body;
-	public URL GetURL() => address;
-	public string GetRequestMethod() => method;
-	public void SetRequestMethod(string method) => this.method = method;
+	public int ResponseCode => (int)Answer.StatusCode;
+	public string ResponseMessage => Answer.ReasonPhrase;
+	public InputStream InputStream => new NetInputStream(Answer is null ? null : result!.Value.Content);
+	public OutputStream OutputStream => body;
+	public URL URL => address;
+	public string RequestMethod { get => method; set => method = value; }
 	public void SetRequestProperty(string key, string value)
 	{
 		if (!key.Equals("Accept-Encoding", StringComparison.OrdinalIgnoreCase) && !key.Equals("User-Agent", StringComparison.OrdinalIgnoreCase) && !key.Equals("Content-Length", StringComparison.OrdinalIgnoreCase))
@@ -177,15 +176,16 @@ sealed class Connection(Run run, URL address) : HttpConnection
 	IEnumerable<string> Find(string name) => Answer.Headers.TryGetValues(name, out var values) || Answer.Content.Headers.TryGetValues(name, out values) ? values : [];
 	public string GetHeaderField(string name) => Find(name).FirstOrDefault();
 	public Sharpen.List<string> GetHeaderFields(string name) => Arrays.AsList(Find(name).ToArray());
-	public Map<string, Sharpen.List<string>> GetHeaderFields()
-	{
-		var all = new LinkedHashMap<string, Sharpen.List<string>>();
-		foreach (var (name, values) in Answer.Headers.Concat(Answer.Content.Headers))
-			all.Put(name, Arrays.AsList(values.ToArray()));
-		return all;
+	public Map<string, Sharpen.List<string>> HeaderFields {
+		get {
+			var all = new LinkedHashMap<string, Sharpen.List<string>>();
+			foreach (var (name, values) in Answer.Headers.Concat(Answer.Content.Headers))
+				all.Put(name, Arrays.AsList(values.ToArray()));
+			return all;
+		}
 	}
-	public string GetContentType() => GetHeaderField("Content-Type");
-	public int GetContentLength() => (int)(Answer.Content.Headers.ContentLength ?? -1);
+	public string ContentType => GetHeaderField("Content-Type");
+	public int ContentLength => (int)(Answer.Content.Headers.ContentLength ?? -1);
 
 	public bool UsingProxy() => false;
 	public void SetUseCaches(bool uses) { }

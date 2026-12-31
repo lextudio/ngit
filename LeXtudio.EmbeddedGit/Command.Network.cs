@@ -32,16 +32,16 @@ partial class Command
 	RemoteConfig FindRemote(string name)
 	{
 		var remote = new RemoteConfig(repository.GetConfig(), name);
-		return remote.GetURIs().Size() > 0 ? remote : throw Fail(128, $"fatal: '{name}' does not appear to be a git repository");
+		return remote.URIs.Size() > 0 ? remote : throw Fail(128, $"fatal: '{name}' does not appear to be a git repository");
 	}
 
 	string UrlOf(RemoteConfig remote, bool isPush = false) =>
-		(isPush ? repository.GetConfig().GetString("remote", remote.GetName(), "pushurl") : null) ?? repository.GetConfig().GetString("remote", remote.GetName(), "url") ?? remote.GetURIs().Get(0).ToString();
+		(isPush ? repository.GetConfig().GetString("remote", remote.Name, "pushurl") : null) ?? repository.GetConfig().GetString("remote", remote.Name, "url") ?? remote.URIs.Get(0).ToString();
 
 	Transport Open(RemoteConfig remote, bool isPush = false)
 	{
-		URIish uri = (isPush && remote.GetPushURIs().Size() > 0 ? remote.GetPushURIs() : remote.GetURIs()).Get(0);
-		Transport transport = Transport.Open(repository, new(ToAddress(uri.ToPrivateString())), remote.GetName());
+		URIish uri = (isPush && remote.PushURIs.Size() > 0 ? remote.PushURIs : remote.URIs).Get(0);
+		Transport transport = Transport.Open(repository, new(ToAddress(uri.ToPrivateString())), remote.Name);
 		transport.ApplyConfig(remote);
 		return transport;
 	}
@@ -67,23 +67,23 @@ partial class Command
 	/// <summary>Gives 1 if the remote has other commits for tags that are here: these stay where they are.</summary>
 	int Fetch(RemoteConfig remote, string[] references, TagOpt? tags = null, bool prune = false, bool force = false, int depth = 0, Action<FetchResult>? use = null)
 	{
-		progressName = progressName == "" ? remote.GetName() : progressName;
+		progressName = progressName == "" ? remote.Name : progressName;
 		using Transport transport = Open(remote);
-		var specs = references.Length == 0 ? [.. remote.GetFetchRefSpecs()] : references.Select(text => new RefSpec(text)).ToList();
-		if (specs.Any(spec => spec.GetSource() is { } source && !source.StartsWith("refs/") && source != "HEAD" && !ObjectId.IsId(source))) {
-			var known = ListRefs(remote).Select(reference => reference.GetName()).ToHashSet();
+		var specs = references.Length == 0 ? [.. remote.FetchRefSpecs] : references.Select(text => new RefSpec(text)).ToList();
+		if (specs.Any(spec => spec.Source is { } source && !source.StartsWith("refs/") && source != "HEAD" && !ObjectId.IsId(source))) {
+			var known = ListRefs(remote).Select(reference => reference.Name).ToHashSet();
 			specs = [.. specs.Select(spec => {
-				string source = spec.GetSource();
+				string source = spec.Source;
 				if (source.StartsWith("refs/") || source == "HEAD" || ObjectId.IsId(source))
 					return spec;
 				string full = known.Contains("refs/heads/" + source) ? "refs/heads/" + source : known.Contains("refs/tags/" + source) ? "refs/tags/" + source : throw Fail(128, $"fatal: couldn't find remote ref {source}");
 				spec = spec.SetSource(full);
-				return spec.GetDestination() is { } to && !to.StartsWith("refs/") ? spec.SetDestination((full.StartsWith("refs/tags/") ? "refs/tags/" : "refs/heads/") + to) : spec;
+				return spec.Destination is { } to && !to.StartsWith("refs/") ? spec.SetDestination((full.StartsWith("refs/tags/") ? "refs/tags/" : "refs/heads/") + to) : spec;
 			})];
 		}
 		// What is usually kept of a branch changes too.
-		foreach (RefSpec spec in specs.Where(spec => spec.GetDestination() == null).ToArray())
-			specs.AddRange(remote.GetFetchRefSpecs().Where(usual => usual.IsWildcard() && !usual.IsNegative() && usual.MatchSource(spec.GetSource())).Select(usual => usual.ExpandFromSource(spec.GetSource())));
+		foreach (RefSpec spec in specs.Where(spec => spec.Destination == null).ToArray())
+			specs.AddRange(remote.FetchRefSpecs.Where(usual => usual.IsWildcard() && !usual.IsNegative && usual.MatchSource(spec.Source)).Select(usual => usual.ExpandFromSource(spec.Source)));
 		if (force)
 			specs = [.. specs.Select(spec => spec.SetForceUpdate(true))];
 		if (tags == TagOpt.FETCH_TAGS) {
@@ -91,12 +91,12 @@ partial class Command
 			tags = TagOpt.NO_TAGS;
 		}
 		if (tags != null)
-			transport.SetTagOpt(tags);
-		transport.SetRemoveDeletedRefs(prune || repository.GetConfig().GetBoolean("fetch", "prune", false));
+			transport.TagOpt = tags;
+		transport.RemoveDeletedRefs = prune || repository.GetConfig().GetBoolean("fetch", "prune", false);
 		if (depth > 0)
 			transport.SetDepth(depth);
 		bool mayMoveTags = force || references.Any(text => text.StartsWith('+'));
-		var before = References("refs/tags/").ToDictionary(tag => tag.GetName(), tag => tag.GetObjectId());
+		var before = References("refs/tags/").ToDictionary(tag => tag.Name, tag => tag.ObjectId);
 		FetchResult result = With("fetch", "autogc", "false", () => transport.Fetch(new Monitor(this), Sharpen.Arrays.AsList(specs.ToArray())));
 		if (use != null) {
 			use(result);
@@ -104,11 +104,11 @@ partial class Command
 		}
 		int code = 0;
 		bool hasHeader = false;
-		foreach (TrackingRefUpdate update in result.GetTrackingRefUpdates()) {
-			if (update.GetResult() == RefUpdate.Result.NO_CHANGE || update.GetResult() == RefUpdate.Result.NOT_ATTEMPTED)
+		foreach (TrackingRefUpdate update in result.TrackingRefUpdates) {
+			if (update.Result == RefUpdate.Result.NO_CHANGE || update.Result == RefUpdate.Result.NOT_ATTEMPTED)
 				continue;
-			string name = update.GetLocalName(), shown = name.StartsWith("refs/remotes/") ? name[13..] : name.StartsWith("refs/tags/") ? name[10..] : name;
-			bool isTag = name.StartsWith("refs/tags/"), isNew = IsZero(update.GetOldObjectId()), isGone = IsZero(update.GetNewObjectId()), isRejected = update.GetResult() == RefUpdate.Result.REJECTED;
+			string name = update.LocalName, shown = name.StartsWith("refs/remotes/") ? name[13..] : name.StartsWith("refs/tags/") ? name[10..] : name;
+			bool isTag = name.StartsWith("refs/tags/"), isNew = IsZero(update.OldObjectId), isGone = IsZero(update.NewObjectId), isRejected = update.Result == RefUpdate.Result.REJECTED;
 			if (!hasHeader)
 				Note($"From {UrlOf(remote)}\n");
 			hasHeader = true;
@@ -129,7 +129,7 @@ partial class Command
 			else if (isGone)
 				Note($" - {"[deleted]",-18} {shown}\n");
 			else
-				Note($"   {Short(update.GetOldObjectId())}..{Short(update.GetNewObjectId())}   {shown}\n");
+				Note($"   {Short(update.OldObjectId)}..{Short(update.NewObjectId)}   {shown}\n");
 		}
 		return code;
 	}
@@ -140,7 +140,7 @@ partial class Command
 		using Transport transport = Open(remote, isPush);
 		NGit.Transport.Connection connection = isPush ? transport.OpenPush() : transport.OpenFetch();
 		try {
-			return [.. connection.GetRefs().OrderBy(reference => reference.GetName(), StringComparer.Ordinal)];
+			return [.. connection.Refs.OrderBy(reference => reference.Name, StringComparer.Ordinal)];
 		} finally {
 			connection.Close();
 		}
@@ -186,7 +186,7 @@ partial class Command
 			return 128;
 		RemoteConfig remote = FindRemote(arguments.Count > 0 ? arguments[0] : UsualRemote);
 		Fetch(remote, []);
-		string prefix = $"refs/remotes/{remote.GetName()}/";
+		string prefix = $"refs/remotes/{remote.Name}/";
 		string name;
 		if (arguments.Count > 1) {
 			name = prefix + arguments[1];
@@ -194,7 +194,7 @@ partial class Command
 				throw Fail(1, $"fatal: couldn't find remote ref {arguments[1]}");
 		} else
 			name = FindUpstream(head!) is var (upstream, id) && id != null ? upstream : throw Fail(1, "There is no tracking information for the current branch.\nPlease specify which branch you want to merge with: git pull <remote> <branch>");
-		RevCommit theirs = ParseCommit(FindRef(name)!.GetObjectId());
+		RevCommit theirs = ParseCommit(FindRef(name)!.ObjectId);
 		if (isRebase && FindHead() is { } ours && !IsMerged(ours, theirs))
 			return Rebase(FindFork(name, ours) ?? theirs, theirs, theirs.Name(), null, isStashing, "pull --rebase");
 		string branch = name.StartsWith(prefix) ? name[prefix.Length..] : Shorten(name);
@@ -207,12 +207,12 @@ partial class Command
 	sealed record Parcel(string Shown, string Target, RemoteRefUpdate Update, bool IsTag, bool IsForced);
 
 	string? TrackingOf(RemoteConfig remote, string reference) =>
-		remote.GetFetchRefSpecs().FirstOrDefault(spec => !spec.IsNegative() && spec.GetDestination() != null && spec.MatchSource(reference)) is { } spec ? (spec.IsWildcard() ? spec.ExpandFromSource(reference) : spec).GetDestination() : null;
+		remote.FetchRefSpecs.FirstOrDefault(spec => !spec.IsNegative && spec.Destination != null && spec.MatchSource(reference)) is { } spec ? (spec.IsWildcard() ? spec.ExpandFromSource(reference) : spec).Destination : null;
 
 	Parcel PackTag(string name, bool force)
 	{
 		string full = "refs/tags/" + name;
-		ObjectId id = FindRef(full)!.GetObjectId();
+		ObjectId id = FindRef(full)!.ObjectId;
 		return new(name, name, new(repository, full, id, full, force, null, force ? null : ObjectId.ZeroId()), true, force);
 	}
 
@@ -240,10 +240,10 @@ partial class Command
 				throw Fail(128, "fatal: You are not currently on a branch.");
 			source = head == null ? "HEAD" : NameOfHead(head);
 		} else
-			id = FindBranch(source)?.GetObjectId() ?? throw Fail(1, $"error: src refspec {source} does not match any branch");
+			id = FindBranch(source)?.ObjectId ?? throw Fail(1, $"error: src refspec {source} does not match any branch");
 		if (target == null && given == null) {
 			StoredConfig config = repository.GetConfig();
-			if (config.GetString("branch", source, "remote") == remote.GetName() && config.GetString("branch", source, "merge") is { } merge)
+			if (config.GetString("branch", source, "remote") == remote.Name && config.GetString("branch", source, "merge") is { } merge)
 				target = merge;
 			else if (!track)
 				throw Fail(128, $"fatal: The current branch {source} has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin {source}\n");
@@ -251,14 +251,14 @@ partial class Command
 		target = NameOfHead(target ?? source);
 		string full = "refs/heads/" + target;
 		string? tracking = TrackingOf(remote, full);
-		ObjectId? expected = isCareful && !force ? (tracking == null ? null : FindRef(tracking)?.GetObjectId()) ?? none : null;
+		ObjectId? expected = isCareful && !force ? (tracking == null ? null : FindRef(tracking)?.ObjectId) ?? none : null;
 		return new(source, target, new(repository, source == "HEAD" ? "HEAD" : "refs/heads/" + source, id, full, force || isCareful, tracking, expected), false, force || isCareful);
 	}
 
 	Parcel PackNothing(RemoteConfig remote, string name, List<Ref> known)
 	{
 		string failure = $"\nerror: failed to push some refs to '{UrlOf(remote, true)}'";
-		string[] found = [.. ((string[])["refs/heads/" + name, "refs/tags/" + name, .. name.StartsWith("refs/") ? [name] : Array.Empty<string>()]).Where(full => known.Any(reference => reference.GetName() == full))];
+		string[] found = [.. ((string[])["refs/heads/" + name, "refs/tags/" + name, .. name.StartsWith("refs/") ? [name] : Array.Empty<string>()]).Where(full => known.Any(reference => reference.Name == full))];
 		return found.Length switch {
 			0 => throw Fail(1, $"error: unable to delete '{name}': remote ref does not exist{failure}"),
 			1 => new("", name, new(repository, (string)null!, found[0], true, TrackingOf(remote, found[0]), null), found[0].StartsWith("refs/tags/"), false),
@@ -273,7 +273,7 @@ partial class Command
 		if (isDelete && arguments.Count < 2)
 			throw Fail(129, "usage: git push [-u] [--force | --force-with-lease] [--delete] [--tags] [<remote> [<branch or tag>...]]");
 		RemoteConfig remote = FindRemote(arguments.Count > 0 ? arguments[0] : UsualRemote);
-		progressName = remote.GetName();
+		progressName = remote.Name;
 		string url = UrlOf(remote, true);
 		var parcels = new List<Parcel>();
 		List<Ref>? known = null;
@@ -286,14 +286,14 @@ partial class Command
 		if (arguments.Count < 2 && !hasTags)
 			parcels.Add(Pack(remote, null, force, isCareful, track));
 		if (hasTags)
-			parcels.AddRange(References("refs/tags/").Select(tag => tag.GetName()).Where(name => parcels.All(parcel => parcel.Update.GetRemoteName() != name)).Select(name => PackTag(name[10..], force)));
+			parcels.AddRange(References("refs/tags/").Select(tag => tag.Name).Where(name => parcels.All(parcel => parcel.Update.RemoteName != name)).Select(name => PackTag(name[10..], force)));
 		if (parcels.Count == 0) {
 			Note("Everything up-to-date\n");
 			return 0;
 		}
 		using (Transport transport = Open(remote, isPush: true)) {
 			PushResult result = transport.Push(new Monitor(this), Sharpen.Arrays.AsList(parcels.Select(parcel => parcel.Update).ToArray()));
-			foreach (string line in LinesOf(result.GetMessages() ?? "").Where(line => line != ""))
+			foreach (string line in LinesOf(result.Messages ?? "").Where(line => line != ""))
 				SayError($"remote: {line}\n");
 		}
 
@@ -303,15 +303,15 @@ partial class Command
 			RemoteRefUpdate update = parcel.Update;
 			RemoteRefUpdate.Status status = update.GetStatus();
 			string names = $"{parcel.Shown} -> {parcel.Target}";
-			ObjectId? old = update.GetExpectedOldObjectId();
-			if (status == RemoteRefUpdate.Status.OK && update.IsDelete())
+			ObjectId? old = update.ExpectedOldObjectId;
+			if (status == RemoteRefUpdate.Status.OK && update.IsDelete)
 				lines.Add($" - [deleted]         {parcel.Target}\n");
 			else if (status == RemoteRefUpdate.Status.OK && IsZero(old))
 				lines.Add($" * {(parcel.IsTag ? "[new tag]        " : "[new branch]     ")} {names}\n");
 			else if (status == RemoteRefUpdate.Status.OK)
-				lines.Add(update.IsFastForward() && !parcel.IsTag ? $"   {Short(old!)}..{Short(update.GetNewObjectId())}  {names}\n" : $" + {Short(old!)}...{Short(update.GetNewObjectId())} {names} (forced update)\n");
+				lines.Add(update.IsFastForward && !parcel.IsTag ? $"   {Short(old!)}..{Short(update.NewObjectId)}  {names}\n" : $" + {Short(old!)}...{Short(update.NewObjectId)} {names} (forced update)\n");
 			else if (status != RemoteRefUpdate.Status.UP_TO_DATE) {
-				string why = status == RemoteRefUpdate.Status.REJECTED_NONFASTFORWARD ? "fetch first" : status == RemoteRefUpdate.Status.REJECTED_REMOTE_CHANGED ? parcel.IsTag ? "already exists" : "stale info" : update.GetMessage() ?? status.ToString()!;
+				string why = status == RemoteRefUpdate.Status.REJECTED_NONFASTFORWARD ? "fetch first" : status == RemoteRefUpdate.Status.REJECTED_REMOTE_CHANGED ? parcel.IsTag ? "already exists" : "stale info" : update.Message ?? status.ToString()!;
 				lines.Add(why is "fetch first" or "already exists" or "stale info" ? $" ! [rejected]        {names} ({why})\n" : $" ! [remote rejected] {names} ({why})\n");
 				reasons.Add(why);
 			}
@@ -323,9 +323,9 @@ partial class Command
 		else
 			Note($"To {url}\n{string.Concat(lines)}");
 		if (track) {
-			foreach (Parcel parcel in parcels.Where(parcel => !parcel.IsTag && !parcel.Update.IsDelete() && parcel.Shown != "HEAD" && (parcel.Update.GetStatus() == RemoteRefUpdate.Status.OK || parcel.Update.GetStatus() == RemoteRefUpdate.Status.UP_TO_DATE))) {
-				SetUpstream(parcel.Shown, remote.GetName(), parcel.Target);
-				Say($"branch '{parcel.Shown}' set up to track '{remote.GetName()}/{parcel.Target}'.\n");
+			foreach (Parcel parcel in parcels.Where(parcel => !parcel.IsTag && !parcel.Update.IsDelete && parcel.Shown != "HEAD" && (parcel.Update.GetStatus() == RemoteRefUpdate.Status.OK || parcel.Update.GetStatus() == RemoteRefUpdate.Status.UP_TO_DATE))) {
+				SetUpstream(parcel.Shown, remote.Name, parcel.Target);
+				Say($"branch '{parcel.Shown}' set up to track '{remote.Name}/{parcel.Target}'.\n");
 			}
 		}
 		if (reasons.Count == 0)
@@ -381,10 +381,10 @@ partial class Command
 			}
 			config.UnsetSection("remote", arguments[1]);
 			config.Save();
-			foreach (Ref reference in References($"refs/remotes/{arguments[1]}/").OrderBy(reference => reference.IsSymbolic() ? 0 : 1).ToArray()) {
-				RefUpdate update = repository.UpdateRef(reference.GetName(), true); // Of a symbolic one only itself.
-				update.SetForceUpdate(true);
-				Check(update.Delete(), reference.GetName());
+			foreach (Ref reference in References($"refs/remotes/{arguments[1]}/").OrderBy(reference => reference.IsSymbolic ? 0 : 1).ToArray()) {
+				RefUpdate update = repository.UpdateRef(reference.Name, true); // Of a symbolic one only itself.
+				update.IsForceUpdate = true;
+				Check(update.Delete(), reference.Name);
 			}
 			return 0;
 		}
@@ -405,11 +405,11 @@ partial class Command
 		} else
 			remote = FindRemote(name);
 		foreach (Ref reference in ListRefs(remote)) {
-			string full = reference.GetName();
+			string full = reference.Name;
 			if ((tags || branches) && !(tags && full.StartsWith("refs/tags/")) && !(branches && full.StartsWith("refs/heads/")))
 				continue;
-			Say($"{reference.GetObjectId().Name()}\t{full}\n");
-			if (reference.GetPeeledObjectId() is { } peeled)
+			Say($"{reference.ObjectId.Name()}\t{full}\n");
+			if (reference.PeeledObjectId is { } peeled)
 				Say($"{peeled.Name()}\t{full}^{{}}\n");
 		}
 		return 0;
@@ -473,13 +473,13 @@ partial class Command
 		string message = $"clone: from {address}";
 		var there = new Dictionary<string, Ref>();
 		Fetch(FindRemote("origin"), [], depth > 0 ? TagOpt.AUTO_FOLLOW : TagOpt.FETCH_TAGS, depth: depth, use: result => {
-			foreach (Ref reference in result.GetAdvertisedRefs())
-				there[reference.GetName()] = reference;
+			foreach (Ref reference in result.AdvertisedRefs)
+				there[reference.Name] = reference;
 		});
 		string? main = null;
 		if (there.GetValueOrDefault("HEAD") is { } head) {
-			main = head.IsSymbolic() ? head.GetTarget().GetName() : ((string[])["refs/heads/main", "refs/heads/master", .. there.Keys.Where(name => name.StartsWith("refs/heads/")).Order(StringComparer.Ordinal)])
-				.FirstOrDefault(name => there.TryGetValue(name, out Ref? branch) && branch.GetObjectId().Equals((object)head.GetObjectId()));
+			main = head.IsSymbolic ? head.Target.Name : ((string[])["refs/heads/main", "refs/heads/master", .. there.Keys.Where(name => name.StartsWith("refs/heads/")).Order(StringComparer.Ordinal)])
+				.FirstOrDefault(name => there.TryGetValue(name, out Ref? branch) && branch.ObjectId.Equals((object)head.ObjectId));
 			if (main != null && there.ContainsKey(main))
 				repository.UpdateRef("refs/remotes/origin/HEAD").Link("refs/remotes/origin/" + NameOfHead(main));
 		}
@@ -488,7 +488,7 @@ partial class Command
 				main = "refs/heads/" + wanted;
 			else if (FindRef("refs/tags/" + wanted) != null) {
 				RevCommit tagged = FindCommit("refs/tags/" + wanted);
-				CheckOut(null, tagged.GetTree(), "fatal: unable to checkout working tree");
+				CheckOut(null, tagged.Tree, "fatal: unable to checkout working tree");
 				SetReference("HEAD", tagged, message, detaches: true);
 				Note($"Note: switching to '{wanted}'.\n");
 				return;
@@ -502,17 +502,17 @@ partial class Command
 			return;
 		}
 		if (main == null) { // It is at a commit of no branch.
-			if (there.GetValueOrDefault("HEAD") is not { } alone || !repository.GetObjectDatabase().Has(alone.GetObjectId())) {
+			if (there.GetValueOrDefault("HEAD") is not { } alone || !repository.ObjectDatabase.Has(alone.ObjectId)) {
 				SayError("warning: remote HEAD refers to nonexistent ref, unable to checkout\n");
 				return;
 			}
-			CheckOut(null, ParseCommit(alone.GetObjectId()).GetTree(), "fatal: unable to checkout working tree");
-			SetReference("HEAD", alone.GetObjectId(), message, detaches: true);
+			CheckOut(null, ParseCommit(alone.ObjectId).Tree, "fatal: unable to checkout working tree");
+			SetReference("HEAD", alone.ObjectId, message, detaches: true);
 			return;
 		}
 		string branch = NameOfHead(main);
-		RevCommit commit = ParseCommit(there[main].GetObjectId());
-		CheckOut(null, commit.GetTree(), "fatal: unable to checkout working tree");
+		RevCommit commit = ParseCommit(there[main].ObjectId);
+		CheckOut(null, commit.Tree, "fatal: unable to checkout working tree");
 		repository.UpdateRef("HEAD").Link(main);
 		SetReference("HEAD", commit, message);
 		SetUpstream(branch, "origin", branch);
@@ -526,10 +526,10 @@ partial class Command
 		int failed = 0;
 		using SubmoduleWalk walk = SubmoduleWalk.ForIndex(repository);
 		while (walk.Next()) {
-			string path = walk.GetPath(), name = walk.GetModuleName() ?? path;
+			string path = walk.Path, name = walk.GetModuleName() ?? path;
 			if (names.Length > 0 && !names.Contains(name) && !names.Contains(path))
 				continue;
-			ObjectId wanted = walk.GetObjectId().ToObjectId();
+			ObjectId wanted = walk.ObjectId.ToObjectId();
 			string? url = walk.GetConfigUrl();
 			if (url == null && !addsNew)
 				continue; // Nobody has asked for it.
@@ -544,7 +544,7 @@ partial class Command
 					config.SetString("submodule", name, "url", url);
 					config.Save();
 				}
-				inside.TakeSubmodule(url, wanted, Path.Combine(repository.GetDirectory().GetPath(), "modules", name));
+				inside.TakeSubmodule(url, wanted, Path.Combine(repository.Directory.GetPath(), "modules", name));
 			} catch (Exception e) when (e is not OperationCanceledException && !run.IsCancelled) { // The rest is still of use, for instance without a private submodule.
 				SayError($"error: submodule '{name}' from {url}: {(FindReason(e)?.Message ?? TextOf(e)).Replace("fatal: ", "")}\n");
 				failed++;
@@ -579,9 +579,9 @@ partial class Command
 		Use(((FileRepositoryBuilder)new FileRepositoryBuilder().SetWorkTree(new Sharpen.File(folder)).SetMustExist(true)).Build());
 		if (!repository.GetConfig().GetSubsections("remote").Contains("origin"))
 			AddRemote("origin", url);
-		if (!repository.GetObjectDatabase().Has(wanted))
+		if (!repository.ObjectDatabase.Has(wanted))
 			Fetch(FindRemote("origin"), []);
-		if (!repository.GetObjectDatabase().Has(wanted)) // The commit that is wanted need not be of a branch.
+		if (!repository.ObjectDatabase.Has(wanted)) // The commit that is wanted need not be of a branch.
 			Fetch(FindRemote("origin"), [wanted.Name()]);
 		RevCommit commit = ParseCommit(wanted);
 		RevCommit? head = FindHead();
@@ -603,11 +603,11 @@ partial class Command
 		using SubmoduleWalk walk = SubmoduleWalk.ForIndex(repository);
 		while (walk.Next()) {
 			ObjectId? here = null;
-			if (Exists(root + walk.GetPath() + "/.git")) {
-				using Repository? inside = walk.GetRepository();
+			if (Exists(root + walk.Path + "/.git")) {
+				using Repository? inside = walk.Repository;
 				here = inside?.Resolve("HEAD");
 			}
-			Say($"{(here == null ? '-' : here.Equals((object)walk.GetObjectId()) ? ' ' : '+')}{(here ?? walk.GetObjectId()).Name()} {walk.GetPath()}\n");
+			Say($"{(here == null ? '-' : here.Equals((object)walk.ObjectId) ? ' ' : '+')}{(here ?? walk.ObjectId).Name()} {walk.Path}\n");
 		}
 		return 0;
 	}

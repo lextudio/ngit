@@ -34,7 +34,7 @@ partial class Command
 			return 0;
 		}
 		DirCache index = repository.ReadDirCache();
-		var tracked = Entries(index).Select(entry => entry.GetPathString()).ToHashSet();
+		var tracked = Entries(index).Select(entry => entry.PathString).ToHashSet();
 		var given = new List<string>();
 		var intended = new List<string>();
 		foreach (string value in arguments.From(0)) {
@@ -67,14 +67,14 @@ partial class Command
 	{
 		using var walk = new NGit.Treewalk.TreeWalk(repository);
 		walk.AddTree(new NGit.Treewalk.FileTreeIterator(repository));
-		walk.SetFilter(NGit.Treewalk.Filter.PathFilter.Create(path));
+		walk.Filter = NGit.Treewalk.Filter.PathFilter.Create(path);
 		while (walk.Next()) {
 			var at = walk.GetTree<NGit.Treewalk.WorkingTreeIterator>(0, typeof(NGit.Treewalk.WorkingTreeIterator));
 			if (at.IsEntryIgnored())
 				return true;
-			if (walk.GetPathString() == path)
+			if (walk.PathString == path)
 				return false;
-			if (walk.IsSubtree())
+			if (walk.IsSubtree)
 				walk.EnterSubtree();
 		}
 		return false;
@@ -88,7 +88,7 @@ partial class Command
 		if (arguments.Count == 0)
 			throw Fail(128, "fatal: No pathspec was given. Which files should I remove?");
 		var removed = new List<string>();
-		string[] tracked = [.. Entries(repository.ReadDirCache()).Select(entry => entry.GetPathString()).Distinct()];
+		string[] tracked = [.. Entries(repository.ReadDirCache()).Select(entry => entry.PathString).Distinct()];
 		foreach (string value in arguments.From(0)) {
 			string path = ToRepositoryPath(value);
 			string[] found = [.. tracked.Where(name => path == "" || PathList.IsAt(name, path))];
@@ -100,7 +100,7 @@ partial class Command
 		}
 		if (!force && !cached) {
 			var wanted = removed.ToHashSet();
-			foreach (Item item in Scan(repository, FindHead()?.GetTree(), true, true, new([.. removed], false)).Where(item => wanted.Contains(item.Path) && item.Sides == null)) {
+			foreach (Item item in Scan(repository, FindHead()?.Tree, true, true, new([.. removed], false)).Where(item => wanted.Contains(item.Path) && item.Sides == null)) {
 				if (item.IsChanged && item.FileMode != 0)
 					throw Fail(1, $"error: the following file has local modifications:\n    {item.Path}\n(use --cached to keep the file, or -f to force removal)");
 				if (item.IsStaged && item.IndexMode != 0)
@@ -108,7 +108,7 @@ partial class Command
 			}
 		}
 		var gone = removed.ToHashSet();
-		EditIndex(entries => entries.Where(entry => !gone.Contains(entry.GetPathString())));
+		EditIndex(entries => entries.Where(entry => !gone.Contains(entry.PathString)));
 		foreach (string path in removed) {
 			if (!isQuiet)
 				Say($"rm '{path}'\n");
@@ -141,7 +141,7 @@ partial class Command
 		if (first < arguments.Count) {
 			if (soft || hard)
 				throw Fail(128, $"fatal: Cannot do {(soft ? "soft" : "hard")} reset with paths.");
-			ResetIndex(first == 0 && head == null ? null : FindCommit(revision).GetTree(), ToPaths(arguments, first, hasPatterns: true));
+			ResetIndex(first == 0 && head == null ? null : FindCommit(revision).Tree, ToPaths(arguments, first, hasPatterns: true));
 			SayWhatIsUnstaged();
 			return 0;
 		}
@@ -154,15 +154,15 @@ partial class Command
 		if (soft && IsMerging)
 			throw Fail(128, "fatal: Cannot do a soft reset in the middle of a merge.");
 		if (hard)
-			ForceOut(target.GetTree());
+			ForceOut(target.Tree);
 		else if (!soft)
-			ResetIndex(target.GetTree(), PathList.All);
+			ResetIndex(target.Tree, PathList.All);
 		repository.WriteOrigHead(head);
 		SetReference("HEAD", target, $"reset: moving to {revision}");
 		if (!soft)
 			EndOperation();
 		if (hard && !isQuiet)
-			Say($"HEAD is now at {Short(target)} {target.GetShortMessage()}\n");
+			Say($"HEAD is now at {Short(target)} {target.ShortMessage}\n");
 		else if (!hard && !soft)
 			SayWhatIsUnstaged();
 		return 0;
@@ -181,7 +181,7 @@ partial class Command
 	int CheckOutPaths(string? revision, PathList paths, bool toIndex, bool toFiles)
 	{
 		if (toIndex && !toFiles) {
-			ResetIndex(revision != null || FindHead() != null ? FindCommit(revision ?? "HEAD").GetTree() : null, paths);
+			ResetIndex(revision != null || FindHead() != null ? FindCommit(revision ?? "HEAD").Tree : null, paths);
 			return 0;
 		}
 		DirCache index = repository.ReadDirCache();
@@ -189,14 +189,14 @@ partial class Command
 		if (revision != null)
 			entries = [.. FilesOf(ToTree(FindObject(revision), revision), paths).Select(file => NewEntry(file.Path, file.Mode, file.Id))];
 		else
-			entries = [.. Entries(index).Where(entry => paths.Includes(entry.GetPathString()) && !entry.IsIntentToAdd())];
+			entries = [.. Entries(index).Where(entry => paths.Includes(entry.PathString) && !entry.IsIntentToAdd)];
 		if (paths.Missing.FirstOrDefault() is { } missing)
 			throw Fail(1, $"error: pathspec '{missing}' did not match any file(s) known to git");
-		if (revision == null && entries.FirstOrDefault(entry => entry.GetStage() != 0) is { } conflict)
-			throw Fail(1, $"error: path '{conflict.GetPathString()}' is unmerged");
+		if (revision == null && entries.FirstOrDefault(entry => entry.Stage != 0) is { } conflict)
+			throw Fail(1, $"error: path '{conflict.PathString}' is unmerged");
 		if (revision == null) { // Only what has changed.
 			var changed = Scan(repository, null, false, true, paths).Select(item => item.Path).ToHashSet();
-			entries.RemoveAll(entry => !changed.Contains(entry.GetPathString()));
+			entries.RemoveAll(entry => !changed.Contains(entry.PathString));
 		}
 		int count = revision == null ? entries.Count : CompareFiles(ToTree(FindObject(revision), revision), true, paths).Count(delta => delta.Old.Mode != 0);
 		WriteFiles(entries);
@@ -208,9 +208,9 @@ partial class Command
 	/// <summary>These instead of what the index has at their paths.</summary>
 	void PutEntries(IReadOnlyCollection<DirCacheEntry> entries)
 	{
-		var paths = entries.Select(entry => entry.GetPathString()).ToHashSet();
+		var paths = entries.Select(entry => entry.PathString).ToHashSet();
 		if (paths.Count > 0)
-			EditIndex(all => all.Where(entry => !paths.Contains(entry.GetPathString())).Concat(entries));
+			EditIndex(all => all.Where(entry => !paths.Contains(entry.PathString)).Concat(entries));
 	}
 
 	int Restore(Arguments arguments)
@@ -228,11 +228,11 @@ partial class Command
 	int TakeSide(PathList paths, bool isOurs)
 	{
 		var entries = new List<DirCacheEntry>();
-		foreach (var sides in Entries(repository.ReadDirCache()).Where(entry => paths.Includes(entry.GetPathString())).GroupBy(entry => entry.GetPathString())) {
-			if (sides.First().GetStage() == 0)
+		foreach (var sides in Entries(repository.ReadDirCache()).Where(entry => paths.Includes(entry.PathString)).GroupBy(entry => entry.PathString)) {
+			if (sides.First().Stage == 0)
 				entries.Add(sides.First());
 			else
-				entries.Add(sides.FirstOrDefault(entry => entry.GetStage() == (isOurs ? 2 : 3)) ?? throw Fail(1, $"error: path '{sides.Key}' does not have {(isOurs ? "our" : "their")} version"));
+				entries.Add(sides.FirstOrDefault(entry => entry.Stage == (isOurs ? 2 : 3)) ?? throw Fail(1, $"error: path '{sides.Key}' does not have {(isOurs ? "our" : "their")} version"));
 		}
 		WriteFiles(entries);
 		return entries.Count;
@@ -244,8 +244,8 @@ partial class Command
 	ObjectId WriteTree()
 	{
 		DirCache index = repository.ReadDirCache();
-		if (Entries(index).Any(entry => entry.IsIntentToAdd()))
-			SetEntries(index, [.. Entries(index).Where(entry => !entry.IsIntentToAdd())]);
+		if (Entries(index).Any(entry => entry.IsIntentToAdd))
+			SetEntries(index, [.. Entries(index).Where(entry => !entry.IsIntentToAdd)]);
 		using ObjectInserter inserter = repository.NewObjectInserter();
 		ObjectId tree = index.WriteTree(inserter);
 		inserter.Flush();
@@ -257,9 +257,9 @@ partial class Command
 		var commit = new CommitBuilder();
 		commit.SetTreeId(tree);
 		commit.SetParentIds([.. parents]);
-		commit.SetAuthor(author);
-		commit.SetCommitter(committer);
-		commit.SetMessage(message);
+		commit.Author = author;
+		commit.Committer = committer;
+		commit.Message = message;
 		using ObjectInserter inserter = repository.NewObjectInserter();
 		ObjectId id = inserter.Insert(commit);
 		inserter.Flush();
@@ -288,7 +288,7 @@ partial class Command
 		RevCommit? picked = amend ? null : FindState(PickHead);
 		var parents = new List<ObjectId>();
 		if (amend)
-			parents.AddRange(head!.GetParents());
+			parents.AddRange(head!.Parents);
 		else {
 			if (head != null)
 				parents.Add(head);
@@ -296,24 +296,24 @@ partial class Command
 				parents.AddRange(repository.ReadMergeHeads());
 		}
 		bool isMerge = !amend && parents.Count > 1;
-		message ??= amend ? head!.GetFullMessage() : ReadState(MergeMessage);
+		message ??= amend ? head!.FullMessage : ReadState(MergeMessage);
 		message ??= repository.ReadSquashCommitMsg() ?? throw Fail(1, "error: there is no editor for the message: use git commit -m \"...\"");
 		message = Clean(message, hasComments: true);
 		if (message == "")
 			throw Fail(1, "Aborting commit due to empty commit message.");
 		ObjectId tree = WriteTree();
-		if (!amend && !empty && !isMerge && (head != null ? tree.Equals((object)head.GetTree()) : !FilesOf(tree).Any())) {
+		if (!amend && !empty && !isMerge && (head != null ? tree.Equals((object)head.Tree) : !FilesOf(tree).Any())) {
 			if (picked != null)
 				SayError(emptyPick);
 			Status(new([]));
 			return 1;
 		}
 		PersonIdent user = FindUser();
-		ObjectId id = WriteCommit(tree, parents, amend ? head!.GetAuthorIdent() : picked?.GetAuthorIdent() ?? user, user, message);
+		ObjectId id = WriteCommit(tree, parents, amend ? head!.AuthorIdent : picked?.AuthorIdent ?? user, user, message);
 		string subject = message.Split('\n')[0];
 		SetReference("HEAD", id, $"commit{(amend ? " (amend)" : isMerge ? " (merge)" : picked != null ? " (cherry-pick)" : head == null ? " (initial)" : "")}: {subject}");
 		EndOperation();
-		PrintNewCommit(ParseCommit(id), (amend ? parents.Count > 0 ? ParseCommit(parents[0]) : null : head)?.GetTree(), hasDate: amend || picked != null);
+		PrintNewCommit(ParseCommit(id), (amend ? parents.Count > 0 ? ParseCommit(parents[0]) : null : head)?.Tree, hasDate: amend || picked != null);
 		return 0;
 	}
 
@@ -338,9 +338,9 @@ partial class Command
 	(string Remote, string Name)? SplitRemoteBranch(string full)
 	{
 		foreach (NGit.Transport.RemoteConfig remote in NGit.Transport.RemoteConfig.GetAllRemoteConfigs(repository.GetConfig())) {
-			foreach (NGit.Transport.RefSpec spec in remote.GetFetchRefSpecs()) {
-				if (spec.GetDestination() != null && spec.MatchDestination(full) && (spec.IsWildcard() ? spec.ExpandFromDestination(full) : spec).GetSource() is { } source && source.StartsWith("refs/heads/"))
-					return (remote.GetName(), source[11..]);
+			foreach (NGit.Transport.RefSpec spec in remote.FetchRefSpecs) {
+				if (spec.Destination != null && spec.MatchDestination(full) && (spec.IsWildcard() ? spec.ExpandFromDestination(full) : spec).Source is { } source && source.StartsWith("refs/heads/"))
+					return (remote.Name, source[11..]);
 			}
 		}
 		return null;
@@ -389,20 +389,20 @@ partial class Command
 		if (HeadName == null && !remotes && head != null)
 			rows.Add(("*", Color(Green), IsRebasing ? $"(no branch, rebasing {(ReadState("rebase-merge/head-name") is { } name && name != Detached ? NameOfHead(name) : $"{Detached} {ReadState("rebase-merge/orig-head")![..7]}")})" : $"(HEAD detached at {Short(head)})", null));
 		if (!remotes || all)
-			rows.AddRange(References("refs/heads/").Select(branch => branch.GetName() == HeadName ? ("*", Color(Green), NameOfHead(branch.GetName()), (Ref?)branch) : (" ", "", NameOfHead(branch.GetName()), branch)));
+			rows.AddRange(References("refs/heads/").Select(branch => branch.Name == HeadName ? ("*", Color(Green), NameOfHead(branch.Name), (Ref?)branch) : (" ", "", NameOfHead(branch.Name), branch)));
 		if (remotes || all)
-			rows.AddRange(References("refs/remotes/").Select(branch => (" ", Color(Red), (all ? "remotes/" : "") + branch.GetName()[13..], (Ref?)branch)));
+			rows.AddRange(References("refs/remotes/").Select(branch => (" ", Color(Red), (all ? "remotes/" : "") + branch.Name[13..], (Ref?)branch)));
 		int width = rows.Count == 0 ? 0 : rows.Max(row => row.Name.Length);
 		foreach (var (mark, color, name, branch) in rows) {
 			Say($"{mark} {color}{(verbose ? name.PadRight(width) : name)}{Plain}");
-			if (branch?.IsSymbolic() == true)
-				Say($" -> {branch.GetTarget().GetName()[13..]}");
+			if (branch?.IsSymbolic == true)
+				Say($" -> {branch.Target.Name[13..]}");
 			else if (verbose) {
-				RevCommit commit = branch == null ? head! : ParseCommit(branch.GetObjectId());
+				RevCommit commit = branch == null ? head! : ParseCommit(branch.ObjectId);
 				Say($" {Short(commit)} ");
-				if (branch != null && FindUpstream(branch.GetName()) is var (_, id) && id != null && CountCommits(commit, id) is var (ahead, behind) && ahead + behind > 0)
+				if (branch != null && FindUpstream(branch.Name) is var (_, id) && id != null && CountCommits(commit, id) is var (ahead, behind) && ahead + behind > 0)
 					Say($"[{(ahead > 0 ? $"ahead {ahead}" : "")}{(ahead > 0 && behind > 0 ? ", " : "")}{(behind > 0 ? $"behind {behind}" : "")}] ");
-				Say(commit.GetShortMessage());
+				Say(commit.ShortMessage);
 			}
 			Say("\n");
 		}
@@ -412,13 +412,13 @@ partial class Command
 	void DeleteBranch(string name, bool isRemote, bool force, RevCommit? head)
 	{
 		Ref branch = (isRemote ? FindRemoteBranch(name) : FindBranch(name)) ?? throw Fail(1, $"error: branch '{name}' not found");
-		if (branch.GetName() == HeadName)
+		if (branch.Name == HeadName)
 			throw Fail(1, $"error: cannot delete branch '{name}' used by worktree at '{root!.TrimEnd('/')}'");
-		ObjectId id = branch.GetObjectId();
-		ObjectId? into = FindUpstream(branch.GetName())?.Id ?? head;
+		ObjectId id = branch.ObjectId;
+		ObjectId? into = FindUpstream(branch.Name)?.Id ?? head;
 		if (!force && !isRemote && (into == null || !IsMerged(id, into)))
 			throw Fail(1, $"error: the branch '{name}' is not fully merged\nIf you are sure you want to delete it, run 'git branch -D {name}'");
-		DeleteReference(branch.GetName());
+		DeleteReference(branch.Name);
 		if (!isRemote) {
 			StoredConfig config = repository.GetConfig();
 			if (config.RemoveSection("branch", name))
@@ -456,7 +456,7 @@ partial class Command
 	}
 
 	void CheckOutCommit(RevCommit commit) =>
-		CheckOut(FindHead()?.GetTree(), commit.GetTree(), "error: Your local changes to files would be overwritten by checkout.\nPlease commit your changes before you switch branches.\nAborting");
+		CheckOut(FindHead()?.Tree, commit.Tree, "error: Your local changes to files would be overwritten by checkout.\nPlease commit your changes before you switch branches.\nAborting");
 
 	string NameOfPlace => HeadName is { } name ? NameOfHead(name) : FindHead()?.Name() ?? "HEAD";
 
@@ -477,7 +477,7 @@ partial class Command
 	void SayWhatIsChanged()
 	{
 		if (!isQuiet)
-			Print(CompareFiles(FindHead()?.GetTree(), true, PathList.All), new() { HasKinds = true });
+			Print(CompareFiles(FindHead()?.Tree, true, PathList.All), new() { HasKinds = true });
 	}
 
 	int SwitchTo(string name, string? start, bool isNew, bool mayDetach, bool detaches = false)
@@ -500,16 +500,16 @@ partial class Command
 			CreateBranch(name, commit, false, $"branch: Created from {start ?? "HEAD"}");
 			if (start != null && start.StartsWith("refs/remotes/"))
 				start = start[13..];
-			if (start != null && FindRemoteBranch(start) is { } followed && SplitRemoteBranch(followed.GetLeaf().GetName()) is var (remote, remoteName))
+			if (start != null && FindRemoteBranch(start) is { } followed && SplitRemoteBranch(followed.Leaf.Name) is var (remote, remoteName))
 				SetUpstream(name, remote, remoteName);
 		} else if (!detaches && FindBranch(name) is { } branch) {
-			if (branch.GetName() == HeadName) {
+			if (branch.Name == HeadName) {
 				Note($"Already on '{name}'\n");
 				return 0;
 			}
-			CheckOutCommit(ParseCommit(branch.GetObjectId()));
+			CheckOutCommit(ParseCommit(branch.ObjectId));
 		} else if (!detaches && FindRemoteBranch("origin/" + name) is { } remote) {
-			commit = ParseCommit(remote.GetObjectId());
+			commit = ParseCommit(remote.ObjectId);
 			CheckOutCommit(commit);
 			CreateBranch(name, commit, false, $"branch: Created from refs/remotes/origin/{name}");
 			SetUpstream(name, "origin", name);
@@ -524,7 +524,7 @@ partial class Command
 			CheckOutCommit(commit);
 			MoveHead(null, commit, name);
 			SayWhatIsChanged();
-			Note($"HEAD is now at {Short(commit)} {commit.GetShortMessage()}\n");
+			Note($"HEAD is now at {Short(commit)} {commit.ShortMessage}\n");
 			return 0;
 		}
 		MoveHead(name, null, name);
@@ -610,7 +610,7 @@ partial class Command
 	static IEnumerable<(string Name, string? Value)> SettingsOf(Config config)
 	{
 		var files = new Stack<Config>();
-		for (Config? file = config; file != null; file = file.GetBaseConfig())
+		for (Config? file = config; file != null; file = file.BaseConfig)
 			files.Push(file);
 		var count = new Dictionary<string, int>();
 		foreach (Config file in files) {
@@ -652,7 +652,7 @@ partial class Command
 		else if (local || isChange)
 			throw Fail(128, "fatal: not in a git directory");
 		else
-			config = NGit.Util.SystemReader.GetInstance().GetUserConfig();
+			config = NGit.Util.SystemReader.GetInstance().UserConfig;
 
 		if (pattern != null || list) {
 			var wanted = pattern == null ? null : new System.Text.RegularExpressions.Regex(pattern);

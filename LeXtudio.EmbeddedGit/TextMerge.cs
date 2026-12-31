@@ -72,9 +72,9 @@ sealed class TextMerge(RawText[] texts, string style, int length, string[] names
 		// Only what is different in the two.
 		int at = ours.Start;
 		foreach (Edit edit in Compare(Part(Ours, ours), Part(Theirs, theirs))) {
-			Lines less = new(ours.Start + edit.GetBeginA(), ours.Start + edit.GetEndA());
+			Lines less = new(ours.Start + edit.BeginA, ours.Start + edit.EndA);
 			Add(Ours, new(at, less.Start));
-			pieces.Add(new(Base, [@base, less, new(theirs.Start + edit.GetBeginB(), theirs.Start + edit.GetEndB())]));
+			pieces.Add(new(Base, [@base, less, new(theirs.Start + edit.BeginB, theirs.Start + edit.EndB)]));
 			at = less.End;
 		}
 		Add(Ours, new(at, ours.End));
@@ -99,8 +99,8 @@ sealed class TextMerge(RawText[] texts, string style, int length, string[] names
 				for (int side = Ours; side <= Theirs; side++) {
 					while (StartOf(side) <= end) {
 						Edit edit = edits[side][next[side]++];
-						end = Math.Max(end, edit.GetEndA());
-						moved[side] += edit.GetLengthB() - edit.GetLengthA();
+						end = Math.Max(end, edit.EndA);
+						moved[side] += edit.LengthB - edit.LengthA;
 						has[side] = isMore = true;
 					}
 				}
@@ -117,7 +117,7 @@ sealed class TextMerge(RawText[] texts, string style, int length, string[] names
 		PutPieces();
 		return result.ToArray();
 
-		int StartOf(int side) => next[side] < edits[side].Count ? edits[side][next[side]].GetBeginA() : int.MaxValue;
+		int StartOf(int side) => next[side] < edits[side].Count ? edits[side][next[side]].BeginA : int.MaxValue;
 	}
 
 	void PutPieces()

@@ -19,7 +19,7 @@ partial class Command
 
 	List<Change> FindChanges(PathList paths, Unknown unknown, bool hasIgnored)
 	{
-		ObjectId? tree = FindHead()?.GetTree();
+		ObjectId? tree = FindHead()?.Tree;
 		List<Item> items = Scan(repository, tree, true, true, paths, unknown, hasIgnored, updatesIndex: true);
 		var staged = items.Where(item => item.IsStaged).Select(item => Delta.Of(new(item.Path, item.HeadMode, item.HeadId), new(item.Path, item.IndexMode, item.IndexId))).ToList();
 		var renamed = FindRenames(staged).Where(delta => delta.Kind == 'R').ToDictionary(delta => delta.New.Path);
@@ -136,8 +136,8 @@ partial class Command
 			if (change.Index is '?' or '!')
 				Say($"{change.Index} {name(change.Path)}{end}");
 			else if (item.Sides is { } sides) {
-				string submodule = IsModule((sides[1] ?? sides[2] ?? sides[0])!.GetRawMode()) ? SubmoduleState(item) : "N...";
-				Say($"u {change.Index}{change.Files} {submodule} {string.Join(' ', sides.Select(side => Octal(side?.GetRawMode() ?? 0)))} {Octal(item.FileMode)} {string.Join(' ', sides.Select(side => (side?.GetObjectId() ?? none).Name()))} {name(change.Path)}{end}");
+				string submodule = IsModule((sides[1] ?? sides[2] ?? sides[0])!.RawMode) ? SubmoduleState(item) : "N...";
+				Say($"u {change.Index}{change.Files} {submodule} {string.Join(' ', sides.Select(side => Octal(side?.RawMode ?? 0)))} {Octal(item.FileMode)} {string.Join(' ', sides.Select(side => (side?.ObjectId ?? none).Name()))} {name(change.Path)}{end}");
 			} else {
 				bool isWish = item.IsIntent; // Nothing of it is in the index.
 				Side head = change.Before?.Old ?? new(item.Path, item.HeadMode, item.HeadId), index = isWish ? new(item.Path, 0, none) : new(item.Path, item.IndexMode, item.IndexId);

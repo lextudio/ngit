@@ -270,12 +270,12 @@ public sealed partial class SshTests : IDisposable
 		public Queue<string>? PasswordsLeft { get; private set; }
 		public string[] Passwords { set => PasswordsLeft = new(value); }
 
-		public override bool IsInteractive() => true;
+		public override bool IsInteractive => true;
 		public override bool Supports(params CredentialItem[] items) => true;
 
 		public override bool Get(URIish uri, params CredentialItem[] items)
 		{
-			Asked.Add(string.Join('\n', items.Select(i => i.GetPromptText())));
+			Asked.Add(string.Join('\n', items.Select(i => i.PromptText)));
 			foreach (CredentialItem item in items) {
 				if (item is CredentialItem.YesNoType yes)
 					yes.SetValue(Answer);

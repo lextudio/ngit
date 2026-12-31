@@ -232,8 +232,8 @@ partial class Command
 		DirCache index = repository.ReadDirCache();
 		foreach (PatchedFile file in files) { // All of them have to fit before anything changes.
 			string path = file.Path;
-			DirCacheEntry? entry = index.GetEntry(path) is { } known && known.GetStage() == 0 && !known.IsIntentToAdd() ? known : null;
-			int mode = cached ? entry?.GetRawMode() ?? 0 : ModeOf(root + path);
+			DirCacheEntry? entry = index.GetEntry(path) is { } known && known.Stage == 0 && !known.IsIntentToAdd ? known : null;
+			int mode = cached ? entry?.RawMode ?? 0 : ModeOf(root + path);
 			if (file.IsNew && mode != 0)
 				throw Fail(1, $"error: {path}: already exists in {(cached ? "index" : "working directory")}");
 			if (!file.IsNew && mode == 0)
@@ -243,8 +243,8 @@ partial class Command
 			if (file.IsNew && !cached && IsLink(file.NewMode))
 				throw Fail(1, $"error: {path}: this git makes no links with a patch");
 			if (file.NewMode == 0) // A patch of only lines does not say it.
-				file.NewMode = mode != 0 ? mode : FileMode.REGULAR_FILE.GetBits();
-			file.Result = ApplyHunks(file, mode == 0 ? [] : cached ? ReadBlob(entry!.GetObjectId()) : ReadWorkingFile(path));
+				file.NewMode = mode != 0 ? mode : FileMode.REGULAR_FILE.Bits;
+			file.Result = ApplyHunks(file, mode == 0 ? [] : cached ? ReadBlob(entry!.ObjectId) : ReadWorkingFile(path));
 			if (file.IsDeleted && file.Result.Length > 0)
 				throw Fail(1, $"error: removal patch leaves file contents\nerror: {path}: patch does not apply");
 		}
@@ -253,7 +253,7 @@ partial class Command
 		if (cached) {
 			var paths = files.Select(file => file.Path).ToHashSet();
 			var added = files.Where(file => !file.IsDeleted).Select(file => NewEntry(file.Path, file.NewMode, WriteBlob(file.Result))).ToList();
-			EditIndex(all => all.Where(entry => !paths.Contains(entry.GetPathString())).Concat(added));
+			EditIndex(all => all.Where(entry => !paths.Contains(entry.PathString)).Concat(added));
 			return 0;
 		}
 		foreach (PatchedFile file in files) {

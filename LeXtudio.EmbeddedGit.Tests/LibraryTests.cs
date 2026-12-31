@@ -40,7 +40,7 @@ public sealed class LibraryTests : IDisposable
 		var daemon = new Daemon(new InetSocketAddress("127.0.0.1", 0));
 		daemon.SetRepositoryResolver(resolver);
 		daemon.Start();
-		address = $"git://127.0.0.1:{daemon.GetAddress().GetPort()}/";
+		address = $"git://127.0.0.1:{daemon.Address.GetPort()}/";
 		return daemon;
 	}
 
@@ -83,7 +83,7 @@ public sealed class LibraryTests : IDisposable
 			return memory;
 		}), out string address);
 		try {
-			daemon.GetService("git-receive-pack").SetEnabled(true);
+			daemon.GetService("git-receive-pack").IsEnabled = true;
 			work.DoInstalled("one", [.. push, address + "memory", "main", "side"]);
 			new Git(memory).Gc().Call();
 			FsckErrors(new DfsFsck(memory), 0);
@@ -109,9 +109,9 @@ public sealed class LibraryTests : IDisposable
 	static void FsckErrors(DfsFsck fsck, int broken)
 	{
 		var errors = fsck.Check(null);
-		Assert.Equal(broken, errors.GetCorruptObjects().Size());
-		Assert.Equal(0, errors.GetMissingObjects().Size());
-		Assert.Equal(0, errors.GetCorruptIndices().Size());
+		Assert.Equal(broken, errors.CorruptObjects.Size());
+		Assert.Equal(0, errors.MissingObjects.Size());
+		Assert.Equal(0, errors.CorruptIndices.Size());
 	}
 
 	[Fact]
@@ -147,7 +147,7 @@ public sealed class LibraryTests : IDisposable
 		var list = new PlotCommitList<PlotLane>();
 		list.Source(walk);
 		list.FillTo(int.MaxValue);
-		var lanes = Enumerable.Range(0, list.Size()).Select(i => list.Get(i)).Select(c => $"{c.GetShortMessage()} {c.GetLane().GetPosition()} {c.GetChildCount()} {c.GetRefCount()}");
+		var lanes = Enumerable.Range(0, list.Size()).Select(i => list.Get(i)).Select(c => $"{c.ShortMessage} {c.Lane.Position} {c.ChildCount} {c.RefCount}");
 		Assert.Equal(["Together 0 0 2", "Main 0 1 0", "Side 1 1 1", "First 0 2 0"], lanes);
 	}
 
@@ -162,8 +162,8 @@ public sealed class LibraryTests : IDisposable
 		var tools = new DiffTools(one);
 		Assert.Equal("mine", tools.GetDefaultToolName(false));
 		var folder = new Sharpen.File(Path.Combine(work.Root, "one"));
-		var result = tools.Compare(new FileElement("Main.txt", FileElement.Type.LOCAL, folder), new FileElement("Side.txt", FileElement.Type.REMOTE, folder), tools.GetUserDefinedTools().Get("mine"), true);
-		Assert.Equal(0, result.GetRc());
-		Assert.Equal("Main\nSide\n", System.Text.Encoding.UTF8.GetString(result.GetStdout().ToByteArray()));
+		var result = tools.Compare(new FileElement("Main.txt", FileElement.Type.LOCAL, folder), new FileElement("Side.txt", FileElement.Type.REMOTE, folder), tools.UserDefinedTools.Get("mine"), true);
+		Assert.Equal(0, result.Rc);
+		Assert.Equal("Main\nSide\n", System.Text.Encoding.UTF8.GetString(result.Stdout.ToByteArray()));
 	}
 }

@@ -17,24 +17,24 @@ partial class Command
 
 	static string ToDate(PersonIdent who, string format = "ddd MMM d HH:mm:ss yyyy")
 	{
-		var offset = TimeSpan.FromMinutes(who.GetTimeZoneOffset());
+		var offset = TimeSpan.FromMinutes(who.TimeZoneOffset);
 		return DateTimeOffset.FromUnixTimeSeconds(TimeOf(who)).ToOffset(offset).ToString(format, CultureInfo.InvariantCulture) + ToZone(who, format.StartsWith('y') ? ":" : "");
 	}
 
 	static string ToZone(PersonIdent who, string middle = "")
 	{
-		int offset = Math.Abs(who.GetTimeZoneOffset());
-		return $"{(middle == "" ? " " : "")}{(who.GetTimeZoneOffset() < 0 ? '-' : '+')}{offset / 60:00}{middle}{offset % 60:00}";
+		int offset = Math.Abs(who.TimeZoneOffset);
+		return $"{(middle == "" ? " " : "")}{(who.TimeZoneOffset < 0 ? '-' : '+')}{offset / 60:00}{middle}{offset % 60:00}";
 	}
 
-	static long TimeOf(PersonIdent who) => who.GetWhenAsInstant().GetEpochSecond();
+	static long TimeOf(PersonIdent who) => who.WhenAsInstant.GetEpochSecond();
 
 	ILookup<string, string>? names;
 
 	/// <summary>The names that point to a commit, as " (HEAD -> main, origin/main)".</summary>
 	string NamesOf(AnyObjectId id)
 	{
-		names ??= References().Where(reference => !reference.IsSymbolic()).Take(1000).Select(reference => (Target: Peel(Parse(reference.GetObjectId())), Name: reference.GetName()))
+		names ??= References().Where(reference => !reference.IsSymbolic).Take(1000).Select(reference => (Target: Peel(Parse(reference.ObjectId)), Name: reference.Name))
 			.Where(found => found.Target is RevCommit)
 			.ToLookup(found => found.Target.Name(), found => (found.Name == HeadName ? "HEAD -> " : found.Name.StartsWith("refs/tags/") ? "tag: " : "") + Shorten(found.Name));
 		var all = names[id.Name()].OrderBy(name => name.StartsWith("HEAD ->") ? 0 : 1).ToList();
@@ -47,20 +47,20 @@ partial class Command
 	{
 		string shown = isTerminal ? NamesOf(commit) : "";
 		if (isShort) {
-			Say($"{Color(Yellow)}{Short(commit)}{shown}{Plain} {commit.GetShortMessage()}\n");
+			Say($"{Color(Yellow)}{Short(commit)}{shown}{Plain} {commit.ShortMessage}\n");
 			return;
 		}
 		Say($"{Color(Yellow)}commit {commit.Name()}{shown}{Plain}\n");
-		if (commit.GetParentCount() > 1)
-			Say($"Merge: {string.Join(' ', commit.GetParents().Select(Short))}\n");
-		PersonIdent author = commit.GetAuthorIdent();
-		Say($"Author: {author.GetName()} <{author.GetEmailAddress()}>\nDate:   {ToDate(author)}\n\n");
-		foreach (string line in LinesOfMessage(commit.GetFullMessage()))
+		if (commit.ParentCount > 1)
+			Say($"Merge: {string.Join(' ', commit.Parents.Select(Short))}\n");
+		PersonIdent author = commit.AuthorIdent;
+		Say($"Author: {author.Name} <{author.EmailAddress}>\nDate:   {ToDate(author)}\n\n");
+		foreach (string line in LinesOfMessage(commit.FullMessage))
 			Say($"    {line}\n");
 	}
 
 	string FormatPerson(PersonIdent who, char what, char kind) => what switch {
-		'n' => who.GetName(), 'e' => who.GetEmailAddress(), 't' => TimeOf(who).ToString(), 'd' => ToDate(who), 'I' => ToDate(who, "yyyy-MM-dd'T'HH:mm:ss"),
+		'n' => who.Name, 'e' => who.EmailAddress, 't' => TimeOf(who).ToString(), 'd' => ToDate(who), 'I' => ToDate(who, "yyyy-MM-dd'T'HH:mm:ss"),
 		_ => throw Fail(128, $"fatal: this git does not know the placeholder %{kind}{what}"),
 	};
 
@@ -73,17 +73,17 @@ partial class Command
 				continue;
 			}
 			char what = ++i < format.Length ? format[i] : ' ', more = i + 1 < format.Length ? format[i + 1] : ' ';
-			string message = commit.GetFullMessage();
+			string message = commit.FullMessage;
 			if (what == 'x') {
 				Put([ToByte(format, i + 1) ?? throw Fail(128, "fatal: %x needs two hexadecimal digits")]);
 				i += 2;
 				continue;
 			}
 			Say(what switch {
-				'%' => "%", 'n' => "\n", 'H' => commit.Name(), 'h' => Short(commit), 'T' => commit.GetTree().Name(),
-				'P' => string.Join(' ', commit.GetParents().Select(parent => parent.Name())), 'p' => string.Join(' ', commit.GetParents().Select(Short)),
-				's' => commit.GetShortMessage(), 'b' => BodyOf(message), 'B' => message,
-				'a' => FormatPerson(commit.GetAuthorIdent(), more, 'a'), 'c' => FormatPerson(commit.GetCommitterIdent(), more, 'c'),
+				'%' => "%", 'n' => "\n", 'H' => commit.Name(), 'h' => Short(commit), 'T' => commit.Tree.Name(),
+				'P' => string.Join(' ', commit.Parents.Select(parent => parent.Name())), 'p' => string.Join(' ', commit.Parents.Select(Short)),
+				's' => commit.ShortMessage, 'b' => BodyOf(message), 'B' => message,
+				'a' => FormatPerson(commit.AuthorIdent, more, 'a'), 'c' => FormatPerson(commit.CommitterIdent, more, 'c'),
 				'g' when more is 'd' or 's' => step is not var (name, number, text) ? "" : more == 'd' ? $"{name}@{{{number}}}" : text,
 				_ => throw Fail(128, $"fatal: this git does not know the placeholder %{what}{(what == 'g' ? more : "")}"),
 			});
@@ -101,7 +101,7 @@ partial class Command
 
 	/// <summary>What a commit changed against its first parent, or against nothing.</summary>
 	List<Delta> CompareToParent(RevCommit commit, PathList paths) =>
-		CompareTrees(commit.GetParentCount() > 0 ? ParseCommit(commit.GetParent(0)).GetTree() : null, commit.GetTree(), paths);
+		CompareTrees(commit.ParentCount > 0 ? ParseCommit(commit.GetParent(0)).Tree : null, commit.Tree, paths);
 
 	Ref? FindAnyRef(string name)
 	{
@@ -116,10 +116,10 @@ partial class Command
 	{
 		Ref reference = FindAnyRef(name) ?? throw NotFound(name);
 		int number = 0;
-		foreach (ReflogEntry step in repository.GetRefDatabase().GetReflogReader(reference)?.GetReverseEntries() ?? new Sharpen.ArrayList<ReflogEntry>()) {
+		foreach (ReflogEntry step in repository.RefDatabase.GetReflogReader(reference)?.GetReverseEntries() ?? new Sharpen.ArrayList<ReflogEntry>()) {
 			if (number == limit)
 				break;
-			PrintFormatted(ParseCommit(step.GetNewId()), format, (Shorten(reference.GetName()), number++, step.GetComment()));
+			PrintFormatted(ParseCommit(step.NewId), format, (Shorten(reference.Name), number++, step.Comment));
 			Say(end);
 		}
 		return 0;
@@ -167,8 +167,8 @@ partial class Command
 		bool hasStart = first > 0 || all;
 		if (all) {
 			foreach (Ref reference in References()) {
-				if (Peel(Parse(reference.GetObjectId())) is RevCommit)
-					Add(reference.GetObjectId(), false, reference.GetName());
+				if (Peel(Parse(reference.ObjectId)) is RevCommit)
+					Add(reference.ObjectId, false, reference.Name);
 			}
 			if (FindHead() is { } head)
 				Add(head, false, "HEAD");
@@ -197,7 +197,7 @@ partial class Command
 		PathList paths = ToPaths(arguments, first);
 		if (!paths.IsAll) {
 			walk.SetRewriteParents(false);
-			walk.SetTreeFilter(AndTreeFilter.Create(PathFilterGroup.CreateFromStrings(paths.Paths), TreeFilter.ANY_DIFF));
+			walk.TreeFilter = AndTreeFilter.Create(PathFilterGroup.CreateFromStrings(paths.Paths), TreeFilter.ANY_DIFF);
 		}
 
 		bool isLimited = limit < 0 && isTerminal;
@@ -218,7 +218,7 @@ partial class Command
 					Say(end);
 			} else
 				PrintCommit(commit, isShort);
-			if ((hasStat || hasPatch) && commit.GetParentCount() < 2) {
+			if ((hasStat || hasPatch) && commit.ParentCount < 2) {
 				Say(isShort ? "" : "\n");
 				Print(CompareToParent(commit, paths), new() { HasStat = hasStat, HasPatch = hasPatch, HasRenames = true });
 			}
@@ -237,15 +237,15 @@ partial class Command
 	{
 		using var walk = new TreeWalk(repository);
 		walk.AddTree(tree);
-		walk.SetRecursive(isRecursive);
+		walk.IsRecursive = isRecursive;
 		while (walk.Next())
-			PrintTreeEntry(walk, Quote(folder + walk.GetPathString()));
+			PrintTreeEntry(walk, Quote(folder + walk.PathString));
 	}
 
 	void PrintTreeEntry(TreeWalk walk, string name)
 	{
 		int mode = walk.GetRawMode(0);
-		Say($"{Octal(mode)} {Constants.TypeString(FileMode.FromBits(mode).GetObjectType())} {walk.GetObjectId(0).Name()}\t{name}\n");
+		Say($"{Octal(mode)} {Constants.TypeString(FileMode.FromBits(mode).ObjectType)} {walk.GetObjectId(0).Name()}\t{name}\n");
 	}
 
 	int Show(Arguments arguments)
@@ -255,16 +255,16 @@ partial class Command
 		RevObject found = FindObject(arguments.Count > 0 ? arguments[0] : "HEAD");
 		while (found is RevTag tag) {
 			if (!isShort) {
-				Say($"{Color(Yellow)}tag {tag.GetTagName()}{Plain}\n");
-				if (tag.GetTaggerIdent() is { } who)
-					Say($"Tagger: {who.GetName()} <{who.GetEmailAddress()}>\nDate:   {ToDate(who)}\n");
-				Say($"\n{tag.GetFullMessage()}\n");
+				Say($"{Color(Yellow)}tag {tag.TagName}{Plain}\n");
+				if (tag.TaggerIdent is { } who)
+					Say($"Tagger: {who.Name} <{who.EmailAddress}>\nDate:   {ToDate(who)}\n");
+				Say($"\n{tag.FullMessage}\n");
 			}
-			found = Parse(tag.GetObject());
+			found = Parse(tag.Object);
 		}
 		if (found is RevCommit commit) {
 			PrintCommit(commit, isShort);
-			if (commit.GetParentCount() < 2 || hasStat || hasNames || hasKinds) { // The changes of a merge are not shown.
+			if (commit.ParentCount < 2 || hasStat || hasNames || hasKinds) { // The changes of a merge are not shown.
 				Say(isShort ? "" : "\n");
 				Print(CompareToParent(commit, ToPaths(arguments, 1)), new() { HasStat = hasStat && !hasNames && !hasKinds, HasNames = hasNames, HasKinds = hasKinds, HasPatch = !hasStat && !hasNames && !hasKinds, HasRenames = true });
 			}
@@ -284,7 +284,7 @@ partial class Command
 		if (arguments.Count != 1)
 			throw Fail(129, "usage: git blame [--porcelain] <file>");
 		string path = ToRepositoryPath(arguments[0]);
-		if (FindHead() is not { } head || TreeWalk.ForPath(repository, path, head.GetTree()) is not { } found || FileMode.TREE.Equals(found.GetRawMode(0)))
+		if (FindHead() is not { } head || TreeWalk.ForPath(repository, path, head.Tree) is not { } found || FileMode.TREE.Equals(found.GetRawMode(0)))
 			throw Fail(128, $"fatal: no such path '{path}' in HEAD");
 		found.Close();
 		var text = new NGit.Diff.RawText(ReadWorkingFile(path)); // With the line ends that the repository has.
@@ -306,18 +306,18 @@ partial class Command
 			string id = commit?.Name() ?? none.Name();
 			if (commit != null)
 				parser!.ParseBody(commit = ParseCommit(commit));
-			PersonIdent? author = commit?.GetAuthorIdent();
+			PersonIdent? author = commit?.AuthorIdent;
 			for (int n = 0; n < length; n++, line++) {
 				var content = LineOf(text, line);
 				if (isPorcelain) {
 					Say($"{id} {start + n + 1} {line + 1}{(n == 0 ? $" {length}" : "")}\n");
 					if (n == 0 && shown.Add(id)) {
 						Say(author == null ? $"author Not Committed Yet\nauthor-mail <not.committed.yet>\nauthor-time {now}\nauthor-tz +0000\nsummary Version of {path} from {path}\nfilename {path}\n"
-							: $"author {author.GetName()}\nauthor-mail <{author.GetEmailAddress()}>\nauthor-time {TimeOf(author)}\nauthor-tz{ToZone(author)}\nsummary {commit!.GetShortMessage()}\nfilename {from}\n");
+							: $"author {author.Name}\nauthor-mail <{author.EmailAddress}>\nauthor-time {TimeOf(author)}\nauthor-tz{ToZone(author)}\nsummary {commit!.ShortMessage}\nfilename {from}\n");
 					}
 					Say("\t");
 				} else {
-					string name = author?.GetName() ?? "Not Committed Yet", date = DateTimeOffset.FromUnixTimeSeconds(author == null ? now : TimeOf(author)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+					string name = author?.Name ?? "Not Committed Yet", date = DateTimeOffset.FromUnixTimeSeconds(author == null ? now : TimeOf(author)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 					Say($"{id[..8]} ({(name.Length > 20 ? name[..20] : name),-20} {date} {line + 1,4}) ");
 				}
 				Put(content.EndsWith((byte)'\n') ? content[..^1] : content);
@@ -366,7 +366,7 @@ partial class Command
 					continue;
 				}
 				ObjectLoader about = repository.Open(id);
-				string shown = format.Replace("%(objectname)", id.Name()).Replace("%(objecttype)", Constants.TypeString(about.GetType())).Replace("%(objectsize)", about.GetSize().ToString());
+				string shown = format.Replace("%(objectname)", id.Name()).Replace("%(objecttype)", Constants.TypeString(about.Type)).Replace("%(objectsize)", about.Size.ToString());
 				if (shown.Contains("%("))
 					throw Fail(128, $"fatal: this git does not know the field '{shown[shown.IndexOf("%(", StringComparison.Ordinal)..]}'");
 				Say(shown + "\n");
@@ -392,7 +392,7 @@ partial class Command
 		if (hasType)
 			Say(TypeOf(found) + "\n");
 		else if (hasSize)
-			Say($"{content.GetSize()}\n");
+			Say($"{content.Size}\n");
 		else if (isPretty && found is RevTree)
 			PrintTree(found, "", false);
 		else
@@ -406,11 +406,11 @@ partial class Command
 		arguments.End();
 		PathList paths = ToPaths(arguments, 0);
 		foreach (DirCacheEntry entry in Entries(repository.ReadDirCache())) {
-			string path = entry.GetPathString();
-			if (isUnmerged && entry.GetStage() == 0 || !paths.Includes(path))
+			string path = entry.PathString;
+			if (isUnmerged && entry.Stage == 0 || !paths.Includes(path))
 				continue;
 			if (hasIds)
-				Say($"{Octal(entry.GetRawMode())} {entry.GetObjectId().Name()} {entry.GetStage()}\t");
+				Say($"{Octal(entry.RawMode)} {entry.ObjectId.Name()} {entry.Stage}\t");
 			Say(isZ ? path + "\0" : Quote(path) + "\n");
 		}
 		return 0;
@@ -425,8 +425,8 @@ partial class Command
 			string? answer = question switch {
 				"--show-toplevel" => root == null ? throw Fail(128, "fatal: this operation must be run in a work tree") : root[..^1],
 				"--show-prefix" => ToRepositoryPath(".") is { Length: > 0 } folder ? folder + "/" : "",
-				"--git-dir" or "--absolute-git-dir" => ToSlashes(repository.GetDirectory().GetPath()),
-				"--git-common-dir" => ToSlashes(repository.GetCommonDirectory().GetPath()),
+				"--git-dir" or "--absolute-git-dir" => ToSlashes(repository.Directory.GetPath()),
+				"--git-common-dir" => ToSlashes(repository.CommonDirectory.GetPath()),
 				"--is-inside-work-tree" => root == null ? "false" : "true",
 				"--" => null,
 				_ when question.StartsWith('-') => throw Fail(129, $"error: option `{question}' is not known here"),
@@ -439,7 +439,7 @@ partial class Command
 				continue;
 			}
 			if (hasName && FindAnyRef(question) is { } reference) {
-				Say(Shorten(reference.GetLeaf().GetName()) + "\n");
+				Say(Shorten(reference.Leaf.Name) + "\n");
 				continue;
 			}
 			if (isTest && TryFind(question) == null)
